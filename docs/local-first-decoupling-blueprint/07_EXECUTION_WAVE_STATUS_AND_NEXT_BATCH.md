@@ -324,7 +324,7 @@
 1. 已完成 P8 终局验收包文档并冻结执行基线：
    `docs/local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`。
 1. 已完成 JetBrains Air 平台状态收口：
-   在当前 Windows 环境统一标记为 `deferred_by_platform`，
+   在当前 Windows 环境统一标记为 `aborted_no_macos_host`，
    并新增 macOS 实机验收 runbook：
    `docs/local-first-decoupling-blueprint/16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`。
 1. 已完成“节奏型运维文档”冻结处理：
@@ -404,7 +404,8 @@
    输出命令结果、失败分类、修复建议与汇总行动项。
 1. （已完成）DocOS 深度治理：蓝图目录已收敛为“权威链路 + 历史证据链路”双入口。
 1. （已完成）零残留再收敛：legacy 术语与非语义命名检查集已重跑并通过。
-1. JetBrains Air：保持 `deferred_by_platform`，仅在 macOS 实机 lane 按 `16` 号 runbook 补证据，不在 Windows lane 伪验证。
+1. JetBrains Air：当前因无 macOS 机器，状态固定为 `aborted_no_macos_host`；
+   不再作为近期执行项，后续仅在具备 macOS lane 后再恢复 `16` 号 runbook。
 
 ---
 

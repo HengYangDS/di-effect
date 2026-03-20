@@ -97,5 +97,5 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --ca
 
 1. 禁止把“按周/按月执行”写成新的目标要求。
 1. 禁止用口头结论替代证据文件。
-1. 禁止把 `deferred_by_platform` 标记为“已通过实机验收”。
+1. 禁止把 `deferred_by_platform` 或 `aborted_no_macos_host` 标记为“已通过实机验收”。
 1. 禁止绕过 `ControlPlanePort`、DocOS 或策略门禁直接宣告完成。

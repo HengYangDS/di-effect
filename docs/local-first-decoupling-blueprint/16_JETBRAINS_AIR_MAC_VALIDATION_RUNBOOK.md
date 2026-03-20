@@ -2,11 +2,13 @@
 
 最后更新：2026-03-20
 
+当前状态：`aborted_no_macos_host`（当前无可用 macOS 机器，暂不执行本 runbook）。
+
 ## 1. 背景与状态
 
 1. 当前仓库执行环境为 Windows，无法做 JetBrains Air 实机验收。
 1. JetBrains Air 当前公开可下载版本为 macOS；Windows/Linux 为后续计划。
-1. 因此，Air 在本环境状态固定为 `deferred_by_platform`，不得标记为“已实机通过”。
+1. 因此，Air 在本环境状态固定为 `aborted_no_macos_host`，不得标记为“已实机通过”。
 
 官方参考：
 
@@ -113,6 +115,6 @@ python -m scripts.ops.capture_rollout_checkpoint `
 
 在 Windows/Linux 环境执行时：
 
-1. 状态必须记录为 `deferred_by_platform`。
+1. 状态必须记录为 `aborted_no_macos_host`。
 1. 允许执行契约级检查（文档、策略、脚本门禁），但不得标记 Air 实机验收完成。
 1. 不得把“未验证”写成“通过”。

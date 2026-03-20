@@ -6,7 +6,8 @@
 
 终局设计下，`PyCharm + AI Assistant` 可以继续作为主交互平面。
 `VS Code` 可并行扩展；`JetBrains Air` 当前按平台受限策略接入：
-在本仓当前 Windows 执行环境仅做契约验证，实机验收延后到 macOS lane。
+在本仓当前 Windows 执行环境状态为 `aborted_no_macos_host`，
+实机验收待具备 macOS lane 后再恢复。
 
 前提只有一个：
 IDE 是“交互平面（interaction plane）”，不是“控制面真相（control-plane truth）”。
@@ -109,7 +110,8 @@ IDE Client (PyCharm / Air / VS Code / Others)
 1. 把 Air 视为 JetBrains adapter 变体，而非新控制面。
 1. 复用与 PyCharm 同一 adapter contract。
 1. 当前状态（2026-03-20）：Air 公测可下载为 macOS，Windows/Linux 仍在计划中。
-1. 本仓 Windows 环境仅做契约与门禁验证；Air 实机验收走 Mac 独立 runbook。
+1. 本仓当前无 macOS 机器，Air 验证状态固定为 `aborted_no_macos_host`；
+   Air 实机验收待条件恢复后走 Mac 独立 runbook。
 1. 参考：
    - [JetBrains Air Quick Start](https://www.jetbrains.com/help/air/quick-start-with-air.html)
    - [Air Public Preview Announcement](https://blog.jetbrains.com/air/2026/03/air-launches-as-public-preview-a-new-wave-of-dev-tooling-built-on-26-years-of-experience/)
@@ -150,7 +152,7 @@ IDE Client (PyCharm / Air / VS Code / Others)
 1. `RT-IDE-01`：关键门禁路径无 host bypass。
 1. `SP-IDE-01`：规范与文档引用完整，且可追溯。
 1. `REC-IDE-01`：中断后 10 分钟内恢复当前阶段与下一动作。
-1. `AIR-PLAT-01`：非 macOS 环境标记 `deferred_by_platform`，不得伪造 Air 实机通过结论。
+1. `AIR-PLAT-01`：无 macOS 条件时标记 `aborted_no_macos_host`，不得伪造 Air 实机通过结论。
 
 ---
 
@@ -159,7 +161,7 @@ IDE Client (PyCharm / Air / VS Code / Others)
 1. 先固化 IDE adapter contract（本文件即规格草案）。
 1. 先跑通 PyCharm 基线。
 1. 并行拉起 VS Code 适配。
-1. 在 macOS lane 按 runbook 完成 Air 实机验收后再接入主流程。
+1. 当前 Air 验证已中止（`aborted_no_macos_host`），待具备 macOS lane 后再按 runbook 恢复并接入主流程。
 1. 最后放开“其他 IDE”按 L1/L2/L3 分级接入。
 
 ---
