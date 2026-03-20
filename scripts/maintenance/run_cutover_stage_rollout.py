@@ -377,18 +377,27 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--output-json',
             stability_output_json,
         ]
-        if _env_bool(_CUTOVER_STABILITY_REQUIRE_OK_STATUS_ENV, default=True):
-            stability_command.append('--require-ok-status')
-        else:
-            stability_command.append('--allow-non-ok-status')
-        if _env_bool(_CUTOVER_STABILITY_RUN_DAILY_ENV, default=False):
-            stability_command.append('--run-daily-reconcile')
-        else:
-            stability_command.append('--skip-daily-reconcile')
-        if _env_bool(_CUTOVER_STABILITY_DAILY_EXIT_ON_DRIFT_ENV, default=False):
-            stability_command.append('--daily-exit-on-drift')
-        else:
-            stability_command.append('--daily-allow-drift')
+        _append_env_toggle_flag(
+            stability_command,
+            env_name=_CUTOVER_STABILITY_REQUIRE_OK_STATUS_ENV,
+            default=True,
+            when_true='--require-ok-status',
+            when_false='--allow-non-ok-status',
+        )
+        _append_env_toggle_flag(
+            stability_command,
+            env_name=_CUTOVER_STABILITY_RUN_DAILY_ENV,
+            default=False,
+            when_true='--run-daily-reconcile',
+            when_false='--skip-daily-reconcile',
+        )
+        _append_env_toggle_flag(
+            stability_command,
+            env_name=_CUTOVER_STABILITY_DAILY_EXIT_ON_DRIFT_ENV,
+            default=False,
+            when_true='--daily-exit-on-drift',
+            when_false='--daily-allow-drift',
+        )
         stability_gate_steps.append(
             {
                 'stage': 'operational_closeout',
@@ -432,28 +441,43 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--output-json',
             master_switch_output_json,
         ]
-        if _env_bool(_CUTOVER_MASTER_SWITCH_REQUIRE_READY_ENV, default=True):
-            master_switch_command.append('--require-ready')
-        else:
-            master_switch_command.append('--allow-unready')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_ALLOW_DRIFT_ENV, default=False):
-            master_switch_command.append('--allow-drift')
-        else:
-            master_switch_command.append('--exit-on-drift')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV, default=True):
-            master_switch_command.append('--continue-on-failure')
-        else:
-            master_switch_command.append('--fail-fast')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV, default=False):
-            master_switch_command.append('--run-cutover-dry-run')
-        else:
-            master_switch_command.append('--skip-cutover-dry-run')
+        _append_env_toggle_flag(
+            master_switch_command,
+            env_name=_CUTOVER_MASTER_SWITCH_REQUIRE_READY_ENV,
+            default=True,
+            when_true='--require-ready',
+            when_false='--allow-unready',
+        )
+        _append_env_toggle_flag(
+            master_switch_command,
+            env_name=_CUTOVER_MASTER_SWITCH_ALLOW_DRIFT_ENV,
+            default=False,
+            when_true='--allow-drift',
+            when_false='--exit-on-drift',
+        )
+        _append_env_toggle_flag(
+            master_switch_command,
+            env_name=_CUTOVER_MASTER_SWITCH_CONTINUE_ON_FAILURE_ENV,
+            default=True,
+            when_true='--continue-on-failure',
+            when_false='--fail-fast',
+        )
+        _append_env_toggle_flag(
+            master_switch_command,
+            env_name=_CUTOVER_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN_ENV,
+            default=False,
+            when_true='--run-cutover-dry-run',
+            when_false='--skip-cutover-dry-run',
+        )
         if _env_bool(_CUTOVER_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False):
             master_switch_command.append('--no-env-file')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV, default=True):
-            master_switch_command.append('--use-mcp-auth-token-fallback')
-        else:
-            master_switch_command.append('--no-mcp-auth-token-fallback')
+        _append_env_toggle_flag(
+            master_switch_command,
+            env_name=_CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV,
+            default=True,
+            when_true='--use-mcp-auth-token-fallback',
+            when_false='--no-mcp-auth-token-fallback',
+        )
         master_switch_gate_steps.append(
             {
                 'stage': 'operational_closeout',
@@ -530,28 +554,43 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         ]
         if master_switch_snapshot_run_id:
             master_switch_snapshot_command.extend(['--run-id', master_switch_snapshot_run_id])
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV, default=True):
-            master_switch_snapshot_command.append('--require-ready')
-        else:
-            master_switch_snapshot_command.append('--allow-unready')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV, default=False):
-            master_switch_snapshot_command.append('--allow-drift')
-        else:
-            master_switch_snapshot_command.append('--exit-on-drift')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV, default=True):
-            master_switch_snapshot_command.append('--continue-on-failure')
-        else:
-            master_switch_snapshot_command.append('--fail-fast')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV, default=False):
-            master_switch_snapshot_command.append('--run-cutover-dry-run')
-        else:
-            master_switch_snapshot_command.append('--skip-cutover-dry-run')
+        _append_env_toggle_flag(
+            master_switch_snapshot_command,
+            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV,
+            default=True,
+            when_true='--require-ready',
+            when_false='--allow-unready',
+        )
+        _append_env_toggle_flag(
+            master_switch_snapshot_command,
+            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_ALLOW_DRIFT_ENV,
+            default=False,
+            when_true='--allow-drift',
+            when_false='--exit-on-drift',
+        )
+        _append_env_toggle_flag(
+            master_switch_snapshot_command,
+            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_CONTINUE_ON_FAILURE_ENV,
+            default=True,
+            when_true='--continue-on-failure',
+            when_false='--fail-fast',
+        )
+        _append_env_toggle_flag(
+            master_switch_snapshot_command,
+            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV,
+            default=False,
+            when_true='--run-cutover-dry-run',
+            when_false='--skip-cutover-dry-run',
+        )
         if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV, default=False):
             master_switch_snapshot_command.append('--no-env-file')
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV, default=True):
-            master_switch_snapshot_command.append('--use-mcp-auth-token-fallback')
-        else:
-            master_switch_snapshot_command.append('--no-mcp-auth-token-fallback')
+        _append_env_toggle_flag(
+            master_switch_snapshot_command,
+            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
+            default=True,
+            when_true='--use-mcp-auth-token-fallback',
+            when_false='--no-mcp-auth-token-fallback',
+        )
         master_switch_snapshot_gate_steps.append(
             {
                 'stage': 'operational_closeout',
@@ -745,6 +784,23 @@ def _env_int(name: str, *, default: int, minimum: int = 0) -> int:
     except (TypeError, ValueError):
         value = int(default)
     return value if value >= int(minimum) else int(minimum)
+
+
+def _append_env_toggle_flag(
+    command: List[str],
+    *,
+    env_name: str,
+    default: bool,
+    when_true: str,
+    when_false: Optional[str] = None,
+) -> None:
+    """Append one of two CLI flags based on a boolean environment toggle."""
+    enabled = _env_bool(env_name, default=default)
+    if enabled:
+        command.append(when_true)
+        return
+    if when_false:
+        command.append(when_false)
 
 
 def _stage_status(records: Sequence[Dict[str, object]]) -> Dict[str, Dict[str, object]]:

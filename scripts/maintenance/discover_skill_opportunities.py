@@ -574,17 +574,24 @@ def _apply_sync_pressure_signals(
         noise_hits = int(stats.get('noise_hits') or 0)
         failed_hits = int(stats.get('failed_hits') or 0)
         success_hits = int(stats.get('success_hits') or 0)
-        if pressure_hits > 0:
-            bucket['sync_pressure_hits'] = (
-                int(bucket.get('sync_pressure_hits') or 0) + pressure_hits
-            )
-            _add_sample(bucket, 'sync pressure: {0}'.format(pressure_hits))
-        if noise_hits > 0:
-            bucket['sync_noise_hits'] = int(bucket.get('sync_noise_hits') or 0) + noise_hits
-            _add_sample(bucket, 'sync noise: {0}'.format(noise_hits))
-        if failed_hits > 0:
-            bucket['sync_failed_hits'] = int(bucket.get('sync_failed_hits') or 0) + failed_hits
-            _add_sample(bucket, 'sync failed: {0}'.format(failed_hits))
+        _accumulate_signal_hits(
+            bucket,
+            key='sync_pressure_hits',
+            hits=pressure_hits,
+            sample_prefix='sync pressure',
+        )
+        _accumulate_signal_hits(
+            bucket,
+            key='sync_noise_hits',
+            hits=noise_hits,
+            sample_prefix='sync noise',
+        )
+        _accumulate_signal_hits(
+            bucket,
+            key='sync_failed_hits',
+            hits=failed_hits,
+            sample_prefix='sync failed',
+        )
         if success_hits > 0:
             _add_sample(bucket, 'sync success: {0}'.format(success_hits))
 
@@ -604,21 +611,24 @@ def _apply_causality_signals(
         diverged_hits = int(stats.get('diverged_hits') or 0)
         aligned_hits = int(stats.get('aligned_hits') or 0)
         shift_hits = int(stats.get('shift_hits') or 0)
-        if diverged_hits > 0:
-            bucket['causality_diverged_hits'] = (
-                int(bucket.get('causality_diverged_hits') or 0) + diverged_hits
-            )
-            _add_sample(bucket, 'causality diverged: {0}'.format(diverged_hits))
-        if aligned_hits > 0:
-            bucket['causality_aligned_hits'] = (
-                int(bucket.get('causality_aligned_hits') or 0) + aligned_hits
-            )
-            _add_sample(bucket, 'causality aligned: {0}'.format(aligned_hits))
-        if shift_hits > 0:
-            bucket['causality_shift_hits'] = (
-                int(bucket.get('causality_shift_hits') or 0) + shift_hits
-            )
-            _add_sample(bucket, 'causality shift: {0}'.format(shift_hits))
+        _accumulate_signal_hits(
+            bucket,
+            key='causality_diverged_hits',
+            hits=diverged_hits,
+            sample_prefix='causality diverged',
+        )
+        _accumulate_signal_hits(
+            bucket,
+            key='causality_aligned_hits',
+            hits=aligned_hits,
+            sample_prefix='causality aligned',
+        )
+        _accumulate_signal_hits(
+            bucket,
+            key='causality_shift_hits',
+            hits=shift_hits,
+            sample_prefix='causality shift',
+        )
 
 
 def _load_sync_pressure_signals(
@@ -815,6 +825,20 @@ def _ensure_causality_bucket(
     bucket = {'diverged_hits': 0, 'aligned_hits': 0, 'shift_hits': 0}
     stats[domain] = bucket
     return bucket
+
+
+def _accumulate_signal_hits(
+    bucket: Dict[str, object],
+    *,
+    key: str,
+    hits: int,
+    sample_prefix: str,
+) -> None:
+    """Add positive signal hits into one bucket field and sample trace."""
+    if hits <= 0:
+        return
+    bucket[key] = int(bucket.get(key) or 0) + int(hits)
+    _add_sample(bucket, '{0}: {1}'.format(sample_prefix, hits))
 
 
 def _rank_opportunities(
