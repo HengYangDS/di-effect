@@ -331,6 +331,17 @@
    `17/18/19` 三份文档保留为历史证据，不再作为新增目标来源。
 1. 已记录 2026-03 全链路彩排证据并封存：
    后续验证改为“问题触发/风险触发/变更触发”模式，不再新增周报/月报型目标。
+1. 已完成蓝图入口分层收敛：
+   新增 `20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP.md`，
+   并将 `README` 重构为“当前权威执行链”与“历史证据链路”双入口，消除混读。
+1. 已完成问题导向零残留复验（本批）：
+   `check_no_shims_or_deprecated`、
+   `check_legacy_selector_residue`、
+   `check_opaque_stage_markers`、
+   `check_no_backup_artifacts`、
+   `check_active_legacy_terms`、
+   `check_non_semantic_naming` 全绿；
+   `run_docos_rollout --mode check --from batch-00 --to batch-06` 全绿。
 
 验证状态：
 
@@ -389,9 +400,10 @@
 
 ## 4. 下一批落地清单（问题导向）
 
-1. OpenSpec/SpecKit/SpecFact：补齐“真实 CLI 调用链”最小可运行验收，输出单一证据包（命令、返回、失败分类、修复建议）。
-1. DocOS 深度治理：收敛冲突文档入口，确保蓝图目录只保留单一权威链路与历史证据链路。
-1. 零残留再收敛：对活跃脚本、规则、文档做一次 legacy 术语与非语义命名全量复验，清空阻塞项。
+1. （已完成）OpenSpec/SpecKit/SpecFact：已升级为单一 CLI 验收包（schema v2），
+   输出命令结果、失败分类、修复建议与汇总行动项。
+1. （已完成）DocOS 深度治理：蓝图目录已收敛为“权威链路 + 历史证据链路”双入口。
+1. （已完成）零残留再收敛：legacy 术语与非语义命名检查集已重跑并通过。
 1. JetBrains Air：保持 `deferred_by_platform`，仅在 macOS 实机 lane 按 `16` 号 runbook 补证据，不在 Windows lane 伪验证。
 
 ---

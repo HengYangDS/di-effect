@@ -38,6 +38,7 @@ All Docs
    ../local-first-decoupling-blueprint/17_RUN_MODE_OPERATIONS_AND_SLO
    ../local-first-decoupling-blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE
    ../local-first-decoupling-blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03
+   ../local-first-decoupling-blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG
