@@ -15,7 +15,7 @@ while preserving single-owner claims and auditable history.
 ## Workflow
 
 1. Initialize identity and board context.
-1. Set a stable `AGENT_ID` for the session.
+1. Set a stable `AGENT_ID` for the session and mirror it via `--agent` on command calls.
 1. Ensure control-plane task state exists before task actions.
 1. Claim work explicitly.
 1. Add/update task metadata, then claim target task.
@@ -29,6 +29,17 @@ while preserving single-owner claims and auditable history.
 1. Use commit guardrails when needed.
 1. Prefer `commit --plan` before `commit` execution.
 1. Keep commit scope aligned with claimed task and configured guardrails.
+
+---
+
+## Identity Contract
+
+- Treat agent identity as mandatory for claim/release/autopilot flows.
+- Use one canonical id per execution session (example: `codex-batch-executor`).
+- In shell sessions:
+  - Bash: `export AGENT_ID=codex-batch-executor`
+  - PowerShell: `$env:AGENT_ID = "codex-batch-executor"`
+- In non-persistent runtimes (IDE helpers, wrappers), always pass `--agent codex-batch-executor`.
 
 ---
 

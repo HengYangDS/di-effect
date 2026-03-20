@@ -3,15 +3,15 @@
 ## Session Bootstrap
 
 ```bash
-# Optional: keep identity stable
+# Keep identity stable (required for claim/autopilot workflows)
 export AGENT_ID=codex-local
 
 # Initialize control-plane state
-python -m di_effect_cli.agents.cli init
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" init
 
 # Check health
-python -m di_effect_cli.agents.cli doctor
-python -m di_effect_cli.agents.cli status
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" doctor
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" status
 ```
 
 PowerShell equivalent for the identity variable:
@@ -23,19 +23,19 @@ PowerShell equivalent for the identity variable:
 
 ```bash
 # Add task
-python -m di_effect_cli.agents.cli task add task-123 "Implement package update" --priority 2
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" task add task-123 "Implement package update" --priority 2
 
 # Claim task
-python -m di_effect_cli.agents.cli claim task-123
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" claim task-123
 
 # Add progress note
-python -m di_effect_cli.agents.cli note "Started implementation" --task task-123
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" note "Started implementation" --task task-123
 
 # Keep claim alive (long runs)
-python -m di_effect_cli.agents.cli touch task-123
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" touch task-123
 
 # Release task
-python -m di_effect_cli.agents.cli release task-123 --status done
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" release task-123 --status done
 ```
 
 ---
@@ -44,13 +44,13 @@ python -m di_effect_cli.agents.cli release task-123 --status done
 
 ```bash
 # Recommend next task
-python -m di_effect_cli.agents.cli focus --explain
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" focus --explain
 
 # Auto-claim suggested task
-python -m di_effect_cli.agents.cli focus --claim
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" focus --claim
 
 # Run autopilot loop
-python -m di_effect_cli.agents.cli autopilot --json-lines
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" autopilot --json-lines
 ```
 
 ---
@@ -59,10 +59,10 @@ python -m di_effect_cli.agents.cli autopilot --json-lines
 
 ```bash
 # Plan commit only
-python -m di_effect_cli.agents.cli commit --plan --json
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" commit --plan --json
 
 # Execute commit
-python -m di_effect_cli.agents.cli commit --json
+python -m di_effect_cli.agents.cli --agent "$AGENT_ID" commit --json
 ```
 
 ---
