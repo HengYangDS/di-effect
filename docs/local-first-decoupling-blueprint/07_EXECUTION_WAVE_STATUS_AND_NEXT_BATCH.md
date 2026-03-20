@@ -267,6 +267,14 @@
    `python -m scripts.run.run_work_tracking_stability_window --run-id w3_batch3_live --run-daily-reconcile --required-runs 5 --max-allowed-drift 0 --require-ok-status ...`
    产物 `var/artifacts/work_tracking/stability_window/w3_batch3.live.json` 当前
    `status=pass`、`evaluated_runs=5`、`peak_drift=0`。
+1. 已完成 `planning/02/11` 语义修复并通过门禁：
+   旧主叙事命令已切换为 `agentic-team-gitlab`，
+   同步修正 OpenSpec 描述为工具能力语义（非伪目录语义）。
+1. 已完成规则层与 SSOT 索引的去 DECP 主叙事批次：
+   `rules/*` 与 `.githooks/commit-msg` 改为中性 control-plane 术语，
+   `15_HAOS_DECP_UNIFIED.md` 已重命名为
+   `15_HAOS_LEGACY_UNIFIED_BASELINE.md`，并完成
+   `REGISTRY/_meta/all_docs` 与跨文档引用链同步。
 
 验证状态：
 

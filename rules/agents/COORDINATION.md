@@ -1,4 +1,4 @@
-# Agent Coordination (DECP-2)
+# Agent Coordination (Control Plane)
 
 Purpose: Provide a single, durable coordination protocol for multi-agent work.
 

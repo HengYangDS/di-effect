@@ -66,9 +66,10 @@ If conflicts exist, obey the highest authority.
 
 ---
 
-## Coordination (DECP-2)
+## Coordination (Control Plane)
 
-- DECP-2 is the standard multi-agent workflow; see [rules/agents/COORDINATION.md](./COORDINATION.md).
+- Control-plane coordination is the standard multi-agent workflow; see
+  [rules/agents/COORDINATION.md](./COORDINATION.md).
 - Coordination state lives under `var/tools/agents/` and is the shared source of truth.
 
 ---

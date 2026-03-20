@@ -19,7 +19,7 @@ Autonomous execution is the default operating mode for agents in this repo. It m
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
 gates consistent.
 For system-level governance and rollout sequencing, see
-`docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`.
+`docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md`.
 For Docker FIRST runtime boundary and modernization sequencing, see
 `docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md`.
 For Temporal runtime operating model and recovery guidance, see

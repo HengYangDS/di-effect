@@ -11,9 +11,10 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 - When unexpected or non-self changes are detected in multi-agent work, keep/include them and
   proceed if safe; include untracked files only when configured; log the assumption instead of
   pausing for confirmation.
-- In multi-agent unattended runs, include unrelated and untracked changes by default using DECP-2 git
-  guardrails (`auto_include_unrelated`, `auto_include_untracked`, `allow_untracked`, `max_files`,
-  `max_lines`). Do not prompt; log assumptions only if the inclusion decision is ambiguous.
+- In multi-agent unattended runs, include unrelated and untracked changes by default using agentic
+  git guardrails (`auto_include_unrelated`, `auto_include_untracked`, `allow_untracked`,
+  `max_files`, `max_lines`). Do not prompt; log assumptions only if the inclusion decision is
+  ambiguous.
 - Prefer existing files over new ones; only add new files when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
   `rules/agents/`.
@@ -49,7 +50,7 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 ## Unattended Run Profile
 
 - Use RUN-53 and RUN-54 defaults for long unattended runs.
-- Prefer `.config/tooling/agents/profiles/unattended.toml` as the DECP-2 git profile, or keep
+- Prefer `.config/tooling/agents/profiles/unattended.toml` as the unattended git profile, or keep
   `.config/tooling/agents/git.unattended.toml` aligned with the same semantics.
 - Always provide `--evidence-tag <tag>` and store outputs under `var/evidence/<tag>/`.
 - Fail fast on `revisit=true` and surface the follow-up explicitly in the summary.

@@ -1,4 +1,4 @@
-# HAOS + DECP Unified Operating Model
+# HAOS Legacy Unified Operating Baseline
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
@@ -11,8 +11,8 @@
 
 ## Deprecation Notice (2026-03-17)
 
-This document is retained as a historical DECP-centric operating baseline. It is no longer the
-authoritative target-state design.
+This document is retained as a historical legacy control-plane operating baseline. It is no longer
+the authoritative target-state design.
 
 Authoritative replacement set:
 

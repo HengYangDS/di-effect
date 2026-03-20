@@ -7,15 +7,16 @@
 
 ## Migration Notice (2026-03-17)
 
-Some reference guides are transitional and still DECP-centric. For local-first decoupling and
-tool-boundary authority, use:
+Some reference guides are transitional and still legacy control-plane centric. For local-first
+decoupling and tool-boundary authority, use:
 
 1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
-2. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 
 ---
+
 ## Documents
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use
@@ -40,9 +41,9 @@ the parent file as the entry point.
 - [Format Selection Guide](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.
 - [Resource URI Migration Notice](14_RESOURCE_URI_MIGRATION_NOTICE.md): resource URI migration
   notice.
-- [HAOS + DECP Unified Operating Model](15_HAOS_DECP_UNIFIED.md): transitional DECP-centric model
-  retained for historical traceability; superseded by local-first decoupling blueprint for target
-  state.
+- [HAOS Legacy Unified Operating Baseline](15_HAOS_LEGACY_UNIFIED_BASELINE.md): transitional legacy
+  baseline retained for historical traceability; superseded by local-first decoupling blueprint for
+  target state.
 - [Autonomy Foundation Rollout](16_AUTONOMY_FOUNDATION_ROLLOUT.md): executable stage lanes,
   acceptance gates, and
   rollback paths.

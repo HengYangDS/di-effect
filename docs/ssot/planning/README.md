@@ -11,7 +11,7 @@
 
 Planning docs in this directory include both:
 
-1. Historical DECP-centric planning baselines.
+1. Historical legacy control-plane planning baselines.
 1. Current local-first decoupling target design.
 
 Active governance note:

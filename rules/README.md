@@ -45,7 +45,7 @@ Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in
 
 ## Coordination
 
-- DECP-2 is the standard coordination protocol; see
+- Control-plane coordination is the standard protocol; see
   [rules/agents/COORDINATION.md](./agents/COORDINATION.md).
 - Coordination state is stored under `var/tools/agents/`.
 

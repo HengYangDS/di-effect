@@ -292,7 +292,7 @@ owner: <team_or_role>
 
 必须处理：
 
-1. `docs/ssot/guides/reference/15_HAOS_DECP_UNIFIED.md`（重写为去 DECP 版本）
+1. `docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md`（重写为去 DECP 版本）
 1. `docs/ssot/planning/02/*` 中涉及 TaskMaster/SpecKitty/GSD/DECP 的条目
 1. `scripts/README.md`、`tools/README.md` 等入口文档中的旧机制描述
 1. skills 文档中历史 DECP 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
