@@ -104,3 +104,22 @@
 1. 不恢复周报/月报目标体系。
 1. 不引入新的 control-plane 私有旁路。
 1. 不修改历史 handoff 文件内容（仅对新产物生效）。
+
+---
+
+## 6. 实跑证据（2026-03-20）
+
+1. `code_change`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id stage1_stage2_live_smoke`
+   - 结果：`status=pass`，`failed_count=0`
+1. `control_plane_risk`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id stage1_stage2_live_control_plane_risk`
+   - 结果：`status=pass`，`failed_count=0`
+1. `high_risk_or_regression`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id stage1_stage2_live_high_risk`
+   - 结果：`status=pass`，`failed_count=0`
+
+统一证据路径：
+
+1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`

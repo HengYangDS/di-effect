@@ -117,6 +117,8 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 ## 5. 下一步
 
-1. 固化为定时巡检作业（例如 daily 或 release 前预检）。
-1. 结合稳定窗口策略，设定 `required_runs` 连续通过阈值。
-1. 继续推进文档深治批次，清理剩余历史叙事残留。
+1. 纳入 `control_plane_risk` 与 `high_risk_or_regression` 触发链路，
+   作为“问题触发时的一键验收”而不是周期性任务。
+1. 继续收敛执行入口：优先通过 `run_problem_triggered_acceptance` 调度，
+   直接运行单脚本仅保留为迁移期兼容路径。
+1. 迁移窗口结束后，删除文档中已标注废弃的手工拼接命令示例。

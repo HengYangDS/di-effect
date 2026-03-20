@@ -350,6 +350,11 @@
    `capture_rollout_checkpoint` 新增 `recovery_commands`，
    handoff 新增 `Evidence References/Spec References/Recommended Commands`；
    `run_cutover_stage_rollout` 已接入 stage-specific rollback/recovery 与失败 blocker 明细。
+1. 已完成三类触发链路实跑复验（全部 `status=pass`）：
+   `stage1_stage2_live_smoke`（`code_change`）、
+   `stage1_stage2_live_control_plane_risk`（`control_plane_risk`）、
+   `stage1_stage2_live_high_risk`（`high_risk_or_regression`）；
+   证据写入 `var/artifacts/autonomy/problem_triggered_acceptance/latest.json` 与 `index.ndjson`。
 
 验证状态：
 
@@ -416,6 +421,11 @@
 1. （已完成）阶段 2：handoff 可恢复性硬化已落地（含恢复命令与证据章节）。
 1. JetBrains Air：当前因无 macOS 机器，状态固定为 `aborted_no_macos_host`；
    不作为当前窗口执行项。
+1. （进行中）执行入口收敛：
+   将 `run_problem_triggered_acceptance` 固化为默认执行入口，
+   并把历史“手工拼接命令”路径统一标注为迁移期兼容路径。
+1. （待执行）迁移窗口收口：
+   迁移窗口结束后删除已标注废弃的手工入口残留文档片段与调用示例。
 
 ---
 
