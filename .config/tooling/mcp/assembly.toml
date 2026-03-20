@@ -31,7 +31,6 @@ gate_stages = ["plan", "edit", "validate", "release"]
 # Profiles checked by contract scripts by default.
 contract_profiles = [
   "default",
-  "gitlab-first",
   "docs-memory",
   "agentic-memory",
   "agentic-team",
@@ -135,10 +134,6 @@ description = "YouTrack issue lifecycle integration."
 components = ["shared_core", "memory_base"]
 description = "Default foundation stack."
 
-[providers.foundation.gitlab_first]
-components = ["gitlab_shared"]
-description = "GitLab-first foundation stack."
-
 [providers.docs.none]
 components = []
 description = "No docs overlay."
@@ -197,16 +192,6 @@ skills = "none"
 work_tracking = "none"
 data_platform = "none"
 
-[profiles."gitlab-first"]
-description = "GitLab-first profile."
-[profiles."gitlab-first".providers]
-foundation = "gitlab_first"
-docs = "none"
-memory = "none"
-skills = "none"
-work_tracking = "none"
-data_platform = "none"
-
 [profiles."docs-memory"]
 description = "Docs + semantic memory profile."
 [profiles."docs-memory".providers]
@@ -253,10 +238,6 @@ plan = ["di-effect-ssot", "di-effect-runbook"]
 edit = ["di-effect-ssot", "filesystem"]
 validate = ["di-effect-ssot", "di-effect-agents"]
 release = ["di-effect-agents", "di-effect-runbook"]
-
-[gate.provider.foundation.gitlab_first]
-plan = ["gitlab"]
-release = ["gitlab"]
 
 [gate.provider.docs.context_local]
 plan = ["context7", "docs-mcp-server"]

@@ -60,7 +60,7 @@ _MCP_STRICT_FORBIDDEN_PATTERNS = (
     (
         'hardcoded MCP profile literal',
         re.compile(
-            r"['\"](agentic-core|agentic-verify|agentic-memory|agentic-team|agentic-team-gitlab|docs-memory|data-platform|gitlab-first)['\"]"
+            r"['\"](agentic-core|agentic-verify|agentic-memory|agentic-team|agentic-team-gitlab|docs-memory|data-platform)['\"]"
         ),
     ),
     (

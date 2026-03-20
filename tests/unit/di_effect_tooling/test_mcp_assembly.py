@@ -49,7 +49,18 @@ def test_profile_resources_default_and_docs_memory():
         'mcp.docs.shared.json',
         'mcp.memory.shared.json',
     )
-    assert assembly.profile_resources('gitlab-first') == ('mcp.gitlab.shared.json',)
+
+
+def test_profile_resources_agentic_team_gitlab_includes_gitlab_overlay():
+    assembly = load_mcp_assembly(root=_repo_root())
+    assert assembly.profile_resources('agentic-team-gitlab') == (
+        'mcp.shared.json',
+        'mcp.memory-base.shared.json',
+        'mcp.docs.shared.json',
+        'mcp.memory.shared.json',
+        'mcp.skills.shared.json',
+        'mcp.gitlab.shared.json',
+    )
 
 
 def test_gate_required_servers_match_agentic_memory_plan():
@@ -91,16 +102,6 @@ def test_gate_required_servers_match_agentic_team_release():
 def test_gate_required_servers_match_agentic_team_gitlab_release():
     assembly = load_mcp_assembly(root=_repo_root())
     required = list(assembly.resolve_gate_required_servers('agentic-team-gitlab', 'release'))
-    assert required == [
-        'di-effect-agents',
-        'di-effect-runbook',
-        'gitlab',
-    ]
-
-
-def test_gate_required_servers_match_gitlab_first_release():
-    assembly = load_mcp_assembly(root=_repo_root())
-    required = list(assembly.resolve_gate_required_servers('gitlab-first', 'release'))
     assert required == [
         'di-effect-agents',
         'di-effect-runbook',

@@ -122,7 +122,7 @@ def test_resolve_mcp_profile_accepts_alias():
 def test_build_work_provider_guard_command_require_ready():
     command = module._build_work_provider_guard_command(  # noqa: SLF001
         provider='gitlab',
-        mcp_profile='gitlab-first',
+        mcp_profile='agentic-team-gitlab',
         require_ready=True,
         enforce_single_master_lock=True,
         allow_adapter_work_provider=False,
@@ -131,7 +131,7 @@ def test_build_work_provider_guard_command_require_ready():
     assert '--provider' in command
     assert 'gitlab' in command
     assert '--mcp-profile' in command
-    assert 'gitlab-first' in command
+    assert 'agentic-team-gitlab' in command
     assert '--require-ready' in command
     assert '--enforce-single-master' in command
     assert '--disallow-adapter-mode' in command

@@ -119,9 +119,7 @@ def test_collect_issues_passes_when_contract_is_consistent(tmp_path, monkeypatch
     monkeypatch.setattr(
         module,
         'load_mcp_assembly',
-        lambda root: _FakeAssembly(
-            {'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack', 'gitlab-first': 'none'}
-        ),
+        lambda root: _FakeAssembly({'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack'}),
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -147,9 +145,7 @@ def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
     monkeypatch.setattr(
         module,
         'load_mcp_assembly',
-        lambda root: _FakeAssembly(
-            {'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack', 'gitlab-first': 'none'}
-        ),
+        lambda root: _FakeAssembly({'agentic-team-gitlab': 'gitlab', 'agentic-team': 'youtrack'}),
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('DI_EFFECT_YOUTRACK_PROJECT' in issue for issue in issues)

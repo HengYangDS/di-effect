@@ -69,14 +69,14 @@ def test_resolve_shared_overlay_raises_for_unknown_profile():
         )
 
 
-def test_resolve_shared_overlay_gitlab_profile_contains_gitlab_server():
+def test_resolve_shared_overlay_agentic_team_gitlab_contains_gitlab_server():
     root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
         str(root),
         'python',
         shared_config=None,
         skip_shared=False,
-        profile='gitlab-first',
+        profile='agentic-team-gitlab',
     )
     assert 'gitlab' in payload['mcpServers']
 

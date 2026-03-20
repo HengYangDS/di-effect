@@ -129,7 +129,7 @@ def test_build_work_provider_command_require_ready():
     command = run_agentic_workflow._build_work_provider_command(  # noqa: SLF001
         provider='gitlab',
         require_ready=True,
-        mcp_profile='gitlab-first',
+        mcp_profile='agentic-team-gitlab',
         enforce_single_master_lock=True,
         allow_adapter_work_provider=False,
     )
@@ -140,7 +140,7 @@ def test_build_work_provider_command_require_ready():
     assert '--provider' in command
     assert 'gitlab' in command
     assert '--mcp-profile' in command
-    assert 'gitlab-first' in command
+    assert 'agentic-team-gitlab' in command
     assert '--require-ready' in command
     assert '--enforce-single-master' in command
     assert '--disallow-adapter-mode' in command
@@ -606,7 +606,7 @@ def test_write_summary_includes_control_plane_payload(tmp_path):
         workflow_id='wf-2',
         trace_id='trace-2',
         policy_profile='supervised',
-        mcp_profile='gitlab-first',
+        mcp_profile='agentic-team-gitlab',
         work_provider='gitlab',
         runtime_provider='control_plane',
         runtime_provider_native=False,
