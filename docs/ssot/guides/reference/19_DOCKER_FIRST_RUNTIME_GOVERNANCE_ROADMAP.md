@@ -48,7 +48,7 @@ Runtime process inventory (container):
 
 - PID 1: container init + autonomy entrypoint.
 - PID 7: `python -m scripts.maintenance.manage_temporal_schedules apply ...` (reconcile loop).
-- Active child lane example (live):
+- Active child lane example (optional when dirty poll is explicitly enabled):
   - `python -m scripts.maintenance.run_autonomous_if_dirty --once --profile daily --continue-on-failure`
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
   - policy/check runners spawned by evolve lanes (for example `scripts/run/run_policy.py --fast`).
@@ -59,12 +59,13 @@ Runtime process inventory (container):
 Scheduler jobs (current):
 
 - `single_agent_cycle`
-- `dirty_poll`
 - `learning_tune`
 - `learning_ingest`
 - `learning_memory_maintenance`
+- `dirty_poll` (optional; default disabled)
 - Managed Temporal schedule scope:
-  `single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance`.
+  `single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance`
+  (default) plus optional `dirty_poll`.
 - Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 

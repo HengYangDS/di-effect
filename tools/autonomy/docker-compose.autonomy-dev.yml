@@ -82,7 +82,7 @@ services:
       AUTONOMY_DIRTY_POLL_MINUTES: ${AUTONOMY_DIRTY_POLL_MINUTES:-10}
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
       AUTONOMY_TEMPORAL_ENABLED: ${AUTONOMY_TEMPORAL_ENABLED:-true}
-      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
+      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
       AUTONOMY_TEMPORAL_ADDRESS: ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233}
       AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-default}
       AUTONOMY_TEMPORAL_TASK_QUEUE: ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}
@@ -99,7 +99,7 @@ services:
         ${AUTONOMY_TEMPORAL_NAMESPACE:-default} --task-queue
         ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
         ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
-        ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,dirty_poll,learning_tune,learning_ingest,learning_memory_maintenance}
+        ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
         --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
         ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
         --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --dirty-poll-minutes

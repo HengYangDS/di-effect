@@ -58,6 +58,12 @@ KNOWN_JOB_NAMES = (
     'learning_memory_maintenance',
 )
 UNSUPPORTED_JOB_NAMES = ('single_agent_cycle_once',)
+DEFAULT_ENABLED_JOB_NAMES = (
+    'single_agent_cycle',
+    'learning_tune',
+    'learning_ingest',
+    'learning_memory_maintenance',
+)
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
 
 _DEFAULTS = SimpleNamespace(
@@ -67,13 +73,13 @@ _DEFAULTS = SimpleNamespace(
     task_queue='di-effect-command',
     workflow_name='di-effect.command',
     schedule_prefix='di-effect-autonomy',
-    temporal_jobs=','.join(KNOWN_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
+    temporal_jobs=','.join(DEFAULT_ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
     profile='daily',
     cycle_stage='full',
     verify_mode='fast',
     cycle_dry_run=False,
     interval_minutes=30,
-    enable_dirty_poll=True,
+    enable_dirty_poll=False,
     dirty_poll_minutes=10,
     enable_learning=True,
     learning_minutes=180,

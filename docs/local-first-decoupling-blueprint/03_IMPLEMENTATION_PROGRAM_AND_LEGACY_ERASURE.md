@@ -286,7 +286,7 @@ owner: <team_or_role>
 
 必须处理：
 
-1. `tools/agentic/Dockerfile`（移除 taskmaster/speckitty/gsd stage）
+1. `tools/agentic/Dockerfile`（移除 legacy 外部工具编排相关 stage）
 1. `tools/agentic/docker-compose.agentic-tools.yml`（移除对应 service）
 1. `scripts/checks/check_agentic_toolchain_runtime.py`（更新 required/forbidden token）
 1. `.config/env/tools/.env.tools.example`（清理旧组件变量）
@@ -334,7 +334,7 @@ owner: <team_or_role>
 建议扫描命令（示意）：
 
 ```powershell
-git grep -n -I -E "legacy-control-plane|control_plane|decp-|legacy task orchestrator|task-master-ai|legacy parallel spec runner|spec-kitty|\\bGSD\\b|\\bgsd\\b" -- packages scripts tools docs skills .config
+git grep -n -I -E "<legacy-token-bundle>" -- packages scripts tools docs skills .config
 ```
 
 预期：返回 0 命中（活跃面）。

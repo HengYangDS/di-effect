@@ -89,19 +89,19 @@
 
 统计日期：2026-03-17（`git grep` 全仓）
 
-| 关键词                                     | 命中文件数 |
-| ------------------------------------------ | ---------- |
-| `legacy-control-plane/control_plane/decp-` | 104        |
-| `legacy task orchestrator/task-master-ai`  | 26         |
-| `legacy parallel spec runner/spec-kitty`   | 20         |
-| `OpenSpec/openspec`                        | 43         |
-| `DocOS/docos`                              | 28         |
-| `legacy projection token`                  | 29         |
-| `legacy goal synthesis adapter/gsd`        | 13         |
-| `YouTrack/youtrack`                        | 47         |
-| `GitLab/gitlab`                            | 143        |
-| `autonomy`                                 | 100        |
-| `Docker-first`                             | 46         |
+| 关键词                                    | 命中文件数 |
+| ----------------------------------------- | ---------- |
+| `legacy control-plane token family`       | 104        |
+| `legacy task orchestrator/task-master-ai` | 26         |
+| `legacy parallel spec runner/spec-kitty`  | 20         |
+| `OpenSpec/openspec`                       | 43         |
+| `DocOS/docos`                             | 28         |
+| `legacy projection token`                 | 29         |
+| `legacy goal-synthesis token family`      | 13         |
+| `YouTrack/youtrack`                       | 47         |
+| `GitLab/gitlab`                           | 143        |
+| `autonomy`                                | 100        |
+| `Docker-first`                            | 46         |
 
 补充观察：
 
