@@ -36,7 +36,7 @@ ssot_refs: []
 ## Validation
 
 - `python -m ruff format packages/di-effect-cli/src/di_effect_cli/agents scripts/maintenance/discover_refactor_opportunities.py scripts/maintenance/discover_skill_opportunities.py scripts/maintenance/run_destructive_refactor_lane.py scripts/maintenance/tune_skill_sync_policy.py scripts/ops/bootstrap_agentic_team_workspace.py`
-- `python -m scripts.run.run_markdown_format docs/CONTRIBUTING.md docs/local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md docs/release/CHANGELOG.md docs/research/haos_operating_model_v1.md docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md docs/ssot/planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md scripts/README.md changes/active/2026-03-19-control-plane-terminology-sweep-and-provider-test-alignment.md`
+- `python -m scripts.run.run_markdown_format docs/CONTRIBUTING.md docs/local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md docs/release/CHANGELOG.md docs/research/legacy_control_plane_operating_model_v1.md docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md docs/ssot/planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md scripts/README.md changes/active/2026-03-19-control-plane-terminology-sweep-and-provider-test-alignment.md`
 - `python -m scripts.maintenance.update_doc_auto_blocks`
 - `python -m scripts.run.run_doc_checks_fast`
 - `python -m scripts.run.run_policy --mode fast --changed-only`
@@ -54,9 +54,9 @@ ssot_refs: []
 - tests/unit/di_effect_tooling/test_work_tracking_provider.py
 - docs/CONTRIBUTING.md
 - docs/local-first-decoupling-blueprint/\*
-- docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md
+- docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
-- docs/research/haos_operating_model_v1.md
+- docs/research/legacy_control_plane_operating_model_v1.md
 - scripts/README.md
 
 ---

@@ -96,7 +96,7 @@
 | `legacy parallel spec runner/spec-kitty`   | 20         |
 | `OpenSpec/openspec`                        | 43         |
 | `DocOS/docos`                              | 28         |
-| `HAOS/haos`                                | 29         |
+| `legacy projection token`                  | 29         |
 | `legacy goal synthesis adapter/gsd`        | 13         |
 | `YouTrack/youtrack`                        | 47         |
 | `GitLab/gitlab`                            | 143        |

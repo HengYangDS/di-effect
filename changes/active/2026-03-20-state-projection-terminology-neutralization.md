@@ -3,7 +3,7 @@ id: CHG-20260320-state-projection-terminology-neutralization
 status: accepted
 owner: unassigned
 date: 2026-03-20
-summary: Neutralize residual HAOS naming in active control-plane code paths by converging on state_projection contracts.
+summary: Neutralize residual legacy projection naming in active control-plane code paths by converging on state_projection contracts.
 links:
   spec:
   decision:
@@ -14,9 +14,9 @@ ssot_refs: []
 
 ## Summary
 
-- Renamed active control-plane projection APIs from `haos*` to `state_projection*`.
-- Updated diagnostics/status payload keys from `haos` to `state_projection`.
-- Updated board rendering labels from `HAOS projection` / `haos:` to neutral `State projection` / `projection:`.
+- Renamed active control-plane projection APIs from legacy-prefixed symbols to `state_projection*`.
+- Updated diagnostics/status payload keys to the neutral `state_projection` contract.
+- Updated board rendering labels from legacy projection wording to neutral `State projection` / `projection:`.
 - Updated coordination runbook wording and unit tests to match the new neutral terminology.
 
 ---
@@ -43,7 +43,7 @@ ssot_refs: []
 ## Risks
 
 - Low to medium:
-  - External scripts that parse old `haos` payload keys may break if they were not updated.
+  - External scripts that parse legacy projection payload keys may break if they were not updated.
   - Operator familiarity cost during short transition window.
 - Mitigations:
   - Unit tests updated for payload and board-output assertions.
@@ -61,7 +61,7 @@ ssot_refs: []
 
 ## Rollback
 
-- Revert the terminology-neutralization commit(s), restoring `haos*` symbols and payload keys.
+- Revert the terminology-neutralization commit(s), restoring legacy projection symbols and payload keys.
 - Rerun:
   - `python -m pytest -q --no-cov tests/unit/di_effect_cli/test_agents_commands.py tests/unit/di_effect_cli/test_agents_core.py`
   - `python -m scripts.run.run_doc_checks_fast`
@@ -71,7 +71,7 @@ ssot_refs: []
 
 ## Migration Notes
 
-- Internal consumers: update references from `haos` to `state_projection`.
+- Internal consumers: update references from legacy projection keys to `state_projection`.
 - Human-readable board output now uses `State projection` / `projection:` labels.
 - No data migration required.
 

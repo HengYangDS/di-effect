@@ -47,7 +47,7 @@ All Docs
    ../release/README
    ../release/RELEASE_NOTES_v0.3.0
    ../research/README
-   ../research/haos_operating_model_v1
+   ../research/legacy_control_plane_operating_model_v1
    ../research/platform/governance/01_products/README
    ../research/platform/governance/01_products/batch
    ../research/platform/governance/01_products/consumer_mapping
@@ -866,7 +866,7 @@ All Docs
    ../ssot/guides/reference/12_SPEC_WORKFLOW
    ../ssot/guides/reference/13_FORMAT_SELECTION_GUIDE
    ../ssot/guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
-   ../ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE
+   ../ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE
    ../ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT
    ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
    ../ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF

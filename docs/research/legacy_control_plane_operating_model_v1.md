@@ -1,4 +1,4 @@
-# HAOS Operating Model v1 (Draft)
+# Legacy Control-Plane Operating Model v1 (Draft)
 
 - Status: Draft
 - Last Updated: 2026-03-03
@@ -39,7 +39,7 @@ and full traceability.
 
 ## 3. Control Plane Architecture
 
-HAOS is organized into six planes:
+The legacy control-plane model is organized into six planes:
 
 1. Governance Plane: SSOT/ADR/rules/policy profiles.
 1. Planning Plane: task intake, decomposition, scoring, dependencies.
@@ -128,7 +128,7 @@ Example knobs (per profile):
 
 ```json
 {
-  "tag": "haos_20260303_x1",
+  "tag": "legacy_cp_20260303_x1",
   "assumptions_path": "var/evidence/<tag>/assumptions.json",
   "logs": ["policy.log", "tests.log"],
   "artifacts": ["metrics.json", "summary.txt"],
@@ -146,7 +146,7 @@ Keep `events.log` as append-only JSONL. Extend with stable envelope fields.
 {
   "event_id": "uuid-v7",
   "ts": "2026-03-03T08:30:00Z",
-  "trace_id": "haos-<session-id>",
+  "trace_id": "agentic-<session-id>",
   "actor": {
     "kind": "human|agent|system",
     "id": "codex-a1",
@@ -319,7 +319,7 @@ Phase 4 (Week 11-12):
 
 ---
 
-## 13. Definition of Done for HAOS v1
+## 13. Definition of Done for Legacy Control-Plane v1
 
 1. No contradictory autonomy rules across docs/config.
 1. All agent runs carry contract + trace_id + evidence tag.

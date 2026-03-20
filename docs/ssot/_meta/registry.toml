@@ -6805,15 +6805,15 @@ notes = "Resource URI migration notice"
 
 [[documents]]
 doc_id = "DOC-GUIDE-170"
-path = "guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md"
-title = "HAOS Legacy Unified Operating Baseline"
+path = "guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md"
+title = "Legacy Control-Plane Unified Operating Baseline"
 type = "guide"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "HAOS legacy unified operating baseline"
+notes = "Legacy control-plane unified operating baseline"
 
 [[documents]]
 doc_id = "DOC-GUIDE-171"

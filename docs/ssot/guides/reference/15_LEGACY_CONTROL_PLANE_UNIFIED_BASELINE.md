@@ -1,4 +1,4 @@
-# HAOS Legacy Unified Operating Baseline
+# Legacy Control-Plane Unified Operating Baseline
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
@@ -33,7 +33,7 @@ Interpretation rule:
 This document records the previous normative operating model for human + agents execution in this
 repo.
 
-- `HAOS` defines governance, contracts, gates, and learning loops.
+- Legacy control-plane baseline semantics define governance, contracts, gates, and learning loops.
 - `control-plane` was used as runtime coordination kernel and automation execution path.
 - `MCP` provides cross-agent and cross-IDE interoperability.
 - `SKILLS` provide reusable, tested operational knowledge.
@@ -44,12 +44,12 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 ## Layered Architecture
 
-1. Governance Plane (`HAOS`): policy profiles, SSOT/ADR rules, approval gates.
-1. Contract Plane (`HAOS`): task/change/evidence contracts and required fields.
+1. Governance Plane (`legacy control-plane baseline`): policy profiles, SSOT/ADR rules, approval gates.
+1. Contract Plane (`legacy control-plane baseline`): task/change/evidence contracts and required fields.
 1. Runtime Plane (`control-plane`): events, claims, locks, doctor/focus/watch/autopilot/commit.
-1. Validation Plane (`HAOS` + `control-plane`): policy/test/doc gates and commit plan policy.
+1. Validation Plane (`legacy baseline` + `control-plane`): policy/test/doc gates and commit plan policy.
 1. Memory Plane (`MCP` + `SKILLS`): cross-session recall and knowledge promotion.
-1. Learning Plane (`HAOS`): metrics, failure taxonomy, and threshold tuning.
+1. Learning Plane (`legacy control-plane baseline`): metrics, failure taxonomy, and threshold tuning.
 
 ---
 
@@ -135,7 +135,7 @@ Backward compatibility rule:
 
 Runtime source statuses remain `now`, `next`, `blocked`, `done`.
 
-HAOS control states are projected from runtime events:
+Projected task states are derived from runtime events:
 
 1. `intake`
 1. `ready`
@@ -151,8 +151,8 @@ HAOS control states are projected from runtime events:
 Projection rule:
 
 - Keep control-plane storage compact.
-- Derive HAOS states from event families and gate outcomes.
-- Surface projected HAOS counts in `doctor` summary and board snapshots for operator visibility.
+- Derive projected states from event families and gate outcomes.
+- Surface projected state counts in `doctor` summary and board snapshots for operator visibility.
 
 ---
 

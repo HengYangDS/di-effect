@@ -28,14 +28,14 @@
 
 ## 3. 冲突矩阵（首批）
 
-| 路径                                                            | 冲突点                                                                                                      | 动作                                                        | 状态   |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------ |
-| `docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md` | 把 legacy-control-plane 叙事当作当前规范主线                                                                | 改为 `Deprecated (Transitional Baseline)`，增加替代权威指针 | 已完成 |
-| `docs/ssot/guides/reference/README.md`                          | 仍把 15 号文档描述为通用统一模型                                                                            | 增加迁移说明，标注该文档为过渡基线                          | 已完成 |
-| `docs/ssot/planning/README.md`                                  | 多处条目默认 legacy control-plane/legacy task orchestrator/legacy parallel spec runner 叙事且未标注历史属性 | 增加迁移说明，补充权威指向，标注历史条目                    | 已完成 |
-| `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`                | “无外部 CLI”说法与当前 OpenSpec/SpecKit 工具边界冲突                                                        | 改为 CLI-first，补 OpenSpec 官方目录 vs repo-local 目录边界 | 已完成 |
-| `scripts/README.md`                                             | 关键机会链路描述直接绑定历史控制面任务模型                                                                  | 改为 provider-agnostic 术语并加入迁移说明                   | 已完成 |
-| `tools/README.md`                                               | `tools/agentic` 被描述为常态主路径                                                                          | 标注为 legacy transitional 组件并声明目标移除               | 已完成 |
+| 路径                                                                     | 冲突点                                                                                                      | 动作                                                        | 状态   |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------ |
+| `docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md` | 把 legacy-control-plane 叙事当作当前规范主线                                                                | 改为 `Deprecated (Transitional Baseline)`，增加替代权威指针 | 已完成 |
+| `docs/ssot/guides/reference/README.md`                                   | 仍把 15 号文档描述为通用统一模型                                                                            | 增加迁移说明，标注该文档为过渡基线                          | 已完成 |
+| `docs/ssot/planning/README.md`                                           | 多处条目默认 legacy control-plane/legacy task orchestrator/legacy parallel spec runner 叙事且未标注历史属性 | 增加迁移说明，补充权威指向，标注历史条目                    | 已完成 |
+| `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`                         | “无外部 CLI”说法与当前 OpenSpec/SpecKit 工具边界冲突                                                        | 改为 CLI-first，补 OpenSpec 官方目录 vs repo-local 目录边界 | 已完成 |
+| `scripts/README.md`                                                      | 关键机会链路描述直接绑定历史控制面任务模型                                                                  | 改为 provider-agnostic 术语并加入迁移说明                   | 已完成 |
+| `tools/README.md`                                                        | `tools/agentic` 被描述为常态主路径                                                                          | 标注为 legacy transitional 组件并声明目标移除               | 已完成 |
 
 ---
 

@@ -20,7 +20,7 @@ For current execution contracts, use these authoritative sources first:
 
 - `docs/local-first-decoupling-blueprint/`
 - `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`
-- `docs/ssot/guides/reference/15_HAOS_LEGACY_UNIFIED_BASELINE.md` (deprecation boundary and migration constraints)
+- `docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md` (deprecation boundary and migration constraints)
 
 Legacy terms found in this folder (for example `legacy task orchestrator`, `legacy parallel spec runner`, `legacy goal synthesis adapter`) are treated as:
 

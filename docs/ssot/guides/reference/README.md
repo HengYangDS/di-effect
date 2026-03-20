@@ -41,7 +41,7 @@ the parent file as the entry point.
 - [Format Selection Guide](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.
 - [Resource URI Migration Notice](14_RESOURCE_URI_MIGRATION_NOTICE.md): resource URI migration
   notice.
-- [HAOS Legacy Unified Operating Baseline](15_HAOS_LEGACY_UNIFIED_BASELINE.md): transitional legacy
+- [Legacy Control-Plane Unified Operating Baseline](15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md): transitional legacy
   baseline retained for historical traceability; superseded by local-first decoupling blueprint for
   target state.
 - [Autonomy Foundation Rollout](16_AUTONOMY_FOUNDATION_ROLLOUT.md): executable stage lanes,
