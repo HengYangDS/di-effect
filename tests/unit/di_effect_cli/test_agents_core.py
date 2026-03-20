@@ -182,7 +182,7 @@ def test_state_build_and_counts(monkeypatch):
     assert state_mod.task_exists('task-1') is True
 
 
-def test_State projection_projection_states():
+def test_state_projection_states():
     tasks = {
         't-intake': {
             'id': 't-intake',

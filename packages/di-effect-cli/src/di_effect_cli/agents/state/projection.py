@@ -1,6 +1,6 @@
-"""State projection helpers for control-plane runtime state.
+"""Task-state projection helpers for control-plane runtime state.
 
-Responsibility: Project State projection control states from compact control-plane tasks/claims/events.
+Responsibility: Project task states from compact control-plane tasks/claims/events.
 Usage: Call build_state_projection() from board/doctor views.
 Boundary: Pure projection logic; no persistence or side effects.
 """
@@ -56,7 +56,7 @@ def build_state_projection(
     claims: Dict[str, Dict[str, Any]],
     events: List[Dict[str, Any]],
 ) -> Dict[str, Dict[str, Any]]:
-    """Project State projection control states for each task.
+    """Project task states for each task.
 
     Args:
         tasks (Dict[str, Dict[str, Any]]): Runtime task map.
@@ -83,13 +83,13 @@ def build_state_projection(
 
 
 def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, int]:
-    """Return counts by State projection projected state.
+    """Return counts by projected task state.
 
     Args:
         projection (Dict[str, Dict[str, Any]]): Projection mapping keyed by task id.
 
     Returns:
-        Dict[str, int]: Counts keyed by State projection state.
+        Dict[str, int]: Counts keyed by projected task state.
     """
     counts = cast(Dict[str, int], dict.fromkeys(STATE_PROJECTION_ORDER, 0))
     for entry in projection.values():
@@ -103,7 +103,7 @@ def state_projection_warnings(
     tasks: Dict[str, Dict[str, Any]],
     projection: Dict[str, Dict[str, Any]],
 ) -> List[str]:
-    """Return warnings derived from State projection.
+    """Return warnings derived from task-state projection.
 
     Args:
         tasks (Dict[str, Dict[str, Any]]): Runtime task map keyed by task id.

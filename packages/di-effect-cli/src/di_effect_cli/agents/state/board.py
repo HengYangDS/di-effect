@@ -1,4 +1,4 @@
-"""control-plane board rendering.
+"""Control-plane board rendering.
 
 Responsibility: Render the control-plane board view from tasks, claims, and heartbeats.
 Usage: Call sync_board() to regenerate board.md.
@@ -62,7 +62,10 @@ def sync_board() -> None:
     lines.append(
         'State projection: {0}'.format(
             ', '.join(
-                ['{0}={1}'.format(state, projection_counts[state]) for state in STATE_PROJECTION_ORDER]
+                [
+                    '{0}={1}'.format(state, projection_counts[state])
+                    for state in STATE_PROJECTION_ORDER
+                ]
             )
         )
     )

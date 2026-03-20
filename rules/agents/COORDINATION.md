@@ -118,7 +118,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Automation
 
 - `doctor`: health checks and suggestions (supports `--json`/`--json-lines`).
-  - JSON summary includes State projection counts in `summary.State projection`.
+  - JSON summary includes task-state projection counts in `summary.state_projection`.
 - `focus`: recommend a next task; add `--claim` to auto-claim; `--json`/`--json-lines` for machine
   output.
 - `doctor --json-lines`: emit JSONL (single-line JSON) summary output.
@@ -133,7 +133,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 - `autopilot`: hands-free mode that keeps claims alive, auto-claims the best next task, and syncs
   files from `git status` (set `--no-sync-files` to disable). Use `--auto-release-idle` with
   `--release-after-min` and `--release-status` to auto-release idle tasks when git is clean.
-  - Board output includes per-task `projection:` projection and top-line State projection aggregate counts.
+  - Board output includes per-task `projection:` state and top-line task-state projection aggregates.
 - `commit`: policy-aware git commit (and optional push) with task/claim guardrails, file limits, and
   branch strategy.
 - `commit --plan --json`: output a machine-readable commit plan without writing to git.
