@@ -1173,23 +1173,25 @@ def _read_skill_names_from_file(path: Path) -> List[str]:
     """Read curated skill names from text file."""
     if not path.exists():
         return []
-    names: List[str] = []
     raw = read_text(path, encoding='utf-8-sig')
-    for line in raw.splitlines():
-        candidate = line.strip()
-        if not candidate or candidate.startswith('#'):
-            continue
-        names.append(candidate)
-    return names
+    return _normalize_skill_name_rows(raw.splitlines(), allow_comments=True)
 
 
 def _parse_csv_skills(value: str) -> List[str]:
     """Parse comma-separated skill names."""
+    return _normalize_skill_name_rows(value.split(','), allow_comments=False)
+
+
+def _normalize_skill_name_rows(rows: Sequence[str], *, allow_comments: bool) -> List[str]:
+    """Normalize candidate skill-name rows by trimming and filtering empties/comments."""
     names: List[str] = []
-    for token in value.split(','):
-        candidate = token.strip()
-        if candidate:
-            names.append(candidate)
+    for raw in rows:
+        candidate = str(raw or '').strip()
+        if not candidate:
+            continue
+        if allow_comments and candidate.startswith('#'):
+            continue
+        names.append(candidate)
     return names
 
 

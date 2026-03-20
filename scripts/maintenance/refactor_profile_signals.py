@@ -483,26 +483,50 @@ def _collect_dry_duplicate_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect DRY duplicate-function-body signals."""
-    return structural_signals.collect_dry_duplicate_signals(profiles)
+    return _collect_structural_family_signals(
+        profiles,
+        collector_name='collect_dry_duplicate_signals',
+    )
 
 
 def _collect_semantic_clone_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect cross-file semantic-clone clusters for abstraction/unification opportunities."""
-    return structural_signals.collect_semantic_clone_signals(profiles)
+    return _collect_structural_family_signals(
+        profiles,
+        collector_name='collect_semantic_clone_signals',
+    )
 
 
 def _collect_solid_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect SOLID/SRP structural signals for oversized responsibility surfaces."""
-    return structural_signals.collect_solid_signals(profiles)
+    return _collect_structural_family_signals(
+        profiles,
+        collector_name='collect_solid_signals',
+    )
 
 
 def _collect_shim_reexport_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect no-deprecated/no-shim signals."""
-    return structural_signals.collect_shim_reexport_signals(profiles)
+    return _collect_structural_family_signals(
+        profiles,
+        collector_name='collect_shim_reexport_signals',
+    )
+
+
+def _collect_structural_family_signals(
+    profiles: Sequence[Dict[str, object]],
+    *,
+    collector_name: str,
+) -> List[Dict[str, object]]:
+    """Dispatch one structural-signal collector by function name."""
+    collector = getattr(structural_signals, collector_name, None)
+    if not callable(collector):
+        return []
+    return list(collector(profiles))
 
 
 def _collect_mece_fragmentation_signals(
