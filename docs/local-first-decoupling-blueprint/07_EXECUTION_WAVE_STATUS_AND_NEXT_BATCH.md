@@ -63,11 +63,14 @@
 
 ### E：ready queue convergence（持续推进中）
 
-1. 已闭环并推送 3 个 ready 项：
+1. 已闭环并推送 6 个 ready 项：
    1. `refactor-3152b7923add`：拆分 `resource_tool` health 执行子模块（提交：`e859763f`）。
    1. `skill-opp-coordination-9f3645ac`：补齐控制面 `AGENT_ID/--agent` 强约束（提交：`b892f766`）。
    1. `skill-opp-skills-platform-deee38f1`：补齐 `--work-provider control_plane` 与命令漂移防护（提交：`a8259a35`）。
-1. 控制面投影已收敛到：`ready=21`、`merged=26`。
+   1. `skill-opp-quality-gates-be091882`：强化 changed-only 质量门禁分层（提交：`7bcf6ffe`）。
+   1. `skill-opp-feature-delivery-cbe49560`：强化 feature delivery 的 changed-scope 优先执行顺序（提交：`312dceea`）。
+   1. `skill-opp-docs-governance-a9914424`：补齐 `update_doc_auto_blocks` 漂移修复路径（提交：`3f4b5db6`）。
+1. 控制面投影已收敛到：`ready=18`、`merged=29`。
 
 ---
 
@@ -89,10 +92,10 @@
 
 ### E：ready 队列收敛（进行中）
 
-1. 最新控制面投影：`ready=21`、`merged=26`。
+1. 最新控制面投影：`ready=18`、`merged=29`。
 1. 已执行 skill/refactor 收敛同步：
-   1. refactor 同步本轮 `planned=0`（全量已是 `already_open` 或低分跳过）。
-   1. skill 同步本轮 `planned=1`，并完成该槽位及 skills-platform 槽位实装收敛。
+   1. refactor 同步仍为 `planned=0`（当前主要为存量 long-tail 机会）。
+   1. skills-evolution ready 存量已完成清空（5 个机会项全部收口到 merged）。
 1. 下一批重点：继续对 `ready` 项做“执行/降权/关闭”分流，优先压降 refactor 存量长尾。
 
 ### G：最终验收与冻结（待 E 后执行）
