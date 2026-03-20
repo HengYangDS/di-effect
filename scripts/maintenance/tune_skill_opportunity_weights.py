@@ -966,49 +966,47 @@ def _tune_scoring(
 
 def _sync_feedback_overall(sync_feedback_metrics: Optional[Dict[str, object]]) -> Dict[str, object]:
     """Return normalized sync feedback overall bucket."""
-    if not isinstance(sync_feedback_metrics, dict):
-        return {}
-    overall = sync_feedback_metrics.get('overall')
-    if isinstance(overall, dict):
-        return overall
-    return {}
+    return _feedback_overall_bucket(sync_feedback_metrics)
 
 
 def _sync_feedback_domains(
     sync_feedback_metrics: Optional[Dict[str, object]],
 ) -> Dict[str, Dict[str, object]]:
     """Return normalized per-domain sync feedback buckets."""
-    if not isinstance(sync_feedback_metrics, dict):
-        return {}
-    domains = sync_feedback_metrics.get('domains')
-    if not isinstance(domains, dict):
-        return {}
-    normalized: Dict[str, Dict[str, object]] = {}
-    for domain, bucket in domains.items():
-        if isinstance(bucket, dict):
-            normalized[str(domain)] = bucket
-    return normalized
+    return _feedback_domain_buckets(sync_feedback_metrics)
 
 
 def _causality_feedback_overall(
     causality_feedback_metrics: Optional[Dict[str, object]],
 ) -> Dict[str, object]:
     """Return normalized causality feedback overall bucket."""
-    if not isinstance(causality_feedback_metrics, dict):
-        return {}
-    overall = causality_feedback_metrics.get('overall')
-    if isinstance(overall, dict):
-        return overall
-    return {}
+    return _feedback_overall_bucket(causality_feedback_metrics)
 
 
 def _causality_feedback_domains(
     causality_feedback_metrics: Optional[Dict[str, object]],
 ) -> Dict[str, Dict[str, object]]:
     """Return normalized per-domain causality feedback buckets."""
-    if not isinstance(causality_feedback_metrics, dict):
+    return _feedback_domain_buckets(causality_feedback_metrics)
+
+
+def _feedback_overall_bucket(metrics: Optional[Dict[str, object]]) -> Dict[str, object]:
+    """Return normalized overall feedback bucket from a metrics payload."""
+    if not isinstance(metrics, dict):
         return {}
-    domains = causality_feedback_metrics.get('domains')
+    overall = metrics.get('overall')
+    if isinstance(overall, dict):
+        return overall
+    return {}
+
+
+def _feedback_domain_buckets(
+    metrics: Optional[Dict[str, object]],
+) -> Dict[str, Dict[str, object]]:
+    """Return normalized per-domain feedback buckets from a metrics payload."""
+    if not isinstance(metrics, dict):
+        return {}
+    domains = metrics.get('domains')
     if not isinstance(domains, dict):
         return {}
     normalized: Dict[str, Dict[str, object]] = {}

@@ -1155,49 +1155,12 @@ def _build_gitlab_description(
     status: str,
 ) -> str:
     """Build deterministic GitLab issue description for one task payload."""
-    goal = str(getattr(payload, 'goal', '') or '').strip() or 'No explicit goal provided.'
-    acceptance_rows = _normalize_acceptance(getattr(payload, 'acceptance', []))
-    files = str(getattr(payload, 'files', '') or '').strip()
-    lines = [
-        '<!-- di-effect-work-item:{0} -->'.format(task_id),
-        '',
-        '## Goal',
-        goal,
-        '',
-        '## Acceptance',
-    ]
-    if acceptance_rows:
-        for item in acceptance_rows:
-            lines.append('- {0}'.format(item))
-    else:
-        lines.append('- No explicit acceptance criteria provided.')
-    lines.extend(
-        [
-            '',
-            '## Metadata',
-            '- provider: gitlab',
-            '- task_id: `{0}`'.format(task_id),
-            '- status: `{0}`'.format(status),
-        ]
+    return _build_work_item_description(
+        provider='gitlab',
+        payload=payload,
+        task_id=task_id,
+        status=status,
     )
-    scope = str(getattr(payload, 'scope', '') or '').strip()
-    if scope:
-        lines.append('- scope: `{0}`'.format(scope))
-    owner = str(getattr(payload, 'owner', '') or '').strip()
-    if owner:
-        lines.append('- owner: `{0}`'.format(owner))
-    risk_budget = str(getattr(payload, 'risk_budget', '') or '').strip()
-    if risk_budget:
-        lines.append('- risk_budget: `{0}`'.format(risk_budget))
-    commit_type = str(getattr(payload, 'commit_type', '') or '').strip()
-    if commit_type:
-        lines.append('- commit_type: `{0}`'.format(commit_type))
-    priority = str(getattr(payload, 'priority', '') or '').strip()
-    if priority:
-        lines.append('- priority: `{0}`'.format(priority))
-    if files:
-        lines.extend(['', '## Files', '- `{0}`'.format(files)])
-    return '\n'.join(lines).rstrip() + '\n'
 
 
 def _build_youtrack_tags(
@@ -1262,9 +1225,36 @@ def _build_youtrack_description(
     status: str,
 ) -> str:
     """Build deterministic YouTrack issue description for one task payload."""
+    return _build_work_item_description(
+        provider='youtrack',
+        payload=payload,
+        task_id=task_id,
+        status=status,
+    )
+
+
+def _build_work_item_description(
+    *,
+    provider: str,
+    payload: SimpleNamespace,
+    task_id: str,
+    status: str,
+) -> str:
+    """Build deterministic issue description for one task payload/provider.
+
+    Args:
+        provider (str): Provider token to embed in metadata.
+        payload (SimpleNamespace): Work-item payload namespace.
+        task_id (str): Stable task identifier.
+        status (str): Normalized work-item status.
+
+    Returns:
+        str: Markdown issue description.
+    """
     goal = str(getattr(payload, 'goal', '') or '').strip() or 'No explicit goal provided.'
     acceptance_rows = _normalize_acceptance(getattr(payload, 'acceptance', []))
     files = str(getattr(payload, 'files', '') or '').strip()
+    provider_token = str(provider).strip().lower() or 'unknown'
     lines = [
         '<!-- di-effect-work-item:{0} -->'.format(task_id),
         '',
@@ -1282,7 +1272,7 @@ def _build_youtrack_description(
         [
             '',
             '## Metadata',
-            '- provider: youtrack',
+            '- provider: {0}'.format(provider_token),
             '- task_id: `{0}`'.format(task_id),
             '- status: `{0}`'.format(status),
         ]
