@@ -125,7 +125,7 @@ Primary scaling knobs:
 
 - Increase worker replica count (`temporal-worker`) for queue throughput.
 - Separate heavy lanes into dedicated task queues when contention appears.
-- Tune schedule intervals per lane (`dirty_poll`, `learning_*`) rather than adding host timers.
+- Tune schedule intervals per lane (`single_agent_cycle`, `learning_*`) rather than adding host timers.
 - Enforce failure-rate and running-workflow thresholds via `manage_temporal_runtime doctor`.
 
 Preferred modernization path:

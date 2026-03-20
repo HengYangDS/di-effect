@@ -77,8 +77,6 @@ _DEFAULTS = SimpleNamespace(
     verify_mode=manage_temporal_schedules._DEFAULTS.verify_mode,
     cycle_dry_run=manage_temporal_schedules._DEFAULTS.cycle_dry_run,
     interval_minutes=manage_temporal_schedules._DEFAULTS.interval_minutes,
-    enable_dirty_poll=manage_temporal_schedules._DEFAULTS.enable_dirty_poll,
-    dirty_poll_minutes=manage_temporal_schedules._DEFAULTS.dirty_poll_minutes,
     enable_learning=manage_temporal_schedules._DEFAULTS.enable_learning,
     learning_minutes=manage_temporal_schedules._DEFAULTS.learning_minutes,
     execution_timeout_seconds=manage_temporal_schedules._DEFAULTS.execution_timeout_seconds,
@@ -120,15 +118,6 @@ def run(  # noqa: PLR0913
     verify_mode: str = typer.Option(_DEFAULTS.verify_mode, '--verify-mode'),
     cycle_dry_run: bool = typer.Option(_DEFAULTS.cycle_dry_run, '--cycle-dry-run'),
     interval_minutes: int = typer.Option(_DEFAULTS.interval_minutes, '--interval-minutes', min=1),
-    enable_dirty_poll: bool = typer.Option(
-        _DEFAULTS.enable_dirty_poll,
-        '--enable-dirty-poll/--disable-dirty-poll',
-    ),
-    dirty_poll_minutes: int = typer.Option(
-        _DEFAULTS.dirty_poll_minutes,
-        '--dirty-poll-minutes',
-        min=1,
-    ),
     enable_learning: bool = typer.Option(
         _DEFAULTS.enable_learning,
         '--enable-learning/--disable-learning',
@@ -204,8 +193,6 @@ def run(  # noqa: PLR0913
         verify_mode=verify_mode,
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
-        enable_dirty_poll=enable_dirty_poll,
-        dirty_poll_minutes=dirty_poll_minutes,
         enable_learning=enable_learning,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
@@ -373,8 +360,6 @@ def _run_temporal_action(
     temporal_args.verify_mode = str(args.verify_mode)
     temporal_args.cycle_dry_run = bool(args.cycle_dry_run)
     temporal_args.interval_minutes = int(args.interval_minutes)
-    temporal_args.enable_dirty_poll = bool(args.enable_dirty_poll)
-    temporal_args.dirty_poll_minutes = int(args.dirty_poll_minutes)
     temporal_args.enable_learning = bool(args.enable_learning)
     temporal_args.learning_minutes = int(args.learning_minutes)
     temporal_args.execution_timeout_seconds = int(args.execution_timeout_seconds)

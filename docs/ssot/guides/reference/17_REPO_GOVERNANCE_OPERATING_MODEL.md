@@ -504,7 +504,6 @@ Full script file list:
 - `scripts/maintenance/process_lifecycle.py`
 - `scripts/maintenance/rebalance_docs.py`
 - `scripts/maintenance/record_quality_trends.py`
-- `scripts/maintenance/run_autonomous_if_dirty.py`
 - `scripts/maintenance/run_destructive_refactor_lane.py`
 - `scripts/maintenance/run_diff_validation.py`
 - `scripts/maintenance/run_autonomy_full_rollout.py`

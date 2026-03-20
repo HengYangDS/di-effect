@@ -129,7 +129,7 @@ def test_run_auto_signals_can_recommend_temporal(monkeypatch, tmp_path: Path) ->
                 ),
                 json.dumps(
                     {
-                        'name': 'dirty_poll',
+                        'name': 'learning_ingest',
                         'started_at': '2026-03-06T00:30:00Z',
                         'finished_at': '2026-03-06T00:42:00Z',
                         'exit_code': 1,

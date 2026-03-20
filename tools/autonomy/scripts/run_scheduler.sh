@@ -5,9 +5,7 @@ PROFILE="${AUTONOMY_PROFILE:-daily}"
 CYCLE_STAGE="${AUTONOMY_CYCLE_STAGE:-full}"
 VERIFY_MODE="${AUTONOMY_VERIFY_MODE:-fast}"
 INTERVAL_MINUTES="${AUTONOMY_INTERVAL_MINUTES:-30}"
-DIRTY_POLL_MINUTES="${AUTONOMY_DIRTY_POLL_MINUTES:-10}"
 LEARNING_MINUTES="${AUTONOMY_LEARNING_MINUTES:-180}"
-DIRTY_POLL_ENABLED="${AUTONOMY_ENABLE_DIRTY_POLL:-false}"
 LEARNING_ENABLED="${AUTONOMY_ENABLE_LEARNING:-true}"
 TEMPORAL_ENABLED="${AUTONOMY_TEMPORAL_ENABLED:-true}"
 TEMPORAL_JOBS="${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}"
@@ -31,10 +29,6 @@ python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('tem
   || pip install --user "temporalio>=1.8,<2"
 
 while true; do
-  DIRTY_POLL_FLAG="--enable-dirty-poll"
-  case "$(printf '%s' "${DIRTY_POLL_ENABLED}" | tr '[:upper:]' '[:lower:]')" in
-    0|false|no|off) DIRTY_POLL_FLAG="--disable-dirty-poll" ;;
-  esac
   LEARNING_FLAG="--enable-learning"
   case "$(printf '%s' "${LEARNING_ENABLED}" | tr '[:upper:]' '[:lower:]')" in
     0|false|no|off) LEARNING_FLAG="--disable-learning" ;;
@@ -50,8 +44,6 @@ while true; do
     --cycle-stage "${CYCLE_STAGE}" \
     --verify-mode "${VERIFY_MODE}" \
     --interval-minutes "${INTERVAL_MINUTES}" \
-    "${DIRTY_POLL_FLAG}" \
-    --dirty-poll-minutes "${DIRTY_POLL_MINUTES}" \
     "${LEARNING_FLAG}" \
     --learning-minutes "${LEARNING_MINUTES}" \
     --execution-timeout-seconds "${TEMPORAL_EXECUTION_TIMEOUT_SECONDS}" \

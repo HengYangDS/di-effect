@@ -89,8 +89,7 @@ Manual human window lock:
 
 - Humans can temporarily block unattended commit/push flows by creating
   `var/tools/autonomous/locks/manual-window.lock`.
-- While the lock exists, `run_autonomous_if_dirty` skips triggering autonomous runs and
-  `autonomous_evolve --commit` skips auto-commit.
+- While the lock exists, unattended `autonomous_evolve --commit` skips auto-commit.
 - Remove the lock after manual operations complete to re-enable unattended commit flow.
 
 Break-glass:

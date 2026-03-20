@@ -86,9 +86,6 @@ Migration note (2026-03-17):
   `var/tools/mcp/events.jsonl`.
 - `scripts/maintenance/harden_collaboration.py`: discover reproducibility/collaboration hardening
   opportunities and optionally apply safe fixes (`--apply --refresh-cli-metadata`).
-- `scripts/maintenance/run_autonomous_if_dirty.py`: poll git status and trigger
-  `autonomous_evolve --commit` only when changes are detected (supports commit retries and optional
-  `--no-verify` fallback forwarding).
 - `scripts/maintenance/autonomous_evolve.py`: unattended maintenance/sync cycle; emits
   `autonomous-evolve.json` summary and `skill-opportunity-causality.json` in evidence directory to
   trace weight-delta vs ranking-delta causality for skill evolution, including persistent

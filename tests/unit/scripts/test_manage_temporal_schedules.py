@@ -36,10 +36,9 @@ def test_resolve_schedule_specs_filters_unsupported_once_job():
     ]
 
 
-def test_resolve_schedule_specs_respects_dirty_and_learning_flags():
+def test_resolve_schedule_specs_respects_learning_flag():
     args = _args(
-        temporal_jobs='single_agent_cycle,dirty_poll,learning_tune',
-        enable_dirty_poll=False,
+        temporal_jobs='single_agent_cycle,learning_tune',
         enable_learning=False,
     )
     specs, _ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
@@ -87,9 +86,9 @@ def test_build_temporal_schedule_sets_workflow_id():
     ):
         pytest.skip('temporalio schedule types unavailable')
     args = _args()
-    spec = {'job_name': 'dirty_poll', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
+    spec = {'job_name': 'learning_tune', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
-    assert schedule.action.id == 'di-effect-autonomy-dirty-poll-workflow'
+    assert schedule.action.id == 'di-effect-autonomy-learning-tune-workflow'
 
 
 def test_build_cycle_command_uses_stage_flag():

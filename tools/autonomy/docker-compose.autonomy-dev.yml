@@ -79,7 +79,6 @@ services:
       AUTONOMY_VERIFY_MODE: ${AUTONOMY_VERIFY_MODE:-fast}
       AUTONOMY_INTERVAL_MINUTES: ${AUTONOMY_INTERVAL_MINUTES:-30}
       AUTONOMY_HEARTBEAT_SECONDS: ${AUTONOMY_HEARTBEAT_SECONDS:-45}
-      AUTONOMY_DIRTY_POLL_MINUTES: ${AUTONOMY_DIRTY_POLL_MINUTES:-10}
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
       AUTONOMY_TEMPORAL_ENABLED: ${AUTONOMY_TEMPORAL_ENABLED:-true}
       AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
@@ -102,8 +101,7 @@ services:
         ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
         --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
         ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
-        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --dirty-poll-minutes
-        ${AUTONOMY_DIRTY_POLL_MINUTES:-10} --learning-minutes
+        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --learning-minutes
         ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds
         ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-1800} --start-timeout-seconds
         3 --allow-missing --allow-paused

@@ -52,7 +52,6 @@ except Exception:  # pragma: no cover - runtime dependency
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 KNOWN_JOB_NAMES = (
     'single_agent_cycle',
-    'dirty_poll',
     'learning_tune',
     'learning_ingest',
     'learning_memory_maintenance',
@@ -79,8 +78,6 @@ _DEFAULTS = SimpleNamespace(
     verify_mode='fast',
     cycle_dry_run=False,
     interval_minutes=30,
-    enable_dirty_poll=False,
-    dirty_poll_minutes=10,
     enable_learning=True,
     learning_minutes=180,
     execution_timeout_seconds=1800,
@@ -118,15 +115,6 @@ def run(  # noqa: PLR0913
     interval_minutes: int = typer.Option(
         _DEFAULTS.interval_minutes,
         '--interval-minutes',
-        min=1,
-    ),
-    enable_dirty_poll: bool = typer.Option(
-        _DEFAULTS.enable_dirty_poll,
-        '--enable-dirty-poll/--disable-dirty-poll',
-    ),
-    dirty_poll_minutes: int = typer.Option(
-        _DEFAULTS.dirty_poll_minutes,
-        '--dirty-poll-minutes',
         min=1,
     ),
     enable_learning: bool = typer.Option(
@@ -175,8 +163,6 @@ def run(  # noqa: PLR0913
         verify_mode=verify_mode,
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
-        enable_dirty_poll=enable_dirty_poll,
-        dirty_poll_minutes=dirty_poll_minutes,
         enable_learning=enable_learning,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
@@ -504,15 +490,6 @@ def _resolve_schedule_specs(
                 command=_build_cycle_command(args),
             )
         )
-    if bool(args.enable_dirty_poll) and 'dirty_poll' in selected_set:
-        specs.append(
-            _schedule_spec(
-                args=args,
-                job_name='dirty_poll',
-                every_minutes=int(args.dirty_poll_minutes),
-                command=_build_dirty_poll_command(args),
-            )
-        )
     if bool(args.enable_learning):
         if 'learning_tune' in selected_set:
             specs.append(
@@ -591,19 +568,6 @@ def _build_cycle_command(args: SimpleNamespace) -> List[str]:
     if bool(args.cycle_dry_run):
         command.append('--dry-run')
     return command
-
-
-def _build_dirty_poll_command(args: SimpleNamespace) -> List[str]:
-    """Build dirty poll command."""
-    return [
-        sys.executable,
-        '-m',
-        'scripts.maintenance.run_autonomous_if_dirty',
-        '--once',
-        '--profile',
-        str(args.profile).strip().lower(),
-        '--continue-on-failure',
-    ]
 
 
 def _build_learning_tune_command() -> List[str]:
