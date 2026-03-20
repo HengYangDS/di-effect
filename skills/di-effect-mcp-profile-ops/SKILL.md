@@ -20,7 +20,7 @@ commands.
 1. Use `agentic-team` when YouTrack-backed role coordination is required.
 1. Use `data-platform` (or alias `agentic-verify`) for live data checks.
 1. Use `agentic-team-gitlab` when GitLab MCP integration is required.
-1. Keep `gitlab-first` only for legacy compatibility checks.
+1. Keep the legacy GitLab compatibility profile only for migration checks.
 1. Install and render configuration.
 1. Install selected profile into local client configs.
 1. Render merged config to inspect effective servers before troubleshooting.

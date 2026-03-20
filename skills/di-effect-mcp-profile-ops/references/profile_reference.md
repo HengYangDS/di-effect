@@ -11,7 +11,6 @@
 | `agentic-team-gitlab` | Agentic memory + GitLab work-provider alignment  |
 | `data-platform`       | Data-platform verification (DB-focused overlays) |
 | `agentic-verify`      | Alias of `data-platform`                         |
-| `gitlab-first`        | Legacy GitLab compatibility profile              |
 
 ---
 

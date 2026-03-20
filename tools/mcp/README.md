@@ -163,9 +163,7 @@ Use the built-in GitLab profile:
 
 `python -m di_effect_tooling.mcp install --profile agentic-team-gitlab`
 
-Legacy compatibility profile still exists:
-
-`python -m di_effect_tooling.mcp install --profile gitlab-first`
+Legacy GitLab compatibility profile is retained for migration audits and internal checks only.
 
 Or use the example overlay file directly:
 
