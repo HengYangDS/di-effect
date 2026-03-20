@@ -11,6 +11,7 @@ from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -295,24 +296,29 @@ def _build_report(  # noqa: PLR0913
     layering_signals = _collect_layer_boundary_signals(python_profiles)
     style_signals = _collect_style_drift_signals(python_profiles)
 
-    _merge_signals(catalog, size_signals)
-    _merge_signals(catalog, churn_signals)
-    _merge_signals(catalog, coverage_signals)
+    _merge_signal_batches(
+        catalog,
+        [
+            size_signals,
+            churn_signals,
+            coverage_signals,
+            cross_platform_signals,
+            ssot_shadow_signals,
+            ssot_churn_overlap_signals,
+            dry_signals,
+            semantic_clone_signals,
+            solid_signals,
+            shim_signals,
+            mece_signals,
+            interface_signals,
+            ir_signals,
+            rust_signals,
+            layering_signals,
+            style_signals,
+        ],
+    )
     if quality_signal is not None:
         _merge_signals(catalog, [quality_signal])
-    _merge_signals(catalog, cross_platform_signals)
-    _merge_signals(catalog, ssot_shadow_signals)
-    _merge_signals(catalog, ssot_churn_overlap_signals)
-    _merge_signals(catalog, dry_signals)
-    _merge_signals(catalog, semantic_clone_signals)
-    _merge_signals(catalog, solid_signals)
-    _merge_signals(catalog, shim_signals)
-    _merge_signals(catalog, mece_signals)
-    _merge_signals(catalog, interface_signals)
-    _merge_signals(catalog, ir_signals)
-    _merge_signals(catalog, rust_signals)
-    _merge_signals(catalog, layering_signals)
-    _merge_signals(catalog, style_signals)
 
     opportunities = _finalize_opportunities(catalog)
     previous = _load_json(previous_report_path)
@@ -572,25 +578,24 @@ def _collect_interface_fragmentation_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect repeated public API symbol fragmentation (abstraction candidates)."""
-    return profile_signals._collect_interface_fragmentation_signals(
+    return _collect_profile_signals_with_domain(
+        profile_signals._collect_interface_fragmentation_signals,
         profiles,
-        classify_domain=_classify_domain,
     )
 
 
 def _collect_ir_substrate_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect IR substrate opportunities from cross-domain pipeline/schema surfaces."""
-    return profile_signals._collect_ir_substrate_signals(
-        profiles,
-        classify_domain=_classify_domain,
+    return _collect_profile_signals_with_domain(
+        profile_signals._collect_ir_substrate_signals, profiles
     )
 
 
 def _collect_rust_offload_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect Python hotspots suitable for Rust offload pilot."""
-    return profile_signals._collect_rust_offload_signals(
+    return _collect_profile_signals_with_domain(
+        profile_signals._collect_rust_offload_signals,
         profiles,
-        classify_domain=_classify_domain,
     )
 
 
@@ -598,18 +603,17 @@ def _collect_layer_boundary_signals(
     profiles: Sequence[Dict[str, object]],
 ) -> List[Dict[str, object]]:
     """Collect cross-layer dependency violations (boundary hardening opportunities)."""
-    return profile_signals._collect_layer_boundary_signals(
+    return _collect_profile_signals_with_domain(
+        profile_signals._collect_layer_boundary_signals,
         profiles,
-        classify_domain=_classify_domain,
         module_matches_prefix=_module_matches_prefix,
     )
 
 
 def _collect_style_drift_signals(profiles: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
     """Collect naming-style drift signals by directory."""
-    return profile_signals._collect_style_drift_signals(
-        profiles,
-        classify_domain=_classify_domain,
+    return _collect_profile_signals_with_domain(
+        profile_signals._collect_style_drift_signals, profiles
     )
 
 
@@ -708,6 +712,24 @@ def _merge_signals(
         actions = bucket['actions']
         if isinstance(actions, list) and action and action not in actions:
             actions.append(action)
+
+
+def _merge_signal_batches(
+    catalog: Dict[str, Dict[str, object]],
+    batches: Sequence[Iterable[Dict[str, object]]],
+) -> None:
+    """Merge multiple signal batches into catalog in deterministic input order."""
+    for batch in batches:
+        _merge_signals(catalog, batch)
+
+
+def _collect_profile_signals_with_domain(
+    collector: Callable[..., List[Dict[str, object]]],
+    profiles: Sequence[Dict[str, object]],
+    **kwargs: object,
+) -> List[Dict[str, object]]:
+    """Collect profile signals using shared domain classifier wiring."""
+    return collector(profiles, classify_domain=_classify_domain, **kwargs)
 
 
 def _finalize_opportunities(catalog: Dict[str, Dict[str, object]]) -> List[Dict[str, object]]:

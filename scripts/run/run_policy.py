@@ -643,6 +643,20 @@ def _resolve_non_semantic_naming_enabled(policy_mode: str) -> bool:
     )
 
 
+def _append_diff_window(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
+    """Append optional diff window flags in stable argument order."""
+    if base:
+        command.extend(['--base', base])
+    if head:
+        command.extend(['--head', head])
+
+
+def _append_changed_scope(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
+    """Append changed-only scope flags with optional diff window."""
+    command.append('--changed-only')
+    _append_diff_window(command, base=base, head=head)
+
+
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
@@ -676,20 +690,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
     if changed_only or not full_module_layout:
-        module_layout_command.append('--changed-only')
-        if base:
-            module_layout_command.extend(['--base', base])
-        if head:
-            module_layout_command.extend(['--head', head])
+        _append_changed_scope(module_layout_command, base=base, head=head)
     full_visibility = get_env_bool('DI_EFFECT_VISIBILITY_FULL', default=False) or (
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
     if changed_only or not full_visibility:
-        visibility_command.append('--changed-only')
-        if base:
-            visibility_command.extend(['--base', base])
-        if head:
-            visibility_command.extend(['--head', head])
+        _append_changed_scope(visibility_command, base=base, head=head)
     mermaid_command = [
         sys.executable,
         'scripts/checks/check_mermaid_render.py',
@@ -1131,19 +1137,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts.checks.check_non_semantic_naming',
     ]
     if changed_only:
-        non_semantic_naming_command.append('--changed-only')
-        if base:
-            non_semantic_naming_command.extend(['--base', base])
-        if head:
-            non_semantic_naming_command.extend(['--head', head])
+        _append_changed_scope(non_semantic_naming_command, base=base, head=head)
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
-        section_governance_command.append('--changed-only')
-        if base:
-            section_governance_command.extend(['--base', base])
-        if head:
-            section_governance_command.extend(['--head', head])
+        _append_changed_scope(section_governance_command, base=base, head=head)
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_FULL:
         section_governance_command.extend(
             [
@@ -1155,21 +1153,13 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     no_shims_command = [
         sys.executable,
         'scripts/checks/check_no_shims_or_deprecated.py',
-        '--changed-only',
     ]
-    if base:
-        no_shims_command.extend(['--base', base])
-    if head:
-        no_shims_command.extend(['--head', head])
+    _append_changed_scope(no_shims_command, base=base, head=head)
     format_selection_changed_command = [
         sys.executable,
         'scripts/checks/check_format_selection.py',
-        '--changed-only',
     ]
-    if base:
-        format_selection_changed_command.extend(['--base', base])
-    if head:
-        format_selection_changed_command.extend(['--head', head])
+    _append_changed_scope(format_selection_changed_command, base=base, head=head)
     format_selection_warning_command = [
         sys.executable,
         'scripts/checks/check_format_selection.py',
@@ -1178,30 +1168,18 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ty_baseline_check_command = [
         sys.executable,
         'scripts/checks/check_ty_baseline.py',
-        '--changed-only',
     ]
-    if base:
-        ty_baseline_check_command.extend(['--base', base])
-    if head:
-        ty_baseline_check_command.extend(['--head', head])
+    _append_changed_scope(ty_baseline_check_command, base=base, head=head)
     ty_baseline_report_command = [
         sys.executable,
         'scripts/maintenance/generate_ty_baseline_report.py',
-        '--changed-only',
     ]
-    if base:
-        ty_baseline_report_command.extend(['--base', base])
-    if head:
-        ty_baseline_report_command.extend(['--head', head])
+    _append_changed_scope(ty_baseline_report_command, base=base, head=head)
     ty_wave_plan_command = [
         sys.executable,
         'scripts/maintenance/plan_ty_debt_waves.py',
-        '--changed-only',
     ]
-    if base:
-        ty_wave_plan_command.extend(['--base', base])
-    if head:
-        ty_wave_plan_command.extend(['--head', head])
+    _append_changed_scope(ty_wave_plan_command, base=base, head=head)
     format_selection_full_strict = get_env_bool(_POLICY_FORMAT_FULL_STRICT_ENV, default=False)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
