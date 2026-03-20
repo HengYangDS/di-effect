@@ -301,6 +301,24 @@
    `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --report-path var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
    产物 `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
    当前为 `ok=true`，`failed_stages=0`（8 stages）。
+1. 已完成 DocOS 全批次治理复验并收口：
+   `python -m scripts.run.run_docos_rollout --mode apply/check --from batch-00 --to batch-06 --continue-on-error`
+   当前已通过，且 `docs/ssot/_meta/registry.toml` 完成 2026-03-20 同步。
+1. 已完成 P8 终局“零残留扫描”批次并全绿：
+   - `python -m scripts.checks.check_no_shims_or_deprecated`
+   - `python -m scripts.checks.check_legacy_selector_residue`
+   - `python -m scripts.checks.check_opaque_stage_markers`
+   - `python -m scripts.checks.check_no_backup_artifacts`
+   - `python -m scripts.checks.check_active_legacy_terms`
+   - `python -m scripts.checks.check_non_semantic_naming`
+1. 已完成 P8 终局主控切换演练（含 pre/post cutover bundle）：
+   `python -m scripts.run.run_work_tracking_master_switch_drill --primary-provider youtrack --secondary-provider gitlab --require-ready --exit-on-drift --mirror-dry-run --run-cutover-dry-run --cutover-stage release --cutover-no-check-live --cutover-strict-readiness --output-json var/artifacts/work_tracking/master_switch_drill/final.live.json --artifact-dir var/artifacts/work_tracking/master_switch_drill/runs/final`
+   当前 `status=pass`、`failed_count=0`。
+1. 已完成 P8 终局“新会话恢复”锚点采集（checkpoint + handoff）：
+   - `var/evidence/rollout/checkpoints/20260320T052422Z-p8-final-acceptance.json`
+   - `var/evidence/rollout/handoffs/20260320T052422Z-p8-final-acceptance.md`
+1. 已完成 P8 终局验收包文档并冻结执行基线：
+   `docs/local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`。
 
 验证状态：
 
@@ -349,13 +367,11 @@
 
 ---
 
-## W3（后续）
+## W3（已完成）
 
-1. 旧组件残留清除（legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter）在 `tools/agentic` 活跃运行栈已完成；
-   后续批次聚焦全仓其余活跃路径清理与历史归档压缩。
-1. DocOS 深度治理批次化执行（authoritative/operational/archive 裁剪）。
-1. 主控切换演练（YouTrack ↔ GitLab）和 10 分钟上下文恢复演练已完成首轮 live，
-   下一批聚焦“周期化巡检 + 阈值化判定”。
+1. 旧组件残留清除（legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter）在 `tools/agentic` 与活跃执行链路均已完成收口。
+1. DocOS 深度治理批次已执行并完成收口（`batch-00 -> batch-06`）。
+1. 主控切换演练（YouTrack ↔ GitLab）与新会话恢复 checkpoint/handoff 已完成终局批次复验并形成证据包。
 
 ---
 
@@ -364,9 +380,8 @@
 1. （已完成）将每日对账归档脚本接入调度入口（`run_daily_snapshots`）并补充运维操作手册。
 1. （已完成）对 GitLab runtime 适配器补齐联调证据（dry-run/apply 双路径 + 对账）。
    `agentic-team-gitlab` 已纳入 bootstrap/workflow 文档入口示例。
-1. 在文档入口持续替换“旧名词即现行机制”的表达，保留兼容备注但不再主叙述。
-1. （已完成首轮）推进 YouTrack 主控演练：以 `youtrack` 为 single-master
-   进行短窗口切换演习与回切验证；下一批转为周期巡检。
+1. （已完成）文档入口已持续替换“旧名词即现行机制”表达，并由 active-scope legacy gate 持续阻断回流。
+1. （已完成）YouTrack 主控演练已升级为终局批次复验并纳入周期巡检证据链。
 
 ---
 

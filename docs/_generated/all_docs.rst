@@ -33,6 +33,7 @@ All Docs
    ../local-first-decoupling-blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING
    ../local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP
    ../local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE
+   ../local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE
    ../local-first-decoupling-blueprint/README
    ../portal/README
    ../release/CHANGELOG
