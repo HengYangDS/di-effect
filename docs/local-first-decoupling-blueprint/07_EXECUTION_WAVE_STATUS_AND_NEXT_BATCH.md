@@ -342,6 +342,14 @@
    `check_active_legacy_terms`、
    `check_non_semantic_naming` 全绿；
    `run_docos_rollout --mode check --from batch-00 --to batch-06` 全绿。
+1. 已完成触发式统一执行入口：
+   新增 `scripts/run/run_problem_triggered_acceptance.py`，
+   支持 `code_change/control_plane_risk/high_risk_or_regression` 三类触发链路，
+   并统一输出 `latest/archive/index` 证据。
+1. 已完成 checkpoint/handoff 可恢复性硬化：
+   `capture_rollout_checkpoint` 新增 `recovery_commands`，
+   handoff 新增 `Evidence References/Spec References/Recommended Commands`；
+   `run_cutover_stage_rollout` 已接入 stage-specific rollback/recovery 与失败 blocker 明细。
 
 验证状态：
 
@@ -404,8 +412,10 @@
    输出命令结果、失败分类、修复建议与汇总行动项。
 1. （已完成）DocOS 深度治理：蓝图目录已收敛为“权威链路 + 历史证据链路”双入口。
 1. （已完成）零残留再收敛：legacy 术语与非语义命名检查集已重跑并通过。
+1. （已完成）阶段 1：触发式统一执行入口已落地（见 `21` 号文档与脚本实现）。
+1. （已完成）阶段 2：handoff 可恢复性硬化已落地（含恢复命令与证据章节）。
 1. JetBrains Air：当前因无 macOS 机器，状态固定为 `aborted_no_macos_host`；
-   不再作为近期执行项，后续仅在具备 macOS lane 后再恢复 `16` 号 runbook。
+   不作为当前窗口执行项。
 
 ---
 

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import os
+from types import SimpleNamespace
 
 from scripts.maintenance import run_cutover_stage_rollout
 
@@ -334,3 +335,39 @@ def test_build_command_env_skips_env_file_when_disabled(tmp_path):
             os.environ.pop('UNIT_TEST_ROLLOUT_ENV', None)
         else:
             os.environ['UNIT_TEST_ROLLOUT_ENV'] = previous
+
+
+def test_capture_stage_checkpoints_includes_blockers_and_recovery_commands(tmp_path, monkeypatch):
+    report_path = tmp_path / 'var/artifacts/autonomy/cutover_stage_rollout_report.test.json'
+    captured = []
+
+    def _fake_run_command(command, *, cwd, check, capture_output):  # noqa: ANN001
+        _ = (cwd, check, capture_output)
+        captured.append(list(command))
+        return SimpleNamespace(returncode=0, stdout='', stderr='')
+
+    monkeypatch.setattr(run_cutover_stage_rollout, 'run_command', _fake_run_command)
+    failures = run_cutover_stage_rollout._capture_stage_checkpoints(  # noqa: SLF001
+        root=tmp_path,
+        stages={'baseline_alignment': {'ok': False}},
+        records=[
+            {
+                'stage': 'baseline_alignment',
+                'label': 'doc checks',
+                'ok': False,
+                'command': ['python', '-m', 'scripts.run.run_doc_checks_fast'],
+                'exit_code': 1,
+                'expected_exit_codes': [0],
+            }
+        ],
+        report_path=report_path,
+        output_root='var/evidence/rollout',
+    )
+
+    assert failures == []
+    assert len(captured) == 1
+    command = captured[0]
+    assert '--blocked' in command
+    assert any('doc checks failed' in token for token in command)
+    assert '--recovery-command' in command
+    assert any('run_doc_checks_fast' in token for token in command)

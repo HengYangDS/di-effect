@@ -257,6 +257,7 @@ def _run(args: SimpleNamespace) -> int:
         checkpoint_failures = _capture_stage_checkpoints(
             root=root,
             stages=stages,
+            records=records,
             report_path=report_path,
             output_root=str(args.checkpoint_output_root),
         )
@@ -767,16 +768,20 @@ def _capture_stage_checkpoints(
     *,
     root: Path,
     stages: Dict[str, Dict[str, object]],
+    records: Sequence[Dict[str, object]],
     report_path: Path,
     output_root: str,
 ) -> List[str]:
     """Capture checkpoint/handoff per executed stage."""
     failures: List[str] = []
     ordered = [stage for stage in _STAGE_ORDER if stage in stages]
+    report_ref = report_path.relative_to(root).as_posix()
     for index, stage in enumerate(ordered):
         stage_payload = stages[stage]
         ok = bool(stage_payload.get('ok'))
         status = 'green' if ok else 'red'
+        stage_rows = [row for row in records if str(row.get('stage')) == stage]
+        failed_rows = [row for row in stage_rows if not bool(row.get('ok'))]
         next_stage = ordered[index + 1] if index + 1 < len(ordered) else ''
         if ok and next_stage:
             next_action = f'advance to {next_stage}'
@@ -794,22 +799,117 @@ def _capture_stage_checkpoints(
             '--next-action',
             next_action,
             '--evidence-ref',
-            report_path.relative_to(root).as_posix(),
+            report_ref,
             '--spec-ref',
             'docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
             '--spec-ref',
             'docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md',
+            '--work-item',
+            'cutover:{0}'.format(stage),
             '--output-root',
             output_root,
             '--handoff-last-step',
-            f'{stage} completed with status {status}',
+            _handoff_last_step(stage=stage, ok=ok, failed_rows=failed_rows),
             '--handoff-rollback-hint',
-            f'restore previous checkpoint and rerun {stage}',
+            _rollback_hint(stage=stage),
+            '--recovery-command',
+            _recovery_command_for_stage(stage=stage),
+            '--recovery-command',
+            _rerun_failed_stage_command(report_ref=report_ref),
         ]
+        for row in failed_rows:
+            command.extend(
+                [
+                    '--blocked',
+                    _blocked_reason_from_row(row),
+                    '--recovery-command',
+                    _format_command(row.get('command')),
+                ]
+            )
         result = run_command(command, cwd=root, check=False, capture_output=True)
         if int(result.returncode) != 0:
             failures.append(f'{stage}: checkpoint capture failed (exit={result.returncode})')
     return failures
+
+
+def _handoff_last_step(
+    *,
+    stage: str,
+    ok: bool,
+    failed_rows: Sequence[Dict[str, object]],
+) -> str:
+    """Build a stage-specific last-step message for handoff markdown."""
+    if ok:
+        return '{0} completed with status green'.format(stage)
+    if failed_rows:
+        labels = [str(row.get('label') or '').strip() for row in failed_rows]
+        trimmed = [label for label in labels if label]
+        if trimmed:
+            return '{0} failed at: {1}'.format(stage, ', '.join(trimmed))
+    return '{0} completed with status red'.format(stage)
+
+
+def _rollback_hint(stage: str) -> str:
+    """Return rollback hint scoped by stage."""
+    hints: Dict[str, str] = {
+        'baseline_alignment': 'Restore previous checkpoint and rerun baseline_alignment before continuing.',
+        'provider_readiness': 'Fix provider readiness blockers, then rerun provider_readiness with strict readiness enabled.',
+        'authority_lock': 'Re-apply single-master lock checks and rerun authority_lock.',
+        'runtime_enforcement': 'Re-enable runtime provider constraints and rerun runtime_enforcement.',
+        'docs_governance': 'Sync doc auto blocks/toctree, then rerun docs_governance.',
+        'drift_control': 'Resolve provider drift deltas and rerun drift_control.',
+        'legacy_erasure': 'Clear legacy marker regressions and rerun legacy_erasure.',
+        'operational_closeout': 'Run closeout gates again after upstream stage fixes.',
+    }
+    return hints.get(stage, 'Restore previous checkpoint and rerun {0}.'.format(stage))
+
+
+def _recovery_command_for_stage(*, stage: str) -> str:
+    """Return one recovery command tailored for the failed stage."""
+    commands: Dict[str, str] = {
+        'baseline_alignment': 'python -m scripts.run.run_doc_checks_fast',
+        'provider_readiness': 'python -m scripts.run.run_work_tracking_provider --require-ready',
+        'authority_lock': 'python -m scripts.checks.check_work_tracking_control_plane_lock --strict-readiness',
+        'runtime_enforcement': 'python -m scripts.run.run_policy --mode fast --changed-only',
+        'docs_governance': 'python -m scripts.run.run_doc_checks_fast',
+        'drift_control': 'python -m scripts.run.run_work_tracking_dual_track_reconcile --allow-drift',
+        'legacy_erasure': 'python -m scripts.checks.check_active_legacy_terms',
+        'operational_closeout': 'python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints',
+    }
+    return commands.get(stage, 'python -m scripts.run.run_policy --mode fast --changed-only')
+
+
+def _rerun_failed_stage_command(*, report_ref: str) -> str:
+    """Build rerun command for one stage-focused troubleshooting loop."""
+    return (
+        'python -m scripts.maintenance.run_cutover_stage_rollout --fast '
+        '--keep-going --capture-checkpoints --report-path {0} --fail-fast'
+    ).format(report_ref)
+
+
+def _blocked_reason_from_row(row: Dict[str, object]) -> str:
+    """Build blocked reason text from one failed command row."""
+    label = str(row.get('label') or 'unknown-step').strip()
+    exit_code = int(row.get('exit_code') or 0)
+    expected = row.get('expected_exit_codes')
+    expected_text = str(expected if isinstance(expected, list) else [0])
+    return '{0} failed (exit={1}, expected={2})'.format(label, exit_code, expected_text)
+
+
+def _format_command(raw: object) -> str:
+    """Render one command list into shell-friendly text."""
+    if not isinstance(raw, list):
+        return ''
+    parts: List[str] = []
+    for token in raw:
+        text = str(token or '').strip()
+        if not text:
+            continue
+        if ' ' in text or '\t' in text:
+            parts.append('"{}"'.format(text.replace('"', '\\"')))
+        else:
+            parts.append(text)
+    return ' '.join(parts)
 
 
 def _write_json(path: Path, payload: Dict[str, object]) -> None:

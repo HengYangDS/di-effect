@@ -235,7 +235,9 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
     blocked = work_ledger.get('blocked') if isinstance(work_ledger, dict) else []
     work_items = work_ledger.get('work_items') if isinstance(work_ledger, dict) else []
     in_progress = work_ledger.get('in_progress') if isinstance(work_ledger, dict) else []
-    recovery_commands = work_ledger.get('recovery_commands') if isinstance(work_ledger, dict) else []
+    recovery_commands = (
+        work_ledger.get('recovery_commands') if isinstance(work_ledger, dict) else []
+    )
     evidence_refs = (
         validation_ledger.get('evidence_refs') if isinstance(validation_ledger, dict) else []
     )
