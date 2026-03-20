@@ -323,6 +323,16 @@
    在当前 Windows 环境统一标记为 `deferred_by_platform`，
    并新增 macOS 实机验收 runbook：
    `docs/local-first-decoupling-blueprint/16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`。
+1. 已完成 Run Mode 运维文档化收口：
+   新增运行维护与 SLO 文档、周报模板、月度演练记录：
+   - `docs/local-first-decoupling-blueprint/17_RUN_MODE_OPERATIONS_AND_SLO.md`
+   - `docs/local-first-decoupling-blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md`
+   - `docs/local-first-decoupling-blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md`
+1. 已完成 2026-03 月度全链路彩排并通过：
+   - `run_daily_snapshots`（`snapshot_id=monthly_20260320`，含 work-tracking ops-cycle + master-switch snapshot）
+   - `run_work_tracking_stability_window`（`monthly_20260320_full`）
+   - `run_work_tracking_master_switch_drill`（`monthly_20260320.full`）
+   - `run_cutover_stage_rollout`（`cutover_stage_rollout_report.monthly_20260320.full.json`）
 
 验证状态：
 

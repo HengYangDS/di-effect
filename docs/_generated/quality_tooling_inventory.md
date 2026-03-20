@@ -1,15 +1,15 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-18T10:27:38Z
-- Policy steps: 114
-- Policy tools: 109
+- Generated at (UTC): 2026-03-20T06:05:05Z
+- Policy steps: 117
+- Policy tools: 111
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 94
 - just commands (quality): 204
 - lint config files: 23
 - uncovered check scripts: 18
-- uncovered run scripts: 28
+- uncovered run scripts: 33
 
 ---
 
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          105 |              7 |
-| full      |          110 |            102 |
-| scheduled |          111 |            110 |
+| local     |          106 |              7 |
+| full      |          111 |            103 |
+| scheduled |          113 |            112 |
 
 ---
 
@@ -51,6 +51,7 @@
 | Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py`                                                                                                                                                                |
 | Check Temporal runtime governance          | `scripts/checks/check_temporal_runtime_governance.py`       | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_runtime_governance.py`                                                                                                                                                  |
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,scheduled`       | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                                                                   |
+| Check active-scope legacy terms            | `scripts.checks.check_active_legacy_terms`                  | `scheduled`            | \`\`                                           | `python -m scripts.checks.check_active_legacy_terms`                                                                                                                                                          |
 | Check agentic workflow summary contract    | `scripts/checks/check_agentic_workflow_summary_contract.py` | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_agentic_workflow_summary_contract.py`                                                                                                                                            |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,scheduled`       | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                                                                    |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                                                                               |
@@ -89,6 +90,8 @@
 | Check module layout                        | `scripts/checks/check_module_layout.py`                     | \`\`                   | `python`                                       | `python scripts/checks/check_module_layout.py --changed-only --base HEAD --head HEAD`                                                                                                                         |
 | Check mypy                                 | `scripts/run/run_mypy.py`                                   | `scheduled`            | `pyproject,python`                             | `python scripts/run/run_mypy.py`                                                                                                                                                                              |
 | Check non-canonical artifact paths         | `scripts/checks/check_noncanonical_artifact_paths.py`       | `full,scheduled`       | `markdown`                                     | `python scripts/checks/check_noncanonical_artifact_paths.py`                                                                                                                                                  |
+| Check non-semantic naming                  | `scripts.checks.check_non_semantic_naming`                  | `full,scheduled`       | `text`                                         | `python -m scripts.checks.check_non_semantic_naming`                                                                                                                                                          |
+| Check non-semantic naming                  | `scripts.checks.check_non_semantic_naming`                  | \`\`                   | `text`                                         | `python -m scripts.checks.check_non_semantic_naming --changed-only --base HEAD --head HEAD`                                                                                                                   |
 | Check opportunity discovery scope          | `scripts/checks/check_opportunity_discovery_scope.py`       | `full,scheduled`       | `examples,packages,scripts,tests,tools`        | `python scripts/checks/check_opportunity_discovery_scope.py`                                                                                                                                                  |
 | Check optional dependency usage            | `scripts/checks/check_optional_dependencies.py`             | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_optional_dependencies.py`                                                                                                                                                        |
 | Check optional extras                      | `scripts/checks/check_optional_extras.py`                   | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_optional_extras.py`                                                                                                                                                              |
@@ -484,6 +487,7 @@
 - `scripts/run/run_mermaid_layout_compare.py`
 - `scripts/run/run_mermaid_render.py`
 - `scripts/run/run_mutation_tests.py`
+- `scripts/run/run_planning_archive_candidate_queue_dry_run.py`
 - `scripts/run/run_public_api_inventory.py`
 - `scripts/run/run_pyan.py`
 - `scripts/run/run_pydeps.py`
@@ -492,7 +496,11 @@
 - `scripts/run/run_work_tracking_cutover_dry_run.py`
 - `scripts/run/run_work_tracking_daily_reconcile.py`
 - `scripts/run/run_work_tracking_dual_track_reconcile.py`
+- `scripts/run/run_work_tracking_master_switch_drill.py`
+- `scripts/run/run_work_tracking_master_switch_snapshot.py`
+- `scripts/run/run_work_tracking_ops_cycle.py`
 - `scripts/run/run_work_tracking_provider.py`
+- `scripts/run/run_work_tracking_stability_window.py`
 - `scripts/run/run_work_tracking_state_mirror.py`
 - `scripts/run/run_wsgi_service.py`
 - `scripts/run/run_youtrack_channel_poc.py`
