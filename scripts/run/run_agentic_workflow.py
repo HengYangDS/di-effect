@@ -342,7 +342,7 @@ def run(  # noqa: PLR0913
     root = repo_root()
     env = dict(apply_pythonpath(root=root))
     workflow_id = _safe_id(args.evidence_tag or _utc_stamp())
-    trace_id = _safe_id('haos-{0}'.format(workflow_id))
+    trace_id = _safe_id('agentic-{0}'.format(workflow_id))
     policy_profile = _resolve_policy_profile(args.profile)
     mcp_profile_value = _resolve_mcp_profile(args.mcp_profile, root=root)
     work_provider_status = _resolve_work_provider(

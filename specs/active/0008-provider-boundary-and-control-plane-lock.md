@@ -36,7 +36,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 
 - Make provider policy and runtime behavior deterministic in `provider_readiness`.
 - Enforce single-master control-plane ownership in `authority_lock`.
-- Keep YouTrack and legacy task orchestrator in adapter/orchestration roles only.
+- Keep YouTrack and orchestration adapters in adapter/orchestration roles only.
 - Require recoverable checkpoint/handoff evidence at stage boundaries.
 
 ---
@@ -52,7 +52,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 ## Scope
 
 - Policy and runtime contracts for provider selection and readiness.
-- Adapter boundary contracts for YouTrack and legacy task orchestrator.
+- Adapter boundary contracts for YouTrack and orchestration adapters.
 - Gate catalog, stop conditions, and evidence requirements for provider-authority stages.
 - OpenSpec and SSOT synchronization for all stage evidence.
 
@@ -79,7 +79,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
   - gate evidence links
 - Authority-lock checkpoint must include:
   - authoritative master id
-  - adapter mode report for YouTrack and legacy task orchestrator
+  - adapter mode report for YouTrack and orchestration adapters
   - dual-master sentinel report with unresolved count
 
 ---
@@ -88,7 +88,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 
 - Keep provider boundary soft and rely on convention.
 - Keep YouTrack/GitLab dual-master with manual reconciliation.
-- Let legacy task orchestrator become a parallel lifecycle authority.
+- Let an orchestration adapter become a parallel lifecycle authority.
 
 ---
 
@@ -114,7 +114,7 @@ The repository already has baseline design and roadmap docs, but stage-level con
 - All provider-readiness gates in the catalog pass with reproducible evidence.
 - All authority-lock gates in the catalog pass with zero unresolved dual-master findings.
 - GitLab is enforced as single master in runtime and policy checks.
-- YouTrack and legacy task orchestrator operate only in allowed adapter/orchestrator roles.
+- YouTrack and orchestration adapters operate only in allowed adapter/orchestrator roles.
 - Stage checkpoints restore context without hidden chat memory.
 
 ---

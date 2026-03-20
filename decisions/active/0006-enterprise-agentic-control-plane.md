@@ -48,7 +48,7 @@ cross-dialog recoverability.
 ## Alternatives Considered
 
 - Keep YouTrack as primary control plane.
-- Use legacy task orchestrator as primary enterprise task system.
+- Use a proprietary orchestration adapter as primary enterprise task system.
 - Run dual-master task control (GitLab + YouTrack in parallel).
 - Keep local-first runtime with optional Docker profile.
 

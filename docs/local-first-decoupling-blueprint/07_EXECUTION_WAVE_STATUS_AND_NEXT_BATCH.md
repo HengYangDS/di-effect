@@ -40,6 +40,9 @@
 
 1. 权威链路文档中“手工拼接命令作为默认入口”的残留：已清理。
 1. 权威链路文档中“节奏型目标（周/月）作为执行输入”的残留：已清理。
+1. 活跃变更面中的 legacy 术语残留：已清理（相关历史变更已从 `changes/active` 归档到 `changes/archive/2026-03`）。
+1. 活跃 `specs/decisions` 中的 legacy 任务编排术语：已替换为中性“orchestration adapter”表述。
+1. `run_agentic_workflow` trace 前缀已从 `haos-*` 收敛为 `agentic-*`。
 1. 旧阶段执行细节与历史演练命令：保留在历史证据链路，只读，不反向影响当前执行。
 1. 当前窗口无未完成迁移项，无新增观察期任务。
 
