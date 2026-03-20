@@ -2,20 +2,19 @@
 
 ## Gate Selection Matrix
 
-| Change type                    | Fast baseline                                          | Hardened closure gate                          |
-| ------------------------------ | ------------------------------------------------------ | ---------------------------------------------- |
-| Single-package Python change   | `python -m scripts.run.run_tests --fast`               | `python -m scripts.run.run_tests`              |
-| Multi-package code change      | `python -m scripts.run.run_changed_tests`              | `python -m scripts.run.run_tests`              |
-| Docs/SSOT-only update          | `python -m scripts.run.run_doc_checks_fast`            | `python -m scripts.run.run_policy --mode fast` |
-| Contract/API/architecture risk | `python -m scripts.run.run_policy --mode fast`         | `python -m scripts.run.run_policy --mode full` |
-| Lint/type policy drift         | `python -m scripts.run.run_mypy` + `ruff check/format` | `python -m scripts.run.run_policy --mode full` |
+| Change type                    | Fast baseline                                                 | Hardened closure gate                                         |
+| ------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Single-package Python change   | `python -m scripts.run.run_tests --fast`                      | `python -m scripts.run.run_tests`                             |
+| Multi-package code change      | `python -m scripts.run.run_changed_tests`                     | `python -m scripts.run.run_tests`                             |
+| Docs/SSOT-only update          | `python -m scripts.run.run_doc_checks_fast`                   | `python -m scripts.run.run_policy --mode fast --changed-only` |
+| Contract/API/architecture risk | `python -m scripts.run.run_policy --mode fast --changed-only` | `python -m scripts.run.run_policy --mode full`                |
+| Lint/type policy drift         | `python -m scripts.run.run_mypy` + `ruff check/format`        | `python -m scripts.run.run_policy --mode full`                |
 
----
-
-## Canonical Commands
+### Canonical Commands
 
 ```bash
 # Policy
+python -m scripts.run.run_policy --mode fast --changed-only
 python -m scripts.run.run_policy --mode fast
 python -m scripts.run.run_policy --mode full
 
@@ -35,9 +34,7 @@ python -m ruff check packages scripts tests examples tools docs conftest.py site
 python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py
 ```
 
----
-
-## Failure Classification
+### Failure Classification
 
 | Symptom                                    | Meaning                                 | First response                                                                    |
 | ------------------------------------------ | --------------------------------------- | --------------------------------------------------------------------------------- |
@@ -47,9 +44,7 @@ python -m ruff format --check packages scripts tests examples tools docs conftes
 | Doc checks failing                         | Link/metadata/format issue              | Fix docs directly, rerun `run_doc_checks_fast` before full policy                 |
 | Mypy or Ruff failure                       | Static quality violation                | Fix type/lint issue, rerun tool-specific command before policy                    |
 
----
-
-## Coverage-Only Blocker Playbook
+### Coverage-Only Blocker Playbook
 
 1. Confirm functional state:
 1. Run `python -m scripts.run.run_tests --no-cov-fail`.

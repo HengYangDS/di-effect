@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Quality Gates"
   short_description: "Run and triage policy/test quality gates"
-  default_prompt: "Use $di-effect-quality-gate-triage to run quality gates and diagnose failures in this repository."
+  default_prompt: "Use $di-effect-quality-gate-triage and start with run_policy --mode fast --changed-only before escalating to full gates."
