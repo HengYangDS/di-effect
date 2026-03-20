@@ -1719,6 +1719,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_agentic_workflow_summary_contract.py'],
         ),
         _make_step(
+            'Generate handoff recovery contract',
+            [sys.executable, '-m', 'scripts.maintenance.generate_handoff_recovery_contract'],
+            requires=['handoff', 'scripts'],
+        ),
+        _make_step(
+            'Check handoff recovery contract',
+            [sys.executable, 'scripts/checks/check_handoff_recovery_contract.py'],
+            requires=['handoff', 'scripts'],
+        ),
+        _make_step(
             'Check cross-platform compatibility',
             [
                 sys.executable,

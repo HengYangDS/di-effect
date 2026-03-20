@@ -42,6 +42,15 @@ def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_mark
     assert flags['governance_reporting'] is False
 
 
+def test_build_change_flags_detects_handoff_contract_scope():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'var/reports/codex_session_handoffs/2026-03-07/INDEX.md',
+        ]
+    )
+    assert flags['handoff'] is True
+
+
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):
     docs_file = tmp_path / 'docs' / 'guide.md'
     docs_file.parent.mkdir(parents=True, exist_ok=True)
@@ -577,6 +586,19 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         run_policy.sys.executable,
         'scripts/checks/check_agentic_workflow_summary_contract.py',
     ]
+    handoff_generate_step = by_label['Generate handoff recovery contract']
+    assert handoff_generate_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.maintenance.generate_handoff_recovery_contract',
+    ]
+    assert handoff_generate_step['requires'] == ['handoff', 'scripts']
+    handoff_check_step = by_label['Check handoff recovery contract']
+    assert handoff_check_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_handoff_recovery_contract.py',
+    ]
+    assert handoff_check_step['requires'] == ['handoff', 'scripts']
     backup_step = by_label['Check tracked backup/residual artifacts']
     assert backup_step['command'] == [
         run_policy.sys.executable,

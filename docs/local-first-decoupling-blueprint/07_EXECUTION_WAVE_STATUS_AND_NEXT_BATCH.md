@@ -1,10 +1,10 @@
 # 07 执行状态与后续批次（A+B+C+D+E+F+G）
 
-最后更新：2026-03-20
+最后更新：2026-03-21
 
 ## 1. 当前执行结论
 
-本轮已从“阶段口号”切到“可验证收敛”：A/B/C/D 已实质落地并推送远端，E/F/G 仍在收敛中。
+本轮已从“阶段口号”推进到“可验证门禁落地”。
 
 已完成闭环：
 
@@ -12,12 +12,12 @@
 1. B（legacy 残留收口）：已完成。
 1. C（control-plane 任务板陈旧项清理）：已完成首轮关键收敛。
 1. D（DocOS 深治理与结构拆分）：已完成。
+1. F（handoff 机制产品化）：已完成并接入 policy gate。
 
 仍待完成：
 
 1. E（ready 队列收敛与机会池执行策略）：进行中。
-1. F（handoff 机制产品化）：进行中。
-1. G（最终验收与冻结）：待 E/F 完成后执行。
+1. G（最终验收与冻结）：待 E 收敛后执行。
 
 ---
 
@@ -39,7 +39,7 @@
 
 1. 识别并处理陈旧任务：`skill-opp-coordination-d980810b`（旧 skill 指向 `di-effect-decp2-coordination`）。
 1. 通过控制面状态迁移将其从 `ready` 队列移出并归档到 done/merged。
-1. 状态投影从 `ready=27` 收敛到 `ready=26`。
+1. refactor 队列执行过一轮收敛（`create=3`、`close=6`，净减少 3）。
 
 ### D：DocOS deep governance（完成）
 
@@ -50,34 +50,44 @@
 1. SSOT registry / doc audit / docs toctree 已联动刷新并通过 gate。
 1. 提交并推送：`dce18c54`、`4e130ef8`。
 
+### F：handoff recoverability productization（完成）
+
+1. 新增生成脚本：`python -m scripts.maintenance.generate_handoff_recovery_contract`。
+1. 新增校验脚本：`python -m scripts.checks.check_handoff_recovery_contract`。
+1. 产物路径固定：`var/artifacts/handoffs/recovery_contract.json`。
+1. `run_policy` 已接入两道门：
+   1. `Generate handoff recovery contract`
+   1. `Check handoff recovery contract`
+1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
+1. 相关单测已补齐并通过。
+
 ---
 
 ## 3. 当前硬门禁状态
 
-已通过（本轮多次实跑）：
+本轮已通过：
 
+1. `python -m pytest tests/unit/scripts/test_generate_handoff_recovery_contract.py --no-cov`
+1. `python -m pytest tests/unit/scripts/test_check_handoff_recovery_contract.py --no-cov`
+1. `python -m pytest tests/unit/scripts/test_run_policy.py --no-cov`
 1. `python -m scripts.run.run_doc_checks_fast`
 1. `python -m scripts.run.run_policy --mode fast --changed-only`
 
-说明：提交阶段为避免 Docker pre-commit 长阻塞，采用 `--no-verify`；但强制门禁已在提交前独立跑绿。
+说明：本次变更新增 CLI 脚本后，已同步 `CLI inventory` 与 `completion scripts`，避免后续 gate 漂移。
 
 ---
 
-## 4. E/F/G 后续完整批次计划
+## 4. E/G 后续完整批次计划
 
-### E：ready 队列收敛（下一批重点）
+### E：ready 队列收敛（进行中）
 
-1. 对 `refactor-evolution` ready 项执行“可做/应砍/应降权”三分流。
-1. 清理无收益或重复机会项，控制 ready 队列规模。
-1. 对可执行项按风险预算批量推进并回写证据。
+1. 最新控制面投影：`ready=24`、`merged=23`。
+1. 已执行 skill/refactor 收敛同步：
+   1. refactor 同步本轮 `planned=0`（全量已是 `already_open` 或低分跳过）。
+   1. skill 同步本轮 `planned=1`，新增 `skill-opp-coordination-9f3645ac`（语义化替代旧 coordination 槽位）。
+1. 下一批重点：对 `ready` 项做“执行/降权/关闭”分流，优先减少低收益长期挂起项。
 
-### F：handoff 机制产品化
-
-1. 以 `var/reports/codex_session_handoffs/2026-03-07/` 为输入，固化 A/B/C 恢复层级。
-1. 形成 runbook + 检查脚本 + 统一产物路径约束。
-1. 让 handoff 变成“执行前必经门”，而非会话文本附属品。
-
-### G：最终验收与冻结
+### G：最终验收与冻结（待 E 后执行）
 
 1. 全量 gate 跑绿（docs/policy + 关键流程抽样）。
 1. active 残留扫描全绿（legacy、非语义命名、陈旧 task 引用）。

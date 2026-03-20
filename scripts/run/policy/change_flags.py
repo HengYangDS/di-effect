@@ -106,6 +106,15 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
                 'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
             ],
         ),
+        'handoff': _has_prefix(
+            normalized,
+            [
+                'var/reports/codex_session_handoffs/',
+                'var/artifacts/handoffs/',
+                'scripts/checks/check_handoff_recovery_contract.py',
+                'scripts/maintenance/generate_handoff_recovery_contract.py',
+            ],
+        ),
         'quality_inventory': any(
             path.startswith(
                 (
