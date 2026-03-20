@@ -21,8 +21,8 @@ ssot_refs: []
 - Add assembly/CLI/workflow tests to cover overlay loading, gate requirements, and provider/profile
   alignment.
 - Update bootstrap help hints and workspace/blueprint docs with the new profile usage.
-- Switch cutover stage rollout GitLab master mapping from `gitlab-first` to
-  `agentic-team-gitlab` to keep provider-bound profile semantics consistent.
+- Switch cutover stage rollout GitLab master mapping to `agentic-team-gitlab`
+  to keep provider-bound profile semantics consistent.
 - Extend cutover/master-switch/ops-cycle scripts to auto-resolve MCP profile by provider
   (`youtrack -> agentic-team`, `gitlab -> agentic-team-gitlab`) and remove hidden
   `agentic-team` hardcoding in GitLab lanes.

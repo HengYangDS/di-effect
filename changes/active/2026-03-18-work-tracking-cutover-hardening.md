@@ -47,7 +47,7 @@ ssot_refs: []
 - Refactor provider contract gate to derive expected adapter provider from current
   single-master policy (remove hardcoded `gitlab->youtrack` assumption).
 - Refactor cutover-stage rollout provider lane to resolve master provider and MCP
-  profile dynamically from policy (`youtrack->agentic-team`, `gitlab->gitlab-first`).
+  profile dynamically from policy (`youtrack->agentic-team`, `gitlab->agentic-team-gitlab`).
 - Add stability-window gate script (`scripts/run/run_work_tracking_stability_window.py`)
   to evaluate recent daily reconcile snapshots with explicit
   `required_runs + max_allowed_drift + status/exit_code` criteria.
@@ -162,7 +162,7 @@ ssot_refs: []
 - python -m ruff check scripts/run/run_work_tracking_cutover_dry_run.py scripts/run/run_work_tracking_state_mirror.py scripts/run/run_spec_toolchain_probe.py tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
 - python -m scripts.run.run_policy --mode fast --changed-only
 - python -m scripts.run.run_policy --mode full
-- python -m scripts.run.run_agentic_workflow --profile quick --policy-mode none --test-mode none --docs-mode none --work-provider gitlab --runtime-provider gitlab --mcp-profile gitlab-first --allow-work-provider-unready --no-enforce-mcp-gates --evidence-tag gitlab-runtime-poc --verbose-output
+- python -m scripts.run.run_agentic_workflow --profile quick --policy-mode none --test-mode none --docs-mode none --work-provider gitlab --runtime-provider gitlab --mcp-profile agentic-team-gitlab --allow-work-provider-unready --no-enforce-mcp-gates --evidence-tag gitlab-runtime-poc --verbose-output
 - python -m mypy packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - python -m pydoclint.main --config pyproject.toml packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_agentic_workflow.py

@@ -27,7 +27,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 - Provider selection must stay policy-driven and runtime-validated.
 - Unattended delivery needs durable checkpoint/handoff artifacts.
-- GitLab-first cutover requires explicit, testable provider readiness checks.
+- GitLab provider-aligned cutover requires explicit, testable provider readiness checks.
 
 ---
 
@@ -37,7 +37,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 - Add provider policy/runtime modules in `di_effect_tooling`.
 - Add `scripts/run/run_work_tracking_provider.py` for operator visibility.
 - Add `scripts/ops/capture_rollout_checkpoint.py` and unit coverage.
-- Update MCP assembly work_tracking mapping for `gitlab-first` without server conflict.
+- Update MCP assembly work_tracking mapping for GitLab-compatible profiles without server conflict.
 - Refactor `bootstrap_agentic_team_workspace` into provider-aware startup/guidance flow.
 - Add work-provider readiness preflight step to `run_agentic_workflow`.
 - Sync runbook/quality inventory generated docs for new scripts and updated descriptions.
@@ -105,7 +105,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
   - `python -m scripts.checks.check_mcp_render_contract`
   - `python -m scripts.checks.check_config_layout`
 - Runtime smoke:
-  - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --skip-work-tracking --skip-install-mcp --skip-mcp-gates --skip-role-matrix --dry-run`
+  - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile agentic-team-gitlab --work-provider gitlab --skip-work-tracking --skip-install-mcp --skip-mcp-gates --skip-role-matrix --dry-run`
   - `python scripts/run/run_agentic_workflow.py --help`
 
 ---
