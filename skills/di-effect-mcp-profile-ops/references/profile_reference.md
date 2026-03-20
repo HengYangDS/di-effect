@@ -2,15 +2,16 @@
 
 ## Profile Mapping
 
-| Profile          | Intended use                                     |
-| ---------------- | ------------------------------------------------ |
-| `default`        | Baseline SSOT + runbook tooling                  |
-| `docs-memory`    | Docs context with memory services                |
-| `agentic-memory` | Docs + memory + skills discovery/execution       |
-| `agentic-team`   | Agentic memory + YouTrack team coordination      |
-| `data-platform`  | Data-platform verification (DB-focused overlays) |
-| `agentic-verify` | Alias of `data-platform`                         |
-| `gitlab-first`   | GitLab-centric MCP overlay                       |
+| Profile               | Intended use                                     |
+| --------------------- | ------------------------------------------------ |
+| `default`             | Baseline SSOT + runbook tooling                  |
+| `docs-memory`         | Docs context with memory services                |
+| `agentic-memory`      | Docs + memory + skills discovery/execution       |
+| `agentic-team`        | Agentic memory + YouTrack team coordination      |
+| `agentic-team-gitlab` | Agentic memory + GitLab work-provider alignment  |
+| `data-platform`       | Data-platform verification (DB-focused overlays) |
+| `agentic-verify`      | Alias of `data-platform`                         |
+| `gitlab-first`        | Legacy GitLab compatibility profile              |
 
 ---
 

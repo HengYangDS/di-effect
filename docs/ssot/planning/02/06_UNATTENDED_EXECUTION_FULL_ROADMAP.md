@@ -72,7 +72,7 @@ This file is retained as migration guidance. Current authority is:
 
 ## Mandatory Command Baseline
 
-Provider-ready precondition for GitLab-first:
+Provider-ready precondition for GitLab master profile path:
 
 - `DI_EFFECT_GITLAB_URL`
 - `DI_EFFECT_GITLAB_TOKEN`

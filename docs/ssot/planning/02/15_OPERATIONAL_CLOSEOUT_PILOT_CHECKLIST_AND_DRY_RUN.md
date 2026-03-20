@@ -14,6 +14,7 @@ Define one deterministic pilot closeout checklist for the `operational_closeout`
 required dry-run commands, expected evidence outputs, and rollback actions.
 
 ---
+
 ## Canonical Override
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:
@@ -26,7 +27,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 ## Scope
 
 - Covers the final pilot closure path for human plus multi-agent execution.
-- Uses GitLab-first work tracking and Docker-first runtime boundaries.
+- Uses GitLab single-master work tracking and Docker-first runtime boundaries.
 - Keeps IDE neutrality: JetBrains and VSCode operators follow the same checklist.
 
 ---
@@ -50,7 +51,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 | Step  | Objective                                | Command                                                                                                                                           | Evidence                                                               |
 | ----- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | PC-00 | Tools env structure contract check       | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                                |
-| PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile gitlab-first`                                   | provider readiness output                                              |
+| PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile agentic-team-gitlab`                            | provider readiness output                                              |
 | PC-02 | Cutover stage dry-run orchestration      | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`             |
 | PC-03 | Drift remediation ownership sync dry-run | `python -m scripts.maintenance.sync_specfact_drift_gitlab`                                                                                        | `var/artifacts/specfact/drift_issue_sync.json`                         |
 | PC-04 | Docs closeout baseline                   | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |

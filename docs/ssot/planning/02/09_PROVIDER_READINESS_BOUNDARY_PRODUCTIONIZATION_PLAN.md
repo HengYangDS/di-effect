@@ -14,6 +14,7 @@ Define the docs-first execution contract for stage `provider_readiness`: turning
 design into productionized, testable, and recoverable repository behavior.
 
 ---
+
 ## Canonical Override
 
 This file is retained for migration execution context. For current target-state policy and adapter
@@ -73,8 +74,8 @@ Mandatory command baseline:
 ```powershell
 python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
 python -m scripts.checks.check_work_tracking_provider_contract
-python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile gitlab-first --work-provider gitlab --dry-run
-python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
+python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile agentic-team-gitlab --work-provider gitlab --dry-run
+python scripts/run/run_agentic_workflow.py --mcp-profile agentic-team-gitlab --work-provider gitlab --profile standard
 python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"
 ```
 
