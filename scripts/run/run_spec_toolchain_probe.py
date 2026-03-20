@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Probe OpenSpec/SpecKit/SpecFact toolchain reachability."""
+"""Run OpenSpec/SpecKit/SpecFact CLI acceptance probe with triage output."""
 
 # ============================================================================
 # Imports

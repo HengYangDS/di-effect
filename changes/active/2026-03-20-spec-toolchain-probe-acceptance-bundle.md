@@ -19,6 +19,7 @@ ssot_refs: []
 - Add top-level `diagnostics` and aggregated `next_actions` to make one JSON report sufficient for troubleshooting.
 - Extend unit tests to cover classification and remediation aggregation behaviors.
 - Update blueprint docs to declare the probe as the canonical single acceptance entry for OpenSpec/SpecKit/SpecFact CLI verification.
+- Update runbook CLI inventory text so `run_spec_toolchain_probe` is described as an actionable acceptance probe (not just reachability).
 
 ---
 
@@ -45,6 +46,7 @@ ssot_refs: []
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md
 - docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
+- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
 
 ---
 
