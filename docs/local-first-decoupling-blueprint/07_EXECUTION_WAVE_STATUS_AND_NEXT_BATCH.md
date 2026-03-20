@@ -61,6 +61,14 @@
 1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
 1. 相关单测已补齐并通过。
 
+### E：ready queue convergence（持续推进中）
+
+1. 已闭环并推送 3 个 ready 项：
+   1. `refactor-3152b7923add`：拆分 `resource_tool` health 执行子模块（提交：`e859763f`）。
+   1. `skill-opp-coordination-9f3645ac`：补齐控制面 `AGENT_ID/--agent` 强约束（提交：`b892f766`）。
+   1. `skill-opp-skills-platform-deee38f1`：补齐 `--work-provider control_plane` 与命令漂移防护（提交：`a8259a35`）。
+1. 控制面投影已收敛到：`ready=21`、`merged=26`。
+
 ---
 
 ## 3. 当前硬门禁状态
@@ -81,11 +89,11 @@
 
 ### E：ready 队列收敛（进行中）
 
-1. 最新控制面投影：`ready=24`、`merged=23`。
+1. 最新控制面投影：`ready=21`、`merged=26`。
 1. 已执行 skill/refactor 收敛同步：
    1. refactor 同步本轮 `planned=0`（全量已是 `already_open` 或低分跳过）。
-   1. skill 同步本轮 `planned=1`，新增 `skill-opp-coordination-9f3645ac`（语义化替代旧 coordination 槽位）。
-1. 下一批重点：对 `ready` 项做“执行/降权/关闭”分流，优先减少低收益长期挂起项。
+   1. skill 同步本轮 `planned=1`，并完成该槽位及 skills-platform 槽位实装收敛。
+1. 下一批重点：继续对 `ready` 项做“执行/降权/关闭”分流，优先压降 refactor 存量长尾。
 
 ### G：最终验收与冻结（待 E 后执行）
 
