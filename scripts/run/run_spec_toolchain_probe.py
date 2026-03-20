@@ -7,6 +7,7 @@
 
 import json
 import os
+import platform
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -34,6 +35,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT = 'var/artifacts/specs/spec_toolchain_probe.json'
+REPORT_SCHEMA_VERSION = 2
 
 # ============================================================================
 # CLI
@@ -98,14 +100,28 @@ def _run(args: SimpleNamespace) -> int:
             env=env,
         )
         ok = int(exit_code) in allowed_exit_codes
+        failure_category = (
+            'ok'
+            if ok
+            else _infer_failure_category(
+                exit_code=int(exit_code),
+                stdout=str(stdout or ''),
+                stderr=str(stderr or ''),
+            )
+        )
         rows.append(
             {
                 'label': label,
+                'tool': _label_to_tool(label),
                 'required': required,
                 'command': command_used,
                 'exit_code': int(exit_code),
                 'allowed_exit_codes': list(allowed_exit_codes),
                 'ok': bool(ok),
+                'failure_category': failure_category,
+                'remediation': []
+                if ok
+                else _build_step_remediation(label=label, category=failure_category),
                 'stdout_tail': _tail(str(stdout or '')),
                 'stderr_tail': _tail(str(stderr or '')),
             }
@@ -115,14 +131,24 @@ def _run(args: SimpleNamespace) -> int:
 
     required_failures = [row for row in rows if bool(row['required']) and not bool(row['ok'])]
     optional_failures = [row for row in rows if not bool(row['required']) and not bool(row['ok'])]
+    next_actions = _build_next_actions(rows)
     payload = {
+        'schema_version': REPORT_SCHEMA_VERSION,
         'generated_at': _utc_now(),
         'summary': {
             'status': 'pass' if not required_failures else 'blocked',
             'steps': len(rows),
             'required_failures': len(required_failures),
             'optional_failures': len(optional_failures),
+            'failed_labels': [str(row['label']) for row in rows if not bool(row['ok'])],
         },
+        'diagnostics': {
+            'repo_root': str(root),
+            'python_executable': str(sys.executable),
+            'python_version': str(sys.version.split()[0]),
+            'platform': str(platform.platform()),
+        },
+        'next_actions': next_actions,
         'steps': rows,
     }
     report_path = root / str(args.report_json)
@@ -177,8 +203,132 @@ def _probe_commands() -> List[Dict[str, object]]:
         {
             'label': 'specfact adapter cli',
             'required': True,
-            'command': [sys.executable, '-m', 'scripts.maintenance.sync_specfact_drift_gitlab', '--help'],
+            'command': [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.sync_specfact_drift_gitlab',
+                '--help',
+            ],
         },
+    ]
+
+
+def _label_to_tool(label: str) -> str:
+    """Normalize probe label to tool name."""
+    normalized = str(label).strip().lower()
+    if normalized.startswith('openspec'):
+        return 'openspec'
+    if normalized.startswith('speckit') or 'specify' in normalized:
+        return 'speckit'
+    if 'specfact' in normalized:
+        return 'specfact'
+    if 'spec delta' in normalized:
+        return 'repo_spec_deltas'
+    return 'unknown'
+
+
+def _infer_failure_category(*, exit_code: int, stdout: str, stderr: str) -> str:
+    """Classify one failed probe result for actionable triage."""
+    text = '{0}\n{1}'.format(stdout or '', stderr or '').lower()
+    if exit_code == 127:
+        return 'tool_unavailable'
+    if (
+        'is not recognized' in text
+        or 'no such file or directory' in text
+        or 'command not found' in text
+        or 'not found' in text
+    ):
+        return 'tool_unavailable'
+    if (
+        'permission denied' in text
+        or 'unauthorized' in text
+        or 'forbidden' in text
+        or 'access is denied' in text
+    ):
+        return 'permission_or_auth'
+    if (
+        'timeout' in text
+        or 'timed out' in text
+        or 'connection refused' in text
+        or 'temporarily unavailable' in text
+        or 'name resolution' in text
+    ):
+        return 'network_or_runtime'
+    return 'command_failed'
+
+
+def _build_step_remediation(*, label: str, category: str) -> List[str]:
+    """Return recommended remediation commands for one failed step."""
+    tool = _label_to_tool(label)
+    suggestions: Dict[str, Dict[str, List[str]]] = {
+        'openspec': {
+            'tool_unavailable': [
+                'Install OpenSpec CLI: npm install -g @fission-ai/openspec',
+                'Fallback invocation: npx --yes @fission-ai/openspec --help',
+            ],
+            'permission_or_auth': [
+                'Validate npm/npx execution policy and shell permissions, then rerun openspec --help',
+            ],
+            'network_or_runtime': [
+                'Check npm registry/network reachability, then rerun npx --yes @fission-ai/openspec --help',
+            ],
+        },
+        'speckit': {
+            'tool_unavailable': [
+                'Use uvx fallback: uvx --from git+https://github.com/github/spec-kit.git specify --help',
+                'Or install local binary and rerun specify --help',
+            ],
+            'permission_or_auth': [
+                'Validate uv/uvx credentials and git access, then rerun the uvx specify command',
+            ],
+            'network_or_runtime': [
+                'Check GitHub/network reachability for uvx source download, then rerun specify probe',
+            ],
+        },
+        'repo_spec_deltas': {
+            'tool_unavailable': [
+                'Ensure project venv is active, then run python -m scripts.checks.check_spec_deltas --help',
+            ],
+        },
+        'specfact': {
+            'tool_unavailable': [
+                'Ensure repository scripts are available, then run python -m scripts.maintenance.sync_specfact_drift_gitlab --help',
+            ],
+            'permission_or_auth': [
+                'Validate GitLab and provider credentials before running specfact drift sync',
+            ],
+        },
+    }
+    default_suggestion = [
+        'Rerun probe with command echo: python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.live.json',
+    ]
+    by_tool = suggestions.get(tool, {})
+    if category in by_tool:
+        return list(by_tool[category])
+    if category == 'command_failed':
+        return [
+            'Inspect stdout/stderr tail in the probe report and rerun the failing command directly.',
+        ]
+    return default_suggestion
+
+
+def _build_next_actions(rows: List[Dict[str, object]]) -> List[str]:
+    """Collect unique remediation actions from failed rows."""
+    ordered: List[str] = []
+    for row in rows:
+        if bool(row.get('ok', False)):
+            continue
+        remediations = row.get('remediation')
+        if not isinstance(remediations, list):
+            continue
+        for item in remediations:
+            value = str(item).strip()
+            if value and value not in ordered:
+                ordered.append(value)
+    if ordered:
+        return ordered
+    return [
+        'Toolchain probe is green. Keep this report as baseline evidence for OpenSpec/SpecKit/SpecFact CLI readiness.',
     ]
 
 
@@ -214,7 +364,12 @@ def _run_probe_command(
         except OSError as exc:
             errors.append('{0}: {1}'.format(' '.join(candidate), exc))
             continue
-        return (candidate, int(result.returncode), str(result.stdout or ''), str(result.stderr or ''))
+        return (
+            candidate,
+            int(result.returncode),
+            str(result.stdout or ''),
+            str(result.stderr or ''),
+        )
     return (candidates[-1], 127, '', _tail('\n'.join(errors), max_lines=20))
 
 

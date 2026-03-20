@@ -20,6 +20,35 @@ def test_tail_returns_last_n_lines():
     assert module._tail(payload, max_lines=2) == 'line-2\nline-3'  # noqa: SLF001
 
 
+def test_infer_failure_category_recognizes_missing_tool():
+    assert (
+        module._infer_failure_category(  # noqa: SLF001
+            exit_code=127,
+            stdout='',
+            stderr="'openspec' is not recognized as an internal or external command",
+        )
+        == 'tool_unavailable'
+    )
+
+
+def test_build_next_actions_aggregates_remediation():
+    rows = [
+        {
+            'ok': False,
+            'remediation': ['action-a', 'action-b'],
+        },
+        {
+            'ok': False,
+            'remediation': ['action-b', 'action-c'],
+        },
+        {
+            'ok': True,
+            'remediation': ['unused'],
+        },
+    ]
+    assert module._build_next_actions(rows) == ['action-a', 'action-b', 'action-c']  # noqa: SLF001
+
+
 def test_run_writes_pass_report(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -50,6 +79,9 @@ def test_run_writes_pass_report(tmp_path, monkeypatch):
     assert payload['summary']['steps'] == 2
     assert payload['summary']['required_failures'] == 0
     assert payload['summary']['optional_failures'] == 0
+    assert payload['schema_version'] == 2
+    assert payload['next_actions']
+    assert payload['steps'][0]['failure_category'] == 'ok'
 
 
 def test_run_fail_fast_stops_on_required_failure(tmp_path, monkeypatch):
@@ -84,6 +116,8 @@ def test_run_fail_fast_stops_on_required_failure(tmp_path, monkeypatch):
     assert payload['summary']['status'] == 'blocked'
     assert payload['summary']['steps'] == 1
     assert payload['summary']['required_failures'] == 1
+    assert payload['steps'][0]['failure_category'] == 'command_failed'
+    assert payload['next_actions']
 
 
 def test_run_accepts_configured_non_zero_exit_code(tmp_path, monkeypatch):

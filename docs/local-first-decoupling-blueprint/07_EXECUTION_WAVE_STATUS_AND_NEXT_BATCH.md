@@ -115,6 +115,10 @@
    `tests/unit/scripts/test_run_spec_toolchain_probe.py`；
    当前 `p1p6` 报告为 `status=pass`：
    `var/artifacts/specs/spec_toolchain_probe.p1p6.json`。
+1. 已完成工具链探针验收包升级（schema v2）并产出 live 证据：
+   报告新增 `failure_category/remediation/diagnostics/next_actions`，
+   可直接用于失败归因与修复闭环；
+   `var/artifacts/specs/spec_toolchain_probe.live.json` 当前为 `status=pass`。
 1. 已新增 source->target 状态镜像脚本并补齐单测：
    `scripts/run/run_work_tracking_state_mirror.py`、
    `tests/unit/scripts/test_run_work_tracking_state_mirror.py`。

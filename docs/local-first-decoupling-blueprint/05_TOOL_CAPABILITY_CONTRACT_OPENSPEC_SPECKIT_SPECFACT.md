@@ -1,6 +1,6 @@
 # 05 工具能力契约（OpenSpec / SpecKit / SpecFact）
 
-最后更新：2026-03-18
+最后更新：2026-03-20
 
 ## 1. 目的
 
@@ -181,6 +181,30 @@ python -m scripts.maintenance.sync_specfact_drift_gitlab --help
 1. 文档中已明确“官方工具目录/语义”与“仓库目录约定”的边界。
 1. 控制面、规范面、漂移面之间通过契约交互，而非硬编码直连。
 1. `Mode-S` 与 `Mode-P` 均遵守同一工具能力契约。
+
+---
+
+## 8.1 单一验收包（推荐入口）
+
+为避免分散执行命令与手工归因，统一使用以下入口生成“单文件证据包”：
+
+```powershell
+python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.live.json
+```
+
+证据包契约（核心字段）：
+
+1. `summary`：`status/required_failures/optional_failures/failed_labels`
+1. `steps[*].failure_category`：失败分类（`tool_unavailable/permission_or_auth/network_or_runtime/command_failed`）
+1. `steps[*].remediation`：逐步骤修复建议
+1. `diagnostics`：本机执行上下文（python、platform、repo_root）
+1. `next_actions`：跨步骤去重后的可执行修复清单
+
+执行口径：
+
+1. 先看 `summary.status` 判断是否阻塞。
+1. 再按 `failed_labels -> failure_category -> remediation` 定位根因与修复动作。
+1. 修复后重跑同一命令，保留新的 `report-json` 作为对照证据。
 
 ---
 
