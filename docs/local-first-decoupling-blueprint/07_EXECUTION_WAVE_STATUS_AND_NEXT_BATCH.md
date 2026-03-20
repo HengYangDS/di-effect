@@ -260,6 +260,13 @@
    `python -m scripts.run.run_work_tracking_ops_cycle --run-id w3_batch2_live --run-master-switch-snapshot --skip-stability-window ...`
    产物 `var/artifacts/work_tracking/ops_cycle/w3_batch2.live.json` 当前为
    `status=pass`、`failed_count=0`。
+1. 已完成 `cutover stage rollout` 新一轮 W3 live 演练：
+   `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --report-path var/artifacts/autonomy/cutover_stage_rollout_report.w3_batch3.json ...`
+   当前 `failed_stages=0`，八阶段全通过。
+1. 已完成 `stability window` 新一轮 W3 live 判定：
+   `python -m scripts.run.run_work_tracking_stability_window --run-id w3_batch3_live --run-daily-reconcile --required-runs 5 --max-allowed-drift 0 --require-ok-status ...`
+   产物 `var/artifacts/work_tracking/stability_window/w3_batch3.live.json` 当前
+   `status=pass`、`evaluated_runs=5`、`peak_drift=0`。
 
 验证状态：
 
