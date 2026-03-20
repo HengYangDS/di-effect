@@ -1218,53 +1218,48 @@ def _build_runtime_provider_status_command(
 def _build_runtime_gitlab_autopilot_command(*, workflow_id: str) -> List[str]:
     """Build GitLab runtime autopilot command using provider-adapter sync."""
     _ = workflow_id
-    return [
-        sys.executable,
-        '-m',
-        'scripts.maintenance.sync_refactor_opportunity_tasks',
-        '--work-provider',
-        'gitlab',
-        '--max-actions',
-        '1',
-        '--report-json',
-        'var/artifacts/refactor/opportunity_tasks.gitlab_runtime.json',
-    ]
+    return _build_runtime_adapter_autopilot_command(provider='gitlab')
 
 
 def _build_runtime_youtrack_autopilot_command(*, workflow_id: str) -> List[str]:
     """Build YouTrack runtime autopilot command using provider-adapter sync."""
     _ = workflow_id
+    return _build_runtime_adapter_autopilot_command(provider='youtrack')
+
+
+def _build_runtime_adapter_autopilot_command(*, provider: str) -> List[str]:
+    """Build runtime autopilot command for adapter-backed work providers."""
+    provider_token = str(provider).strip().lower()
     return [
         sys.executable,
         '-m',
         'scripts.maintenance.sync_refactor_opportunity_tasks',
         '--work-provider',
-        'youtrack',
+        provider_token,
         '--max-actions',
         '1',
         '--report-json',
-        'var/artifacts/refactor/opportunity_tasks.youtrack_runtime.json',
+        'var/artifacts/refactor/opportunity_tasks.{0}_runtime.json'.format(provider_token),
     ]
 
 
 def _build_runtime_init_step_gitlab() -> Dict[str, object]:
     """Build runtime init step for the `gitlab` runtime provider."""
-    return {
-        'label': 'Runtime init (gitlab)',
-        'command': _build_runtime_provider_status_command(
-            provider='gitlab',
-            require_ready=False,
-        ),
-        'required': True,
-    }
+    return _build_runtime_adapter_init_step(provider='gitlab')
 
 
 def _build_runtime_init_step_youtrack() -> Dict[str, object]:
     """Build runtime init step for the `youtrack` runtime provider."""
+    return _build_runtime_adapter_init_step(provider='youtrack')
+
+
+def _build_runtime_adapter_init_step(*, provider: str) -> Dict[str, object]:
+    """Build runtime init step for adapter-backed work providers."""
+    provider_token = str(provider).strip().lower()
     return {
-        'label': 'Runtime init (youtrack)',
+        'label': 'Runtime init ({0})'.format(provider_token),
         'command': _build_runtime_provider_status_command(
-            provider='youtrack',
+            provider=provider_token,
             require_ready=False,
         ),
         'required': True,
@@ -1276,24 +1271,11 @@ def _build_runtime_execution_steps_gitlab(
     workflow_id: str,
 ) -> List[Dict[str, object]]:
     """Build runtime execution steps for the `gitlab` runtime provider."""
-    require_ready = bool(getattr(args, 'require_work_provider_ready', True))
-    return [
-        {
-            'label': 'Runtime health check (gitlab)',
-            'command': _build_runtime_provider_status_command(
-                provider='gitlab',
-                require_ready=require_ready,
-            ),
-            'required': True,
-        },
-        {
-            'label': 'Runtime autopilot (gitlab)',
-            'command': _build_runtime_gitlab_autopilot_command(
-                workflow_id=workflow_id,
-            ),
-            'required': True,
-        },
-    ]
+    return _build_runtime_adapter_execution_steps(
+        args=args,
+        workflow_id=workflow_id,
+        provider='gitlab',
+    )
 
 
 def _build_runtime_execution_steps_youtrack(
@@ -1301,21 +1283,35 @@ def _build_runtime_execution_steps_youtrack(
     workflow_id: str,
 ) -> List[Dict[str, object]]:
     """Build runtime execution steps for the `youtrack` runtime provider."""
+    return _build_runtime_adapter_execution_steps(
+        args=args,
+        workflow_id=workflow_id,
+        provider='youtrack',
+    )
+
+
+def _build_runtime_adapter_execution_steps(
+    *,
+    args: SimpleNamespace,
+    workflow_id: str,
+    provider: str,
+) -> List[Dict[str, object]]:
+    """Build runtime execution steps for adapter-backed work providers."""
+    _ = workflow_id
+    provider_token = str(provider).strip().lower()
     require_ready = bool(getattr(args, 'require_work_provider_ready', True))
     return [
         {
-            'label': 'Runtime health check (youtrack)',
+            'label': 'Runtime health check ({0})'.format(provider_token),
             'command': _build_runtime_provider_status_command(
-                provider='youtrack',
+                provider=provider_token,
                 require_ready=require_ready,
             ),
             'required': True,
         },
         {
-            'label': 'Runtime autopilot (youtrack)',
-            'command': _build_runtime_youtrack_autopilot_command(
-                workflow_id=workflow_id,
-            ),
+            'label': 'Runtime autopilot ({0})'.format(provider_token),
+            'command': _build_runtime_adapter_autopilot_command(provider=provider_token),
             'required': True,
         },
     ]

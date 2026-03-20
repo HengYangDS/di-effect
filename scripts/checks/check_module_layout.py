@@ -796,21 +796,21 @@ def _skip_blank_lines(lines: List[str], idx: int) -> int:
 
 def _count_blank_before(lines: List[str], idx: int) -> Tuple[int, int]:
     """Return count blank before."""
-    count = 0
-    cursor = idx - 1
-    while cursor >= 0 and lines[cursor].strip() == '':
-        count += 1
-        cursor -= 1
-    return count, cursor
+    return _count_blank_in_direction(lines, idx, step=-1)
 
 
 def _count_blank_after(lines: List[str], idx: int) -> Tuple[int, int]:
     """Return count blank after."""
+    return _count_blank_in_direction(lines, idx, step=1)
+
+
+def _count_blank_in_direction(lines: List[str], idx: int, *, step: int) -> Tuple[int, int]:
+    """Count adjacent blank lines in one direction from an anchor index."""
     count = 0
-    cursor = idx + 1
-    while cursor < len(lines) and lines[cursor].strip() == '':
+    cursor = idx + step
+    while 0 <= cursor < len(lines) and lines[cursor].strip() == '':
         count += 1
-        cursor += 1
+        cursor += step
     return count, cursor
 
 
@@ -835,22 +835,32 @@ def _nearest_previous_node(
     nodes: List[Tuple[str, int, int]], line: int
 ) -> Optional[Tuple[str, int, int]]:
     """Return nearest previous node."""
-    prev_node = None
-    for node in nodes:
-        if node[2] < line and (prev_node is None or node[2] > prev_node[2]):
-            prev_node = node
-    return prev_node
+    return _nearest_node(nodes, line, use_previous=True)
 
 
 def _nearest_next_node(
     nodes: List[Tuple[str, int, int]], line: int
 ) -> Optional[Tuple[str, int, int]]:
     """Return nearest next node."""
-    next_node = None
+    return _nearest_node(nodes, line, use_previous=False)
+
+
+def _nearest_node(
+    nodes: List[Tuple[str, int, int]],
+    line: int,
+    *,
+    use_previous: bool,
+) -> Optional[Tuple[str, int, int]]:
+    """Return nearest top-level node around one line."""
+    nearest: Optional[Tuple[str, int, int]] = None
     for node in nodes:
-        if node[1] > line and (next_node is None or node[1] < next_node[1]):
-            next_node = node
-    return next_node
+        if use_previous:
+            if node[2] < line and (nearest is None or node[2] > nearest[2]):
+                nearest = node
+            continue
+        if node[1] > line and (nearest is None or node[1] < nearest[1]):
+            nearest = node
+    return nearest
 
 
 def _divider_blank_requirement(node: Optional[Tuple[str, int, int]]) -> int:
