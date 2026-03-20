@@ -34,6 +34,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         work_item=['item-1', 'item-2'],
         spec_ref=['specs/active/0007-enterprise-agentic-collaboration-platform.md'],
         evidence_ref=['var/evidence/test.log'],
+        recovery_command=['python -m scripts.run.run_policy --mode fast --changed-only'],
         handoff_last_step='Published doc-first baseline',
         handoff_rollback_hint='Revert previous commit if provider bootstrap fails.',
         write_handoff=True,
@@ -54,6 +55,9 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     payload = json.loads(checkpoint_path.read_text(encoding='utf-8'))
     assert payload['metadata']['branch'] == 'task/test'
     assert payload['work_ledger']['next_action'] == 'Implement provider boundary'
+    assert payload['work_ledger']['recovery_commands'] == [
+        'python -m scripts.run.run_policy --mode fast --changed-only'
+    ]
     assert payload['spec_ledger']['touched_refs'] == [
         'specs/active/0007-enterprise-agentic-collaboration-platform.md'
     ]
@@ -70,6 +74,10 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
     handoff_text = handoff_path.read_text(encoding='utf-8')
     assert 'Recovery Start Step' in handoff_text
     assert 'Implement provider boundary' in handoff_text
+    assert 'Evidence References' in handoff_text
+    assert 'var/evidence/test.log' in handoff_text
+    assert 'Recommended Commands' in handoff_text
+    assert 'python -m scripts.run.run_policy --mode fast --changed-only' in handoff_text
 
 
 def test_run_rejects_invalid_status():
@@ -85,6 +93,7 @@ def test_run_rejects_invalid_status():
         work_item=[],
         spec_ref=[],
         evidence_ref=[],
+        recovery_command=[],
         handoff_last_step='',
         handoff_rollback_hint='',
         write_handoff=False,
@@ -98,3 +107,31 @@ def test_default_checkpoint_id_normalizes_stage_tokens(monkeypatch):
     monkeypatch.setattr(module, '_utc_id', lambda: '20260308T120000Z')
     checkpoint_id = module._default_checkpoint_id('Runtime Enforcement')  # noqa: SLF001
     assert checkpoint_id == '20260308T120000Z-runtime-enforcement'
+
+
+def test_render_handoff_red_without_blockers_includes_todo_marker():
+    payload = {
+        'checkpoint_id': 'ck-01',
+        'metadata': {
+            'timestamp': '2026-03-08T12:00:00Z',
+            'owner': 'owner-a',
+            'branch': 'dev',
+            'stage': 'docs_governance',
+            'status': 'red',
+        },
+        'work_ledger': {
+            'work_items': [],
+            'in_progress': [],
+            'blocked': [],
+            'next_action': 'fix docs_governance',
+            'recovery_commands': [],
+        },
+        'spec_ledger': {'touched_refs': []},
+        'validation_ledger': {'evidence_refs': []},
+    }
+    args = SimpleNamespace(
+        handoff_last_step='failed',
+        handoff_rollback_hint='rollback',
+    )
+    rendered = module._render_handoff(payload, args)  # noqa: SLF001
+    assert 'TODO: fill blocker detail for red status.' in rendered

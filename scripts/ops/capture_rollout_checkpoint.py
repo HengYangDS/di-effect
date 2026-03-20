@@ -95,6 +95,11 @@ def run(  # noqa: PLR0913
         '--evidence-ref',
         help='Validation evidence path (repeatable).',
     ),
+    recovery_command: List[str] = typer.Option(  # noqa: B008
+        None,
+        '--recovery-command',
+        help='Executable recovery command suggestion (repeatable).',
+    ),
     handoff_last_step: str = typer.Option(
         '',
         '--handoff-last-step',
@@ -132,6 +137,7 @@ def run(  # noqa: PLR0913
         work_item=work_item or [],
         spec_ref=spec_ref or [],
         evidence_ref=evidence_ref or [],
+        recovery_command=recovery_command or [],
         handoff_last_step=handoff_last_step,
         handoff_rollback_hint=handoff_rollback_hint,
         write_handoff=write_handoff,
@@ -208,6 +214,7 @@ def _build_checkpoint_payload(
             'in_progress': _dedupe(args.in_progress),
             'blocked': _dedupe(args.blocked),
             'next_action': args.next_action.strip(),
+            'recovery_commands': _dedupe(args.recovery_command),
         },
         'spec_ledger': {
             'touched_refs': _dedupe(args.spec_ref),
@@ -222,6 +229,18 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
     """Render handoff markdown from checkpoint payload."""
     metadata = payload.get('metadata', {})
     work_ledger = payload.get('work_ledger', {})
+    validation_ledger = payload.get('validation_ledger', {})
+    spec_ledger = payload.get('spec_ledger', {})
+    status = str(metadata.get('status', '')).strip().lower()
+    blocked = work_ledger.get('blocked') if isinstance(work_ledger, dict) else []
+    work_items = work_ledger.get('work_items') if isinstance(work_ledger, dict) else []
+    in_progress = work_ledger.get('in_progress') if isinstance(work_ledger, dict) else []
+    recovery_commands = work_ledger.get('recovery_commands') if isinstance(work_ledger, dict) else []
+    evidence_refs = (
+        validation_ledger.get('evidence_refs') if isinstance(validation_ledger, dict) else []
+    )
+    touched_refs = spec_ledger.get('touched_refs') if isinstance(spec_ledger, dict) else []
+
     lines = [
         '# Handoff: {0}'.format(payload.get('checkpoint_id', 'unknown')),
         '',
@@ -248,11 +267,85 @@ def _render_handoff(payload: dict, args: SimpleNamespace) -> str:
         '## Blockers',
         '',
     ]
-    blocked = work_ledger.get('blocked') if isinstance(work_ledger, dict) else []
     if isinstance(blocked, list) and blocked:
         lines.extend(['- {0}'.format(item) for item in blocked])
+    elif status == 'red':
+        lines.append('- TODO: fill blocker detail for red status.')
     else:
         lines.append('- None')
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Work Items',
+            '',
+        ]
+    )
+    if isinstance(work_items, list) and work_items:
+        lines.extend(['- {0}'.format(item) for item in work_items])
+    else:
+        lines.append('- None')
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## In Progress',
+            '',
+        ]
+    )
+    if isinstance(in_progress, list) and in_progress:
+        lines.extend(['- {0}'.format(item) for item in in_progress])
+    else:
+        lines.append('- None')
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Evidence References',
+            '',
+        ]
+    )
+    if isinstance(evidence_refs, list) and evidence_refs:
+        lines.extend(['- {0}'.format(item) for item in evidence_refs])
+    else:
+        lines.append('- None')
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Spec References',
+            '',
+        ]
+    )
+    if isinstance(touched_refs, list) and touched_refs:
+        lines.extend(['- {0}'.format(item) for item in touched_refs])
+    else:
+        lines.append('- None')
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Recommended Commands',
+            '',
+        ]
+    )
+    if isinstance(recovery_commands, list) and recovery_commands:
+        lines.extend(['- `{0}`'.format(item) for item in recovery_commands])
+    elif str(work_ledger.get('next_action') or '').strip():
+        lines.append('- `{0}`'.format(str(work_ledger.get('next_action') or '').strip()))
+    else:
+        lines.append('- None')
+
     lines.extend(
         [
             '',
