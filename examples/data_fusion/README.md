@@ -760,7 +760,7 @@ register_dolphindb_io_real(
 
 ### Papers & Articles
 
-- **Point-in-Time Data**: [Look-Ahead Bias](https://www.investopedia.com/terms/l/lookaheadbias.asp)
+- **Point-in-Time Data**: [Look-Ahead Bias](../cdc_and_pit/README.md)
 - **Data Quality**: [ISO 8000 Data Quality](https://en.wikipedia.org/wiki/ISO_8000)
 - **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 
