@@ -307,6 +307,7 @@ Rules:
 | DOC-GUIDE-170 | guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md                                                                          | Guide  | Active | Legacy control-plane unified operating baseline  |
 | DOC-GUIDE-171 | guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md                                                                                    | Guide  | Active | Autonomy foundation rollout execution guidance   |
 | DOC-GUIDE-172 | guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md                                                                                | Guide  | Active | First-principles governance operating model      |
+| DOC-GUIDE-177 | guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES.md                                                                     | Guide  | Active | Companion appendices for governance inventory    |
 | DOC-GUIDE-173 | guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md                                                                                | Guide  | Active | Decision-focused governance summary              |
 | DOC-GUIDE-174 | guides/reference/runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md                                                                        | Guide  | Active | Governance rollout execution and closure runbook |
 | DOC-GUIDE-175 | guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md                                                                        | Guide  | Active | Docker-first runtime governance roadmap          |

@@ -6840,6 +6840,18 @@ source_of_truth = true
 notes = "First-principles governance operating model"
 
 [[documents]]
+doc_id = "DOC-GUIDE-177"
+path = "guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES.md"
+title = "Repository Governance Operating Model: Completeness Appendices"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Companion appendices for governance operating model inventory surfaces"
+
+[[documents]]
 doc_id = "DOC-GUIDE-173"
 path = "guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md"
 title = "Repository Governance Executive Brief"

@@ -869,6 +869,7 @@ All Docs
    ../ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE
    ../ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT
    ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
+   ../ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES
    ../ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF
    ../ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP
    ../ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK
