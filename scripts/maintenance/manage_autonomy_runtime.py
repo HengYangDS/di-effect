@@ -877,24 +877,14 @@ def _collect_docker_ci_toolchain_status(
 ) -> Dict[str, object]:
     """Collect CI-emulation toolchain readiness from running docker runtime."""
     if runtime_selected != 'docker':
-        return {
-            'checked': False,
-            'reason': 'runtime_not_docker',
-            'ci_emulation_ready': False,
-            'availability': {},
-        }
+        return _docker_ci_not_checked(reason='runtime_not_docker')
     runtime_service = {}
     service_statuses = docker_status.get('service_statuses')
     if isinstance(service_statuses, dict):
         runtime_service = service_statuses.get(service_name) or {}
     runtime_running = bool(runtime_service.get('running')) or bool(docker_status.get('running'))
     if not runtime_running:
-        return {
-            'checked': False,
-            'reason': 'runtime_container_not_running',
-            'ci_emulation_ready': False,
-            'availability': {},
-        }
+        return _docker_ci_not_checked(reason='runtime_container_not_running')
 
     probe_code = (
         'import json, os, shutil;'
@@ -926,44 +916,53 @@ def _collect_docker_ci_toolchain_status(
     ]
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
     if int(result.get('returncode', 1)) != 0:
-        return {
-            'checked': False,
-            'reason': 'docker_compose_exec_failed',
-            'ci_emulation_ready': False,
-            'availability': {},
-            'command': command,
-            'stderr': result.get('stderr', ''),
-            'stdout': result.get('stdout', ''),
-        }
+        return _docker_ci_not_checked(
+            reason='docker_compose_exec_failed',
+            extras={
+                'command': command,
+                'stderr': result.get('stderr', ''),
+                'stdout': result.get('stdout', ''),
+            },
+        )
     raw = str(result.get('stdout') or '').strip()
     if not raw:
-        return {
-            'checked': False,
-            'reason': 'empty_probe_output',
-            'ci_emulation_ready': False,
-            'availability': {},
-            'command': command,
-        }
+        return _docker_ci_not_checked(
+            reason='empty_probe_output',
+            extras={'command': command},
+        )
     try:
         payload = json.loads(raw.splitlines()[-1])
     except ValueError:
-        return {
-            'checked': False,
-            'reason': 'invalid_probe_json',
-            'ci_emulation_ready': False,
-            'availability': {},
-            'command': command,
-            'stdout': raw,
-        }
+        return _docker_ci_not_checked(
+            reason='invalid_probe_json',
+            extras={
+                'command': command,
+                'stdout': raw,
+            },
+        )
     if not isinstance(payload, dict):
-        return {
-            'checked': False,
-            'reason': 'invalid_probe_payload',
-            'ci_emulation_ready': False,
-            'availability': {},
-            'command': command,
-        }
+        return _docker_ci_not_checked(
+            reason='invalid_probe_payload',
+            extras={'command': command},
+        )
     payload['command'] = command
+    return payload
+
+
+def _docker_ci_not_checked(
+    *,
+    reason: str,
+    extras: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """Build a normalized docker CI-toolchain probe failure payload."""
+    payload: Dict[str, object] = {
+        'checked': False,
+        'reason': reason,
+        'ci_emulation_ready': False,
+        'availability': {},
+    }
+    if isinstance(extras, dict):
+        payload.update(extras)
     return payload
 
 
