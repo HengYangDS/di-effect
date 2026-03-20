@@ -31,11 +31,11 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.generate import generate_resource_registry as registry_tool
+from scripts.generate import resource_tool_health
 
 # ============================================================================
 # Config
@@ -1168,26 +1168,10 @@ def _run_audit(args: SimpleNamespace) -> int:
 
 def _run_health() -> int:
     """Execute resource health checks."""
-    commands: Tuple[Tuple[str, List[str]], ...] = (
-        (
-            'registry',
-            [sys.executable, 'scripts/generate/generate_resource_registry.py', '--check'],
-        ),
-        ('schema', [sys.executable, 'scripts/checks/check_resource_schema.py']),
-        ('uris', [sys.executable, 'scripts/checks/check_resource_uris.py']),
-        (
-            'locations',
-            [sys.executable, 'scripts/checks/check_resource_script_locations.py'],
-        ),
+    return resource_tool_health._run_health_checks(  # noqa: SLF001 - script-internal helper
+        python_executable=sys.executable,
+        emit=emit_line,
     )
-    for label, command in commands:
-        emit_line(f'Running {label} check...')
-        result = run_command(command, check=False)
-        if result.returncode != 0:
-            emit_line(f'FAILED: {label} check')
-            return result.returncode
-    emit_line('Resource health check passed.')
-    return 0
 
 
 # ============================================================================
