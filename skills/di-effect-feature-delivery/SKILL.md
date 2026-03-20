@@ -26,6 +26,8 @@ repo quality policy.
 1. Keep public API changes aligned with SSOT/ADR updates first.
 1. Validate incrementally, then harden before closure.
 1. Use fast loop first (`RUN-11`, targeted pytest, or changed tests).
+1. For policy-sensitive edits, run `python -m scripts.run.run_policy --mode fast --changed-only`
+   before full gates.
 1. Run quality gates required by impact level (see
    [Feature Delivery Reference](references/feature_delivery_reference.md)).
 1. Summarize with evidence.
@@ -37,6 +39,8 @@ repo quality policy.
 
 - Prefer one package per change when possible; split larger cross-package work into explicit phases.
 - If architecture contract or public API changes, update SSOT/ADR first, then code.
+- Prefer changed-scope loops (`run_changed_tests`, `run_policy --changed-only`) before full-suite
+  closure to reduce noisy reruns.
 - If only docs/SSOT are changed, use `$di-effect-ssot-doc-governance` instead.
 - If task board claiming/releasing is the core need, use `$di-effect-control-plane-coordination`.
 

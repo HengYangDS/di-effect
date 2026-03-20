@@ -14,7 +14,7 @@
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | Single-module code edit          | `python -m scripts.run.run_tests --fast`                                                                                                                                                                                                    | `python -m scripts.run.run_tests`                  |
 | Multi-module/package code edit   | `python -m scripts.run.run_changed_tests`                                                                                                                                                                                                   | `python -m scripts.run.run_tests`                  |
-| Public API / architecture impact | `python -m scripts.run.run_policy --mode fast`                                                                                                                                                                                              | `python -m scripts.run.run_policy --mode full`     |
+| Public API / architecture impact | `python -m scripts.run.run_policy --mode fast --changed-only`                                                                                                                                                                               | `python -m scripts.run.run_policy --mode full`     |
 | Tooling/lint/type changes        | `python -m scripts.run.run_mypy` + `python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py` + `python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py` | Add `python -m scripts.run.run_policy --mode full` |
 
 ---
@@ -24,6 +24,9 @@
 ```bash
 # Full policy gate
 python -m scripts.run.run_policy
+
+# Changed-only fast policy gate
+python -m scripts.run.run_policy --mode fast --changed-only
 
 # Default tests
 python -m scripts.run.run_tests
