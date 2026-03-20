@@ -1,6 +1,6 @@
 # 08 P2/P3 落地手册（稳定窗口 + 文档深治）
 
-最后更新：2026-03-18
+最后更新：2026-03-20
 
 ## 1. 目标
 
@@ -127,7 +127,7 @@ python -m scripts.maintenance.sync_specfact_drift_gitlab --help
 
 ## 5. 与 IDE 交互面的关系
 
-1. PyCharm + AI Assistant、JetBrains Air、VS Code 都属于交互层。
+1. PyCharm + AI Assistant、VS Code 都属于当前可实机验证交互层；JetBrains Air 当前仅在 macOS lane 做实机验收。
 1. 交互层触发的动作必须落回同一 CLI/MCP 契约，不允许各 IDE 自带一套语义。
 1. 主控切换（YouTrack/GitLab）只能由策略配置驱动，不由 IDE 侧逻辑决定。
 

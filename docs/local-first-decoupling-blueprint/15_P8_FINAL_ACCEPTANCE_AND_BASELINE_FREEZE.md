@@ -13,6 +13,7 @@
 1. 通过：可恢复性达标（checkpoint/handoff 新会话恢复锚点已生成）。
 1. 通过：关键门禁（DocOS/doc checks/policy fast）全绿。
 1. 通过：兼容 profile `gitlab-first` 已从活跃配置、检查脚本、单测退役。
+1. 通过：JetBrains Air 在当前 Windows 环境明确标记为 `deferred_by_platform`，已补充 macOS 实机验收 runbook。
 
 ---
 
@@ -104,3 +105,4 @@
 1. 日常执行：`run_daily_snapshots`（可联动 work-tracking ops-cycle）。
 1. 周期验证：`run_work_tracking_stability_window`。
 1. 变更收敛：所有新增设计变更走常规 `changes/active` 流程，不再以迁移波次口径管理。
+1. Air 实机验收：按 `16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md` 在 macOS lane 执行并补证据。

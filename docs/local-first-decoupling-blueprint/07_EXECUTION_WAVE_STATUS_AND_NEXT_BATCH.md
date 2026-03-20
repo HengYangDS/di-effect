@@ -319,6 +319,10 @@
    - `var/evidence/rollout/handoffs/20260320T052422Z-p8-final-acceptance.md`
 1. 已完成 P8 终局验收包文档并冻结执行基线：
    `docs/local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`。
+1. 已完成 JetBrains Air 平台状态收口：
+   在当前 Windows 环境统一标记为 `deferred_by_platform`，
+   并新增 macOS 实机验收 runbook：
+   `docs/local-first-decoupling-blueprint/16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`。
 
 验证状态：
 
