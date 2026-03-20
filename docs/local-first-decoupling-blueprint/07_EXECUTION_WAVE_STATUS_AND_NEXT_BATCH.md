@@ -323,16 +323,10 @@
    在当前 Windows 环境统一标记为 `deferred_by_platform`，
    并新增 macOS 实机验收 runbook：
    `docs/local-first-decoupling-blueprint/16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`。
-1. 已完成 Run Mode 运维文档化收口：
-   新增运行维护与 SLO 文档、周报模板、月度演练记录：
-   - `docs/local-first-decoupling-blueprint/17_RUN_MODE_OPERATIONS_AND_SLO.md`
-   - `docs/local-first-decoupling-blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md`
-   - `docs/local-first-decoupling-blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md`
-1. 已完成 2026-03 月度全链路彩排并通过：
-   - `run_daily_snapshots`（`snapshot_id=monthly_20260320`，含 work-tracking ops-cycle + master-switch snapshot）
-   - `run_work_tracking_stability_window`（`monthly_20260320_full`）
-   - `run_work_tracking_master_switch_drill`（`monthly_20260320.full`）
-   - `run_cutover_stage_rollout`（`cutover_stage_rollout_report.monthly_20260320.full.json`）
+1. 已完成“节奏型运维文档”冻结处理：
+   `17/18/19` 三份文档保留为历史证据，不再作为新增目标来源。
+1. 已记录 2026-03 全链路彩排证据并封存：
+   后续验证改为“问题触发/风险触发/变更触发”模式，不再新增周报/月报型目标。
 
 验证状态：
 
@@ -389,13 +383,12 @@
 
 ---
 
-## 4. 下一批落地清单（可直接执行）
+## 4. 下一批落地清单（问题导向）
 
-1. （已完成）将每日对账归档脚本接入调度入口（`run_daily_snapshots`）并补充运维操作手册。
-1. （已完成）对 GitLab runtime 适配器补齐联调证据（dry-run/apply 双路径 + 对账）。
-   `agentic-team-gitlab` 已纳入 bootstrap/workflow 文档入口示例。
-1. （已完成）文档入口已持续替换“旧名词即现行机制”表达，并由 active-scope legacy gate 持续阻断回流。
-1. （已完成）YouTrack 主控演练已升级为终局批次复验并纳入周期巡检证据链。
+1. OpenSpec/SpecKit/SpecFact：补齐“真实 CLI 调用链”最小可运行验收，输出单一证据包（命令、返回、失败分类、修复建议）。
+1. DocOS 深度治理：收敛冲突文档入口，确保蓝图目录只保留单一权威链路与历史证据链路。
+1. 零残留再收敛：对活跃脚本、规则、文档做一次 legacy 术语与非语义命名全量复验，清空阻塞项。
+1. JetBrains Air：保持 `deferred_by_platform`，仅在 macOS 实机 lane 按 `16` 号 runbook 补证据，不在 Windows lane 伪验证。
 
 ---
 

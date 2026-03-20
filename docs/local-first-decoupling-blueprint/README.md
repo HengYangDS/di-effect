@@ -8,7 +8,7 @@
 1. 终局完美设计（本地优先、可插拔、可切主控、不重复造轮子）
 1. 最佳落地路径（含短暂双轨、废弃标记窗口、最终彻底删除残留）
 
-阅读顺序：
+阅读顺序（当前权威执行链）：
 
 1. `01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`
 1. `02_TARGET_END_STATE_PERFECT_DESIGN.md`
@@ -26,6 +26,9 @@
 1. `14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`
 1. `15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`
 1. `16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`
+
+历史证据（冻结，不再扩展为节奏型目标）：
+
 1. `17_RUN_MODE_OPERATIONS_AND_SLO.md`
 1. `18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md`
 1. `19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md`
@@ -38,3 +41,9 @@
 - 文档治理（DocOS）
 - 自动演进与机会挖掘（opportunity/evolution）
 - 多 agent 角色协同（10 席位约束）
+
+当前执行原则：
+
+1. 停止新增“周度/月度”类节奏型目标。
+1. 仅保留问题触发、风险触发、变更触发的验证与修复动作。
+1. 历史演练文档只作为证据留存，不再作为新任务来源。

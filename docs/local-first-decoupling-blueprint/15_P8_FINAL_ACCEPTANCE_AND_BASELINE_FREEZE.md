@@ -94,15 +94,16 @@
 
 1. 不再恢复 `gitlab-first` 兼容 profile（除非显式回滚决策）。
 1. 新增/变更脚本不得引入非语义命名与 legacy 术语回流。
-1. 持续以 `ops_cycle + stability_window + cutover_stage_rollout` 做周期巡检。
+1. 验证入口改为“触发式”：问题触发、风险触发、重大变更触发时执行
+   `ops_cycle + stability_window + cutover_stage_rollout` 组合验收。
 
 ---
 
 ## 6. 收口说明
 
-本蓝图实施阶段视为完成，后续进入运行维护阶段：
+本蓝图实施阶段视为完成，后续进入问题导向维护阶段：
 
-1. 日常执行：`run_daily_snapshots`（可联动 work-tracking ops-cycle）。
-1. 周期验证：`run_work_tracking_stability_window`。
+1. 触发式验证：仅在异常、风险或重大变更出现时执行链路验收脚本。
 1. 变更收敛：所有新增设计变更走常规 `changes/active` 流程，不再以迁移波次口径管理。
+1. 节奏文档冻结：`17/18/19` 保留为历史证据，不再扩展为新的目标体系。
 1. Air 实机验收：按 `16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md` 在 macOS lane 执行并补证据。
