@@ -285,6 +285,22 @@
 1. 已完成 W4 `cutover_stage_rollout` live 复验（重跑收敛）：
    `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --report-path var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch1.rerun.json`
    当前 `failed_stages=0`，八阶段全通过。
+1. 已完成 MCP 兼容 profile 收口清理：
+   `gitlab-first` 已从 `.config/tooling/mcp/assembly.toml` 的
+   `contract_profiles/profiles/gate.provider.foundation` 退役，
+   并同步移除策略检查与单测中的硬编码引用（仅在变更记录中保留历史语义说明）。
+1. 已完成 W4 `ops_cycle + master_switch_snapshot` 第二轮 live 复验：
+   `python -m scripts.run.run_work_tracking_ops_cycle --run-id w4_batch2_live --run-master-switch-snapshot --skip-stability-window --daily-allow-drift --snapshot-allow-drift --output-json var/artifacts/work_tracking/ops_cycle/w4_batch2.live.json ...`
+   产物 `var/artifacts/work_tracking/ops_cycle/w4_batch2.live.json` 当前为
+   `summary.status=pass`、`summary.failed_count=0`。
+1. 已完成 W4 `stability_window` 第二轮 live 复验：
+   `python -m scripts.run.run_work_tracking_stability_window --run-id w4_batch2_live --run-daily-reconcile --required-runs 5 --max-allowed-drift 0 --require-ok-status --output-json var/artifacts/work_tracking/stability_window/w4_batch2.live.json ...`
+   产物 `var/artifacts/work_tracking/stability_window/w4_batch2.live.json` 当前为
+   `summary.status=pass`、`summary.evaluated_runs=5`、`summary.peak_drift=0`。
+1. 已完成 W4 `cutover_stage_rollout` 第二轮 live 复验（重跑收敛）：
+   `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --report-path var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
+   产物 `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
+   当前为 `ok=true`，`failed_stages=0`（8 stages）。
 
 验证状态：
 
