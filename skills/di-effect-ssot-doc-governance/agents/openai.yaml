@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect SSOT Governance"
   short_description: "Apply SSOT docs updates with policy-compliant flow"
-  default_prompt: "Use $di-effect-ssot-doc-governance to update SSOT or rules docs and run the right checks."
+  default_prompt: "Use $di-effect-ssot-doc-governance and prefer run_policy --mode fast --changed-only with update_doc_auto_blocks when drift is detected."
