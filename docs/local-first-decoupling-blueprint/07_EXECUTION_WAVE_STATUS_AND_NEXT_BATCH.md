@@ -272,7 +272,7 @@
    同步修正 OpenSpec 描述为工具能力语义（非伪目录语义）。
 1. 已完成规则层与 SSOT 索引的去 DECP 主叙事批次：
    `rules/*` 与 `.githooks/commit-msg` 改为中性 control-plane 术语，
-   `15_HAOS_DECP_UNIFIED.md` 已重命名为
+   `15_HAOS_LEGACY_UNIFIED_BASELINE.md` 已重命名为
    `15_HAOS_LEGACY_UNIFIED_BASELINE.md`，并完成
    `REGISTRY/_meta/all_docs` 与跨文档引用链同步。
 
