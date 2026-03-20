@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 from typing import Union
+from typing import cast
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
@@ -376,10 +377,10 @@ class McpAssembly(object):
                 {
                     'name': component_name,
                     'resource': resource_name,
-                    'servers': list(component['servers']),
-                    'overrides': list(component['overrides']),
-                    'required_env': list(component['required_env']),
-                    'description': component['description'],
+                    'servers': list(cast(Tuple[str, ...], component['servers'])),
+                    'overrides': list(cast(Tuple[str, ...], component['overrides'])),
+                    'required_env': list(cast(Tuple[str, ...], component['required_env'])),
+                    'description': cast(str, component['description']),
                 }
             )
         gate_trace = {}
@@ -448,7 +449,8 @@ class McpAssembly(object):
         """Return profile name where a capability/provider was explicitly selected."""
         current = profile
         while True:
-            providers = self.profiles[current].get('providers', {})
+            providers_raw = self.profiles[current].get('providers', {})
+            providers = providers_raw if isinstance(providers_raw, dict) else {}
             if capability in providers:
                 return current
             parent = self.profiles[current].get('extends')
@@ -539,7 +541,7 @@ def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
 def _require_mapping(value: object, *, key: str) -> Mapping[str, object]:
     if not isinstance(value, Mapping):
         raise ConfigError('Expected mapping', key=key)
-    return value
+    return cast(Mapping[str, object], value)
 
 
 def _require_non_empty_str(value: object, *, key: str) -> str:
@@ -880,6 +882,54 @@ def _normalize_gate(
     )
 
 
+def _normalize_gate_stage_name(
+    raw_stage: object,
+    *,
+    key: str,
+    gate_stages: Tuple[str, ...],
+    error_message: str,
+    capability: Optional[str] = None,
+    provider: Optional[str] = None,
+    profile: Optional[str] = None,
+) -> str:
+    """Normalize and validate one gate stage token.
+
+    Args:
+        raw_stage (object): Raw stage value from config.
+        key (str): Config key path for validation context.
+        gate_stages (Tuple[str, ...]): Allowed gate stage names.
+        error_message (str): Validation error message for unknown stages.
+        capability (Optional[str]): Optional capability context for provider stage errors.
+        provider (Optional[str]): Optional provider context for provider stage errors.
+        profile (Optional[str]): Optional profile context for profile stage errors.
+
+    Returns:
+        str: Normalized lower-case stage name.
+
+    Raises:
+        ConfigError: If stage token is empty or not part of allowed stages.
+    """
+    stage = _require_non_empty_str(raw_stage, key=key).lower()
+    if stage not in gate_stages:
+        if capability is not None and provider is not None:
+            raise ConfigError(
+                error_message,
+                key=key,
+                capability=capability,
+                provider=provider,
+                stage=stage,
+            )
+        if profile is not None:
+            raise ConfigError(
+                error_message,
+                key=key,
+                profile=profile,
+                stage=stage,
+            )
+        raise ConfigError(error_message, key=key, stage=stage)
+    return stage
+
+
 def _normalize_gate_stage_required(
     value: object,
     *,
@@ -888,9 +938,12 @@ def _normalize_gate_stage_required(
     payload = _require_mapping(value, key='gate.base')
     required: Dict[str, Tuple[str, ...]] = {}
     for stage_name, raw_required in payload.items():
-        stage = _require_non_empty_str(stage_name, key='gate.base').lower()
-        if stage not in gate_stages:
-            raise ConfigError('Unknown gate stage in gate.base', key='gate.base', stage=stage)
+        stage = _normalize_gate_stage_name(
+            stage_name,
+            key='gate.base',
+            gate_stages=gate_stages,
+            error_message='Unknown gate stage in gate.base',
+        )
         required[stage] = _normalize_name_list(raw_required, key='gate.base')
     missing_stages = sorted(set(gate_stages).difference(required.keys()))
     if missing_stages:
@@ -935,15 +988,14 @@ def _normalize_gate_provider_required(
             stage_payload = _require_mapping(raw_stage_map, key='gate.provider')
             stage_map: Dict[str, Tuple[str, ...]] = {}
             for stage_name, raw_required in stage_payload.items():
-                stage = _require_non_empty_str(stage_name, key='gate.provider').lower()
-                if stage not in gate_stages:
-                    raise ConfigError(
-                        'gate.provider references unknown stage',
-                        key='gate.provider',
-                        capability=capability,
-                        provider=provider,
-                        stage=stage,
-                    )
+                stage = _normalize_gate_stage_name(
+                    stage_name,
+                    key='gate.provider',
+                    gate_stages=gate_stages,
+                    error_message='gate.provider references unknown stage',
+                    capability=capability,
+                    provider=provider,
+                )
                 stage_map[stage] = _normalize_name_list(raw_required, key='gate.provider')
             normalized_group[provider] = stage_map
         normalized[capability] = normalized_group
@@ -971,14 +1023,13 @@ def _normalize_gate_profile_edits(
         stage_group = _require_mapping(raw_stage_group, key='gate.profile')
         normalized_stages: Dict[str, Dict[str, Tuple[str, ...]]] = {}
         for stage_name, raw_stage_edit in stage_group.items():
-            stage = _require_non_empty_str(stage_name, key='gate.profile').lower()
-            if stage not in gate_stages:
-                raise ConfigError(
-                    'gate.profile references unknown stage',
-                    key='gate.profile',
-                    profile=profile,
-                    stage=stage,
-                )
+            stage = _normalize_gate_stage_name(
+                stage_name,
+                key='gate.profile',
+                gate_stages=gate_stages,
+                error_message='gate.profile references unknown stage',
+                profile=profile,
+            )
             stage_edit = _require_mapping(raw_stage_edit, key='gate.profile')
             for key in stage_edit:
                 if key not in _GATE_STAGE_EDIT_KEYS:
@@ -1053,15 +1104,17 @@ def _resolve_profile_provider_selection(
         merged: Dict[str, str] = {}
         parent_name = profile.get('extends')
         if parent_name:
-            if parent_name not in profiles:
+            parent = str(parent_name)
+            if parent not in profiles:
                 raise ConfigError(
                     'Profile extends unknown profile',
                     key='profiles.extends',
                     profile=profile_name,
-                    extends=parent_name,
+                    extends=parent,
                 )
-            merged.update(_resolve(parent_name))
-        for capability_name, provider_name in profile['providers'].items():
+            merged.update(_resolve(parent))
+        profile_providers = cast(Mapping[str, str], profile['providers'])
+        for capability_name, provider_name in profile_providers.items():
             if provider_name not in providers[capability_name]:
                 raise ConfigError(
                     'Profile references unknown provider',
@@ -1090,7 +1143,7 @@ def _resolve_profile_provider_selection(
     return cache
 
 
-def _build_profile_resources_and_env(  # noqa: C901
+def _build_profile_resources_and_env(
     *,
     profile_name: str,
     provider_selection: Mapping[str, str],
@@ -1106,20 +1159,21 @@ def _build_profile_resources_and_env(  # noqa: C901
     for capability_name in capability_order:
         provider_name = provider_selection[capability_name]
         provider = providers[capability_name][provider_name]
-        for env_name in provider['required_env']:
-            if env_name not in seen_env:
-                seen_env.add(env_name)
-                ordered_required_env.append(env_name)
-        for component_name in provider['components']:
+        provider_required_env = cast(Tuple[str, ...], provider['required_env'])
+        _extend_unique_names(ordered_required_env, seen=seen_env, names=provider_required_env)
+        provider_components = cast(Tuple[str, ...], provider['components'])
+        for component_name in provider_components:
             component = components[component_name]
-            resource = component['resource']
+            resource = cast(str, component['resource'])
             ordered_resources.append(resource)
-            for env_name in component['required_env']:
-                if env_name not in seen_env:
-                    seen_env.add(env_name)
-                    ordered_required_env.append(env_name)
-            overrides = set(component['overrides'])
-            for server_name in component['servers']:
+            component_required_env = cast(Tuple[str, ...], component['required_env'])
+            _extend_unique_names(
+                ordered_required_env,
+                seen=seen_env,
+                names=component_required_env,
+            )
+            overrides = set(cast(Tuple[str, ...], component['overrides']))
+            for server_name in cast(Tuple[str, ...], component['servers']):
                 owner = seen_servers.get(server_name)
                 if owner is None:
                     if server_name in overrides:
@@ -1143,6 +1197,26 @@ def _build_profile_resources_and_env(  # noqa: C901
                     )
                 seen_servers[server_name] = component_name
     return tuple(ordered_resources), tuple(ordered_required_env)
+
+
+def _extend_unique_names(
+    target: List[str],
+    *,
+    seen: Set[str],
+    names: Iterable[str],
+) -> None:
+    """Append names to target once while preserving first-seen order.
+
+    Args:
+        target (List[str]): Ordered destination list.
+        seen (Set[str]): Set tracking already-added names.
+        names (Iterable[str]): Candidate names to append.
+    """
+    for name in names:
+        if name in seen:
+            continue
+        seen.add(name)
+        target.append(name)
 
 
 def _build_profile_gate_required(

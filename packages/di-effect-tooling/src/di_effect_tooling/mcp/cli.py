@@ -9,6 +9,7 @@ Boundary: Orchestrates CLI flows; delegates to di_effect_tooling.mcp.runtime hel
 # Imports
 # ============================================================================
 
+import importlib.util
 import json
 import os
 import re
@@ -22,6 +23,7 @@ from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -246,15 +248,9 @@ def install(  # noqa: PLR0913
         not args.skip_venv,
         spec=runtime_spec,
     )
-    try:
-        template_text = load_template_text()
-    except FileNotFoundError as exc:
-        raise SystemExit(str(exc)) from exc
-    template = render_template_text(template_text, root_str, resolved_python)
-
-    shared = _resolve_shared_overlay(
-        root_str,
-        resolved_python,
+    template, shared = _load_template_and_shared_overlay(
+        repo_root=root_str,
+        mcp_python=resolved_python,
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
@@ -519,9 +515,6 @@ def render(  # noqa: PLR0913
 
     Returns:
         int: Exit code.
-
-    Raises:
-        SystemExit: If MCP template files are missing.
     """
     args = SimpleNamespace(
         repo_root_path=repo_root_path,
@@ -551,24 +544,15 @@ def render(  # noqa: PLR0913
         args.python_cmd,
         args.ensure_venv_flag,
     )
-    try:
-        template_text = load_template_text()
-    except FileNotFoundError as exc:
-        raise SystemExit(str(exc)) from exc
-    template = render_template_text(template_text, root_str, resolved_python)
-
-    merged = {}
-    shared = _resolve_shared_overlay(
-        root_str,
-        resolved_python,
+    template, shared = _load_template_and_shared_overlay(
+        repo_root=root_str,
+        mcp_python=resolved_python,
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
         assembly=assembly,
     )
-    if shared:
-        merged = merge_mcp_config(merged, shared, overwrite=False)
-    merged = merge_mcp_config(merged, template, overwrite=True)
+    merged = _merge_template_with_shared(template=template, shared=shared)
 
     if args.output_path:
         write_json(args.output_path, merged)
@@ -881,9 +865,6 @@ def gate(  # noqa: PLR0913
 
     Returns:
         int: Exit code.
-
-    Raises:
-        SystemExit: If stage/profile/template inputs are invalid.
     """
     args = SimpleNamespace(
         repo_root_path=repo_root_path,
@@ -919,23 +900,15 @@ def gate(  # noqa: PLR0913
         args.python_cmd,
         args.ensure_venv_flag,
     )
-    try:
-        template_text = load_template_text()
-    except FileNotFoundError as exc:
-        raise SystemExit(str(exc)) from exc
-    template = render_template_text(template_text, root_str, resolved_python)
-    shared = _resolve_shared_overlay(
-        root_str,
-        resolved_python,
+    template, shared = _load_template_and_shared_overlay(
+        repo_root=root_str,
+        mcp_python=resolved_python,
         shared_config=args.shared_config,
         skip_shared=args.skip_shared,
         profile=args.profile,
         assembly=assembly,
     )
-    merged: Dict[str, object] = {}
-    if shared:
-        merged = merge_mcp_config(merged, shared, overwrite=False)
-    merged = merge_mcp_config(merged, template, overwrite=True)
+    merged = _merge_template_with_shared(template=template, shared=shared)
     _assert_no_unresolved_template_vars(merged, source='gate payload')
     memory_db_issues = _collect_memory_db_path_hygiene_issues(merged, root=root)
 
@@ -1033,20 +1006,26 @@ def explain_profile(
         return 0
 
     emit_line('MCP profile:', payload['canonical_profile'])
-    aliases = payload['aliases']
+    aliases = cast(List[str], payload['aliases'])
     emit_line('aliases:', ', '.join(aliases) if aliases else '(none)')
     emit_line('description:', payload['description'] or '(none)')
     emit_line('providers:')
-    for capability_name, provider_name in payload['provider_selection'].items():
+    provider_selection = cast(Dict[str, str], payload['provider_selection'])
+    for capability_name, provider_name in provider_selection.items():
         emit_line(f'- {capability_name}: {provider_name}')
     emit_line('components:')
-    for component in payload['components']:
-        servers = ', '.join(component['servers']) if component['servers'] else '(none)'
-        emit_line(f'- {component["name"]}: {component["resource"]} -> {servers}')
-    required_env = payload['required_env']
+    components = cast(List[Dict[str, object]], payload['components'])
+    for component in components:
+        component_servers = cast(List[str], component.get('servers') or [])
+        servers = ', '.join(component_servers) if component_servers else '(none)'
+        component_name = str(component.get('name') or '')
+        component_resource = str(component.get('resource') or '')
+        emit_line(f'- {component_name}: {component_resource} -> {servers}')
+    required_env = cast(List[str], payload['required_env'])
     emit_line('required_env:', ', '.join(required_env) if required_env else '(none)')
     emit_line('gate_required:')
-    for stage_name, names in payload['gate_required_by_stage'].items():
+    gate_required_by_stage = cast(Dict[str, List[str]], payload['gate_required_by_stage'])
+    for stage_name, names in gate_required_by_stage.items():
         emit_line(f'- {stage_name}: {", ".join(names)}')
     return 0
 
@@ -1309,6 +1288,68 @@ def _resolve_shared_overlay(
     return _render_profile_overlay(canonical_profile, repo_root, mcp_python, assembly=model)
 
 
+def _load_template_and_shared_overlay(
+    *,
+    repo_root: str,
+    mcp_python: str,
+    shared_config: Optional[str],
+    skip_shared: bool,
+    profile: Optional[str],
+    assembly: McpAssembly,
+) -> Tuple[Dict[str, object], Optional[Dict[str, object]]]:
+    """Load rendered base template and optional shared overlay payload.
+
+    Args:
+        repo_root (str): Repository root path.
+        mcp_python (str): MCP python interpreter path.
+        shared_config (Optional[str]): Optional shared overlay path override.
+        skip_shared (bool): Whether shared overlay loading is disabled.
+        profile (Optional[str]): Shared profile or alias value.
+        assembly (McpAssembly): Loaded MCP assembly model.
+
+    Returns:
+        Tuple[Dict[str, object], Optional[Dict[str, object]]]: Rendered base template and optional
+            shared overlay payload.
+
+    Raises:
+        SystemExit: If base template loading fails or shared overlay resolution fails.
+    """
+    try:
+        template_text = load_template_text()
+    except FileNotFoundError as exc:
+        raise SystemExit(str(exc)) from exc
+    template = render_template_text(template_text, repo_root, mcp_python)
+    shared = _resolve_shared_overlay(
+        repo_root,
+        mcp_python,
+        shared_config=shared_config,
+        skip_shared=skip_shared,
+        profile=profile,
+        assembly=assembly,
+    )
+    return template, shared
+
+
+def _merge_template_with_shared(
+    *,
+    template: Dict[str, object],
+    shared: Optional[Dict[str, object]],
+) -> Dict[str, object]:
+    """Return merged payload with shared overlay applied before base template.
+
+    Args:
+        template (Dict[str, object]): Rendered base template payload.
+        shared (Optional[Dict[str, object]]): Optional shared overlay payload.
+
+    Returns:
+        Dict[str, object]: Merged MCP payload.
+    """
+    merged: Dict[str, object] = {}
+    if shared:
+        merged = merge_mcp_config(merged, shared, overwrite=False)
+    return merge_mcp_config(merged, template, overwrite=True)
+
+
 def _load_mcp_assembly_or_exit(*, root: Path) -> McpAssembly:
     """Load MCP assembly config and translate ConfigError into CLI SystemExit."""
     try:
@@ -1417,13 +1458,14 @@ def _mcp_available() -> bool:
     Returns:
         bool: True when MCP deps import successfully.
     """
-    try:
-        import anyio  # noqa: F401
-        from mcp.client.session import ClientSession  # noqa: F401
-        from mcp.client.stdio import StdioServerParameters  # noqa: F401
-        from mcp.client.stdio import stdio_client  # noqa: F401
-    except ImportError:
-        return False
+    required_modules = (
+        'anyio',
+        'mcp.client.session',
+        'mcp.client.stdio',
+    )
+    for module_name in required_modules:
+        if importlib.util.find_spec(module_name) is None:
+            return False
     return True
 
 
@@ -1603,11 +1645,13 @@ def _collect_memory_db_path_hygiene_issues(
     if not isinstance(memory_local, dict):
         return ['mcpServers.memory-local must be an object.']
 
-    env = memory_local.get('env')
+    memory_local_map = cast(Dict[str, object], memory_local)
+    env = memory_local_map.get('env')
     if not isinstance(env, dict):
         return ['mcpServers.memory-local.env must be an object.']
 
-    raw_path = env.get('MEMORY_DB_PATH')
+    env_map = cast(Dict[str, object], env)
+    raw_path = env_map.get('MEMORY_DB_PATH')
     if not isinstance(raw_path, str) or not raw_path.strip():
         return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
     if _UNRESOLVED_TEMPLATE_VAR_PATTERN.search(raw_path):
@@ -1712,10 +1756,11 @@ def _has_gate_endpoint(raw_server: object) -> bool:
     """
     if not isinstance(raw_server, dict):
         return False
-    command = raw_server.get('command')
+    server_payload = cast(Dict[str, object], raw_server)
+    command = server_payload.get('command')
     if isinstance(command, str) and command.strip():
         return True
-    url = raw_server.get('url')
+    url = server_payload.get('url')
     return bool(isinstance(url, str) and url.strip())
 
 
@@ -1786,7 +1831,7 @@ def _require_mcp_servers_map(payload: Dict[str, object], *, source: str) -> Dict
     servers = payload['mcpServers']
     if not isinstance(servers, dict):
         raise SystemExit(f'Expected "mcpServers" object in {source}.')
-    return servers
+    return cast(Dict[str, object], servers)
 
 
 def _should_enable_all_pycharm_servers(
