@@ -18,10 +18,12 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 1. Run `python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended`.
 1. Run `python -m scripts.maintenance.discover_skill_opportunities`.
 1. Run `python -m scripts.maintenance.tune_skill_sync_policy --profile unattended`.
+1. Verify command surface before apply runs (`python -m <module> --help`) to avoid stale aliases.
 1. Review `var/artifacts/skills/opportunities.json` and `opportunities.md`.
 1. Sync top opportunities into control-plane backlog.
-1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --apply --policy-json`
-   `var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary --canary-create-limit 1`.
+1. Run `python -m scripts.maintenance.sync_skill_evolution_tasks --work-provider control_plane`
+   `--apply --policy-json var/artifacts/skills/opportunity_sync_policy.json --apply-mode canary`
+   `--canary-create-limit 1`.
 1. Review `var/artifacts/skills/opportunity_tasks.json`.
 1. Classify top items.
 1. `action=update`: patch existing skill (`SKILL.md`, `agents/openai.yaml`, references).
@@ -68,6 +70,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
 - Incorporate causality drift feedback (`relation=diverged`, non-stable ranking deltas) into
   opportunity signals so domains with repeated weight/ranking mismatch are escalated for targeted
   skill updates.
+- For local-first control-plane mode, always set `--work-provider control_plane`; do not rely on
+  adapter defaults.
 
 ---
 

@@ -119,17 +119,24 @@ python -m scripts.maintenance.discover_skill_opportunities
 # Learn unattended sync thresholds from outcomes
 python -m scripts.maintenance.tune_skill_sync_policy --profile unattended
 
+# Validate command signatures before unattended apply
+python -m scripts.maintenance.sync_skill_evolution_tasks --help
+
 # Sync ranked opportunities into control-plane tasks (create/reopen)
-python -m scripts.maintenance.sync_skill_evolution_tasks --apply
+python -m scripts.maintenance.sync_skill_evolution_tasks \
+  --work-provider control_plane \
+  --apply
 
 # Sync with unattended risk filters
 python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
+  --work-provider control_plane \
   --min-priority-score 20 \
   --min-confidence 0.45 \
   --min-expected-roi 0.25
 
 # Sync with learned policy defaults + canary rollout
 python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
+  --work-provider control_plane \
   --policy-json var/artifacts/skills/opportunity_sync_policy.json \
   --apply-mode canary \
   --canary-create-limit 1
