@@ -70,7 +70,7 @@ def test_main_passes_when_openspec_tool_invocation_event_exists(monkeypatch, tmp
     assert module.main() == 0
 
 
-def test_main_accepts_legacy_server_alias_in_smoke_event(monkeypatch, tmp_path: Path):
+def test_main_passes_when_openspec_smoke_event_exists(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -85,7 +85,7 @@ def test_main_accepts_legacy_server_alias_in_smoke_event(monkeypatch, tmp_path: 
                 'timestamp_utc': _now_iso(),
                 'ok': True,
                 'results': [
-                    {'name': 'di-effect-spec-native', 'ok': True},
+                    {'name': 'openspec', 'ok': True},
                 ],
             }
         ],

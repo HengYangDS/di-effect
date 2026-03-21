@@ -44,7 +44,6 @@ DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
     'di-effect-runbook': ('runbook_get', {'command': '`python -m di_effect_tooling.mcp`'}),
     'di-effect-agents': ('agents_doctor', {'json_lines': True}),
     'openspec': ('spec_bridge_status', None),
-    'di-effect-spec-native': ('spec_bridge_status', None),
 }
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'

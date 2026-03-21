@@ -35,7 +35,7 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
   Includes `schema_version` for strict parser compatibility.
 - MCP runtime + servers live under `di_effect_tooling.mcp` (package code).
 - Native spec toolchain MCP server:
-  `openspec` (`openspec`, `openspec_cli`, `spec_bridge_status`, `spec_toolchain_probe`).
+  `openspec` (`openspec`, `spec_bridge_status`, `spec_toolchain_probe`).
 
 ---
 
@@ -66,9 +66,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
 - Chat slash usage:
   in Codex chat, use `/mcp` and then pick `openspec.openspec`
   (some builds do not expose per-tool slash commands like `/openspec` directly).
-  `openspec_cli` remains supported for backward compatibility.
 - If slash commands for spec tools are missing, verify MCP payload includes
-  `openspec` (legacy alias `di-effect-spec-native` is compatibility-only) and reconnect/restart IDE.
+  `openspec` and reconnect/restart IDE.
 - Validate MCP servers; logs are written under `var/tools/mcp/smoke/`:
   `python -m di_effect_tooling.mcp smoke`.
 - Render a merged config:

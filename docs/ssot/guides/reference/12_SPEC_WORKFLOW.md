@@ -207,7 +207,7 @@ The `openspec` MCP server provides bridge access for AI assistants:
 
 | MCP Tool              | Purpose                                        |
 | --------------------- | ---------------------------------------------- |
-| `openspec_cli`        | Execute OpenSpec CLI with local-first fallbacks |
+| `openspec`            | Execute OpenSpec CLI with local-first fallbacks |
 | `spec_bridge_status`  | Check toolchain readiness                       |
 | `spec_toolchain_probe`| Run full readiness probe                        |
 

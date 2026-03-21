@@ -46,7 +46,6 @@ __all__ = [
     'app',
     'run',
     'openspec',
-    'openspec_cli',
     'spec_bridge_status',
     'spec_toolchain_probe',
     'main',
@@ -122,8 +121,8 @@ def run(
 # ============================================================================
 
 
-@mcp.tool(name='openspec_cli')
-def openspec_cli(
+@mcp.tool(name='openspec')
+def openspec(
     args: Optional[Union[Sequence[str], str]] = None,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
 ) -> Dict[str, object]:
@@ -136,24 +135,7 @@ def openspec_cli(
     Returns:
         Dict[str, object]: Command execution payload.
     """
-    return _run_openspec_cli(args=args, timeout_seconds=timeout_seconds)
-
-
-@mcp.tool(name='openspec')
-def openspec(
-    args: Optional[Union[Sequence[str], str]] = None,
-    timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
-) -> Dict[str, object]:
-    """Execute OpenSpec using a chat-friendly tool name alias.
-
-    Args:
-        args (Optional[Union[Sequence[str], str]]): OpenSpec CLI arguments.
-        timeout_seconds (int): Command timeout in seconds.
-
-    Returns:
-        Dict[str, object]: Command execution payload.
-    """
-    return _run_openspec_cli(args=args, timeout_seconds=timeout_seconds)
+    return _run_openspec_command(args=args, timeout_seconds=timeout_seconds)
 
 
 @mcp.tool(name='spec_bridge_status')
@@ -219,7 +201,7 @@ def spec_toolchain_probe(
 # ============================================================================
 
 
-def _run_openspec_cli(
+def _run_openspec_command(
     *,
     args: Optional[Union[Sequence[str], str]],
     timeout_seconds: int,

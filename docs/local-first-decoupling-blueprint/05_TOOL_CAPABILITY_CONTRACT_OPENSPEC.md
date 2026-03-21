@@ -18,7 +18,7 @@
 
 1. CLI 主入口：`openspec` 或 `npx @fission-ai/openspec`。
 1. 仓库探针入口：`python -m scripts.run.run_spec_toolchain_probe`。
-1. MCP 入口：`openspec` 暴露 `openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`。
+1. MCP 入口：`openspec` 暴露 `openspec`、`spec_bridge_status`、`spec_toolchain_probe`。
 
 ---
 ## 4. 禁行模式

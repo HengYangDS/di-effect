@@ -39,9 +39,6 @@ DEFAULT_MAX_AGE_HOURS = 24
 MAX_AGE_ENV = 'DI_EFFECT_MCP_EVENT_MAX_AGE_HOURS'
 BYPASS_ENV = 'DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS'
 
-_SERVICE_ALIASES = {
-    'openspec': ('openspec', 'di-effect-spec-native'),
-}
 _SERVICE_EXPANSIONS = {
     'mcp-core': ('di-effect-ssot', 'di-effect-runbook', 'di-effect-agents', 'openspec'),
 }
@@ -105,9 +102,6 @@ def _required_services(paths: Sequence[str]) -> List[str]:
 
 def _event_services(name: str) -> Set[str]:
     """Return accepted event service names for one logical service."""
-    aliases = _SERVICE_ALIASES.get(name)
-    if aliases:
-        return {str(item) for item in aliases}
     return {name}
 
 
