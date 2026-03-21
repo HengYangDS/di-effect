@@ -6,6 +6,7 @@
 
 import json
 import math
+import re
 import time
 from datetime import datetime
 from datetime import timezone
@@ -57,12 +58,18 @@ _DEFAULTS = SimpleNamespace(
     max_running_workflows=5,
     max_timed_out_workflows=0,
     max_submission_failure_rate=0.20,
+    temporal_address='temporal:7233',
+    temporal_task_queue='di-effect-command',
+    probe_task_queue_pollers=True,
+    min_workflow_pollers=1,
+    min_activity_pollers=1,
     docker_timeout_seconds=120,
     require_running=True,
     require_healthy=True,
     probe_cluster_health=True,
     probe_workflow_status=True,
 )
+_ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
 
 # ============================================================================
 # CLI
@@ -120,6 +127,32 @@ def run(
         max=1.0,
         help='Doctor fails when submission failure ratio exceeds this threshold.',
     ),
+    temporal_address: str = typer.Option(
+        _DEFAULTS.temporal_address,
+        '--temporal-address',
+        help='Temporal address used by tctl probes.',
+    ),
+    temporal_task_queue: str = typer.Option(
+        _DEFAULTS.temporal_task_queue,
+        '--temporal-task-queue',
+        help='Task queue used by task queue poller probes.',
+    ),
+    probe_task_queue_pollers: bool = typer.Option(
+        _DEFAULTS.probe_task_queue_pollers,
+        '--probe-task-queue-pollers/--no-probe-task-queue-pollers',
+    ),
+    min_workflow_pollers: int = typer.Option(
+        _DEFAULTS.min_workflow_pollers,
+        '--min-workflow-pollers',
+        min=0,
+        help='Doctor fails when workflow poller count is below this threshold.',
+    ),
+    min_activity_pollers: int = typer.Option(
+        _DEFAULTS.min_activity_pollers,
+        '--min-activity-pollers',
+        min=0,
+        help='Doctor fails when activity poller count is below this threshold.',
+    ),
     docker_timeout_seconds: int = typer.Option(
         _DEFAULTS.docker_timeout_seconds,
         '--docker-timeout-seconds',
@@ -153,6 +186,11 @@ def run(
         max_running_workflows=max_running_workflows,
         max_timed_out_workflows=max_timed_out_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
+        temporal_address=temporal_address,
+        temporal_task_queue=temporal_task_queue,
+        probe_task_queue_pollers=probe_task_queue_pollers,
+        min_workflow_pollers=min_workflow_pollers,
+        min_activity_pollers=min_activity_pollers,
         docker_timeout_seconds=docker_timeout_seconds,
         require_running=require_running,
         require_healthy=require_healthy,
@@ -208,6 +246,23 @@ def _run(args: SimpleNamespace) -> int:
         getattr(args, 'max_submission_failure_rate', _DEFAULTS.max_submission_failure_rate)
     )
     max_submission_failure_rate = min(1.0, max(0.0, max_submission_failure_rate))
+    temporal_address = str(getattr(args, 'temporal_address', _DEFAULTS.temporal_address)).strip()
+    if not temporal_address:
+        temporal_address = _DEFAULTS.temporal_address
+    temporal_task_queue = str(
+        getattr(args, 'temporal_task_queue', _DEFAULTS.temporal_task_queue)
+    ).strip()
+    if not temporal_task_queue:
+        temporal_task_queue = _DEFAULTS.temporal_task_queue
+    probe_task_queue_pollers = bool(
+        getattr(args, 'probe_task_queue_pollers', _DEFAULTS.probe_task_queue_pollers)
+    )
+    min_workflow_pollers = max(
+        0, int(getattr(args, 'min_workflow_pollers', _DEFAULTS.min_workflow_pollers))
+    )
+    min_activity_pollers = max(
+        0, int(getattr(args, 'min_activity_pollers', _DEFAULTS.min_activity_pollers))
+    )
     required_services = _resolve_required_services(raw=getattr(args, 'required_services', ''))
     timeout_seconds = int(args.docker_timeout_seconds)
 
@@ -238,6 +293,7 @@ def _run(args: SimpleNamespace) -> int:
     status = {}
     cluster_health = {}
     dispatch_summary = {}
+    poller_summary = {}
     if compose_file.exists() and bool(docker_probe.get('available')):
         status = _collect_status(
             compose_file=compose_file,
@@ -263,6 +319,17 @@ def _run(args: SimpleNamespace) -> int:
                 project_name=str(args.project_name),
                 timeout_seconds=timeout_seconds,
             )
+        if probe_task_queue_pollers and bool(status.get('all_required_running')):
+            poller_summary = _probe_task_queue_pollers(
+                compose_file=compose_file,
+                env_file=env_file,
+                project_name=str(args.project_name),
+                timeout_seconds=timeout_seconds,
+                temporal_address=temporal_address,
+                task_queue=temporal_task_queue,
+                min_workflow_pollers=min_workflow_pollers,
+                min_activity_pollers=min_activity_pollers,
+            )
         if bool(args.require_running) and not bool(status.get('all_required_running')):
             issues.append('temporal_required_services_not_running')
             exit_code = max(exit_code, 1)
@@ -278,6 +345,15 @@ def _run(args: SimpleNamespace) -> int:
             issues.append('temporal_cluster_health_unhealthy')
             exit_code = max(exit_code, 1)
         if action == 'doctor':
+            if probe_task_queue_pollers:
+                if bool(poller_summary.get('checked')) and not bool(poller_summary.get('healthy')):
+                    issues.append('temporal_task_queue_pollers_insufficient')
+                    exit_code = max(exit_code, 1)
+                if not bool(poller_summary.get('checked')) and not bool(
+                    poller_summary.get('not_applicable')
+                ):
+                    issues.append('temporal_task_queue_poller_probe_failed')
+                    exit_code = max(exit_code, 1)
             workflow_status_counts = dispatch_summary.get('workflow_status_counts')
             status_counts = (
                 workflow_status_counts if isinstance(workflow_status_counts, dict) else {}
@@ -323,15 +399,18 @@ def _run(args: SimpleNamespace) -> int:
         'status': status,
         'cluster_health': cluster_health,
         'dispatch_summary': dispatch_summary,
+        'poller_summary': poller_summary,
         'doctor_thresholds': {
             'max_running_workflows': max_running_workflows,
             'max_timed_out_workflows': max_timed_out_workflows,
             'max_submission_failure_rate': max_submission_failure_rate,
+            'min_workflow_pollers': min_workflow_pollers,
+            'min_activity_pollers': min_activity_pollers,
         },
     }
     _write_json(report_path, payload)
     emit_line(
-        'Temporal action={0} exit_code={1} all_required_running={2} all_required_healthy={3} cluster_checked={4} cluster_healthy={5} dispatch_rows={6} running_workflows={7} timed_out_workflows={8}'.format(
+        'Temporal action={0} exit_code={1} all_required_running={2} all_required_healthy={3} cluster_checked={4} cluster_healthy={5} dispatch_rows={6} running_workflows={7} timed_out_workflows={8} workflow_pollers={9} activity_pollers={10}'.format(
             action,
             exit_code,
             bool(status.get('all_required_running')),
@@ -341,6 +420,8 @@ def _run(args: SimpleNamespace) -> int:
             int(dispatch_summary.get('rows_analyzed', 0) or 0),
             int(dispatch_summary.get('workflow_status_counts', {}).get('Running', 0) or 0),
             int(dispatch_summary.get('timed_out_count', 0) or 0),
+            int(poller_summary.get('workflow_poller_count', 0) or 0),
+            int(poller_summary.get('activity_poller_count', 0) or 0),
         )
     )
     return int(exit_code)
@@ -660,6 +741,132 @@ def _probe_cluster_health(  # noqa: PLR0913
         'stderr': stderr,
         'returncode': code,
     }
+
+
+def _probe_task_queue_pollers(  # noqa: PLR0913
+    *,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+    temporal_address: str,
+    task_queue: str,
+    min_workflow_pollers: int,
+    min_activity_pollers: int,
+) -> Dict[str, object]:
+    """Probe workflow/activity task queue pollers for Temporal worker readiness."""
+    workflow_command = [
+        *_compose_base_args(
+            compose_file=compose_file, env_file=env_file, project_name=project_name
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        temporal_address,
+        'taskqueue',
+        'describe',
+        '--taskqueue',
+        task_queue,
+        '--taskqueuetype',
+        'workflow',
+    ]
+    activity_command = [
+        *_compose_base_args(
+            compose_file=compose_file, env_file=env_file, project_name=project_name
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        temporal_address,
+        'taskqueue',
+        'describe',
+        '--taskqueue',
+        task_queue,
+        '--taskqueuetype',
+        'activity',
+    ]
+    workflow_result = _safe_run_command(workflow_command, timeout_seconds=timeout_seconds)
+    activity_result = _safe_run_command(activity_command, timeout_seconds=timeout_seconds)
+    workflow_stdout = str(workflow_result.get('stdout') or '').strip()
+    workflow_stderr = str(workflow_result.get('stderr') or '').strip()
+    activity_stdout = str(activity_result.get('stdout') or '').strip()
+    activity_stderr = str(activity_result.get('stderr') or '').strip()
+    workflow_code = int(workflow_result.get('returncode', 1))
+    activity_code = int(activity_result.get('returncode', 1))
+    checked = workflow_code == 0 and activity_code == 0
+    workflow_count = _count_task_queue_pollers(workflow_stdout) if workflow_code == 0 else 0
+    activity_count = _count_task_queue_pollers(activity_stdout) if activity_code == 0 else 0
+    combined = '\n'.join(
+        [
+            workflow_stdout,
+            workflow_stderr,
+            activity_stdout,
+            activity_stderr,
+        ]
+    ).lower()
+    missing_cli = _looks_like_missing_tctl(combined)
+    healthy = (
+        checked
+        and workflow_count >= int(min_workflow_pollers)
+        and activity_count >= int(min_activity_pollers)
+    )
+    reason = ''
+    if not checked:
+        reason = 'tctl_unavailable' if missing_cli else 'task_queue_probe_failed'
+    elif not healthy:
+        reason = 'insufficient_pollers'
+    return {
+        'checked': checked,
+        'healthy': healthy,
+        'not_applicable': bool(missing_cli and not checked),
+        'reason': reason,
+        'task_queue': str(task_queue),
+        'temporal_address': str(temporal_address),
+        'workflow_poller_count': int(workflow_count),
+        'activity_poller_count': int(activity_count),
+        'min_workflow_pollers': int(min_workflow_pollers),
+        'min_activity_pollers': int(min_activity_pollers),
+        'workflow_command': workflow_command,
+        'workflow_returncode': workflow_code,
+        'workflow_stdout': workflow_stdout,
+        'workflow_stderr': workflow_stderr,
+        'activity_command': activity_command,
+        'activity_returncode': activity_code,
+        'activity_stdout': activity_stdout,
+        'activity_stderr': activity_stderr,
+    }
+
+
+def _count_task_queue_pollers(raw_stdout: str) -> int:
+    """Count task queue poller rows from tctl taskqueue describe output."""
+    count = 0
+    for raw_line in str(raw_stdout or '').splitlines():
+        line = _ANSI_ESCAPE_RE.sub('', raw_line).strip()
+        if not line:
+            continue
+        upper = line.upper()
+        if 'POLLER IDENTITY' in upper or 'LAST ACCESS TIME' in upper:
+            continue
+        if '|' not in line:
+            continue
+        left = line.split('|', 1)[0].strip()
+        if left:
+            count += 1
+    return count
+
+
+def _looks_like_missing_tctl(text: str) -> bool:
+    """Return True when command output indicates missing Temporal CLI."""
+    token = str(text or '').lower()
+    return (
+        ('not found' in token)
+        or ('no such file' in token)
+        or ('executable file not found' in token)
+    )
 
 
 def _collect_dispatch_summary(  # noqa: PLR0913

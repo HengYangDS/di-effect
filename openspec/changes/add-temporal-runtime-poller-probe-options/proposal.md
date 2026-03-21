@@ -1,0 +1,27 @@
+# Proposal: Add Temporal runtime poller probe options
+
+## Intent
+
+Expose Temporal address/task-queue probe controls in runtime doctor so deployments can enforce poller readiness thresholds.
+
+---
+
+## Scope
+
+In scope:
+
+- `scripts/maintenance/manage_temporal_runtime.py`
+  - Add CLI options for Temporal address and task queue probe controls.
+  - Add minimum workflow/activity poller thresholds.
+  - Thread new options into runtime execution args.
+
+Out of scope:
+
+- Schedule definition changes.
+- Docker compose topology changes.
+
+---
+
+## Approach
+
+Introduce additive options with defaults matching current behavior, then wire them through doctor execution paths for explicit readiness gating.
