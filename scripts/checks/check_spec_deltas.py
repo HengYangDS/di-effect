@@ -26,7 +26,7 @@ from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPEN_SPEC_MARKDOWN_PREFIXES = ('changes/', 'specs/', 'decisions/')
+OPEN_SPEC_MARKDOWN_PREFIXES = ('openspec/changes/', 'openspec/specs/', 'openspec/decisions/')
 OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 OPEN_SPEC_ALLOWED_SECOND_LEVEL = {'active', 'archive'}
 OPEN_SPEC_FRONT_MATTER_KEYS = (
@@ -65,7 +65,6 @@ OPEN_SPEC_REQUIRED_SECTIONS = {
         'Validation',
         'Rollout',
         'Open Questions',
-        'SpecKit Checkpoints',
     ),
     'decisions': (
         'Summary',
@@ -114,7 +113,7 @@ def _is_openspec_markdown(path: str) -> bool:
     name = Path(path).name
     if name in OPEN_SPEC_CONTROL_NAMES:
         return False
-    return len(parts) >= 3 and parts[1] in OPEN_SPEC_ALLOWED_SECOND_LEVEL
+    return len(parts) >= 4 and parts[2] in OPEN_SPEC_ALLOWED_SECOND_LEVEL
 
 
 def _layout_issue(path: str) -> Optional[str]:
@@ -122,22 +121,23 @@ def _layout_issue(path: str) -> Optional[str]:
     if not path.endswith('.md') or not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
         return None
     parts = path.split('/')
-    if len(parts) == 2 and parts[1] in OPEN_SPEC_CONTROL_NAMES:
+    if len(parts) == 3 and parts[2] in OPEN_SPEC_CONTROL_NAMES:
         return None
-    if len(parts) >= 3 and parts[1] in OPEN_SPEC_ALLOWED_SECOND_LEVEL:
+    if len(parts) >= 4 and parts[2] in OPEN_SPEC_ALLOWED_SECOND_LEVEL:
         return None
-    kind = parts[0]
+    kind = parts[1] if len(parts) > 1 else 'unknown'
     return (
-        f'{path}: invalid OpenSpec location. Use `{kind}/active/` or `{kind}/archive/`; '
-        'only `README.md` and `template.md` are allowed at root.'
+        f'{path}: invalid OpenSpec location. Use `openspec/{kind}/active/` or '
+        f'`openspec/{kind}/archive/`; only `README.md` and `template.md` are allowed '
+        f'under `openspec/{kind}/`.'
     )
 
 
 def _doc_kind(path: str) -> str:
     """Map normalized path to OpenSpec kind."""
-    if path.startswith('changes/'):
+    if path.startswith('openspec/changes/'):
         return 'changes'
-    if path.startswith('specs/'):
+    if path.startswith('openspec/specs/'):
         return 'specs'
     return 'decisions'
 
@@ -246,7 +246,9 @@ def main() -> int:
         return 0
 
     emit_line('Spec delta required for code changes.')
-    emit_line('Add a file under specs/active/, changes/active/, or decisions/active/.')
+    emit_line(
+        'Add a file under openspec/specs/active/, openspec/changes/active/, or openspec/decisions/active/.'
+    )
     return 1
 
 

@@ -54,7 +54,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 | `authority_lock`       | GitLab-first control-plane lock         | dual-master sentinel and workflow summary contract check                              |
 | `runtime_enforcement`  | Docker-first boundary lock              | execution boundary check, agentic runtime contract check, and host-rejection sentinel |
 | `docs_governance`      | Docs and policy orchestration readiness | DocOS rollout check and policy inventory lane                                         |
-| `drift_control`        | Drift governance activation             | pipeline contract check, policy SSOT guard, and SpecFact drift issue sync lane        |
+| `drift_control`        | Drift governance activation             | pipeline contract check, policy SSOT guard, and repo-native drift evidence lane        |
 | `legacy_erasure`       | Legacy residue hard cleanup             | legacy marker gate and no-backup-residue gate                                         |
 | `operational_closeout` | Operational close                       | policy inventory snapshot and docs fast lane                                          |
 
@@ -63,7 +63,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 ## Evidence Contract
 
 - Run report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`
-- Drift sync report: `var/artifacts/specfact/drift_issue_sync.json`
+- Drift evidence report: `artifacts/spec_toolchain_probe.live.json`
 - Stage checkpoints: `var/evidence/rollout/checkpoints/*.json`
 - Stage handoffs: `var/evidence/rollout/handoffs/*.md`
 
@@ -80,14 +80,13 @@ Every stage is invalid if checkpoint or handoff for that stage is missing.
   sentinel and is treated as a pass condition for Docker-first lock semantics.
 - In `--fast` mode, `docs_governance` DocOS rollout check lane is warn-only (`exit 0/1` accepted)
   to avoid blocking progression on large historical doc-contract backlogs.
-- In `--fast` mode, `drift_control` SpecFact drift sync lane is diagnostic (`exit 0/1` accepted).
+- In `--fast` mode, `drift_control` probe lane is diagnostic (`exit 0/1` accepted).
 - In `--fast` mode, `legacy_erasure` legacy marker gate runs changed-only scope.
 - In strict mode, `legacy_erasure` runs full-scope with tests excluded to avoid fixture-text false
   positives (`--full-scope --exclude-tests`).
 - Provider readiness checks consume the rollout env overlay unless `--no-env-file` is passed.
 - Baseline alignment includes `sync_tools_env_local --check` to block silent env-structure drift.
-- SpecFact drift issue sync lane is warning-only when SpecFact is optional and report is missing;
-  it fails when `DI_EFFECT_SPECFACT_REQUIRED=true`.
+- Drift evidence lane follows standard policy gate rules and fails on required gate violations.
 
 ---
 

@@ -10,7 +10,7 @@ guard_prefixes = ["scripts/", ".githooks/", ".config/ci/"]
 fix_pairs = [
   [".githooks/_cleanup-branches.sh", ".githooks/_cleanup_branches.py"],
 ]
-allow_prefixes = ["changes/", "docs/ssot/archives/"]
+allow_prefixes = ["openspec/changes/", "docs/ssot/archives/"]
 allow_exact_paths = [
   ".config/ci/cross-platform-compat.toml",
   "scripts/checks/check_cross_platform_compat.py",

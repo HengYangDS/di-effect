@@ -65,3 +65,7 @@ args = { command = "`python -m di_effect_tooling.mcp`" }
 server = "di-effect-agents"
 tool = "agents_doctor"
 args = { json_lines = true }
+
+[[smoke_tool_calls]]
+server = "di-effect-spec-native"
+tool = "spec_bridge_status"

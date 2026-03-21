@@ -1,6 +1,6 @@
 # 本地优先解耦蓝图（Full Picture）
 
-最后更新：2026-03-20
+最后更新：2026-03-21
 
 本目录给出三件事：
 
@@ -15,8 +15,8 @@
 1. `01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`
 1. `02_TARGET_END_STATE_PERFECT_DESIGN.md`
 1. `03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-1. `04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE_JETBRAINS_AIR.md`
-1. `05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`
+1. `04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md`
+1. `05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
 1. `07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md`
 1. `15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`
 1. `20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP.md`
@@ -25,12 +25,6 @@
 默认执行入口：
 
 1. `python -m scripts.run.run_problem_triggered_acceptance --trigger <type>`
-
----
-
-## 条件链路（当前停用）
-
-1. `16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md`（仅在具备 macOS 主机时恢复）
 
 ---
 
@@ -53,7 +47,7 @@
 ## 适用范围
 
 - 工作控制面（YouTrack / GitLab）
-- 规范与决策面（OpenSpec / SpecKit / SpecFact）
+- 规范与决策面（OpenSpec）
 - 运行时治理（Docker-first）
 - 文档治理（DocOS）
 - 自动演进与机会挖掘（opportunity/evolution）

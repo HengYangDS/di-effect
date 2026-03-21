@@ -5,7 +5,7 @@
 ## 1. 一句话结论
 
 当前仓库不是“单一架构”，而是“多套机制叠加”：
-`GitLab/YouTrack/local-control-plane` 并存、`OpenSpec(工具)` 与 `specs/changes/decisions(仓库约定)` 混用、`DocOS` 与多份规划并行、`Docker-first` 与本地捷径并存、机会挖掘与历史控制面事件流强耦合。
+`GitLab/YouTrack/local-control-plane` 并存、`OpenSpec(工具)` 与 `openspec/{specs,changes,decisions}(仓库约定)` 混用、`DocOS` 与多份规划并行、`Docker-first` 与本地捷径并存、机会挖掘与历史控制面事件流强耦合。
 
 这导致三个后果：
 
@@ -40,19 +40,19 @@
 
 现在两者混在一起了：
 
-1. 仓库把 `specs/changes/decisions` 称为 OpenSpec 面。
+1. 仓库把 `openspec/{specs,changes,decisions}` 统称为 OpenSpec 面。
 1. 同时又在容器里安装 OpenSpec CLI 工具。
 1. 真正的强约束（metadata/section/layout）主要由本仓库 `check_spec_deltas.py` 自定义实现，而不是直接由外部 OpenSpec 工具统一提供。
 
 这就是你指出的误导来源：同一个词，指代了两层不同对象。
 
-### 3.2 “SpecKit/SpecFact 是否被吞没？”
+### 3.2 “是否还保留外部 drift adapter？”
 
-现状不是“无用”，而是“定位不稳”：
+现状是“历史竞品 SDD 工具已移除，drift 治理收敛到仓库内门禁与证据链”：
 
-1. SpecKit 主要被文档定位为 authoring acceleration。
-1. SpecFact 在路线图里承担 drift 治理，但仍存在大量本地脚本并行实现。
-1. 也就是说它们“被提及很多”，但端到端主流程还没形成真正单一闭环。
+1. 历史竞品 SDD 工具已根据 DEC-0008 从项目工具链移除，不再作为现行能力。
+1. 活动链路已移除外部 drift adapter 执行面（runtime/MCP/probe）。
+1. 端到端主流程目标是 OpenSpec + repo-native gate 的单一可验证闭环。
 
 ### 3.3 “YouTrack 10 席位是否能覆盖 legacy control-plane？”
 
@@ -93,7 +93,7 @@
 | ----------------------------------------- | ---------- |
 | `legacy control-plane token family`       | 104        |
 | `legacy task orchestrator/task-master-ai` | 26         |
-| `legacy parallel spec runner/spec-kitty`  | 20         |
+| `legacy parallel spec runner token family`| 20         |
 | `OpenSpec/openspec`                       | 43         |
 | `DocOS/docos`                             | 28         |
 | `legacy projection token`                 | 29         |
@@ -116,7 +116,7 @@
 ### 5.1 架构层
 
 1. “控制面抽象”与“实现耦合”并存：策略文件写可插拔，执行脚本写死 legacy control-plane。
-1. “工具复用”与“自定义重实现”并存：OpenSpec/SpecFact 被口头复用，但关键约束仍散落在本地脚本。
+1. “工具复用”与“自定义重实现”并存：OpenSpec 被口头复用，但关键约束仍散落在本地脚本。
 1. “单主控原则”与“多体系历史残留”并存：GitLab、YouTrack、legacy control-plane 的语义边界没有收敛成单一代码路径。
 
 ### 5.2 运维层

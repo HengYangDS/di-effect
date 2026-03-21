@@ -35,7 +35,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Non-Negotiable Constraints
 
-- One normative design authority: OpenSpec (`specs/`, `changes/`, `decisions/`).
+- One normative design authority: OpenSpec (`openspec/specs/`, `openspec/changes/`, `openspec/decisions/`).
 - One primary work-control authority at a time: GitLab-first in the target state.
 - One critical runtime authority: Docker-first for gate-critical and release-critical lanes.
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
@@ -48,14 +48,14 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Canonical Information Topology (Target)
 
-| Surface          | Canonical Role                                          | Examples                                          | Anti-Pattern to Eliminate                  |
-| ---------------- | ------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
-| `specs/`         | Stable behavior specification                           | capability contracts, normative behavior          | implementation checklists mixed into specs |
-| `changes/`       | Time-scoped change proposals and deltas                 | feature change packets, migration deltas          | permanent policy docs parked in changes    |
-| `decisions/`     | Decision records and rationale                          | governance, architecture, runtime decisions       | scattered rationale in ad-hoc docs         |
-| `docs/ssot/`     | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts        | duplicate source-of-truth semantics        |
-| `scripts/`       | Executable automation and checks                        | gates, sync tools, rollout scripts                | policy hidden only in scripts              |
-| `tools/agentic/` | Dockerized external tool runtime                        | OpenSpec/TaskMaster/SpecKitty/SpecFact/GSD images | host-only critical execution               |
+| Surface               | Canonical Role                                          | Examples                                          | Anti-Pattern to Eliminate                  |
+| --------------------- | ------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
+| `openspec/specs/`     | Stable behavior specification                           | capability contracts, normative behavior          | implementation checklists mixed into specs |
+| `openspec/changes/`   | Time-scoped change proposals and deltas                 | feature change packets, migration deltas          | permanent policy docs parked in changes    |
+| `openspec/decisions/` | Decision records and rationale                          | governance, architecture, runtime decisions       | scattered rationale in ad-hoc docs         |
+| `docs/ssot/`          | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts        | duplicate source-of-truth semantics        |
+| `scripts/`            | Executable automation and checks                        | gates, sync tools, rollout scripts                | policy hidden only in scripts              |
+| `tools/agentic/`      | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution              |
 
 Rule:
 
@@ -67,21 +67,21 @@ Rule:
 
 ## OpenSpec Domain Contract
 
-### `specs/`
+### `openspec/specs/`
 
 - Stores durable behavior truths after acceptance.
 - Must be stable and concise; avoid time-local migration chatter.
 
-### `changes/`
+### `openspec/changes/`
 
 - Stores proposal packets before archival.
 - Every packet must include:
   - scope and non-goals,
-  - affected specs/decisions,
+  - affected openspec/specs/decisions,
   - rollout and rollback,
   - evidence links.
 
-### `decisions/`
+### `openspec/decisions/`
 
 - Stores decision records that explain tradeoffs and selected path.
 - Every behavior-breaking or governance-breaking move must reference at least one decision artifact.
@@ -198,7 +198,7 @@ Evidence paths must remain under repository-controlled directories.
 ## Immediate Next Batch (Now)
 
 1. Register this plan in planning indexes and SSOT registry.
-1. Execute a repository-wide overlap scan for `specs/changes/decisions/docs` semantics.
+1. Execute a repository-wide overlap scan for `openspec/specs/changes/decisions/docs` semantics.
 1. Emit a cutover mapping table with keep/move/archive/delete classification.
 1. Land first structure-cutover batch with evidence and rollback hooks.
 1. Re-run full doc and policy gates before the next unattended cycle.

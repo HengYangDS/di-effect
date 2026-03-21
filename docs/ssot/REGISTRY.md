@@ -301,7 +301,7 @@ Rules:
 | DOC-GUIDE-022 | guides/reference/09_AUTONOMOUS_EXECUTION.md                                                                                           | Guide  | Active |                                                  |
 | DOC-GUIDE-023 | guides/reference/10_IDE_TOOLING.md                                                                                                    | Guide  | Active |                                                  |
 | DOC-GUIDE-036 | guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md                                                                                      | Guide  | Active | Documentation style guide                        |
-| DOC-GUIDE-037 | guides/reference/12_SPEC_WORKFLOW.md                                                                                                  | Guide  | Active | SpecKit workflow                                 |
+| DOC-GUIDE-037 | guides/reference/12_SPEC_WORKFLOW.md                                                                                                  | Guide  | Active | OpenSpec workflow                                |
 | DOC-GUIDE-038 | guides/reference/13_FORMAT_SELECTION_GUIDE.md                                                                                         | Guide  | Active | Format selection guide                           |
 | DOC-GUIDE-169 | guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE.md                                                                                  | Guide  | Active | Resource URI migration notice                    |
 | DOC-GUIDE-170 | guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md                                                                          | Guide  | Active | Legacy control-plane unified operating baseline  |
@@ -820,7 +820,7 @@ Rules:
 | 3.6     | 2026-02-26 | Reassign ADR Doc IDs to align ADR-036/ADR-037 numbering.                                                              |
 | 3.5     | 2026-02-26 | Register ADR-037 and IR execution plan.                                                                               |
 | 3.4     | 2026-02-25 | Register format selection guide.                                                                                      |
-| 3.3     | 2026-02-23 | Register SpecKit workflow guide.                                                                                      |
+| 3.3     | 2026-02-23 | Register historical competing SDD workflow guide (later superseded).                                                 |
 | 3.2     | 2026-02-21 | Register appendices (roadmap, ecosystem plan, examples FAQ, core types, CDC merge) and documentation style guide.     |
 | 3.1     | 2026-02-20 | **MAJOR**: Remove intermediate process docs from registry after cleanup (retire DOC-ROOT-006..015, DOC-GUIDE-034).    |
 | 3.0     | 2026-02-20 | **MAJOR**: Archive intermediate phase reports under .archive and retain audit/progress summaries (DOC-ROOT-006..015). |

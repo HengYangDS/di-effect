@@ -20,7 +20,7 @@ without creating project-local wheel reinvention.
 This file is a migration snapshot. Current target-state authority is:
 
 - `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`
+- `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
 
 ---
 
@@ -38,9 +38,9 @@ This file is a migration snapshot. Current target-state authority is:
 
 | Capability                      | Primary Tool               | Optional Adapter                 | Why Primary                                     | Replacement Trigger                                                  |
 | ------------------------------- | -------------------------- | -------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| Repo-level design governance    | OpenSpec                   | SpecKit (authoring acceleration) | Strong spec/decision/change contract            | Cannot enforce structured deltas                                     |
-| Spec authoring bootstrap        | SpecKit                    | native template path             | Fast initialization of structured specs         | Template quality degrades below governance baseline                  |
-| Code-spec drift detection       | SpecFact                   | custom audit scripts             | Purpose-built divergence detection              | False positives/negatives exceed agreed threshold                    |
+| Repo-level design governance    | OpenSpec                   | native template path             | Strong spec/decision/change contract            | Cannot enforce structured deltas                                     |
+| Spec authoring bootstrap        | OpenSpec (`openspec init`) | repo-local template path         | Fast initialization of structured specs         | Template quality degrades below governance baseline                  |
+| Code-spec drift detection       | Repo-native drift gates    | custom audit scripts             | Purpose-built divergence detection              | False positives/negatives exceed agreed threshold                    |
 | Task control plane              | GitLab-first provider      | YouTrack adapter                 | Enterprise default and existing operations fit  | Provider cannot satisfy governance SLAs                              |
 | Task orchestration automation   | Scripted workflow adapters | Provider-native planning APIs    | Deterministic and provider-bound execution path | Violates single-master/provider boundary invariants                  |
 | Parallel work package execution | Git worktree orchestration | optional CLI helpers             | Native repository isolation and low coupling    | Cannot preserve package isolation guarantees                         |
@@ -55,7 +55,7 @@ This file is a migration snapshot. Current target-state authority is:
 - GitLab-first is mandatory as primary control plane; adapters cannot become dual-master truth.
 - Provider boundary is mandatory for all work-tracking integrations.
 - Docker-first is mandatory for release-critical and policy-critical flows.
-- SpecFact drift reports must feed back into task planning and OpenSpec updates.
+- Drift reports from repo-native gates must feed back into task planning and OpenSpec updates.
 
 ---
 

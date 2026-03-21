@@ -1464,7 +1464,11 @@ def _mcp_available() -> bool:
         'mcp.client.stdio',
     )
     for module_name in required_modules:
-        if importlib.util.find_spec(module_name) is None:
+        try:
+            spec = importlib.util.find_spec(module_name)
+        except ModuleNotFoundError:
+            return False
+        if spec is None:
             return False
     return True
 

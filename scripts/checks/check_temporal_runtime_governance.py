@@ -25,7 +25,7 @@ _ = bootstrap_script(Path(__file__))
 
 _SCAN_SUFFIXES: Sequence[str] = ('.py', '.md', '.yml', '.yaml', '.toml', '.txt')
 _SCAN_PATHS_EXTRA: Sequence[str] = ('justfile',)
-_SCAN_EXCLUDE_PREFIXES: Sequence[str] = ('var/', 'changes/', '.git/', '__pycache__/')
+_SCAN_EXCLUDE_PREFIXES: Sequence[str] = ('var/', 'openspec/changes/', '.git/', '__pycache__/')
 _SCAN_EXCLUDE_PATHS: Sequence[str] = (
     'docs/_generated/quality_tooling_inventory.md',
     'docs/_generated/quality_tooling_inventory.host.md',

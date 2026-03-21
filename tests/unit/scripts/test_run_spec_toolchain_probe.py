@@ -60,14 +60,14 @@ def test_run_writes_pass_report(tmp_path, monkeypatch):
         ],
     )
 
-    def _fake_run_command(command, *, cwd, env, capture_output, check):  # noqa: ANN001
-        _ = (cwd, env, capture_output, check)
+    def _fake_run_command(command, *, cwd, env, capture_output, check, timeout=None):  # noqa: ANN001
+        _ = (cwd, env, capture_output, check, timeout)
         return SimpleNamespace(returncode=0, stdout='ok: {0}\n'.format(command[0]), stderr='')
 
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
     args = SimpleNamespace(
         continue_on_failure=True,
-        report_json='var/artifacts/specs/spec_toolchain_probe.test.json',
+        report_json='var/artifacts/openspec/spec_toolchain_probe.test.json',
     )
     exit_code = module._run(args)  # noqa: SLF001
 
@@ -96,15 +96,15 @@ def test_run_fail_fast_stops_on_required_failure(tmp_path, monkeypatch):
     )
     calls = []
 
-    def _fake_run_command(command, *, cwd, env, capture_output, check):  # noqa: ANN001
-        _ = (cwd, env, capture_output, check)
+    def _fake_run_command(command, *, cwd, env, capture_output, check, timeout=None):  # noqa: ANN001
+        _ = (cwd, env, capture_output, check, timeout)
         calls.append(list(command))
         return SimpleNamespace(returncode=1, stdout='', stderr='boom\n')
 
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
     args = SimpleNamespace(
         continue_on_failure=False,
-        report_json='var/artifacts/specs/spec_toolchain_probe.blocked.json',
+        report_json='var/artifacts/openspec/spec_toolchain_probe.blocked.json',
     )
     exit_code = module._run(args)  # noqa: SLF001
 
@@ -135,14 +135,14 @@ def test_run_accepts_configured_non_zero_exit_code(tmp_path, monkeypatch):
         ],
     )
 
-    def _fake_run_command(command, *, cwd, env, capture_output, check):  # noqa: ANN001
-        _ = (command, cwd, env, capture_output, check)
+    def _fake_run_command(command, *, cwd, env, capture_output, check, timeout=None):  # noqa: ANN001
+        _ = (command, cwd, env, capture_output, check, timeout)
         return SimpleNamespace(returncode=1, stdout='warn\n', stderr='')
 
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
     args = SimpleNamespace(
         continue_on_failure=True,
-        report_json='var/artifacts/specs/spec_toolchain_probe.allowed.json',
+        report_json='var/artifacts/openspec/spec_toolchain_probe.allowed.json',
     )
     exit_code = module._run(args)  # noqa: SLF001
 

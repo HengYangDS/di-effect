@@ -1,0 +1,196 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2026.1.14",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "_meta": {
+        "description": "Repo-scoped filesystem access.",
+        "priority": "P1"
+      }
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch==2025.4.7"
+      ],
+      "_meta": {
+        "description": "HTTP fetch for external docs/APIs.",
+        "priority": "P1"
+      }
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github@2025.4.8"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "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"
+      },
+      "_meta": {
+        "description": "GitHub API integration.",
+        "priority": "P2"
+      }
+    },
+    "puppeteer": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-puppeteer@2025.5.12"
+      ],
+      "_meta": {
+        "description": "Headless browser automation.",
+        "priority": "P2"
+      }
+    },
+    "docker": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-server-docker@1.0.0"
+      ],
+      "_meta": {
+        "description": "Docker management tools.",
+        "priority": "P2"
+      }
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking@2025.12.18"
+      ],
+      "_meta": {
+        "description": "Step-by-step reasoning tools.",
+        "priority": "P2"
+      }
+    },
+    "everything": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-server-everything@0.0.1-security"
+      ],
+      "_meta": {
+        "description": "Everything search integration (Windows).",
+        "priority": "P3"
+      }
+    },
+    "echarts": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-echarts@0.7.1"
+      ],
+      "_meta": {
+        "description": "Chart rendering utilities.",
+        "priority": "P3"
+      }
+    },
+    "desktop-commander": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@wonderwhy-er/desktop-commander@0.2.37"
+      ],
+      "_meta": {
+        "description": "Local OS automation.",
+        "priority": "P2"
+      }
+    },
+    "memory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2026.1.26"
+      ],
+      "_meta": {
+        "description": "Default cross-session memory graph endpoint.",
+        "priority": "P1"
+      }
+    },
+    "memory-lite": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory@2026.1.26"
+      ],
+      "_meta": {
+        "description": "Named fallback memory endpoint for profiles that override `memory`.",
+        "priority": "P2"
+      }
+    },
+    "di-effect-ssot": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.ssot",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect;C:/Users/Administrator/projects/di-effect/packages/di-effect-ai/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-api/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-async/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cli/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cloud/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-collections/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-compat/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-core/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-data/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataeng/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataframe/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-db/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-distributed/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-events/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-fp/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-governance/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-observability/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-orchestration/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-perf/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-reactive/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-saga/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-security/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-serialization/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stdlib/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stream/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-system/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-test/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-text/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-validators/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-web/src"
+      },
+      "_meta": {
+        "description": "SSOT/rules search and read utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-runbook": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.runbook",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect;C:/Users/Administrator/projects/di-effect/packages/di-effect-ai/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-api/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-async/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cli/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cloud/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-collections/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-compat/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-core/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-data/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataeng/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataframe/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-db/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-distributed/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-events/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-fp/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-governance/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-observability/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-orchestration/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-perf/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-reactive/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-saga/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-security/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-serialization/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stdlib/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stream/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-system/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-test/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-text/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-validators/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-web/src"
+      },
+      "_meta": {
+        "description": "Runbook registry search utilities.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-agents": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.agents",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect;C:/Users/Administrator/projects/di-effect/packages/di-effect-ai/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-api/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-async/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cli/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cloud/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-collections/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-compat/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-core/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-data/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataeng/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataframe/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-db/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-distributed/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-events/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-fp/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-governance/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-observability/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-orchestration/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-perf/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-reactive/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-saga/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-security/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-serialization/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stdlib/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stream/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-system/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-test/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-text/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-validators/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-web/src"
+      },
+      "_meta": {
+        "description": "Agent coordination bridge.",
+        "priority": "P0"
+      }
+    },
+    "di-effect-spec-native": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.spec_native",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect;C:/Users/Administrator/projects/di-effect/packages/di-effect-ai/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-api/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-async/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cli/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cloud/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-collections/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-compat/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-core/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-data/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataeng/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataframe/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-db/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-distributed/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-events/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-fp/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-governance/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-observability/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-orchestration/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-perf/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-reactive/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-saga/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-security/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-serialization/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stdlib/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stream/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-system/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-test/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-text/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-validators/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-web/src"
+      },
+      "_meta": {
+        "description": "Native OpenSpec/SpecKit/SpecFact CLI bridge.",
+        "priority": "P0"
+      }
+    }
+  }
+}

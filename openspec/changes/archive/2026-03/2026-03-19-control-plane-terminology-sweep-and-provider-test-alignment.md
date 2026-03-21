@@ -1,0 +1,92 @@
+---
+id: CHG-20260319-control-plane-terminology-sweep-and-provider-test-alignment
+status: accepted
+owner: unassigned
+date: 2026-03-19
+summary: Sweep active control-plane terminology to remove legacy control-plane v2 phrasing and align provider-resolution tests with policy-driven defaults.
+links:
+  spec:
+  decision:
+ssot_refs: []
+---
+
+# Control-Plane Terminology Sweep And Provider Test Alignment
+
+## Summary
+
+- Replaced active `legacy control-plane v2` wording with neutral `control-plane` terminology across
+  `packages/di-effect-cli/src/di_effect_cli/agents/**` module docs/help strings.
+- Updated active docs and runbook text to reflect control-plane language and avoid legacy naming
+  drift.
+- Updated maintenance script help text from `legacy control-plane v2 events` to `control-plane events`.
+- Aligned `test_work_tracking_provider.py` defaults/lock expectations to policy-driven provider
+  values.
+
+---
+
+## Why
+
+- Complete migration away from legacy control-plane-branded active terminology.
+- Reduce naming confusion between legacy implementation labels and current pluggable control-plane
+  design.
+- Prevent false-negative tests when single-master/default providers change in policy.
+
+---
+
+## Validation
+
+- `python -m ruff format packages/di-effect-cli/src/di_effect_cli/agents scripts/maintenance/discover_refactor_opportunities.py scripts/maintenance/discover_skill_opportunities.py scripts/maintenance/run_destructive_refactor_lane.py scripts/maintenance/tune_skill_sync_policy.py scripts/ops/bootstrap_agentic_team_workspace.py`
+- `python -m scripts.run.run_markdown_format docs/CONTRIBUTING.md docs/local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md docs/release/CHANGELOG.md docs/research/legacy_control_plane_operating_model_v1.md docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md docs/ssot/planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md scripts/README.md openspec/changes/active/2026-03-19-control-plane-terminology-sweep-and-provider-test-alignment.md`
+- `python -m scripts.maintenance.update_doc_auto_blocks`
+- `python -m scripts.run.run_doc_checks_fast`
+- `python -m scripts.run.run_policy --mode fast --changed-only`
+
+---
+
+## Impacted Modules
+
+- packages/di-effect-cli/src/di_effect_cli/agents/\*\*
+- scripts/maintenance/discover_refactor_opportunities.py
+- scripts/maintenance/discover_skill_opportunities.py
+- scripts/maintenance/run_destructive_refactor_lane.py
+- scripts/maintenance/tune_skill_sync_policy.py
+- scripts/ops/bootstrap_agentic_team_workspace.py
+- tests/unit/di_effect_tooling/test_work_tracking_provider.py
+- docs/CONTRIBUTING.md
+- docs/local-first-decoupling-blueprint/\*
+- docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md
+- docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
+- docs/research/legacy_control_plane_operating_model_v1.md
+- scripts/README.md
+
+---
+
+## Spec Delta
+
+- None (terminology and policy-aligned test expectation updates only).
+
+---
+
+## Risks
+
+- Low: Changes are primarily wording/help-text and policy-aware test expectations.
+
+---
+
+## Rollback
+
+- Revert this change commit and rerun policy/doc gates.
+
+---
+
+## Migration Notes
+
+- Runtime and task provider identifiers remain backward-compatible (`decp2` token unchanged).
+- Active operator-facing terminology now uses `control-plane` by default.
+
+---
+
+## Evidence
+
+- `var/reports/compliance/*`
+- `var/artifacts/autonomy/process_lifecycle_audit.json`

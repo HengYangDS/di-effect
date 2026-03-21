@@ -28,25 +28,3 @@ services:
       timeout: 15s
       retries: 3
       start_period: 30s
-
-  specfact:
-    <<: *agentic-common
-    image: di-effect-agentic-specfact:local
-    build:
-      context: ../..
-      dockerfile: tools/agentic/Dockerfile
-      target: agentic-specfact
-      args:
-        SPECFACT_PIP_REF: ${DI_EFFECT_SPECFACT_PIP_REF:-}
-    command: ["sleep", "infinity"]
-    healthcheck:
-      test:
-      - CMD-SHELL
-      - >-
-        python -c
-        "import os,shutil,sys; req=os.getenv('DI_EFFECT_SPECFACT_REQUIRED','false').lower()=='true'; sys.exit(0 if (not req or shutil.which('specfact')) else 1)"
-        || exit 1
-      interval: 30s
-      timeout: 15s
-      retries: 3
-      start_period: 30s

@@ -39,9 +39,8 @@ This pilot checklist is kept for migration closeout traceability. Current implem
   - `DI_EFFECT_GITLAB_URL`
   - `DI_EFFECT_GITLAB_TOKEN`
   - `DI_EFFECT_GITLAB_PROJECT_ID`
-- Optional SpecFact drift pipeline:
-  - if `DI_EFFECT_SPECFACT_REQUIRED=true`, drift report must exist at
-    `var/artifacts/specfact/drift_report.json`.
+- Drift evidence pipeline:
+- `artifacts/spec_toolchain_probe.live.json` must exist and report `status=pass`.
 - Rollout env overlay is available: `.config/env/tools/.env.tools.local`.
 
 ---
@@ -53,7 +52,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 | PC-00 | Tools env structure contract check       | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                                |
 | PC-01 | Provider and authority readiness         | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile agentic-team-gitlab`                            | provider readiness output                                              |
 | PC-02 | Cutover stage dry-run orchestration      | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`             |
-| PC-03 | Drift remediation ownership sync dry-run | `python -m scripts.maintenance.sync_specfact_drift_gitlab`                                                                                        | `var/artifacts/specfact/drift_issue_sync.json`                         |
+| PC-03 | Drift evidence dry-run                   | `python -m scripts.run.run_spec_toolchain_probe --report-json artifacts/spec_toolchain_probe.live.json --continue-on-failure`                    | `artifacts/spec_toolchain_probe.live.json`                             |
 | PC-04 | Docs closeout baseline                   | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |
 | PC-05 | Final checkpoint capture                 | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/evidence/rollout/checkpoints/` + `var/evidence/rollout/handoffs/` |
 
@@ -64,7 +63,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 Operational closeout pilot is valid only when all required artifacts exist:
 
 - `var/artifacts/autonomy/cutover_stage_rollout_report.json`
-- `var/artifacts/specfact/drift_issue_sync.json`
+- `artifacts/spec_toolchain_probe.live.json`
 - env sync check output from `sync_tools_env_local --check`
 - `var/evidence/rollout/checkpoints/operational_closeout.json`
 - `var/evidence/rollout/handoffs/operational_closeout.md`

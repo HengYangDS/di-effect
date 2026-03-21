@@ -34,6 +34,9 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
   Path: `.config/tooling/mcp/assembly.toml`.
   Includes `schema_version` for strict parser compatibility.
 - MCP runtime + servers live under `di_effect_tooling.mcp` (package code).
+- Native spec toolchain MCP server:
+  `di-effect-spec-native` (`openspec`, `openspec_cli`, `spec_bridge_status`,
+  `spec_toolchain_probe`).
 
 ---
 
@@ -59,6 +62,13 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
   `python -m scripts.checks.check_mcp_render_contract`
 - Create a local venv and register servers:
   `python -m di_effect_tooling.mcp install` (Junie + `~/.ai`).
+- Refresh AI Assistant slash command surface after install:
+  `python -m di_effect_tooling.mcp smoke --use-ai-config`.
+- Chat slash usage:
+  prefer `/openspec` (alias) for OpenSpec CLI calls;
+  `/openspec_cli` remains supported for backward compatibility.
+- If slash commands for spec tools are missing, verify MCP payload includes
+  `di-effect-spec-native` and reconnect/restart IDE.
 - Validate MCP servers; logs are written under `var/tools/mcp/smoke/`:
   `python -m di_effect_tooling.mcp smoke`.
 - Render a merged config:

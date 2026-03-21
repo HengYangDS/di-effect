@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run OpenSpec/SpecKit/SpecFact CLI acceptance probe with triage output."""
+"""Run OpenSpec CLI acceptance probe with triage output."""
 
 # ============================================================================
 # Imports
@@ -8,6 +8,7 @@
 import json
 import os
 import platform
+import subprocess
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -34,14 +35,15 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_REPORT = 'var/artifacts/specs/spec_toolchain_probe.json'
+DEFAULT_REPORT = 'var/artifacts/openspec/spec_toolchain_probe.json'
 REPORT_SCHEMA_VERSION = 2
+DEFAULT_COMMAND_TIMEOUT_SECONDS = 8
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Probe OpenSpec/SpecKit/SpecFact toolchain.', add_completion=False)
+app = typer.Typer(help='Probe OpenSpec toolchain.', add_completion=False)
 
 
 @app.command()
@@ -57,6 +59,12 @@ def run(
         '--report-json',
         help='Output JSON report path.',
     ),
+    command_timeout_seconds: int = typer.Option(
+        DEFAULT_COMMAND_TIMEOUT_SECONDS,
+        '--command-timeout-seconds',
+        help='Per-command timeout for each probe step.',
+        min=1,
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -65,6 +73,7 @@ def run(
     args = SimpleNamespace(
         continue_on_failure=continue_on_failure,
         report_json=report_json,
+        command_timeout_seconds=command_timeout_seconds,
     )
     apply_cli_options(
         ctx,
@@ -98,6 +107,7 @@ def _run(args: SimpleNamespace) -> int:
             row=row,
             cwd=root,
             env=env,
+            command_timeout_seconds=int(getattr(args, 'command_timeout_seconds', DEFAULT_COMMAND_TIMEOUT_SECONDS)),
         )
         ok = int(exit_code) in allowed_exit_codes
         failure_category = (
@@ -181,34 +191,10 @@ def _probe_commands() -> List[Dict[str, object]]:
             ],
         },
         {
-            'label': 'speckit specify cli',
-            'required': True,
-            'command_candidates': [
-                ['specify', '--help'],
-                [
-                    'uvx',
-                    '--from',
-                    'git+https://github.com/github/spec-kit.git',
-                    'specify',
-                    '--help',
-                ],
-            ],
-        },
-        {
             'label': 'repo spec delta check',
             'required': True,
             'allowed_exit_codes': [0, 1],
             'command': [sys.executable, '-m', 'scripts.checks.check_spec_deltas', '--help'],
-        },
-        {
-            'label': 'specfact adapter cli',
-            'required': True,
-            'command': [
-                sys.executable,
-                '-m',
-                'scripts.maintenance.sync_specfact_drift_gitlab',
-                '--help',
-            ],
         },
     ]
 
@@ -218,10 +204,6 @@ def _label_to_tool(label: str) -> str:
     normalized = str(label).strip().lower()
     if normalized.startswith('openspec'):
         return 'openspec'
-    if normalized.startswith('speckit') or 'specify' in normalized:
-        return 'speckit'
-    if 'specfact' in normalized:
-        return 'specfact'
     if 'spec delta' in normalized:
         return 'repo_spec_deltas'
     return 'unknown'
@@ -273,34 +255,14 @@ def _build_step_remediation(*, label: str, category: str) -> List[str]:
                 'Check npm registry/network reachability, then rerun npx --yes @fission-ai/openspec --help',
             ],
         },
-        'speckit': {
-            'tool_unavailable': [
-                'Use uvx fallback: uvx --from git+https://github.com/github/spec-kit.git specify --help',
-                'Or install local binary and rerun specify --help',
-            ],
-            'permission_or_auth': [
-                'Validate uv/uvx credentials and git access, then rerun the uvx specify command',
-            ],
-            'network_or_runtime': [
-                'Check GitHub/network reachability for uvx source download, then rerun specify probe',
-            ],
-        },
         'repo_spec_deltas': {
             'tool_unavailable': [
                 'Ensure project venv is active, then run python -m scripts.checks.check_spec_deltas --help',
             ],
         },
-        'specfact': {
-            'tool_unavailable': [
-                'Ensure repository scripts are available, then run python -m scripts.maintenance.sync_specfact_drift_gitlab --help',
-            ],
-            'permission_or_auth': [
-                'Validate GitLab and provider credentials before running specfact drift sync',
-            ],
-        },
     }
     default_suggestion = [
-        'Rerun probe with command echo: python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.live.json',
+        'Rerun probe with command echo: python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json',
     ]
     by_tool = suggestions.get(tool, {})
     if category in by_tool:
@@ -328,7 +290,7 @@ def _build_next_actions(rows: List[Dict[str, object]]) -> List[str]:
     if ordered:
         return ordered
     return [
-        'Toolchain probe is green. Keep this report as baseline evidence for OpenSpec/SpecKit/SpecFact CLI readiness.',
+        'Toolchain probe is green. Keep this report as baseline evidence for OpenSpec CLI readiness.',
     ]
 
 
@@ -337,6 +299,7 @@ def _run_probe_command(
     row: Dict[str, object],
     cwd: Path,
     env: Dict[str, str],
+    command_timeout_seconds: int,
 ) -> Sequence[object]:
     """Run one probe command with optional local-first fallbacks."""
     candidates_raw = row.get('command_candidates')
@@ -360,9 +323,15 @@ def _run_probe_command(
                 env=env,
                 capture_output=True,
                 check=False,
+                timeout=max(1, int(command_timeout_seconds)),
             )
         except OSError as exc:
             errors.append('{0}: {1}'.format(' '.join(candidate), exc))
+            continue
+        except subprocess.TimeoutExpired:
+            errors.append(
+                '{0}: timed out after {1}s'.format(' '.join(candidate), int(command_timeout_seconds))
+            )
             continue
         return (
             candidate,

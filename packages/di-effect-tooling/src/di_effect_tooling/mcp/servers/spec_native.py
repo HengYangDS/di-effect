@@ -1,6 +1,6 @@
-"""MCP server exposing native OpenSpec/SpecKit/SpecFact command bridges.
+"""MCP server exposing native OpenSpec command bridges.
 
-Responsibility: Bridge MCP tool calls to native spec toolchain CLIs.
+Responsibility: Bridge MCP tool calls to native OpenSpec CLI.
 Usage: Run as an MCP server process for spec authoring/validation workflows.
 Boundary: Executes local subprocess commands only.
 """
@@ -42,9 +42,8 @@ from di_effect_tooling.process.commands import run_command
 __all__ = [
     'app',
     'run',
+    'openspec',
     'openspec_cli',
-    'speckit_cli',
-    'specfact_cli',
     'spec_bridge_status',
     'spec_toolchain_probe',
     'main',
@@ -147,64 +146,21 @@ def openspec_cli(
     )
 
 
-@mcp.tool(name='speckit_cli')
-def speckit_cli(
+@mcp.tool(name='openspec')
+def openspec(
     args: Optional[Union[Sequence[str], str]] = None,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
 ) -> Dict[str, object]:
-    """Execute native SpecKit `specify` CLI with local-first fallbacks.
+    """Execute OpenSpec using a chat-friendly tool name alias.
 
     Args:
-        args (Optional[Union[Sequence[str], str]]): SpecKit CLI arguments.
+        args (Optional[Union[Sequence[str], str]]): OpenSpec CLI arguments.
         timeout_seconds (int): Command timeout in seconds.
 
     Returns:
         Dict[str, object]: Command execution payload.
     """
-    argv = _normalize_args(args)
-    candidates = [
-        ['specify', *argv],
-        ['specify.cmd', *argv],
-        [
-            'uvx',
-            '--from',
-            'git+https://github.com/github/spec-kit.git',
-            'specify',
-            *argv,
-        ],
-    ]
-    return _run_candidates(
-        tool='speckit',
-        candidates=candidates,
-        timeout_seconds=timeout_seconds,
-    )
-
-
-@mcp.tool(name='specfact_cli')
-def specfact_cli(
-    args: Optional[Union[Sequence[str], str]] = None,
-    timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
-) -> Dict[str, object]:
-    """Execute SpecFact CLI or repository adapter fallback.
-
-    Args:
-        args (Optional[Union[Sequence[str], str]]): SpecFact CLI arguments.
-        timeout_seconds (int): Command timeout in seconds.
-
-    Returns:
-        Dict[str, object]: Command execution payload.
-    """
-    argv = _normalize_args(args)
-    candidates = [
-        ['specfact', *argv],
-        ['specfact.cmd', *argv],
-        [sys.executable, '-m', 'scripts.maintenance.sync_specfact_drift_gitlab', *argv],
-    ]
-    return _run_candidates(
-        tool='specfact',
-        candidates=candidates,
-        timeout_seconds=timeout_seconds,
-    )
+    return openspec_cli(args=args, timeout_seconds=timeout_seconds)
 
 
 @mcp.tool(name='spec_bridge_status')
@@ -214,19 +170,11 @@ def spec_bridge_status() -> Dict[str, object]:
     Returns:
         Dict[str, object]: Local executable and adapter availability snapshot.
     """
-    root = REPO_PATHS.root
-    adapter_path = root / 'scripts' / 'maintenance' / 'sync_specfact_drift_gitlab.py'
     return {
-        'repo_root': root.as_posix(),
+        'repo_root': REPO_PATHS.root.as_posix(),
         'executables': {
             'openspec': bool(find_executable('openspec') or find_executable('openspec.cmd')),
-            'specify': bool(find_executable('specify') or find_executable('specify.cmd')),
-            'specfact': bool(find_executable('specfact') or find_executable('specfact.cmd')),
             'npx': bool(find_executable('npx') or find_executable('npx.cmd')),
-            'uvx': bool(find_executable('uvx')),
-        },
-        'adapters': {
-            'specfact_sync_script': adapter_path.exists(),
         },
     }
 
@@ -237,7 +185,7 @@ def spec_toolchain_probe(
     continue_on_failure: bool = True,
     timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
 ) -> Dict[str, object]:
-    """Run repository-native OpenSpec/SpecKit/SpecFact readiness probe.
+    """Run repository-native OpenSpec readiness probe.
 
     Args:
         report_json (str): Probe report output path.

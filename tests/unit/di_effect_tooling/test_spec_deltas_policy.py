@@ -14,7 +14,7 @@ from di_effect_tooling.repo import spec_deltas_policy
 
 
 def test_defaults_are_loaded():
-    assert 'specs/' in spec_deltas_policy.SPEC_PREFIXES
+    assert 'openspec/specs/' in spec_deltas_policy.SPEC_PREFIXES
     assert 'packages/' in spec_deltas_policy.CODE_PREFIXES
     assert 'docs/' in spec_deltas_policy.IGNORED_PREFIXES
 

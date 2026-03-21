@@ -32,7 +32,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         in_progress=['item-1'],
         blocked=['item-2'],
         work_item=['item-1', 'item-2'],
-        spec_ref=['specs/active/0007-enterprise-agentic-collaboration-platform.md'],
+        spec_ref=['openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md'],
         evidence_ref=['var/evidence/test.log'],
         recovery_command=['python -m scripts.run.run_policy --mode fast --changed-only'],
         handoff_last_step='Published doc-first baseline',
@@ -59,7 +59,7 @@ def test_run_writes_checkpoint_and_handoff(tmp_path, monkeypatch):
         'python -m scripts.run.run_policy --mode fast --changed-only'
     ]
     assert payload['spec_ledger']['touched_refs'] == [
-        'specs/active/0007-enterprise-agentic-collaboration-platform.md'
+        'openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md'
     ]
 
     handoff_path = (

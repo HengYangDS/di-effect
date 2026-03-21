@@ -6770,14 +6770,14 @@ notes = "Documentation style guide"
 [[documents]]
 doc_id = "DOC-GUIDE-037"
 path = "guides/reference/12_SPEC_WORKFLOW.md"
-title = "Spec Workflow (SpecKit)"
+title = "Spec Workflow (OpenSpec)"
 type = "guide"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "SpecKit workflow"
+notes = "OpenSpec workflow"
 
 [[documents]]
 doc_id = "DOC-GUIDE-038"

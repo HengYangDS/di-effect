@@ -13,7 +13,7 @@
 1. 通过：可恢复性达标（checkpoint/handoff 新会话恢复锚点已生成）。
 1. 通过：关键门禁（DocOS/doc checks/policy fast）全绿。
 1. 通过：兼容 profile `gitlab-first` 已从活跃配置、检查脚本、单测退役。
-1. 通过：JetBrains Air 在当前 Windows 环境明确标记为 `aborted_no_macos_host`，并保留 macOS 实机验收 runbook 作为恢复入口。
+1. 通过：IDE 交互面统一到 PyCharm + VS Code + CLI，移除平台专属验收分支。
 
 ---
 
@@ -104,6 +104,6 @@
 本蓝图实施阶段视为完成，后续进入问题导向维护阶段：
 
 1. 触发式验证：仅在异常、风险或重大变更出现时执行链路验收脚本。
-1. 变更收敛：所有新增设计变更走常规 `changes/active` 流程，不再以迁移波次口径管理。
+1. 变更收敛：所有新增设计变更走常规 `openspec/changes/active` 流程，不再以迁移波次口径管理。
 1. 节奏文档冻结：`17/18/19` 保留为历史证据，不再扩展为新的目标体系。
-1. Air 状态：当前 `aborted_no_macos_host`（无 macOS 主机）；待具备 macOS lane 后再按 `16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK.md` 恢复验证。
+1. IDE 策略：不再维护平台专属例外状态，统一走同一主链路验收门禁。

@@ -470,6 +470,16 @@ def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_
         )
 
 
+def test_mcp_available_returns_false_when_mcp_package_is_missing(monkeypatch):
+    def _fake_find_spec(name: str):
+        if name.startswith('mcp.'):
+            raise ModuleNotFoundError("No module named 'mcp'")
+        return object()
+
+    monkeypatch.setattr(cli_module.importlib.util, 'find_spec', _fake_find_spec)
+    assert cli_module._mcp_available() is False  # noqa: SLF001
+
+
 def test_resolve_gate_required_servers_agentic_memory_plan():
     required = cli_module._resolve_gate_required_servers(  # noqa: SLF001
         'agentic-memory',

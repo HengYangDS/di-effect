@@ -25,7 +25,7 @@
 
 ### A：active pool decongestion（完成）
 
-1. 113 个 `changes/active` 已接受项批量归档到 `changes/archive/2026-03`。
+1. 113 个 `openspec/changes/active` 已接受项批量归档到 `openspec/changes/archive/2026-03`。
 1. 同批修复文档门禁噪声（外链稳定化、规划文档结构/格式修复）。
 1. 提交并推送：`3c288d87`。
 
@@ -109,7 +109,7 @@
 ## 5. 风险与约束
 
 1. GitLab provider apply 仍可能因环境/凭据波动失败；control-plane 本地状态路径可持续运行。
-1. P3（JetBrains Air macOS 实机）继续保持 `aborted_no_macos_host`，不阻塞本轮收敛。
+1. IDE 交互面收敛到 PyCharm + VS Code + CLI 三轨，禁止再引入平台专属验收分支阻塞主链路。
 1. 节奏型目标（周/月）继续冻结，不作为当前执行输入。
 
 ---

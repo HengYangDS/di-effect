@@ -9,9 +9,11 @@ Boundary: Executes local processes only; no external network access.
 # Imports
 # ============================================================================
 
+import importlib
 import os
 import re
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Match
@@ -32,24 +34,16 @@ from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 
-try:  # optional dependency
-    import anyio
-except ModuleNotFoundError:  # pragma: no cover
-    anyio = None
-
-try:  # optional dependency
-    from mcp.client.session import ClientSession
-    from mcp.client.stdio import StdioServerParameters
-    from mcp.client.stdio import stdio_client
-except ModuleNotFoundError:  # pragma: no cover
-    ClientSession = None
-    StdioServerParameters = None
-    stdio_client = None
+anyio: Any = None
+ClientSession: Any = None
+StdioServerParameters: Any = None
+stdio_client: Any = None
 
 DEFAULT_TOOL_CALLS: Dict[str, Tuple[str, Optional[Dict[str, object]]]] = {
     'di-effect-ssot': ('ssot_paths', None),
     'di-effect-runbook': ('runbook_get', {'command': '`python -m di_effect_tooling.mcp`'}),
     'di-effect-agents': ('agents_doctor', {'json_lines': True}),
+    'di-effect-spec-native': ('spec_bridge_status', None),
 }
 _ENV_VAR_PATTERN = re.compile(
     r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)|%([A-Za-z_][A-Za-z0-9_]*)%'
@@ -160,12 +154,27 @@ def _require_mcp() -> None:
     Raises:
         SystemExit: If MCP client dependencies are missing.
     """
+    global anyio  # noqa: PLW0603
+    global ClientSession  # noqa: PLW0603
+    global StdioServerParameters  # noqa: PLW0603
+    global stdio_client  # noqa: PLW0603
     if (
-        anyio is None
-        or ClientSession is None
-        or StdioServerParameters is None
-        or stdio_client is None
+        anyio is not None
+        and ClientSession is not None
+        and StdioServerParameters is not None
+        and stdio_client is not None
     ):
+        return
+    try:
+        anyio = importlib.import_module('anyio')
+        session_module = importlib.import_module('mcp.client.session')
+        stdio_module = importlib.import_module('mcp.client.stdio')
+    except ModuleNotFoundError as exc:
+        raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.') from exc
+    ClientSession = getattr(session_module, 'ClientSession', None)
+    StdioServerParameters = getattr(stdio_module, 'StdioServerParameters', None)
+    stdio_client = getattr(stdio_module, 'stdio_client', None)
+    if ClientSession is None or StdioServerParameters is None or stdio_client is None:
         raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.')
 
 

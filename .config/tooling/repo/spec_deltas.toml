@@ -9,9 +9,9 @@ updated = "2026-03-05"
 
 [paths]
 spec_prefixes = [
-  "specs/",
-  "changes/",
-  "decisions/",
+  "openspec/specs/",
+  "openspec/changes/",
+  "openspec/decisions/",
 ]
 code_prefixes = [
   "packages/",

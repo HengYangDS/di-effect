@@ -22,8 +22,8 @@ All Docs
    ../local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
    ../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
    ../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE
-   ../local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE_JETBRAINS_AIR
-   ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT
+   ../local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE
+   ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC
    ../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
    ../local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
    ../local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
@@ -34,7 +34,6 @@ All Docs
    ../local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP
    ../local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE
    ../local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE
-   ../local-first-decoupling-blueprint/16_JETBRAINS_AIR_MAC_VALIDATION_RUNBOOK
    ../local-first-decoupling-blueprint/17_RUN_MODE_OPERATIONS_AND_SLO
    ../local-first-decoupling-blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE
    ../local-first-decoupling-blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03

@@ -12,7 +12,7 @@
 
 # Server defaults
 # Ordered default servers used by MCP CLI flows when no explicit selection is provided.
-default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-agents"]
+default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-agents", "di-effect-spec-native"]
 
 # Environment package set
 # Repo packages that must be available in the MCP runtime environment.

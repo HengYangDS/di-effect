@@ -19,9 +19,7 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
     dockerfile.write_text(
         'FROM python:3.12-slim AS agentic-base\n'
         'FROM agentic-base AS agentic-openspec\n'
-        'RUN npm i -g @fission-ai/openspec\n'
-        'FROM agentic-base AS agentic-specfact\n'
-        'RUN pip install --upgrade pip\n',
+        'RUN npm i -g @fission-ai/openspec\n',
         encoding='utf-8',
     )
 
@@ -32,11 +30,7 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
         '  openspec:\n'
         '    image: di-effect-agentic-openspec:local\n'
         '    build:\n'
-        '      target: agentic-openspec\n'
-        '  specfact:\n'
-        '    image: di-effect-agentic-specfact:local\n'
-        '    build:\n'
-        '      target: agentic-specfact\n',
+        '      target: agentic-openspec\n',
         encoding='utf-8',
     )
 
@@ -46,9 +40,7 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
     env_file = tmp_path / '.config/env/tools/.env.tools.example'
     env_file.parent.mkdir(parents=True, exist_ok=True)
     env_file.write_text(
-        'DI_EFFECT_AGENTIC_OPENSPEC_VERSION=1.2.0\n'
-        'DI_EFFECT_SPECFACT_PIP_REF=\n'
-        'DI_EFFECT_SPECFACT_REQUIRED=false\n',
+        'DI_EFFECT_AGENTIC_OPENSPEC_VERSION=1.2.0\n',
         encoding='utf-8',
     )
 
@@ -78,11 +70,11 @@ def test_collect_issues_detects_missing_tool_tokens(tmp_path: Path):
     _write_runtime_contract_files(tmp_path)
     dockerfile = tmp_path / 'tools/agentic/Dockerfile'
     dockerfile.write_text(
-        'FROM python:3.12-slim AS agentic-openspec\nRUN npm i -g @fission-ai/openspec\n',
+        'FROM python:3.12-slim AS agentic-base\n',
         encoding='utf-8',
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
-    assert any('agentic-specfact' in issue for issue in issues)
+    assert any('@fission-ai/openspec' in issue for issue in issues)
 
 
 def test_collect_issues_detects_forbidden_coupling_tokens(tmp_path: Path):
@@ -90,9 +82,10 @@ def test_collect_issues_detects_forbidden_coupling_tokens(tmp_path: Path):
     dockerfile = tmp_path / 'tools/agentic/Dockerfile'
     dockerfile.write_text(
         (
-            'FROM python:3.12-slim AS agentic-openspec\n'
+            'FROM python:3.12-slim AS agentic-base\n'
+            'FROM agentic-base AS agentic-openspec\n'
             'RUN npm i -g @fission-ai/openspec task-master-ai\n'
-            'RUN pip install spec-kitty-cli\n'
+            'FROM agentic-base AS agentic-legacy\n'
             'COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts\n'
         ),
         encoding='utf-8',
@@ -116,4 +109,5 @@ def test_collect_issues_detects_forbidden_coupling_tokens(tmp_path: Path):
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('forbidden token' in issue for issue in issues)
-    assert any('taskmaster:' in issue for issue in issues)
+    assert any('contains unexpected stage: agentic-legacy' in issue for issue in issues)
+    assert any('contains unexpected service: taskmaster' in issue for issue in issues)

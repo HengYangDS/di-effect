@@ -51,6 +51,23 @@
         "description": "Agent coordination bridge.",
         "priority": "P0"
       }
+    },
+    "di-effect-spec-native": {
+      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.spec_native",
+        "--root",
+        "C:/Users/Administrator/projects/di-effect"
+      ],
+      "env": {
+        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+      },
+      "_meta": {
+        "description": "Native OpenSpec CLI bridge.",
+        "priority": "P0"
+      }
     }
   }
 }

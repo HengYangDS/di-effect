@@ -127,7 +127,7 @@ def test_render_html_escapes_cells_and_contains_sections():
             'totals': {'documents': 1, 'status_counts': {'approved': 1}},
             'documents': [
                 {
-                    'path': 'specs/active/demo/spec.md',
+                    'path': 'openspec/specs/active/demo/spec.md',
                     'status': 'approved',
                     'owner': 'alice',
                     'date': '2026-03-11',
@@ -175,7 +175,7 @@ def test_run_writes_json_and_html_outputs(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'utc_now', lambda: '2026-03-11T00:00:00Z')
 
-    docs_dir = tmp_path / 'specs' / 'active' / 'demo'
+    docs_dir = tmp_path / 'openspec' / 'specs' / 'active' / 'demo'
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / 'spec.md').write_text(
         '\n'.join(

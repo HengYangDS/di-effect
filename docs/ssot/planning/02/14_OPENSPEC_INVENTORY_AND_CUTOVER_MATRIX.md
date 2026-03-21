@@ -27,21 +27,21 @@ contracts are governed by:
 
 Tool-boundary clarification:
 
-1. This document records repo-local canonicalization for `specs/changes/decisions`.
+1. This document records repo-local canonicalization for `openspec/specs/changes/decisions`.
 1. It does not redefine OpenSpec official default layout (`openspec/specs`, `openspec/changes`).
 1. Official-tool invocation and boundary rules are defined in:
-   `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`.
+   `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`.
 
 ---
 
 ## Inventory Snapshot (2026-03-10)
 
-| Surface                        | Scope Rule                       | Count | Notes                                   |
-| ------------------------------ | -------------------------------- | ----- | --------------------------------------- |
-| `specs/active/*.md`            | numbered spec files only         | 8     | root keeps only entry docs and template |
-| `decisions/active/*.md`        | numbered decision files only     | 7     | root keeps only entry docs and template |
-| `changes/active/*.md`          | active date-stamped change notes | 104   | current month in-flight notes           |
-| `changes/archive/2026-02/*.md` | archived closed change notes     | 91    | historical notes moved from flat root   |
+| Surface                                 | Scope Rule                       | Count | Notes                                   |
+| --------------------------------------- | -------------------------------- | ----- | --------------------------------------- |
+| `openspec/specs/active/*.md`            | numbered spec files only         | 8     | root keeps only entry docs and template |
+| `openspec/decisions/active/*.md`        | numbered decision files only     | 7     | root keeps only entry docs and template |
+| `openspec/changes/active/*.md`          | active date-stamped change notes | 104   | current month in-flight notes           |
+| `openspec/changes/archive/2026-02/*.md` | archived closed change notes     | 91    | historical notes moved from flat root   |
 
 Change note month distribution:
 
@@ -54,10 +54,10 @@ Change note month distribution:
 
 ## Normalization Findings
 
-1. Flat layout in `specs/` and `decisions/` mixed canonical entry docs with operational artifacts.
-1. Path references were hardcoded to old flat paths (`specs/000x`, `decisions/000x`) across
+1. Flat layout in `openspec/specs/` and `openspec/decisions/` mixed canonical entry docs with operational artifacts.
+1. Path references were hardcoded to old flat paths (`openspec/specs/000x`, `openspec/decisions/000x`) across
    OpenSpec docs, tests, and SSOT guidance.
-1. `changes/` high-cardinality flat layout has been normalized into explicit active/archive lifecycle
+1. `openspec/changes/` high-cardinality flat layout has been normalized into explicit active/archive lifecycle
    buckets.
 
 ---
@@ -68,55 +68,55 @@ Change note month distribution:
 
 Status: completed and validated.
 
-| Legacy Path Pattern       | Canonical Path Pattern           | State     |
-| ------------------------- | -------------------------------- | --------- |
-| `specs/000[0-9]-*.md`     | `specs/active/000[0-9]-*.md`     | completed |
-| `decisions/000[0-9]-*.md` | `decisions/active/000[0-9]-*.md` | completed |
+| Legacy Path Pattern                | Canonical Path Pattern                    | State     |
+| ---------------------------------- | ----------------------------------------- | --------- |
+| `openspec/specs/000[0-9]-*.md`     | `openspec/specs/active/000[0-9]-*.md`     | completed |
+| `openspec/decisions/000[0-9]-*.md` | `openspec/decisions/active/000[0-9]-*.md` | completed |
 
 Mandatory follow-up completed in this batch:
 
-- repository-wide reference rewrites for `specs/000` and `decisions/000` links;
+- repository-wide reference rewrites for `openspec/specs/000` and `openspec/decisions/000` links;
 - updates to templates and tests that embed OpenSpec paths;
-- updates to `specs/README.md` and `decisions/README.md` indexes.
+- updates to `openspec/specs/README.md` and `openspec/decisions/README.md` indexes.
 
 Validation summary:
 
-- no remaining `specs/000` references;
-- no remaining `decisions/000` references;
+- no remaining `openspec/specs/000` references;
+- no remaining `openspec/decisions/000` references;
 - OpenSpec check path-prefix rules remain valid because prefix matching is still rooted at
-  `specs/`, `changes/`, and `decisions/`.
+  `openspec/specs/`, `openspec/changes/`, and `openspec/decisions/`.
 
 ### Batch 2 (Completed)
 
 Status: completed and validated.
 
-| Legacy Path Pattern    | Canonical Path Pattern                 | State     |
-| ---------------------- | -------------------------------------- | --------- |
-| `changes/2026-03-*.md` | `changes/active/2026-03-*.md`          | completed |
-| `changes/2026-02-*.md` | `changes/archive/2026-02/2026-02-*.md` | completed |
+| Legacy Path Pattern             | Canonical Path Pattern                          | State     |
+| ------------------------------- | ----------------------------------------------- | --------- |
+| `openspec/changes/2026-03-*.md` | `openspec/changes/active/2026-03-*.md`          | completed |
+| `openspec/changes/2026-02-*.md` | `openspec/changes/archive/2026-02/2026-02-*.md` | completed |
 
 Batch-2 completed actions:
 
-1. create `changes/active` and `changes/archive/2026-02` directories;
-1. apply deterministic path rewrites for `changes/2026-02-*` and `changes/2026-03-*` references;
-1. update `changes/README.md` to define lifecycle contract;
+1. create `openspec/changes/active` and `openspec/changes/archive/2026-02` directories;
+1. apply deterministic path rewrites for `openspec/changes/2026-02-*` and `openspec/changes/2026-03-*` references;
+1. update `openspec/changes/README.md` to define lifecycle contract;
 1. run OpenSpec and docs gates before merge.
 
 Validation summary:
 
-- no remaining active references to flat root paths (`changes/2026-02-*`, `changes/2026-03-*`);
-- root `changes/` now serves as control surface only;
+- no remaining active references to flat root paths (`openspec/changes/2026-02-*`, `openspec/changes/2026-03-*`);
+- root `openspec/changes/` now serves as control surface only;
 - unit tests and docs links are updated to canonical paths.
 
 ---
 
 ## Canonical Directory Contract
 
-| Directory    | Allowed Content                                   |
-| ------------ | ------------------------------------------------- |
-| `specs/`     | `README.md`, `template.md`, `active/`, `archive/` |
-| `decisions/` | `README.md`, `template.md`, `active/`, `archive/` |
-| `changes/`   | `README.md`, `template.md`, `active/`, `archive/` |
+| Directory             | Allowed Content                                   |
+| --------------------- | ------------------------------------------------- |
+| `openspec/specs/`     | `README.md`, `template.md`, `active/`, `archive/` |
+| `openspec/decisions/` | `README.md`, `template.md`, `active/`, `archive/` |
+| `openspec/changes/`   | `README.md`, `template.md`, `active/`, `archive/` |
 
 Policy:
 

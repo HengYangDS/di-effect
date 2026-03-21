@@ -414,8 +414,10 @@ def test_build_commit_command_for_gitlab_provider():
     assert command[:3] == [
         run_agentic_workflow.sys.executable,
         '-m',
-        'scripts.maintenance.sync_specfact_drift_gitlab',
+        'scripts.run.run_work_tracking_state_mirror',
     ]
+    assert '--source-provider' in command
+    assert 'gitlab' in command
     assert '--report-json' in command
 
 

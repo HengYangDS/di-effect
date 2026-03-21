@@ -29,7 +29,7 @@
 | 阶段 | 名称              | 目标                                                                                               | 产物                                   |
 | ---- | ----------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | P0   | 基线冻结          | 冻结现状、定义清理边界                                                                             | 资产清单、冲突清单、阶段看板           |
-| P0.5 | 能力契约冻结      | 固化 OpenSpec/SpecKit/SpecFact 边界，避免迁移中语义漂移                                            | 工具能力契约文档 + 门禁草案            |
+| P0.5 | 能力契约冻结      | 固化 OpenSpec 边界与 repo-native drift gate，避免迁移中语义漂移                                     | 工具能力契约文档 + 门禁草案            |
 | P1   | 抽象口先行        | 建立控制面端口，消除脚本直连 legacy control-plane                                                  | `ControlPlanePort` 与 provider service |
 | P2   | YouTrack 主控 PoC | 验证本地 YouTrack 端到端闭环                                                                       | PoC 流水线与证据包                     |
 | P3   | 短暂双轨          | 允许并行运行但只认一个主控真相                                                                     | 双轨对账报告与偏差处理                 |
@@ -68,7 +68,7 @@
 
 关键动作：
 
-1. 固化 OpenSpec/SpecKit/SpecFact 的输入、输出、调用路径、禁行模式。
+1. 固化 OpenSpec 与 repo-native drift gate 的输入、输出、调用路径、禁行模式。
 1. 明确 `CLI-first + MCP-thin-bridge` 规则，并写入 runbook/脚本注释。
 1. 冻结“术语映射表”：工具本体、仓库目录约定、适配层契约三者不得混称。
 
@@ -365,6 +365,6 @@ git grep -n -I -E "<legacy-token-bundle>" -- packages scripts tools docs skills 
 
 1. 主控切换可配置化，且切换不改业务脚本。
 1. legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 在活跃代码和活跃文档中清零。
-1. OpenSpec/SpecKit/SpecFact/DocOS 的职责边界稳定且可执行。
+1. OpenSpec/repo-native drift gate/DocOS 的职责边界稳定且可执行。
 1. Docker-first 关键路径仍完整可用。
 1. 新会话可在 10 分钟内恢复上下文并继续执行。

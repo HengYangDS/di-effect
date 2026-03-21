@@ -23,7 +23,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
-    'decisions/README.md',
+    'openspec/decisions/README.md',
     'docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
     'docs/ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md',
     'docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',

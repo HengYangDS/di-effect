@@ -173,7 +173,7 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
 
 
 def _include_changes_md(policy_mode: str) -> bool:
-    """Return whether policy includes changes/*.md in markdown checks."""
+    """Return whether policy includes openspec/changes/*.md in markdown checks."""
     return get_env_bool(
         POLICY_CHANGES_MD_ENV,
         default=policy_mode in ('full', 'scheduled'),
@@ -184,7 +184,7 @@ def _filter_markdown_targets(markdown_targets: List[str], *, include_changes: bo
     """Filter markdown targets according to include-changes policy."""
     if include_changes:
         return markdown_targets
-    return [path for path in markdown_targets if not path.startswith('changes/')]
+    return [path for path in markdown_targets if not path.startswith('openspec/changes/')]
 
 
 def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:

@@ -7,7 +7,7 @@
 把“已切换 YouTrack 单主控”从一次性通过，升级为持续稳定能力：
 
 1. P2：连续窗口内验证 `YouTrack -> GitLab` 对账稳定（`drift_count=0`）。
-1. P3：把 OpenSpec/SpecKit/SpecFact/DocOS 的边界写成执行规程，修复术语混称和文档冲突。
+1. P3：把 OpenSpec/repo-native drift gate/DocOS 的边界写成执行规程，修复术语混称和文档冲突。
 
 ---
 
@@ -71,7 +71,7 @@
 ### 3.1 术语硬规则
 
 1. “工具能力”与“仓库目录约定”必须分开写。
-1. “OpenSpec 官方目录”与“本仓 `specs/changes/decisions`”必须明确映射关系，不得混称。
+1. “OpenSpec 官方目录”与“本仓 `openspec/{specs,changes,decisions}`”必须明确映射关系，不得混称。
 1. “CLI 调用路径”与“MCP/IDE 桥接路径”必须并列说明，且 CLI 是主路径。
 
 ### 3.2 批次化执行
@@ -89,7 +89,7 @@
 
 ---
 
-## 4. OpenSpec / SpecKit / SpecFact 实际调用面
+## 4. OpenSpec 实际调用面
 
 ### 4.1 OpenSpec（官方能力）
 
@@ -107,27 +107,20 @@ openspec validate
 npx --yes @fission-ai/openspec --help
 ```
 
-### 4.2 SpecKit（官方能力）
+### 4.2 Repo-native drift gate（本仓能力）
 
-SpecKit 的 `specify` 是 CLI 工具；`/speckit.*` 是 AI agent 交互层，不等价：
-
-```powershell
-uvx --from git+https://github.com/github/spec-kit.git specify --help
-```
-
-### 4.3 SpecFact（本仓适配能力）
-
-本仓当前通过脚本消费 drift 报告契约，不依赖其内部私有字段：
+本仓当前通过标准检查脚本输出 drift 与规范证据，不依赖外部 drift adapter：
 
 ```powershell
-python -m scripts.maintenance.sync_specfact_drift_gitlab --help
+python -m scripts.checks.check_spec_deltas --help
+python -m scripts.checks.check_pipeline_specs --help
 ```
 
 ---
 
 ## 5. 与 IDE 交互面的关系
 
-1. PyCharm + AI Assistant、VS Code 都属于当前可实机验证交互层；JetBrains Air 当前仅在 macOS lane 做实机验收。
+1. PyCharm + AI Assistant、VS Code、CLI-only 都属于当前可实机验证交互层，不再维护平台专属验收分支。
 1. 交互层触发的动作必须落回同一 CLI/MCP 契约，不允许各 IDE 自带一套语义。
 1. 主控切换（YouTrack/GitLab）只能由策略配置驱动，不由 IDE 侧逻辑决定。
 

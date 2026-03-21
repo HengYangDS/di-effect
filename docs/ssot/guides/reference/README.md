@@ -1,7 +1,7 @@
 # Guides - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-21
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
@@ -11,7 +11,7 @@ Some reference guides are transitional and still legacy control-plane centric. F
 decoupling and tool-boundary authority, use:
 
 1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
-1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 
@@ -37,7 +37,7 @@ the parent file as the entry point.
 - [IDE Tooling Alignment (PyCharm + Ruff + Mypy)](10_IDE_TOOLING.md): IDE tooling alignment (PyCharm
   - Ruff + Mypy).
 - [Documentation Style Guide](11_DOCUMENTATION_STYLE_GUIDE.md): documentation style guide.
-- [Spec Workflow (SpecKit)](12_SPEC_WORKFLOW.md): repo-local SpecKit workflow.
+- [Spec Workflow (OpenSpec)](12_SPEC_WORKFLOW.md): repo-local OpenSpec workflow.
 - [Format Selection Guide](13_FORMAT_SELECTION_GUIDE.md): file format selection guide.
 - [Resource URI Migration Notice](14_RESOURCE_URI_MIGRATION_NOTICE.md): resource URI migration
   notice.

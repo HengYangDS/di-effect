@@ -1327,15 +1327,22 @@ def _build_runtime_commit_command_gitlab(
     _ = workflow_id
     _ = git_config
     report_suffix = 'plan' if plan else ('apply' if push else 'dry-run')
+    target_provider = _resolve_runtime_sync_target_provider(source_provider='gitlab')
     command = [
         sys.executable,
         '-m',
-        'scripts.maintenance.sync_specfact_drift_gitlab',
+        'scripts.run.run_work_tracking_state_mirror',
+        '--source-provider',
+        'gitlab',
+        '--target-provider',
+        target_provider,
+        '--owner',
+        'agentic-workflow-runtime-gitlab',
         '--report-json',
-        'var/artifacts/specfact/drift_sync.gitlab_runtime_{0}.json'.format(report_suffix),
+        'var/artifacts/work_tracking/state_mirror.gitlab_runtime_{0}.json'.format(report_suffix),
     ]
     if push:
-        command.extend(['--apply', '--resolve-existing'])
+        command.extend(['--apply', '--prune-stale'])
     return command
 
 

@@ -44,7 +44,6 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
         row for row in commands if row['label'] == 'host docker-gate rejection sentinel'
     )
     docos = next(row for row in commands if row['label'] == 'docos rollout check lane')
-    drift_sync = next(row for row in commands if row['label'] == 'specfact drift issue sync lane')
     legacy = next(row for row in commands if row['label'] == 'legacy marker gate')
     assert '--require-ready' not in provider['command']
     assert provider_contract['command'] == [
@@ -59,12 +58,6 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
     ]
     assert host_reject['expected_exit_codes'] == [1]
     assert docos['expected_exit_codes'] == [0, 1]
-    assert drift_sync['command'] == [
-        run_cutover_stage_rollout.sys.executable,
-        '-m',
-        'scripts.maintenance.sync_specfact_drift_gitlab',
-    ]
-    assert drift_sync['expected_exit_codes'] == [0, 1]
     assert '--changed-only' in legacy['command']
 
 

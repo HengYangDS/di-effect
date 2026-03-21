@@ -46,7 +46,7 @@ pattern = "docs/**"
 owners = ["architecture-committee"]
 
 [[rules]]
-pattern = "changes/**"
+pattern = "openspec/changes/**"
 owners = ["architecture-committee"]
 
 # Global fallback (must stay last)

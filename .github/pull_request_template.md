@@ -3,7 +3,7 @@
 ## Summary
 
 - [ ] Scope and intent are described clearly.
-- [ ] Spec delta is documented in `changes/`, `specs/`, or `decisions/` when required.
+- [ ] Spec delta is documented in `openspec/changes/`, `openspec/specs/`, or `openspec/decisions/` when required.
 
 ---
 

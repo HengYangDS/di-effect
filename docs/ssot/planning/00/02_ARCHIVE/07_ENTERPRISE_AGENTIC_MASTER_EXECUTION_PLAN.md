@@ -34,7 +34,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 ## Scope
 
 - End-to-end delivery model from requirement intake to operational closeout.
-- Tool boundary model across OpenSpec, SpecKit, SpecFact, scripted execution adapters, and
+- Tool boundary model across OpenSpec, SpecFact, scripted execution adapters, and
   provider adapters.
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
@@ -46,7 +46,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - This repository is an enterprise internal platform.
 - Default authority stack:
   - source control and work control: GitLab-first;
-  - design governance: OpenSpec (`specs/`, `decisions/`, `changes/`);
+  - design governance: OpenSpec (`openspec/specs/`, `openspec/decisions/`, `openspec/changes/`);
   - runtime governance: Docker-first for gate-critical and release-critical execution.
 - GitHub, YouTrack, and IDE-specific workflows are adapters, not control-plane authorities.
 
@@ -76,7 +76,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | IDE neutrality                          | JetBrains and VSCode are equal adapters; neither can become process authority         | script-first operations + MCP provider contract                      |
 | YouTrack optional adapter               | YouTrack can integrate only through adapter mode, never as primary lifecycle source   | single-master sentinels + provider contract checks                   |
 | Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths        | execution boundary policy + host rejection sentinel                  |
-| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecKit/SpecFact and provider-native APIs before custom orchestration | replacement matrix + change evidence + architecture review           |
+| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecFact and provider-native APIs before custom orchestration | replacement matrix + change evidence + architecture review           |
 | No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                  | stage ledger docs + opaque marker checks                             |
 | No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                        | no-shims policy checks + legacy residue checks                       |
 | Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints             | scoped policy allowlist + compatibility checks                       |
@@ -86,15 +86,15 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 
 ## Target Operating Model
 
-| Layer                    | Responsibility                                 | Primary Owner Surface                         | Required Evidence                                          |
-| ------------------------ | ---------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------- |
-| Design governance        | Intent, boundaries, decisions                  | OpenSpec (`specs/`, `decisions/`, `changes/`) | Spec/decision/change links in every behavior PR            |
-| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                | provider readiness report + issue linkage                  |
-| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow              | package manifests + lane logs                              |
-| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                   | drift reports + backlog links + closure evidence           |
-| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                      | gate logs + host rejection sentinel pass                   |
-| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                   | stage checkpoint JSON + handoff markdown                   |
-| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates       | filesystem-sourced registry sync + format/lint/link checks |
+| Layer                    | Responsibility                                 | Primary Owner Surface                                                    | Required Evidence                                          |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Design governance        | Intent, boundaries, decisions                  | OpenSpec (`openspec/specs/`, `openspec/decisions/`, `openspec/changes/`) | Spec/decision/change links in every behavior PR            |
+| Work-control authority   | Queue, dependency, closure                     | GitLab-first provider boundary                                           | provider readiness report + issue linkage                  |
+| Execution orchestration  | Parallel package/worktree operations           | Git worktree + scripted workflow                                         | package manifests + lane logs                              |
+| Drift governance         | Code/spec divergence detection and closure     | SpecFact + remediation flow                                              | drift reports + backlog links + closure evidence           |
+| Runtime enforcement      | Deterministic gate and release execution       | Docker-first gate policy                                                 | gate logs + host rejection sentinel pass                   |
+| Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                              | stage checkpoint JSON + handoff markdown                   |
+| Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                  | filesystem-sourced registry sync + format/lint/link checks |
 
 ---
 
@@ -137,11 +137,11 @@ Batch validity rule:
 
 | Capability                 | Primary                  | Adapter(s)                                 | Constraint                               |
 | -------------------------- | ------------------------ | ------------------------------------------ | ---------------------------------------- |
-| Design governance          | OpenSpec                 | SpecKit authoring accelerator              | OpenSpec required for behavior deltas    |
+| Design governance          | OpenSpec                 | local spec authoring templates             | OpenSpec required for behavior deltas    |
 | Task/control authority     | GitLab-first provider    | YouTrack provider adapter                  | no dual-master truth                     |
 | Decomposition automation   | TaskMaster AI            | legacy local control-plane workflow        | deterministic replay required            |
 | Goal synthesis             | GSD                      | TaskMaster planning templates              | optional adapter, no control-plane truth |
-| Parallel execution         | SpecKitty                | scripted worktree orchestration            | package isolation required               |
+| Parallel execution         | Git worktree orchestration | scripted worktree orchestration          | package isolation required               |
 | Drift detection            | SpecFact                 | targeted local audit scripts               | measurable precision/recall floor        |
 | IDE interaction            | IDE-neutral MCP contract | JetBrains AI Assistant, VSCode assistants  | adapter cannot become authority          |
 | Runtime critical execution | Docker-first policy      | local convenience mode (non-critical only) | host bypass forbidden for critical lanes |
@@ -248,14 +248,14 @@ Rule:
 
 Replicate this operating model across internal repositories by parameterization rather than redesign.
 
-| Parameter               | Meaning                              | Example                   |
-| ----------------------- | ------------------------------------ | ------------------------- |
-| `WORK_CONTROL_PRIMARY`  | Primary lifecycle authority          | `gitlab`                  |
-| `WORK_CONTROL_ADAPTERS` | Optional adapters                    | `youtrack`                |
-| `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `gitlab-first`            |
-| `RUNTIME_CRITICAL_MODE` | Critical-lane runtime policy         | `docker-first`            |
-| `SPEC_SURFACE_ROOT`     | Design-governance root               | `specs/changes/decisions` |
-| `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/evidence/rollout`    |
+| Parameter               | Meaning                              | Example                            |
+| ----------------------- | ------------------------------------ | ---------------------------------- |
+| `WORK_CONTROL_PRIMARY`  | Primary lifecycle authority          | `gitlab`                           |
+| `WORK_CONTROL_ADAPTERS` | Optional adapters                    | `youtrack`                         |
+| `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `gitlab-first`                     |
+| `RUNTIME_CRITICAL_MODE` | Critical-lane runtime policy         | `docker-first`                     |
+| `SPEC_SURFACE_ROOT`     | Design-governance root               | `openspec/specs/changes/decisions` |
+| `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/evidence/rollout`             |
 
 Replication invariant:
 

@@ -32,7 +32,6 @@ TARGET_PATHS = (
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
     (re.compile(r'\btaskmaster(?:\s+ai)?\b', re.IGNORECASE), 'TaskMaster'),
-    (re.compile(r'\bspec[-\s]?kitty\b', re.IGNORECASE), 'SpecKitty'),
     (re.compile(r'\bgsd\b', re.IGNORECASE), 'GSD'),
 )
 ALLOWED_CONTEXT_TOKENS = (

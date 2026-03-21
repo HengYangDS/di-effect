@@ -51,6 +51,23 @@
         "description": "Agent coordination bridge.",
         "priority": "P0"
       }
+    },
+    "di-effect-spec-native": {
+      "command": "${MCP_PYTHON}",
+      "args": [
+        "-u",
+        "-m",
+        "di_effect_tooling.mcp.servers.spec_native",
+        "--root",
+        "${REPO_ROOT}"
+      ],
+      "env": {
+        "PYTHONPATH": "${REPO_PYTHONPATH}"
+      },
+      "_meta": {
+        "description": "Native OpenSpec CLI bridge.",
+        "priority": "P0"
+      }
     }
   }
 }

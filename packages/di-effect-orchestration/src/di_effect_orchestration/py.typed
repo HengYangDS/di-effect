@@ -1,0 +1,166 @@
+"""Minimal Prefect adapter for di-effect orchestration exports.
+
+Responsibility: Adapt minimal Prefect adapter for di-effect orchestration exports.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Mapping
+from typing import Optional
+from typing import cast
+
+from di_effect_compat import attrs
+from di_effect_core.policy.engine import PolicyEngine
+from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.runtime import AdapterContext
+from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
+from di_effect_orchestration.adapters import CAP_EXPORT
+from di_effect_orchestration.adapters import CAP_POLICY_MAPPING
+from di_effect_orchestration.adapters import CAP_RUNTIME_CONTEXT
+from di_effect_orchestration.adapters import CAP_VALIDATE
+from di_effect_orchestration.adapters import AdapterManifest
+from di_effect_orchestration.export import base_task_payload
+from di_effect_orchestration.export import build_export_payload
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'PrefectAdapter',
+]
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@attrs.define(slots=True)
+class PrefectAdapter:
+    """Prefect adapter with deterministic export and metadata validation."""
+
+    registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
+    defaults: Mapping[str, object] = attrs.field(factory=dict)
+    export_format: str = 'dict'
+
+    def validate(
+        self,
+        spec: PipelineSpec,
+        *,
+        strict: bool = True,
+        profile: Optional[str] = 'base',
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> list:
+        """Validate a pipeline spec for Prefect export.
+
+        Args:
+            spec: Pipeline specification.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            List of validation issues.
+        """
+        return spec.validate(
+            registry=self.registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
+
+    def manifest(self) -> AdapterManifest:
+        """Return adapter manifest metadata."""
+        return AdapterManifest(
+            name='prefect',
+            adapter_type=ADAPTER_KIND_ORCHESTRATION,
+            export_formats=('dict',),
+            capabilities=(
+                CAP_EXPORT,
+                CAP_VALIDATE,
+                CAP_POLICY_MAPPING,
+                CAP_RUNTIME_CONTEXT,
+            ),
+        )
+
+    def export(
+        self,
+        spec: PipelineSpec,
+        context: Optional[AdapterContext] = None,
+        *,
+        strict: bool = True,
+        profile: Optional[str] = 'base',
+        export_format: Optional[str] = None,
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> Mapping[str, object]:
+        """Export a pipeline spec into Prefect artifacts.
+
+        Args:
+            spec: Pipeline specification.
+            context: Optional adapter context.
+            strict: Whether to treat warnings as errors.
+            profile: Optional metadata profile name.
+            export_format: Export format override.
+            policy_engine: Optional policy engine override.
+
+        Returns:
+            Export payload mapping.
+
+        Raises:
+            ValueError: If an unsupported export format is requested.
+        """
+        payload = dict(
+            build_export_payload(
+                spec,
+                context,
+                registry=self.registry,
+                defaults=self.defaults,
+                strict=strict,
+                profile=profile,
+                policy_engine=policy_engine,
+                step_exporter=_export_step,
+            )
+        )
+
+        pipeline_metadata = cast(Mapping[str, object], payload['pipeline_metadata'])
+        pipeline_policy = _map_prefect_policy(pipeline_metadata)
+        if pipeline_policy:
+            payload['pipeline_policy'] = pipeline_policy
+
+        fmt = export_format or self.export_format
+        if fmt != 'dict':
+            raise ValueError('PrefectAdapter export_format supports only dict outputs')
+        return payload
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _map_prefect_policy(metadata: Mapping[str, object]) -> dict:
+    """Map prefect policy."""
+    mapped = {}
+    if 'resource.queue' in metadata:
+        mapped['work_pool'] = metadata['resource.queue']
+    if 'resource.concurrency' in metadata:
+        mapped['concurrency_limit'] = metadata['resource.concurrency']
+    if 'sla.max_duration_s' in metadata:
+        mapped['timeout_s'] = metadata['sla.max_duration_s']
+    if 'backfill.max_runs' in metadata and 'resource.concurrency' not in metadata:
+        mapped['concurrency_limit'] = metadata['backfill.max_runs']
+    return mapped
+
+
+def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
+    """Return export step."""
+    payload = base_task_payload(step, metadata)
+    payload['policy'] = _map_prefect_policy(metadata)
+    return payload

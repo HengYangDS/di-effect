@@ -34,7 +34,7 @@ This file is retained as migration guidance. Current authority is:
 | `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                                | No dual-master task source detected      |
 | `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                   | Local bypass blocked for critical flows  |
 | `docs_governance`      | Docs orchestration readiness               | Work package templates, package-level evidence, filesystem registry sync  | Package isolation and docs checks pass   |
-| `drift_control`        | SpecFact drift governance activation       | Drift report pipeline, GitLab ownership sync report, and remediation loop | Drift backlog process is automated       |
+| `drift_control`        | Drift governance activation                | Drift report pipeline, policy gates, and remediation loop                  | Drift backlog process is automated       |
 | `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                   | Zero unresolved legacy sentinel findings |
 | `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                              | End-to-end pilot epics complete          |
 
@@ -83,7 +83,7 @@ python scripts/run/run_work_tracking_provider.py --provider gitlab --require-rea
 python -m scripts.checks.check_work_tracking_provider_contract
 python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile agentic-team-gitlab --work-provider gitlab
 python scripts/run/run_agentic_workflow.py --mcp-profile agentic-team-gitlab --work-provider gitlab --profile standard
-python -m scripts.maintenance.sync_specfact_drift_gitlab
+python -m scripts.checks.check_pipeline_specs
 python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<next-action>"
 python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .config/env/tools/.env.tools.local
 ```

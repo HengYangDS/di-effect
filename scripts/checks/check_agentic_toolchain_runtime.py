@@ -30,44 +30,87 @@ REQUIRED_FILES = (
 
 REQUIRED_DOCKERFILE_TOKENS = (
     'AS agentic-openspec',
-    'AS agentic-specfact',
     '@fission-ai/openspec',
+)
+
+REQUIRED_DOCKER_STAGES = (
+    'agentic-base',
+    'agentic-openspec',
 )
 
 FORBIDDEN_DOCKERFILE_TOKENS = (
     'tools/autonomy/scripts',
     'entrypoint.sh',
     'task-master-ai',
-    'spec-kitty-cli',
 )
 
 REQUIRED_COMPOSE_TOKENS = (
     'services:',
     'openspec:',
-    'specfact:',
     'image: di-effect-agentic-openspec:local',
-    'image: di-effect-agentic-specfact:local',
     'target: agentic-openspec',
-    'target: agentic-specfact',
+)
+
+REQUIRED_COMPOSE_SERVICES = (
+    'openspec',
 )
 
 FORBIDDEN_COMPOSE_TOKENS = (
     'AUTONOMY_REPO_ROOT',
     'DI_EFFECT_IN_DOCKER_GATE',
     'taskmaster:',
-    'speckitty:',
     'gsd:',
 )
 
 REQUIRED_ENV_KEYS = (
     'DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',
-    'DI_EFFECT_SPECFACT_PIP_REF=',
-    'DI_EFFECT_SPECFACT_REQUIRED=',
 )
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _extract_docker_stages(dockerfile_text: str) -> Sequence[str]:
+    """Extract named Docker build stages from a Dockerfile."""
+    stages: List[str] = []
+    for line in dockerfile_text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        upper = stripped.upper()
+        if not upper.startswith('FROM '):
+            continue
+        marker = ' AS '
+        marker_index = upper.find(marker)
+        if marker_index < 0:
+            continue
+        stage = stripped[marker_index + len(marker) :].strip().split(maxsplit=1)[0]
+        if stage:
+            stages.append(stage)
+    return tuple(stages)
+
+
+def _extract_compose_services(compose_text: str) -> Sequence[str]:
+    """Extract top-level service names from docker-compose text."""
+    services: List[str] = []
+    in_services_block = False
+    for line in compose_text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if not in_services_block:
+            if stripped == 'services:':
+                in_services_block = True
+            continue
+        if not line.startswith('  '):
+            break
+        if line.startswith('    '):
+            continue
+        if not stripped.endswith(':'):
+            continue
+        services.append(stripped[:-1])
+    return tuple(services)
 
 
 def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> List[str]:
@@ -82,6 +125,13 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     dockerfile_path = root / 'tools/agentic/Dockerfile'
     if dockerfile_path.is_file():
         dockerfile_text = read_text(dockerfile_path, encoding='utf-8-sig')
+        docker_stages = set(_extract_docker_stages(dockerfile_text))
+        missing_docker_stages = sorted(set(REQUIRED_DOCKER_STAGES) - docker_stages)
+        for stage in missing_docker_stages:
+            issues.append('tools/agentic/Dockerfile missing required stage: {0}'.format(stage))
+        unexpected_docker_stages = sorted(docker_stages - set(REQUIRED_DOCKER_STAGES))
+        for stage in unexpected_docker_stages:
+            issues.append('tools/agentic/Dockerfile contains unexpected stage: {0}'.format(stage))
         for token in REQUIRED_DOCKERFILE_TOKENS:
             if token not in dockerfile_text:
                 issues.append('tools/agentic/Dockerfile missing required token: {0}'.format(token))
@@ -94,6 +144,21 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
     compose_path = root / 'tools/agentic/docker-compose.agentic-tools.yml'
     if compose_path.is_file():
         compose_text = read_text(compose_path, encoding='utf-8-sig')
+        compose_services = set(_extract_compose_services(compose_text))
+        missing_compose_services = sorted(set(REQUIRED_COMPOSE_SERVICES) - compose_services)
+        for service in missing_compose_services:
+            issues.append(
+                'tools/agentic/docker-compose.agentic-tools.yml missing required service: {0}'.format(
+                    service
+                )
+            )
+        unexpected_compose_services = sorted(compose_services - set(REQUIRED_COMPOSE_SERVICES))
+        for service in unexpected_compose_services:
+            issues.append(
+                'tools/agentic/docker-compose.agentic-tools.yml contains unexpected service: {0}'.format(
+                    service
+                )
+            )
         for token in REQUIRED_COMPOSE_TOKENS:
             if token not in compose_text:
                 issues.append(

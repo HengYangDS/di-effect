@@ -19,7 +19,7 @@ Authoritative replacement set:
 1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
 1. [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
 1. [Implementation Program And Legacy Erasure](../../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
-1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md)
+1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
 
 Interpretation rule:
 

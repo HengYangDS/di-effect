@@ -38,7 +38,11 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPEN_SPEC_ROOTS = ('specs', 'changes', 'decisions')
+OPEN_SPEC_ROOTS = (
+    'openspec/specs',
+    'openspec/changes',
+    'openspec/decisions',
+)
 OPEN_SPEC_BUCKETS = ('active', 'archive')
 OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 
@@ -263,8 +267,13 @@ def _build_open_spec_payload(root: Path, *, max_docs: int) -> Dict[str, object]:
 
     for path in docs:
         rel = path.relative_to(root).as_posix()
-        domain = rel.split('/')[0]
-        bucket = rel.split('/')[1] if '/' in rel else 'unknown'
+        parts = rel.split('/')
+        if len(parts) >= 4 and parts[0] == 'openspec':
+            domain = parts[1]
+            bucket = parts[2]
+        else:
+            domain = parts[0] if parts else 'unknown'
+            bucket = parts[1] if len(parts) > 1 else 'unknown'
         bucket_key = '{0}/{1}'.format(domain, bucket)
         bucket_counts[bucket_key] = bucket_counts.get(bucket_key, 0) + 1
 
@@ -675,7 +684,7 @@ def _render_html(payload: Dict[str, object]) -> str:
         '<div class="card"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n'
         '<div class="card"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n'
         '</div>\n'
-        '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from specs/changes/decisions files only.</p>'
+        '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from openspec/specs, openspec/changes, and openspec/decisions only.</p>'
         '<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n'
         '<section><h2>Runtime Task State</h2><p class="muted">Projected from runtime events log (read-only; legacy control-plane format compatible).</p>'
         '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'

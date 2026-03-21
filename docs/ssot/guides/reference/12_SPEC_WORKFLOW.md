@@ -1,84 +1,234 @@
-# Spec Workflow (SpecKit)
+# Spec Workflow (OpenSpec)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-18
+- **Last Updated**: 2026-03-21
+- **Decision**: `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
 ---
 
+## Tool Selection
+
+**OpenSpec** is the sole Spec-Driven Development (SDD) tool in this project.
+
+- Official site: https://openspec.dev/
+- Official repo: https://github.com/Fission-AI/OpenSpec
+- Official docs: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+
+A previously listed competing SDD workflow (DEC-0005) was **never used** and has been **removed** (DEC-0008).
+
+---
+
 ## Scope
 
-- Applies to repo-local specs/decisions/changes.
-- Complements OpenSpec toolchain governance and SSOT/ADR.
-- CLI-first is the default path (`specify` and OpenSpec CLI). Slash commands are optional bridge
-  capabilities via AI coding agents.
+- Applies to repo-local OpenSpec surface under `openspec/`.
+- Complements SSOT/ADR as the authoritative source for architecture decisions.
+- CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
+  AI-assistant-driven bridge.
 
-Boundary note:
+Boundary notes:
 
-1. OpenSpec official default layout is `openspec/specs/...` and `openspec/changes/...`.
-1. This repo currently uses `specs/changes/decisions` as repo-local contract.
-1. Do not treat repo-local layout names as OpenSpec official layout names.
+1. OpenSpec official default layout is `openspec/specs/` and `openspec/changes/`.
+1. This repo extends the OpenSpec surface with `openspec/decisions/` for local decision records.
+1. `openspec/` is the only accepted spec-delta root.
 
-Execution note:
+Execution notes:
 
-1. OpenSpec/SpecKit must be invoked through CLI-first workflow.
+1. OpenSpec must be invoked through CLI-first workflow.
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
-1. Repo-local checks (`check_spec_deltas`) are supplement checks, not replacements for official tooling.
+1. Repo-local checks (`check_spec_deltas`) supplement but do not replace official tooling.
 
-Minimal command chain:
+---
+
+## SDD Full Lifecycle
+
+OpenSpec provides the complete Spec-Driven Development lifecycle:
+
+```
+explore ──► propose ──► apply ──► verify ──► archive
+                │
+                ▼
+        ┌── proposal.md
+        ├── specs/ (delta specs)
+        ├── design.md
+        └── tasks.md
+```
+
+### Default Quick Path (core profile)
+
+```
+/opsx:propose ──► /opsx:apply ──► /opsx:archive
+```
+
+### Expanded Path (custom workflow selection)
+
+```
+/opsx:new ──► /opsx:ff or /opsx:continue ──► /opsx:apply ──► /opsx:verify ──► /opsx:archive
+```
+
+### CLI Equivalents
 
 ```powershell
-openspec --help
-uvx --from git+https://github.com/github/spec-kit.git specify --help
-python -m scripts.checks.check_spec_deltas
+# Initialize OpenSpec in the project
+openspec init
+
+# List active changes
+openspec list
+
+# Show change details
+openspec show <change-name>
+
+# Validate spec formatting
+openspec validate <change-name>
+
+# Check artifact progress
+openspec status
+
+# Archive completed change (merges delta specs into main specs)
+openspec archive <change-name>
 ```
 
 ---
 
-## Repo-Local SpecKit Phases
+## Artifact Model
 
-| Phase                                                | Purpose                                                                  | Artifact anchor                                |
-| ---------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------- |
-| Intake (`speckit.intake`)                            | Problem statement, context, constraints.                                 | `specs/active/NNNN-topic.md`                   |
-| (Context/Goals/Non-Goals)                            |                                                                          |                                                |
-| Shape (`speckit.shape`)                              | Scope, interfaces, data contracts, risks.                                | `specs/active/NNNN-topic.md`                   |
-| (Scope/Interfaces/Data Contracts/Risks)              |                                                                          |                                                |
-| Validate (`speckit.validate`)                        | Tests, metrics, rollout checks.                                          | `specs/active/NNNN-topic.md`                   |
-| (Validation/Rollout) + `changes/YYYY-MM-DD-topic.md` |                                                                          |                                                |
-| Deliver (`speckit.deliver`)                          | Implement and record deltas; add ADRs for architecture boundary changes. | `changes/active/` + `decisions/active/` or ADR |
+Each change lives in its own folder under `openspec/changes/<change-name>/`:
 
-Phase tags are optional; capture them as headings or checklist items in the spec.
+| Artifact       | File              | Purpose                                             |
+| -------------- | ----------------- | --------------------------------------------------- |
+| Proposal       | `proposal.md`     | Why and what — captures intent, scope, and approach |
+| Delta Specs    | `specs/**/*.md`   | What's changing — ADDED/MODIFIED/REMOVED sections   |
+| Design         | `design.md`       | How — technical approach and architecture decisions  |
+| Tasks          | `tasks.md`        | Implementation checklist with checkboxes             |
+| Metadata       | `.openspec.yaml`  | Change metadata (schema, created date)               |
+
+Artifact dependency graph (from official `spec-driven` schema):
+
+```
+proposal (root)
+│
+├──────────────┐
+▼              ▼
+specs        design
+│              │
+└──────┬───────┘
+       ▼
+     tasks
+```
+
+Dependencies are enablers, not gates. You can skip `design` if not needed.
+
+### Delta Spec Format
+
+Delta specs use sections to indicate the type of change:
+
+```markdown
+# Delta for <Domain>
+
+## ADDED Requirements
+
+### Requirement: <Name>
+The system MUST ...
+
+#### Scenario: <Name>
+- GIVEN ...
+- WHEN ...
+- THEN ...
+
+## MODIFIED Requirements
+
+### Requirement: <Name>
+The system SHALL ... (Previously: ...)
+
+## REMOVED Requirements
+
+### Requirement: <Name>
+(Deprecated because ...)
+```
+
+On archive: ADDED → appended to main spec; MODIFIED → replaces existing; REMOVED → deleted.
+
+### Progressive Rigor
+
+- **Lite spec** (default): Short behavior-first requirements, clear scope/non-goals, a few
+  acceptance checks.
+- **Full spec** (higher risk): Cross-team changes, API/contract changes, migrations,
+  security/privacy concerns.
+
+Most changes should stay in Lite mode.
+
+---
+
+## Repo-Local Extensions
+
+This project extends the standard OpenSpec layout with:
+
+1. **`openspec/decisions/`**: Local decision records (lightweight ADRs) that complement
+   `docs/ssot/adr/`. Use for tooling/process decisions that don't warrant a full SSOT ADR.
+
+2. **Front-matter metadata**: All specs, changes, and decisions include YAML front-matter with
+   `id`, `status`, `owner`, `date`, `summary`, `links`, and `ssot_refs` for traceability.
+
+3. **Repo-local validation gate**: `scripts/checks/check_spec_deltas.py` enforces that code
+   changes include at least one spec delta in `openspec/specs/active/`, `openspec/changes/active/`,
+   or `openspec/decisions/active/`.
 
 ---
 
 ## Templates
 
-- `specs/template.md` for spec content and SpecKit checkpoints.
-- `changes/template.md` for implementation deltas and validation notes.
-- `decisions/template.md` for durable choices.
+- `openspec/specs/template.md` — spec content.
+- `openspec/changes/template.md` — implementation deltas and validation notes.
+- `openspec/decisions/template.md` — durable choices.
 
 ---
 
 ## Validation Gates
 
-- Spec delta check enforces at least one of `specs/active/`, `changes/active/`, or `decisions/active/` for code changes.
+- Spec delta check enforces at least one spec artifact accompanies code changes.
 - Promote architecture boundary changes to SSOT ADRs.
 
 ---
 
 ## Storage Rules
 
-- All SpecKit artifacts remain repo-local under `specs/`, `changes/`, and `decisions/`.
+- All spec artifacts remain repo-local under `openspec/specs/`, `openspec/changes/`,
+  and `openspec/decisions/`.
 - Root folders are control surfaces; active artifacts belong under `active/`.
+- Archived artifacts move to `archive/` with date prefix.
 - External tooling output is acceptable only if committed into those folders.
-- For target-state tool-boundary and invocation contract, follow
-  `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECKIT_SPECFACT.md`.
+
+---
+
+## MCP Bridge
+
+The `di-effect-spec-native` MCP server provides bridge access for AI assistants:
+
+| MCP Tool              | Purpose                                        |
+| --------------------- | ---------------------------------------------- |
+| `openspec_cli`        | Execute OpenSpec CLI with local-first fallbacks |
+| `spec_bridge_status`  | Check toolchain readiness                       |
+| `spec_toolchain_probe`| Run full readiness probe                        |
+
+Minimal verification:
+
+```powershell
+# OpenSpec CLI reachable
+openspec --help
+
+# Repo-local spec delta check reachable
+python -m scripts.checks.check_spec_deltas
+```
 
 ---
 
 ## References
 
-- `decisions/active/0005-spec-tooling-speckit.md`
-- `decisions/active/0001-open-spec-governance.md`
-- `specs/README.md`
+- `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
+- `openspec/decisions/active/0001-open-spec-governance.md`
+- `openspec/specs/README.md`
+- https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+- https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
+- https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md
+- https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md
