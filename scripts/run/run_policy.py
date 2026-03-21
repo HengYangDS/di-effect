@@ -268,6 +268,7 @@ _DEFAULTS = SimpleNamespace(
     evidence_tag=None,
     list_gates=False,
     list_json=False,
+    list_verbose=False,
     policy_mode=None,
     fast=False,
     changed_only=False,
@@ -309,6 +310,11 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         _DEFAULTS.list_json,
         '--json',
         help='Emit gate list as JSON (requires --list).',
+    ),
+    list_verbose: bool = typer.Option(
+        _DEFAULTS.list_verbose,
+        '--list-verbose',
+        help='Include skipped steps and full commands in --list text output.',
     ),
     policy_mode: Optional[str] = typer.Option(
         _DEFAULTS.policy_mode,
@@ -376,6 +382,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         evidence_tag=evidence_tag,
         list_gates=list_gates,
         list_json=list_json,
+        list_verbose=list_verbose,
         policy_mode=policy_mode,
         fast=fast,
         changed_only=changed_only,
@@ -488,6 +495,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             changed_files=changed_files,
             list_json=args.list_json,
             policy_mode=args.policy_mode,
+            list_verbose=args.list_verbose,
         )
         return 0
     env = apply_pythonpath()

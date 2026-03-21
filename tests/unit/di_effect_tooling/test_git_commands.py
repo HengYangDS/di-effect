@@ -1,0 +1,154 @@
+"""Tests for git.commands — pure helpers and repo-aware functions."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from di_effect_tooling.git import commands as mod
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+ROOT = repo_root()
+
+# ============================================================================
+# git_head_branch
+# ============================================================================
+
+
+def test_git_head_branch():
+    branch = mod.git_head_branch(ROOT)
+    assert isinstance(branch, str)
+    assert len(branch) > 0
+
+
+# ============================================================================
+# git_head_sha
+# ============================================================================
+
+
+def test_git_head_sha():
+    sha = mod.git_head_sha(ROOT)
+    assert isinstance(sha, str)
+    assert len(sha) == 40  # full SHA
+
+
+def test_git_head_sha_short():
+    sha = mod.git_head_sha(ROOT, short=True)
+    assert isinstance(sha, str)
+    assert 7 <= len(sha) <= 12
+
+
+# ============================================================================
+# git_is_dirty
+# ============================================================================
+
+
+def test_git_is_dirty():
+    result = mod.git_is_dirty(ROOT)
+    assert isinstance(result, bool)
+
+
+# ============================================================================
+# git_ref_exists
+# ============================================================================
+
+
+def test_git_ref_exists_head():
+    assert mod.git_ref_exists(ROOT, 'HEAD') is True
+
+
+def test_git_ref_exists_nonexistent():
+    assert mod.git_ref_exists(ROOT, 'nonexistent_branch_xyz_123') is False
+
+
+# ============================================================================
+# git_ls_files
+# ============================================================================
+
+
+def test_git_ls_files_python():
+    files = mod.git_ls_files(ROOT, ['packages/'], suffixes=['.py'])
+    assert isinstance(files, list)
+    assert all(str(f).endswith('.py') for f in files)
+    assert len(files) > 0
+
+
+def test_git_ls_files_with_suffix_filter():
+    files = mod.git_ls_files(ROOT, ['docs/'], suffixes=['.md'])
+    assert isinstance(files, list)
+    assert all(str(f).endswith('.md') for f in files)
+
+
+# ============================================================================
+# resolve_upstream
+# ============================================================================
+
+
+def test_resolve_upstream():
+    result = mod.resolve_upstream(ROOT)
+    # Returns a string (branch ref or fallback)
+    assert isinstance(result, str)
+
+
+# ============================================================================
+# resolve_diff_base
+# ============================================================================
+
+
+def test_resolve_diff_base_explicit():
+    result = mod.resolve_diff_base(ROOT, 'HEAD~1')
+    assert isinstance(result, str)
+    assert result == 'HEAD~1'
+
+
+def test_resolve_diff_base_auto():
+    result = mod.resolve_diff_base(ROOT, None)
+    assert isinstance(result, str)
+
+
+# ============================================================================
+# git_changed_files
+# ============================================================================
+
+
+def test_git_changed_files():
+    files = mod.git_changed_files(ROOT, base='HEAD~1', head='HEAD')
+    assert isinstance(files, list)
+
+
+# ============================================================================
+# git_diff_files
+# ============================================================================
+
+
+def test_git_diff_files():
+    files = mod.git_diff_files(ROOT, base='HEAD~1', head='HEAD')
+    assert isinstance(files, list)
+
+
+# ============================================================================
+# _run_git / _git_output / _git_lines
+# ============================================================================
+
+
+def test_run_git_returns_string():
+    result = mod._run_git(ROOT, ['status', '--porcelain'])  # noqa: SLF001
+    assert isinstance(result, str)
+
+
+def test_git_output():
+    output = mod._git_output(ROOT, ['rev-parse', 'HEAD'])  # noqa: SLF001
+    assert len(output.strip()) == 40
+
+
+def test_git_lines():
+    lines = mod._git_lines(ROOT, ['log', '--oneline', '-1'])  # noqa: SLF001
+    assert len(lines) >= 1

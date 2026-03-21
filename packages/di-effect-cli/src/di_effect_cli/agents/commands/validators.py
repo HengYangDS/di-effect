@@ -57,18 +57,20 @@ def status_option(value: str) -> str:
     return value
 
 
-def priority_option(value: int) -> int:
+def priority_option(value: Optional[int]) -> Optional[int]:
     """Validate the control-plane priority option.
 
     Args:
-        value (int): Priority value to validate.
+        value (Optional[int]): Priority value to validate.
 
     Returns:
-        int: Validated priority value.
+        Optional[int]: Validated priority value, or ``None`` if not provided.
 
     Raises:
         typer.BadParameter: When the priority is out of range.
     """
+    if value is None:
+        return None
     if value < PRIORITY_MIN or value > PRIORITY_MAX:
         message = 'Priority must be between {0} and {1}.'.format(PRIORITY_MIN, PRIORITY_MAX)
         raise typer.BadParameter(message)

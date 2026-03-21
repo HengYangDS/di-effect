@@ -6,6 +6,7 @@
 
 import json
 import sys
+from collections import OrderedDict
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -25,6 +26,7 @@ def _print_steps(
     flags: Dict[str, bool],
     changed_files: Optional[List[str]],
     policy_mode: str,
+    list_verbose: bool,
 ) -> None:
     """Emit a human-readable gate list."""
     emit_line(f'Policy gates (mode={policy_mode}):')
@@ -33,12 +35,79 @@ def _print_steps(
             emit_line('changed_only=true (diff unavailable, showing all gates)')
         else:
             emit_line('changed_only=true (changed_files={0})'.format(len(changed_files)))
-    current_group = ''
+    grouped = _group_steps_with_decisions(
+        steps,
+        changed_only=changed_only,
+        flags=flags,
+        changed_files=changed_files,
+        policy_mode=policy_mode,
+    )
+    total_steps = len(steps)
+    run_steps = sum(
+        1 for group_steps in grouped.values() for step in group_steps if step['will_run']
+    )
+    skip_steps = total_steps - run_steps
+    emit_line('Summary: run={0} skip={1} total={2}'.format(run_steps, skip_steps, total_steps))
+    hidden_groups = 0
+    for group, group_steps in grouped.items():
+        group_total = len(group_steps)
+        group_run = sum(1 for step in group_steps if step['will_run'])
+        group_skip = group_total - group_run
+        if not list_verbose and group_run == 0:
+            hidden_groups += 1
+            continue
+        emit_line(
+            'Group: {0} (run={1}, skip={2}, total={3})'.format(
+                group,
+                group_run,
+                group_skip,
+                group_total,
+            )
+        )
+        if list_verbose:
+            _emit_group_verbose_steps(group_steps)
+            continue
+        for step in group_steps:
+            if not step['will_run']:
+                continue
+            emit_line('  [run] {0}'.format(step['label']))
+    if not list_verbose:
+        if hidden_groups:
+            emit_line('Hidden groups with no runnable checks: {0}'.format(hidden_groups))
+        emit_line('Tip: add --list-verbose to include skipped steps and full commands.')
+
+
+def _emit_group_verbose_steps(group_steps: List[dict]) -> None:
+    """Emit full per-step detail for one group."""
+    for step in group_steps:
+        status = 'run' if step['will_run'] else 'skip'
+        requires = step.get('requires') or []
+        requires_label = ','.join(requires) if requires else '-'
+        modes = step.get('modes') or []
+        modes_label = ','.join(modes) if modes else '-'
+        emit_line(
+            '[{0}] {1} (requires: {2}, modes: {3})'.format(
+                status,
+                step['label'],
+                requires_label,
+                modes_label,
+            )
+        )
+        emit_line('  {0}'.format(' '.join(step['command'])))
+
+
+def _group_steps_with_decisions(
+    steps: List[dict],
+    *,
+    changed_only: bool,
+    flags: Dict[str, bool],
+    changed_files: Optional[List[str]],
+    policy_mode: str,
+) -> 'OrderedDict[str, List[dict]]':
+    """Group steps and attach one run/skip decision for each step."""
+    grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
     for step in steps:
         group = str(step.get('group', 'Misc'))
-        if group != current_group:
-            emit_line('Group: {0}'.format(group))
-            current_group = group
         will_run = policy_shared._should_run_step(
             step,
             changed_only=changed_only,
@@ -46,17 +115,10 @@ def _print_steps(
             changed_files=changed_files,
             policy_mode=policy_mode,
         )
-        status = 'run' if will_run else 'skip'
-        requires = step.get('requires') or []
-        requires_label = ','.join(requires) if requires else '-'
-        modes = step.get('modes') or []
-        modes_label = ','.join(modes) if modes else '-'
-        emit_line(
-            '[{0}] {1} (requires: {2}, modes: {3})'.format(
-                status, step['label'], requires_label, modes_label
-            )
-        )
-        emit_line('  {0}'.format(' '.join(step['command'])))
+        decorated = dict(step)
+        decorated['will_run'] = will_run
+        grouped.setdefault(group, []).append(decorated)
+    return grouped
 
 
 def _list_steps_payload(
@@ -73,8 +135,36 @@ def _list_steps_payload(
         'changed_only': changed_only,
         'changed_files': len(changed_files) if changed_files is not None else None,
         'steps': [],
+        'summary': {
+            'run': 0,
+            'skip': 0,
+            'total': 0,
+            'groups': [],
+        },
     }
-    for step in steps:
+    grouped = _group_steps_with_decisions(
+        steps,
+        changed_only=changed_only,
+        flags=flags,
+        changed_files=changed_files,
+        policy_mode=policy_mode,
+    )
+    for group, group_steps in grouped.items():
+        group_total = len(group_steps)
+        group_run = sum(1 for step in group_steps if step['will_run'])
+        group_skip = group_total - group_run
+        payload['summary']['groups'].append(
+            {
+                'group': group,
+                'run': group_run,
+                'skip': group_skip,
+                'total': group_total,
+            }
+        )
+        payload['summary']['run'] += group_run
+        payload['summary']['skip'] += group_skip
+        payload['summary']['total'] += group_total
+    for step in [item for group_steps in grouped.values() for item in group_steps]:
         payload['steps'].append(
             {
                 'label': step['label'],
@@ -85,13 +175,7 @@ def _list_steps_payload(
                 'command': list(step['command']),
                 'requires': list(step.get('requires') or []),
                 'modes': list(step.get('modes') or []),
-                'will_run': policy_shared._should_run_step(
-                    step,
-                    changed_only=changed_only,
-                    flags=flags,
-                    changed_files=changed_files,
-                    policy_mode=policy_mode,
-                ),
+                'will_run': bool(step['will_run']),
             }
         )
     return payload
@@ -105,6 +189,7 @@ def _emit_gate_list(
     changed_files: Optional[List[str]],
     list_json: bool,
     policy_mode: str,
+    list_verbose: bool,
 ) -> None:
     """Emit either text or JSON gate listing."""
     if list_json:
@@ -124,4 +209,5 @@ def _emit_gate_list(
         flags=change_flags,
         changed_files=changed_files,
         policy_mode=policy_mode,
+        list_verbose=list_verbose,
     )

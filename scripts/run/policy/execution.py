@@ -5,6 +5,7 @@
 # ============================================================================
 
 import time
+from collections import OrderedDict
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
@@ -35,39 +36,71 @@ def _run_steps(
     ran_any = False
     timings: List[dict] = []
     execute = make_evidence_execute(evidence)
-    current_group = ''
-    for step in steps:
-        label = step['label']
-        group = str(step.get('group', 'Misc'))
-        if not policy_shared._should_run_step(
-            step,
-            changed_only=args.changed_only,
-            flags=change_flags,
-            changed_files=changed_files,
-            policy_mode=args.policy_mode,
-        ):
-            evidence.emit(f'Skipping {label} (no relevant changes).')
+    grouped = _group_steps_with_decisions(
+        steps,
+        changed_only=args.changed_only,
+        flags=change_flags,
+        changed_files=changed_files,
+        policy_mode=args.policy_mode,
+    )
+    for group, group_steps in grouped.items():
+        group_run = [step for step in group_steps if step['will_run']]
+        group_skip = len(group_steps) - len(group_run)
+        if not group_run and not args.verbose_output:
             continue
-        if group != current_group:
-            evidence.emit('Policy group: {0}'.format(group))
-            current_group = group
-        ran_any = True
-        step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
-        started = time.monotonic()
-        exit_code = run_labeled_command(
-            label,
-            step['command'],
-            cwd=root,
-            env=step_env,
-            emit=evidence.emit,
-            execute=execute,
-            emit_failure=False,
+        evidence.emit(
+            'Policy group: {0} (run={1}, skip={2})'.format(group, len(group_run), group_skip)
         )
-        elapsed = time.monotonic() - started
-        timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
+        if args.verbose_output:
+            for step in group_steps:
+                if step['will_run']:
+                    continue
+                evidence.emit('Skipping {0} (no relevant changes).'.format(step['label']))
+        for step in group_run:
+            label = step['label']
+            ran_any = True
+            step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
+            started = time.monotonic()
+            exit_code = run_labeled_command(
+                label,
+                step['command'],
+                cwd=root,
+                env=step_env,
+                emit=evidence.emit,
+                execute=execute,
+                emit_failure=False,
+            )
+            elapsed = time.monotonic() - started
+            timings.append({'label': label, 'seconds': elapsed, 'exit_code': exit_code})
+            if exit_code != 0:
+                break
         if exit_code != 0:
             break
     return exit_code, ran_any, timings
+
+
+def _group_steps_with_decisions(
+    steps: List[dict],
+    *,
+    changed_only: bool,
+    flags: Dict[str, bool],
+    changed_files: Optional[List[str]],
+    policy_mode: str,
+) -> 'OrderedDict[str, List[dict]]':
+    """Group steps and attach run decisions for one execution cycle."""
+    grouped: 'OrderedDict[str, List[dict]]' = OrderedDict()
+    for step in steps:
+        group = str(step.get('group', 'Misc'))
+        decorated = dict(step)
+        decorated['will_run'] = policy_shared._should_run_step(
+            step,
+            changed_only=changed_only,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode=policy_mode,
+        )
+        grouped.setdefault(group, []).append(decorated)
+    return grouped
 
 
 def _emit_timing_summary(

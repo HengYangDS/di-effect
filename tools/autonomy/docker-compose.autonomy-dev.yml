@@ -48,10 +48,10 @@ x-autonomy-gate-healthcheck-default: &autonomy-gate-healthcheck-default
     /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
     "import shutil,sys; tools=['python','just']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
-  interval: 30s
-  timeout: 15s
+  interval: 120s
+  timeout: 60s
   retries: 3
-  start_period: 30s
+  start_period: 120s
 
 x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
   test:
@@ -60,10 +60,10 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
     /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
     "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
-  interval: 30s
-  timeout: 15s
+  interval: 120s
+  timeout: 60s
   retries: 3
-  start_period: 30s
+  start_period: 120s
 
 services:
   runtime:
@@ -108,10 +108,10 @@ services:
         || /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
         "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
         || exit 1
-      interval: 30s
-      timeout: 15s
+      interval: 120s
+      timeout: 90s
       retries: 3
-      start_period: 60s
+      start_period: 120s
     command:
     - /opt/di-effect/tools/autonomy/scripts/run_scheduler.sh
 

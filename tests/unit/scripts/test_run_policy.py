@@ -4,11 +4,194 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 from scripts.run import run_policy
+from scripts.run.policy import execution as policy_execution
+from scripts.run.policy import listing as policy_listing
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(policy_listing, 'emit_line', emitted.append)
+    steps = [
+        {
+            'label': 'Run script policy',
+            'command': ['python', 'scripts/checks/check_script_private_access.py'],
+            'requires': ['scripts'],
+            'group': 'Repo Structure',
+        },
+        {
+            'label': 'Skip docs policy',
+            'command': ['python', 'scripts/checks/check_doc_registry.py'],
+            'requires': ['docs_ssot_md'],
+            'group': 'Repo Structure',
+        },
+    ]
+    policy_listing._print_steps(  # noqa: SLF001
+        steps,
+        changed_only=True,
+        flags={'scripts': True, 'docs_ssot_md': False},
+        changed_files=['scripts/run/run_policy.py'],
+        policy_mode='local',
+        list_verbose=False,
+    )
+    assert any(line.startswith('Summary: run=1 skip=1 total=2') for line in emitted)
+    assert any(line == '  [run] Run script policy' for line in emitted)
+    assert not any('Skip docs policy' in line for line in emitted)
+    assert not any('scripts/checks/check_script_private_access.py' in line for line in emitted)
+    assert any(line.startswith('Tip: add --list-verbose') for line in emitted)
+
+
+def test_policy_list_verbose_output_includes_skipped_steps_and_commands(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(policy_listing, 'emit_line', emitted.append)
+    steps = [
+        {
+            'label': 'Run script policy',
+            'command': ['python', 'scripts/checks/check_script_private_access.py'],
+            'requires': ['scripts'],
+            'group': 'Repo Structure',
+        },
+        {
+            'label': 'Skip docs policy',
+            'command': ['python', 'scripts/checks/check_doc_registry.py'],
+            'requires': ['docs_ssot_md'],
+            'group': 'Repo Structure',
+        },
+    ]
+    policy_listing._print_steps(  # noqa: SLF001
+        steps,
+        changed_only=True,
+        flags={'scripts': True, 'docs_ssot_md': False},
+        changed_files=['scripts/run/run_policy.py'],
+        policy_mode='local',
+        list_verbose=True,
+    )
+    assert any(line.startswith('[run] Run script policy') for line in emitted)
+    assert any(line.startswith('[skip] Skip docs policy') for line in emitted)
+    assert any('scripts/checks/check_script_private_access.py' in line for line in emitted)
+    assert any('scripts/checks/check_doc_registry.py' in line for line in emitted)
+
+
+def test_policy_list_payload_contains_summary_totals():
+    steps = [
+        {
+            'label': 'Run script policy',
+            'command': ['python', 'scripts/checks/check_script_private_access.py'],
+            'requires': ['scripts'],
+            'group': 'Repo Structure',
+            'group_key': 'repo_structure',
+            'group_order': 4,
+            'sequence': 10,
+        },
+        {
+            'label': 'Skip docs policy',
+            'command': ['python', 'scripts/checks/check_doc_registry.py'],
+            'requires': ['docs_ssot_md'],
+            'group': 'Repo Structure',
+            'group_key': 'repo_structure',
+            'group_order': 4,
+            'sequence': 11,
+        },
+    ]
+    payload = policy_listing._list_steps_payload(  # noqa: SLF001
+        steps,
+        changed_only=True,
+        flags={'scripts': True, 'docs_ssot_md': False},
+        changed_files=['scripts/run/run_policy.py'],
+        policy_mode='local',
+    )
+    assert payload['summary']['run'] == 1
+    assert payload['summary']['skip'] == 1
+    assert payload['summary']['total'] == 2
+    assert payload['summary']['groups'] == [
+        {
+            'group': 'Repo Structure',
+            'run': 1,
+            'skip': 1,
+            'total': 2,
+        }
+    ]
+
+
+class _FakeEvidence:
+    def __init__(self):
+        self.lines = []
+
+    def emit(self, line):  # noqa: ANN001
+        self.lines.append(str(line))
+
+    def run_command(self, _command, env=None, cwd=None):  # noqa: ANN001
+        _ = (env, cwd)
+        return 0
+
+
+def test_policy_execution_suppresses_skip_lines_without_verbose(tmp_path):
+    evidence = _FakeEvidence()
+    args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
+    steps = [
+        {
+            'label': 'Run script policy',
+            'command': ['python', 'scripts/checks/check_script_private_access.py'],
+            'requires': ['scripts'],
+            'group': 'Repo Structure',
+        },
+        {
+            'label': 'Skip docs policy',
+            'command': ['python', 'scripts/checks/check_doc_registry.py'],
+            'requires': ['docs_ssot_md'],
+            'group': 'Repo Structure',
+        },
+    ]
+    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
+        steps,
+        args=args,
+        env={},
+        root=tmp_path,
+        evidence=evidence,
+        change_flags={'scripts': True, 'docs_ssot_md': False},
+        changed_files=['scripts/run/run_policy.py'],
+    )
+    assert exit_code == 0
+    assert ran_any is True
+    assert any('Policy group: Repo Structure (run=1, skip=1)' in line for line in evidence.lines)
+    assert not any(line.startswith('Skipping ') for line in evidence.lines)
+
+
+def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
+    evidence = _FakeEvidence()
+    args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=True)
+    steps = [
+        {
+            'label': 'Run script policy',
+            'command': ['python', 'scripts/checks/check_script_private_access.py'],
+            'requires': ['scripts'],
+            'group': 'Repo Structure',
+        },
+        {
+            'label': 'Skip docs policy',
+            'command': ['python', 'scripts/checks/check_doc_registry.py'],
+            'requires': ['docs_ssot_md'],
+            'group': 'Repo Structure',
+        },
+    ]
+    exit_code, ran_any, _timings = policy_execution._run_steps(  # noqa: SLF001
+        steps,
+        args=args,
+        env={},
+        root=tmp_path,
+        evidence=evidence,
+        change_flags={'scripts': True, 'docs_ssot_md': False},
+        changed_files=['scripts/run/run_policy.py'],
+    )
+    assert exit_code == 0
+    assert ran_any is True
+    assert any(line.startswith('Skipping Skip docs policy') for line in evidence.lines)
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
@@ -53,7 +236,10 @@ def test_build_change_flags_detects_handoff_contract_scope():
 
 def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
     steps = [
-        {'label': 'Check spec deltas', 'command': ['python', 'scripts/checks/check_spec_deltas.py']},
+        {
+            'label': 'Check spec deltas',
+            'command': ['python', 'scripts/checks/check_spec_deltas.py'],
+        },
         {
             'label': 'Check dependency consistency',
             'command': ['python', 'scripts/checks/check_dependency_consistency.py'],

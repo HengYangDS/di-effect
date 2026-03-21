@@ -98,6 +98,11 @@ BASE_OPT = typer.Option(None, '--base', help='Git base ref for changed-only scan
 
 HEAD_OPT = typer.Option(None, '--head', help='Git head ref for changed-only scans.')
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Explicit Python files or directories to check.',
+)
+
 # Helpers
 
 
@@ -117,6 +122,7 @@ def run(
         '--cache-path',
         help='Cache file path override.',
     ),
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -128,6 +134,7 @@ def run(
         head=head,
         cache=cache,
         cache_path=cache_path,
+        paths=paths,
     )
     apply_cli_options(
         ctx,
@@ -152,7 +159,13 @@ def run(
     targets = _resolve_targets(root)
 
     target_files = None
-    if args.changed_only:
+    explicit_target_files = _resolve_explicit_target_files(root, args.paths)
+    if explicit_target_files is not None:
+        target_files = explicit_target_files
+        if target_files == []:
+            emit_line('No explicit Python files under target paths.')
+            return 0
+    elif args.changed_only:
         target_files = _resolve_target_files(root, base=args.base, head=args.head)
         if target_files == []:
             return 0
@@ -1710,6 +1723,48 @@ def _resolve_targets(root: Path) -> List[Path]:
     return [root / name for name in TARGET_DIRS if (root / name).exists()]
 
 
+def _is_target_python_path(root: Path, path: Path) -> bool:
+    """Return whether path is a Python file in target top-level directories."""
+    if path.suffix != '.py':
+        return False
+    if not path.exists():
+        return False
+    try:
+        rel_parts = path.relative_to(root).parts
+    except ValueError:
+        return False
+    return bool(rel_parts and rel_parts[0] in TARGET_DIRS)
+
+
+def _resolve_explicit_target_files(root: Path, paths: List[Path]) -> Optional[List[Path]]:
+    """Resolve explicit file/directory arguments into target Python files."""
+    if not paths:
+        return None
+    resolved: List[Path] = []
+    seen: Set[Path] = set()
+    for raw in paths:
+        candidate = raw if raw.is_absolute() else (root / raw)
+        candidate = candidate.resolve()
+        if candidate.is_file():
+            if not _is_target_python_path(root, candidate):
+                continue
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            resolved.append(candidate)
+            continue
+        if not candidate.is_dir():
+            continue
+        for nested in sorted(candidate.rglob('*.py')):
+            if not _is_target_python_path(root, nested):
+                continue
+            if nested in seen:
+                continue
+            seen.add(nested)
+            resolved.append(nested)
+    return resolved
+
+
 def _resolve_target_files(
     root: Path, *, base: Optional[str], head: Optional[str]
 ) -> Optional[List[Path]]:
@@ -1718,14 +1773,8 @@ def _resolve_target_files(
     if changed is None:
         emit_line('Unable to resolve git diff; falling back to full scan.')
         return None
-    changed_paths = [root / path for path in changed if path.endswith('.py')]
-    target_files = [
-        path
-        for path in changed_paths
-        if path.exists()
-        and path.relative_to(root).parts[:1]
-        and path.relative_to(root).parts[0] in TARGET_DIRS
-    ]
+    changed_paths = [(root / path).resolve() for path in changed if path.endswith('.py')]
+    target_files = [path for path in changed_paths if _is_target_python_path(root, path)]
     if not target_files:
         emit_line('No changed Python files under target paths.')
         return []

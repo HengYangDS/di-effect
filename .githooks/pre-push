@@ -1,16 +1,22 @@
 #!/usr/bin/env python
-"""Git pre-push hook: collaboration hardening + fast CI via Docker gate."""
+"""Git pre-push hook: collaboration hardening + template smoke + strict CI."""
 
 import os
 import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import as_completed
 from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
 from typing import Iterator
 from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
@@ -23,11 +29,42 @@ PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
+PARALLEL_TEMPLATE_WORKER_CAP = 2
+_ZERO_GIT_SHA = '0' * 40
+PUSH_STDIN_REF_FIELD_COUNT = 4
+CI_TEMPLATE_SCOPE_PREFIXES: Tuple[str, ...] = (
+    '.config/ci/',
+    '.github/workflows/',
+    '.gitlab/',
+)
+CI_TEMPLATE_SCOPE_PATHS: Set[str] = {
+    '.gitlab-ci.yml',
+    '.config/tooling/repo/execution_boundary.toml',
+    'scripts/checks/check_ci_template_consistency.py',
+    'scripts/sync/sync_ci_templates.py',
+    (
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/'
+        'ci_template_consistency_policy.py'
+    ),
+}
 
 
 def _run(command: List[str], *, cwd: Path) -> int:
     result = subprocess.run(command, cwd=str(cwd), check=False)  # noqa: S603
     return int(result.returncode)
+
+
+def _run_capture(command: Sequence[str], *, cwd: Path) -> Tuple[int, str, str]:
+    """Run one command and capture output for deterministic log emission."""
+    result = subprocess.run(  # noqa: S603
+        list(command),
+        cwd=str(cwd),
+        check=False,
+        # Python 3.6 compatibility: `text` was added in 3.7.
+        universal_newlines=True,
+        capture_output=True,
+    )
+    return int(result.returncode), result.stdout or '', result.stderr or ''
 
 
 def _git_executable() -> str:
@@ -158,6 +195,20 @@ def _run_in_docker_gate(root: Path, command: List[str]) -> int:
     )
 
 
+def _run_in_docker_gate_capture(root: Path, command: Sequence[str]) -> Tuple[int, str, str]:
+    """Run one command in docker gate and capture output."""
+    return _run_capture(
+        [
+            *_compose_base_command(root),
+            'exec',
+            '-T',
+            DOCKER_GATE_SERVICE,
+            *command,
+        ],
+        cwd=root,
+    )
+
+
 @contextmanager
 def _git_ops_guard(root: Path) -> Iterator[None]:
     lock_path = root / GIT_OPS_GUARD_RELATIVE
@@ -259,50 +310,98 @@ def _pre_push_guard(root: Path) -> Iterator[None]:
             lock_path.unlink()
 
 
-def main() -> int:
-    """Run pre-push gates."""
-    started_total = time.monotonic()
-    if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
-        sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
-        return 0
+def _emit_captured_output(stdout: str, stderr: str) -> None:
+    """Forward captured stdout/stderr with stable ordering."""
+    if stdout:
+        sys.stdout.write(stdout)
+        if not stdout.endswith('\n'):
+            sys.stdout.write('\n')
+    if stderr:
+        sys.stderr.write(stderr)
+        if not stderr.endswith('\n'):
+            sys.stderr.write('\n')
 
-    root = _repo_root()
-    host_mode = _allow_host_gates()
-    if not host_mode:
-        started_gate = time.monotonic()
-        gate_code = _ensure_docker_gate(root)
-        sys.stdout.write(
-            '[pre-push] docker gate ready in {0:.2f}s\n'.format(time.monotonic() - started_gate)
+
+def _is_zero_sha(value: str) -> bool:
+    """Return whether a git SHA is all-zero."""
+    return value == _ZERO_GIT_SHA
+
+
+def _collect_push_changed_files(root: Path, stdin_payload: str) -> Optional[Set[str]]:
+    """Collect changed files for refs being pushed; return None when unknown."""
+    payload = stdin_payload.strip()
+    if not payload:
+        return None
+    changed: Set[str] = set()
+    for raw_line in payload.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        parts = line.split()
+        if len(parts) < PUSH_STDIN_REF_FIELD_COUNT:
+            return None
+        local_sha = parts[1].strip()
+        remote_sha = parts[3].strip()
+        if _is_zero_sha(local_sha):
+            continue
+        if _is_zero_sha(remote_sha):
+            # New branch/tag push: derive-safe changed scope is ambiguous.
+            return None
+        code, stdout, _stderr = _run_capture(
+            [_git_executable(), 'diff', '--name-only', f'{remote_sha}..{local_sha}'],
+            cwd=root,
         )
-        if gate_code != 0:
-            return gate_code
-    strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
-    run_hardening = strict_mode or os.environ.get(PRE_PUSH_HARDENING_ENV) == '1'
-    ci_label = 'fast local CI (strict)' if strict_mode else 'fast local CI smoke'
-    host_ci_command = [
-        sys.executable,
-        '-m',
-        'scripts.run.run_ci_pipeline',
-        '--mode',
-        'fast',
-        '--skip-pre-commit',
-        '--check-hosted-templates',
-    ]
-    docker_ci_command = [
-        'python',
-        '-m',
-        'scripts.run.run_ci_pipeline',
-        '--mode',
-        'fast',
-        '--skip-pre-commit',
-        '--check-hosted-templates',
-    ]
-    if not strict_mode:
-        host_ci_command.extend(['--skip-policy', '--skip-tests'])
-        docker_ci_command.extend(['--skip-policy', '--skip-tests'])
+        if code != 0:
+            return None
+        for rel in stdout.splitlines():
+            token = rel.strip().replace('\\', '/')
+            if token:
+                changed.add(token)
+    return changed
 
-    host_steps = []
-    docker_steps = []
+
+def _requires_ci_template_checks(changed_files: Optional[Set[str]]) -> bool:
+    """Return whether CI template checks are relevant for this push payload."""
+    if changed_files is None:
+        return True
+    for rel in changed_files:
+        if rel in CI_TEMPLATE_SCOPE_PATHS:
+            return True
+        if any(rel.startswith(prefix) for prefix in CI_TEMPLATE_SCOPE_PREFIXES):
+            return True
+    return False
+
+
+def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]:
+    """Resolve push-changed files and template-check relevance."""
+    push_stdin = sys.stdin.read()
+    changed_files = _collect_push_changed_files(root, push_stdin)
+    template_checks_required = _requires_ci_template_checks(changed_files)
+    if changed_files is None:
+        sys.stdout.write('[pre-push] changed-files scope unavailable; running conservative checks.\n')
+    else:
+        sys.stdout.write(
+            '[pre-push] changed-files={0}; ci-template-check={1}\n'.format(
+                len(changed_files),
+                'on' if template_checks_required else 'off',
+            )
+        )
+    return changed_files, template_checks_required
+
+
+def _build_pre_push_steps(
+    *,
+    strict_mode: bool,
+    run_hardening: bool,
+) -> Tuple[
+    List[Tuple[str, List[str]]],
+    List[Tuple[str, List[str]]],
+    List[Tuple[str, Sequence[str]]],
+    List[Tuple[str, Sequence[str]]],
+]:
+    """Build host/docker serial steps and template smoke step sets."""
+    host_steps: List[Tuple[str, List[str]]] = []
+    docker_steps: List[Tuple[str, List[str]]] = []
     if run_hardening:
         host_steps.append(
             (
@@ -328,24 +427,178 @@ def main() -> int:
                 ],
             )
         )
-    host_steps.append((ci_label, host_ci_command))
-    docker_steps.append((ci_label, docker_ci_command))
-    steps = host_steps if host_mode else docker_steps
+    if strict_mode:
+        ci_label = 'fast local CI (strict)'
+        host_steps.append(
+            (
+                ci_label,
+                [
+                    sys.executable,
+                    '-m',
+                    'scripts.run.run_ci_pipeline',
+                    '--mode',
+                    'fast',
+                    '--skip-pre-commit',
+                    '--check-hosted-templates',
+                ],
+            )
+        )
+        docker_steps.append(
+            (
+                ci_label,
+                [
+                    'python',
+                    '-m',
+                    'scripts.run.run_ci_pipeline',
+                    '--mode',
+                    'fast',
+                    '--skip-pre-commit',
+                    '--check-hosted-templates',
+                ],
+            )
+        )
+    template_steps_host: List[Tuple[str, Sequence[str]]] = [
+        (
+            'hosted CI template sync check',
+            [
+                sys.executable,
+                '-m',
+                'scripts.sync.sync_ci_templates',
+                '--target',
+                'github,gitlab',
+                '--check',
+            ],
+        ),
+        (
+            'hosted CI template logic consistency',
+            [sys.executable, '-m', 'scripts.checks.check_ci_template_consistency'],
+        ),
+    ]
+    template_steps_docker: List[Tuple[str, Sequence[str]]] = [
+        (
+            'hosted CI template sync check',
+            [
+                'python',
+                '-m',
+                'scripts.sync.sync_ci_templates',
+                '--target',
+                'github,gitlab',
+                '--check',
+            ],
+        ),
+        (
+            'hosted CI template logic consistency',
+            ['python', '-m', 'scripts.checks.check_ci_template_consistency'],
+        ),
+    ]
+    return host_steps, docker_steps, template_steps_host, template_steps_docker
+
+
+def _run_named_step(root: Path, *, host_mode: bool, label: str, command: Sequence[str]) -> int:
+    """Run one named stage with timing output."""
+    sys.stdout.write(f'[pre-push] running {label}...\n')
+    started = time.monotonic()
+    code = _run(list(command), cwd=root) if host_mode else _run_in_docker_gate(root, list(command))
+    sys.stdout.write('[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started))
+    if code != 0:
+        sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+    return code
+
+
+def _run_parallel_named_steps(
+    root: Path,
+    *,
+    host_mode: bool,
+    steps: Sequence[Tuple[str, Sequence[str]]],
+) -> int:
+    """Run named steps in parallel and emit deterministic output."""
+    if not steps:
+        return 0
+    workers = min(PARALLEL_TEMPLATE_WORKER_CAP, len(steps))
+    if workers <= 1:
+        for label, command in steps:
+            code = _run_named_step(root, host_mode=host_mode, label=label, command=command)
+            if code != 0:
+                return code
+        return 0
+    sys.stdout.write(
+        '[pre-push] running {0} template stage(s) in parallel (workers={1})...\n'.format(
+            len(steps), workers
+        )
+    )
+
+    def _worker(index: int, label: str, command: Sequence[str]) -> Tuple[int, str, float, int, str, str]:
+        started = time.monotonic()
+        if host_mode:
+            code, stdout, stderr = _run_capture(command, cwd=root)
+        else:
+            code, stdout, stderr = _run_in_docker_gate_capture(root, command)
+        elapsed = time.monotonic() - started
+        return index, label, elapsed, code, stdout, stderr
+
+    results = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {
+            pool.submit(_worker, idx, label, command): idx
+            for idx, (label, command) in enumerate(steps)
+        }
+        for future in as_completed(future_map):
+            results.append(future.result())
+
+    failure_code = 0
+    for _index, label, elapsed, code, stdout, stderr in sorted(results, key=lambda item: item[0]):
+        sys.stdout.write('[pre-push] {0} finished in {1:.2f}s\n'.format(label, elapsed))
+        _emit_captured_output(stdout, stderr)
+        if code != 0 and failure_code == 0:
+            failure_code = code
+            sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
+    return failure_code
+
+
+def main() -> int:
+    """Run pre-push gates."""
+    started_total = time.monotonic()
+    if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
+        sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
+        return 0
+
+    root = _repo_root()
+    _changed_files, template_checks_required = _resolve_template_check_scope(root)
+    host_mode = _allow_host_gates()
+    if not host_mode:
+        started_gate = time.monotonic()
+        gate_code = _ensure_docker_gate(root)
+        sys.stdout.write(
+            '[pre-push] docker gate ready in {0:.2f}s\n'.format(time.monotonic() - started_gate)
+        )
+        if gate_code != 0:
+            return gate_code
+    strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
+    run_hardening = strict_mode or os.environ.get(PRE_PUSH_HARDENING_ENV) == '1'
+    host_steps, docker_steps, template_steps_host, template_steps_docker = _build_pre_push_steps(
+        strict_mode=strict_mode,
+        run_hardening=run_hardening,
+    )
 
     try:
         with _git_ops_guard(root), _pre_push_guard(root):
+            steps = host_steps if host_mode else docker_steps
             for label, command in steps:
-                sys.stdout.write(f'[pre-push] running {label}...\n')
-                started = time.monotonic()
-                code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
-                sys.stdout.write(
-                    '[pre-push] {0} finished in {1:.2f}s\n'.format(
-                        label, time.monotonic() - started
-                    )
-                )
+                code = _run_named_step(root, host_mode=host_mode, label=label, command=command)
                 if code != 0:
-                    sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
                     return code
+            if not strict_mode:
+                if not template_checks_required:
+                    sys.stdout.write('[pre-push] skipping template smoke; no relevant changes.\n')
+                else:
+                    template_steps = template_steps_host if host_mode else template_steps_docker
+                    template_code = _run_parallel_named_steps(
+                        root,
+                        host_mode=host_mode,
+                        steps=template_steps,
+                    )
+                    if template_code != 0:
+                        return template_code
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '

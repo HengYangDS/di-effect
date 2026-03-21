@@ -2,7 +2,7 @@ name: di-effect-dolphinscheduler
 
 services:
   dolphinscheduler:
-    image: apache/dolphinscheduler-standalone-server:3.2.2
+    image: mirror.gcr.io/apache/dolphinscheduler-standalone-server:3.2.2
     container_name: di-effect-dolphinscheduler
     environment:
       TZ: Asia/Shanghai
@@ -24,8 +24,9 @@ services:
     volumes:
     - ../../:/opt/di-effect
     command:
-    - python
-    - /opt/di-effect/tools/dolphinscheduler/scripts/bootstrap_admin.py
+    - /bin/bash
+    - -lc
+    - PY_PATH="/opt/di-effect"; for path in /opt/di-effect/packages/*/src; do [ -d "$$path" ] && PY_PATH="$$PY_PATH:$$path"; done; if [ -n "$$PYTHONPATH" ]; then export PYTHONPATH="$$PY_PATH:$$PYTHONPATH"; else export PYTHONPATH="$$PY_PATH"; fi; python /opt/di-effect/tools/dolphinscheduler/scripts/bootstrap_admin.py
     networks:
     - tools_default
 

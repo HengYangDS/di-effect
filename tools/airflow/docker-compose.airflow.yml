@@ -2,7 +2,7 @@ name: di-effect-airflow
 
 services:
   airflow:
-    image: apache/airflow:3.1.6
+    image: mirror.gcr.io/apache/airflow:3.1.6
     container_name: di-effect-airflow
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -43,7 +43,7 @@ services:
       AIRFLOW_ADMIN_LASTNAME: ${AIRFLOW_ADMIN_LASTNAME}
       AIRFLOW_BOOTSTRAP_PACKAGES: ${AIRFLOW_BOOTSTRAP_PACKAGES}
     ports:
-    - 8080:8080
+    - ${AIRFLOW_HOST_PORT:-8084}:8080
     volumes:
     - ../../:/opt/airflow/di-effect
     - ./dags:/opt/airflow/dags

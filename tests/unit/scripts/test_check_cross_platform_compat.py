@@ -65,7 +65,7 @@ def test_apply_safe_fixes_updates_known_cross_platform_drift():
 
 
 def test_collect_issues_allows_historical_legacy_literals_in_changes(tmp_path: Path):
-    changes_note = tmp_path / 'changes' / 'note.md'
+    changes_note = tmp_path / 'openspec' / 'changes' / 'note.md'
     changes_note.parent.mkdir(parents=True, exist_ok=True)
     changes_note.write_text('legacy .githooks/_cleanup-branches.sh mention\n', encoding='utf-8')
 

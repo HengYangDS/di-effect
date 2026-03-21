@@ -2,7 +2,7 @@ name: di-effect-lineage
 
 services:
   marquez-db:
-    image: postgres:15
+    image: mirror.gcr.io/library/postgres:15
     container_name: di-effect-marquez-db
     environment:
       POSTGRES_USER: ${MARQUEZ_DB_USER}
@@ -23,6 +23,7 @@ services:
   marquez:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.50.0
     container_name: di-effect-marquez
+    restart: unless-stopped
     environment:
       MARQUEZ_CONFIG: /marquez/marquez.yml
       MARQUEZ_PORT: ${MARQUEZ_PORT}
@@ -42,7 +43,8 @@ services:
     volumes:
     - ./marquez.yml:/marquez/marquez.yml
     depends_on:
-    - marquez-db
+      marquez-db:
+        condition: service_healthy
     networks:
     - tools_default
 

@@ -28,7 +28,6 @@ services:
     volumes:
     - ../../:/opt/dagster/di-effect
     - ../../var/tools/dagster:/opt/dagster/var
-    - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
     - ./workspace.yaml:/opt/dagster/app/workspace.yaml
     - ./flows/repo.py:/opt/dagster/app/flows/repo.py
     command:
@@ -51,7 +50,6 @@ services:
     volumes:
     - ../../:/opt/dagster/di-effect
     - ../../var/tools/dagster:/opt/dagster/var
-    - ./dagster.yaml:/opt/dagster/var/dagster.yaml:ro
     - ./workspace.yaml:/opt/dagster/app/workspace.yaml
     - ./flows/repo.py:/opt/dagster/app/flows/repo.py
     command:

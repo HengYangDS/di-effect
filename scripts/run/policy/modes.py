@@ -28,6 +28,8 @@ def _validate_list_mode(args: SimpleNamespace) -> None:
     """Validate list-mode CLI flags."""
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
+    if args.list_verbose and not args.list_gates:
+        raise typer.BadParameter('--list-verbose requires --list.')
 
 
 def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:

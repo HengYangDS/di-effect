@@ -19,7 +19,7 @@ def test_collect_issues_passes_with_default_policy():
 
 
 def test_collect_issues_reports_default_provider_mismatch(monkeypatch):
-    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'youtrack')
+    monkeypatch.setattr(module, 'WORK_TRACKING_DEFAULT_PROVIDER', 'gitlab')
     issues, _statuses = module._collect_issues()  # noqa: SLF001
     assert any('default provider must equal single master provider' in issue for issue in issues)
 

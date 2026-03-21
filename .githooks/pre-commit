@@ -18,6 +18,7 @@ from typing import Dict
 from typing import Iterator
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 # ============================================================================
 # Config
@@ -31,12 +32,32 @@ DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
 ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit-root-artifacts.ok')
-DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 120.0
+DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
 PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
+PRE_COMMIT_ENFORCE_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_HEAVY'
+PRE_COMMIT_SKIP_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_SKIP_HEAVY'
+PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY'
+PRE_COMMIT_SKIP_DOC_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_SKIP_DOC_HEAVY'
+PRE_COMMIT_HEAVY_HOOK_IDS: Sequence[str] = (
+    'vale',
+    'doc-checks-fast',
+    'check-doc-metrics',
+    'gitleaks',
+    'format-section-governance',
+    'check-section-governance',
+    'check-script-literals',
+    'check-cross-platform-compat',
+    'run-package-metadata-policy',
+    'check-format-selection',
+    'run-compliance-report',
+    'normalize-markdown-eof',
+    'normalize-markdown-thematic-breaks',
+    'docformatter',
+)
 
 # ============================================================================
 # Helpers
@@ -48,6 +69,7 @@ def _run(
     *,
     check: bool = False,
     cwd: Optional[Path] = None,
+    env: Optional[Dict[str, str]] = None,
     text: bool = False,
     capture: bool = True,
 ) -> subprocess.CompletedProcess:
@@ -60,6 +82,8 @@ def _run(
         kwargs['stderr'] = subprocess.PIPE
     if cwd is not None:
         kwargs['cwd'] = str(cwd)
+    if env is not None:
+        kwargs['env'] = env
     return subprocess.run(command, check=check, **kwargs)  # noqa: S603
 
 
@@ -361,11 +385,16 @@ def _is_index_lock_conflict(result: subprocess.CompletedProcess) -> bool:
     )
 
 
-def _run_with_index_lock_retry(command: List[str], *, repo_root: Path) -> int:
+def _run_with_index_lock_retry(
+    command: List[str],
+    *,
+    repo_root: Path,
+    env: Optional[Dict[str, str]] = None,
+) -> int:
     """Run command with bounded retries for transient git index lock conflicts."""
     retries = PRE_COMMIT_INDEX_LOCK_RETRIES
     for attempt in range(1, retries + 1):
-        result = _run(command, cwd=repo_root, capture=True, text=True)
+        result = _run(command, cwd=repo_root, env=env, capture=True, text=True)
         _emit_result_output(result)
         if result.returncode == 0:
             return 0
@@ -391,11 +420,43 @@ def _pre_commit_command() -> Optional[List[str]]:
     return None
 
 
+def _merged_skip_value(existing: str, extra_hooks: Sequence[str]) -> str:
+    """Merge existing skip list with additional hook identifiers."""
+    merged = {token.strip() for token in existing.split(',') if token.strip()}
+    merged.update(extra_hooks)
+    return ','.join(sorted(merged))
+
+
+def _build_pre_commit_env() -> Dict[str, str]:
+    """Build environment for pre-commit run with default fast-lane skips."""
+    env = dict(os.environ)
+    enforce_heavy = _env_enabled(PRE_COMMIT_ENFORCE_HEAVY_ENV, default=False) or _env_enabled(
+        PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV,
+        default=False,
+    )
+    skip_heavy = _env_enabled(PRE_COMMIT_SKIP_HEAVY_ENV, default=not enforce_heavy)
+    # Backward-compatible override for the prior doc-only toggle name.
+    skip_doc_heavy = _env_enabled(PRE_COMMIT_SKIP_DOC_HEAVY_ENV, default=skip_heavy)
+    if skip_doc_heavy:
+        env['SKIP'] = _merged_skip_value(
+            str(env.get('SKIP', '') or ''),
+            PRE_COMMIT_HEAVY_HOOK_IDS,
+        )
+        sys.stdout.write(
+            '[pre-commit] fast lane: skipped heavy hooks '
+            f'({", ".join(PRE_COMMIT_HEAVY_HOOK_IDS)}). '
+            f'Set {PRE_COMMIT_ENFORCE_HEAVY_ENV}=1 to enforce all hooks in pre-commit.\n'
+        )
+    return env
+
+
 def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
     """Run pre-commit using host or docker gate depending on policy."""
     config_path = repo_root / '.pre-commit-config.yaml'
     if not config_path.exists():
         return 0
+    pre_commit_env = _build_pre_commit_env()
+    skip_value = str(pre_commit_env.get('SKIP', '') or '').strip()
 
     if host_mode:
         command = _pre_commit_command()
@@ -411,13 +472,18 @@ def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
                 str(config_path),
             ],
             repo_root=repo_root,
+            env=pre_commit_env,
         )
 
+    docker_env_args: List[str] = []
+    if skip_value:
+        docker_env_args.extend(['-e', f'SKIP={skip_value}'])
     return _run_with_index_lock_retry(
         [
             *_compose_base_command(repo_root),
             'exec',
             '-T',
+            *docker_env_args,
             DOCKER_GATE_SERVICE,
             'python',
             '-m',

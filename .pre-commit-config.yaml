@@ -166,7 +166,6 @@ repos:
     name: Check module layout (RUN-95)
     entry: python -m scripts.checks.check_module_layout --changed-only
     language: system
-    pass_filenames: false
     types: [python]
   - id: check-package-data-layout
     name: Check package data layout (SSOT)
