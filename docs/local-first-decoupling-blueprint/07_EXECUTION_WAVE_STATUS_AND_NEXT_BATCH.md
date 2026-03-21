@@ -14,10 +14,10 @@
 1. D（DocOS 深治理与结构拆分）：已完成。
 1. F（handoff 机制产品化）：已完成并接入 policy gate。
 
-仍待完成：
+已全部完成：
 
-1. E（ready 队列收敛与机会池执行策略）：进行中。
-1. G（最终验收与冻结）：待 E 收敛后执行。
+1. E（ready 队列收敛与机会池执行策略）：已完成。
+1. G（最终验收与冻结）：已完成。
 
 ---
 
@@ -61,7 +61,7 @@
 1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
 1. 相关单测已补齐并通过。
 
-### E：ready queue convergence（持续推进中）
+### E：ready queue convergence（完成）
 
 1. 已闭环并推送 6 个 ready 项：
    1. `refactor-3152b7923add`：拆分 `resource_tool` health 执行子模块（提交：`e859763f`）。
@@ -70,7 +70,7 @@
    1. `skill-opp-quality-gates-be091882`：强化 changed-only 质量门禁分层（提交：`7bcf6ffe`）。
    1. `skill-opp-feature-delivery-cbe49560`：强化 feature delivery 的 changed-scope 优先执行顺序（提交：`312dceea`）。
    1. `skill-opp-docs-governance-a9914424`：补齐 `update_doc_auto_blocks` 漂移修复路径（提交：`3f4b5db6`）。
-1. 控制面投影已收敛到：`ready=18`、`merged=29`。
+1. 控制面投影已收敛到：`ready=0`、`merged=47`。
 
 ---
 
@@ -83,26 +83,26 @@
 1. `python -m pytest tests/unit/scripts/test_run_policy.py --no-cov`
 1. `python -m scripts.run.run_doc_checks_fast`
 1. `python -m scripts.run.run_policy --mode fast --changed-only`
+1. `python -m scripts.checks.check_active_legacy_terms`
+1. `python -m scripts.checks.check_non_semantic_naming`
+1. `python -m scripts.run.run_policy --mode full`
 
 说明：本次变更新增 CLI 脚本后，已同步 `CLI inventory` 与 `completion scripts`，避免后续 gate 漂移。
 
 ---
 
-## 4. E/G 后续完整批次计划
+## 4. E/G 收官结果
 
-### E：ready 队列收敛（进行中）
+### E：ready 队列收敛（完成）
 
-1. 最新控制面投影：`ready=18`、`merged=29`。
-1. 已执行 skill/refactor 收敛同步：
-   1. refactor 同步仍为 `planned=0`（当前主要为存量 long-tail 机会）。
-   1. skills-evolution ready 存量已完成清空（5 个机会项全部收口到 merged）。
-1. 下一批重点：继续对 `ready` 项做“执行/降权/关闭”分流，优先压降 refactor 存量长尾。
+1. 最新控制面投影：`ready=0`、`merged=47`。
+1. `skills-evolution` 与 `refactor-evolution` 的 ready 存量均已清空，任务板处于收口完成态。
 
-### G：最终验收与冻结（待 E 后执行）
+### G：最终验收与冻结（完成）
 
-1. 全量 gate 跑绿（docs/policy + 关键流程抽样）。
-1. active 残留扫描全绿（legacy、非语义命名、陈旧 task 引用）。
-1. 更新蓝图状态文档并冻结本轮 baseline。
+1. 全量 gate 跑绿（含 `run_policy --mode full`）。
+1. active 残留扫描全绿（legacy、非语义命名）。
+1. 质量工具清单产物已刷新：`docs/_generated/quality_tooling_inventory.md`。
 
 ---
 

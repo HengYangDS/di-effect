@@ -1,15 +1,15 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-20T06:05:05Z
-- Policy steps: 117
-- Policy tools: 111
+- Generated at (UTC): 2026-03-21T04:30:16Z
+- Policy steps: 119
+- Policy tools: 113
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 94
 - just commands (quality): 204
 - lint config files: 23
 - uncovered check scripts: 18
-- uncovered run scripts: 33
+- uncovered run scripts: 34
 
 ---
 
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          106 |              7 |
-| full      |          111 |            103 |
-| scheduled |          113 |            112 |
+| local     |          108 |              7 |
+| full      |          113 |            105 |
+| scheduled |          115 |            114 |
 
 ---
 
@@ -76,6 +76,7 @@
 | Check format template schema               | `scripts/checks/check_format_template_schema.py`            | `full,scheduled`       | `text`                                         | `python scripts/checks/check_format_template_schema.py`                                                                                                                                                       |
 | Check governance mapping                   | `scripts/generate/generate_governance_mapping.py`           | `full,scheduled`       | `governance_reporting`                         | `python scripts/generate/generate_governance_mapping.py --check`                                                                                                                                              |
 | Check guidelines links                     | `scripts/checks/check_guidelines_links.py`                  | `full,scheduled`       | `markdown`                                     | `python scripts/checks/check_guidelines_links.py`                                                                                                                                                             |
+| Check handoff recovery contract            | `scripts/checks/check_handoff_recovery_contract.py`         | `full,scheduled`       | `handoff,scripts`                              | `python scripts/checks/check_handoff_recovery_contract.py`                                                                                                                                                    |
 | Check import linter                        | `scripts.run.run_import_linter`                             | `full,scheduled`       | `packages`                                     | `python -m scripts.run.run_import_linter`                                                                                                                                                                     |
 | Check internal imports                     | `scripts/checks/check_internal_imports.py`                  | `full,scheduled`       | `config,examples,packages,scripts,tests,tools` | `python scripts/checks/check_internal_imports.py`                                                                                                                                                             |
 | Check internal imports policy sync         | `scripts.sync.sync_internal_imports_policy`                 | `full,scheduled`       | `config,examples,packages,scripts,tests,tools` | `python -m scripts.sync.sync_internal_imports_policy --check`                                                                                                                                                 |
@@ -138,6 +139,7 @@
 | Generate compliance report                 | `scripts/run/run_compliance_report.py`                      | `full,scheduled`       | `text`                                         | `python scripts/run/run_compliance_report.py`                                                                                                                                                                 |
 | Generate format migration audit            | `scripts/maintenance/format_migration_audit.py`             | `full,scheduled`       | `text`                                         | `python scripts/maintenance/format_migration_audit.py`                                                                                                                                                        |
 | Generate governance scorecard              | `scripts/maintenance/generate_governance_scorecard.py`      | `full,scheduled`       | `governance_reporting`                         | `python scripts/maintenance/generate_governance_scorecard.py`                                                                                                                                                 |
+| Generate handoff recovery contract         | `scripts.maintenance.generate_handoff_recovery_contract`    | `full,scheduled`       | `handoff,scripts`                              | `python -m scripts.maintenance.generate_handoff_recovery_contract`                                                                                                                                            |
 | Generate policy appendix                   | `scripts/generate/generate_policy_appendix.py`              | `full,scheduled`       | `docs_ssot,policy`                             | `python scripts/generate/generate_policy_appendix.py`                                                                                                                                                         |
 | Generate ty baseline debt wave plan        | `scripts/maintenance/plan_ty_debt_waves.py`                 | `full,scheduled`       | `ty_baseline`                                  | `python scripts/maintenance/plan_ty_debt_waves.py --changed-only --base HEAD --head HEAD`                                                                                                                     |
 | Generate ty baseline report                | `scripts/maintenance/generate_ty_baseline_report.py`        | `full,scheduled`       | `ty_baseline`                                  | `python scripts/maintenance/generate_ty_baseline_report.py --changed-only --base HEAD --head HEAD`                                                                                                            |
@@ -488,6 +490,7 @@
 - `scripts/run/run_mermaid_render.py`
 - `scripts/run/run_mutation_tests.py`
 - `scripts/run/run_planning_archive_candidate_queue_dry_run.py`
+- `scripts/run/run_problem_triggered_acceptance.py`
 - `scripts/run/run_public_api_inventory.py`
 - `scripts/run/run_pyan.py`
 - `scripts/run/run_pydeps.py`
