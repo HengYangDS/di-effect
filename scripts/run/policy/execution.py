@@ -35,8 +35,10 @@ def _run_steps(
     ran_any = False
     timings: List[dict] = []
     execute = make_evidence_execute(evidence)
+    current_group = ''
     for step in steps:
         label = step['label']
+        group = str(step.get('group', 'Misc'))
         if not policy_shared._should_run_step(
             step,
             changed_only=args.changed_only,
@@ -46,6 +48,9 @@ def _run_steps(
         ):
             evidence.emit(f'Skipping {label} (no relevant changes).')
             continue
+        if group != current_group:
+            evidence.emit('Policy group: {0}'.format(group))
+            current_group = group
         ran_any = True
         step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
         started = time.monotonic()

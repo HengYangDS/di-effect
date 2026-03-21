@@ -479,6 +479,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         planning_archive_candidate_queue_dry_run_enabled,
         non_semantic_naming_enabled,
     )
+    steps = _attach_step_groups(steps)
     if args.list_gates:
         _emit_gate_list(
             steps,
@@ -539,6 +540,7 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         evidence,
         _policy_steps,
     )
+    steps = _attach_step_groups(steps)
 
     exit_code = 0
     try:
@@ -2086,6 +2088,7 @@ def _handle_changed_only(
 _emit_gate_list = policy_listing._emit_gate_list
 
 _step_env = policy_shared._build_step_env
+_attach_step_groups = policy_shared._attach_step_groups
 _run_steps = policy_execution._run_steps
 
 _emit_timing_summary = policy_execution._emit_timing_summary

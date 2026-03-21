@@ -51,6 +51,53 @@ def test_build_change_flags_detects_handoff_contract_scope():
     assert flags['handoff'] is True
 
 
+def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
+    steps = [
+        {'label': 'Check spec deltas', 'command': ['python', 'scripts/checks/check_spec_deltas.py']},
+        {
+            'label': 'Check dependency consistency',
+            'command': ['python', 'scripts/checks/check_dependency_consistency.py'],
+        },
+        {'label': 'Check ruff lint', 'command': ['python', '-m', 'ruff', 'check']},
+    ]
+
+    grouped = run_policy._attach_step_groups(steps)  # noqa: SLF001
+
+    assert [step['label'] for step in grouped] == [
+        'Check dependency consistency',
+        'Check spec deltas',
+        'Check ruff lint',
+    ]
+    assert all('group' in step for step in grouped)
+    assert all('group_order' in step for step in grouped)
+    assert all('sequence' in step for step in grouped)
+
+
+def test_policy_steps_group_order_is_monotonic(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    grouped = run_policy._attach_step_groups(steps)  # noqa: SLF001
+    group_orders = [int(step['group_order']) for step in grouped]
+    assert group_orders == sorted(group_orders)
+
+
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):
     docs_file = tmp_path / 'docs' / 'guide.md'
     docs_file.parent.mkdir(parents=True, exist_ok=True)

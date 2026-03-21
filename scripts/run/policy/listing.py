@@ -33,7 +33,12 @@ def _print_steps(
             emit_line('changed_only=true (diff unavailable, showing all gates)')
         else:
             emit_line('changed_only=true (changed_files={0})'.format(len(changed_files)))
+    current_group = ''
     for step in steps:
+        group = str(step.get('group', 'Misc'))
+        if group != current_group:
+            emit_line('Group: {0}'.format(group))
+            current_group = group
         will_run = policy_shared._should_run_step(
             step,
             changed_only=changed_only,
@@ -73,6 +78,10 @@ def _list_steps_payload(
         payload['steps'].append(
             {
                 'label': step['label'],
+                'group': str(step.get('group', 'Misc')),
+                'group_key': str(step.get('group_key', 'misc')),
+                'group_order': int(step.get('group_order', 0)),
+                'sequence': int(step.get('sequence', 0)),
                 'command': list(step['command']),
                 'requires': list(step.get('requires') or []),
                 'modes': list(step.get('modes') or []),

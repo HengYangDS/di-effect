@@ -13,6 +13,7 @@ from typing import Iterator
 from typing import List
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
 DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
@@ -49,6 +50,13 @@ def _repo_root() -> Path:
 
 def _allow_host_gates() -> bool:
     return os.environ.get(ALLOW_HOST_GATES_ENV) == '1'
+
+
+def _env_enabled(name: str, *, default: bool = False) -> bool:
+    raw = str(os.environ.get(name, '') or '').strip().lower()
+    if not raw:
+        return default
+    return raw in {'1', 'true', 'yes', 'on'}
 
 
 def _compose_path(root: Path) -> Path:
@@ -132,6 +140,8 @@ def _ensure_docker_gate(root: Path) -> int:
         sys.stderr.write('ERROR: Failed to start docker dev gate service.\n')
         sys.stderr.write(f'Run manually: {_docker_gate_setup_hint(root)}\n')
         return up_code
+    if not _env_enabled(DOCKER_PRUNE_ON_START_ENV, default=False):
+        return 0
     return _prune_dangling_gate_images(root)
 
 
@@ -199,7 +209,7 @@ def _pid_is_alive(pid: int) -> bool:
         return False
     if os.name == 'nt':
         result = subprocess.run(  # noqa: S603
-            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],
+            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],  # noqa: S607
             check=False,
             # Python 3.6 compatibility: `text` was added in 3.7.
             universal_newlines=True,
@@ -251,6 +261,7 @@ def _pre_push_guard(root: Path) -> Iterator[None]:
 
 def main() -> int:
     """Run pre-push gates."""
+    started_total = time.monotonic()
     if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
         sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
         return 0
@@ -258,7 +269,11 @@ def main() -> int:
     root = _repo_root()
     host_mode = _allow_host_gates()
     if not host_mode:
+        started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(root)
+        sys.stdout.write(
+            '[pre-push] docker gate ready in {0:.2f}s\n'.format(time.monotonic() - started_gate)
+        )
         if gate_code != 0:
             return gate_code
     strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
@@ -321,7 +336,13 @@ def main() -> int:
         with _git_ops_guard(root), _pre_push_guard(root):
             for label, command in steps:
                 sys.stdout.write(f'[pre-push] running {label}...\n')
+                started = time.monotonic()
                 code = _run(command, cwd=root) if host_mode else _run_in_docker_gate(root, command)
+                sys.stdout.write(
+                    '[pre-push] {0} finished in {1:.2f}s\n'.format(
+                        label, time.monotonic() - started
+                    )
+                )
                 if code != 0:
                     sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
                     return code
@@ -331,6 +352,7 @@ def main() -> int:
             f'({GIT_OPS_GUARD_RELATIVE.as_posix()}).\n'
         )
         return 2
+    sys.stdout.write('[pre-push] total {0:.2f}s\n'.format(time.monotonic() - started_total))
     return 0
 
 

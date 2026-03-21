@@ -7,6 +7,7 @@
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.workflow.policy_runtime import build_step as build_policy_step
 from di_effect_tooling.workflow.policy_runtime import resolve_step_env
@@ -18,6 +19,40 @@ from scripts.run.policy.constants import FAST_STEP_ENV_OVERRIDES
 # ============================================================================
 # Helpers
 # ============================================================================
+
+POLICY_GROUP_ORDER: Tuple[str, ...] = (
+    'bootstrap',
+    'dependencies',
+    'mcp_runtime',
+    'cli_surface',
+    'repo_structure',
+    'spec_workflow',
+    'work_tracking',
+    'docs',
+    'python_quality',
+    'security',
+    'governance',
+    'reporting',
+    'misc',
+)
+
+_GROUP_LABELS = {
+    'bootstrap': 'Bootstrap/Sync',
+    'dependencies': 'Dependency & Metadata',
+    'mcp_runtime': 'MCP Runtime',
+    'cli_surface': 'CLI Surface',
+    'repo_structure': 'Repo Structure',
+    'spec_workflow': 'Spec Workflow',
+    'work_tracking': 'Work Tracking',
+    'docs': 'Docs & Markdown',
+    'python_quality': 'Python Quality',
+    'security': 'Security & Resources',
+    'governance': 'Governance',
+    'reporting': 'Reports & Audits',
+    'misc': 'Misc',
+}
+
+_GROUP_INDEX = {name: idx for idx, name in enumerate(POLICY_GROUP_ORDER)}
 
 
 def _make_step(
@@ -33,6 +68,89 @@ def _make_step(
         requires=requires,
         modes=modes,
     )
+
+
+def _classify_step_group(step: dict) -> str:
+    """Classify one policy step into a stable logical group."""
+    label = str(step.get('label', '') or '').lower()
+    command = ' '.join(str(item) for item in (step.get('command') or ())).lower()
+    requires = {str(item).lower() for item in (step.get('requires') or ())}
+
+    if 'mcp' in label or 'di_effect_tooling.mcp' in command:
+        return 'mcp_runtime'
+    if 'work-tracking' in label or 'work_tracking' in command or 'youtrack' in command:
+        return 'work_tracking'
+    if 'spec delta' in label or 'openspec' in command or 'check_spec_deltas' in command:
+        return 'spec_workflow'
+    if 'pre-commit' in label or 'dependency' in label or 'requirements' in command:
+        return 'dependencies'
+    if 'pyproject' in command or 'optional extras' in label:
+        return 'dependencies'
+    if 'cli' in label or 'di_effect_cli' in command:
+        return 'cli_surface'
+    if (
+        'markdown' in label
+        or 'doc ' in label
+        or 'docs' in label
+        or 'mermaid' in label
+        or 'adr' in label
+    ):
+        return 'docs'
+    if any(token in label for token in ('ruff', 'mypy', 'ty', 'pydoclint', 'docstring', 'py36')):
+        return 'python_quality'
+    if {'python', 'pyproject', 'ty_baseline'} & requires:
+        return 'python_quality'
+    if 'bandit' in label or 'pip-audit' in label or 'resource' in label:
+        return 'security'
+    if {'resources'} & requires:
+        return 'security'
+    if 'generate ' in label or 'audit ' in label or 'report' in label or 'scorecard' in label:
+        return 'reporting'
+    if {'governance_reporting'} & requires:
+        return 'reporting'
+    if any(
+        token in label
+        for token in (
+            'layout',
+            'imports',
+            'visibility',
+            'artifact',
+            'module',
+            'var ',
+            'cross-platform',
+            'config',
+            'tools state',
+            'test layout',
+        )
+    ):
+        return 'repo_structure'
+    if {'config', 'scripts', 'tests', 'tools'} & requires:
+        return 'repo_structure'
+    if any(token in label for token in ('policy', 'governance', 'section ', 'format selection')):
+        return 'governance'
+    if {'policy', 'planning'} & requires:
+        return 'governance'
+    if {'docs', 'docs_ssot', 'docs_ssot_md', 'docs_ssot_adr', 'markdown'} & requires:
+        return 'docs'
+    if {'requirements', 'packages'} & requires:
+        return 'dependencies'
+    if any(token in label for token in ('validate', 'export', 'sync')):
+        return 'bootstrap'
+    return 'misc'
+
+
+def _attach_step_groups(steps: List[dict]) -> List[dict]:
+    """Attach group metadata and return steps sorted by strict group order."""
+    grouped: List[dict] = []
+    for index, raw_step in enumerate(steps):
+        step = dict(raw_step)
+        group_key = _classify_step_group(step)
+        step['group'] = _GROUP_LABELS.get(group_key, _GROUP_LABELS['misc'])
+        step['group_key'] = group_key
+        step['group_order'] = _GROUP_INDEX.get(group_key, _GROUP_INDEX['misc'])
+        step['sequence'] = index
+        grouped.append(step)
+    return sorted(grouped, key=lambda step: (int(step['group_order']), int(step['sequence'])))
 
 
 def _should_run_step(
