@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Check internal markdown anchor links in docs/ssot.
+"""Check internal markdown anchor links in docs.
 
 Exit codes:
   0: no broken links
@@ -87,7 +87,7 @@ def run(
     include_archives: bool = typer.Option(
         _DEFAULTS.include_archives,
         '--include-archives',
-        help='Include docs/ssot/archives in scan.',
+        help='Include docs archives in scan.',
     ),
     include_translation_backup: bool = typer.Option(
         _DEFAULTS.include_translation_backup,

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
@@ -25,6 +26,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_diff_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -47,6 +49,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     base=None,
     head='HEAD',
+    working_tree_scope=False,
+    changed_files_manifest=None,
     fallback='unit',
     include_integration=False,
     include_e2e=False,
@@ -103,6 +107,16 @@ def run(  # noqa: PLR0913 - CLI options surface
         _DEFAULTS.head,
         '--head',
         help='Head git ref for diff.',
+    ),
+    working_tree_scope: bool = typer.Option(
+        _DEFAULTS.working_tree_scope,
+        '--working-tree-scope',
+        help='Use working tree / manifest changed files instead of base...head diff.',
+    ),
+    changed_files_manifest: Optional[str] = typer.Option(
+        _DEFAULTS.changed_files_manifest,
+        '--changed-files-manifest',
+        help='Path to newline or JSON changed-files manifest (overrides git diff scope).',
     ),
     fallback: str = typer.Option(
         _DEFAULTS.fallback,
@@ -219,6 +233,8 @@ def run(  # noqa: PLR0913 - CLI options surface
     args = SimpleNamespace(
         base=base,
         head=head,
+        working_tree_scope=working_tree_scope,
+        changed_files_manifest=changed_files_manifest,
         fallback=fallback,
         include_integration=include_integration,
         include_e2e=include_e2e,
@@ -268,6 +284,41 @@ def _resolve_base(root: Path, base: Optional[str]) -> str:
 def _normalize_path(path: str) -> str:
     """Normalize path."""
     return normalize_slash_path(path)
+
+
+def _load_changed_files_manifest(root: Path, manifest_path: str) -> List[str]:
+    """Load normalized changed-file list from newline or JSON manifest."""
+    candidate = Path(str(manifest_path).strip())
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    if not candidate.exists():
+        return []
+
+    payload_text = candidate.read_text(encoding='utf-8')
+    rows: List[str] = []
+    if candidate.suffix.lower() == '.json':
+        try:
+            payload = json.loads(payload_text)
+        except ValueError:
+            payload = None
+        if isinstance(payload, list):
+            rows = [str(item) for item in payload]
+        elif isinstance(payload, dict):
+            files = payload.get('files') or payload.get('changed_files') or []
+            if isinstance(files, list):
+                rows = [str(item) for item in files]
+    if not rows:
+        rows = [line.strip() for line in payload_text.splitlines()]
+
+    seen: Set[str] = set()
+    normalized: List[str] = []
+    for row in rows:
+        token = _normalize_path(str(row).strip())
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        normalized.append(token)
+    return normalized
 
 
 def _load_impact_map() -> List[dict]:
@@ -404,17 +455,31 @@ def _run(args, remainder: List[str]) -> int:
         metadata={'tool': 'run_changed_tests'},
     )
 
-    base = _resolve_base(root, args.base)
-    if args.base is None and evidence.evidence_dir:
-        record_assumption(
-            evidence.evidence_dir,
-            context='base ref not provided',
-            decision=f'use auto base ref {base}',
-            alternatives=['explicit --base'],
-            reason='ensure diff-based selection without manual input',
-        )
+    manifest_path = str(getattr(args, 'changed_files_manifest', '') or '').strip()
+    use_working_tree_scope = bool(getattr(args, 'working_tree_scope', False))
+    base = ''
+    head = ''
+    if manifest_path:
+        files = _load_changed_files_manifest(root, manifest_path)
+        base = 'MANIFEST'
+        head = 'MANIFEST'
+    elif use_working_tree_scope:
+        files = git_changed_files(root, base=None, head=None, include_untracked=True) or []
+        base = 'WORKTREE'
+        head = 'WORKTREE'
+    else:
+        base = _resolve_base(root, args.base)
+        head = str(getattr(args, 'head', _DEFAULTS.head))
+        if args.base is None and evidence.evidence_dir:
+            record_assumption(
+                evidence.evidence_dir,
+                context='base ref not provided',
+                decision=f'use auto base ref {base}',
+                alternatives=['explicit --base'],
+                reason='ensure diff-based selection without manual input',
+            )
+        files = git_diff_files(root, base, head, merge_base=True) or []
     impact_map = _load_impact_map()
-    files = git_diff_files(root, base, args.head, merge_base=True) or []
     selected = sorted(
         _collect_tests(
             root,
@@ -438,7 +503,7 @@ def _run(args, remainder: List[str]) -> int:
         evidence.emit('No impacted tests selected; skipping test run.')
         evidence.record_latest(
             'changed_tests',
-            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': args.head},
+            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': head},
         )
         evidence.close(status='success', exit_code=0)
         return 0
@@ -449,7 +514,7 @@ def _run(args, remainder: List[str]) -> int:
             evidence.emit(f'- {path}')
         evidence.record_latest(
             'changed_tests',
-            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': args.head},
+            extra={'status': 'success', 'exit_code': 0, 'base': base, 'head': head},
         )
         evidence.close(status='success', exit_code=0)
         return 0
@@ -475,7 +540,7 @@ def _run(args, remainder: List[str]) -> int:
     status = 'success' if exit_code == 0 else 'failed'
     evidence.record_latest(
         'changed_tests',
-        extra={'status': status, 'exit_code': exit_code, 'base': base, 'head': args.head},
+        extra={'status': status, 'exit_code': exit_code, 'base': base, 'head': head},
     )
     evidence.close(status=status, exit_code=exit_code)
     return exit_code

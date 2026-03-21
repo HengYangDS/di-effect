@@ -36,6 +36,9 @@ _DEFAULTS = SimpleNamespace(
     run_tests=True,
     tests_fast=True,
     tests_workers=4,
+    tests_fallback='none',
+    tests_working_tree_scope=True,
+    tests_changed_files_manifest=None,
     changed_only=True,
     report_path='var/artifacts/autonomy/diff_validation_report.json',
 )
@@ -71,6 +74,21 @@ def run(
         min=1,
         help='Worker count for changed tests.',
     ),
+    tests_fallback: str = typer.Option(
+        _DEFAULTS.tests_fallback,
+        '--tests-fallback',
+        help='Fallback selection forwarded to run_changed_tests (unit/tests/none).',
+    ),
+    tests_working_tree_scope: bool = typer.Option(
+        _DEFAULTS.tests_working_tree_scope,
+        '--tests-working-tree-scope/--tests-upstream-scope',
+        help='Use working tree changed files for changed-tests scope.',
+    ),
+    tests_changed_files_manifest: Optional[str] = typer.Option(
+        _DEFAULTS.tests_changed_files_manifest,
+        '--tests-changed-files-manifest',
+        help='Path to changed-files manifest forwarded to run_changed_tests.',
+    ),
     changed_only: bool = typer.Option(
         _DEFAULTS.changed_only,
         '--changed-only/--full-scope',
@@ -91,6 +109,9 @@ def run(
         run_tests=run_tests,
         tests_fast=tests_fast,
         tests_workers=tests_workers,
+        tests_fallback=tests_fallback,
+        tests_working_tree_scope=tests_working_tree_scope,
+        tests_changed_files_manifest=tests_changed_files_manifest,
         changed_only=changed_only,
         report_path=report_path,
     )
@@ -126,6 +147,17 @@ def _run(args: SimpleNamespace) -> int:
             command.append('--fast')
         workers = max(1, int(getattr(args, 'tests_workers', _DEFAULTS.tests_workers)))
         command.extend(['--workers', str(workers)])
+        fallback = str(getattr(args, 'tests_fallback', _DEFAULTS.tests_fallback)).strip().lower()
+        if fallback:
+            command.extend(['--fallback', fallback])
+        if bool(getattr(args, 'tests_working_tree_scope', _DEFAULTS.tests_working_tree_scope)):
+            command.append('--working-tree-scope')
+        manifest = str(
+            getattr(args, 'tests_changed_files_manifest', _DEFAULTS.tests_changed_files_manifest)
+            or ''
+        ).strip()
+        if manifest:
+            command.extend(['--changed-files-manifest', manifest])
         steps.append(_exec_step(root=root, name='changed_tests', command=command))
     failed = [step for step in steps if int(step.get('exit_code', 0)) != 0]
     payload = {

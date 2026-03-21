@@ -211,3 +211,35 @@ def test_run_recover_fails_when_host_cleanup_fails(monkeypatch):
     )
     assert recover['exit_code'] == 1
     assert recover['issues'] == ['host_residue_cleanup_failed']
+
+
+def test_run_temporal_action_propagates_schedule_policy_options(monkeypatch, tmp_path):
+    monkeypatch.setattr(service, 'repo_root', lambda: tmp_path)
+    captured = {}
+
+    def _fake_temporal_run(args):  # noqa: ANN001
+        captured['action'] = str(args.action)
+        captured['overlap_policy'] = str(args.overlap_policy)
+        captured['catchup_window_seconds'] = int(args.catchup_window_seconds)
+        captured['cycle_executor_mode'] = str(args.cycle_executor_mode)
+        report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'temporal_schedules_report.json'
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps({'issues': []}, ensure_ascii=True), encoding='utf-8')
+        return 0
+
+    monkeypatch.setattr(service.manage_temporal_schedules, '_run', _fake_temporal_run)  # noqa: SLF001
+
+    payload = service._run_temporal_action(  # noqa: SLF001
+        action='apply',
+        args=_args(
+            overlap_policy='skip',
+            catchup_window_seconds=321,
+            cycle_executor_mode='scheduled',
+            temporal_report_path='var/artifacts/autonomy/temporal_schedules_report.json',
+        ),
+    )
+    assert payload['exit_code'] == 0
+    assert captured['action'] == 'apply'
+    assert captured['overlap_policy'] == 'skip'
+    assert captured['catchup_window_seconds'] == 321
+    assert captured['cycle_executor_mode'] == 'scheduled'

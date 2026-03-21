@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-03-11
+- **Last Updated**: 2026-03-22
 - **Status**: Active
 - **Role**: SSOT registry
 - **Owner**: Architecture Committee
@@ -76,16 +76,25 @@ Rules:
 
 ### Root
 
-| Doc ID       | Path                              | Role      | Status | Notes                                 |
-| ------------ | --------------------------------- | --------- | ------ | ------------------------------------- |
-| DOC-ROOT-001 | REGISTRY.md                       | Registry  | Active | Document registry and version history |
-| DOC-ROOT-002 | NOTICE.md                         | Notice    | Active | License and attribution notices       |
-| DOC-ROOT-003 | README.md                         | Index     | Active | Main entry point and navigation       |
-| DOC-ROOT-004 | 00_STRUCTURE.md                   | Reference | Active | SSOT structure overview               |
-| DOC-ROOT-005 | 00_HOW_TO_READ.md                 | Reference | Active | User guide for navigating SSOT        |
-| DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md          | Planning  | Active | Future enhancements and roadmap       |
-| DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md        | Checklist | Active | Documentation portal deployment guide |
-| DOC-ROOT-014 | 01_NEXT_STEPS_ROADMAP_APPENDIX.md | Appendix  | Active | Detailed roadmap appendix             |
+| Doc ID       | Path                                                      | Role      | Status | Notes                                 |
+| ------------ | --------------------------------------------------------- | --------- | ------ | ------------------------------------- |
+| DOC-ROOT-001 | REGISTRY.md                                               | Registry  | Active | Document registry and version history |
+| DOC-ROOT-002 | NOTICE.md                                                 | Notice    | Active | License and attribution notices       |
+| DOC-ROOT-003 | README.md                                                 | Index     | Active | Main entry point and navigation       |
+| DOC-ROOT-004 | 00_STRUCTURE.md                                           | Reference | Active | SSOT structure overview               |
+| DOC-ROOT-005 | 00_HOW_TO_READ.md                                         | Reference | Active | User guide for navigating SSOT        |
+| DOC-ROOT-012 | 00_NEXT_STEPS_ROADMAP.md                                  | Planning  | Active | Future enhancements and roadmap       |
+| DOC-ROOT-013 | 00_DEPLOYMENT_CHECKLIST.md                                | Checklist | Active | Documentation portal deployment guide |
+| DOC-ROOT-014 | 01_NEXT_STEPS_ROADMAP_APPENDIX.md                         | Appendix  | Active | Detailed roadmap appendix             |
+| DOC-ROOT-015 | dec/README.md                                             | Index     | Active | DEC index and navigation              |
+| DOC-ROOT-016 | dec/01_OPEN_SPEC_GOVERNANCE.md                            | Decision  | Active | DEC-01 OpenSpec governance            |
+| DOC-ROOT-017 | dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR.md                | Decision  | Active | DEC-02 Structurizr tooling decision   |
+| DOC-ROOT-018 | dec/03_ARCHITECTURE_TOOLING_LIKEC4.md                     | Decision  | Active | DEC-03 LikeC4 tooling decision        |
+| DOC-ROOT-019 | dec/04_ARCHITECTURE_CHECKS_PYTHON.md                      | Decision  | Active | DEC-04 Python checks decision         |
+| DOC-ROOT-020 | dec/05_SUPERSEDED_SDD_TOOLING_SELECTION.md                | Decision  | Active | DEC-05 superseded SDD selection       |
+| DOC-ROOT-021 | dec/06_ENTERPRISE_AGENTIC_CONTROL_PLANE.md                | Decision  | Active | DEC-06 enterprise control plane       |
+| DOC-ROOT-022 | dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT.md | Decision  | Active | DEC-07 provider boundary enforcement  |
+| DOC-ROOT-023 | dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md                     | Decision  | Active | DEC-08 OpenSpec-only SDD toolchain    |
 
 ### Core
 
@@ -801,6 +810,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                 |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 5.3     | 2026-03-22 | Register `docs/ssot/dec` decision records and align DEC filenames with SSOT naming policy.                            |
 | 5.2     | 2026-03-19 | Remove planning/02 migration-window pointers and finalize archive-only ownership for 04/07/10/13.                     |
 | 5.1     | 2026-03-19 | Register planning/00/02_ARCHIVE master execution plan as migration-window source for planning/02/07 pointer.          |
 | 5.0     | 2026-03-19 | Register planning/00/02_ARCHIVE migration-window source docs for full-picture, authority-lock, and topology plans.    |
@@ -820,7 +830,7 @@ Rules:
 | 3.6     | 2026-02-26 | Reassign ADR Doc IDs to align ADR-036/ADR-037 numbering.                                                              |
 | 3.5     | 2026-02-26 | Register ADR-037 and IR execution plan.                                                                               |
 | 3.4     | 2026-02-25 | Register format selection guide.                                                                                      |
-| 3.3     | 2026-02-23 | Register historical competing SDD workflow guide (later superseded).                                                 |
+| 3.3     | 2026-02-23 | Register historical competing SDD workflow guide (later superseded).                                                  |
 | 3.2     | 2026-02-21 | Register appendices (roadmap, ecosystem plan, examples FAQ, core types, CDC merge) and documentation style guide.     |
 | 3.1     | 2026-02-20 | **MAJOR**: Remove intermediate process docs from registry after cleanup (retire DOC-ROOT-006..015, DOC-GUIDE-034).    |
 | 3.0     | 2026-02-20 | **MAJOR**: Archive intermediate phase reports under .archive and retain audit/progress summaries (DOC-ROOT-006..015). |

@@ -318,13 +318,13 @@ class _DocMetricsCollector:
             emit_line(f'  Median: {sd["median"]} lines')
             emit_line(f'  Range: {sd["min"]}-{sd["max"]} lines')
             emit_line(
-                f'  < 500 lines: {sd["under_soft_threshold"]} docs ({sd["under_soft_threshold"] / sd["count"] * 100:.1f}%)'
+                f'  < {SOFT_THRESHOLD} lines: {sd["under_soft_threshold"]} docs ({sd["under_soft_threshold"] / sd["count"] * 100:.1f}%)'
             )
             emit_line(
-                f'  500-750 lines: {sd["soft_to_hard"]} docs ({sd["soft_to_hard"] / sd["count"] * 100:.1f}%)'
+                f'  {SOFT_THRESHOLD}-{HARD_THRESHOLD} lines: {sd["soft_to_hard"]} docs ({sd["soft_to_hard"] / sd["count"] * 100:.1f}%)'
             )
             emit_line(
-                f'  > 750 lines: {sd["over_hard_threshold"]} docs ({sd["over_hard_threshold"] / sd["count"] * 100:.1f}%)'
+                f'  > {HARD_THRESHOLD} lines: {sd["over_hard_threshold"]} docs ({sd["over_hard_threshold"] / sd["count"] * 100:.1f}%)'
             )
 
         # Metadata coverage

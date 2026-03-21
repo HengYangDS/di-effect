@@ -5,6 +5,8 @@
 Operating model for human + multi-agent collaboration: control plane contracts,
 provider boundaries, work-tracking, and Docker-first runtime.
 
+---
+
 ## Requirements
 
 ### Requirement: Single-Master Provider
@@ -53,5 +55,5 @@ without reimplementing tool semantics.
 #### Scenario: OpenSpec CLI bridge
 
 - GIVEN the `openspec` CLI is available on PATH
-- WHEN an MCP client calls `openspec_cli` with arguments `["list"]`
+- WHEN an MCP client calls `openspec` with arguments `["list"]`
 - THEN the bridge executes `openspec list` and returns stdout/stderr

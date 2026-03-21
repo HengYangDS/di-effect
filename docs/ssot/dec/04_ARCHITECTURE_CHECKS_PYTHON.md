@@ -12,6 +12,12 @@ links:
 
 # Python Architecture Checks
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Adopt Import Linter for import-boundary checks (compat must not import core; core must not import

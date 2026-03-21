@@ -52,6 +52,7 @@ _DEFAULTS = SimpleNamespace(
     report_path='var/artifacts/autonomy/temporal_runtime_report.json',
     dispatch_report_path='var/artifacts/autonomy/temporal_dispatch.jsonl',
     max_dispatch_rows=50,
+    max_dispatch_age_hours=24,
     max_running_workflows=5,
     max_submission_failure_rate=0.20,
     docker_timeout_seconds=120,
@@ -91,6 +92,12 @@ def run(
         '--max-dispatch-rows',
         min=1,
         help='Maximum dispatch rows sampled for workflow status summary.',
+    ),
+    max_dispatch_age_hours: int = typer.Option(
+        _DEFAULTS.max_dispatch_age_hours,
+        '--max-dispatch-age-hours',
+        min=0,
+        help='Ignore dispatch rows older than this many hours (0 disables age filter).',
     ),
     max_running_workflows: int = typer.Option(
         _DEFAULTS.max_running_workflows,
@@ -134,6 +141,7 @@ def run(
         report_path=report_path,
         dispatch_report_path=dispatch_report_path,
         max_dispatch_rows=max_dispatch_rows,
+        max_dispatch_age_hours=max_dispatch_age_hours,
         max_running_workflows=max_running_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
         docker_timeout_seconds=docker_timeout_seconds,
@@ -175,6 +183,10 @@ def _run(args: SimpleNamespace) -> int:
         str(getattr(args, 'dispatch_report_path', _DEFAULTS.dispatch_report_path)),
     )
     max_dispatch_rows = max(1, int(getattr(args, 'max_dispatch_rows', _DEFAULTS.max_dispatch_rows)))
+    max_dispatch_age_hours = max(
+        0,
+        int(getattr(args, 'max_dispatch_age_hours', _DEFAULTS.max_dispatch_age_hours)),
+    )
     max_running_workflows = max(
         0,
         int(getattr(args, 'max_running_workflows', _DEFAULTS.max_running_workflows)),
@@ -229,6 +241,7 @@ def _run(args: SimpleNamespace) -> int:
                 timeout_seconds=timeout_seconds,
                 dispatch_report_path=dispatch_report_path,
                 max_rows=max_dispatch_rows,
+                max_age_hours=max_dispatch_age_hours,
             )
         if bool(getattr(args, 'probe_cluster_health', True)):
             cluster_health = _probe_cluster_health(
@@ -638,6 +651,7 @@ def _collect_dispatch_summary(  # noqa: PLR0913
     timeout_seconds: int,
     dispatch_report_path: Path,
     max_rows: int,
+    max_age_hours: int,
 ) -> Dict[str, object]:
     """Collect recent temporal dispatch and workflow status summary."""
     rows = _load_dispatch_rows(path=dispatch_report_path, max_rows=max_rows)
@@ -645,6 +659,7 @@ def _collect_dispatch_summary(  # noqa: PLR0913
         'available': dispatch_report_path.exists(),
         'dispatch_report_path': str(dispatch_report_path),
         'rows_analyzed': len(rows),
+        'rows_filtered_by_age': 0,
         'submitted_count': 0,
         'submission_failure_count': 0,
         'submission_failure_reasons': {},
@@ -653,6 +668,27 @@ def _collect_dispatch_summary(  # noqa: PLR0913
     }
     if not rows:
         return summary
+
+    if int(max_age_hours) > 0:
+        fresh_rows: List[Dict[str, object]] = []
+        dropped = 0
+        now = datetime.now(timezone.utc)
+        max_age_seconds = int(max_age_hours) * 3600
+        for row in rows:
+            row_ts = _extract_dispatch_row_timestamp(row)
+            if row_ts is None:
+                fresh_rows.append(row)
+                continue
+            age_seconds = (now - row_ts).total_seconds()
+            if age_seconds <= float(max_age_seconds):
+                fresh_rows.append(row)
+            else:
+                dropped += 1
+        rows = fresh_rows
+        summary['rows_filtered_by_age'] = dropped
+        summary['rows_analyzed'] = len(rows)
+        if not rows:
+            return summary
 
     reason_counts: Dict[str, int] = {}
     workflow_ids: List[str] = []
@@ -692,6 +728,35 @@ def _collect_dispatch_summary(  # noqa: PLR0913
     summary['workflow_status_counts'] = status_counts
     summary['workflows'] = workflows
     return summary
+
+
+def _extract_dispatch_row_timestamp(row: Dict[str, object]) -> Optional[datetime]:
+    """Return UTC timestamp for one dispatch row when available."""
+    dispatch = row.get('dispatch') if isinstance(row, dict) else None
+    candidates = [
+        row.get('finished_at') if isinstance(row, dict) else None,
+        row.get('started_at') if isinstance(row, dict) else None,
+        dispatch.get('submitted_at') if isinstance(dispatch, dict) else None,
+    ]
+    for raw in candidates:
+        parsed = _parse_utc_timestamp(raw)
+        if parsed is not None:
+            return parsed
+    return None
+
+
+def _parse_utc_timestamp(raw: object) -> Optional[datetime]:
+    """Parse supported UTC timestamp strings."""
+    text = str(raw or '').strip()
+    if not text:
+        return None
+    formats = ('%Y-%m-%dT%H:%M:%SZ', '%Y-%m-%dT%H:%M:%S.%fZ')
+    for fmt in formats:
+        try:
+            return datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
 
 
 def _load_dispatch_rows(*, path: Path, max_rows: int) -> List[Dict[str, object]]:

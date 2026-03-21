@@ -36,6 +36,8 @@ def _build_args(fallback: str) -> SimpleNamespace:
     return SimpleNamespace(
         base='origin/main',
         head='HEAD',
+        working_tree_scope=False,
+        changed_files_manifest=None,
         fallback=fallback,
         include_integration=False,
         include_e2e=False,
@@ -84,6 +86,118 @@ def test_run_skips_execution_when_no_impacted_tests_and_fallback_none(monkeypatc
         ),
     ]
     assert evidence.closed == ('success', 0)
+
+
+def test_run_uses_working_tree_scope_when_enabled(monkeypatch, tmp_path):
+    evidence = _FakeEvidence()
+    args = _build_args('none')
+    args.working_tree_scope = True
+    captured = {'command': None}
+
+    monkeypatch.setattr(run_changed_tests.EvidenceSession, 'from_args', lambda **_kwargs: evidence)
+    monkeypatch.setattr(run_changed_tests, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_changed_tests,
+        '_resolve_base',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('_resolve_base must not be called for working tree scope')
+        ),
+    )
+    monkeypatch.setattr(
+        run_changed_tests,
+        'git_diff_files',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('git_diff_files must not be called for working tree scope')
+        ),
+    )
+    monkeypatch.setattr(run_changed_tests, '_load_impact_map', list)
+    monkeypatch.setattr(run_changed_tests, 'git_changed_files', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(run_changed_tests, 'apply_pythonpath', lambda **_kwargs: {})
+    monkeypatch.setattr(run_changed_tests, 'make_evidence_execute', lambda _evidence: None)
+    monkeypatch.setattr(
+        run_changed_tests,
+        'append_run_tests_args',
+        lambda run_args, _args, pytest_args: run_args.extend(['--pytest-args', *pytest_args]),
+    )
+
+    def _fake_run_labeled_command(_label, command, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        return 0
+
+    monkeypatch.setattr(run_changed_tests, 'run_labeled_command', _fake_run_labeled_command)
+
+    code = run_changed_tests._run(args, [])  # noqa: SLF001
+
+    assert code == 0
+    assert captured['command'] is None
+    assert evidence.latest_records == [
+        (
+            'changed_tests',
+            {'status': 'success', 'exit_code': 0, 'base': 'WORKTREE', 'head': 'WORKTREE'},
+        ),
+    ]
+
+
+def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
+    evidence = _FakeEvidence()
+    args = _build_args('none')
+    args.working_tree_scope = True
+    args.changed_files_manifest = 'var/artifacts/autonomy/verifier_changed_files_manifest.txt'
+    captured = {'pytest_args': None}
+
+    (tmp_path / 'tests' / 'unit' / 'di_effect_tooling').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'var' / 'artifacts' / 'autonomy').mkdir(parents=True, exist_ok=True)
+    (
+        tmp_path / 'var' / 'artifacts' / 'autonomy' / 'verifier_changed_files_manifest.txt'
+    ).write_text(
+        'packages/di-effect-tooling/src/tooling.py\\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(run_changed_tests.EvidenceSession, 'from_args', lambda **_kwargs: evidence)
+    monkeypatch.setattr(run_changed_tests, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_changed_tests,
+        '_resolve_base',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('_resolve_base must not be called for manifest scope')
+        ),
+    )
+    monkeypatch.setattr(
+        run_changed_tests,
+        'git_diff_files',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('git_diff_files must not be called for manifest scope')
+        ),
+    )
+    monkeypatch.setattr(
+        run_changed_tests,
+        'git_changed_files',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('git_changed_files must not be called for manifest scope')
+        ),
+    )
+    monkeypatch.setattr(run_changed_tests, '_load_impact_map', list)
+    monkeypatch.setattr(run_changed_tests, 'apply_pythonpath', lambda **_kwargs: {})
+    monkeypatch.setattr(run_changed_tests, 'make_evidence_execute', lambda _evidence: None)
+
+    def _fake_append_run_tests_args(run_args, _args, pytest_args):  # noqa: ANN001
+        captured['pytest_args'] = list(pytest_args)
+        run_args.extend(['--pytest-args', *pytest_args])
+
+    monkeypatch.setattr(run_changed_tests, 'append_run_tests_args', _fake_append_run_tests_args)
+    monkeypatch.setattr(run_changed_tests, 'run_labeled_command', lambda *_args, **_kwargs: 0)
+
+    code = run_changed_tests._run(args, [])  # noqa: SLF001
+
+    assert code == 0
+    assert captured['pytest_args'] == [str(tmp_path / 'tests' / 'unit' / 'di_effect_tooling')]
+    assert evidence.latest_records == [
+        (
+            'changed_tests',
+            {'status': 'success', 'exit_code': 0, 'base': 'MANIFEST', 'head': 'MANIFEST'},
+        ),
+    ]
 
 
 @pytest.mark.parametrize(

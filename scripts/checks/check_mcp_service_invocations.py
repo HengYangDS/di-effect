@@ -38,6 +38,7 @@ DEFAULT_EVENT_LOG = 'var/tools/mcp/events.jsonl'
 DEFAULT_MAX_AGE_HOURS = 24
 MAX_AGE_ENV = 'DI_EFFECT_MCP_EVENT_MAX_AGE_HOURS'
 BYPASS_ENV = 'DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS'
+BYPASS_REASON_ENV = 'DI_EFFECT_MCP_SERVICE_BYPASS_REASON'
 
 _SERVICE_EXPANSIONS = {
     'mcp-core': ('di-effect-ssot', 'di-effect-runbook', 'di-effect-agents', 'openspec'),
@@ -216,6 +217,39 @@ def _is_bypass_enabled() -> bool:
     return raw in {'1', 'true', 'yes', 'on'}
 
 
+def _bypass_reason() -> str:
+    """Return normalized bypass reason text."""
+    return str(os.environ.get(BYPASS_REASON_ENV, '') or '').strip()
+
+
+def _append_event(path: Path, payload: Dict[str, object]) -> None:
+    """Append one machine-readable event payload to JSONL log."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
+
+
+def _emit_bypass_audit_event(
+    *,
+    events_path: Path,
+    changed_paths: Sequence[str],
+    required_services: Sequence[str],
+    missing_services: Sequence[str],
+    reason: str,
+) -> None:
+    """Persist break-glass bypass evidence for post-hoc audit."""
+    payload: Dict[str, object] = {
+        'event': 'mcp_evidence_bypass',
+        'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'reason': reason,
+        'bypass_env': BYPASS_ENV,
+        'required_services': list(required_services),
+        'missing_services': list(missing_services),
+        'changed_paths': list(changed_paths),
+    }
+    _append_event(events_path, payload)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -256,10 +290,35 @@ def main() -> int:
     )
 
     if _is_bypass_enabled():
-        emit_line(f'Break-glass bypass enabled via {BYPASS_ENV}=1; allowing missing evidence.')
+        reason = _bypass_reason()
+        if not reason:
+            emit_line(f'Break-glass requested via {BYPASS_ENV}=1 but {BYPASS_REASON_ENV} is empty.')
+            return 1
+        try:
+            _emit_bypass_audit_event(
+                events_path=events_path,
+                changed_paths=normalized,
+                required_services=required,
+                missing_services=missing,
+                reason=reason,
+            )
+        except OSError as exc:
+            emit_line(f'WARN: failed to persist bypass audit event: {exc}')
+        emit_line(
+            'Break-glass bypass enabled via {0}=1 with {1}="{2}"; allowing missing evidence.'.format(
+                BYPASS_ENV,
+                BYPASS_REASON_ENV,
+                reason,
+            )
+        )
         return 0
 
-    emit_line(f'Set {BYPASS_ENV}=1 only for emergency bypass with explicit audit trail.')
+    emit_line(
+        'Set {0}=1 and provide {1} for emergency bypass with explicit audit trail.'.format(
+            BYPASS_ENV,
+            BYPASS_REASON_ENV,
+        )
+    )
     return 1
 
 

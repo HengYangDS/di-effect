@@ -13,6 +13,12 @@ links:
 
 # OpenSpec Governance
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Adopt OpenSpec as the repo-local governance layer with two directories:

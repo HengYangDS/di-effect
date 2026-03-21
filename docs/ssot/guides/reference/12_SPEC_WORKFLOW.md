@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-22
-- **Decision**: `docs/ssot/dec/DEC-08-openspec-only-sdd-toolchain.md`
+- **Decision**: `docs/ssot/dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -12,9 +12,10 @@
 
 **OpenSpec** is the sole Spec-Driven Development (SDD) tool in this project.
 
-- Official site: https://openspec.dev/
-- Official repo: https://github.com/Fission-AI/OpenSpec
-- Official docs: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+- Official site: [openspec.dev](https://openspec.dev/)
+- Official repo: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
+- Official docs:
+  [getting-started.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
 
 A previously listed competing SDD workflow (DEC-05) was **never used** and has been **removed** (DEC-08).
 
@@ -45,7 +46,7 @@ Execution notes:
 
 OpenSpec provides the complete Spec-Driven Development lifecycle:
 
-```
+```text
 explore ──► propose ──► apply ──► verify ──► archive
                 │
                 ▼
@@ -57,13 +58,13 @@ explore ──► propose ──► apply ──► verify ──► archive
 
 ### Default Quick Path (core profile)
 
-```
+```text
 /opsx:propose ──► /opsx:apply ──► /opsx:archive
 ```
 
 ### Expanded Path (custom workflow selection)
 
-```
+```text
 /opsx:new ──► /opsx:ff or /opsx:continue ──► /opsx:apply ──► /opsx:verify ──► /opsx:archive
 ```
 
@@ -95,17 +96,17 @@ openspec archive <change-name>
 
 Each change lives in its own folder under `openspec/changes/<change-name>/`:
 
-| Artifact       | File              | Purpose                                             |
-| -------------- | ----------------- | --------------------------------------------------- |
-| Proposal       | `proposal.md`     | Why and what — captures intent, scope, and approach |
-| Delta Specs    | `specs/**/*.md`   | What's changing — ADDED/MODIFIED/REMOVED sections   |
-| Design         | `design.md`       | How — technical approach and architecture decisions  |
-| Tasks          | `tasks.md`        | Implementation checklist with checkboxes             |
-| Metadata       | `.openspec.yaml`  | Change metadata (schema, created date)               |
+| Artifact    | File             | Purpose                                             |
+| ----------- | ---------------- | --------------------------------------------------- |
+| Proposal    | `proposal.md`    | Why and what — captures intent, scope, and approach |
+| Delta Specs | `specs/**/*.md`  | What's changing — ADDED/MODIFIED/REMOVED sections   |
+| Design      | `design.md`      | How — technical approach and architecture decisions |
+| Tasks       | `tasks.md`       | Implementation checklist with checkboxes            |
+| Metadata    | `.openspec.yaml` | Change metadata (schema, created date)              |
 
 Artifact dependency graph (from official `spec-driven` schema):
 
-```
+```text
 proposal (root)
 │
 ├──────────────┐
@@ -211,11 +212,11 @@ Most changes should stay in Lite mode.
 
 The `openspec` MCP server provides bridge access for AI assistants:
 
-| MCP Tool              | Purpose                                        |
-| --------------------- | ---------------------------------------------- |
-| `openspec`            | Execute OpenSpec CLI with local-first fallbacks |
-| `spec_bridge_status`  | Check toolchain readiness                       |
-| `spec_toolchain_probe`| Run full readiness probe                        |
+| MCP Tool               | Purpose                                         |
+| ---------------------- | ----------------------------------------------- |
+| `openspec`             | Execute OpenSpec CLI with local-first fallbacks |
+| `spec_bridge_status`   | Check toolchain readiness                       |
+| `spec_toolchain_probe` | Run full readiness probe                        |
 
 Minimal verification:
 
@@ -231,10 +232,10 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `docs/ssot/dec/DEC-08-openspec-only-sdd-toolchain.md`
-- `docs/ssot/dec/DEC-01-open-spec-governance.md`
+- `docs/ssot/dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md`
+- `docs/ssot/dec/01_OPEN_SPEC_GOVERNANCE.md`
 - `openspec/specs/README.md`
-- https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
-- https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
-- https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md
-- https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md
+- [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
+- [OpenSpec Commands](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md)
+- [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
+- [OpenSpec Concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)

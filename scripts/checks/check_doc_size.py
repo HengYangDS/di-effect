@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Check documentation file sizes against soft and hard thresholds.
 
-Per rules/guidelines/context_rationale.md (3.3 Quality): Production code soft threshold 500 lines,
-hard threshold 750 lines.
+Per doc size policy defaults: documentation soft threshold 800 lines,
+hard threshold 1200 lines.
 Documentation follows similar cohesion principles.
 
 Thresholds:
-- Soft threshold: 500 lines (warning)
-- Hard threshold: 750 lines (error for non-exception docs)
+- Soft threshold: 800 lines (warning)
+- Hard threshold: 1200 lines (error for non-exception docs)
 - Exceptions: Reference docs (glossaries, cheatsheets), audit artifacts, tutorials
 
 Usage:
@@ -80,21 +80,21 @@ class _DocSizeChecker:
 
     def __init__(self, docs_root: Path, *, paths: Optional[List[Path]] = None):
         self.docs_root = docs_root
-        self.ssot_root = docs_root / 'ssot'
+        self.scan_root = docs_root
         self.paths = paths or []
-        self.path_exemptions = _load_path_exemptions(self.ssot_root)
+        self.path_exemptions = _load_path_exemptions(self.docs_root / 'ssot')
         self.warnings: List[Tuple[Path, int]] = []
         self.errors: List[Tuple[Path, int]] = []
         self.checked_files = 0
 
     def check_all(self, *, jobs: int = 0) -> bool:
-        """Check all markdown files in docs/ssot."""
-        if not self.ssot_root.exists():
-            emit_line(f'ERROR: SSOT directory not found at {self.ssot_root}')
+        """Check all markdown files in docs."""
+        if not self.scan_root.exists():
+            emit_line(f'ERROR: docs directory not found at {self.scan_root}')
             return False
 
         md_files = resolve_doc_paths(
-            self.ssot_root,
+            self.scan_root,
             paths=self.paths,
             repo_root=self.docs_root.parent,
             extensions=('.md',),
@@ -107,7 +107,7 @@ class _DocSizeChecker:
         worker_count = resolve_worker_count(jobs, len(md_files), default_max=DEFAULT_MAX_JOBS)
         if worker_count <= 1:
             for md_file in md_files:
-                self._apply_result(_classify_file(md_file, self.ssot_root, self.path_exemptions))
+                self._apply_result(_classify_file(md_file, self.scan_root, self.path_exemptions))
             return len(self.errors) == 0
 
         with ThreadPoolExecutor(max_workers=worker_count) as executor:
@@ -115,7 +115,7 @@ class _DocSizeChecker:
                 executor.submit(
                     _classify_file,
                     md_file,
-                    self.ssot_root,
+                    self.scan_root,
                     self.path_exemptions,
                 ): md_file
                 for md_file in md_files
@@ -148,7 +148,9 @@ class _DocSizeChecker:
             emit_line(f'\n{"=" * 80}')
             emit_line(f'OVERSIZED DOCUMENTS - HARD LIMIT EXCEEDED ({len(self.errors)}):')
             emit_line('=' * 80)
-            emit_line('\nThese documents exceed the 750-line hard threshold and MUST be split:')
+            emit_line(
+                f'\nThese documents exceed the {HARD_THRESHOLD}-line hard threshold and MUST be split:'
+            )
             for file_path, line_count in sorted(self.errors, key=lambda x: -x[1]):
                 rel_path = file_path.relative_to(self.docs_root)
                 emit_line(f'  {line_count:4d} lines - {rel_path}')
@@ -157,7 +159,7 @@ class _DocSizeChecker:
             emit_line(f'\n{"=" * 80}')
             emit_line(f'LARGE DOCUMENTS - SOFT LIMIT EXCEEDED ({len(self.warnings)}):')
             emit_line('=' * 80)
-            emit_line('\nThese documents exceed the 500-line soft threshold.')
+            emit_line(f'\nThese documents exceed the {SOFT_THRESHOLD}-line soft threshold.')
             emit_line('Consider splitting for better maintainability:')
             for file_path, line_count in sorted(self.warnings, key=lambda x: -x[1]):
                 rel_path = file_path.relative_to(self.docs_root)

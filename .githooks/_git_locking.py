@@ -1,0 +1,163 @@
+#!/usr/bin/env python
+"""Shared git lock helpers for repository hooks."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+import subprocess
+import sys
+import time
+from contextlib import contextmanager
+from contextlib import suppress
+from pathlib import Path
+from typing import Iterator
+from typing import Optional
+
+# ============================================================================
+# Lock helpers
+# ============================================================================
+
+
+def lock_owner_pid(lock_path: Path) -> Optional[int]:
+    """Return lock owner PID parsed from lock payload."""
+    try:
+        text = lock_path.read_text(encoding='utf-8')
+    except OSError:
+        return None
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line.startswith('pid='):
+            continue
+        value = line.split('=', 1)[1].strip()
+        try:
+            pid = int(value)
+        except ValueError:
+            return None
+        return pid if pid > 0 else None
+    return None
+
+
+def pid_is_alive(pid: Optional[int]) -> bool:
+    """Return True when PID is currently alive."""
+    if pid is None or pid <= 0:
+        return False
+    if os.name == 'nt':
+        result = subprocess.run(  # noqa: S603
+            ['tasklist', '/FI', 'PID eq {0}'.format(pid), '/FO', 'CSV', '/NH'],  # noqa: S607
+            check=False,
+            universal_newlines=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        if result.returncode != 0:
+            return True
+        output = (result.stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return '"{0}"'.format(pid) in output
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
+def is_lock_stale(lock_path: Path, *, stale_seconds: float) -> bool:
+    """Return True when lock age exceeds stale threshold."""
+    try:
+        age = time.time() - lock_path.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    return age >= stale_seconds
+
+
+def can_reap_lock(lock_path: Path, *, stale_seconds: float) -> bool:
+    """Return True when lock owner is dead or lock age is stale."""
+    owner_pid = lock_owner_pid(lock_path)
+    if owner_pid is not None and not pid_is_alive(owner_pid):
+        return True
+    return is_lock_stale(lock_path, stale_seconds=stale_seconds)
+
+
+def git_process_running() -> bool:
+    """Return whether any git process is currently alive."""
+    if os.name == 'nt':
+        result = subprocess.run(
+            ['tasklist', '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'],  # noqa: S607
+            check=False,
+            universal_newlines=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        if result.returncode != 0:
+            return True
+        output = (result.stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return 'git.exe' in output
+    result = subprocess.run(
+        ['ps', '-A', '-o', 'comm='],  # noqa: S607
+        check=False,
+        universal_newlines=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.returncode != 0:
+        return True
+    return any(line.strip() == 'git' for line in (result.stdout or '').splitlines())
+
+
+def reap_stale_index_lock(*, root: Path, stale_seconds: float, hook_label: str) -> bool:
+    """Remove stale index.lock when no git process is running."""
+    lock_path = root / '.git' / 'index.lock'
+    if not lock_path.exists() or not is_lock_stale(lock_path, stale_seconds=stale_seconds):
+        return False
+    if git_process_running():
+        return False
+    with suppress(OSError):
+        lock_path.unlink()
+    if not lock_path.exists():
+        sys.stdout.write('[{0}] reaped stale .git/index.lock\n'.format(hook_label))
+        return True
+    return False
+
+
+@contextmanager
+def git_ops_guard(
+    *,
+    root: Path,
+    guard_relative: Path,
+    timeout_seconds: float,
+    stale_seconds: float,
+) -> Iterator[None]:
+    """Serialize git-hook critical sections to avoid index lock races."""
+    lock_path = root / guard_relative
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + timeout_seconds
+    acquired = False
+    while not acquired:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if can_reap_lock(lock_path, stale_seconds=stale_seconds):
+                with suppress(OSError):
+                    lock_path.unlink()
+                continue
+            if time.time() >= deadline:
+                raise TimeoutError('git operations guard lock timeout') from None
+            time.sleep(0.2)
+            continue
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write('pid={0}\n'.format(os.getpid()))
+        acquired = True
+    try:
+        yield
+    finally:
+        with suppress(FileNotFoundError):
+            lock_path.unlink()

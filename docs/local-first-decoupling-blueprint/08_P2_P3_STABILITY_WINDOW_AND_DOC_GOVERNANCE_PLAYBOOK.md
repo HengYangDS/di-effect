@@ -6,7 +6,7 @@
 
 把“已切换 YouTrack 单主控”从一次性通过，升级为持续稳定能力：
 
-1. P2：连续窗口内验证 `YouTrack -> GitLab` 对账稳定（`drift_count=0`）。
+1. P2：稳定窗口内验证 `YouTrack -> GitLab` 对账稳定（`drift_count=0`）。
 1. P3：把 OpenSpec/repo-native drift gate/DocOS 的边界写成执行规程，修复术语混称和文档冲突。
 
 ---
@@ -19,7 +19,7 @@
 
 该执行器做三件事：
 
-1. 可选先执行一次 `run_work_tracking_daily_reconcile`（生成最新快照与索引行）。
+1. 可选先执行一次 `run_work_tracking_daily_reconcile`（仅作为命令能力，不构成节奏目标）。
 1. 从 `reconcile_daily/index.ndjson` 读取最近 N 次对账结果。
 1. 输出 `pass/blocked` 判定，并归档稳定窗口报告。
 
@@ -36,10 +36,10 @@
 1. archive：`var/artifacts/work_tracking/stability_window/archive/stability_window.<run_id>.json`
 1. index：`var/artifacts/work_tracking/stability_window/index.ndjson`
 
-推荐调度：
+触发规则：
 
-1. 工作日每天执行一次，持续 5-10 天。
-1. `summary.status` 必须连续为 `pass`。
+1. 发生主控切换、适配层改动、策略变更后立即执行。
+1. `summary.status` 必须满足 `pass` 且 `required_runs` 阈值达成。
 1. 任一窗口 `blocked`，立即保留证据并进入回归修复。
 
 策略门禁接入（可选）：
@@ -130,7 +130,7 @@ python -m scripts.checks.check_pipeline_specs --help
 
 P2/P3 批次完成需同时满足：
 
-1. 稳定窗口连续达标（`required_runs` 阈值满足且无漂移）。
+1. 稳定窗口阈值达标（`required_runs` 阈值满足且无漂移）。
 1. 文档门禁全绿（DocOS + policy fast）。
 1. 权威文档中不再出现“工具能力=目录约定=控制面语义”的混写。
 

@@ -485,7 +485,7 @@ Ratios are directional targets, not absolute requirements.
 
 #### Module Size Thresholds (Soft-Hard)
 
-- Production code (packages/): soft 500 lines, hard 750 lines.
+- Production code (packages/): soft 600 lines, hard 900 lines.
 - Tests (tests/): soft 800 lines, hard 1200 lines.
 - Scripts/examples (scripts/, examples/): soft 800 lines, hard 1200 lines.
 

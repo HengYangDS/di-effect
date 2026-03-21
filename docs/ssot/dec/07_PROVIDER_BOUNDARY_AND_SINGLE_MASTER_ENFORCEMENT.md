@@ -13,6 +13,12 @@ links:
 
 # Provider Boundary and Single-Master Enforcement
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Enforce stage-hard governance for `provider_readiness` and `authority_lock`.
@@ -61,9 +67,9 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 ## Rollback Plan
 
 1. Stop stage progression immediately when single-master invariants fail.
-2. Revert stage-local control-plane updates as one unit.
-3. Restore from latest valid checkpoint and rerun provider-authority gates.
-4. Any temporary bypass requires explicit architecture approval.
+1. Revert stage-local control-plane updates as one unit.
+1. Restore from latest valid checkpoint and rerun provider-authority gates.
+1. Any temporary bypass requires explicit architecture approval.
 
 ---
 

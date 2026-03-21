@@ -105,13 +105,13 @@ IDE 交互边界：
 
 Host 与 Docker 的职责矩阵：
 
-| 面                      | Host-native（允许）            | Docker-first（必须）        | 备注                                 |
-| ----------------------- | ------------------------------ | --------------------------- | ------------------------------------ |
-| 控制面 API 适配         | provider SDK 配置、连通性校验  | gate 级流水线执行与策略校验 | Host 侧可做开发联调，门禁仍走 Docker |
-| OpenSpec 作者流         | CLI 初始化、规范迭代、IDE 触发 | 发布前统一检查链            | 保证开发效率与发布确定性兼顾         |
-| 质量门禁与 CI 等价执行  | 仅限显式豁免                   | 默认强制                    | 以 `execution_boundary.toml` 为准    |
-| 文档治理（DocOS）       | 本地预览与增量修复             | 批次校验与发布检查          | 防止“本地过、流水线不过”             |
-| 机会演进流水线          | 本地探索与 dry-run             | 正式 apply 与证据留档       | 降低误写主控风险                     |
+| 面                     | Host-native（允许）            | Docker-first（必须）        | 备注                                 |
+| ---------------------- | ------------------------------ | --------------------------- | ------------------------------------ |
+| 控制面 API 适配        | provider SDK 配置、连通性校验  | gate 级流水线执行与策略校验 | Host 侧可做开发联调，门禁仍走 Docker |
+| OpenSpec 作者流        | CLI 初始化、规范迭代、IDE 触发 | 发布前统一检查链            | 保证开发效率与发布确定性兼顾         |
+| 质量门禁与 CI 等价执行 | 仅限显式豁免                   | 默认强制                    | 以 `execution_boundary.toml` 为准    |
+| 文档治理（DocOS）      | 本地预览与增量修复             | 批次校验与发布检查          | 防止“本地过、流水线不过”             |
+| 机会演进流水线         | 本地探索与 dry-run             | 正式 apply 与证据留档       | 降低误写主控风险                     |
 
 ---
 
@@ -146,17 +146,17 @@ Host 与 Docker 的职责矩阵：
 
 ## 3. 工具能力复用矩阵（避免重复造轮子）
 
-| 能力              | 复用工具                                        | 终局角色   | 说明                                                  |
-| ----------------- | ----------------------------------------------- | ---------- | ----------------------------------------------------- |
-| 规范建模/验证     | OpenSpec                                        | 主能力     | 负责规范语义与结构，不再由仓库脚本重复实现整套语义    |
-| 规范草案初始化    | OpenSpec（CLI/init + templates）                | 主能力     | 使用官方流程生成规范骨架并落入 repo contract            |
-| 规范-实现漂移检测 | Repo-native drift gate                          | 主能力     | 负责 drift 报告与证据，不再散落在多脚本               |
-| 文档结构治理      | DocOS                                           | 主能力     | 统一 registry/contracts/uniqueness/rollout            |
-| 工作控制主控      | YouTrack 或 GitLab                              | 可切主能力 | 由策略切换主控，不改上层流程脚本                      |
-| 关键执行边界      | Docker-first runtime                            | 主能力     | 保留，且与工作控制面解耦                              |
-| 任务编排（旧）    | legacy control-plane / legacy task orchestrator | 下线       | 终局删除残留，避免双体系并存                          |
-| 并行执行（旧）    | legacy parallel spec runner                     | 下线       | 用标准工作树+策略调度替代，保留能力不保留品牌残留     |
-| 目标合成（旧）    | legacy goal synthesis adapter                   | 下线       | 其功能并入 Opportunity/Planning pipeline              |
+| 能力              | 复用工具                                        | 终局角色   | 说明                                               |
+| ----------------- | ----------------------------------------------- | ---------- | -------------------------------------------------- |
+| 规范建模/验证     | OpenSpec                                        | 主能力     | 负责规范语义与结构，不再由仓库脚本重复实现整套语义 |
+| 规范草案初始化    | OpenSpec（CLI/init + templates）                | 主能力     | 使用官方流程生成规范骨架并落入 repo contract       |
+| 规范-实现漂移检测 | Repo-native drift gate                          | 主能力     | 负责 drift 报告与证据，不再散落在多脚本            |
+| 文档结构治理      | DocOS                                           | 主能力     | 统一 registry/contracts/uniqueness/rollout         |
+| 工作控制主控      | YouTrack 或 GitLab                              | 可切主能力 | 由策略切换主控，不改上层流程脚本                   |
+| 关键执行边界      | Docker-first runtime                            | 主能力     | 保留，且与工作控制面解耦                           |
+| 任务编排（旧）    | legacy control-plane / legacy task orchestrator | 下线       | 终局删除残留，避免双体系并存                       |
+| 并行执行（旧）    | legacy parallel spec runner                     | 下线       | 用标准工作树+策略调度替代，保留能力不保留品牌残留  |
+| 目标合成（旧）    | legacy goal synthesis adapter                   | 下线       | 其功能并入 Opportunity/Planning pipeline           |
 
 ---
 

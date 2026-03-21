@@ -22,6 +22,9 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from _git_locking import git_ops_guard as _shared_git_ops_guard
+from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
+
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
@@ -423,145 +426,22 @@ def _resolve_docker_python(root: Path) -> str:
 
 @contextmanager
 def _git_ops_guard(root: Path) -> Iterator[None]:
-    lock_path = root / GIT_OPS_GUARD_RELATIVE
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + GIT_OPS_GUARD_TIMEOUT_SECONDS
-    acquired = False
-    while not acquired:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if _can_reap_lock(lock_path):
-                with suppress(OSError):
-                    lock_path.unlink()
-                continue
-            if time.time() >= deadline:
-                raise TimeoutError('git operations guard lock timeout') from None
-            time.sleep(0.2)
-            continue
-        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
-            handle.write(f'pid={os.getpid()}\n')
-        acquired = True
-    try:
+    with _shared_git_ops_guard(
+        root=root,
+        guard_relative=GIT_OPS_GUARD_RELATIVE,
+        timeout_seconds=GIT_OPS_GUARD_TIMEOUT_SECONDS,
+        stale_seconds=GIT_OPS_GUARD_STALE_SECONDS,
+    ):
         yield
-    finally:
-        with suppress(FileNotFoundError):
-            lock_path.unlink()
-
-
-def _lock_owner_pid(lock_path: Path) -> int:
-    try:
-        text = lock_path.read_text(encoding='utf-8')
-    except OSError:
-        return 0
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line.startswith('pid='):
-            continue
-        value = line.split('=', 1)[1].strip()
-        try:
-            pid = int(value)
-        except ValueError:
-            return 0
-        return pid if pid > 0 else 0
-    return 0
-
-
-def _pid_is_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    if os.name == 'nt':
-        result = subprocess.run(  # noqa: S603
-            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],  # noqa: S607
-            check=False,
-            # Python 3.6 compatibility: `text` was added in 3.7.
-            universal_newlines=True,
-            capture_output=True,
-        )
-        if result.returncode != 0:
-            return True
-        output = (result.stdout or '').strip().lower()
-        if not output or output.startswith('info:'):
-            return False
-        return f'"{pid}"' in output
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    except OSError:
-        return True
-    return True
-
-
-def _is_stale_lock(lock_path: Path) -> bool:
-    try:
-        age = time.time() - lock_path.stat().st_mtime
-    except FileNotFoundError:
-        return False
-    return age >= GIT_OPS_GUARD_STALE_SECONDS
-
-
-def _can_reap_lock(lock_path: Path) -> bool:
-    owner_pid = _lock_owner_pid(lock_path)
-    if owner_pid and not _pid_is_alive(owner_pid):
-        return True
-    return _is_stale_lock(lock_path)
-
-
-def _index_lock_path(root: Path) -> Path:
-    """Return git index.lock path."""
-    return root / '.git' / 'index.lock'
-
-
-def _index_lock_is_stale(lock_path: Path) -> bool:
-    """Return whether index.lock is stale."""
-    try:
-        age = time.time() - lock_path.stat().st_mtime
-    except FileNotFoundError:
-        return False
-    return age >= PRE_PUSH_INDEX_LOCK_STALE_SECONDS
-
-
-def _git_process_running() -> bool:
-    """Return whether git process is active."""
-    if os.name == 'nt':
-        tasklist = shutil.which('tasklist')
-        if not tasklist:
-            return True
-        code, stdout, _stderr = _run_capture(
-            [tasklist, '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'],
-            cwd=Path.cwd(),
-        )
-        if code != 0:
-            return True
-        output = (stdout or '').strip().lower()
-        if not output or output.startswith('info:'):
-            return False
-        return 'git.exe' in output
-    ps_path = shutil.which('ps')
-    if not ps_path:
-        return True
-    code, stdout, _stderr = _run_capture([ps_path, '-A', '-o', 'comm='], cwd=Path.cwd())
-    if code != 0:
-        return True
-    return any(line.strip() == 'git' for line in (stdout or '').splitlines())
 
 
 def _reap_stale_index_lock(root: Path) -> bool:
     """Remove stale git index lock when no git process is active."""
-    lock_path = _index_lock_path(root)
-    if not lock_path.exists() or not _index_lock_is_stale(lock_path):
-        return False
-    if _git_process_running():
-        return False
-    with suppress(OSError):
-        lock_path.unlink()
-    if not lock_path.exists():
-        sys.stdout.write('[pre-push] reaped stale .git/index.lock\n')
-        return True
-    return False
+    return _shared_reap_stale_index_lock(
+        root=root,
+        stale_seconds=PRE_PUSH_INDEX_LOCK_STALE_SECONDS,
+        hook_label='pre-push',
+    )
 
 
 def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]]) -> Optional[str]:
@@ -689,14 +569,18 @@ def _build_pre_push_steps(
 ) -> Tuple[
     List[Tuple[str, List[str]]],
     List[Tuple[str, List[str]]],
+    List[Tuple[str, List[str]]],
+    List[Tuple[str, List[str]]],
     List[Tuple[str, Sequence[str]]],
     List[Tuple[str, Sequence[str]]],
 ]:
-    """Build host/docker serial steps and template smoke step sets."""
-    host_steps: List[Tuple[str, List[str]]] = []
-    docker_steps: List[Tuple[str, List[str]]] = []
+    """Build grouped host/docker pre-push steps."""
+    host_structural_steps: List[Tuple[str, List[str]]] = []
+    docker_structural_steps: List[Tuple[str, List[str]]] = []
+    host_semantic_steps: List[Tuple[str, List[str]]] = []
+    docker_semantic_steps: List[Tuple[str, List[str]]] = []
     if run_hardening:
-        host_steps.append(
+        host_structural_steps.append(
             (
                 'collaboration hardening check',
                 [
@@ -708,7 +592,7 @@ def _build_pre_push_steps(
                 ],
             )
         )
-        docker_steps.append(
+        docker_structural_steps.append(
             (
                 'collaboration hardening check',
                 [
@@ -722,7 +606,7 @@ def _build_pre_push_steps(
         )
     if strict_mode:
         ci_label = 'fast local CI (strict)'
-        host_steps.append(
+        host_semantic_steps.append(
             (
                 ci_label,
                 [
@@ -736,7 +620,7 @@ def _build_pre_push_steps(
                 ],
             )
         )
-        docker_steps.append(
+        docker_semantic_steps.append(
             (
                 ci_label,
                 [
@@ -784,7 +668,14 @@ def _build_pre_push_steps(
             [docker_python, '-m', 'scripts.checks.check_ci_template_consistency'],
         ),
     ]
-    return host_steps, docker_steps, template_steps_host, template_steps_docker
+    return (
+        host_structural_steps,
+        docker_structural_steps,
+        host_semantic_steps,
+        docker_semantic_steps,
+        template_steps_host,
+        template_steps_docker,
+    )
 
 
 def _run_named_step(
@@ -874,7 +765,7 @@ def _run_parallel_named_steps(
     return failure_code
 
 
-def main() -> int:  # noqa: C901
+def main() -> int:  # noqa: C901, PLR0912, PLR0915
     """Run pre-push gates."""
     root = _repo_root()
     started_total = time.monotonic()
@@ -913,6 +804,26 @@ def main() -> int:  # noqa: C901
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
+    has_structural_steps = run_hardening
+    has_semantic_steps = strict_mode
+    has_integration_steps = (not strict_mode) and template_checks_required
+    has_any_steps = has_structural_steps or has_semantic_steps or has_integration_steps
+    sys.stdout.write('[pre-push] execution order: fix -> structural -> semantic -> integration\n')
+    sys.stdout.write('[pre-push][fix] no fix-stage hooks configured; skipping.\n')
+    if not has_structural_steps:
+        sys.stdout.write('[pre-push][structural] no structural checks required for this run.\n')
+    if not has_semantic_steps:
+        sys.stdout.write('[pre-push][semantic] semantic fast-CI not requested.\n')
+    if strict_mode:
+        sys.stdout.write(
+            '[pre-push][integration] strict mode enables semantic CI; integration template smoke skipped.\n'
+        )
+    elif not template_checks_required:
+        sys.stdout.write('[pre-push][integration] no template-sensitive changes; skipping.\n')
+    if not has_any_steps:
+        sys.stdout.write('[pre-push] no runnable step groups for current scope; skipping gate startup.\n')
+        return _finish(0)
+
     docker_python = 'python'
     if not host_mode:
         started_gate = time.monotonic()
@@ -924,7 +835,14 @@ def main() -> int:  # noqa: C901
         if gate_code != 0:
             return _finish(gate_code)
         docker_python = _resolve_docker_python(root)
-    host_steps, docker_steps, template_steps_host, template_steps_docker = _build_pre_push_steps(
+    (
+        host_structural_steps,
+        docker_structural_steps,
+        host_semantic_steps,
+        docker_semantic_steps,
+        integration_steps_host,
+        integration_steps_docker,
+    ) = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
         docker_python=docker_python,
@@ -932,34 +850,62 @@ def main() -> int:  # noqa: C901
 
     try:
         with _git_ops_guard(root), _pre_push_guard(root):
-            steps = host_steps if host_mode else docker_steps
-            for label, command in steps:
+            structural_steps = host_structural_steps if host_mode else docker_structural_steps
+            if structural_steps:
+                sys.stdout.write(
+                    '[pre-push][structural] running {0} structural step(s)...\n'.format(
+                        len(structural_steps)
+                    )
+                )
+            for label, command in structural_steps:
                 started_step = time.monotonic()
                 code = _run_named_step(
                     root,
                     host_mode=host_mode,
-                    label=label,
+                    label='[structural] {0}'.format(label),
                     command=command,
                     shared_env=shared_env,
                 )
                 stage_seconds['serial_steps'] += max(0.0, time.monotonic() - started_step)
                 if code != 0:
                     return _finish(code)
-            if not strict_mode:
-                if not template_checks_required:
-                    sys.stdout.write('[pre-push] skipping template smoke; no relevant changes.\n')
-                else:
-                    template_steps = template_steps_host if host_mode else template_steps_docker
-                    started_template = time.monotonic()
-                    template_code = _run_parallel_named_steps(
-                        root,
-                        host_mode=host_mode,
-                        steps=template_steps,
-                        shared_env=shared_env,
+
+            semantic_steps = host_semantic_steps if host_mode else docker_semantic_steps
+            if semantic_steps:
+                sys.stdout.write(
+                    '[pre-push][semantic] running {0} semantic step(s)...\n'.format(
+                        len(semantic_steps)
                     )
-                    stage_seconds['template_steps'] += max(0.0, time.monotonic() - started_template)
-                    if template_code != 0:
-                        return _finish(template_code)
+                )
+            for label, command in semantic_steps:
+                started_step = time.monotonic()
+                code = _run_named_step(
+                    root,
+                    host_mode=host_mode,
+                    label='[semantic] {0}'.format(label),
+                    command=command,
+                    shared_env=shared_env,
+                )
+                stage_seconds['serial_steps'] += max(0.0, time.monotonic() - started_step)
+                if code != 0:
+                    return _finish(code)
+
+            if not strict_mode and template_checks_required:
+                integration_steps = integration_steps_host if host_mode else integration_steps_docker
+                prefixed_integration_steps = [
+                    ('[integration] {0}'.format(label), command)
+                    for label, command in integration_steps
+                ]
+                started_template = time.monotonic()
+                template_code = _run_parallel_named_steps(
+                    root,
+                    host_mode=host_mode,
+                    steps=prefixed_integration_steps,
+                    shared_env=shared_env,
+                )
+                stage_seconds['template_steps'] += max(0.0, time.monotonic() - started_template)
+                if template_code != 0:
+                    return _finish(template_code)
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '

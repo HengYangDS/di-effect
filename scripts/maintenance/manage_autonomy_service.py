@@ -75,12 +75,15 @@ _DEFAULTS = SimpleNamespace(
     profile=manage_temporal_schedules._DEFAULTS.profile,
     cycle_stage=manage_temporal_schedules._DEFAULTS.cycle_stage,
     verify_mode=manage_temporal_schedules._DEFAULTS.verify_mode,
+    cycle_executor_mode=manage_temporal_schedules._DEFAULTS.cycle_executor_mode,
     cycle_dry_run=manage_temporal_schedules._DEFAULTS.cycle_dry_run,
     interval_minutes=manage_temporal_schedules._DEFAULTS.interval_minutes,
     enable_learning=manage_temporal_schedules._DEFAULTS.enable_learning,
     learning_minutes=manage_temporal_schedules._DEFAULTS.learning_minutes,
     execution_timeout_seconds=manage_temporal_schedules._DEFAULTS.execution_timeout_seconds,
     start_timeout_seconds=manage_temporal_schedules._DEFAULTS.start_timeout_seconds,
+    overlap_policy=manage_temporal_schedules._DEFAULTS.overlap_policy,
+    catchup_window_seconds=manage_temporal_schedules._DEFAULTS.catchup_window_seconds,
     temporal_report_path=manage_temporal_schedules._DEFAULTS.report_path,
     report_path='var/artifacts/autonomy/autonomy_service_report.json',
     max_heartbeat_age_seconds=300,
@@ -91,7 +94,7 @@ _DEFAULTS = SimpleNamespace(
     strict_audit=False,
     cleanup_mcp=False,
     force=True,
-    scheduler_args='--profile daily --cycle-stage full --verify-mode fast',
+    scheduler_args='--profile daily --cycle-stage full --verify-mode fast --cycle-executor-mode scheduled',
     python_executable='',
     platform='auto',
 )
@@ -116,6 +119,10 @@ def run(  # noqa: PLR0913
     profile: str = typer.Option(_DEFAULTS.profile, '--profile'),
     cycle_stage: str = typer.Option(_DEFAULTS.cycle_stage, '--cycle-stage'),
     verify_mode: str = typer.Option(_DEFAULTS.verify_mode, '--verify-mode'),
+    cycle_executor_mode: str = typer.Option(
+        _DEFAULTS.cycle_executor_mode,
+        '--cycle-executor-mode',
+    ),
     cycle_dry_run: bool = typer.Option(_DEFAULTS.cycle_dry_run, '--cycle-dry-run'),
     interval_minutes: int = typer.Option(_DEFAULTS.interval_minutes, '--interval-minutes', min=1),
     enable_learning: bool = typer.Option(
@@ -136,6 +143,15 @@ def run(  # noqa: PLR0913
         _DEFAULTS.start_timeout_seconds,
         '--start-timeout-seconds',
         min=1,
+    ),
+    overlap_policy: str = typer.Option(
+        _DEFAULTS.overlap_policy,
+        '--overlap-policy',
+    ),
+    catchup_window_seconds: int = typer.Option(
+        _DEFAULTS.catchup_window_seconds,
+        '--catchup-window-seconds',
+        min=0,
     ),
     temporal_report_path: str = typer.Option(
         _DEFAULTS.temporal_report_path, '--temporal-report-path'
@@ -191,12 +207,15 @@ def run(  # noqa: PLR0913
         profile=profile,
         cycle_stage=cycle_stage,
         verify_mode=verify_mode,
+        cycle_executor_mode=cycle_executor_mode,
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
         enable_learning=enable_learning,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
         start_timeout_seconds=start_timeout_seconds,
+        overlap_policy=overlap_policy,
+        catchup_window_seconds=catchup_window_seconds,
         temporal_report_path=temporal_report_path,
         report_path=report_path,
         max_heartbeat_age_seconds=max_heartbeat_age_seconds,
@@ -358,12 +377,15 @@ def _run_temporal_action(
     temporal_args.profile = str(args.profile)
     temporal_args.cycle_stage = str(args.cycle_stage)
     temporal_args.verify_mode = str(args.verify_mode)
+    temporal_args.cycle_executor_mode = str(args.cycle_executor_mode)
     temporal_args.cycle_dry_run = bool(args.cycle_dry_run)
     temporal_args.interval_minutes = int(args.interval_minutes)
     temporal_args.enable_learning = bool(args.enable_learning)
     temporal_args.learning_minutes = int(args.learning_minutes)
     temporal_args.execution_timeout_seconds = int(args.execution_timeout_seconds)
     temporal_args.start_timeout_seconds = int(args.start_timeout_seconds)
+    temporal_args.overlap_policy = str(args.overlap_policy)
+    temporal_args.catchup_window_seconds = int(args.catchup_window_seconds)
     temporal_args.report_path = str(args.temporal_report_path)
     temporal_args.require_present = bool(args.require_running)
     temporal_args.require_active = bool(args.require_healthy)

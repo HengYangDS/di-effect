@@ -2,6 +2,7 @@
 
 - **Last Updated**: 2026-03-22
 - **Status**: Active
+- **Reference map**: [SSOT Index](../README.md)
 
 Operational and tooling decisions that govern SDD workflow, architecture modeling tools,
 work-tracking control plane, and provider boundaries.
@@ -13,13 +14,13 @@ design choices and live in [`docs/ssot/adr/`](../adr/README.md).
 
 ## Index
 
-| DEC                                                                     | Title                               | Topic           | Status     |
-| ----------------------------------------------------------------------- | ----------------------------------- | --------------- | ---------- |
-| [DEC-01](DEC-01-open-spec-governance.md)                                | OpenSpec Governance                 | SDD workflow    | Accepted   |
-| [DEC-02](DEC-02-architecture-tooling-structurizr.md)                    | Architecture Tooling (Structurizr)  | Modeling tools  | Accepted   |
-| [DEC-03](DEC-03-architecture-tooling-likec4.md)                         | Architecture Tooling (LikeC4)       | Modeling tools  | Accepted   |
-| [DEC-04](DEC-04-architecture-checks-python.md)                          | Python Architecture Checks          | Quality tooling | Accepted   |
-| [DEC-05](DEC-05-superseded-sdd-tooling-selection.md)                    | Historical SDD Tooling Selection    | SDD workflow    | Superseded |
-| [DEC-06](DEC-06-enterprise-agentic-control-plane.md)                    | Enterprise Agentic Control Plane    | Control plane   | Accepted   |
-| [DEC-07](DEC-07-provider-boundary-and-single-master-enforcement.md)     | Provider Boundary and Single-Master | Control plane   | Accepted   |
-| [DEC-08](DEC-08-openspec-only-sdd-toolchain.md)                         | OpenSpec-Only SDD Toolchain         | SDD workflow    | Accepted   |
+| DEC                                                             | Title                               | Topic           | Status     |
+| --------------------------------------------------------------- | ----------------------------------- | --------------- | ---------- |
+| [DEC-01](01_OPEN_SPEC_GOVERNANCE.md)                            | OpenSpec Governance                 | SDD workflow    | Accepted   |
+| [DEC-02](02_ARCHITECTURE_TOOLING_STRUCTURIZR.md)                | Architecture Tooling (Structurizr)  | Modeling tools  | Accepted   |
+| [DEC-03](03_ARCHITECTURE_TOOLING_LIKEC4.md)                     | Architecture Tooling (LikeC4)       | Modeling tools  | Accepted   |
+| [DEC-04](04_ARCHITECTURE_CHECKS_PYTHON.md)                      | Python Architecture Checks          | Quality tooling | Accepted   |
+| [DEC-05](05_SUPERSEDED_SDD_TOOLING_SELECTION.md)                | Historical SDD Tooling Selection    | SDD workflow    | Superseded |
+| [DEC-06](06_ENTERPRISE_AGENTIC_CONTROL_PLANE.md)                | Enterprise Agentic Control Plane    | Control plane   | Accepted   |
+| [DEC-07](07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT.md) | Provider Boundary and Single-Master | Control plane   | Accepted   |
+| [DEC-08](08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md)                     | OpenSpec-Only SDD Toolchain         | SDD workflow    | Accepted   |

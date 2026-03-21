@@ -4,9 +4,9 @@
 
 ## 1. 目标
 
-验证统一运维周期编排器 `run_work_tracking_ops_cycle` 在真实本地环境中可稳定联通：
+验证统一运维编排器 `run_work_tracking_ops_cycle` 在真实本地环境中可稳定联通：
 
-1. `daily_reconcile`
+1. `reconcile`（命令参数为 `--run-daily-reconcile`）
 1. `stability_window`
 1. `master_switch_snapshot`
 
@@ -72,4 +72,4 @@ python -m scripts.run.run_policy --mode fast --changed-only
 ## 4. 结论
 
 `ops-cycle` 已完成“脚本入口 + 策略入口 + 证据归档”三位一体验证，可直接接入
-本地调度与 `scheduled` 策略执行窗口。
+问题触发与风险触发执行链路。

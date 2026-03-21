@@ -35,6 +35,8 @@ try:  # pragma: no cover - runtime dependency
     from temporalio.client import Schedule
     from temporalio.client import ScheduleActionStartWorkflow
     from temporalio.client import ScheduleIntervalSpec
+    from temporalio.client import ScheduleOverlapPolicy
+    from temporalio.client import SchedulePolicy
     from temporalio.client import ScheduleSpec
     from temporalio.client import ScheduleState
 except Exception:  # pragma: no cover - runtime dependency
@@ -42,6 +44,8 @@ except Exception:  # pragma: no cover - runtime dependency
     Schedule = None
     ScheduleActionStartWorkflow = None
     ScheduleIntervalSpec = None
+    ScheduleOverlapPolicy = None
+    SchedulePolicy = None
     ScheduleSpec = None
     ScheduleState = None
 
@@ -76,16 +80,23 @@ _DEFAULTS = SimpleNamespace(
     profile='daily',
     cycle_stage='full',
     verify_mode='fast',
+    cycle_executor_mode='scheduled',
     cycle_dry_run=False,
     interval_minutes=30,
     enable_learning=True,
     learning_minutes=180,
     execution_timeout_seconds=3600,
     start_timeout_seconds=10,
+    overlap_policy='skip',
+    catchup_window_seconds=0,
     report_path='var/artifacts/autonomy/temporal_schedules_report.json',
     require_present=True,
     require_active=True,
 )
+_VALID_OVERLAP_POLICIES = frozenset(
+    {'skip', 'buffer_one', 'buffer_all', 'cancel_other', 'terminate_other', 'allow_all'}
+)
+_VALID_CYCLE_EXECUTOR_MODES = frozenset({'full', 'scheduled'})
 
 # ============================================================================
 # CLI
@@ -111,6 +122,11 @@ def run(  # noqa: PLR0913
     profile: str = typer.Option(_DEFAULTS.profile, '--profile'),
     cycle_stage: str = typer.Option(_DEFAULTS.cycle_stage, '--cycle-stage'),
     verify_mode: str = typer.Option(_DEFAULTS.verify_mode, '--verify-mode'),
+    cycle_executor_mode: str = typer.Option(
+        _DEFAULTS.cycle_executor_mode,
+        '--cycle-executor-mode',
+        help='Executor mode for scheduled single-agent cycles: full|scheduled.',
+    ),
     cycle_dry_run: bool = typer.Option(_DEFAULTS.cycle_dry_run, '--cycle-dry-run'),
     interval_minutes: int = typer.Option(
         _DEFAULTS.interval_minutes,
@@ -135,6 +151,20 @@ def run(  # noqa: PLR0913
         _DEFAULTS.start_timeout_seconds,
         '--start-timeout-seconds',
         min=1,
+    ),
+    overlap_policy: str = typer.Option(
+        _DEFAULTS.overlap_policy,
+        '--overlap-policy',
+        help=(
+            'Schedule overlap policy: '
+            'skip|buffer_one|buffer_all|cancel_other|terminate_other|allow_all'
+        ),
+    ),
+    catchup_window_seconds: int = typer.Option(
+        _DEFAULTS.catchup_window_seconds,
+        '--catchup-window-seconds',
+        min=0,
+        help='Schedule catchup window. 0 means auto=min(interval, execution-timeout).',
     ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
     require_present: bool = typer.Option(
@@ -161,12 +191,15 @@ def run(  # noqa: PLR0913
         profile=profile,
         cycle_stage=cycle_stage,
         verify_mode=verify_mode,
+        cycle_executor_mode=cycle_executor_mode,
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
         enable_learning=enable_learning,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
         start_timeout_seconds=start_timeout_seconds,
+        overlap_policy=overlap_policy,
+        catchup_window_seconds=catchup_window_seconds,
         report_path=report_path,
         require_present=require_present,
         require_active=require_active,
@@ -444,6 +477,8 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
     every_minutes = max(1, int(spec.get('every_minutes', 1)))
     job_name = str(spec.get('job_name') or '').strip()
     workflow_id = '{0}-workflow'.format(_schedule_id(args, job_name))
+    overlap = _resolve_overlap_policy(str(args.overlap_policy))
+    catchup_seconds = _resolve_catchup_window_seconds(args=args, every_minutes=every_minutes)
     payload = {
         'job_name': job_name,
         'command': list(spec.get('command') or []),
@@ -461,8 +496,44 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
             execution_timeout=timedelta(seconds=max(30, int(args.execution_timeout_seconds))),
         ),
         spec=ScheduleSpec(intervals=[ScheduleIntervalSpec(every=timedelta(minutes=every_minutes))]),
+        policy=SchedulePolicy(
+            overlap=overlap,
+            catchup_window=timedelta(seconds=max(60, int(catchup_seconds))),
+            pause_on_failure=False,
+        ),
         state=ScheduleState(paused=False),
     )
+
+
+def _resolve_overlap_policy(raw: str):
+    """Resolve overlap policy enum from user-provided token."""
+    normalized = str(raw or '').strip().lower().replace('-', '_')
+    if normalized not in _VALID_OVERLAP_POLICIES:
+        raise typer.BadParameter(
+            'overlap policy must be one of: '
+            'skip, buffer_one, buffer_all, cancel_other, terminate_other, allow_all'
+        )
+    if ScheduleOverlapPolicy is None:  # pragma: no cover - runtime import guard
+        raise ImportError('temporalio overlap policy unavailable')
+    mapping = {
+        'skip': ScheduleOverlapPolicy.SKIP,
+        'buffer_one': ScheduleOverlapPolicy.BUFFER_ONE,
+        'buffer_all': ScheduleOverlapPolicy.BUFFER_ALL,
+        'cancel_other': ScheduleOverlapPolicy.CANCEL_OTHER,
+        'terminate_other': ScheduleOverlapPolicy.TERMINATE_OTHER,
+        'allow_all': ScheduleOverlapPolicy.ALLOW_ALL,
+    }
+    return mapping[normalized]
+
+
+def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int) -> int:
+    """Resolve catchup window seconds with safe auto fallback."""
+    configured = max(0, int(getattr(args, 'catchup_window_seconds', 0)))
+    if configured > 0:
+        return configured
+    interval_seconds = max(60, int(every_minutes) * 60)
+    timeout_seconds = max(30, int(getattr(args, 'execution_timeout_seconds', 3600)))
+    return max(60, min(interval_seconds, timeout_seconds))
 
 
 def _resolve_schedule_specs(
@@ -553,6 +624,7 @@ def _schedule_id(args: SimpleNamespace, job_name: str) -> str:
 
 def _build_cycle_command(args: SimpleNamespace) -> List[str]:
     """Build autonomy cycle command."""
+    executor_mode = _resolve_cycle_executor_mode(str(getattr(args, 'cycle_executor_mode', '')))
     command = [
         sys.executable,
         '-m',
@@ -563,6 +635,8 @@ def _build_cycle_command(args: SimpleNamespace) -> List[str]:
         str(args.profile).strip().lower(),
         '--verify-mode',
         str(args.verify_mode).strip().lower(),
+        '--executor-mode',
+        executor_mode,
         '--continue-on-failure',
     ]
     if bool(args.cycle_dry_run):
@@ -579,6 +653,14 @@ def _build_learning_tune_command() -> List[str]:
         '--profile',
         'unattended',
     ]
+
+
+def _resolve_cycle_executor_mode(raw: str) -> str:
+    """Resolve and validate scheduled cycle executor mode."""
+    mode = str(raw or '').strip().lower()
+    if mode in _VALID_CYCLE_EXECUTOR_MODES:
+        return mode
+    raise typer.BadParameter('cycle-executor-mode must be full or scheduled.')
 
 
 def _build_learning_ingest_command() -> List[str]:

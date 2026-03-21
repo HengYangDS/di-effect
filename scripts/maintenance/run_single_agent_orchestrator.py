@@ -37,6 +37,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_PROFILES = {'daily', 'weekly', 'full'}
 VALID_VERIFY_MODES = {'fast', 'full'}
+VALID_EXECUTOR_MODES = {'full', 'scheduled'}
 VALID_STAGES = {'full', 'scout', 'architect', 'executor', 'verifier', 'governor', 'curator'}
 ROLE_SEQUENCE = ('scout', 'architect', 'executor', 'verifier', 'governor', 'curator')
 MAX_OUTPUT_CHARS = 4000
@@ -45,6 +46,7 @@ _DEFAULTS = SimpleNamespace(
     profile='daily',
     stage='full',
     verify_mode='fast',
+    executor_mode='full',
     artifact_root='var/artifacts/autonomy',
     decision_specs_path='var/artifacts/autonomy/decision_specs.json',
     verify_report_path='var/artifacts/autonomy/verify_report.json',
@@ -92,6 +94,11 @@ def run(  # noqa: PLR0913
         _DEFAULTS.verify_mode,
         '--verify-mode',
         help='Verification mode: fast|full.',
+    ),
+    executor_mode: str = typer.Option(
+        _DEFAULTS.executor_mode,
+        '--executor-mode',
+        help='Executor mode: full|scheduled.',
     ),
     artifact_root: str = typer.Option(
         _DEFAULTS.artifact_root,
@@ -214,6 +221,7 @@ def run(  # noqa: PLR0913
         profile=profile,
         stage=stage,
         verify_mode=verify_mode,
+        executor_mode=executor_mode,
         artifact_root=artifact_root,
         decision_specs_path=decision_specs_path,
         verify_report_path=verify_report_path,
@@ -266,6 +274,9 @@ def _validate_args(args: SimpleNamespace) -> None:
     verify_mode = str(args.verify_mode).strip().lower()
     if verify_mode not in VALID_VERIFY_MODES:
         raise typer.BadParameter('verify-mode must be fast or full.')
+    executor_mode = str(getattr(args, 'executor_mode', 'full')).strip().lower()
+    if executor_mode not in VALID_EXECUTOR_MODES:
+        raise typer.BadParameter('executor-mode must be full or scheduled.')
 
 
 def _run_cycle(args: SimpleNamespace) -> int:
@@ -275,7 +286,10 @@ def _run_cycle(args: SimpleNamespace) -> int:
     cycle_id = 'single_agent_{0}'.format(_utc_compact())
     baseline_changed = _git_status_paths(root)
     baseline_diff_stats = _git_diff_numstat(root)
-    selected_roles = _resolve_roles(str(args.stage).strip().lower())
+    selected_roles = _resolve_roles(
+        str(args.stage).strip().lower(),
+        executor_mode=str(getattr(args, 'executor_mode', 'full')).strip().lower(),
+    )
     artifact_root = resolve_repo_path(root, args.artifact_root)
     artifact_root.mkdir(parents=True, exist_ok=True)
     decision_specs_path = resolve_repo_path(root, args.decision_specs_path)
@@ -289,6 +303,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'root': root,
         'profile': str(args.profile).strip().lower(),
         'verify_mode': str(args.verify_mode).strip().lower(),
+        'executor_mode': str(getattr(args, 'executor_mode', 'full')).strip().lower(),
         'artifact_root': artifact_root,
         'decision_specs_path': decision_specs_path,
         'verify_report_path': verify_report_path,
@@ -350,6 +365,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'profile': context['profile'],
         'stage': str(args.stage).strip().lower(),
         'verify_mode': context['verify_mode'],
+        'executor_mode': context['executor_mode'],
         'roles': role_records,
         'baseline_changed_files': baseline_changed,
         'final_changed_files': final_changed,
@@ -371,10 +387,13 @@ def _run_cycle(args: SimpleNamespace) -> int:
     return exit_code
 
 
-def _resolve_roles(stage: str) -> List[str]:
+def _resolve_roles(stage: str, *, executor_mode: str = 'full') -> List[str]:
     """Resolve execution role list from stage selector."""
     if stage == 'full':
-        return list(ROLE_SEQUENCE)
+        roles = list(ROLE_SEQUENCE)
+        if str(executor_mode).strip().lower() == 'scheduled':
+            roles = [role for role in roles if role != 'curator']
+        return roles
     return [stage]
 
 
@@ -430,6 +449,18 @@ def _role_architect(context: Dict[str, object]) -> Dict[str, object]:
 def _role_executor(context: Dict[str, object]) -> Dict[str, object]:
     """Run autonomous evolve as the execution role."""
     root = context['root']
+    command = _build_executor_command(context)
+    result = _run_commands(commands=[command], root=root, dry_run=bool(context['dry_run']))[0]
+    return {
+        'role': 'executor',
+        'status': 'ok' if int(result['exit_code']) == 0 else 'failed',
+        'exit_code': int(result['exit_code']),
+        'command': result,
+    }
+
+
+def _build_executor_command(context: Dict[str, object]) -> List[str]:
+    """Build autonomous_evolve command for executor role."""
     command = [
         sys.executable,
         '-m',
@@ -438,6 +469,17 @@ def _role_executor(context: Dict[str, object]) -> Dict[str, object]:
         str(context['profile']),
         '--continue-on-failure',
     ]
+    executor_mode = str(context.get('executor_mode') or 'full').strip().lower()
+    if executor_mode == 'scheduled':
+        command.extend(
+            [
+                '--skip-sync',
+                '--skip-maintenance',
+                '--skip-docs',
+                '--skip-policy',
+                '--skip-tests',
+            ]
+        )
     if bool(context['commit']):
         command.extend(
             [
@@ -452,19 +494,14 @@ def _role_executor(context: Dict[str, object]) -> Dict[str, object]:
             command.append('--commit-no-verify-fallback')
         else:
             command.append('--no-commit-no-verify-fallback')
-    result = _run_commands(commands=[command], root=root, dry_run=bool(context['dry_run']))[0]
-    return {
-        'role': 'executor',
-        'status': 'ok' if int(result['exit_code']) == 0 else 'failed',
-        'exit_code': int(result['exit_code']),
-        'command': result,
-    }
+    return command
 
 
 def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
     """Run cross-platform CI verification gate and persist a verifier report."""
     root = context['root']
     verify_report_path = context['verify_report_path']
+    skip_ci_pipeline = str(context.get('executor_mode') or '').strip().lower() == 'scheduled'
     diff_command = [
         sys.executable,
         '-m',
@@ -474,7 +511,13 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         '--changed-only',
         '--tests-workers',
         '4',
+        '--tests-fallback',
+        'none',
+        '--tests-working-tree-scope',
     ]
+    if skip_ci_pipeline:
+        manifest_path = _write_verifier_changed_files_manifest(context)
+        diff_command.extend(['--tests-changed-files-manifest', str(manifest_path)])
     if str(context['verify_mode']) == 'fast':
         diff_command.append('--tests-fast')
     else:
@@ -487,14 +530,11 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         str(context['verify_mode']),
         '--skip-policy',
         '--skip-tests',
-        '--auto-discover-refactor-opportunities',
-        '--auto-sync-refactor-tasks',
     ]
-    results = _run_commands(
-        commands=[diff_command, ci_command],
-        root=root,
-        dry_run=bool(context['dry_run']),
-    )
+    commands = [diff_command]
+    if not skip_ci_pipeline:
+        commands.append(ci_command)
+    results = _run_commands(commands=commands, root=root, dry_run=bool(context['dry_run']))
     exit_code = _first_failure(results)
     payload = {
         'generated_at': _utc_now(),
@@ -503,6 +543,9 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'status': 'ok' if int(exit_code) == 0 else 'failed',
         'command': results[0] if results else {},
         'commands': results,
+        'ci_pipeline_skipped': bool(skip_ci_pipeline),
+        'tests_changed_files_manifest': str(context.get('verifier_changed_files_manifest') or ''),
+        'tests_changed_files_count': int(context.get('verifier_changed_files_count') or 0),
         'diff_validation_report': 'var/artifacts/autonomy/diff_validation_report.json',
     }
     _write_json(verify_report_path, payload)
@@ -514,6 +557,71 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'exit_code': int(exit_code),
         'artifact': str(verify_report_path),
     }
+
+
+def _write_verifier_changed_files_manifest(context: Dict[str, object]) -> Path:
+    """Write manifest for files changed during this cycle."""
+    root = Path(context['root'])
+    verify_report_path = Path(context['verify_report_path'])
+    artifact_root_raw = context.get('artifact_root')
+    artifact_root = (
+        Path(artifact_root_raw)
+        if isinstance(artifact_root_raw, Path)
+        else verify_report_path.parent
+    )
+    baseline_changed = list(context.get('baseline_changed') or [])
+    baseline_diff_stats = context.get('baseline_diff_stats')
+    if not isinstance(baseline_diff_stats, dict):
+        baseline_diff_stats = {}
+    current_changed = _git_status_paths(root)
+    current_diff_stats = _git_diff_numstat(root)
+    delta_paths = _collect_cycle_delta_paths(
+        baseline_changed=baseline_changed,
+        baseline_diff_stats=baseline_diff_stats,
+        current_changed=current_changed,
+        current_diff_stats=current_diff_stats,
+    )
+    manifest_path = artifact_root / 'verifier_changed_files_manifest.txt'
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = '\n'.join(delta_paths)
+    if payload:
+        payload += '\n'
+    manifest_path.write_text(payload, encoding='utf-8')
+    context['verifier_changed_files_manifest'] = manifest_path
+    context['verifier_changed_files_count'] = len(delta_paths)
+    context['verifier_changed_files'] = delta_paths
+    return manifest_path
+
+
+def _collect_cycle_delta_paths(
+    *,
+    baseline_changed: Sequence[str],
+    baseline_diff_stats: Dict[str, Dict[str, int]],
+    current_changed: Sequence[str],
+    current_diff_stats: Dict[str, Dict[str, int]],
+) -> List[str]:
+    """Collect files with positive delta vs cycle baseline."""
+    normalized_baseline = {
+        str(path or '').replace('\\', '/').strip() for path in baseline_changed if str(path).strip()
+    }
+    normalized_current = {
+        str(path or '').replace('\\', '/').strip() for path in current_changed if str(path).strip()
+    }
+    delta = {path for path in normalized_current if path not in normalized_baseline}
+    all_keys = set(baseline_diff_stats).union(set(current_diff_stats))
+    for raw_path in all_keys:
+        path = str(raw_path or '').replace('\\', '/').strip()
+        if not path:
+            continue
+        baseline_row = baseline_diff_stats.get(raw_path, {})
+        current_row = current_diff_stats.get(raw_path, {})
+        baseline_added = int(baseline_row.get('added', 0))
+        baseline_removed = int(baseline_row.get('removed', 0))
+        current_added = int(current_row.get('added', 0))
+        current_removed = int(current_row.get('removed', 0))
+        if current_added > baseline_added or current_removed > baseline_removed:
+            delta.add(path)
+    return sorted(delta)
 
 
 def _role_governor(context: Dict[str, object]) -> Dict[str, object]:

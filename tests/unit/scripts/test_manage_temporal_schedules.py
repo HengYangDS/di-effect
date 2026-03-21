@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -80,6 +81,8 @@ def test_build_temporal_schedule_sets_workflow_id():
     if (
         module.Schedule is None
         or module.ScheduleActionStartWorkflow is None
+        or module.SchedulePolicy is None
+        or module.ScheduleOverlapPolicy is None
         or module.ScheduleSpec is None
         or module.ScheduleIntervalSpec is None
         or module.ScheduleState is None
@@ -89,6 +92,8 @@ def test_build_temporal_schedule_sets_workflow_id():
     spec = {'job_name': 'learning_tune', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
     assert schedule.action.id == 'di-effect-autonomy-learning-tune-workflow'
+    assert schedule.policy.overlap == module.ScheduleOverlapPolicy.SKIP
+    assert schedule.policy.catchup_window == timedelta(seconds=600)
 
 
 def test_build_cycle_command_uses_stage_flag():
@@ -97,3 +102,28 @@ def test_build_cycle_command_uses_stage_flag():
     assert '--stage' in command
     assert '--phase' not in command
     assert 'architect' in command
+
+
+def test_build_cycle_command_includes_executor_mode():
+    args = _args(cycle_executor_mode='scheduled')
+    command = module._build_cycle_command(args)  # noqa: SLF001
+    assert '--cycle-executor-mode' not in command
+    assert '--executor-mode' in command
+    assert 'scheduled' in command
+
+
+def test_resolve_catchup_window_seconds_caps_to_execution_timeout():
+    args = _args(execution_timeout_seconds=1200, catchup_window_seconds=0)
+    resolved = module._resolve_catchup_window_seconds(args=args, every_minutes=60)  # noqa: SLF001
+    assert resolved == 1200
+
+
+def test_resolve_catchup_window_seconds_uses_explicit_value():
+    args = _args(catchup_window_seconds=777)
+    resolved = module._resolve_catchup_window_seconds(args=args, every_minutes=10)  # noqa: SLF001
+    assert resolved == 777
+
+
+def test_resolve_cycle_executor_mode_rejects_invalid_value():
+    with pytest.raises(module.typer.BadParameter):
+        module._resolve_cycle_executor_mode('invalid')  # noqa: SLF001

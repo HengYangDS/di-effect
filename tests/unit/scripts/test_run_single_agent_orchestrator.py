@@ -24,6 +24,17 @@ def test_validate_args_rejects_invalid_stage():
         orchestrator._validate_args(args)  # noqa: SLF001
 
 
+def test_validate_args_rejects_invalid_executor_mode():
+    args = SimpleNamespace(
+        profile='daily',
+        stage='full',
+        verify_mode='fast',
+        executor_mode='invalid',
+    )
+    with pytest.raises(typer.BadParameter):
+        orchestrator._validate_args(args)  # noqa: SLF001
+
+
 def test_build_decision_specs_merges_sources(tmp_path: Path):
     refactor_path = tmp_path / 'var' / 'artifacts' / 'refactor' / 'opportunities.json'
     skills_path = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunities.json'
@@ -131,6 +142,31 @@ def test_role_scout_runs_graph_and_abstraction_steps(monkeypatch, tmp_path: Path
     )
 
 
+def test_build_executor_command_scheduled_skips_heavy_stages():
+    command = orchestrator._build_executor_command(  # noqa: SLF001
+        {
+            'profile': 'daily',
+            'executor_mode': 'scheduled',
+            'commit': False,
+            'commit_message': 'x',
+            'commit_retries': 0,
+            'commit_no_verify_fallback': True,
+        }
+    )
+    joined = ' '.join(command)
+    assert '--executor-mode' not in joined
+    assert '--skip-sync' in command
+    assert '--skip-maintenance' in command
+    assert '--skip-docs' in command
+    assert '--skip-policy' in command
+    assert '--skip-tests' in command
+
+
+def test_resolve_roles_scheduled_excludes_curator():
+    roles = orchestrator._resolve_roles('full', executor_mode='scheduled')  # noqa: SLF001
+    assert roles == ['scout', 'architect', 'executor', 'verifier', 'governor']
+
+
 def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
     baseline = ['a.py']
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py', 'c.py'])
@@ -180,9 +216,33 @@ def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
     second = str(commands[1].get('command', []))
     assert 'scripts.maintenance.run_diff_validation' in first
     assert '--tests-workers' in first
+    assert '--tests-fallback' in first
+    assert '--tests-working-tree-scope' in first
     assert 'scripts.run.run_ci_pipeline' in second
     assert '--skip-policy' in second
     assert '--skip-tests' in second
+    assert '--auto-discover-refactor-opportunities' not in second
+    assert '--auto-sync-refactor-tasks' not in second
+
+
+def test_role_verifier_scheduled_mode_skips_ci_pipeline(tmp_path: Path):
+    verify_report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'verify_report.json'
+    context = {
+        'root': tmp_path,
+        'verify_report_path': verify_report_path,
+        'verify_mode': 'fast',
+        'executor_mode': 'scheduled',
+        'dry_run': True,
+    }
+    result = orchestrator._role_verifier(context)  # noqa: SLF001
+    assert result['exit_code'] == 0
+    payload = json.loads(verify_report_path.read_text(encoding='utf-8'))
+    commands = payload.get('commands')
+    assert isinstance(commands, list)
+    assert len(commands) == 1
+    first = str(commands[0].get('command', []))
+    assert 'scripts.maintenance.run_diff_validation' in first
+    assert payload.get('ci_pipeline_skipped') is True
 
 
 def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):

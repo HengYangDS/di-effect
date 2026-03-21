@@ -14,7 +14,7 @@ from di_effect_tooling.repo import doc_anchors_policy
 
 
 def test_defaults_are_loaded():
-    assert doc_anchors_policy.DOC_ANCHORS_DEFAULT_ROOT == 'docs/ssot'
+    assert doc_anchors_policy.DOC_ANCHORS_DEFAULT_ROOT == 'docs'
     assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
     assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
     assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_ONLY_READMES

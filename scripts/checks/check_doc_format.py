@@ -76,7 +76,7 @@ app = typer.Typer(help='Check SSOT documentation formatting.', add_completion=Fa
 
 PATHS_ARGUMENT = typer.Argument(
     None,
-    help='Files or directories to check (defaults to docs/ssot).',
+    help='Files or directories to check (defaults to docs).',
 )
 
 BASELINE_OPTION = typer.Option(
@@ -550,7 +550,7 @@ def _report_issues(filtered_issues: List[str], ignored: int) -> int:
 def _run(args: SimpleNamespace) -> int:
     """Run all format checks."""
     root = repo_root()
-    docs_dir = root / 'docs' / 'ssot'
+    docs_dir = root / 'docs'
     _print_header()
     all_issues = _collect_issues(root, docs_dir, args.paths, args.jobs)
     baseline_path = None if args.no_baseline else Path(args.baseline)

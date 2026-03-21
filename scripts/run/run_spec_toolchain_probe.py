@@ -107,7 +107,9 @@ def _run(args: SimpleNamespace) -> int:
             row=row,
             cwd=root,
             env=env,
-            command_timeout_seconds=int(getattr(args, 'command_timeout_seconds', DEFAULT_COMMAND_TIMEOUT_SECONDS)),
+            command_timeout_seconds=int(
+                getattr(args, 'command_timeout_seconds', DEFAULT_COMMAND_TIMEOUT_SECONDS)
+            ),
         )
         ok = int(exit_code) in allowed_exit_codes
         failure_category = (
@@ -182,7 +184,7 @@ def _probe_commands() -> List[Dict[str, object]]:
     """Return probe command matrix."""
     return [
         {
-            'label': 'openspec cli',
+            'label': 'openspec',
             'required': True,
             'command_candidates': [
                 ['openspec', '--help'],
@@ -330,7 +332,9 @@ def _run_probe_command(
             continue
         except subprocess.TimeoutExpired:
             errors.append(
-                '{0}: timed out after {1}s'.format(' '.join(candidate), int(command_timeout_seconds))
+                '{0}: timed out after {1}s'.format(
+                    ' '.join(candidate), int(command_timeout_seconds)
+                )
             )
             continue
         return (

@@ -65,7 +65,7 @@ PATHS_ARGUMENT = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
-    root: str = typer.Option('docs/ssot', '--root', help='Root directory to scan.'),
+    root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,

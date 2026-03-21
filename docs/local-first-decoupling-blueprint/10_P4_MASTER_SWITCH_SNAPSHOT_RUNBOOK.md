@@ -4,7 +4,7 @@
 
 ## 1. 目的
 
-把 `master-switch drill` 从一次性演练升级为可周期运行、可追溯的巡检链路。
+把 `master-switch drill` 从一次性演练升级为可触发运行、可追溯的巡检链路。
 
 新增脚本：
 
@@ -27,7 +27,7 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
   --env-file .config/env/tools/.env.tools.local `
   --allow-drift `
   --continue-on-failure `
-  --run-id daily_20260319 `
+  --run-id switch_snapshot_20260319 `
   --run-cutover-dry-run `
   --cutover-check-live
 ```
@@ -58,5 +58,5 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
 ## 5. 与现有流程关系
 
 1. 该脚本是 `run_work_tracking_master_switch_drill` 的归档封装，不替代其能力。
-1. 可作为定时作业入口，也可作为 release/cutover 前预检入口。
-1. 可与稳定窗口策略联动：先看 snapshot 连续性，再看 reconcile/stability gate。
+1. 可作为触发式作业入口，也可作为 release/cutover 前预检入口。
+1. 可与稳定窗口策略联动：先看 snapshot 阈值达成，再看 reconcile/stability gate。

@@ -12,6 +12,12 @@ links:
 
 # Architecture Tooling Baseline (Structurizr)
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.

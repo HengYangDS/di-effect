@@ -12,6 +12,12 @@ links:
 
 # Architecture Tooling Baseline (LikeC4)
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Adopt LikeC4 CLI as the repo-level architecture modeling tool.

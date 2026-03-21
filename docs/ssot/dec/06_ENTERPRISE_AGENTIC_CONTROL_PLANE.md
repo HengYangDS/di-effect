@@ -13,6 +13,12 @@ links:
 
 # Enterprise Agentic Control Plane
 
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
 ## Summary
 
 - Enforce a single-master work-tracking control plane (currently YouTrack) with adapter

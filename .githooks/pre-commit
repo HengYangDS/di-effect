@@ -12,7 +12,6 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from contextlib import suppress
 from datetime import datetime
 from datetime import timezone
 from importlib import util
@@ -22,6 +21,9 @@ from typing import Iterator
 from typing import List
 from typing import Optional
 from typing import Sequence
+
+from _git_locking import git_ops_guard as _shared_git_ops_guard
+from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
 
 # ============================================================================
 # Config
@@ -441,114 +443,13 @@ def _run_in_docker_gate(repo_root: Path, command: List[str]) -> int:
 # Hook Utilities
 
 
-def _is_stale_lock(lock_path: Path) -> bool:
-    """Return True when a lock file is stale and safe to reap."""
-    try:
-        age = time.time() - lock_path.stat().st_mtime
-    except FileNotFoundError:
-        return False
-    return age >= GIT_OPS_GUARD_STALE_SECONDS
-
-
-def _lock_owner_pid(lock_path: Path) -> Optional[int]:
-    """Return lock owner PID parsed from lock file payload."""
-    try:
-        text = lock_path.read_text(encoding='utf-8')
-    except OSError:
-        return None
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line.startswith('pid='):
-            continue
-        value = line.split('=', 1)[1].strip()
-        try:
-            pid = int(value)
-        except ValueError:
-            return None
-        return pid if pid > 0 else None
-    return None
-
-
-def _pid_is_alive(pid: int) -> bool:
-    """Return True when PID is currently alive."""
-    if pid <= 0:
-        return False
-    if os.name == 'nt':
-        result = _run(
-            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],
-            text=True,
-        )
-        if result.returncode != 0:
-            return True
-        output = (result.stdout or '').strip().lower()
-        if not output or output.startswith('info:'):
-            return False
-        return f'"{pid}"' in output
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    except OSError:
-        return True
-    return True
-
-
-def _can_reap_lock(lock_path: Path) -> bool:
-    """Return True when lock owner is dead or lock age is stale."""
-    owner_pid = _lock_owner_pid(lock_path)
-    if owner_pid is not None and not _pid_is_alive(owner_pid):
-        return True
-    return _is_stale_lock(lock_path)
-
-
-def _index_lock_path(repo_root: Path) -> Path:
-    """Return git index.lock path for repository."""
-    return repo_root / '.git' / 'index.lock'
-
-
-def _index_lock_is_stale(lock_path: Path) -> bool:
-    """Return True when index.lock age exceeds stale threshold."""
-    try:
-        age = time.time() - lock_path.stat().st_mtime
-    except FileNotFoundError:
-        return False
-    return age >= PRE_COMMIT_INDEX_LOCK_STALE_SECONDS
-
-
-def _git_process_running() -> bool:
-    """Return whether any git process is currently alive."""
-    if os.name == 'nt':
-        result = _run(
-            ['tasklist', '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'],
-            text=True,
-        )
-        if result.returncode != 0:
-            return True
-        output = (result.stdout or '').strip().lower()
-        if not output or output.startswith('info:'):
-            return False
-        return 'git.exe' in output
-    result = _run(['ps', '-A', '-o', 'comm='], text=True)
-    if result.returncode != 0:
-        return True
-    return any(line.strip() == 'git' for line in (result.stdout or '').splitlines())
-
-
 def _reap_stale_index_lock(repo_root: Path) -> bool:
     """Remove stale index.lock when no git process is running."""
-    lock_path = _index_lock_path(repo_root)
-    if not lock_path.exists() or not _index_lock_is_stale(lock_path):
-        return False
-    if _git_process_running():
-        return False
-    with suppress(OSError):
-        lock_path.unlink()
-    if not lock_path.exists():
-        sys.stdout.write('[pre-commit] reaped stale .git/index.lock\n')
-        return True
-    return False
+    return _shared_reap_stale_index_lock(
+        root=repo_root,
+        stale_seconds=PRE_COMMIT_INDEX_LOCK_STALE_SECONDS,
+        hook_label='pre-commit',
+    )
 
 
 def _write_changed_files_manifest(repo_root: Path, paths: Sequence[str]) -> Optional[str]:
@@ -574,30 +475,13 @@ def _write_changed_files_manifest(repo_root: Path, paths: Sequence[str]) -> Opti
 @contextmanager
 def _git_ops_guard(repo_root: Path) -> Iterator[None]:
     """Serialize git-hook critical sections to avoid index lock races."""
-    lock_path = repo_root / GIT_OPS_GUARD_RELATIVE
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + GIT_OPS_GUARD_TIMEOUT_SECONDS
-    acquired = False
-    while not acquired:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if _can_reap_lock(lock_path):
-                with suppress(OSError):
-                    lock_path.unlink()
-                continue
-            if time.time() >= deadline:
-                raise TimeoutError('git operations guard lock timeout') from None
-            time.sleep(0.2)
-            continue
-        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as handle:
-            handle.write(f'pid={os.getpid()}\n')
-        acquired = True
-    try:
+    with _shared_git_ops_guard(
+        root=repo_root,
+        guard_relative=GIT_OPS_GUARD_RELATIVE,
+        timeout_seconds=GIT_OPS_GUARD_TIMEOUT_SECONDS,
+        stale_seconds=GIT_OPS_GUARD_STALE_SECONDS,
+    ):
         yield
-    finally:
-        with suppress(FileNotFoundError):
-            lock_path.unlink()
 
 
 def _emit_result_output(result: subprocess.CompletedProcess) -> None:
@@ -806,9 +690,7 @@ def _run_pre_commit_with_autofix(
 
 def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
     """Run MCP memory heal then root artifact policy check."""
-    if not _env_enabled(
-        FORCE_ROOT_ARTIFACT_CHECK_ENV, default=False
-    ) and _is_root_artifact_check_fresh(repo_root):
+    if not _should_run_root_artifact_check(repo_root):
         return 0
 
     if host_mode:
@@ -839,6 +721,13 @@ def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
     if code == 0:
         _mark_root_artifact_check_success(repo_root)
     return code
+
+
+def _should_run_root_artifact_check(repo_root: Path) -> bool:
+    """Return whether root artifact healing/policy stage must execute."""
+    if _env_enabled(FORCE_ROOT_ARTIFACT_CHECK_ENV, default=False):
+        return True
+    return not _is_root_artifact_check_fresh(repo_root)
 
 
 # Validation
@@ -872,7 +761,7 @@ def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
 # ============================================================================
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     """Run staged-file validation and repo checks."""
     repo_root = _repo_root()
     started_total = time.monotonic()
@@ -905,6 +794,29 @@ def main() -> int:
             sys.stderr.write(f'  {path}: {", ".join(issues)}\n')
         return _finish(1)
 
+    config_exists = (repo_root / '.pre-commit-config.yaml').exists()
+    root_artifact_required = _should_run_root_artifact_check(repo_root)
+    has_any_steps = root_artifact_required or config_exists
+    sys.stdout.write('[pre-commit] execution order: fix -> structural -> semantic -> integration\n')
+    sys.stdout.write(
+        '[pre-commit][fix] root artifact heal/check {0}.\n'.format(
+            'enabled' if root_artifact_required else 'skipped (fresh cache)'
+        )
+    )
+    sys.stdout.write(
+        '[pre-commit][structural] root artifact policy {0}.\n'.format(
+            'enabled' if root_artifact_required else 'skipped (fresh cache)'
+        )
+    )
+    if config_exists:
+        sys.stdout.write('[pre-commit][semantic] pre-commit hook stage enabled.\n')
+    else:
+        sys.stdout.write('[pre-commit][semantic] .pre-commit-config.yaml missing; skipping.\n')
+    sys.stdout.write('[pre-commit][integration] no integration-stage hooks configured.\n')
+    if not has_any_steps:
+        sys.stdout.write('[pre-commit] no runnable groups for current scope; skipping gate startup.\n')
+        return _finish(0)
+
     _reap_stale_index_lock(repo_root)
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
     if not host_mode:
@@ -919,26 +831,29 @@ def main() -> int:
 
     try:
         with _git_ops_guard(repo_root):
-            started_root = time.monotonic()
-            root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
-            stage_seconds['root_artifact'] = max(0.0, time.monotonic() - started_root)
-            sys.stdout.write(
-                '[pre-commit] root artifact stage in {0:.2f}s\n'.format(
-                    stage_seconds['root_artifact']
+            if root_artifact_required:
+                started_root = time.monotonic()
+                root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
+                stage_seconds['root_artifact'] = max(0.0, time.monotonic() - started_root)
+                sys.stdout.write(
+                    '[pre-commit] root artifact stage in {0:.2f}s\n'.format(
+                        stage_seconds['root_artifact']
+                    )
                 )
-            )
-            if root_check != 0:
-                return _finish(root_check)
-            started_hooks = time.monotonic()
-            hook_code = _run_pre_commit_with_autofix(
-                repo_root,
-                host_mode=host_mode,
-                manifest_rel_path=manifest_rel_path,
-            )
-            stage_seconds['hook_stage'] = max(0.0, time.monotonic() - started_hooks)
-            sys.stdout.write(
-                '[pre-commit] hook stage in {0:.2f}s\n'.format(stage_seconds['hook_stage'])
-            )
+                if root_check != 0:
+                    return _finish(root_check)
+            hook_code = 0
+            if config_exists:
+                started_hooks = time.monotonic()
+                hook_code = _run_pre_commit_with_autofix(
+                    repo_root,
+                    host_mode=host_mode,
+                    manifest_rel_path=manifest_rel_path,
+                )
+                stage_seconds['hook_stage'] = max(0.0, time.monotonic() - started_hooks)
+                sys.stdout.write(
+                    '[pre-commit] hook stage in {0:.2f}s\n'.format(stage_seconds['hook_stage'])
+                )
             final_code = _finish(hook_code)
             sys.stdout.write('[pre-commit] total {0:.2f}s\n'.format(stage_seconds['total']))
             return final_code

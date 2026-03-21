@@ -21,6 +21,7 @@ All Docs
    ../examples
    ../local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
    ../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
+   ../local-first-decoupling-blueprint/03_DOCOS_DESIGN
    ../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE
    ../local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE
    ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC
@@ -474,6 +475,15 @@ All Docs
    ../ssot/core/06/01_OPTIMIZATION_STRATEGY
    ../ssot/core/06/02_POLICY_ENGINE
    ../ssot/core/README
+   ../ssot/dec/01_OPEN_SPEC_GOVERNANCE
+   ../ssot/dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR
+   ../ssot/dec/03_ARCHITECTURE_TOOLING_LIKEC4
+   ../ssot/dec/04_ARCHITECTURE_CHECKS_PYTHON
+   ../ssot/dec/05_SUPERSEDED_SDD_TOOLING_SELECTION
+   ../ssot/dec/06_ENTERPRISE_AGENTIC_CONTROL_PLANE
+   ../ssot/dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT
+   ../ssot/dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN
+   ../ssot/dec/README
    ../ssot/guides/README
    ../ssot/guides/data-platform/00_INTRO/01_FAST_READ
    ../ssot/guides/data-platform/00_INTRO/02_OVERVIEW

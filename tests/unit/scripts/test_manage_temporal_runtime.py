@@ -170,6 +170,7 @@ def test_collect_dispatch_summary_handles_missing_report(tmp_path: Path) -> None
         timeout_seconds=10,
         dispatch_report_path=tmp_path / 'missing.jsonl',
         max_rows=20,
+        max_age_hours=24,
     )
     assert summary['available'] is False
     assert int(summary['rows_analyzed']) == 0
@@ -210,6 +211,7 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
         timeout_seconds=10,
         dispatch_report_path=report,
         max_rows=20,
+        max_age_hours=24,
     )
     assert summary['available'] is True
     assert int(summary['rows_analyzed']) == 2
@@ -217,6 +219,47 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
     assert int(summary['submission_failure_count']) == 1
     assert summary['submission_failure_reasons'] == {'temporalio_unavailable': 1}
     assert summary['workflow_status_counts'] == {'Completed': 1}
+
+
+def test_collect_dispatch_summary_filters_stale_rows(monkeypatch, tmp_path: Path) -> None:
+    report = tmp_path / 'dispatch.jsonl'
+    report.write_text(
+        '\n'.join(
+            [
+                '{"started_at":"2000-01-01T00:00:00Z","dispatch":{"submitted":true,"workflow_id":"wf-old"}}',
+                '{"started_at":"2099-01-01T00:00:00Z","dispatch":{"submitted":true,"workflow_id":"wf-new"}}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        '_probe_workflow_execution',
+        lambda **kwargs: {  # noqa: ARG005
+            'workflow_id': kwargs.get('workflow_id', ''),
+            'run_id': 'run-1',
+            'status': 'Completed',
+            'start_time': '',
+            'close_time': '',
+            'history_length': '11',
+            'error': '',
+        },
+    )
+
+    summary = module._collect_dispatch_summary(  # noqa: SLF001
+        compose_file=tmp_path / 'docker-compose.yml',
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        dispatch_report_path=report,
+        max_rows=20,
+        max_age_hours=24,
+    )
+    assert int(summary['rows_filtered_by_age']) == 1
+    assert int(summary['rows_analyzed']) == 1
+    assert int(summary['submitted_count']) == 1
 
 
 def test_run_doctor_fails_when_running_workflow_threshold_exceeded(

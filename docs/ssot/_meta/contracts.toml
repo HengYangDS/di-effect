@@ -16,7 +16,7 @@ patterns = ["docs/ssot/**/*.md"]
 required_fields = ["Status", "Last Updated", "Reference map"]
 h1_required = true
 max_heading_level = 4
-warn_only = true
+warn_only = false
 
 [[contracts]]
 name = "rules-strict"
@@ -25,7 +25,7 @@ patterns = ["docs/rules/**/*.md", "rules/**/*.md"]
 required_fields = []
 h1_required = true
 max_heading_level = 4
-warn_only = true
+warn_only = false
 
 [[contracts]]
 name = "docs-standard"
@@ -34,7 +34,7 @@ patterns = ["docs/**/*.md"]
 required_fields = []
 h1_required = true
 max_heading_level = 5
-warn_only = true
+warn_only = false
 
 [[contracts]]
 name = "readme-light"
@@ -43,7 +43,7 @@ patterns = ["**/README.md"]
 required_fields = []
 h1_required = true
 max_heading_level = 6
-warn_only = true
+warn_only = false
 
 [[contracts]]
 name = "generated-exempt"
@@ -52,4 +52,4 @@ patterns = ["var/**/*.md", "**/translation-backup-*/**/*.md"]
 required_fields = []
 h1_required = false
 max_heading_level = 6
-warn_only = true
+warn_only = false

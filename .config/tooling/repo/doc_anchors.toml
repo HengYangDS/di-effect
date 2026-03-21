@@ -8,7 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [defaults]
-root = "docs/ssot"
+root = "docs"
 include_archives = false
 include_translation_backup = false
 only_readmes = false

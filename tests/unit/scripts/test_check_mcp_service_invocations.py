@@ -9,6 +9,8 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
+from typing import Dict
+from typing import List
 
 from scripts.checks import check_mcp_service_invocations as module
 
@@ -17,7 +19,7 @@ from scripts.checks import check_mcp_service_invocations as module
 # ============================================================================
 
 
-def _write_events(path: Path, rows: list[dict]) -> None:
+def _write_events(path: Path, rows: List[Dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = '\n'.join(json.dumps(row, ensure_ascii=True) for row in rows)
     path.write_text(payload + '\n', encoding='utf-8')
@@ -124,4 +126,26 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
         lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
+    monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')
+
     assert module.main() == 0
+    events_path = tmp_path / module.DEFAULT_EVENT_LOG
+    rows = [
+        json.loads(line)
+        for line in events_path.read_text(encoding='utf-8').splitlines()
+        if line.strip()
+    ]
+    assert any(row.get('event') == 'mcp_evidence_bypass' for row in rows)
+
+
+def test_main_rejects_break_glass_without_reason(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
+    )
+    monkeypatch.setenv(module.BYPASS_ENV, '1')
+    monkeypatch.delenv(module.BYPASS_REASON_ENV, raising=False)
+
+    assert module.main() == 1
