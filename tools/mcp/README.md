@@ -65,8 +65,9 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
 - Refresh AI Assistant slash command surface after install:
   `python -m di_effect_tooling.mcp smoke --use-ai-config`.
 - Chat slash usage:
-  prefer `/openspec` (alias) for OpenSpec CLI calls;
-  `/openspec_cli` remains supported for backward compatibility.
+  in Codex chat, use `/mcp` and then pick `di-effect-spec-native.openspec`
+  (some builds do not expose per-tool slash commands like `/openspec` directly).
+  `openspec_cli` remains supported for backward compatibility.
 - If slash commands for spec tools are missing, verify MCP payload includes
   `di-effect-spec-native` and reconnect/restart IDE.
 - Validate MCP servers; logs are written under `var/tools/mcp/smoke/`:

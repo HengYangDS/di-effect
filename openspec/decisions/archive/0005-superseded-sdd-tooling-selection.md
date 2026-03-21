@@ -17,20 +17,24 @@ ssot_refs:
 
 This record is kept only for audit continuity. It is superseded and has no active effect.
 
+---
 ## Context
 
 An earlier selection was recorded before the current toolchain contract stabilized.
 
+---
 ## Decision
 
 This decision is superseded by DEC-0008. Active workflows must follow the current OpenSpec-only
 contract and optional SpecFact adapter path.
 
+---
 ## Consequences
 
 1. This document remains archive-only and must not be referenced as active policy.
 1. Any new implementation work must reference DEC-0008 instead.
 
+---
 ## Evidence
 
 1. `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
