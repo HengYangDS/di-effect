@@ -1,6 +1,6 @@
 # 21 触发式执行入口与 Handoff 硬化方案
 
-最后更新：2026-03-20
+最后更新：2026-03-21
 
 ## 1. 目标
 
@@ -117,6 +117,25 @@
    - 结果：`status=pass`，`failed_count=0`
 1. `high_risk_or_regression`
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id stage1_stage2_live_high_risk`
+   - 结果：`status=pass`，`failed_count=0`
+
+统一证据路径：
+
+1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+
+---
+
+## 7. 增量实跑证据（2026-03-21）
+
+1. `code_change`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`
+   - 结果：`status=pass`，`failed_count=0`
+1. `control_plane_risk`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id runmode_20260321_control_plane_risk`
+   - 结果：`status=pass`，`failed_count=0`
+1. `high_risk_or_regression`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id runmode_20260321_high_risk`
    - 结果：`status=pass`，`failed_count=0`
 
 统一证据路径：

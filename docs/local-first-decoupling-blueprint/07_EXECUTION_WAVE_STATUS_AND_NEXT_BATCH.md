@@ -111,3 +111,22 @@
 1. GitLab provider apply 仍可能因环境/凭据波动失败；control-plane 本地状态路径可持续运行。
 1. P3（JetBrains Air macOS 实机）继续保持 `aborted_no_macos_host`，不阻塞本轮收敛。
 1. 节奏型目标（周/月）继续冻结，不作为当前执行输入。
+
+---
+
+## 6. 触发式验收增量证据（2026-03-21）
+
+1. `code_change`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`
+   - 结果：`status=pass`，`failed_count=0`
+1. `control_plane_risk`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id runmode_20260321_control_plane_risk`
+   - 结果：`status=pass`，`failed_count=0`
+1. `high_risk_or_regression`
+   - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id runmode_20260321_high_risk`
+   - 结果：`status=pass`，`failed_count=0`
+
+统一证据路径：
+
+1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
+1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
