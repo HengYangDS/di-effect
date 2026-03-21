@@ -1480,9 +1480,13 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check doc naming',
-            [sys.executable, 'scripts/checks/check_doc_naming.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_doc_naming.py'],
+            [
+                sys.executable,
+                'scripts/checks/check_doc_naming.py',
+                '--root',
+                'docs/ssot',
+                *ssot_targets,
+            ],
             requires=['docs_ssot_md'],
         ),
         _make_step(

@@ -142,6 +142,19 @@ def test_role_scout_runs_graph_and_abstraction_steps(monkeypatch, tmp_path: Path
     )
 
 
+def test_role_scout_reuses_artifacts_when_discovery_disabled(tmp_path: Path):
+    result = orchestrator._role_scout(  # noqa: SLF001
+        {
+            'root': tmp_path,
+            'dry_run': True,
+            'enable_opportunity_discovery': False,
+        }
+    )
+    assert result['status'] == 'ok'
+    assert result['mode'] == 'artifacts_reuse'
+    assert result['commands'] == []
+
+
 def test_build_executor_command_scheduled_skips_heavy_stages():
     command = orchestrator._build_executor_command(  # noqa: SLF001
         {
@@ -225,15 +238,28 @@ def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
     assert '--auto-sync-refactor-tasks' not in second
 
 
-def test_role_verifier_scheduled_mode_skips_ci_pipeline(tmp_path: Path):
+def test_role_verifier_scheduled_mode_skips_ci_pipeline(monkeypatch, tmp_path: Path):
     verify_report_path = tmp_path / 'var' / 'artifacts' / 'autonomy' / 'verify_report.json'
+    artifact_root = tmp_path / 'var' / 'artifacts' / 'autonomy'
     context = {
         'root': tmp_path,
+        'artifact_root': artifact_root,
         'verify_report_path': verify_report_path,
         'verify_mode': 'fast',
         'executor_mode': 'scheduled',
+        'baseline_changed': ['a.py'],
+        'baseline_diff_stats': {'a.py': {'added': 1, 'removed': 0}},
         'dry_run': True,
     }
+    monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py'])
+    monkeypatch.setattr(
+        orchestrator,
+        '_git_diff_numstat',
+        lambda _root: {
+            'a.py': {'added': 3, 'removed': 0},
+            'b.py': {'added': 2, 'removed': 0},
+        },
+    )
     result = orchestrator._role_verifier(context)  # noqa: SLF001
     assert result['exit_code'] == 0
     payload = json.loads(verify_report_path.read_text(encoding='utf-8'))
@@ -242,7 +268,26 @@ def test_role_verifier_scheduled_mode_skips_ci_pipeline(tmp_path: Path):
     assert len(commands) == 1
     first = str(commands[0].get('command', []))
     assert 'scripts.maintenance.run_diff_validation' in first
+    assert '--tests-changed-files-manifest' in first
+    assert payload.get('tests_changed_files_count') == 2
+    manifest_path = Path(payload.get('tests_changed_files_manifest'))
+    assert manifest_path.exists()
+    assert manifest_path.read_text(encoding='utf-8').splitlines() == ['a.py', 'b.py']
     assert payload.get('ci_pipeline_skipped') is True
+
+
+def test_collect_cycle_delta_paths_includes_incremental_changes():
+    delta = orchestrator._collect_cycle_delta_paths(  # noqa: SLF001
+        baseline_changed=['docs/a.md', 'scripts/x.py'],
+        baseline_diff_stats={'docs/a.md': {'added': 10, 'removed': 1}},
+        current_changed=['docs/a.md', 'scripts/x.py', 'packages/di-effect-tooling/src/a.py'],
+        current_diff_stats={
+            'docs/a.md': {'added': 10, 'removed': 1},
+            'scripts/x.py': {'added': 5, 'removed': 0},
+            'packages/di-effect-tooling/src/a.py': {'added': 2, 'removed': 0},
+        },
+    )
+    assert delta == ['packages/di-effect-tooling/src/a.py', 'scripts/x.py']
 
 
 def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):

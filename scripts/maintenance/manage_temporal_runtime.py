@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import math
 import time
 from datetime import datetime
 from datetime import timezone
@@ -54,6 +55,7 @@ _DEFAULTS = SimpleNamespace(
     max_dispatch_rows=50,
     max_dispatch_age_hours=24,
     max_running_workflows=5,
+    max_timed_out_workflows=0,
     max_submission_failure_rate=0.20,
     docker_timeout_seconds=120,
     require_running=True,
@@ -105,6 +107,12 @@ def run(
         min=0,
         help='Doctor fails when Running workflow count exceeds this threshold.',
     ),
+    max_timed_out_workflows: int = typer.Option(
+        _DEFAULTS.max_timed_out_workflows,
+        '--max-timed-out-workflows',
+        min=0,
+        help='Doctor fails when TimedOut workflow count exceeds this threshold.',
+    ),
     max_submission_failure_rate: float = typer.Option(
         _DEFAULTS.max_submission_failure_rate,
         '--max-submission-failure-rate',
@@ -143,6 +151,7 @@ def run(
         max_dispatch_rows=max_dispatch_rows,
         max_dispatch_age_hours=max_dispatch_age_hours,
         max_running_workflows=max_running_workflows,
+        max_timed_out_workflows=max_timed_out_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
         docker_timeout_seconds=docker_timeout_seconds,
         require_running=require_running,
@@ -190,6 +199,10 @@ def _run(args: SimpleNamespace) -> int:
     max_running_workflows = max(
         0,
         int(getattr(args, 'max_running_workflows', _DEFAULTS.max_running_workflows)),
+    )
+    max_timed_out_workflows = max(
+        0,
+        int(getattr(args, 'max_timed_out_workflows', _DEFAULTS.max_timed_out_workflows)),
     )
     max_submission_failure_rate = float(
         getattr(args, 'max_submission_failure_rate', _DEFAULTS.max_submission_failure_rate)
@@ -273,6 +286,10 @@ def _run(args: SimpleNamespace) -> int:
             if running_workflows > max_running_workflows:
                 issues.append('temporal_running_workflows_exceeded')
                 exit_code = max(exit_code, 1)
+            timed_out_workflows = int(dispatch_summary.get('timed_out_count', 0) or 0)
+            if timed_out_workflows > max_timed_out_workflows:
+                issues.append('temporal_timed_out_workflows_exceeded')
+                exit_code = max(exit_code, 1)
 
             submitted_count = int(dispatch_summary.get('submitted_count', 0) or 0)
             submission_failure_count = int(dispatch_summary.get('submission_failure_count', 0) or 0)
@@ -308,12 +325,13 @@ def _run(args: SimpleNamespace) -> int:
         'dispatch_summary': dispatch_summary,
         'doctor_thresholds': {
             'max_running_workflows': max_running_workflows,
+            'max_timed_out_workflows': max_timed_out_workflows,
             'max_submission_failure_rate': max_submission_failure_rate,
         },
     }
     _write_json(report_path, payload)
     emit_line(
-        'Temporal action={0} exit_code={1} all_required_running={2} all_required_healthy={3} cluster_checked={4} cluster_healthy={5} dispatch_rows={6} running_workflows={7}'.format(
+        'Temporal action={0} exit_code={1} all_required_running={2} all_required_healthy={3} cluster_checked={4} cluster_healthy={5} dispatch_rows={6} running_workflows={7} timed_out_workflows={8}'.format(
             action,
             exit_code,
             bool(status.get('all_required_running')),
@@ -322,6 +340,7 @@ def _run(args: SimpleNamespace) -> int:
             bool(cluster_health.get('healthy')),
             int(dispatch_summary.get('rows_analyzed', 0) or 0),
             int(dispatch_summary.get('workflow_status_counts', {}).get('Running', 0) or 0),
+            int(dispatch_summary.get('timed_out_count', 0) or 0),
         )
     )
     return int(exit_code)
@@ -664,6 +683,11 @@ def _collect_dispatch_summary(  # noqa: PLR0913
         'submission_failure_count': 0,
         'submission_failure_reasons': {},
         'workflow_status_counts': {},
+        'workflow_status_counts_by_job': {},
+        'timed_out_count': 0,
+        'timed_out_workflow_ids': [],
+        'workflow_duration_seconds': {'count': 0},
+        'workflow_duration_seconds_by_job': {},
         'workflows': [],
     }
     if not rows:
@@ -692,6 +716,7 @@ def _collect_dispatch_summary(  # noqa: PLR0913
 
     reason_counts: Dict[str, int] = {}
     workflow_ids: List[str] = []
+    workflow_sources: Dict[str, str] = {}
     submitted = 0
     submit_failures = 0
     for row in rows:
@@ -707,8 +732,15 @@ def _collect_dispatch_summary(  # noqa: PLR0913
         workflow_id = str(dispatch.get('workflow_id') or '').strip()
         if workflow_id and workflow_id not in workflow_ids:
             workflow_ids.append(workflow_id)
+        source_job_name = _extract_source_job_name(row)
+        if workflow_id and source_job_name and workflow_id not in workflow_sources:
+            workflow_sources[workflow_id] = source_job_name
 
     status_counts: Dict[str, int] = {}
+    status_counts_by_job: Dict[str, Dict[str, int]] = {}
+    timed_out_workflow_ids: List[str] = []
+    workflow_duration_values: List[float] = []
+    workflow_duration_values_by_job: Dict[str, List[float]] = {}
     workflows: List[Dict[str, object]] = []
     for workflow_id in workflow_ids:
         workflow = _probe_workflow_execution(
@@ -718,14 +750,37 @@ def _collect_dispatch_summary(  # noqa: PLR0913
             timeout_seconds=timeout_seconds,
             workflow_id=workflow_id,
         )
+        source_job_name = str(workflow_sources.get(workflow_id) or '').strip()
+        if source_job_name:
+            workflow['source_job_name'] = source_job_name
         status = str(workflow.get('status') or 'unknown')
         status_counts[status] = int(status_counts.get(status, 0)) + 1
+        job_name = source_job_name or 'unknown'
+        if job_name not in status_counts_by_job:
+            status_counts_by_job[job_name] = {}
+        job_counts = status_counts_by_job[job_name]
+        job_counts[status] = int(job_counts.get(status, 0)) + 1
+        if _is_timed_out_status(status):
+            timed_out_workflow_ids.append(str(workflow.get('workflow_id') or workflow_id))
+        duration_seconds = _workflow_duration_seconds(workflow)
+        if duration_seconds is not None:
+            workflow['duration_seconds'] = duration_seconds
+            workflow_duration_values.append(duration_seconds)
+            workflow_duration_values_by_job.setdefault(job_name, []).append(duration_seconds)
         workflows.append(workflow)
 
     summary['submitted_count'] = submitted
     summary['submission_failure_count'] = submit_failures
     summary['submission_failure_reasons'] = reason_counts
     summary['workflow_status_counts'] = status_counts
+    summary['workflow_status_counts_by_job'] = status_counts_by_job
+    summary['timed_out_count'] = len(timed_out_workflow_ids)
+    summary['timed_out_workflow_ids'] = timed_out_workflow_ids
+    summary['workflow_duration_seconds'] = _summarize_duration_seconds(workflow_duration_values)
+    summary['workflow_duration_seconds_by_job'] = {
+        job: _summarize_duration_seconds(values)
+        for job, values in workflow_duration_values_by_job.items()
+    }
     summary['workflows'] = workflows
     return summary
 
@@ -757,6 +812,63 @@ def _parse_utc_timestamp(raw: object) -> Optional[datetime]:
         except ValueError:
             continue
     return None
+
+
+def _extract_source_job_name(row: Dict[str, object]) -> str:
+    """Extract source job name from one dispatch row."""
+    if not isinstance(row, dict):
+        return ''
+    candidates = (
+        row.get('source_job_name'),
+        row.get('source_job'),
+        row.get('name'),
+    )
+    for value in candidates:
+        name = str(value or '').strip()
+        if name:
+            return name
+    return ''
+
+
+def _is_timed_out_status(status: str) -> bool:
+    """Return True when workflow status indicates timeout."""
+    token = ''.join(ch for ch in str(status or '').strip().lower() if ch.isalnum())
+    return token in {'timedout', 'timeout'}
+
+
+def _workflow_duration_seconds(workflow: Dict[str, object]) -> Optional[float]:
+    """Return workflow duration seconds when both start/close timestamps exist."""
+    if not isinstance(workflow, dict):
+        return None
+    started_at = _parse_utc_timestamp(workflow.get('start_time'))
+    closed_at = _parse_utc_timestamp(workflow.get('close_time'))
+    if started_at is None or closed_at is None:
+        return None
+    duration = (closed_at - started_at).total_seconds()
+    if duration < 0:
+        return None
+    return round(float(duration), 3)
+
+
+def _summarize_duration_seconds(values: Sequence[float]) -> Dict[str, object]:
+    """Summarize duration samples with robust percentiles."""
+    numbers = sorted(float(value) for value in values if float(value) >= 0.0)
+    if not numbers:
+        return {'count': 0}
+    count = len(numbers)
+    p50_index = int(math.ceil(0.50 * count) - 1)
+    p95_index = int(math.ceil(0.95 * count) - 1)
+    p50_index = min(max(p50_index, 0), count - 1)
+    p95_index = min(max(p95_index, 0), count - 1)
+    average = sum(numbers) / float(count)
+    return {
+        'count': count,
+        'min': round(numbers[0], 3),
+        'p50': round(numbers[p50_index], 3),
+        'p95': round(numbers[p95_index], 3),
+        'max': round(numbers[-1], 3),
+        'avg': round(average, 3),
+    }
 
 
 def _load_dispatch_rows(*, path: Path, max_rows: int) -> List[Dict[str, object]]:

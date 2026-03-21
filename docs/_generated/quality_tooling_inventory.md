@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-21T17:36:31Z
+- Generated at (UTC): 2026-03-21T20:37:23Z
 - Policy steps: 124
 - Policy tools: 115
 - Pre-commit hooks: 52
@@ -68,7 +68,7 @@
 | Check design doc counts                    | `scripts/sync/update_design_doc_counts.py`                  | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/sync/update_design_doc_counts.py --check`                                                                                                                                                     |
 | Check dev requirements                     | `scripts/generate/generate_dev_requirements.py`             | `full,scheduled`       | `packages,requirements`                        | `python scripts/generate/generate_dev_requirements.py --check`                                                                                                                                                |
 | Check doc anchors                          | `scripts/checks/check_doc_anchors.py`                       | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_anchors.py`                                                                                                                                                                  |
-| Check doc naming                           | `scripts/checks/check_doc_naming.py`                        | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_naming.py`                                                                                                                                                                   |
+| Check doc naming                           | `scripts/checks/check_doc_naming.py`                        | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_naming.py --root docs/ssot`                                                                                                                                                  |
 | Check doc placeholders                     | `scripts/maintenance/scan_placeholders.py`                  | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/maintenance/scan_placeholders.py --root docs/ssot`                                                                                                                                            |
 | Check doc registry                         | `scripts/checks/check_doc_registry.py`                      | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_registry.py`                                                                                                                                                                 |
 | Check docs toctree                         | `scripts/maintenance/generate_docs_toctree.py`              | `full,scheduled`       | `docs`                                         | `python scripts/maintenance/generate_docs_toctree.py --check`                                                                                                                                                 |

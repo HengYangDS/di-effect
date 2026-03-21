@@ -57,12 +57,16 @@ Runtime process inventory (container):
 
 Scheduler jobs (current):
 
-- `single_agent_cycle`
-- `learning_tune`
-- `learning_ingest`
-- `learning_memory_maintenance`
+- `single-agent-cycle`
+- `opportunity-discovery`
+- `learning-tune`
+- `learning-ingest`
+- `learning-memory-maintenance`
 - Managed Temporal schedule scope:
-  `single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance`.
+  `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
+- Responsibility split:
+  `single-agent-cycle` executes architect/executor/verifier/governor lanes in scheduled mode,
+  while `opportunity-discovery` runs scout discovery lanes (refactor + skill opportunities).
 - Temporal dispatch evidence path:
   `var/artifacts/autonomy/temporal_dispatch.jsonl`.
 

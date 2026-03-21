@@ -55,18 +55,28 @@ except Exception:  # pragma: no cover - runtime dependency
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 KNOWN_JOB_NAMES = (
-    'single_agent_cycle',
-    'learning_tune',
-    'learning_ingest',
-    'learning_memory_maintenance',
+    'single-agent-cycle',
+    'opportunity-discovery',
+    'learning-tune',
+    'learning-ingest',
+    'learning-memory-maintenance',
 )
-UNSUPPORTED_JOB_NAMES = ('single_agent_cycle_once',)
+UNSUPPORTED_JOB_NAMES = ('single-agent-cycle-once',)
 DEFAULT_ENABLED_JOB_NAMES = (
-    'single_agent_cycle',
-    'learning_tune',
-    'learning_ingest',
-    'learning_memory_maintenance',
+    'single-agent-cycle',
+    'opportunity-discovery',
+    'learning-tune',
+    'learning-ingest',
+    'learning-memory-maintenance',
 )
+_JOB_NAME_ALIASES = {
+    'single_agent_cycle': 'single-agent-cycle',
+    'single_agent_cycle_once': 'single-agent-cycle-once',
+    'opportunity_discovery': 'opportunity-discovery',
+    'learning_tune': 'learning-tune',
+    'learning_ingest': 'learning-ingest',
+    'learning_memory_maintenance': 'learning-memory-maintenance',
+}
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
 
 _DEFAULTS = SimpleNamespace(
@@ -84,6 +94,7 @@ _DEFAULTS = SimpleNamespace(
     cycle_dry_run=False,
     interval_minutes=30,
     enable_learning=True,
+    discovery_minutes=180,
     learning_minutes=180,
     execution_timeout_seconds=3600,
     start_timeout_seconds=10,
@@ -136,6 +147,11 @@ def run(  # noqa: PLR0913
     enable_learning: bool = typer.Option(
         _DEFAULTS.enable_learning,
         '--enable-learning/--disable-learning',
+    ),
+    discovery_minutes: int = typer.Option(
+        _DEFAULTS.discovery_minutes,
+        '--discovery-minutes',
+        min=1,
     ),
     learning_minutes: int = typer.Option(
         _DEFAULTS.learning_minutes,
@@ -195,6 +211,7 @@ def run(  # noqa: PLR0913
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
         enable_learning=enable_learning,
+        discovery_minutes=discovery_minutes,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
         start_timeout_seconds=start_timeout_seconds,
@@ -540,7 +557,7 @@ def _resolve_schedule_specs(
     args: SimpleNamespace,
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
     """Resolve desired schedule specs from runtime settings."""
-    selected_jobs = _parse_csv(str(args.temporal_jobs))
+    selected_jobs = _normalize_job_names(_parse_csv(str(args.temporal_jobs)))
     if not selected_jobs:
         selected_jobs = list(KNOWN_JOB_NAMES)
     selected_set = {name for name in selected_jobs if name}
@@ -552,39 +569,55 @@ def _resolve_schedule_specs(
         if name in selected_set:
             ignored_jobs.append({'job_name': name, 'reason': 'unsupported_in_periodic_schedule'})
 
-    if 'single_agent_cycle' in selected_set:
+    use_external_discovery = 'opportunity-discovery' in selected_set
+
+    if 'single-agent-cycle' in selected_set:
         specs.append(
             _schedule_spec(
                 args=args,
-                job_name='single_agent_cycle',
+                job_name='single-agent-cycle',
                 every_minutes=int(args.interval_minutes),
-                command=_build_cycle_command(args),
+                command=_build_cycle_command(
+                    args,
+                    disable_opportunity_discovery=use_external_discovery,
+                ),
             )
         )
+
+    if 'opportunity-discovery' in selected_set:
+        specs.append(
+            _schedule_spec(
+                args=args,
+                job_name='opportunity-discovery',
+                every_minutes=int(getattr(args, 'discovery_minutes', args.learning_minutes)),
+                command=_build_opportunity_discovery_command(args),
+            )
+        )
+
     if bool(args.enable_learning):
-        if 'learning_tune' in selected_set:
+        if 'learning-tune' in selected_set:
             specs.append(
                 _schedule_spec(
                     args=args,
-                    job_name='learning_tune',
+                    job_name='learning-tune',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_tune_command(),
                 )
             )
-        if 'learning_ingest' in selected_set:
+        if 'learning-ingest' in selected_set:
             specs.append(
                 _schedule_spec(
                     args=args,
-                    job_name='learning_ingest',
+                    job_name='learning-ingest',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_ingest_command(),
                 )
             )
-        if 'learning_memory_maintenance' in selected_set:
+        if 'learning-memory-maintenance' in selected_set:
             specs.append(
                 _schedule_spec(
                     args=args,
-                    job_name='learning_memory_maintenance',
+                    job_name='learning-memory-maintenance',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_memory_maintenance_command(),
                 )
@@ -616,13 +649,17 @@ def _all_managed_schedule_ids(args: SimpleNamespace) -> List[str]:
 def _schedule_id(args: SimpleNamespace, job_name: str) -> str:
     """Build deterministic schedule id."""
     prefix = str(args.schedule_prefix).strip().strip('-')
-    normalized_job = str(job_name).strip().replace('_', '-')
+    normalized_job = _normalize_job_name(job_name)
     if not prefix:
         return normalized_job
     return '{0}-{1}'.format(prefix, normalized_job)
 
 
-def _build_cycle_command(args: SimpleNamespace) -> List[str]:
+def _build_cycle_command(
+    args: SimpleNamespace,
+    *,
+    disable_opportunity_discovery: bool = False,
+) -> List[str]:
     """Build autonomy cycle command."""
     executor_mode = _resolve_cycle_executor_mode(str(getattr(args, 'cycle_executor_mode', '')))
     command = [
@@ -638,6 +675,30 @@ def _build_cycle_command(args: SimpleNamespace) -> List[str]:
         '--executor-mode',
         executor_mode,
         '--continue-on-failure',
+    ]
+    if bool(disable_opportunity_discovery):
+        command.append('--disable-opportunity-discovery')
+    if bool(args.cycle_dry_run):
+        command.append('--dry-run')
+    return command
+
+
+def _build_opportunity_discovery_command(args: SimpleNamespace) -> List[str]:
+    """Build dedicated scout-only discovery command."""
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.run_single_agent_orchestrator',
+        '--stage',
+        'scout',
+        '--profile',
+        str(args.profile).strip().lower(),
+        '--verify-mode',
+        'fast',
+        '--executor-mode',
+        'full',
+        '--continue-on-failure',
+        '--enable-opportunity-discovery',
     ]
     if bool(args.cycle_dry_run):
         command.append('--dry-run')
@@ -763,6 +824,26 @@ def _parse_csv(raw: str) -> List[str]:
         if item and item not in values:
             values.append(item)
     return values
+
+
+def _normalize_job_name(raw: str) -> str:
+    """Normalize one temporal job token to canonical kebab-case."""
+    raw_token = str(raw or '').strip().lower()
+    if not raw_token:
+        return ''
+    token = raw_token.replace('_', '-')
+    aliased = _JOB_NAME_ALIASES.get(raw_token, _JOB_NAME_ALIASES.get(token, token))
+    return str(aliased).strip().lower().replace('_', '-')
+
+
+def _normalize_job_names(values: Sequence[str]) -> List[str]:
+    """Normalize and dedupe job tokens in a stable order."""
+    rows: List[str] = []
+    for value in values:
+        normalized = _normalize_job_name(value)
+        if normalized and normalized not in rows:
+            rows.append(normalized)
+    return rows
 
 
 def _run_async(coro):  # type: ignore[no-untyped-def]

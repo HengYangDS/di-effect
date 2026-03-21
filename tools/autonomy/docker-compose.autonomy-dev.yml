@@ -80,10 +80,11 @@ services:
       AUTONOMY_VERIFY_MODE: ${AUTONOMY_VERIFY_MODE:-fast}
       AUTONOMY_CYCLE_EXECUTOR_MODE: ${AUTONOMY_CYCLE_EXECUTOR_MODE:-scheduled}
       AUTONOMY_INTERVAL_MINUTES: ${AUTONOMY_INTERVAL_MINUTES:-30}
+      AUTONOMY_DISCOVERY_MINUTES: ${AUTONOMY_DISCOVERY_MINUTES:-180}
       AUTONOMY_HEARTBEAT_SECONDS: ${AUTONOMY_HEARTBEAT_SECONDS:-45}
       AUTONOMY_LEARNING_MINUTES: ${AUTONOMY_LEARNING_MINUTES:-180}
       AUTONOMY_TEMPORAL_ENABLED: ${AUTONOMY_TEMPORAL_ENABLED:-true}
-      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
+      AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance}
       AUTONOMY_TEMPORAL_ADDRESS: ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233}
       AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-default}
       AUTONOMY_TEMPORAL_TASK_QUEUE: ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}
@@ -102,11 +103,12 @@ services:
         ${AUTONOMY_TEMPORAL_NAMESPACE:-default} --task-queue
         ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
         ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
-        ${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}
+        ${AUTONOMY_TEMPORAL_JOBS:-single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance}
         --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
         ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
         --cycle-executor-mode ${AUTONOMY_CYCLE_EXECUTOR_MODE:-scheduled}
-        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --learning-minutes
+        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --discovery-minutes
+        ${AUTONOMY_DISCOVERY_MINUTES:-180} --learning-minutes
         ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds
         ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-3600} --start-timeout-seconds
         3 --allow-missing --allow-paused

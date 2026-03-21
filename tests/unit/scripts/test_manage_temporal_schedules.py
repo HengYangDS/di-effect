@@ -31,9 +31,9 @@ def test_resolve_schedule_specs_filters_unsupported_once_job():
     args = _args(temporal_jobs='single_agent_cycle,single_agent_cycle_once')
     specs, ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
     names = [str(spec.get('job_name')) for spec in specs]
-    assert names == ['single_agent_cycle']
+    assert names == ['single-agent-cycle']
     assert ignored == [
-        {'job_name': 'single_agent_cycle_once', 'reason': 'unsupported_in_periodic_schedule'}
+        {'job_name': 'single-agent-cycle-once', 'reason': 'unsupported_in_periodic_schedule'}
     ]
 
 
@@ -43,7 +43,24 @@ def test_resolve_schedule_specs_respects_learning_flag():
         enable_learning=False,
     )
     specs, _ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
-    assert [str(spec.get('job_name')) for spec in specs] == ['single_agent_cycle']
+    assert [str(spec.get('job_name')) for spec in specs] == ['single-agent-cycle']
+
+
+def test_resolve_schedule_specs_external_discovery_disables_inline_scout():
+    args = _args(temporal_jobs='single-agent-cycle,opportunity-discovery', discovery_minutes=240)
+    specs, _ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
+    assert [str(spec.get('job_name')) for spec in specs] == [
+        'single-agent-cycle',
+        'opportunity-discovery',
+    ]
+    cycle = specs[0]
+    discovery = specs[1]
+    cycle_command = list(cycle.get('command') or [])
+    discovery_command = list(discovery.get('command') or [])
+    assert '--disable-opportunity-discovery' in cycle_command
+    assert '--stage' in discovery_command
+    assert 'scout' in discovery_command
+    assert int(discovery.get('every_minutes') or 0) == 240
 
 
 def test_build_payload_summary_counts():
@@ -110,6 +127,7 @@ def test_build_cycle_command_includes_executor_mode():
     assert '--cycle-executor-mode' not in command
     assert '--executor-mode' in command
     assert 'scheduled' in command
+    assert '--disable-opportunity-discovery' not in command
 
 
 def test_resolve_catchup_window_seconds_caps_to_execution_timeout():

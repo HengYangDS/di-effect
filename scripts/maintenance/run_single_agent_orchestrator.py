@@ -62,6 +62,7 @@ _DEFAULTS = SimpleNamespace(
     require_decision_spec_coverage=False,
     auto_rollback_on_governor_failure=False,
     rollback_command_timeout_seconds=30,
+    enable_opportunity_discovery=True,
     continue_on_failure=True,
     commit=False,
     commit_message='chore(autonomous): single-agent cycle',
@@ -181,6 +182,11 @@ def run(  # noqa: PLR0913
         min=1,
         help='Timeout seconds for rollback command when auto rollback is enabled.',
     ),
+    enable_opportunity_discovery: bool = typer.Option(
+        _DEFAULTS.enable_opportunity_discovery,
+        '--enable-opportunity-discovery/--disable-opportunity-discovery',
+        help='Enable scout-stage discovery commands for refactor/skill opportunities.',
+    ),
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
@@ -237,6 +243,7 @@ def run(  # noqa: PLR0913
         require_decision_spec_coverage=require_decision_spec_coverage,
         auto_rollback_on_governor_failure=auto_rollback_on_governor_failure,
         rollback_command_timeout_seconds=rollback_command_timeout_seconds,
+        enable_opportunity_discovery=enable_opportunity_discovery,
         continue_on_failure=continue_on_failure,
         commit=commit,
         commit_message=commit_message,
@@ -317,6 +324,7 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'require_decision_spec_coverage': bool(args.require_decision_spec_coverage),
         'auto_rollback_on_governor_failure': bool(args.auto_rollback_on_governor_failure),
         'rollback_command_timeout_seconds': int(args.rollback_command_timeout_seconds),
+        'enable_opportunity_discovery': bool(getattr(args, 'enable_opportunity_discovery', True)),
         'continue_on_failure': bool(args.continue_on_failure),
         'commit': bool(args.commit),
         'commit_message': str(args.commit_message),
@@ -399,6 +407,27 @@ def _resolve_roles(stage: str, *, executor_mode: str = 'full') -> List[str]:
 
 def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
     """Discover opportunities and write scout artifact references."""
+    artifacts = {
+        'refactor_opportunities': 'var/artifacts/refactor/opportunities.json',
+        'refactor_graph_index': 'var/artifacts/refactor/graph_index.json',
+        'abstraction_recommendations_json': (
+            'var/artifacts/refactor/abstraction_recommendations.json'
+        ),
+        'abstraction_recommendations_markdown': (
+            'var/artifacts/refactor/abstraction_recommendations.md'
+        ),
+        'skill_opportunities': 'var/artifacts/skills/opportunities.json',
+    }
+    if not bool(context.get('enable_opportunity_discovery', True)):
+        return {
+            'role': 'scout',
+            'status': 'ok',
+            'exit_code': 0,
+            'mode': 'artifacts_reuse',
+            'commands': [],
+            'artifacts': artifacts,
+        }
+
     root = context['root']
     commands = [
         [sys.executable, '-m', 'scripts.maintenance.discover_refactor_opportunities'],
@@ -412,18 +441,9 @@ def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
         'role': 'scout',
         'status': 'ok' if exit_code == 0 else 'failed',
         'exit_code': exit_code,
+        'mode': 'discovery',
         'commands': results,
-        'artifacts': {
-            'refactor_opportunities': 'var/artifacts/refactor/opportunities.json',
-            'refactor_graph_index': 'var/artifacts/refactor/graph_index.json',
-            'abstraction_recommendations_json': (
-                'var/artifacts/refactor/abstraction_recommendations.json'
-            ),
-            'abstraction_recommendations_markdown': (
-                'var/artifacts/refactor/abstraction_recommendations.md'
-            ),
-            'skill_opportunities': 'var/artifacts/skills/opportunities.json',
-        },
+        'artifacts': artifacts,
     }
 
 

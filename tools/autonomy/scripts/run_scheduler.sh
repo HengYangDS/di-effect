@@ -6,10 +6,11 @@ CYCLE_STAGE="${AUTONOMY_CYCLE_STAGE:-full}"
 VERIFY_MODE="${AUTONOMY_VERIFY_MODE:-fast}"
 CYCLE_EXECUTOR_MODE="${AUTONOMY_CYCLE_EXECUTOR_MODE:-scheduled}"
 INTERVAL_MINUTES="${AUTONOMY_INTERVAL_MINUTES:-30}"
+DISCOVERY_MINUTES="${AUTONOMY_DISCOVERY_MINUTES:-180}"
 LEARNING_MINUTES="${AUTONOMY_LEARNING_MINUTES:-180}"
 LEARNING_ENABLED="${AUTONOMY_ENABLE_LEARNING:-true}"
 TEMPORAL_ENABLED="${AUTONOMY_TEMPORAL_ENABLED:-true}"
-TEMPORAL_JOBS="${AUTONOMY_TEMPORAL_JOBS:-single_agent_cycle,learning_tune,learning_ingest,learning_memory_maintenance}"
+TEMPORAL_JOBS="${AUTONOMY_TEMPORAL_JOBS:-single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance}"
 TEMPORAL_ADDRESS="${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233}"
 TEMPORAL_NAMESPACE="${AUTONOMY_TEMPORAL_NAMESPACE:-default}"
 TEMPORAL_TASK_QUEUE="${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}"
@@ -48,6 +49,7 @@ while true; do
     --verify-mode "${VERIFY_MODE}" \
     --cycle-executor-mode "${CYCLE_EXECUTOR_MODE}" \
     --interval-minutes "${INTERVAL_MINUTES}" \
+    --discovery-minutes "${DISCOVERY_MINUTES}" \
     "${LEARNING_FLAG}" \
     --learning-minutes "${LEARNING_MINUTES}" \
     --execution-timeout-seconds "${TEMPORAL_EXECUTION_TIMEOUT_SECONDS}" \

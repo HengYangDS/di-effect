@@ -69,7 +69,7 @@ Temporal lifecycle:
 
 ```bash
 python -m scripts.maintenance.manage_temporal_runtime start
-python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status
+python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-timed-out-workflows 0
 python -m scripts.maintenance.manage_temporal_runtime recover --require-running --require-healthy
 python -m scripts.maintenance.manage_temporal_runtime stop
 ```
@@ -125,7 +125,8 @@ Primary scaling knobs:
 
 - Increase worker replica count (`temporal-worker`) for queue throughput.
 - Separate heavy lanes into dedicated task queues when contention appears.
-- Tune schedule intervals per lane (`single_agent_cycle`, `learning_*`) rather than adding host timers.
+- Tune schedule intervals per lane (`single-agent-cycle`, `opportunity-discovery`, `learning-*`)
+  rather than adding host timers.
 - Enforce failure-rate and running-workflow thresholds via `manage_temporal_runtime doctor`.
 
 Preferred modernization path:

@@ -374,3 +374,62 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
     )
     code = module._run(args)  # noqa: SLF001
     assert code == 1
+
+
+def test_run_doctor_fails_when_timed_out_workflow_threshold_exceeded(
+    monkeypatch, tmp_path: Path
+) -> None:
+    compose_file = tmp_path / 'docker-compose.yml'
+    compose_file.write_text('services: {}\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_probe_docker', lambda **kwargs: {'available': True})  # noqa: ARG005
+    monkeypatch.setattr(module, '_dispatch_action', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
+    monkeypatch.setattr(
+        module,
+        '_collect_status',
+        lambda **kwargs: {  # noqa: ARG005
+            'all_required_running': True,
+            'all_required_healthy': True,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_dispatch_summary',
+        lambda **kwargs: {  # noqa: ARG005
+            'rows_analyzed': 4,
+            'submitted_count': 4,
+            'submission_failure_count': 0,
+            'submission_failure_reasons': {},
+            'workflow_status_counts': {'TimedOut': 2},
+            'timed_out_count': 2,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_cluster_health',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+        },
+    )
+    args = SimpleNamespace(
+        action='doctor',
+        compose_file='docker-compose.yml',
+        env_file='',
+        project_name='demo',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
+        report_path='temporal-report.json',
+        dispatch_report_path='temporal-dispatch.jsonl',
+        max_dispatch_rows=50,
+        max_running_workflows=10,
+        max_timed_out_workflows=1,
+        max_submission_failure_rate=0.4,
+        docker_timeout_seconds=10,
+        require_running=True,
+        require_healthy=True,
+        probe_cluster_health=True,
+        probe_workflow_status=True,
+    )
+    code = module._run(args)  # noqa: SLF001
+    assert code == 1

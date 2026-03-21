@@ -79,6 +79,7 @@ _DEFAULTS = SimpleNamespace(
     cycle_dry_run=manage_temporal_schedules._DEFAULTS.cycle_dry_run,
     interval_minutes=manage_temporal_schedules._DEFAULTS.interval_minutes,
     enable_learning=manage_temporal_schedules._DEFAULTS.enable_learning,
+    discovery_minutes=manage_temporal_schedules._DEFAULTS.discovery_minutes,
     learning_minutes=manage_temporal_schedules._DEFAULTS.learning_minutes,
     execution_timeout_seconds=manage_temporal_schedules._DEFAULTS.execution_timeout_seconds,
     start_timeout_seconds=manage_temporal_schedules._DEFAULTS.start_timeout_seconds,
@@ -128,6 +129,11 @@ def run(  # noqa: PLR0913
     enable_learning: bool = typer.Option(
         _DEFAULTS.enable_learning,
         '--enable-learning/--disable-learning',
+    ),
+    discovery_minutes: int = typer.Option(
+        _DEFAULTS.discovery_minutes,
+        '--discovery-minutes',
+        min=1,
     ),
     learning_minutes: int = typer.Option(
         _DEFAULTS.learning_minutes,
@@ -211,6 +217,7 @@ def run(  # noqa: PLR0913
         cycle_dry_run=cycle_dry_run,
         interval_minutes=interval_minutes,
         enable_learning=enable_learning,
+        discovery_minutes=discovery_minutes,
         learning_minutes=learning_minutes,
         execution_timeout_seconds=execution_timeout_seconds,
         start_timeout_seconds=start_timeout_seconds,
@@ -381,6 +388,13 @@ def _run_temporal_action(
     temporal_args.cycle_dry_run = bool(args.cycle_dry_run)
     temporal_args.interval_minutes = int(args.interval_minutes)
     temporal_args.enable_learning = bool(args.enable_learning)
+    temporal_args.discovery_minutes = int(
+        getattr(
+            args,
+            'discovery_minutes',
+            getattr(manage_temporal_schedules._DEFAULTS, 'discovery_minutes', 180),
+        )
+    )
     temporal_args.learning_minutes = int(args.learning_minutes)
     temporal_args.execution_timeout_seconds = int(args.execution_timeout_seconds)
     temporal_args.start_timeout_seconds = int(args.start_timeout_seconds)
@@ -436,8 +450,13 @@ def _run_doctor(  # noqa: PLR0913
     audit_defaults = dict(vars(audit_process_lifecycle._DEFAULTS))
     audit_args = SimpleNamespace(**audit_defaults)
     audit_args.strict = bool(strict_audit)
-    audit_code = int(audit_process_lifecycle._run(audit_args))  # noqa: SLF001
+    audit_ran = bool(strict_audit)
+    audit_code = int(audit_process_lifecycle._run(audit_args)) if audit_ran else 0  # noqa: SLF001
     audit_snapshot = _read_audit_snapshot(audit_args)
+    if not isinstance(audit_snapshot, dict):
+        audit_snapshot = {}
+    audit_snapshot.setdefault('strict', bool(strict_audit))
+    audit_snapshot.setdefault('ran', audit_ran)
 
     cleanup = _mcp_cleanup(clean=cleanup_mcp)
 
@@ -457,7 +476,7 @@ def _run_doctor(  # noqa: PLR0913
                 issues.append('host_windows_scheduler_tasks_detected')
     if bool(require_startup):
         issues.append('host_startup_registration_forbidden_docker_only_policy')
-    if int(audit_code) != 0:
+    if bool(strict_audit) and int(audit_code) != 0:
         issues.append('process_lifecycle_audit_failed')
     if int(cleanup.get('exit_code', 0)) != 0:
         issues.append('mcp_cleanup_failed')
@@ -478,6 +497,7 @@ def _run_doctor(  # noqa: PLR0913
         'scheduler_status': scheduler_status,
         'windows_scheduler_tasks': windows_scheduler_tasks,
         'audit_exit_code': audit_code,
+        'audit_ran': audit_ran,
         'audit_snapshot': audit_snapshot,
         'mcp_cleanup': cleanup,
     }

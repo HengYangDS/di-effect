@@ -48,6 +48,10 @@ Scheduling note:
   `python -m scripts.maintenance.manage_temporal_schedules`.
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
   forbidden for runtime ownership and treated as residue cleanup only.
+- Managed job naming is canonical kebab-case:
+  `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
+- `opportunity-discovery` owns scout discovery for refactor/skill opportunities; scheduled
+  `single-agent-cycle` reuses artifacts instead of re-running scout discovery.
 - Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
   retention maintenance.
 
@@ -121,7 +125,9 @@ Canonical scheduler command:
 
 ```bash
 python -m scripts.maintenance.manage_temporal_schedules apply \
-  --profile daily --cycle-stage full --verify-mode fast
+  --profile daily --cycle-stage full --verify-mode fast \
+  --temporal-jobs single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance \
+  --discovery-minutes 180 --learning-minutes 180
 ```
 
 Policy note:
@@ -157,6 +163,8 @@ Docker runtime substrate:
   - `gate-security`: security scans (for example `gitleaks`).
 - `execution_boundary.toml` defines recipe-to-service mapping; boundary checks fail when a recipe
   runs on a non-canonical gate service.
+- OpenSpec is an on-demand CLI/toolchain capability inside gate/runtime images; it is not a
+  dedicated always-on Docker service in the autonomy runtime topology.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
 - Type-check toolchain in image includes `mypy` + supplemental `ty` (`ty` lane requires Python
