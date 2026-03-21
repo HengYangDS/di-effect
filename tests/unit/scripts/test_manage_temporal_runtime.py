@@ -143,6 +143,17 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
             'not_applicable': False,
         },
     )
+    monkeypatch.setattr(
+        module,
+        '_probe_task_queue_pollers',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+            'workflow_poller_count': 1,
+            'activity_poller_count': 1,
+        },
+    )
     args = SimpleNamespace(
         action='doctor',
         compose_file='docker-compose.yml',
@@ -298,6 +309,17 @@ def test_run_doctor_fails_when_running_workflow_threshold_exceeded(
             'not_applicable': False,
         },
     )
+    monkeypatch.setattr(
+        module,
+        '_probe_task_queue_pollers',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+            'workflow_poller_count': 1,
+            'activity_poller_count': 1,
+        },
+    )
     args = SimpleNamespace(
         action='doctor',
         compose_file='docker-compose.yml',
@@ -353,6 +375,17 @@ def test_run_doctor_fails_when_submission_failure_rate_exceeded(
             'checked': True,
             'healthy': True,
             'not_applicable': False,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_task_queue_pollers',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+            'workflow_poller_count': 1,
+            'activity_poller_count': 1,
         },
     )
     args = SimpleNamespace(
@@ -411,6 +444,85 @@ def test_run_doctor_fails_when_timed_out_workflow_threshold_exceeded(
             'checked': True,
             'healthy': True,
             'not_applicable': False,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_task_queue_pollers',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+            'workflow_poller_count': 1,
+            'activity_poller_count': 1,
+        },
+    )
+    args = SimpleNamespace(
+        action='doctor',
+        compose_file='docker-compose.yml',
+        env_file='',
+        project_name='demo',
+        required_services='temporal-postgres,temporal,temporal-ui,temporal-worker',
+        report_path='temporal-report.json',
+        dispatch_report_path='temporal-dispatch.jsonl',
+        max_dispatch_rows=50,
+        max_running_workflows=10,
+        max_timed_out_workflows=1,
+        max_submission_failure_rate=0.4,
+        docker_timeout_seconds=10,
+        require_running=True,
+        require_healthy=True,
+        probe_cluster_health=True,
+        probe_workflow_status=True,
+    )
+    code = module._run(args)  # noqa: SLF001
+    assert code == 1
+
+
+def test_run_doctor_fails_when_task_queue_pollers_insufficient(monkeypatch, tmp_path: Path) -> None:
+    compose_file = tmp_path / 'docker-compose.yml'
+    compose_file.write_text('services: {}\n', encoding='utf-8')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_probe_docker', lambda **kwargs: {'available': True})  # noqa: ARG005
+    monkeypatch.setattr(module, '_dispatch_action', lambda **kwargs: {'exit_code': 0, 'issues': []})  # noqa: ARG005
+    monkeypatch.setattr(
+        module,
+        '_collect_status',
+        lambda **kwargs: {  # noqa: ARG005
+            'all_required_running': True,
+            'all_required_healthy': True,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_dispatch_summary',
+        lambda **kwargs: {  # noqa: ARG005
+            'rows_analyzed': 0,
+            'submitted_count': 0,
+            'submission_failure_count': 0,
+            'submission_failure_reasons': {},
+            'workflow_status_counts': {},
+            'timed_out_count': 0,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_cluster_health',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': True,
+            'not_applicable': False,
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_probe_task_queue_pollers',
+        lambda **kwargs: {  # noqa: ARG005
+            'checked': True,
+            'healthy': False,
+            'not_applicable': False,
+            'workflow_poller_count': 0,
+            'activity_poller_count': 0,
         },
     )
     args = SimpleNamespace(

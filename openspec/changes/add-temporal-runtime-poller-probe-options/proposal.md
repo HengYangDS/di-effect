@@ -14,6 +14,8 @@ In scope:
   - Add CLI options for Temporal address and task queue probe controls.
   - Add minimum workflow/activity poller thresholds.
   - Thread new options into runtime execution args.
+- `tests/unit/scripts/test_manage_temporal_runtime.py`
+  - Extend doctor-path tests to cover task queue poller probe behavior and related threshold failures.
 
 Out of scope:
 
