@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0005-quality-tooling-baseline
 status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Raise coverage for diagnostics, error context handling, path scanning, and law helpers.
 links:
-  decision: openspec/decisions/active/0008-openspec-only-sdd-toolchain.md
+  decision: docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md
   change: openspec/changes/archive/2026-02/2026-02-24-ci-benchmark-observability.md
 ssot_refs: []
 ---

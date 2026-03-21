@@ -1,8 +1,8 @@
 # Spec Workflow (OpenSpec)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-21
-- **Decision**: `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
+- **Last Updated**: 2026-03-22
+- **Decision**: `docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -23,15 +23,15 @@ A previously listed competing SDD workflow (DEC-0005) was **never used** and has
 ## Scope
 
 - Applies to repo-local OpenSpec surface under `openspec/`.
-- Complements SSOT/ADR as the authoritative source for architecture decisions.
+- Architecture decisions live in `docs/ssot/adr/` (not in `openspec/`).
 - CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
   AI-assistant-driven bridge.
 
 Boundary notes:
 
-1. OpenSpec official default layout is `openspec/specs/` and `openspec/changes/`.
-1. This repo extends the OpenSpec surface with `openspec/decisions/` for local decision records.
+1. OpenSpec official layout: `openspec/specs/` (domain-organized) and `openspec/changes/` (folder-per-change).
 1. `openspec/` is the only accepted spec-delta root.
+1. Decisions are **not** part of the OpenSpec surface — they live in `docs/ssot/adr/`.
 
 Execution notes:
 
@@ -119,9 +119,30 @@ specs        design
 
 Dependencies are enablers, not gates. You can skip `design` if not needed.
 
+### Spec Format (Domain Specs)
+
+Domain specs live at `openspec/specs/<domain>/spec.md` and use Requirements/Scenarios:
+
+```markdown
+# <Domain> Specification
+
+## Purpose
+High-level description of the domain.
+
+## Requirements
+
+### Requirement: <Name>
+The system MUST/SHALL/SHOULD <behavior>.
+
+#### Scenario: <Name>
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <expected result>
+```
+
 ### Delta Spec Format
 
-Delta specs use sections to indicate the type of change:
+Delta specs inside change folders use sections to indicate the type of change:
 
 ```markdown
 # Delta for <Domain>
@@ -160,44 +181,29 @@ Most changes should stay in Lite mode.
 
 ---
 
-## Repo-Local Extensions
-
-This project extends the standard OpenSpec layout with:
-
-1. **`openspec/decisions/`**: Local decision records (lightweight ADRs) that complement
-   `docs/ssot/adr/`. Use for tooling/process decisions that don't warrant a full SSOT ADR.
-
-2. **Front-matter metadata**: All specs, changes, and decisions include YAML front-matter with
-   `id`, `status`, `owner`, `date`, `summary`, `links`, and `ssot_refs` for traceability.
-
-3. **Repo-local validation gate**: `scripts/checks/check_spec_deltas.py` enforces that code
-   changes include at least one spec delta in `openspec/specs/active/`, `openspec/changes/active/`,
-   or `openspec/decisions/active/`.
-
----
-
 ## Templates
 
-- `openspec/specs/template.md` — spec content.
-- `openspec/changes/template.md` — implementation deltas and validation notes.
-- `openspec/decisions/template.md` — durable choices.
+- `openspec/specs/template.md` — domain spec structure (Requirements/Scenarios).
+- `openspec/changes/template.md` — change folder structure and artifact templates.
 
 ---
 
 ## Validation Gates
 
-- Spec delta check enforces at least one spec artifact accompanies code changes.
-- Promote architecture boundary changes to SSOT ADRs.
+- `check_spec_deltas` enforces that code changes include at least one spec artifact
+  in `openspec/specs/<domain>/spec.md` or `openspec/changes/<slug>/`.
+- Domain specs are validated for `## Purpose`, `### Requirement:`, and `#### Scenario:` sections.
+- Change folders are validated for `proposal.md` existence.
+- Delta specs are validated for `## ADDED/MODIFIED/REMOVED Requirements` sections.
 
 ---
 
 ## Storage Rules
 
-- All spec artifacts remain repo-local under `openspec/specs/`, `openspec/changes/`,
-  and `openspec/decisions/`.
-- Root folders are control surfaces; active artifacts belong under `active/`.
-- Archived artifacts move to `archive/` with date prefix.
-- External tooling output is acceptable only if committed into those folders.
+- Domain specs: `openspec/specs/<domain>/spec.md` (one per domain).
+- Active changes: `openspec/changes/<slug>/` (folder per change).
+- Archived changes: `openspec/changes/archive/<date-slug>/` (preserves full context).
+- Decisions: `docs/ssot/adr/` (not in `openspec/`).
 
 ---
 
@@ -225,8 +231,8 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
-- `openspec/decisions/active/0001-open-spec-governance.md`
+- `docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md`
+- `docs/ssot/adr/DEC-0001-open-spec-governance.md`
 - `openspec/specs/README.md`
 - https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
 - https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md

@@ -1,10 +1,10 @@
----
+﻿---
 id: DEC-0005-superseded-sdd-tooling-selection
 status: superseded
 owner: architecture-committee
 date: 2026-02-23
 summary: Historical SDD tooling selection retained only for audit traceability.
-superseded_by: openspec/decisions/active/0008-openspec-only-sdd-toolchain.md
+superseded_by: docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md
 links:
   change: openspec/changes/archive/2026-02/2026-02-23-spec-tooling-decision.md
 ssot_refs:
@@ -37,5 +37,5 @@ contract and optional SpecFact adapter path.
 ---
 ## Evidence
 
-1. `openspec/decisions/active/0008-openspec-only-sdd-toolchain.md`
+1. `docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md`
 2. `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`

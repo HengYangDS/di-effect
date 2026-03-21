@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0007-enterprise-agentic-collaboration-platform
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Define a Docker-first, GitLab-first, IDE-agnostic operating model for human + multi-agent collaboration.
 links:
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  decision: docs/ssot/adr/DEC-0006-enterprise-agentic-control-plane.md
   change: openspec/changes/active/2026-03-08-enterprise-agentic-doc-first-cutover-plan.md
 ssot_refs:
   - docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md

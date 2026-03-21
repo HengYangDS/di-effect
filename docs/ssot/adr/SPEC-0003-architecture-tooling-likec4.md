@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0003-architecture-tooling-likec4
 status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt LikeC4 CLI for architecture modeling with Mermaid export.
 links:
-  decision: openspec/decisions/active/0003-architecture-tooling-likec4.md
+  decision: docs/ssot/adr/DEC-0003-architecture-tooling-likec4.md
   change: openspec/changes/archive/2026-02/2026-02-23-architecture-tooling.md
 ssot_refs: []
 ---

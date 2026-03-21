@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0004-architecture-checks-python
 status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Add an import-boundary check aligned with core/compat separation.
 links:
-  decision: openspec/decisions/active/0004-architecture-checks-python.md
+  decision: docs/ssot/adr/DEC-0004-architecture-checks-python.md
   change: openspec/changes/archive/2026-02/2026-02-23-architecture-checks.md
 ssot_refs: []
 ---

@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0008-provider-boundary-and-control-plane-lock
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Define provider-readiness and authority-lock execution contracts for provider boundary productionization and GitLab-first single-master control.
 links:
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/ssot/adr/DEC-0007-provider-boundary-and-single-master-enforcement.md
   change: openspec/changes/active/2026-03-08-provider-readiness-authority-lock-doc-first-implementation-pack.md
 ssot_refs:
   - docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md

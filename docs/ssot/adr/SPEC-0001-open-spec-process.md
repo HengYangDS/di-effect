@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0001-open-spec-process
 status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Provide a minimal, repo-local spec workflow that complements SSOT/ADR.
 links:
-  decision: openspec/decisions/active/0001-open-spec-governance.md
+  decision: docs/ssot/adr/DEC-0001-open-spec-governance.md
   change:
 ssot_refs: []
 ---

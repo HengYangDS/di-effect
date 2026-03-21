@@ -1,11 +1,11 @@
----
+﻿---
 id: SPEC-0002-architecture-tooling-structurizr
 status: accepted
 owner: unassigned
 date: 2026-03-08
 summary: Adopt a single architecture modeling tool that exports to Mermaid for docs and reviews.
 links:
-  decision: openspec/decisions/active/0002-architecture-tooling-structurizr.md
+  decision: docs/ssot/adr/DEC-0002-architecture-tooling-structurizr.md
   change: openspec/changes/archive/2026-02/2026-02-23-architecture-tooling.md
 ssot_refs: []
 ---
