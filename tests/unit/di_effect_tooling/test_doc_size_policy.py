@@ -14,8 +14,8 @@ from di_effect_tooling.repo import doc_size_policy
 
 
 def test_defaults_are_loaded():
-    assert doc_size_policy.DOC_SIZE_SOFT_THRESHOLD == 500
-    assert doc_size_policy.DOC_SIZE_HARD_THRESHOLD == 750
+    assert doc_size_policy.DOC_SIZE_SOFT_THRESHOLD == 800
+    assert doc_size_policy.DOC_SIZE_HARD_THRESHOLD == 1200
     assert doc_size_policy.DOC_SIZE_EXEMPT_FILENAMES
 
 

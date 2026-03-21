@@ -14,7 +14,8 @@ from di_effect_tooling.repo import doc_metrics_policy
 
 
 def test_defaults_are_loaded():
-    assert doc_metrics_policy.DOC_METRICS_SOFT_THRESHOLD == 500
+    assert doc_metrics_policy.DOC_METRICS_SOFT_THRESHOLD == 800
+    assert doc_metrics_policy.DOC_METRICS_HARD_THRESHOLD == 1200
     assert doc_metrics_policy.DOC_METRICS_LARGEST_DOC_LIMIT == 20
     assert doc_metrics_policy.DOC_METRICS_METRICS_PATH.startswith('var/')
 

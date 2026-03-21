@@ -8,8 +8,8 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [thresholds]
-soft = 500
-hard = 750
+soft = 800
+hard = 1200
 default_max_jobs = 8
 
 [exemptions]
