@@ -49,6 +49,7 @@ PRE_PUSH_TOTAL_BUDGET_SECONDS_DEFAULT = 180.0
 PRE_PUSH_GATE_BUDGET_SECONDS_DEFAULT = 45.0
 PRE_PUSH_SERIAL_BUDGET_SECONDS_DEFAULT = 120.0
 PRE_PUSH_TEMPLATE_BUDGET_SECONDS_DEFAULT = 60.0
+DOCKER_PYTHON_CANDIDATES: Tuple[str, ...] = ('python', 'python3')
 PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 PUSH_STDIN_REF_FIELD_COUNT = 4
@@ -390,6 +391,16 @@ def _run_in_docker_gate_capture_with_env(
     )
 
 
+def _resolve_docker_python(root: Path) -> str:
+    """Resolve available Python executable inside the docker gate service."""
+    for candidate in DOCKER_PYTHON_CANDIDATES:
+        code, _stdout, _stderr = _run_in_docker_gate_capture(root, [candidate, '--version'])
+        if code == 0:
+            return candidate
+    # Keep legacy default for deterministic behavior when probing fails.
+    return 'python'
+
+
 @contextmanager
 def _git_ops_guard(root: Path) -> Iterator[None]:
     lock_path = root / GIT_OPS_GUARD_RELATIVE
@@ -654,6 +665,7 @@ def _build_pre_push_steps(
     *,
     strict_mode: bool,
     run_hardening: bool,
+    docker_python: str,
 ) -> Tuple[
     List[Tuple[str, List[str]]],
     List[Tuple[str, List[str]]],
@@ -680,7 +692,7 @@ def _build_pre_push_steps(
             (
                 'collaboration hardening check',
                 [
-                    'python',
+                    docker_python,
                     '-m',
                     'scripts.maintenance.harden_collaboration',
                     '--no-refresh-cli-metadata',
@@ -708,7 +720,7 @@ def _build_pre_push_steps(
             (
                 ci_label,
                 [
-                    'python',
+                    docker_python,
                     '-m',
                     'scripts.run.run_ci_pipeline',
                     '--mode',
@@ -739,7 +751,7 @@ def _build_pre_push_steps(
         (
             'hosted CI template sync check',
             [
-                'python',
+                docker_python,
                 '-m',
                 'scripts.sync.sync_ci_templates',
                 '--target',
@@ -749,7 +761,7 @@ def _build_pre_push_steps(
         ),
         (
             'hosted CI template logic consistency',
-            ['python', '-m', 'scripts.checks.check_ci_template_consistency'],
+            [docker_python, '-m', 'scripts.checks.check_ci_template_consistency'],
         ),
     ]
     return host_steps, docker_steps, template_steps_host, template_steps_docker
@@ -881,6 +893,7 @@ def main() -> int:  # noqa: C901
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
+    docker_python = 'python'
     if not host_mode:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(root)
@@ -890,9 +903,11 @@ def main() -> int:  # noqa: C901
         )
         if gate_code != 0:
             return _finish(gate_code)
+        docker_python = _resolve_docker_python(root)
     host_steps, docker_steps, template_steps_host, template_steps_docker = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
+        docker_python=docker_python,
     )
 
     try:
