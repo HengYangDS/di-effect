@@ -180,7 +180,7 @@ def run(  # noqa: PLR0913
         _DEFAULTS.catchup_window_seconds,
         '--catchup-window-seconds',
         min=0,
-        help='Schedule catchup window. 0 means auto=min(interval, execution-timeout).',
+        help='Schedule catchup window. 0 disables backfill (mapped to minimal window).',
     ),
     report_path: str = typer.Option(_DEFAULTS.report_path, '--report-path'),
     require_present: bool = typer.Option(
@@ -515,7 +515,7 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
         spec=ScheduleSpec(intervals=[ScheduleIntervalSpec(every=timedelta(minutes=every_minutes))]),
         policy=SchedulePolicy(
             overlap=overlap,
-            catchup_window=timedelta(seconds=max(60, int(catchup_seconds))),
+            catchup_window=timedelta(seconds=max(0, int(catchup_seconds))),
             pause_on_failure=False,
         ),
         state=ScheduleState(paused=False),
@@ -544,13 +544,14 @@ def _resolve_overlap_policy(raw: str):
 
 
 def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int) -> int:
-    """Resolve catchup window seconds with safe auto fallback."""
-    configured = max(0, int(getattr(args, 'catchup_window_seconds', 0)))
-    if configured > 0:
-        return configured
-    interval_seconds = max(60, int(every_minutes) * 60)
-    timeout_seconds = max(30, int(getattr(args, 'execution_timeout_seconds', 3600)))
-    return max(60, min(interval_seconds, timeout_seconds))
+    """Resolve catchup window seconds from explicit setting (0 disables backfill)."""
+    _ = every_minutes
+    configured = int(getattr(args, 'catchup_window_seconds', 0))
+    if configured <= 0:
+        # Temporal treats zero as unset and may expand to interval catchup.
+        # Use the smallest non-zero value to effectively disable backfill.
+        return 1
+    return configured
 
 
 def _resolve_schedule_specs(

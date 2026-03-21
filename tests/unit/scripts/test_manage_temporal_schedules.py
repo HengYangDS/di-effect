@@ -110,7 +110,7 @@ def test_build_temporal_schedule_sets_workflow_id():
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
     assert schedule.action.id == 'di-effect-autonomy-learning-tune-workflow'
     assert schedule.policy.overlap == module.ScheduleOverlapPolicy.SKIP
-    assert schedule.policy.catchup_window == timedelta(seconds=600)
+    assert schedule.policy.catchup_window == timedelta(seconds=1)
 
 
 def test_build_cycle_command_uses_stage_flag():
@@ -130,10 +130,10 @@ def test_build_cycle_command_includes_executor_mode():
     assert '--disable-opportunity-discovery' not in command
 
 
-def test_resolve_catchup_window_seconds_caps_to_execution_timeout():
+def test_resolve_catchup_window_seconds_zero_disables_backfill():
     args = _args(execution_timeout_seconds=1200, catchup_window_seconds=0)
     resolved = module._resolve_catchup_window_seconds(args=args, every_minutes=60)  # noqa: SLF001
-    assert resolved == 1200
+    assert resolved == 1
 
 
 def test_resolve_catchup_window_seconds_uses_explicit_value():
