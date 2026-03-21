@@ -35,9 +35,14 @@ ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit
 DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
 PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
+PRE_COMMIT_INDEX_LOCK_STALE_SECONDS = 120.0
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
+CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE = Path(
+    'var/tools/autonomous/cache/pre-commit-changed-files.txt'
+)
 PRE_COMMIT_ENFORCE_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_HEAVY'
 PRE_COMMIT_SKIP_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_SKIP_HEAVY'
 PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY'
@@ -336,6 +341,74 @@ def _can_reap_lock(lock_path: Path) -> bool:
     return _is_stale_lock(lock_path)
 
 
+def _index_lock_path(repo_root: Path) -> Path:
+    """Return git index.lock path for repository."""
+    return repo_root / '.git' / 'index.lock'
+
+
+def _index_lock_is_stale(lock_path: Path) -> bool:
+    """Return True when index.lock age exceeds stale threshold."""
+    try:
+        age = time.time() - lock_path.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    return age >= PRE_COMMIT_INDEX_LOCK_STALE_SECONDS
+
+
+def _git_process_running() -> bool:
+    """Return whether any git process is currently alive."""
+    if os.name == 'nt':
+        result = _run(
+            ['tasklist', '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'],
+            text=True,
+        )
+        if result.returncode != 0:
+            return True
+        output = (result.stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return 'git.exe' in output
+    result = _run(['ps', '-A', '-o', 'comm='], text=True)
+    if result.returncode != 0:
+        return True
+    return any(line.strip() == 'git' for line in (result.stdout or '').splitlines())
+
+
+def _reap_stale_index_lock(repo_root: Path) -> bool:
+    """Remove stale index.lock when no git process is running."""
+    lock_path = _index_lock_path(repo_root)
+    if not lock_path.exists() or not _index_lock_is_stale(lock_path):
+        return False
+    if _git_process_running():
+        return False
+    with suppress(OSError):
+        lock_path.unlink()
+    if not lock_path.exists():
+        sys.stdout.write('[pre-commit] reaped stale .git/index.lock\n')
+        return True
+    return False
+
+
+def _write_changed_files_manifest(repo_root: Path, paths: Sequence[str]) -> Optional[str]:
+    """Write changed-file manifest and return repo-relative path."""
+    unique: List[str] = []
+    seen = set()
+    for raw in paths:
+        token = str(raw or '').strip().replace('\\', '/')
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        unique.append(token)
+    if not unique:
+        return None
+    manifest_path = repo_root / PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
+        for item in unique:
+            handle.write(f'{item}\n')
+    return PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE.as_posix()
+
+
 @contextmanager
 def _git_ops_guard(repo_root: Path) -> Iterator[None]:
     """Serialize git-hook critical sections to avoid index lock races."""
@@ -402,6 +475,7 @@ def _run_with_index_lock_retry(
             return int(result.returncode)
         if attempt == retries:
             return int(result.returncode)
+        _reap_stale_index_lock(repo_root)
         backoff = PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS * attempt
         sys.stderr.write(
             'WARN: pre-commit encountered git index.lock contention; '
@@ -427,9 +501,11 @@ def _merged_skip_value(existing: str, extra_hooks: Sequence[str]) -> str:
     return ','.join(sorted(merged))
 
 
-def _build_pre_commit_env() -> Dict[str, str]:
+def _build_pre_commit_env(*, manifest_rel_path: Optional[str] = None) -> Dict[str, str]:
     """Build environment for pre-commit run with default fast-lane skips."""
     env = dict(os.environ)
+    if manifest_rel_path:
+        env[CHANGED_FILES_MANIFEST_ENV] = manifest_rel_path
     enforce_heavy = _env_enabled(PRE_COMMIT_ENFORCE_HEAVY_ENV, default=False) or _env_enabled(
         PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV,
         default=False,
@@ -450,13 +526,19 @@ def _build_pre_commit_env() -> Dict[str, str]:
     return env
 
 
-def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
+def _run_pre_commit(
+    repo_root: Path,
+    *,
+    host_mode: bool,
+    manifest_rel_path: Optional[str] = None,
+) -> int:
     """Run pre-commit using host or docker gate depending on policy."""
     config_path = repo_root / '.pre-commit-config.yaml'
     if not config_path.exists():
         return 0
-    pre_commit_env = _build_pre_commit_env()
+    pre_commit_env = _build_pre_commit_env(manifest_rel_path=manifest_rel_path)
     skip_value = str(pre_commit_env.get('SKIP', '') or '').strip()
+    manifest_value = str(pre_commit_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
 
     if host_mode:
         command = _pre_commit_command()
@@ -478,6 +560,8 @@ def _run_pre_commit(repo_root: Path, *, host_mode: bool) -> int:
     docker_env_args: List[str] = []
     if skip_value:
         docker_env_args.extend(['-e', f'SKIP={skip_value}'])
+    if manifest_value:
+        docker_env_args.extend(['-e', f'{CHANGED_FILES_MANIFEST_ENV}={manifest_value}'])
     return _run_with_index_lock_retry(
         [
             *_compose_base_command(repo_root),
@@ -538,10 +622,10 @@ def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
 # Validation
 
 
-def _check_violations() -> Dict[str, List[str]]:
+def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
     """Check staged files for encoding/line-ending violations."""
     violations: Dict[str, List[str]] = {}
-    for path in _staged_files():
+    for path in staged_paths:
         data = _read_index(path)
         if data is None or b'\0' in data:
             continue
@@ -569,7 +653,8 @@ def _check_violations() -> Dict[str, List[str]]:
 def main() -> int:
     """Run staged-file validation and repo checks."""
     started_total = time.monotonic()
-    violations = _check_violations()
+    staged_paths = _staged_files()
+    violations = _check_violations(staged_paths)
     if violations:
         sys.stderr.write('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.\n')
         for path, issues in sorted(violations.items()):
@@ -577,6 +662,8 @@ def main() -> int:
         return 1
 
     repo_root = _repo_root()
+    _reap_stale_index_lock(repo_root)
+    manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
     host_mode = _allow_host_gates()
     if not host_mode:
         started_gate = time.monotonic()
@@ -599,7 +686,11 @@ def main() -> int:
             if root_check != 0:
                 return root_check
             started_hooks = time.monotonic()
-            hook_code = _run_pre_commit(repo_root, host_mode=host_mode)
+            hook_code = _run_pre_commit(
+                repo_root,
+                host_mode=host_mode,
+                manifest_rel_path=manifest_rel_path,
+            )
             sys.stdout.write(
                 '[pre-commit] hook stage in {0:.2f}s\n'.format(time.monotonic() - started_hooks)
             )

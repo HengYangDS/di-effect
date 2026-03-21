@@ -29,6 +29,11 @@ PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
+PRE_PUSH_INDEX_LOCK_STALE_SECONDS = 120.0
+CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE = Path(
+    'var/tools/autonomous/cache/pre-push-changed-files.txt'
+)
 PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 PUSH_STDIN_REF_FIELD_COUNT = 4
@@ -49,16 +54,22 @@ CI_TEMPLATE_SCOPE_PATHS: Set[str] = {
 }
 
 
-def _run(command: List[str], *, cwd: Path) -> int:
-    result = subprocess.run(command, cwd=str(cwd), check=False)  # noqa: S603
+def _run(command: List[str], *, cwd: Path, env: Optional[dict] = None) -> int:
+    result = subprocess.run(command, cwd=str(cwd), env=env, check=False)  # noqa: S603
     return int(result.returncode)
 
 
-def _run_capture(command: Sequence[str], *, cwd: Path) -> Tuple[int, str, str]:
+def _run_capture(
+    command: Sequence[str],
+    *,
+    cwd: Path,
+    env: Optional[dict] = None,
+) -> Tuple[int, str, str]:
     """Run one command and capture output for deterministic log emission."""
     result = subprocess.run(  # noqa: S603
         list(command),
         cwd=str(cwd),
+        env=env,
         check=False,
         # Python 3.6 compatibility: `text` was added in 3.7.
         universal_newlines=True,
@@ -183,27 +194,55 @@ def _ensure_docker_gate(root: Path) -> int:
 
 
 def _run_in_docker_gate(root: Path, command: List[str]) -> int:
+    return _run_in_docker_gate_with_env(root, command, env=None)
+
+
+def _docker_env_args(env: Optional[dict]) -> List[str]:
+    """Build docker `-e` args from environment map."""
+    if not env:
+        return []
+    args: List[str] = []
+    for key in sorted(env):
+        value = str(env[key])
+        if not value:
+            continue
+        args.extend(['-e', '{0}={1}'.format(key, value)])
+    return args
+
+
+def _run_in_docker_gate_with_env(root: Path, command: Sequence[str], env: Optional[dict]) -> int:
+    """Run a command in docker gate with optional environment overrides."""
     return _run(
         [
             *_compose_base_command(root),
             'exec',
             '-T',
+            *_docker_env_args(env),
             DOCKER_GATE_SERVICE,
-            *command,
+            *list(command),
         ],
         cwd=root,
     )
 
 
 def _run_in_docker_gate_capture(root: Path, command: Sequence[str]) -> Tuple[int, str, str]:
+    return _run_in_docker_gate_capture_with_env(root, command, env=None)
+
+
+def _run_in_docker_gate_capture_with_env(
+    root: Path,
+    command: Sequence[str],
+    env: Optional[dict],
+) -> Tuple[int, str, str]:
     """Run one command in docker gate and capture output."""
     return _run_capture(
         [
             *_compose_base_command(root),
             'exec',
             '-T',
+            *_docker_env_args(env),
             DOCKER_GATE_SERVICE,
-            *command,
+            *list(command),
         ],
         cwd=root,
     )
@@ -298,6 +337,75 @@ def _can_reap_lock(lock_path: Path) -> bool:
     return _is_stale_lock(lock_path)
 
 
+def _index_lock_path(root: Path) -> Path:
+    """Return git index.lock path."""
+    return root / '.git' / 'index.lock'
+
+
+def _index_lock_is_stale(lock_path: Path) -> bool:
+    """Return whether index.lock is stale."""
+    try:
+        age = time.time() - lock_path.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    return age >= PRE_PUSH_INDEX_LOCK_STALE_SECONDS
+
+
+def _git_process_running() -> bool:
+    """Return whether git process is active."""
+    if os.name == 'nt':
+        tasklist = shutil.which('tasklist')
+        if not tasklist:
+            return True
+        code, stdout, _stderr = _run_capture(
+            [tasklist, '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'],
+            cwd=Path.cwd(),
+        )
+        if code != 0:
+            return True
+        output = (stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return 'git.exe' in output
+    ps_path = shutil.which('ps')
+    if not ps_path:
+        return True
+    code, stdout, _stderr = _run_capture([ps_path, '-A', '-o', 'comm='], cwd=Path.cwd())
+    if code != 0:
+        return True
+    return any(line.strip() == 'git' for line in (stdout or '').splitlines())
+
+
+def _reap_stale_index_lock(root: Path) -> bool:
+    """Remove stale git index lock when no git process is active."""
+    lock_path = _index_lock_path(root)
+    if not lock_path.exists() or not _index_lock_is_stale(lock_path):
+        return False
+    if _git_process_running():
+        return False
+    with suppress(OSError):
+        lock_path.unlink()
+    if not lock_path.exists():
+        sys.stdout.write('[pre-push] reaped stale .git/index.lock\n')
+        return True
+    return False
+
+
+def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]]) -> Optional[str]:
+    """Persist push changed-files scope and return repo-relative manifest path."""
+    if not changed_files:
+        return None
+    ordered = sorted({item.strip().replace('\\', '/') for item in changed_files if item.strip()})
+    if not ordered:
+        return None
+    manifest_path = root / PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
+        for path in ordered:
+            handle.write('{0}\n'.format(path))
+    return PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE.as_posix()
+
+
 @contextmanager
 def _pre_push_guard(root: Path) -> Iterator[None]:
     lock_path = root / PRE_PUSH_GUARD_RELATIVE
@@ -387,6 +495,15 @@ def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]
             )
         )
     return changed_files, template_checks_required
+
+
+def _build_shared_env(root: Path, changed_files: Optional[Set[str]]) -> dict:
+    """Build shared env for hook child processes."""
+    env = dict(os.environ)
+    manifest_rel_path = _write_changed_files_manifest(root, changed_files)
+    if manifest_rel_path:
+        env[CHANGED_FILES_MANIFEST_ENV] = manifest_rel_path
+    return env
 
 
 def _build_pre_push_steps(
@@ -494,11 +611,22 @@ def _build_pre_push_steps(
     return host_steps, docker_steps, template_steps_host, template_steps_docker
 
 
-def _run_named_step(root: Path, *, host_mode: bool, label: str, command: Sequence[str]) -> int:
+def _run_named_step(
+    root: Path,
+    *,
+    host_mode: bool,
+    label: str,
+    command: Sequence[str],
+    shared_env: Optional[dict] = None,
+) -> int:
     """Run one named stage with timing output."""
     sys.stdout.write(f'[pre-push] running {label}...\n')
     started = time.monotonic()
-    code = _run(list(command), cwd=root) if host_mode else _run_in_docker_gate(root, list(command))
+    code = (
+        _run(list(command), cwd=root, env=shared_env)
+        if host_mode
+        else _run_in_docker_gate_with_env(root, command, env=shared_env)
+    )
     sys.stdout.write('[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started))
     if code != 0:
         sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
@@ -510,6 +638,7 @@ def _run_parallel_named_steps(
     *,
     host_mode: bool,
     steps: Sequence[Tuple[str, Sequence[str]]],
+    shared_env: Optional[dict] = None,
 ) -> int:
     """Run named steps in parallel and emit deterministic output."""
     if not steps:
@@ -517,7 +646,13 @@ def _run_parallel_named_steps(
     workers = min(PARALLEL_TEMPLATE_WORKER_CAP, len(steps))
     if workers <= 1:
         for label, command in steps:
-            code = _run_named_step(root, host_mode=host_mode, label=label, command=command)
+            code = _run_named_step(
+                root,
+                host_mode=host_mode,
+                label=label,
+                command=command,
+                shared_env=shared_env,
+            )
             if code != 0:
                 return code
         return 0
@@ -530,9 +665,13 @@ def _run_parallel_named_steps(
     def _worker(index: int, label: str, command: Sequence[str]) -> Tuple[int, str, float, int, str, str]:
         started = time.monotonic()
         if host_mode:
-            code, stdout, stderr = _run_capture(command, cwd=root)
+            code, stdout, stderr = _run_capture(command, cwd=root, env=shared_env)
         else:
-            code, stdout, stderr = _run_in_docker_gate_capture(root, command)
+            code, stdout, stderr = _run_in_docker_gate_capture_with_env(
+                root,
+                command,
+                env=shared_env,
+            )
         elapsed = time.monotonic() - started
         return index, label, elapsed, code, stdout, stderr
 
@@ -563,7 +702,9 @@ def main() -> int:
         return 0
 
     root = _repo_root()
-    _changed_files, template_checks_required = _resolve_template_check_scope(root)
+    _reap_stale_index_lock(root)
+    changed_files, template_checks_required = _resolve_template_check_scope(root)
+    shared_env = _build_shared_env(root, changed_files)
     host_mode = _allow_host_gates()
     if not host_mode:
         started_gate = time.monotonic()
@@ -584,7 +725,13 @@ def main() -> int:
         with _git_ops_guard(root), _pre_push_guard(root):
             steps = host_steps if host_mode else docker_steps
             for label, command in steps:
-                code = _run_named_step(root, host_mode=host_mode, label=label, command=command)
+                code = _run_named_step(
+                    root,
+                    host_mode=host_mode,
+                    label=label,
+                    command=command,
+                    shared_env=shared_env,
+                )
                 if code != 0:
                     return code
             if not strict_mode:
@@ -596,6 +743,7 @@ def main() -> int:
                         root,
                         host_mode=host_mode,
                         steps=template_steps,
+                        shared_env=shared_env,
                     )
                     if template_code != 0:
                         return template_code

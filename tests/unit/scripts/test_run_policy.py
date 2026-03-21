@@ -194,6 +194,33 @@ def test_policy_execution_emits_skip_lines_when_verbose(tmp_path):
     assert any(line.startswith('Skipping Skip docs policy') for line in evidence.lines)
 
 
+def test_policy_execution_parallel_readonly_enabled_by_default(monkeypatch):
+    args = SimpleNamespace(changed_only=True, policy_mode='local', verbose_output=False)
+    monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
+    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
+
+
+def test_policy_execution_parallel_readonly_classifier():
+    assert (
+        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
+            {
+                'label': 'Check script literals',
+                'command': ['python', '-m', 'scripts.checks.check_script_literals', '--changed-only'],
+            }
+        )
+        is True
+    )
+    assert (
+        policy_execution._is_read_only_parallel_step(  # noqa: SLF001
+            {
+                'label': 'Sync templates',
+                'command': ['python', '-m', 'scripts.sync.sync_ci_templates'],
+            }
+        )
+        is False
+    )
+
+
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
     flags = run_policy._build_change_flags(  # noqa: SLF001
         [

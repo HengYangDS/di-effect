@@ -136,6 +136,28 @@ def test_git_changed_files_skips_untracked_query_when_disabled():
     assert not any(args[:2] == ('ls-files', '--others') for args in calls)
 
 
+def test_git_changed_files_prefers_manifest_scope(monkeypatch, tmp_path):
+    manifest = tmp_path / 'changed-files.txt'
+    manifest.write_text('scripts/run/run_policy.py\nscripts/run/run_policy.py\nREADME.md\n', encoding='utf-8')
+    monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
+    mod._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
+
+    with patch.object(mod, '_git_lines', side_effect=AssertionError('git should not run')):
+        files = mod.git_changed_files(tmp_path, base=None, head=None, include_untracked=False)
+    assert files == ['scripts/run/run_policy.py', 'README.md']
+
+
+def test_git_changed_files_ignores_manifest_for_ref_diff(monkeypatch, tmp_path):
+    manifest = tmp_path / 'changed-files.txt'
+    manifest.write_text('README.md\n', encoding='utf-8')
+    monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
+    mod._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
+
+    with patch.object(mod, '_git_lines', return_value=['docs/guide.md']):
+        files = mod.git_changed_files(tmp_path, base='HEAD~1', head='HEAD')
+    assert files == ['docs/guide.md']
+
+
 # ============================================================================
 # git_diff_files
 # ============================================================================

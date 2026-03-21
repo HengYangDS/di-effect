@@ -9,12 +9,14 @@ Boundary: Does not mutate git state or working tree.
 # Imports
 # ============================================================================
 
+import os
 import subprocess
 from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.process.commands import run_command
@@ -34,6 +36,13 @@ __all__ = [
     'resolve_diff_base',
     'resolve_upstream',
 ]
+
+# ============================================================================
+# Config
+# ============================================================================
+
+_CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+_MANIFEST_CACHE: Tuple[str, Optional[float], Optional[List[str]]] = ('', None, None)
 
 # ============================================================================
 # Public API
@@ -58,33 +67,13 @@ def git_changed_files(
     Returns:
         Optional[List[str]]: Changed file paths or None on git failure.
     """
+    if not base and not head:
+        manifest_files = _load_manifest_changed_files(root)
+        if manifest_files is not None:
+            return list(manifest_files)
     if base:
-        args = ['diff', '--name-only', '--ignore-cr-at-eol', base]
-        if head:
-            args.append(head)
-        return _git_lines(root, args)
-
-    tracked = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol'])
-    if tracked is None:
-        return None
-    tracked_cached = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol', '--cached'])
-    if tracked_cached is None:
-        return None
-    untracked: List[str] = []
-    if include_untracked:
-        untracked_result = _git_lines(root, ['ls-files', '--others', '--exclude-standard'])
-        if untracked_result is None:
-            return None
-        untracked = untracked_result
-    ordered: List[str] = []
-    seen = set()
-    for line in tracked + tracked_cached + untracked:
-        token = line.strip()
-        if not token or token in seen:
-            continue
-        seen.add(token)
-        ordered.append(token)
-    return ordered
+        return _git_changed_between_refs(root, base=base, head=head)
+    return _git_changed_working_tree(root, include_untracked=include_untracked)
 
 
 def git_diff_files(
@@ -283,6 +272,89 @@ def resolve_diff_base(
         if git_ref_exists(root, candidate):
             return candidate
     return 'HEAD'
+
+
+def _load_manifest_changed_files(root: Path) -> Optional[List[str]]:
+    """Load changed-file scope from optional manifest env.
+
+    Returns:
+        Optional[List[str]]: Ordered relative paths when manifest is available.
+    """
+    global _MANIFEST_CACHE  # noqa: PLW0603
+    raw = str(os.environ.get(_CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
+    if not raw:
+        return None
+    candidate = Path(raw)
+    manifest = candidate if candidate.is_absolute() else (root / candidate)
+    try:
+        stats = manifest.stat()
+    except OSError:
+        return None
+    cache_path, cache_mtime, cache_items = _MANIFEST_CACHE
+    if (
+        cache_items is not None
+        and cache_path == str(manifest)
+        and cache_mtime is not None
+        and float(cache_mtime) == float(stats.st_mtime)
+    ):
+        return list(cache_items)
+    try:
+        content = manifest.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return None
+    items: List[str] = []
+    seen = set()
+    for raw_line in content.splitlines():
+        token = raw_line.strip().replace('\\', '/')
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        items.append(token)
+    _MANIFEST_CACHE = (str(manifest), float(stats.st_mtime), list(items))
+    return items
+
+
+def _git_changed_between_refs(
+    root: Path,
+    *,
+    base: str,
+    head: Optional[str],
+) -> Optional[List[str]]:
+    """Return changed files between refs."""
+    args = ['diff', '--name-only', '--ignore-cr-at-eol', base]
+    if head:
+        args.append(head)
+    return _git_lines(root, args)
+
+
+def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optional[List[str]]:
+    """Return changed files from working tree and index."""
+    tracked = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol'])
+    if tracked is None:
+        return None
+    tracked_cached = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol', '--cached'])
+    if tracked_cached is None:
+        return None
+    untracked: List[str] = []
+    if include_untracked:
+        untracked_result = _git_lines(root, ['ls-files', '--others', '--exclude-standard'])
+        if untracked_result is None:
+            return None
+        untracked = untracked_result
+    return _unique_non_empty(tracked + tracked_cached + untracked)
+
+
+def _unique_non_empty(items: Sequence[str]) -> List[str]:
+    """Return ordered unique non-empty string list."""
+    ordered: List[str] = []
+    seen = set()
+    for raw in items:
+        token = str(raw or '').strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        ordered.append(token)
+    return ordered
 
 
 # ============================================================================
