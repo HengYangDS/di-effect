@@ -354,6 +354,16 @@ def smoke(  # noqa: PLR0913
         '--use-junie-config',
         help='Load the default Junie MCP config (~/.junie/mcp/mcp.json).',
     ),
+    write_event: bool = typer.Option(
+        True,
+        '--event-log/--no-event-log',
+        help='Append smoke check events to var/tools/mcp/events.jsonl.',
+    ),
+    event_log_path: Optional[str] = typer.Option(
+        None,
+        '--event-log-path',
+        help='Smoke event log path override.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -371,6 +381,8 @@ def smoke(  # noqa: PLR0913
         mcp_config (Optional[str]): MCP config path override.
         use_ai_config (bool): Use default AI Assistant MCP config.
         use_junie_config (bool): Use default Junie MCP config.
+        write_event (bool): Whether to append smoke events to JSONL.
+        event_log_path (Optional[str]): Optional event log path override.
         config_path (Optional[str]): CLI config file path.
         config_section (Optional[str]): CLI config section path.
         log_json (bool): Emit JSON logs.
@@ -391,6 +403,8 @@ def smoke(  # noqa: PLR0913
         mcp_config=mcp_config,
         use_ai_config=use_ai_config,
         use_junie_config=use_junie_config,
+        write_event=write_event,
+        event_log_path=event_log_path,
     )
     apply_cli_options(
         ctx,
@@ -446,6 +460,32 @@ def smoke(  # noqa: PLR0913
         server_names,
         spec=runtime_spec,
     )
+    if args.write_event:
+        resolved_event_path = _resolve_gate_event_path(Path(resolved_root), args.event_log_path)
+        summary = [
+            {
+                'name': str(item.get('name', '')),
+                'ok': bool(item.get('ok', False)),
+                'tool_error': bool(item.get('tool_error', False)),
+                'error': str(item.get('error', '')) if item.get('error') else '',
+            }
+            for item in results
+        ]
+        failed_servers = [item['name'] for item in summary if not bool(item['ok'])]
+        _append_mcp_event(
+            resolved_event_path,
+            event='mcp_smoke',
+            payload={
+                'ok': not failed_servers,
+                'config_source': _resolve_smoke_config_source(args, config_path),
+                'repo_root': str(resolved_root),
+                'timeout': int(args.timeout),
+                'server_count': len(summary),
+                'servers': [item['name'] for item in summary],
+                'failed_servers': failed_servers,
+                'results': summary,
+            },
+        )
     emit_line(json.dumps(results, indent=2), flush=True)
     return 0
 
@@ -1497,6 +1537,10 @@ def _run_smoke_subprocess(args: SimpleNamespace, resolved_python: str, resolved_
         cmd.append('--use-ai-config')
     if args.use_junie_config:
         cmd.append('--use-junie-config')
+    if not args.write_event:
+        cmd.append('--no-event-log')
+    if args.event_log_path:
+        cmd.extend(['--event-log-path', str(args.event_log_path)])
     env = dict(os.environ)
     env['PYTHONPATH'] = build_repo_pythonpath(Path(resolved_root))
     result = run_command(cmd, cwd=Path(resolved_root), env=env)
@@ -1516,6 +1560,25 @@ def _parse_csv(value: Optional[str]) -> List[str]:
     if not value:
         return []
     return [token.strip() for token in value.split(',') if token.strip()]
+
+
+def _resolve_smoke_config_source(args: SimpleNamespace, config_path: Optional[str]) -> str:
+    """Resolve smoke config source label for event payloads.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI args.
+        config_path (Optional[str]): Resolved config path used by smoke.
+
+    Returns:
+        str: Config source label.
+    """
+    if bool(args.use_ai_config):
+        return 'ai_config'
+    if bool(args.use_junie_config):
+        return 'junie_config'
+    if config_path:
+        return 'explicit_config'
+    return 'rendered_template'
 
 
 def _assert_no_unresolved_template_vars(payload: Dict[str, object], *, source: str) -> None:
@@ -1790,14 +1853,25 @@ def _append_gate_event(path: Path, payload: Dict[str, object]) -> None:
         path (Path): JSONL event file path.
         payload (Dict[str, object]): Event fields to append.
     """
+    _append_mcp_event(path, event='mcp_gate', payload=payload)
+
+
+def _append_mcp_event(path: Path, *, event: str, payload: Dict[str, object]) -> None:
+    """Append an MCP event payload as a JSONL line.
+
+    Args:
+        path (Path): JSONL event file path.
+        event (str): Event type.
+        payload (Dict[str, object]): Event fields to append.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    event: Dict[str, object] = {
-        'event': 'mcp_gate',
+    envelope: Dict[str, object] = {
+        'event': event,
         'timestamp_utc': datetime.now(timezone.utc).isoformat(),
     }
-    event.update(payload)
+    envelope.update(payload)
     with path.open('a', encoding='utf-8') as handle:
-        handle.write(json.dumps(event, ensure_ascii=True))
+        handle.write(json.dumps(envelope, ensure_ascii=True))
         handle.write('\n')
 
 

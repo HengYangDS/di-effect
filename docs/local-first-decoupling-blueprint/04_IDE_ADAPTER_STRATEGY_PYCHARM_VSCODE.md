@@ -107,9 +107,9 @@ IDE Client (PyCharm / VS Code / Others)
 
 本轮打通项：
 
-1. 新增 MCP server：`di-effect-spec-native`。
+1. 新增 MCP server：`openspec`。
 1. 新增可触发工具：`openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`。
-1. 默认 MCP server 列表已加入 `di-effect-spec-native`。
+1. 默认 MCP server 列表已加入 `openspec`。
 
 本地安装/刷新（PyCharm AI Assistant）命令：
 
@@ -122,7 +122,7 @@ python -m di_effect_tooling.mcp smoke --use-ai-config
 
 1. `python -m di_effect_tooling.mcp doctor --json`
 1. `python -m di_effect_tooling.mcp list`
-1. 在 AI Assistant 会话里输入 `/mcp`，确认 `di-effect-spec-native` 是否存在且包含 `openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`
+1. 在 AI Assistant 会话里输入 `/mcp`，确认 `openspec` 是否存在且包含 `openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`
 1. 若配置刚更新：新建 AI Assistant 会话或重启 IDE（现有会话通常不会热加载新增 MCP server）
 1. 说明：该前端模式的顶层 slash 命令通常只显示 `/mcp`、`/skills`、`/status` 等系统命令；具体 MCP 工具通过 `/mcp` 入口展示
 

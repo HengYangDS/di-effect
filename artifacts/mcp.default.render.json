@@ -175,7 +175,7 @@
         "priority": "P0"
       }
     },
-    "di-effect-spec-native": {
+    "openspec": {
       "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
       "args": [
         "-u",
@@ -188,7 +188,7 @@
         "PYTHONPATH": "C:/Users/Administrator/projects/di-effect;C:/Users/Administrator/projects/di-effect/packages/di-effect-ai/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-api/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-async/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cli/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-cloud/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-collections/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-compat/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-core/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-data/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataeng/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-dataframe/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-db/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-distributed/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-events/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-fp/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-governance/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-observability/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-orchestration/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-perf/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-reactive/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-saga/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-security/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-serialization/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stdlib/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-stream/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-system/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-test/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-text/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-validators/src;C:/Users/Administrator/projects/di-effect/packages/di-effect-web/src"
       },
       "_meta": {
-        "description": "Native OpenSpec/SpecKit/SpecFact CLI bridge.",
+        "description": "Native OpenSpec CLI bridge.",
         "priority": "P0"
       }
     }

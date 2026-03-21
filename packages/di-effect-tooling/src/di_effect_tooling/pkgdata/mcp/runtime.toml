@@ -67,5 +67,5 @@ tool = "agents_doctor"
 args = { json_lines = true }
 
 [[smoke_tool_calls]]
-server = "di-effect-spec-native"
+server = "openspec"
 tool = "spec_bridge_status"

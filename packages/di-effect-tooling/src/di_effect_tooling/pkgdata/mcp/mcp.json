@@ -52,7 +52,7 @@
         "priority": "P0"
       }
     },
-    "di-effect-spec-native": {
+    "openspec": {
       "command": "${MCP_PYTHON}",
       "args": [
         "-u",

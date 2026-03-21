@@ -52,7 +52,7 @@
         "priority": "P0"
       }
     },
-    "di-effect-spec-native": {
+    "openspec": {
       "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
       "args": [
         "-u",

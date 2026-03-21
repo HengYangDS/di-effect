@@ -1472,6 +1472,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['mcp', 'config'],
         ),
         _make_step(
+            'Check MCP/service invocation evidence',
+            [sys.executable, 'scripts/checks/check_mcp_service_invocations.py'],
+        ),
+        _make_step(
             'Check policy SSOT guard',
             [sys.executable, 'scripts/checks/check_policy_ssot_guard.py'],
             requires=['packages', 'config'],

@@ -18,7 +18,7 @@
 
 1. CLI 主入口：`openspec` 或 `npx @fission-ai/openspec`。
 1. 仓库探针入口：`python -m scripts.run.run_spec_toolchain_probe`。
-1. MCP 入口：`di-effect-spec-native` 暴露 `openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`。
+1. MCP 入口：`openspec` 暴露 `openspec_cli`、`spec_bridge_status`、`spec_toolchain_probe`。
 
 ---
 ## 4. 禁行模式
@@ -31,7 +31,7 @@
 
 1. `run_spec_toolchain_probe` 仅包含 OpenSpec + repo spec delta gate，且输出 `status=pass`。
 1. `check_agentic_toolchain_runtime` 通过，且运行时镜像/compose 不包含已移除的外部 drift adapter 服务。
-1. MCP smoke（`di-effect-spec-native`）可发现并调用 OpenSpec 相关工具。
+1. MCP smoke（`openspec`）可发现并调用 OpenSpec 相关工具。
 
 ---
 ## 6. 证据命令
@@ -39,5 +39,5 @@
 ```bash
 python -m scripts.run.run_spec_toolchain_probe --report-json artifacts/spec_toolchain_probe.live.json --continue-on-failure
 python -m scripts.checks.check_agentic_toolchain_runtime
-C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe -m di_effect_tooling.mcp smoke --use-ai-config --servers di-effect-spec-native --timeout 20
+C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec --timeout 20
 ```

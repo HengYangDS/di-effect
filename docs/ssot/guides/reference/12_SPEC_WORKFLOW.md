@@ -203,7 +203,7 @@ This project extends the standard OpenSpec layout with:
 
 ## MCP Bridge
 
-The `di-effect-spec-native` MCP server provides bridge access for AI assistants:
+The `openspec` MCP server provides bridge access for AI assistants:
 
 | MCP Tool              | Purpose                                        |
 | --------------------- | ---------------------------------------------- |

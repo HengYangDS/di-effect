@@ -9,10 +9,13 @@ Boundary: Executes local subprocess commands only.
 # Imports
 # ============================================================================
 
+import json
 import os
 import shlex
 import subprocess
 import sys
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -53,9 +56,10 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-APP_NAME = 'di-effect-spec-native'
+APP_NAME = 'openspec'
 DEFAULT_TIMEOUT_SECONDS = 120
 DEFAULT_PROBE_REPORT = 'var/artifacts/openspec/spec_toolchain_probe.mcp.json'
+DEFAULT_EVENT_LOG = 'var/tools/mcp/events.jsonl'
 
 
 class _MCPRuntimeProtocol(Protocol):
@@ -132,18 +136,7 @@ def openspec_cli(
     Returns:
         Dict[str, object]: Command execution payload.
     """
-    argv = _normalize_args(args)
-    candidates = [
-        ['openspec', *argv],
-        ['openspec.cmd', *argv],
-        ['npx', '--yes', '@fission-ai/openspec', *argv],
-        ['npx.cmd', '--yes', '@fission-ai/openspec', *argv],
-    ]
-    return _run_candidates(
-        tool='openspec',
-        candidates=candidates,
-        timeout_seconds=timeout_seconds,
-    )
+    return _run_openspec_cli(args=args, timeout_seconds=timeout_seconds)
 
 
 @mcp.tool(name='openspec')
@@ -160,7 +153,7 @@ def openspec(
     Returns:
         Dict[str, object]: Command execution payload.
     """
-    return openspec_cli(args=args, timeout_seconds=timeout_seconds)
+    return _run_openspec_cli(args=args, timeout_seconds=timeout_seconds)
 
 
 @mcp.tool(name='spec_bridge_status')
@@ -170,13 +163,24 @@ def spec_bridge_status() -> Dict[str, object]:
     Returns:
         Dict[str, object]: Local executable and adapter availability snapshot.
     """
-    return {
+    result: Dict[str, object] = {
         'repo_root': REPO_PATHS.root.as_posix(),
         'executables': {
             'openspec': bool(find_executable('openspec') or find_executable('openspec.cmd')),
             'npx': bool(find_executable('npx') or find_executable('npx.cmd')),
         },
     }
+    _append_tool_event(
+        event='mcp_tool_invocation',
+        payload={
+            'tool': 'spec_bridge_status',
+            'ok': True,
+            'exit_code': 0,
+            'command': ['spec_bridge_status'],
+            'fallback_used': False,
+        },
+    )
+    return result
 
 
 @mcp.tool(name='spec_toolchain_probe')
@@ -213,6 +217,26 @@ def spec_toolchain_probe(
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _run_openspec_cli(
+    *,
+    args: Optional[Union[Sequence[str], str]],
+    timeout_seconds: int,
+) -> Dict[str, object]:
+    """Execute OpenSpec CLI using local-first fallback candidates."""
+    argv = _normalize_args(args)
+    candidates = [
+        ['openspec', *argv],
+        ['openspec.cmd', *argv],
+        ['npx', '--yes', '@fission-ai/openspec', *argv],
+        ['npx.cmd', '--yes', '@fission-ai/openspec', *argv],
+    ]
+    return _run_candidates(
+        tool='openspec',
+        candidates=candidates,
+        timeout_seconds=timeout_seconds,
+    )
 
 
 def _normalize_args(args: Optional[Union[Sequence[str], str]]) -> List[str]:
@@ -271,7 +295,7 @@ def _run_candidates(
             errors.append('{0}: {1}'.format(' '.join(command), exc))
 
     fallback = list(candidates[-1]) if candidates else []
-    return {
+    payload = {
         'tool': tool,
         'ok': False,
         'exit_code': 127,
@@ -282,6 +306,8 @@ def _run_candidates(
         'candidate_count': len(candidates),
         'cwd': REPO_PATHS.root.as_posix(),
     }
+    _append_tool_event(event='mcp_tool_invocation', payload=payload)
+    return payload
 
 
 def _run_command(
@@ -314,7 +340,7 @@ def _run_command(
     )
     stdout = str(result.stdout or '')
     stderr = str(result.stderr or '')
-    return {
+    payload = {
         'tool': tool,
         'ok': int(result.returncode) == 0,
         'exit_code': int(result.returncode),
@@ -324,6 +350,31 @@ def _run_command(
         'fallback_used': bool(fallback_used),
         'cwd': REPO_PATHS.root.as_posix(),
     }
+    _append_tool_event(event='mcp_tool_invocation', payload=payload)
+    return payload
+
+
+def _append_tool_event(*, event: str, payload: Dict[str, object]) -> None:
+    """Append MCP tool event record (best-effort, never raises).
+
+    Args:
+        event (str): Event type.
+        payload (Dict[str, object]): Event payload.
+    """
+    path = (REPO_PATHS.root / DEFAULT_EVENT_LOG).resolve()
+    envelope: Dict[str, object] = {
+        'event': event,
+        'timestamp_utc': datetime.now(timezone.utc).isoformat(),
+        'server': APP_NAME,
+    }
+    envelope.update(payload)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('a', encoding='utf-8') as handle:
+            handle.write(json.dumps(envelope, ensure_ascii=True))
+            handle.write('\n')
+    except OSError:
+        return
 
 
 def _repo_pythonpath() -> str:
