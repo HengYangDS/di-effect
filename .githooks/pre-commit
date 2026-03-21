@@ -30,7 +30,7 @@ DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
 PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS = 1.0
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
-GIT_OPS_GUARD_TIMEOUT_SECONDS = 120.0
+GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
 
 # ============================================================================
@@ -209,6 +209,59 @@ def _is_stale_lock(lock_path: Path) -> bool:
     return age >= GIT_OPS_GUARD_STALE_SECONDS
 
 
+def _lock_owner_pid(lock_path: Path) -> Optional[int]:
+    """Return lock owner PID parsed from lock file payload."""
+    try:
+        text = lock_path.read_text(encoding='utf-8')
+    except OSError:
+        return None
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line.startswith('pid='):
+            continue
+        value = line.split('=', 1)[1].strip()
+        try:
+            pid = int(value)
+        except ValueError:
+            return None
+        return pid if pid > 0 else None
+    return None
+
+
+def _pid_is_alive(pid: int) -> bool:
+    """Return True when PID is currently alive."""
+    if pid <= 0:
+        return False
+    if os.name == 'nt':
+        result = _run(
+            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],
+            text=True,
+        )
+        if result.returncode != 0:
+            return True
+        output = (result.stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return f'"{pid}"' in output
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
+def _can_reap_lock(lock_path: Path) -> bool:
+    """Return True when lock owner is dead or lock age is stale."""
+    owner_pid = _lock_owner_pid(lock_path)
+    if owner_pid is not None and not _pid_is_alive(owner_pid):
+        return True
+    return _is_stale_lock(lock_path)
+
+
 @contextmanager
 def _git_ops_guard(repo_root: Path) -> Iterator[None]:
     """Serialize git-hook critical sections to avoid index lock races."""
@@ -220,7 +273,7 @@ def _git_ops_guard(repo_root: Path) -> Iterator[None]:
         try:
             fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
-            if _is_stale_lock(lock_path):
+            if _can_reap_lock(lock_path):
                 with suppress(OSError):
                     lock_path.unlink()
                 continue

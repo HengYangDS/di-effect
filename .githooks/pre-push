@@ -20,7 +20,7 @@ DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
-GIT_OPS_GUARD_TIMEOUT_SECONDS = 120.0
+GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
 
 
@@ -158,11 +158,7 @@ def _git_ops_guard(root: Path) -> Iterator[None]:
         try:
             fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
         except FileExistsError:
-            try:
-                stale = (time.time() - lock_path.stat().st_mtime) >= GIT_OPS_GUARD_STALE_SECONDS
-            except FileNotFoundError:
-                stale = False
-            if stale:
+            if _can_reap_lock(lock_path):
                 with suppress(OSError):
                     lock_path.unlink()
                 continue
@@ -178,6 +174,67 @@ def _git_ops_guard(root: Path) -> Iterator[None]:
     finally:
         with suppress(FileNotFoundError):
             lock_path.unlink()
+
+
+def _lock_owner_pid(lock_path: Path) -> int:
+    try:
+        text = lock_path.read_text(encoding='utf-8')
+    except OSError:
+        return 0
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line.startswith('pid='):
+            continue
+        value = line.split('=', 1)[1].strip()
+        try:
+            pid = int(value)
+        except ValueError:
+            return 0
+        return pid if pid > 0 else 0
+    return 0
+
+
+def _pid_is_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == 'nt':
+        result = subprocess.run(  # noqa: S603
+            ['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'],
+            check=False,
+            # Python 3.6 compatibility: `text` was added in 3.7.
+            universal_newlines=True,
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            return True
+        output = (result.stdout or '').strip().lower()
+        if not output or output.startswith('info:'):
+            return False
+        return f'"{pid}"' in output
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return True
+    return True
+
+
+def _is_stale_lock(lock_path: Path) -> bool:
+    try:
+        age = time.time() - lock_path.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    return age >= GIT_OPS_GUARD_STALE_SECONDS
+
+
+def _can_reap_lock(lock_path: Path) -> bool:
+    owner_pid = _lock_owner_pid(lock_path)
+    if owner_pid and not _pid_is_alive(owner_pid):
+        return True
+    return _is_stale_lock(lock_path)
 
 
 @contextmanager
