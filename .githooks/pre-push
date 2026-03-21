@@ -50,6 +50,24 @@ PRE_PUSH_GATE_BUDGET_SECONDS_DEFAULT = 45.0
 PRE_PUSH_SERIAL_BUDGET_SECONDS_DEFAULT = 120.0
 PRE_PUSH_TEMPLATE_BUDGET_SECONDS_DEFAULT = 60.0
 DOCKER_PYTHON_CANDIDATES: Tuple[str, ...] = ('python', 'python3')
+DOCKER_ENV_BLOCKLIST: Set[str] = {
+    'PATH',
+    'PATHEXT',
+    'PYTHONHOME',
+    'PYTHONPATH',
+    'VIRTUAL_ENV',
+    'HOME',
+    'USERPROFILE',
+    'APPDATA',
+    'LOCALAPPDATA',
+    'TEMP',
+    'TMP',
+    'PWD',
+    'COMSPEC',
+    'WINDIR',
+    'SYSTEMROOT',
+    'PSMODULEPATH',
+}
 PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 PUSH_STDIN_REF_FIELD_COUNT = 4
@@ -346,6 +364,8 @@ def _docker_env_args(env: Optional[dict]) -> List[str]:
         return []
     args: List[str] = []
     for key in sorted(env):
+        if str(key or '').strip().upper() in DOCKER_ENV_BLOCKLIST:
+            continue
         value = str(env[key])
         if not value:
             continue
