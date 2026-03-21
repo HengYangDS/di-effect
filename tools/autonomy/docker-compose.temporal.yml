@@ -90,7 +90,7 @@ services:
       --address "${TEMPORAL_WORKER_ADDRESS:-temporal:7233}"
       --namespace "${TEMPORAL_NAMESPACE:-default}"
       --task-queue "${TEMPORAL_TASK_QUEUE:-di-effect-command}"
-      --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS:-1800}"
+      --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS:-3600}"
 
 volumes:
   temporal_postgres_data: {}

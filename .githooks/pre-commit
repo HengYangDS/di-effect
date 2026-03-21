@@ -5,6 +5,7 @@
 # Imports
 # ============================================================================
 
+import json
 import os
 import shutil
 import subprocess
@@ -12,6 +13,8 @@ import sys
 import time
 from contextlib import contextmanager
 from contextlib import suppress
+from datetime import datetime
+from datetime import timezone
 from importlib import util
 from pathlib import Path
 from typing import Dict
@@ -47,6 +50,17 @@ PRE_COMMIT_ENFORCE_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_HEAVY'
 PRE_COMMIT_SKIP_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_SKIP_HEAVY'
 PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_ENFORCE_DOC_HEAVY'
 PRE_COMMIT_SKIP_DOC_HEAVY_ENV = 'DI_EFFECT_PRE_COMMIT_SKIP_DOC_HEAVY'
+HOOK_PERF_ENFORCE_ENV = 'DI_EFFECT_HOOK_PERF_ENFORCE'
+PRE_COMMIT_PERF_EVENTS_ENV = 'DI_EFFECT_PRE_COMMIT_PERF_EVENTS'
+PRE_COMMIT_PERF_EVENTS_RELATIVE = Path('var/reports/hooks/pre-commit.events.jsonl')
+PRE_COMMIT_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_TOTAL_BUDGET_SECONDS'
+PRE_COMMIT_GATE_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_GATE_BUDGET_SECONDS'
+PRE_COMMIT_ROOT_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_ROOT_BUDGET_SECONDS'
+PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS'
+PRE_COMMIT_TOTAL_BUDGET_SECONDS_DEFAULT = 120.0
+PRE_COMMIT_GATE_BUDGET_SECONDS_DEFAULT = 40.0
+PRE_COMMIT_ROOT_BUDGET_SECONDS_DEFAULT = 20.0
+PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_DEFAULT = 90.0
 PRE_COMMIT_HEAVY_HOOK_IDS: Sequence[str] = (
     'vale',
     'doc-checks-fast',
@@ -129,6 +143,130 @@ def _env_enabled(name: str, *, default: bool = False) -> bool:
     if not raw:
         return default
     return raw in {'1', 'true', 'yes', 'on'}
+
+
+def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
+    """Return normalized float env value."""
+    raw = str(os.environ.get(name, '') or '').strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        value = float(default)
+    return value if value >= minimum else minimum
+
+
+def _pre_commit_perf_events_path(repo_root: Path) -> Path:
+    """Resolve pre-commit performance event log path."""
+    raw = str(os.environ.get(PRE_COMMIT_PERF_EVENTS_ENV, '') or '').strip()
+    if not raw:
+        return repo_root / PRE_COMMIT_PERF_EVENTS_RELATIVE
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return repo_root / path
+
+
+def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
+    """Append one JSON payload to a JSONL file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
+
+
+def _pre_commit_budget_violations(stage_seconds: Dict[str, float]) -> List[str]:
+    """Return budget violation messages for pre-commit stages."""
+    checks = (
+        (
+            'total',
+            _env_float(
+                PRE_COMMIT_TOTAL_BUDGET_SECONDS_ENV,
+                default=PRE_COMMIT_TOTAL_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('total', 0.0),
+        ),
+        (
+            'docker_gate',
+            _env_float(
+                PRE_COMMIT_GATE_BUDGET_SECONDS_ENV,
+                default=PRE_COMMIT_GATE_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('docker_gate', 0.0),
+        ),
+        (
+            'root_artifact',
+            _env_float(
+                PRE_COMMIT_ROOT_BUDGET_SECONDS_ENV,
+                default=PRE_COMMIT_ROOT_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('root_artifact', 0.0),
+        ),
+        (
+            'hook_stage',
+            _env_float(
+                PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_ENV,
+                default=PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('hook_stage', 0.0),
+        ),
+    )
+    violations: List[str] = []
+    for stage, budget, elapsed in checks:
+        if budget > 0 and elapsed > budget:
+            violations.append(
+                '{0}={1:.2f}s > budget={2:.2f}s'.format(
+                    stage,
+                    elapsed,
+                    budget,
+                )
+            )
+    return violations
+
+
+def _finalize_pre_commit(
+    *,
+    repo_root: Path,
+    host_mode: bool,
+    staged_paths: Sequence[str],
+    manifest_rel_path: Optional[str],
+    stage_seconds: Dict[str, float],
+    exit_code: int,
+) -> int:
+    """Persist pre-commit telemetry and apply optional budget enforcement."""
+    violations = _pre_commit_budget_violations(stage_seconds)
+    payload: Dict[str, object] = {
+        'event': 'pre_commit_hook',
+        'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'host_mode': bool(host_mode),
+        'staged_count': len(staged_paths),
+        'manifest': str(manifest_rel_path or ''),
+        'exit_code': int(exit_code),
+        'budget_exceeded': bool(violations),
+        'budget_violations': list(violations),
+        'stage_seconds': {
+            'docker_gate': round(float(stage_seconds.get('docker_gate', 0.0)), 6),
+            'root_artifact': round(float(stage_seconds.get('root_artifact', 0.0)), 6),
+            'hook_stage': round(float(stage_seconds.get('hook_stage', 0.0)), 6),
+            'total': round(float(stage_seconds.get('total', 0.0)), 6),
+        },
+    }
+    try:
+        _append_jsonl(_pre_commit_perf_events_path(repo_root), payload)
+    except OSError as exc:
+        sys.stderr.write(f'WARN: failed to persist pre-commit timing telemetry: {exc}\n')
+    if not violations:
+        return int(exit_code)
+    sys.stderr.write('WARN: pre-commit timing budget exceeded: {0}\n'.format('; '.join(violations)))
+    if _env_enabled(HOOK_PERF_ENFORCE_ENV, default=False) and int(exit_code) == 0:
+        sys.stderr.write(
+            'ERROR: failing pre-commit due to timing budget enforcement '
+            f'({HOOK_PERF_ENFORCE_ENV}=1).\n'
+        )
+        return 3
+    return int(exit_code)
 
 
 def _root_artifact_check_ttl_seconds() -> float:
@@ -584,9 +722,9 @@ def _run_pre_commit(
 
 def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
     """Run MCP memory heal then root artifact policy check."""
-    if not _env_enabled(FORCE_ROOT_ARTIFACT_CHECK_ENV, default=False) and _is_root_artifact_check_fresh(
-        repo_root
-    ):
+    if not _env_enabled(
+        FORCE_ROOT_ARTIFACT_CHECK_ENV, default=False
+    ) and _is_root_artifact_check_fresh(repo_root):
         return 0
 
     if host_mode:
@@ -652,58 +790,80 @@ def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
 
 def main() -> int:
     """Run staged-file validation and repo checks."""
+    repo_root = _repo_root()
     started_total = time.monotonic()
+    stage_seconds: Dict[str, float] = {
+        'docker_gate': 0.0,
+        'root_artifact': 0.0,
+        'hook_stage': 0.0,
+        'total': 0.0,
+    }
+    staged_paths: List[str] = []
+    manifest_rel_path: Optional[str] = None
+    host_mode = _allow_host_gates()
+
+    def _finish(code: int) -> int:
+        stage_seconds['total'] = max(0.0, time.monotonic() - started_total)
+        return _finalize_pre_commit(
+            repo_root=repo_root,
+            host_mode=host_mode,
+            staged_paths=staged_paths,
+            manifest_rel_path=manifest_rel_path,
+            stage_seconds=stage_seconds,
+            exit_code=int(code),
+        )
+
     staged_paths = _staged_files()
     violations = _check_violations(staged_paths)
     if violations:
         sys.stderr.write('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.\n')
         for path, issues in sorted(violations.items()):
             sys.stderr.write(f'  {path}: {", ".join(issues)}\n')
-        return 1
+        return _finish(1)
 
-    repo_root = _repo_root()
     _reap_stale_index_lock(repo_root)
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
-    host_mode = _allow_host_gates()
     if not host_mode:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(repo_root)
+        stage_seconds['docker_gate'] = max(0.0, time.monotonic() - started_gate)
         sys.stdout.write(
-            '[pre-commit] docker gate ready in {0:.2f}s\n'.format(time.monotonic() - started_gate)
+            '[pre-commit] docker gate ready in {0:.2f}s\n'.format(stage_seconds['docker_gate'])
         )
         if gate_code != 0:
-            return gate_code
+            return _finish(gate_code)
 
     try:
         with _git_ops_guard(repo_root):
             started_root = time.monotonic()
             root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
+            stage_seconds['root_artifact'] = max(0.0, time.monotonic() - started_root)
             sys.stdout.write(
                 '[pre-commit] root artifact stage in {0:.2f}s\n'.format(
-                    time.monotonic() - started_root
+                    stage_seconds['root_artifact']
                 )
             )
             if root_check != 0:
-                return root_check
+                return _finish(root_check)
             started_hooks = time.monotonic()
             hook_code = _run_pre_commit(
                 repo_root,
                 host_mode=host_mode,
                 manifest_rel_path=manifest_rel_path,
             )
+            stage_seconds['hook_stage'] = max(0.0, time.monotonic() - started_hooks)
             sys.stdout.write(
-                '[pre-commit] hook stage in {0:.2f}s\n'.format(time.monotonic() - started_hooks)
+                '[pre-commit] hook stage in {0:.2f}s\n'.format(stage_seconds['hook_stage'])
             )
-            sys.stdout.write(
-                '[pre-commit] total {0:.2f}s\n'.format(time.monotonic() - started_total)
-            )
-            return hook_code
+            final_code = _finish(hook_code)
+            sys.stdout.write('[pre-commit] total {0:.2f}s\n'.format(stage_seconds['total']))
+            return final_code
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '
             f'({GIT_OPS_GUARD_RELATIVE.as_posix()}).\n'
         )
-        return 2
+        return _finish(2)
 
 
 if __name__ == '__main__':

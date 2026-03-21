@@ -42,7 +42,7 @@ _DEFAULTS = SimpleNamespace(
     address='temporal:7233',
     namespace='default',
     task_queue='di-effect-command',
-    activity_timeout_seconds=1800,
+    activity_timeout_seconds=3600,
     execution_result_char_limit=3000,
 )
 _WORKER_RUNTIME: Dict[str, Any] = {
@@ -157,7 +157,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
             """Execute one command activity."""
-            configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 1800
+            configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
             requested = _int_value(payload.get('activity_timeout_seconds'))
             timeout_seconds = max(30, int(requested if requested is not None else configured))
             return await _temporal_workflow.execute_activity(

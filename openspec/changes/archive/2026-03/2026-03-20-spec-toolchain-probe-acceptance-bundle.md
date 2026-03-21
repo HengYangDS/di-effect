@@ -34,7 +34,7 @@ ssot_refs: []
 ## Validation
 
 - `python -m pytest -q --no-cov tests/unit/scripts/test_run_spec_toolchain_probe.py`
-- `python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.live.json`
+- `python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json`
 - `python -m scripts.run.run_doc_checks_fast`
 - `python -m scripts.run.run_policy --mode fast --changed-only`
 
@@ -77,4 +77,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `var/artifacts/specs/spec_toolchain_probe.live.json`
+- `var/artifacts/openspec/spec_toolchain_probe.live.json`

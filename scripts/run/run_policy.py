@@ -562,6 +562,14 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
             changed_files=changed_files,
         )
         _emit_timing_summary(evidence, timings, verbose=args.verbose_output)
+        exit_code = _record_timing_telemetry(
+            evidence=evidence,
+            root=root,
+            policy_mode=args.policy_mode,
+            changed_only=bool(args.changed_only),
+            timings=timings,
+            exit_code=exit_code,
+        )
         if exit_code == 0:
             if args.changed_only and not ran_any:
                 evidence.emit('No policy gates required for changed-only run.')
@@ -1503,6 +1511,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check root artifacts', [sys.executable, 'scripts/checks/check_root_artifacts.py']
         ),
         _make_step(
+            'Check OpenSpec artifact path contract',
+            [sys.executable, 'scripts/checks/check_openspec_artifact_paths.py'],
+            requires=['markdown', 'ci_templates'],
+        ),
+        _make_step(
             'Check MCP render contract',
             [sys.executable, 'scripts/checks/check_mcp_render_contract.py'],
             requires=['mcp', 'config'],
@@ -2121,6 +2134,7 @@ _attach_step_groups = policy_shared._attach_step_groups
 _run_steps = policy_execution._run_steps
 
 _emit_timing_summary = policy_execution._emit_timing_summary
+_record_timing_telemetry = policy_execution._record_timing_telemetry
 
 # ============================================================================
 # Main

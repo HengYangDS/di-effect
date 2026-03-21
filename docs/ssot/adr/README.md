@@ -1,14 +1,19 @@
 # Architecture Decision Records (ADR)
 
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-22
 - **Scope**: ADR index and reading guide
 - **Status**: Active
 - **Reference map**: [ADR Index](ADR_INDEX.md)
 
-Each ADR has a primary Markdown file under `current/`: `current/ADR-000-TITLE.md`. Large ADRs may
-include a same-named section folder (e.g., `ADR-000-TITLE/`) for appendices; the primary file stays
-the entry point. Superseded ADRs are kept under `archives/` and are not part of the default reading
-order. ADR audit materials and supporting analysis live under `reports/`.
+Core framework design decisions (`current/ADR-NNN-*.md`).
+These cover immutability, layer boundaries, DI system, type system, concurrency, and other
+foundational architecture choices. Large ADRs may include a same-named section folder for
+appendices; the primary file stays the entry point.
+
+Tooling and process decisions live in a separate directory: [`docs/ssot/dec/`](../dec/README.md).
+
+Superseded records are kept under `archives/` and are not part of the default reading order.
+ADR audit materials and supporting analysis live under `reports/`.
 
 ---
 

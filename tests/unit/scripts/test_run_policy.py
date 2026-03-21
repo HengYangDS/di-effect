@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from types import SimpleNamespace
 
 from scripts.run import run_policy
@@ -205,7 +206,12 @@ def test_policy_execution_parallel_readonly_classifier():
         policy_execution._is_read_only_parallel_step(  # noqa: SLF001
             {
                 'label': 'Check script literals',
-                'command': ['python', '-m', 'scripts.checks.check_script_literals', '--changed-only'],
+                'command': [
+                    'python',
+                    '-m',
+                    'scripts.checks.check_script_literals',
+                    '--changed-only',
+                ],
             }
         )
         is True
@@ -219,6 +225,48 @@ def test_policy_execution_parallel_readonly_classifier():
         )
         is False
     )
+
+
+def test_policy_timing_telemetry_writes_jsonl(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+    events = tmp_path / 'policy-timing.jsonl'
+    monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+        evidence=evidence,
+        root=tmp_path,
+        policy_mode='local',
+        changed_only=True,
+        timings=[{'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0}],
+        exit_code=0,
+    )
+    assert code == 0
+    lines = events.read_text(encoding='utf-8').splitlines()
+    assert len(lines) == 1
+    payload = json.loads(lines[0])
+    assert payload['event'] == 'policy_timing'
+    assert payload['policy_mode'] == 'local'
+    assert payload['changed_only'] is True
+    assert payload['step_count'] == 1
+    assert payload['total_seconds'] == 0.5
+    assert payload['budget_exceeded'] is False
+
+
+def test_policy_timing_telemetry_can_enforce_budget(tmp_path, monkeypatch):
+    evidence = _FakeEvidence()
+    events = tmp_path / 'policy-timing.jsonl'
+    monkeypatch.setenv('DI_EFFECT_POLICY_TIMING_EVENTS', str(events))
+    monkeypatch.setenv('DI_EFFECT_POLICY_PERF_ENFORCE', '1')
+    monkeypatch.setenv('DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS', '0.2')
+    code = policy_execution._record_timing_telemetry(  # noqa: SLF001
+        evidence=evidence,
+        root=tmp_path,
+        policy_mode='local',
+        changed_only=False,
+        timings=[{'label': 'Check script literals', 'seconds': 0.5, 'exit_code': 0}],
+        exit_code=0,
+    )
+    assert code == 2
+    assert any('budget exceeded' in line.lower() for line in evidence.lines)
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
@@ -386,6 +434,10 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     by_label = {step['label']: step for step in steps}
 
     assert by_label['Check CI template consistency']['requires'] == ['ci_templates']
+    assert by_label['Check OpenSpec artifact path contract']['requires'] == [
+        'markdown',
+        'ci_templates',
+    ]
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
     assert by_label['Check test layout']['requires'] == ['tests']
@@ -863,6 +915,11 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
     assert backup_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_no_backup_artifacts.py',
+    ]
+    openspec_artifact_step = by_label['Check OpenSpec artifact path contract']
+    assert openspec_artifact_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_openspec_artifact_paths.py',
     ]
 
 

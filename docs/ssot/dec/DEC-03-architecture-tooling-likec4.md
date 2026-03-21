@@ -1,5 +1,5 @@
 ---
-id: DEC-0003-architecture-tooling-likec4
+id: DEC-03-architecture-tooling-likec4
 status: accepted
 owner: unassigned
 date: 2026-03-08
@@ -7,9 +7,7 @@ summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool.
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/active/0003-architecture-tooling-likec4.md
-  change:
-ssot_refs: []
+  spec: openspec/specs/architecture/spec.md
 ---
 
 # Architecture Tooling Baseline (LikeC4)
@@ -59,10 +57,11 @@ ssot_refs: []
 
 ## Rollback Plan
 
-- Revert the implementation linked in `links.change` and restore prior decision defaults.
+- Revert LikeC4 adoption and return to Mermaid-only workflow.
 
 ---
 
 ## Evidence
 
-- Decision rationale and validation references are captured in `Context` and linked artifacts.
+- LikeC4 reference: <https://likec4.dev>
+- Architecture spec: `openspec/specs/architecture/spec.md`

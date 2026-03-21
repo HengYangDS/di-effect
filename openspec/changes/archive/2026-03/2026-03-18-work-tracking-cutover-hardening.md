@@ -28,8 +28,8 @@ ssot_refs: []
 - Upgrade `gitlab` from fallback-only runtime selection to a real runtime provider adapter
   (`init/execution/commit` builders) using existing provider-agnostic scripts and evidence outputs.
 - Add runtime-provider coverage tests for unknown-capability fallback, unsupported init/execution
-  semantics, missing builder signaling, and summary/weekly-metrics field completeness.
-- Add daily reconcile archiver script to produce timestamped snapshots, stable latest output,
+  semantics, missing builder signaling, and summary/runtime-metrics field completeness.
+- Add reconcile archiver script (`run_work_tracking_daily_reconcile`) to produce timestamped snapshots, stable latest output,
   and NDJSON history index for scheduler integration.
 - Add `--allow-reconcile-drift` mode to cutover dry-run bundle so drift-only reconcile failures
   can be reported as `pass_with_drift` during short migration dual-track windows.
@@ -49,7 +49,7 @@ ssot_refs: []
 - Refactor cutover-stage rollout provider lane to resolve master provider and MCP
   profile dynamically from policy (`youtrack->agentic-team`, `gitlab->agentic-team-gitlab`).
 - Add stability-window gate script (`scripts/run/run_work_tracking_stability_window.py`)
-  to evaluate recent daily reconcile snapshots with explicit
+  to evaluate latest reconcile snapshots with explicit
   `required_runs + max_allowed_drift + status/exit_code` criteria.
 - Wire optional stability-window gate into policy runtime:
   `run_policy` now supports `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_WINDOW=true`
@@ -155,7 +155,7 @@ ssot_refs: []
 - python -m scripts.run.run_work_tracking_daily_reconcile --source-provider gitlab --target-provider youtrack --allow-drift --env-file .config/env/tools/.env.tools.local --run-id p1p6 --archive-dir var/artifacts/work_tracking/daily_reconcile/p1p6/archive --latest-output-json var/artifacts/work_tracking/daily_reconcile/p1p6/latest.json --index-file var/artifacts/work_tracking/daily_reconcile/p1p6/index.ndjson
 - python -m scripts.run.run_work_tracking_stability_window --source-provider youtrack --target-provider gitlab --required-runs 1 --max-allowed-drift 0 --run-daily-reconcile --daily-allow-drift --env-file .config/env/tools/.env.tools.local --run-id p2p3 --daily-index-file var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.ndjson --daily-archive-dir var/artifacts/work_tracking/daily_reconcile/switch_youtrack/archive --daily-latest-output-json var/artifacts/work_tracking/daily_reconcile/switch_youtrack/latest.json --output-json var/artifacts/work_tracking/stability_window/switch_youtrack/latest.json --archive-dir var/artifacts/work_tracking/stability_window/switch_youtrack/archive --report-index-file var/artifacts/work_tracking/stability_window/switch_youtrack/index.ndjson
 - python -m scripts.run.run_work_tracking_master_switch_drill --primary-provider youtrack --secondary-provider gitlab --env-file .config/env/tools/.env.tools.local --allow-drift --continue-on-failure --output-json var/artifacts/work_tracking/master_switch_drill.switch_youtrack.json
-- python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/specs/spec_toolchain_probe.p1p6.json
+- python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.p1p6.json
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_cutover_dry_run.py tests/unit/scripts/test_run_work_tracking_state_mirror.py tests/unit/scripts/test_run_spec_toolchain_probe.py
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_master_switch_drill.py
 - python -m pytest -q --no-cov tests/unit/scripts/test_run_work_tracking_stability_window.py
@@ -188,7 +188,7 @@ ssot_refs: []
 
 - Live artifacts are written under `var/artifacts/work_tracking/`.
 - P1~P6 rollout artifacts include:
-  - `var/artifacts/specs/spec_toolchain_probe.p1p6.json`
+  - `var/artifacts/openspec/spec_toolchain_probe.p1p6.json`
   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.plan.json`
   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.edit.json`
   - `var/artifacts/work_tracking/cutover_dry_run.p1p6.validate.json`

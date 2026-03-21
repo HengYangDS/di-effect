@@ -75,7 +75,7 @@ def test_main_passes_when_openspec_smoke_event_exists(monkeypatch, tmp_path: Pat
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['openspec/changes/active/2026-03-21-demo.md'],
+        lambda *_args, **_kwargs: ['openspec/changes/2026-03-21-demo/proposal.md'],
     )
     _write_events(
         tmp_path / module.DEFAULT_EVENT_LOG,

@@ -4,11 +4,15 @@
 # Imports
 # ============================================================================
 
+import json
 import os
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
@@ -26,6 +30,22 @@ from scripts.run.policy import shared as policy_shared
 _POLICY_PARALLEL_READONLY_ENV = 'DI_EFFECT_POLICY_PARALLEL_READONLY'
 _POLICY_PARALLEL_WORKERS_ENV = 'DI_EFFECT_POLICY_PARALLEL_WORKERS'
 _POLICY_PARALLEL_DEFAULT_WORKERS = 3
+_POLICY_TIMING_EVENTS_ENV = 'DI_EFFECT_POLICY_TIMING_EVENTS'
+_POLICY_TIMING_EVENTS_DEFAULT = 'var/reports/quality/policy-step-timings.jsonl'
+_POLICY_PERF_ENFORCE_ENV = 'DI_EFFECT_POLICY_PERF_ENFORCE'
+_POLICY_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_TOTAL_BUDGET_SECONDS'
+_POLICY_FAST_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_FAST_BUDGET_SECONDS'
+_POLICY_LOCAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_LOCAL_BUDGET_SECONDS'
+_POLICY_FULL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_FULL_BUDGET_SECONDS'
+_POLICY_SCHEDULED_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_SCHEDULED_BUDGET_SECONDS'
+_POLICY_BUDGET_EXIT_CODE = 2
+_POLICY_TOTAL_BUDGET_DEFAULT = 600.0
+_POLICY_MODE_BUDGET_DEFAULTS = {
+    'fast': 120.0,
+    'local': 240.0,
+    'full': 900.0,
+    'scheduled': 900.0,
+}
 
 # ============================================================================
 # Helpers
@@ -48,6 +68,135 @@ def _env_int(name: str, *, default: int, minimum: int = 1) -> int:
     except (TypeError, ValueError):
         value = int(default)
     return value if value >= minimum else minimum
+
+
+def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
+    """Return normalized float env value."""
+    raw = str(os.environ.get(name, '') or '').strip()
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        value = float(default)
+    return value if value >= minimum else minimum
+
+
+def _events_path(root: Path) -> Path:
+    """Resolve policy timing event file path."""
+    raw = str(os.environ.get(_POLICY_TIMING_EVENTS_ENV, '') or '').strip()
+    if not raw:
+        return root / _POLICY_TIMING_EVENTS_DEFAULT
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return root / path
+
+
+def _append_jsonl(path: Path, payload: dict) -> None:
+    """Append one JSON object as JSONL."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
+
+
+def _resolve_total_budget_seconds(policy_mode: str) -> float:
+    """Resolve policy total-seconds budget for one run."""
+    mode = str(policy_mode or '').strip().lower()
+    if mode == 'fast':
+        return _env_float(
+            _POLICY_FAST_BUDGET_SECONDS_ENV,
+            default=_POLICY_MODE_BUDGET_DEFAULTS['fast'],
+            minimum=0.0,
+        )
+    if mode == 'local':
+        return _env_float(
+            _POLICY_LOCAL_BUDGET_SECONDS_ENV,
+            default=_POLICY_MODE_BUDGET_DEFAULTS['local'],
+            minimum=0.0,
+        )
+    if mode == 'full':
+        return _env_float(
+            _POLICY_FULL_BUDGET_SECONDS_ENV,
+            default=_POLICY_MODE_BUDGET_DEFAULTS['full'],
+            minimum=0.0,
+        )
+    if mode == 'scheduled':
+        return _env_float(
+            _POLICY_SCHEDULED_BUDGET_SECONDS_ENV,
+            default=_POLICY_MODE_BUDGET_DEFAULTS['scheduled'],
+            minimum=0.0,
+        )
+    return _env_float(
+        _POLICY_TOTAL_BUDGET_SECONDS_ENV,
+        default=_POLICY_TOTAL_BUDGET_DEFAULT,
+        minimum=0.0,
+    )
+
+
+def _normalized_timing_rows(timings: List[dict]) -> List[dict]:
+    """Normalize raw timing entries for reporting and telemetry."""
+    rows: List[dict] = []
+    for entry in timings:
+        rows.append(
+            {
+                'label': str(entry.get('label', 'policy-step')),
+                'seconds': float(entry.get('seconds', 0.0) or 0.0),
+                'exit_code': int(entry.get('exit_code', 0) or 0),
+            }
+        )
+    return rows
+
+
+def _record_timing_telemetry(
+    *,
+    evidence: EvidenceSession,
+    root: Path,
+    policy_mode: str,
+    changed_only: bool,
+    timings: List[dict],
+    exit_code: int,
+) -> int:
+    """Persist structured timing telemetry and apply optional budget enforcement."""
+    if not timings:
+        return int(exit_code)
+    rows = _normalized_timing_rows(timings)
+    total_seconds = sum(float(item['seconds']) for item in rows)
+    budget_seconds = _resolve_total_budget_seconds(policy_mode)
+    budget_exceeded = budget_seconds > 0 and total_seconds > budget_seconds
+    record = {
+        'event': 'policy_timing',
+        'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'policy_mode': str(policy_mode or ''),
+        'changed_only': bool(changed_only),
+        'step_count': len(rows),
+        'total_seconds': round(total_seconds, 6),
+        'budget_seconds': float(budget_seconds),
+        'budget_exceeded': bool(budget_exceeded),
+        'exit_code': int(exit_code),
+        'slowest': sorted(rows, key=lambda item: float(item['seconds']), reverse=True)[:8],
+    }
+    try:
+        _append_jsonl(_events_path(root), record)
+    except OSError as exc:
+        evidence.emit('WARN: failed to persist policy timing telemetry: {0}'.format(exc))
+    if not budget_exceeded:
+        return int(exit_code)
+    evidence.emit(
+        'WARN: policy timing budget exceeded: total={0:.2f}s budget={1:.2f}s mode={2}'.format(
+            total_seconds,
+            budget_seconds,
+            policy_mode,
+        )
+    )
+    enforce = _env_enabled(_POLICY_PERF_ENFORCE_ENV, default=False)
+    if not enforce or int(exit_code) != 0:
+        return int(exit_code)
+    evidence.emit(
+        'Enforcing policy timing budget via {0}=1 (exit={1}).'.format(
+            _POLICY_PERF_ENFORCE_ENV,
+            _POLICY_BUDGET_EXIT_CODE,
+        )
+    )
+    return int(_POLICY_BUDGET_EXIT_CODE)
 
 
 def _parallel_readonly_enabled(args: SimpleNamespace) -> bool:

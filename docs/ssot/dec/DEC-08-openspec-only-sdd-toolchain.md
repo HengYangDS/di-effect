@@ -1,15 +1,12 @@
-﻿---
-id: DEC-0008-openspec-only-sdd-toolchain
+---
+id: DEC-08-openspec-only-sdd-toolchain
 status: accepted
 owner: architecture-committee
 date: 2026-03-21
 summary: Adopt OpenSpec as the only SDD toolchain and remove external drift adapters from active runtime.
-supersedes: docs/ssot/adr/DEC-0005-superseded-sdd-tooling-selection.md
+supersedes: docs/ssot/dec/DEC-05-superseded-sdd-tooling-selection.md
 links:
-  change: openspec/changes/archive/2026-03/2026-03-20-spec-toolchain-probe-acceptance-bundle.md
-  spec: openspec/specs/active/0001-open-spec-process.md
-ssot_refs:
-  - docs/ssot/guides/reference/12_SPEC_WORKFLOW.md
+  spec: openspec/specs/governance/spec.md
 ---
 
 # OpenSpec-Only SDD Toolchain

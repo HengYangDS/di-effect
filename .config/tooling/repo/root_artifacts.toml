@@ -27,6 +27,7 @@ artifacts = [
   "test-reports",
   "allure-results",
   "allure-report",
+  "artifacts",
 ]
 globs = [".coverage.*"]
 sqlite_globs = ["*.db", "*.db-shm", "*.db-wal", "*.db-journal"]

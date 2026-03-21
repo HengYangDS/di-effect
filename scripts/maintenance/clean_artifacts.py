@@ -59,6 +59,7 @@ ROOT_ARTIFACT_PATTERNS = [
     'test-reports',
     'allure-results',
     'allure-report',
+    'artifacts',
 ]
 VAR_PATTERNS = [
     'var/artifacts',

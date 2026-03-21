@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Git pre-push hook: collaboration hardening + template smoke + strict CI."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -10,7 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from contextlib import contextmanager
 from contextlib import suppress
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
+from typing import Dict
 from typing import Iterator
 from typing import List
 from typing import Optional
@@ -34,6 +38,17 @@ CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE = Path(
     'var/tools/autonomous/cache/pre-push-changed-files.txt'
 )
+HOOK_PERF_ENFORCE_ENV = 'DI_EFFECT_HOOK_PERF_ENFORCE'
+PRE_PUSH_PERF_EVENTS_ENV = 'DI_EFFECT_PRE_PUSH_PERF_EVENTS'
+PRE_PUSH_PERF_EVENTS_RELATIVE = Path('var/reports/hooks/pre-push.events.jsonl')
+PRE_PUSH_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_PUSH_TOTAL_BUDGET_SECONDS'
+PRE_PUSH_GATE_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_PUSH_GATE_BUDGET_SECONDS'
+PRE_PUSH_SERIAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_PUSH_SERIAL_BUDGET_SECONDS'
+PRE_PUSH_TEMPLATE_BUDGET_SECONDS_ENV = 'DI_EFFECT_PRE_PUSH_TEMPLATE_BUDGET_SECONDS'
+PRE_PUSH_TOTAL_BUDGET_SECONDS_DEFAULT = 180.0
+PRE_PUSH_GATE_BUDGET_SECONDS_DEFAULT = 45.0
+PRE_PUSH_SERIAL_BUDGET_SECONDS_DEFAULT = 120.0
+PRE_PUSH_TEMPLATE_BUDGET_SECONDS_DEFAULT = 60.0
 PARALLEL_TEMPLATE_WORKER_CAP = 2
 _ZERO_GIT_SHA = '0' * 40
 PUSH_STDIN_REF_FIELD_COUNT = 4
@@ -47,10 +62,7 @@ CI_TEMPLATE_SCOPE_PATHS: Set[str] = {
     '.config/tooling/repo/execution_boundary.toml',
     'scripts/checks/check_ci_template_consistency.py',
     'scripts/sync/sync_ci_templates.py',
-    (
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/'
-        'ci_template_consistency_policy.py'
-    ),
+    ('packages/di-effect-tooling/src/di_effect_tooling/repo/ci_template_consistency_policy.py'),
 }
 
 
@@ -105,6 +117,136 @@ def _env_enabled(name: str, *, default: bool = False) -> bool:
     if not raw:
         return default
     return raw in {'1', 'true', 'yes', 'on'}
+
+
+def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
+    """Return normalized float env value."""
+    raw = str(os.environ.get(name, '') or '').strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        value = float(default)
+    return value if value >= minimum else minimum
+
+
+def _pre_push_perf_events_path(root: Path) -> Path:
+    """Resolve pre-push performance event log path."""
+    raw = str(os.environ.get(PRE_PUSH_PERF_EVENTS_ENV, '') or '').strip()
+    if not raw:
+        return root / PRE_PUSH_PERF_EVENTS_RELATIVE
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return root / path
+
+
+def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
+    """Append one JSON payload to a JSONL file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
+
+
+def _pre_push_budget_violations(stage_seconds: Dict[str, float]) -> List[str]:
+    """Return budget violation messages for pre-push stages."""
+    checks = (
+        (
+            'total',
+            _env_float(
+                PRE_PUSH_TOTAL_BUDGET_SECONDS_ENV,
+                default=PRE_PUSH_TOTAL_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('total', 0.0),
+        ),
+        (
+            'docker_gate',
+            _env_float(
+                PRE_PUSH_GATE_BUDGET_SECONDS_ENV,
+                default=PRE_PUSH_GATE_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('docker_gate', 0.0),
+        ),
+        (
+            'serial_steps',
+            _env_float(
+                PRE_PUSH_SERIAL_BUDGET_SECONDS_ENV,
+                default=PRE_PUSH_SERIAL_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('serial_steps', 0.0),
+        ),
+        (
+            'template_steps',
+            _env_float(
+                PRE_PUSH_TEMPLATE_BUDGET_SECONDS_ENV,
+                default=PRE_PUSH_TEMPLATE_BUDGET_SECONDS_DEFAULT,
+                minimum=0.0,
+            ),
+            stage_seconds.get('template_steps', 0.0),
+        ),
+    )
+    violations: List[str] = []
+    for stage, budget, elapsed in checks:
+        if budget > 0 and elapsed > budget:
+            violations.append(
+                '{0}={1:.2f}s > budget={2:.2f}s'.format(
+                    stage,
+                    elapsed,
+                    budget,
+                )
+            )
+    return violations
+
+
+def _finalize_pre_push(
+    *,
+    root: Path,
+    host_mode: bool,
+    strict_mode: bool,
+    run_hardening: bool,
+    template_checks_required: bool,
+    changed_files: Optional[Set[str]],
+    manifest_rel_path: Optional[str],
+    stage_seconds: Dict[str, float],
+    exit_code: int,
+) -> int:
+    """Persist pre-push telemetry and apply optional budget enforcement."""
+    violations = _pre_push_budget_violations(stage_seconds)
+    payload: Dict[str, object] = {
+        'event': 'pre_push_hook',
+        'timestamp_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'host_mode': bool(host_mode),
+        'strict_mode': bool(strict_mode),
+        'run_hardening': bool(run_hardening),
+        'template_checks_required': bool(template_checks_required),
+        'changed_count': -1 if changed_files is None else len(changed_files),
+        'manifest': str(manifest_rel_path or ''),
+        'exit_code': int(exit_code),
+        'budget_exceeded': bool(violations),
+        'budget_violations': list(violations),
+        'stage_seconds': {
+            'docker_gate': round(float(stage_seconds.get('docker_gate', 0.0)), 6),
+            'serial_steps': round(float(stage_seconds.get('serial_steps', 0.0)), 6),
+            'template_steps': round(float(stage_seconds.get('template_steps', 0.0)), 6),
+            'total': round(float(stage_seconds.get('total', 0.0)), 6),
+        },
+    }
+    try:
+        _append_jsonl(_pre_push_perf_events_path(root), payload)
+    except OSError as exc:
+        sys.stderr.write(f'WARN: failed to persist pre-push timing telemetry: {exc}\n')
+    if not violations:
+        return int(exit_code)
+    sys.stderr.write('WARN: pre-push timing budget exceeded: {0}\n'.format('; '.join(violations)))
+    if _env_enabled(HOOK_PERF_ENFORCE_ENV, default=False) and int(exit_code) == 0:
+        sys.stderr.write(
+            'ERROR: failing pre-push due to timing budget enforcement '
+            f'({HOOK_PERF_ENFORCE_ENV}=1).\n'
+        )
+        return 3
+    return int(exit_code)
 
 
 def _compose_path(root: Path) -> Path:
@@ -486,7 +628,9 @@ def _resolve_template_check_scope(root: Path) -> Tuple[Optional[Set[str]], bool]
     changed_files = _collect_push_changed_files(root, push_stdin)
     template_checks_required = _requires_ci_template_checks(changed_files)
     if changed_files is None:
-        sys.stdout.write('[pre-push] changed-files scope unavailable; running conservative checks.\n')
+        sys.stdout.write(
+            '[pre-push] changed-files scope unavailable; running conservative checks.\n'
+        )
     else:
         sys.stdout.write(
             '[pre-push] changed-files={0}; ci-template-check={1}\n'.format(
@@ -627,7 +771,9 @@ def _run_named_step(
         if host_mode
         else _run_in_docker_gate_with_env(root, command, env=shared_env)
     )
-    sys.stdout.write('[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started))
+    sys.stdout.write(
+        '[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started)
+    )
     if code != 0:
         sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
     return code
@@ -662,7 +808,9 @@ def _run_parallel_named_steps(
         )
     )
 
-    def _worker(index: int, label: str, command: Sequence[str]) -> Tuple[int, str, float, int, str, str]:
+    def _worker(
+        index: int, label: str, command: Sequence[str]
+    ) -> Tuple[int, str, float, int, str, str]:
         started = time.monotonic()
         if host_mode:
             code, stdout, stderr = _run_capture(command, cwd=root, env=shared_env)
@@ -694,28 +842,54 @@ def _run_parallel_named_steps(
     return failure_code
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     """Run pre-push gates."""
+    root = _repo_root()
     started_total = time.monotonic()
+    stage_seconds: Dict[str, float] = {
+        'docker_gate': 0.0,
+        'serial_steps': 0.0,
+        'template_steps': 0.0,
+        'total': 0.0,
+    }
+    host_mode = _allow_host_gates()
+    strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
+    run_hardening = strict_mode or os.environ.get(PRE_PUSH_HARDENING_ENV) == '1'
+    changed_files: Optional[Set[str]] = None
+    template_checks_required = True
+    manifest_rel_path: Optional[str] = None
+
+    def _finish(code: int) -> int:
+        stage_seconds['total'] = max(0.0, time.monotonic() - started_total)
+        return _finalize_pre_push(
+            root=root,
+            host_mode=host_mode,
+            strict_mode=strict_mode,
+            run_hardening=run_hardening,
+            template_checks_required=template_checks_required,
+            changed_files=changed_files,
+            manifest_rel_path=manifest_rel_path,
+            stage_seconds=stage_seconds,
+            exit_code=int(code),
+        )
+
     if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
         sys.stdout.write('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1\n')
-        return 0
+        return _finish(0)
 
-    root = _repo_root()
     _reap_stale_index_lock(root)
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
-    host_mode = _allow_host_gates()
+    manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
     if not host_mode:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(root)
+        stage_seconds['docker_gate'] = max(0.0, time.monotonic() - started_gate)
         sys.stdout.write(
-            '[pre-push] docker gate ready in {0:.2f}s\n'.format(time.monotonic() - started_gate)
+            '[pre-push] docker gate ready in {0:.2f}s\n'.format(stage_seconds['docker_gate'])
         )
         if gate_code != 0:
-            return gate_code
-    strict_mode = os.environ.get(PRE_PUSH_STRICT_ENV) == '1'
-    run_hardening = strict_mode or os.environ.get(PRE_PUSH_HARDENING_ENV) == '1'
+            return _finish(gate_code)
     host_steps, docker_steps, template_steps_host, template_steps_docker = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
@@ -725,6 +899,7 @@ def main() -> int:
         with _git_ops_guard(root), _pre_push_guard(root):
             steps = host_steps if host_mode else docker_steps
             for label, command in steps:
+                started_step = time.monotonic()
                 code = _run_named_step(
                     root,
                     host_mode=host_mode,
@@ -732,29 +907,33 @@ def main() -> int:
                     command=command,
                     shared_env=shared_env,
                 )
+                stage_seconds['serial_steps'] += max(0.0, time.monotonic() - started_step)
                 if code != 0:
-                    return code
+                    return _finish(code)
             if not strict_mode:
                 if not template_checks_required:
                     sys.stdout.write('[pre-push] skipping template smoke; no relevant changes.\n')
                 else:
                     template_steps = template_steps_host if host_mode else template_steps_docker
+                    started_template = time.monotonic()
                     template_code = _run_parallel_named_steps(
                         root,
                         host_mode=host_mode,
                         steps=template_steps,
                         shared_env=shared_env,
                     )
+                    stage_seconds['template_steps'] += max(0.0, time.monotonic() - started_template)
                     if template_code != 0:
-                        return template_code
+                        return _finish(template_code)
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '
             f'({GIT_OPS_GUARD_RELATIVE.as_posix()}).\n'
         )
-        return 2
-    sys.stdout.write('[pre-push] total {0:.2f}s\n'.format(time.monotonic() - started_total))
-    return 0
+        return _finish(2)
+    final_code = _finish(0)
+    sys.stdout.write('[pre-push] total {0:.2f}s\n'.format(stage_seconds['total']))
+    return final_code
 
 
 if __name__ == '__main__':

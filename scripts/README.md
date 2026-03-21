@@ -272,6 +272,9 @@ Migration note (2026-03-17):
   (including root-level SQLite `*.db`/`*.db-wal`/`*.db-shm` and `*MEMORY_DB_PATH*` files).
 - `scripts/checks/check_mcp_render_contract.py`: render canonical MCP profiles and fail on
   unresolved `${...}` placeholders or non-canonical repo-local `MEMORY_DB_PATH`.
+- `scripts/checks/check_openspec_artifact_paths.py`: block legacy OpenSpec probe artifact paths
+  (`artifacts/spec_toolchain_probe.live.json`, `var/artifacts/specs/spec_toolchain_probe*`) across
+  docs and CI surfaces.
 - `scripts/checks/check_tools_state.py` (SSOT-24): guard against tool state under `tools/`.
 - `scripts/checks/check_var_layout.py` (SSOT-27): guard against non-canonical entries under `var/`.
 - `scripts/checks/check_noncanonical_artifact_paths.py` (SSOT-20): flag non-canonical artifact paths

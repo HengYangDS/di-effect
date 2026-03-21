@@ -48,6 +48,7 @@ docs/_build/
 /test-reports/
 /allure-results/
 /allure-report/
+/artifacts/
 
 # ==============================================================================
 # OS / Editor Artifacts

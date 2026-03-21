@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-22
-- **Decision**: `docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md`
+- **Decision**: `docs/ssot/dec/DEC-08-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -16,7 +16,7 @@
 - Official repo: https://github.com/Fission-AI/OpenSpec
 - Official docs: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
 
-A previously listed competing SDD workflow (DEC-0005) was **never used** and has been **removed** (DEC-0008).
+A previously listed competing SDD workflow (DEC-05) was **never used** and has been **removed** (DEC-08).
 
 ---
 
@@ -231,8 +231,8 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `docs/ssot/adr/DEC-0008-openspec-only-sdd-toolchain.md`
-- `docs/ssot/adr/DEC-0001-open-spec-governance.md`
+- `docs/ssot/dec/DEC-08-openspec-only-sdd-toolchain.md`
+- `docs/ssot/dec/DEC-01-open-spec-governance.md`
 - `openspec/specs/README.md`
 - https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
 - https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md

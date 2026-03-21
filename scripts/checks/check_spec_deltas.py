@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
@@ -93,7 +92,9 @@ def _validate_delta_spec(path: str, text: str) -> List[str]:
     valid_sections = {'ADDED Requirements', 'MODIFIED Requirements', 'REMOVED Requirements'}
     found_delta = any(h in valid_sections for h in h2_headings)
     if not found_delta:
-        return [f'{path}: delta spec should contain ## ADDED/MODIFIED/REMOVED Requirements sections.']
+        return [
+            f'{path}: delta spec should contain ## ADDED/MODIFIED/REMOVED Requirements sections.'
+        ]
     return []
 
 

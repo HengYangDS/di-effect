@@ -50,7 +50,7 @@
 
 现状是“历史竞品 SDD 工具已移除，drift 治理收敛到仓库内门禁与证据链”：
 
-1. 历史竞品 SDD 工具已根据 DEC-0008 从项目工具链移除，不再作为现行能力。
+1. 历史竞品 SDD 工具已根据 DEC-08 从项目工具链移除，不再作为现行能力。
 1. 活动链路已移除外部 drift adapter 执行面（runtime/MCP/probe）。
 1. 端到端主流程目标是 OpenSpec + repo-native gate 的单一可验证闭环。
 

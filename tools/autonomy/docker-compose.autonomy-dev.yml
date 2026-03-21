@@ -87,7 +87,7 @@ services:
       AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-default}
       AUTONOMY_TEMPORAL_TASK_QUEUE: ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}
       AUTONOMY_TEMPORAL_WORKFLOW_NAME: ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command}
-      AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS: ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-1800}
+      AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS: ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-3600}
       AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS: ${AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS:-10}
     healthcheck:
       test:
@@ -104,7 +104,7 @@ services:
         ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
         --interval-minutes ${AUTONOMY_INTERVAL_MINUTES:-30} --learning-minutes
         ${AUTONOMY_LEARNING_MINUTES:-180} --execution-timeout-seconds
-        ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-1800} --start-timeout-seconds
+        ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-3600} --start-timeout-seconds
         3 --allow-missing --allow-paused
         || /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
         "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"

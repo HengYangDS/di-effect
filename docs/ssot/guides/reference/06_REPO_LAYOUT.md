@@ -21,7 +21,8 @@
 | `docs/`                   | Documentation      | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
 | `openspec/specs/`         | Specs              | Domain-organized behavior specs (`<domain>/spec.md`), source of truth for system behavior.                                                                                                                        |
 | `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`proposal.md`, `design.md`, `tasks.md`, delta specs).                                                                                                                 |
-| `docs/ssot/adr/`          | Decisions          | Architecture Decision Records (`DEC-NNNN-slug.md`, `SPEC-NNNN-slug.md`).                                                                                                                                         |
+| `docs/ssot/adr/`          | ADR                | Architecture Decision Records (`current/ADR-NNN-TITLE.md`).                                                                                                                                                       |
+| `docs/ssot/dec/`          | DEC                | Tooling and process decisions (`DEC-NN-slug.md`). Separate from ADR.                                                                                                                                              |
 | `examples/`               | Examples           | Runtime artifacts go to `var/`.                                                                                                                                                                                   |
 | `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
 | `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
@@ -43,7 +44,8 @@
 - Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
   `docs/ssot/guides/data-platform`).
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
-- ADR files: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
+- ADR files: `ADR-NNN-TITLE.md` under `docs/ssot/adr/current/`.
+- DEC files: `DEC-NN-slug.md` under `docs/ssot/dec/`.
 - `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<domain>/spec.md`.
 
 ### Markdown Files
@@ -56,7 +58,8 @@
   (lowercase), except `README.md`.
 - SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
-- ADR docs: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
+- ADR docs: `ADR-NNN-TITLE.md` under `docs/ssot/adr/current/`.
+- DEC docs: `DEC-NN-slug.md` under `docs/ssot/dec/`.
 - `openspec/changes/`: folder-per-change with `proposal.md`, `design.md`, `tasks.md`.
 - `openspec/specs/`: `<domain>/spec.md` using Requirements/Scenarios format.
 - Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.

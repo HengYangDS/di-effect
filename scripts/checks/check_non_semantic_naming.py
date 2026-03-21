@@ -26,7 +26,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SCAN_ROOTS: Tuple[str, ...] = (
-    'openspec/changes/active',
+    'openspec/changes',
     'scripts',
 )
 
@@ -165,7 +165,7 @@ def _collect_issues(root: Path, *, targets: Sequence[str]) -> List[str]:
         if token is not None:
             issues.append('{0}: forbidden non-semantic token "{1}" in file name'.format(rel, token))
 
-        if not (rel.startswith('openspec/changes/active/') and path.suffix.lower() == '.md'):
+        if not (rel.startswith('openspec/changes/') and path.suffix.lower() == '.md'):
             continue
 
         text = read_text(path, encoding='utf-8-sig')

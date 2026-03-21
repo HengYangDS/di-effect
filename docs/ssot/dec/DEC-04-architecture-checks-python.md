@@ -1,5 +1,5 @@
 ---
-id: DEC-0004-architecture-checks-python
+id: DEC-04-architecture-checks-python
 status: accepted
 owner: unassigned
 date: 2026-03-08
@@ -7,9 +7,7 @@ summary: Adopt Import Linter for import-boundary checks (compat must not import 
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/active/0004-architecture-checks-python.md
-  change:
-ssot_refs: []
+  spec: openspec/specs/architecture/spec.md
 ---
 
 # Python Architecture Checks
@@ -65,10 +63,11 @@ ssot_refs: []
 
 ## Rollback Plan
 
-- Revert the implementation linked in `links.change` and restore prior decision defaults.
+- Remove adopted tools from dev dependencies and revert to manual architecture review.
 
 ---
 
 ## Evidence
 
-- Decision rationale and validation references are captured in `Context` and linked artifacts.
+- Import Linter: <https://github.com/seddonym/import-linter>
+- Architecture spec: `openspec/specs/architecture/spec.md`

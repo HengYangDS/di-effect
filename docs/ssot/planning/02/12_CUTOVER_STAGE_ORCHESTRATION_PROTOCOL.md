@@ -63,7 +63,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 ## Evidence Contract
 
 - Run report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`
-- Drift evidence report: `artifacts/spec_toolchain_probe.live.json`
+- Drift evidence report: `var/artifacts/openspec/spec_toolchain_probe.live.json`
 - Stage checkpoints: `var/evidence/rollout/checkpoints/*.json`
 - Stage handoffs: `var/evidence/rollout/handoffs/*.md`
 

@@ -1,5 +1,5 @@
 ---
-id: DEC-0002-architecture-tooling-structurizr
+id: DEC-02-architecture-tooling-structurizr
 status: accepted
 owner: unassigned
 date: 2026-03-08
@@ -7,9 +7,7 @@ summary: Adopt Structurizr DSL + Structurizr CLI for repo-level architecture mod
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/active/0002-architecture-tooling-structurizr.md
-  change:
-ssot_refs: []
+  spec: openspec/specs/architecture/spec.md
 ---
 
 # Architecture Tooling Baseline (Structurizr)
@@ -57,10 +55,11 @@ ssot_refs: []
 
 ## Rollback Plan
 
-- Revert the implementation linked in `links.change` and restore prior decision defaults.
+- Revert Structurizr adoption and return to Mermaid-only workflow.
 
 ---
 
 ## Evidence
 
-- Decision rationale and validation references are captured in `Context` and linked artifacts.
+- Structurizr DSL reference: <https://docs.structurizr.com/dsl>
+- Architecture spec: `openspec/specs/architecture/spec.md`
