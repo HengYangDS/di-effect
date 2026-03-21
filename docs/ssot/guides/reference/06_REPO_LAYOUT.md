@@ -19,9 +19,9 @@
 | `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
 | `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
 | `docs/`                   | Documentation      | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
-| `openspec/specs/`         | Specs              | Repository-first specs for material behavior changes.                                                                                                                                                             |
-| `openspec/changes/`       | Change notes       | Spec deltas and implementation impact summaries.                                                                                                                                                                  |
-| `openspec/decisions/`     | Decisions          | Architecture decisions with context and consequences.                                                                                                                                                             |
+| `openspec/specs/`         | Specs              | Domain-organized behavior specs (`<domain>/spec.md`), source of truth for system behavior.                                                                                                                        |
+| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`proposal.md`, `design.md`, `tasks.md`, delta specs).                                                                                                                 |
+| `docs/ssot/adr/`          | Decisions          | Architecture Decision Records (`DEC-NNNN-slug.md`, `SPEC-NNNN-slug.md`).                                                                                                                                         |
 | `examples/`               | Examples           | Runtime artifacts go to `var/`.                                                                                                                                                                                   |
 | `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
 | `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
@@ -44,7 +44,7 @@
   `docs/ssot/guides/data-platform`).
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
 - ADR files: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
-- `openspec/changes/`, `openspec/decisions/`, `openspec/specs/`: numeric/date prefixes with `kebab-case` slugs.
+- `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<domain>/spec.md`.
 
 ### Markdown Files
 
@@ -57,8 +57,9 @@
 - SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
 - ADR docs: `ADR-000-TITLE.md` under `docs/ssot/adr/current/`.
-- `openspec/changes/`, `openspec/decisions/`, `openspec/specs/`: lowercase `YYYY-MM-DD-slug.md` or `0001-slug.md`.
-- Templates: `template.md` in `openspec/changes/`, `openspec/decisions/`, and `openspec/specs/`.
+- `openspec/changes/`: folder-per-change with `proposal.md`, `design.md`, `tasks.md`.
+- `openspec/specs/`: `<domain>/spec.md` using Requirements/Scenarios format.
+- Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.
 
 ### Naming Rules
 
