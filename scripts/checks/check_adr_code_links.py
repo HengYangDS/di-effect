@@ -13,6 +13,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -179,17 +180,22 @@ def _adr_file_exists(adr_root: Path, adr_id: str) -> bool:
 
 def _validate_forward_mappings(
     root: Path,
-    adr_root: Path,
+    existing_ids: Set[str],
     adr_to_code: Dict[str, Set[str]],
     code_to_adr: Dict[str, Set[str]],
+    exists_cache: Dict[str, bool],
     errors: List[str],
 ) -> None:
     """Validate ADR-to-code mappings and their reverse links."""
     for adr_id, code_paths in sorted(adr_to_code.items()):
-        if not _adr_file_exists(adr_root, adr_id):
+        if adr_id not in existing_ids:
             errors.append('ADR file not found for {0}'.format(adr_id))
         for code_path in sorted(code_paths):
-            if not (root / code_path).exists():
+            exists = exists_cache.get(code_path)
+            if exists is None:
+                exists = (root / code_path).exists()
+                exists_cache[code_path] = exists
+            if not exists:
                 errors.append('code path not found: {0}'.format(code_path))
             reverse = code_to_adr.get(code_path, set())
             if adr_id not in reverse:
@@ -198,17 +204,22 @@ def _validate_forward_mappings(
 
 def _validate_reverse_mappings(
     root: Path,
-    adr_root: Path,
+    existing_ids: Set[str],
     adr_to_code: Dict[str, Set[str]],
     code_to_adr: Dict[str, Set[str]],
+    exists_cache: Dict[str, bool],
     errors: List[str],
 ) -> None:
     """Validate code-to-ADR mappings and their reverse links."""
-    for code_path, adr_ids in sorted(code_to_adr.items()):
-        if not (root / code_path).exists():
+    for code_path, mapped_ids in sorted(code_to_adr.items()):
+        exists = exists_cache.get(code_path)
+        if exists is None:
+            exists = (root / code_path).exists()
+            exists_cache[code_path] = exists
+        if not exists:
             errors.append('code path not found: {0}'.format(code_path))
-        for adr_id in sorted(adr_ids):
-            if not _adr_file_exists(adr_root, adr_id):
+        for adr_id in sorted(mapped_ids):
+            if adr_id not in existing_ids:
                 errors.append('ADR file not found for {0}'.format(adr_id))
             forward = adr_to_code.get(adr_id, set())
             if code_path not in forward:
@@ -224,11 +235,82 @@ def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
 
     text = registry.read_text(encoding='utf-8')
     adr_to_code, code_to_adr, errors = _parse_registry(text)
+    existing_ids = _existing_adr_ids(adr_root)
+    exists_cache: Dict[str, bool] = {}
 
-    _validate_forward_mappings(root, adr_root, adr_to_code, code_to_adr, errors)
-    _validate_reverse_mappings(root, adr_root, adr_to_code, code_to_adr, errors)
+    _validate_forward_mappings(
+        root,
+        existing_ids,
+        adr_to_code,
+        code_to_adr,
+        exists_cache,
+        errors,
+    )
+    _validate_reverse_mappings(
+        root,
+        existing_ids,
+        adr_to_code,
+        code_to_adr,
+        exists_cache,
+        errors,
+    )
 
     return errors
+
+
+def _existing_adr_ids(adr_root: Path) -> Set[str]:
+    """Return ADR IDs discovered under the ADR root once per validation run."""
+    ids: Set[str] = set()
+    for path in adr_root.glob('**/*.md'):
+        ids.update(ADR_ID_RE.findall(path.name))
+    return ids
+
+
+def _scope_relevant(
+    changed_paths: List[str],
+    *,
+    registry_rel: Path,
+    adr_root_rel: Path,
+    mapped_code_paths: Set[str],
+) -> bool:
+    """Return whether current changed scope can affect ADR/code link integrity."""
+    if not changed_paths:
+        return True
+    registry_token = registry_rel.as_posix()
+    adr_prefix = adr_root_rel.as_posix().rstrip('/') + '/'
+    normalized_code_paths = {str(item or '').strip().rstrip('/') for item in mapped_code_paths}
+    for raw in changed_paths:
+        path = str(raw or '').strip().replace('\\', '/').lstrip('./')
+        if not path:
+            continue
+        if path == registry_token or path.startswith(adr_prefix):
+            return True
+        for code_path in normalized_code_paths:
+            if not code_path:
+                continue
+            if path == code_path or path.startswith(code_path + '/'):
+                return True
+    return False
+
+
+def _changed_paths(root: Path) -> List[str]:
+    """Return normalized changed paths from git scope resolver."""
+    paths = git_changed_files(root, base=None, head=None)
+    return [str(path or '').strip().replace('\\', '/').lstrip('./') for path in paths if path]
+
+
+def _mapped_code_paths(registry: Path) -> Set[str]:
+    """Return mapped code paths from registry for scope relevance checks."""
+    if not registry.exists():
+        return set()
+    text = registry.read_text(encoding='utf-8')
+    adr_to_code, code_to_adr, errors = _parse_registry(text)
+    if errors:
+        return set()
+    paths = set(code_to_adr.keys())
+    for values in adr_to_code.values():
+        paths.update(values)
+    return paths
 
 
 # ============================================================================
@@ -241,6 +323,16 @@ def main() -> int:
     root = repo_root()
     registry = root / REGISTRY_REL
     adr_root = root / ADR_ROOT_REL
+    changed_paths = _changed_paths(root)
+    mapped_paths = _mapped_code_paths(registry)
+    if mapped_paths and not _scope_relevant(
+        changed_paths,
+        registry_rel=REGISTRY_REL,
+        adr_root_rel=ADR_ROOT_REL,
+        mapped_code_paths=mapped_paths,
+    ):
+        emit_line('ADR code links unaffected by current change scope.')
+        return 0
 
     errors = _validate_registry(root, registry, adr_root)
     if errors:

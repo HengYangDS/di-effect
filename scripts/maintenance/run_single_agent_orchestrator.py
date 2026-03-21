@@ -472,6 +472,8 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         '--run-policy',
         '--run-tests',
         '--changed-only',
+        '--tests-workers',
+        '4',
     ]
     if str(context['verify_mode']) == 'fast':
         diff_command.append('--tests-fast')
@@ -483,6 +485,8 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'scripts.run.run_ci_pipeline',
         '--mode',
         str(context['verify_mode']),
+        '--skip-policy',
+        '--skip-tests',
         '--auto-discover-refactor-opportunities',
         '--auto-sync-refactor-tasks',
     ]

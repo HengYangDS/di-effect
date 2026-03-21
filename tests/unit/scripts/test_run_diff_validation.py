@@ -35,6 +35,7 @@ def test_run_diff_validation_reports_failed_steps(monkeypatch, tmp_path):
         run_policy=True,
         run_tests=True,
         tests_fast=True,
+        tests_workers=3,
         changed_only=True,
         report_path='var/artifacts/autonomy/diff_validation_report.json',
     )
@@ -44,6 +45,8 @@ def test_run_diff_validation_reports_failed_steps(monkeypatch, tmp_path):
     payload = json.loads(report.read_text(encoding='utf-8'))
     assert payload['status'] == 'failed'
     assert int(payload['failed_steps']) == 1
+    changed_step = next(step for step in payload['steps'] if step['name'] == 'changed_tests')
+    assert changed_step['command'][-2:] == ['--workers', '3']
 
 
 def test_run_diff_validation_handles_no_steps(monkeypatch, tmp_path):
@@ -52,6 +55,7 @@ def test_run_diff_validation_handles_no_steps(monkeypatch, tmp_path):
         run_policy=False,
         run_tests=False,
         tests_fast=True,
+        tests_workers=4,
         changed_only=True,
         report_path='var/artifacts/autonomy/diff_validation_report.json',
     )

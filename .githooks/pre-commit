@@ -61,6 +61,9 @@ PRE_COMMIT_TOTAL_BUDGET_SECONDS_DEFAULT = 120.0
 PRE_COMMIT_GATE_BUDGET_SECONDS_DEFAULT = 40.0
 PRE_COMMIT_ROOT_BUDGET_SECONDS_DEFAULT = 20.0
 PRE_COMMIT_HOOK_STAGE_BUDGET_SECONDS_DEFAULT = 90.0
+PRE_COMMIT_AUTOFIX_RETRY_ENV = 'DI_EFFECT_PRE_COMMIT_AUTOFIX_RETRY'
+PRE_COMMIT_AUTOFIX_RETRY_DEFAULT = 1
+PRE_COMMIT_STAGE_CHUNK_SIZE = 200
 PRE_COMMIT_HEAVY_HOOK_IDS: Sequence[str] = (
     'vale',
     'doc-checks-fast',
@@ -124,6 +127,17 @@ def _staged_files() -> List[str]:
     return [p.decode('utf-8', errors='replace') for p in paths]
 
 
+def _unstaged_files(repo_root: Path) -> List[str]:
+    """Return unstaged file paths from the working tree."""
+    result = _run(
+        ['git', 'diff', '--name-only', '-z'],
+        cwd=repo_root,
+        check=True,
+    )
+    paths = [p for p in result.stdout.split(b'\0') if p]
+    return [p.decode('utf-8', errors='replace') for p in paths]
+
+
 def _read_index(path: str) -> Optional[bytes]:
     """Return staged file contents from the git index."""
     result = _run(['git', 'show', f':{path}'])
@@ -152,6 +166,16 @@ def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
         value = float(raw)
     except ValueError:
         value = float(default)
+    return value if value >= minimum else minimum
+
+
+def _env_int(name: str, *, default: int, minimum: int = 0) -> int:
+    """Return normalized integer env value."""
+    raw = str(os.environ.get(name, '') or '').strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        value = int(default)
     return value if value >= minimum else minimum
 
 
@@ -720,6 +744,66 @@ def _run_pre_commit(
     )
 
 
+def _stage_paths(repo_root: Path, paths: Sequence[str]) -> int:
+    """Stage a path list in bounded chunks to avoid oversized argv payloads."""
+    normalized = [str(path or '').strip() for path in paths if str(path or '').strip()]
+    if not normalized:
+        return 0
+    chunk_size = max(PRE_COMMIT_STAGE_CHUNK_SIZE, 1)
+    for start in range(0, len(normalized), chunk_size):
+        chunk = normalized[start : start + chunk_size]
+        code = _run_with_index_lock_retry(
+            ['git', 'add', '--', *chunk],
+            repo_root=repo_root,
+        )
+        if code != 0:
+            return code
+    return 0
+
+
+def _run_pre_commit_with_autofix(
+    repo_root: Path,
+    *,
+    host_mode: bool,
+    manifest_rel_path: Optional[str] = None,
+) -> int:
+    """Run pre-commit and auto-restage hook-fixed files within a bounded retry budget."""
+    max_rounds = _env_int(
+        PRE_COMMIT_AUTOFIX_RETRY_ENV,
+        default=PRE_COMMIT_AUTOFIX_RETRY_DEFAULT,
+        minimum=0,
+    )
+    baseline_unstaged = set(_unstaged_files(repo_root))
+    round_index = 0
+    while True:
+        hook_code = _run_pre_commit(
+            repo_root,
+            host_mode=host_mode,
+            manifest_rel_path=manifest_rel_path,
+        )
+        if hook_code == 0:
+            return 0
+        if round_index >= max_rounds:
+            return int(hook_code)
+        current_unstaged = set(_unstaged_files(repo_root))
+        auto_stage_paths = sorted(current_unstaged - baseline_unstaged)
+        if not auto_stage_paths:
+            return int(hook_code)
+        stage_code = _stage_paths(repo_root, auto_stage_paths)
+        if stage_code != 0:
+            return int(stage_code)
+        round_index += 1
+        sys.stdout.write(
+            '[pre-commit] auto-staged {0} hook-fixed file(s); rerunning hooks '
+            '({1}/{2}).\n'.format(
+                len(auto_stage_paths),
+                round_index,
+                max_rounds,
+            )
+        )
+        baseline_unstaged = set(_unstaged_files(repo_root))
+
+
 def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
     """Run MCP memory heal then root artifact policy check."""
     if not _env_enabled(
@@ -846,7 +930,7 @@ def main() -> int:
             if root_check != 0:
                 return _finish(root_check)
             started_hooks = time.monotonic()
-            hook_code = _run_pre_commit(
+            hook_code = _run_pre_commit_with_autofix(
                 repo_root,
                 host_mode=host_mode,
                 manifest_rel_path=manifest_rel_path,

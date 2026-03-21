@@ -206,7 +206,15 @@ def _run_openspec_command(
     args: Optional[Union[Sequence[str], str]],
     timeout_seconds: int,
 ) -> Dict[str, object]:
-    """Execute OpenSpec CLI using local-first fallback candidates."""
+    """Execute OpenSpec CLI using local-first fallback candidates.
+
+    Args:
+        args (Optional[Union[Sequence[str], str]]): OpenSpec arguments.
+        timeout_seconds (int): Command timeout in seconds.
+
+    Returns:
+        Dict[str, object]: Command execution payload.
+    """
     argv = _normalize_args(args)
     candidates = [
         ['openspec', *argv],

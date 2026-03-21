@@ -179,7 +179,10 @@ def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
     first = str(commands[0].get('command', []))
     second = str(commands[1].get('command', []))
     assert 'scripts.maintenance.run_diff_validation' in first
+    assert '--tests-workers' in first
     assert 'scripts.run.run_ci_pipeline' in second
+    assert '--skip-policy' in second
+    assert '--skip-tests' in second
 
 
 def test_role_curator_runs_memory_maintenance(monkeypatch, tmp_path: Path):

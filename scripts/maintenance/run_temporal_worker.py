@@ -5,6 +5,7 @@
 # ============================================================================
 
 import asyncio
+import subprocess
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -119,17 +120,44 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
         }
     work_root = _WORKER_RUNTIME.get('work_root')
     cwd = work_root if isinstance(work_root, Path) else repo_root()
-    result = run_command(list(command), cwd=cwd, check=False, capture_output=True)
+    configured_timeout = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
+    requested_timeout = _int_value(payload.get('activity_timeout_seconds'))
+    timeout_seconds = max(30, int(requested_timeout if requested_timeout is not None else configured_timeout))
+    try:
+        result = run_command(
+            list(command),
+            cwd=cwd,
+            check=False,
+            capture_output=True,
+            timeout=float(timeout_seconds),
+        )
+    except subprocess.TimeoutExpired as exc:
+        result_limit = _int_value(_WORKER_RUNTIME.get('execution_result_char_limit')) or 3000
+        return {
+            'status': 'failed',
+            'reason': 'command_timed_out',
+            'started_at': started_at,
+            'finished_at': _utc_now(),
+            'exit_code': 124,
+            'command': list(command),
+            'stdout': _truncate(_coerce_text(exc.stdout), limit=max(200, int(result_limit))),
+            'stderr': _truncate(_coerce_text(exc.stderr), limit=max(200, int(result_limit))),
+            'timed_out': True,
+            'activity_timeout_seconds': timeout_seconds,
+        }
     result_limit = _int_value(_WORKER_RUNTIME.get('execution_result_char_limit')) or 3000
+    exit_code = int(result.returncode)
     return {
-        'status': 'success' if int(result.returncode) == 0 else 'failed',
-        'reason': '',
+        'status': 'success' if exit_code == 0 else 'failed',
+        'reason': '' if exit_code == 0 else 'command_failed',
         'started_at': started_at,
         'finished_at': _utc_now(),
-        'exit_code': int(result.returncode),
+        'exit_code': exit_code,
         'command': list(command),
         'stdout': _truncate(str(result.stdout or ''), limit=max(200, int(result_limit))),
         'stderr': _truncate(str(result.stderr or ''), limit=max(200, int(result_limit))),
+        'timed_out': False,
+        'activity_timeout_seconds': timeout_seconds,
     }
 
 
@@ -257,6 +285,15 @@ def _truncate(text: str, *, limit: int) -> str:
     if len(text) <= limit:
         return text
     return text[:limit] + '\n...[truncated]...'
+
+
+def _coerce_text(raw: object) -> str:
+    """Normalize TimeoutExpired stdout/stderr payload to text."""
+    if raw is None:
+        return ''
+    if isinstance(raw, bytes):
+        return raw.decode('utf-8', errors='replace')
+    return str(raw)
 
 
 def _int_value(raw: object) -> Optional[int]:

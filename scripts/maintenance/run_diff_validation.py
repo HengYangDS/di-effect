@@ -35,6 +35,7 @@ _DEFAULTS = SimpleNamespace(
     run_policy=True,
     run_tests=True,
     tests_fast=True,
+    tests_workers=4,
     changed_only=True,
     report_path='var/artifacts/autonomy/diff_validation_report.json',
 )
@@ -64,6 +65,12 @@ def run(
         '--tests-fast/--tests-full',
         help='Run changed tests in fast mode.',
     ),
+    tests_workers: int = typer.Option(
+        _DEFAULTS.tests_workers,
+        '--tests-workers',
+        min=1,
+        help='Worker count for changed tests.',
+    ),
     changed_only: bool = typer.Option(
         _DEFAULTS.changed_only,
         '--changed-only/--full-scope',
@@ -83,6 +90,7 @@ def run(
         run_policy=run_policy,
         run_tests=run_tests,
         tests_fast=tests_fast,
+        tests_workers=tests_workers,
         changed_only=changed_only,
         report_path=report_path,
     )
@@ -116,6 +124,8 @@ def _run(args: SimpleNamespace) -> int:
         command = [sys.executable, '-m', 'scripts.run.run_changed_tests']
         if bool(args.tests_fast):
             command.append('--fast')
+        workers = max(1, int(getattr(args, 'tests_workers', _DEFAULTS.tests_workers)))
+        command.extend(['--workers', str(workers)])
         steps.append(_exec_step(root=root, name='changed_tests', command=command))
     failed = [step for step in steps if int(step.get('exit_code', 0)) != 0]
     payload = {

@@ -277,6 +277,9 @@ def resolve_diff_base(
 def _load_manifest_changed_files(root: Path) -> Optional[List[str]]:
     """Load changed-file scope from optional manifest env.
 
+    Args:
+        root (Path): Repository root.
+
     Returns:
         Optional[List[str]]: Ordered relative paths when manifest is available.
     """
@@ -320,7 +323,16 @@ def _git_changed_between_refs(
     base: str,
     head: Optional[str],
 ) -> Optional[List[str]]:
-    """Return changed files between refs."""
+    """Return changed files between refs.
+
+    Args:
+        root (Path): Repository root.
+        base (str): Base git ref.
+        head (Optional[str]): Optional head git ref.
+
+    Returns:
+        Optional[List[str]]: Changed file list or None on git failure.
+    """
     args = ['diff', '--name-only', '--ignore-cr-at-eol', base]
     if head:
         args.append(head)
@@ -328,7 +340,15 @@ def _git_changed_between_refs(
 
 
 def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optional[List[str]]:
-    """Return changed files from working tree and index."""
+    """Return changed files from working tree and index.
+
+    Args:
+        root (Path): Repository root.
+        include_untracked (bool): Whether to include untracked files.
+
+    Returns:
+        Optional[List[str]]: Changed file list or None on git failure.
+    """
     tracked = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol'])
     if tracked is None:
         return None
@@ -345,7 +365,14 @@ def _git_changed_working_tree(root: Path, *, include_untracked: bool) -> Optiona
 
 
 def _unique_non_empty(items: Sequence[str]) -> List[str]:
-    """Return ordered unique non-empty string list."""
+    """Return ordered unique non-empty string list.
+
+    Args:
+        items (Sequence[str]): Candidate string items.
+
+    Returns:
+        List[str]: Ordered unique non-empty values.
+    """
     ordered: List[str] = []
     seen = set()
     for raw in items:

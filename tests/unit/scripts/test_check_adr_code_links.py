@@ -80,3 +80,56 @@ def test_validate_registry_reports_missing_reverse_mapping(tmp_path):
     errors = links_check._validate_registry(tmp_path, registry, adr_root)
     assert any('missing reverse mapping' in err for err in errors)
     assert any('missing forward mapping' in err for err in errors)
+
+
+def test_scope_relevant_matches_registry_adr_and_mapped_code():
+    changed = [
+        'docs/ssot/adr/DEC-0001-open-spec-governance.md',
+        'packages/di-effect-core/src/di_effect_core/injector/service.py',
+    ]
+    assert (
+        links_check._scope_relevant(  # noqa: SLF001
+            changed,
+            registry_rel=links_check.REGISTRY_REL,
+            adr_root_rel=links_check.ADR_ROOT_REL,
+            mapped_code_paths={'packages/di-effect-core/src/di_effect_core/injector'},
+        )
+        is True
+    )
+    assert (
+        links_check._scope_relevant(  # noqa: SLF001
+            ['scripts/run/run_policy.py'],
+            registry_rel=links_check.REGISTRY_REL,
+            adr_root_rel=links_check.ADR_ROOT_REL,
+            mapped_code_paths={'packages/di-effect-core/src/di_effect_core/injector'},
+        )
+        is False
+    )
+
+
+def test_main_skips_when_changed_scope_is_irrelevant(monkeypatch, tmp_path):
+    emitted = []
+    monkeypatch.setattr(links_check, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        links_check,
+        '_changed_paths',  # noqa: SLF001
+        lambda _root: ['scripts/run/run_policy.py'],
+    )
+    monkeypatch.setattr(
+        links_check,
+        '_mapped_code_paths',  # noqa: SLF001
+        lambda _registry: {'packages/di-effect-core/src/di_effect_core/injector'},
+    )
+    monkeypatch.setattr(links_check, 'emit_line', emitted.append)
+
+    validate_called = {'value': False}
+
+    def _fake_validate_registry(_root, _registry, _adr_root):  # noqa: ANN001
+        validate_called['value'] = True
+        return []
+
+    monkeypatch.setattr(links_check, '_validate_registry', _fake_validate_registry)  # noqa: SLF001
+    exit_code = links_check.main()
+    assert exit_code == 0
+    assert validate_called['value'] is False
+    assert any('unaffected' in line.lower() for line in emitted)
