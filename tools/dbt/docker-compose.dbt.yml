@@ -3,7 +3,7 @@ name: di-effect-dbt
 services:
   dbt:
     image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
-    container_name: di-effect-dbt
+    container_name: di-effect-dbt-dbt
     environment:
       DBT_PROFILES_DIR: /opt/dbt
       DBT_USER_CONFIG_DIR: /opt/dbt/var

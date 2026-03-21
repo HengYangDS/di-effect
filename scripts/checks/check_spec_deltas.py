@@ -26,56 +26,8 @@ from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPEN_SPEC_MARKDOWN_PREFIXES = ('openspec/changes/', 'openspec/specs/', 'openspec/decisions/')
+OPEN_SPEC_PREFIXES = ('openspec/specs/', 'openspec/changes/')
 OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
-OPEN_SPEC_ALLOWED_SECOND_LEVEL = {'active', 'archive'}
-OPEN_SPEC_FRONT_MATTER_KEYS = (
-    'id',
-    'status',
-    'owner',
-    'date',
-    'summary',
-    'links',
-    'ssot_refs',
-)
-OPEN_SPEC_REQUIRED_SECTIONS = {
-    'changes': (
-        'Summary',
-        'Why',
-        'Impacted Modules',
-        'Spec Delta',
-        'Risks',
-        'Validation',
-        'Rollback',
-        'Migration Notes',
-        'Evidence',
-    ),
-    'specs': (
-        'Summary',
-        'Context',
-        'Goals',
-        'Non-Goals',
-        'Scope',
-        'Interfaces',
-        'Data Contracts',
-        'Alternatives',
-        'Constraints',
-        'Risks',
-        'Acceptance Criteria',
-        'Validation',
-        'Rollout',
-        'Open Questions',
-    ),
-    'decisions': (
-        'Summary',
-        'Context',
-        'Decision',
-        'Alternatives Considered',
-        'Consequences',
-        'Rollback Plan',
-        'Evidence',
-    ),
-}
 
 # ============================================================================
 # Helpers
@@ -103,92 +55,72 @@ def _has_prefix(
     return False
 
 
-def _is_openspec_markdown(path: str) -> bool:
-    """Return whether path is an OpenSpec markdown doc."""
-    if not path.endswith('.md'):
-        return False
-    if not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
-        return False
-    parts = path.split('/')
-    name = Path(path).name
-    if name in OPEN_SPEC_CONTROL_NAMES:
-        return False
-    return len(parts) >= 4 and parts[2] in OPEN_SPEC_ALLOWED_SECOND_LEVEL
+def _is_archive_path(path: str) -> bool:
+    """Return whether path is inside an archive directory."""
+    return '/archive/' in path
+
+
+def _validate_domain_spec(path: str, text: str) -> List[str]:
+    """Validate a domain spec file uses the official Requirements/Scenarios format."""
+    issues: List[str] = []
+    h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
+    if 'Purpose' not in h2_headings:
+        issues.append(f'{path}: missing required ## Purpose section.')
+    if 'Requirements' not in h2_headings:
+        issues.append(f'{path}: missing required ## Requirements section.')
+    has_requirement = bool(re.search(r'^###\s+Requirement:', text, flags=re.MULTILINE))
+    has_scenario = bool(re.search(r'^####\s+Scenario:', text, flags=re.MULTILINE))
+    if not has_requirement:
+        issues.append(f'{path}: no ### Requirement: entries found.')
+    if not has_scenario:
+        issues.append(f'{path}: no #### Scenario: entries found.')
+    return issues
+
+
+def _validate_change_folder(folder: Path) -> List[str]:
+    """Validate a change folder has the required proposal.md artifact."""
+    issues: List[str] = []
+    proposal = folder / 'proposal.md'
+    if not proposal.exists():
+        rel = normalize_slash_path(str(folder))
+        issues.append(f'{rel}: missing required proposal.md artifact.')
+    return issues
+
+
+def _validate_delta_spec(path: str, text: str) -> List[str]:
+    """Validate a delta spec inside a change folder uses ADDED/MODIFIED/REMOVED sections."""
+    h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
+    valid_sections = {'ADDED Requirements', 'MODIFIED Requirements', 'REMOVED Requirements'}
+    found_delta = any(h in valid_sections for h in h2_headings)
+    if not found_delta:
+        return [f'{path}: delta spec should contain ## ADDED/MODIFIED/REMOVED Requirements sections.']
+    return []
 
 
 def _layout_issue(path: str) -> Optional[str]:
-    """Return a layout issue when OpenSpec markdown is stored in an invalid location."""
-    if not path.endswith('.md') or not path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES):
+    """Return a layout issue when OpenSpec markdown is in an invalid location."""
+    if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
         return None
     parts = path.split('/')
-    if len(parts) == 3 and parts[2] in OPEN_SPEC_CONTROL_NAMES:
+    name = Path(path).name
+    if len(parts) == 3 and name in OPEN_SPEC_CONTROL_NAMES:
         return None
-    if len(parts) >= 4 and parts[2] in OPEN_SPEC_ALLOWED_SECOND_LEVEL:
-        return None
-    kind = parts[1] if len(parts) > 1 else 'unknown'
-    return (
-        f'{path}: invalid OpenSpec location. Use `openspec/{kind}/active/` or '
-        f'`openspec/{kind}/archive/`; only `README.md` and `template.md` are allowed '
-        f'under `openspec/{kind}/`.'
-    )
-
-
-def _doc_kind(path: str) -> str:
-    """Map normalized path to OpenSpec kind."""
-    if path.startswith('openspec/changes/'):
-        return 'changes'
     if path.startswith('openspec/specs/'):
-        return 'specs'
-    return 'decisions'
-
-
-def _extract_front_matter_keys(text: str) -> Optional[List[str]]:
-    """Extract top-level front-matter keys when present."""
-    source = text.lstrip('\ufeff')
-    lines = source.splitlines()
-    if not lines or lines[0].strip() != '---':
+        if len(parts) == 4 and parts[2] not in ('archive',) and name == 'spec.md':
+            return None
+        if _is_archive_path(path):
+            return None
+        return (
+            f'{path}: invalid spec location. '
+            f'Domain specs must be at openspec/specs/<domain>/spec.md.'
+        )
+    if path.startswith('openspec/changes/'):
+        if _is_archive_path(path):
+            return None
+        if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
+            return None
         return None
-
-    keys: List[str] = []
-    for line in lines[1:]:
-        if line.strip() == '---':
-            return keys
-        if line.startswith((' ', '\t')):
-            continue
-        match = re.match(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*', line)
-        if match:
-            keys.append(match.group(1))
     return None
-
-
-def _extract_h2_headings(text: str) -> List[str]:
-    """Extract all H2 headings."""
-    return re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
-
-
-def _missing_items(found: Sequence[str], required: Sequence[str]) -> List[str]:
-    """Return missing items preserving required order."""
-    found_set = set(found)
-    return [item for item in required if item not in found_set]
-
-
-def _validate_openspec_doc(path: str, text: str) -> List[str]:
-    """Validate OpenSpec document against required metadata and sections."""
-    kind = _doc_kind(path)
-    headings = _extract_h2_headings(text)
-    front_matter_keys = _extract_front_matter_keys(text)
-    if front_matter_keys is None:
-        return [f'{path}: missing front matter metadata block.']
-
-    missing_meta = _missing_items(front_matter_keys, OPEN_SPEC_FRONT_MATTER_KEYS)
-    missing_sections = _missing_items(headings, OPEN_SPEC_REQUIRED_SECTIONS[kind])
-
-    issues: List[str] = []
-    if missing_meta:
-        issues.append(f'{path}: missing front-matter keys: {", ".join(missing_meta)}')
-    if missing_sections:
-        issues.append(f'{path}: missing required sections: {", ".join(missing_sections)}')
-    return issues
 
 
 # ============================================================================
@@ -213,32 +145,43 @@ def main() -> int:
         return 0
 
     if spec_touched:
-        open_spec_markdown_paths = [
-            path
-            for path in normalized
-            if path.endswith('.md') and path.startswith(OPEN_SPEC_MARKDOWN_PREFIXES)
-        ]
-        layout_issues: List[str] = []
-        for path in open_spec_markdown_paths:
-            issue = _layout_issue(path)
-            if issue is not None:
-                layout_issues.append(issue)
-        if layout_issues:
-            emit_line('OpenSpec layout validation failed.')
-            for issue in layout_issues:
-                emit_line(f'- {issue}')
-            return 1
-
-        open_spec_docs = [path for path in open_spec_markdown_paths if _is_openspec_markdown(path)]
         issues: List[str] = []
-        for rel_path in open_spec_docs:
-            abs_path = root / rel_path
+
+        for path in normalized:
+            if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
+                continue
+            if _is_archive_path(path):
+                continue
+
+            layout = _layout_issue(path)
+            if layout is not None:
+                issues.append(layout)
+                continue
+
+            abs_path = root / path
             if not abs_path.exists():
                 continue
             text = abs_path.read_text(encoding='utf-8')
-            issues.extend(_validate_openspec_doc(rel_path, text))
+
+            if path.startswith('openspec/specs/') and path.endswith('/spec.md'):
+                issues.extend(_validate_domain_spec(path, text))
+            elif path.startswith('openspec/changes/') and '/specs/' in path:
+                issues.extend(_validate_delta_spec(path, text))
+
+        change_folders = set()
+        for path in normalized:
+            if path.startswith('openspec/changes/') and not _is_archive_path(path):
+                parts = path.split('/')
+                if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
+                    folder = root / parts[0] / parts[1] / parts[2]
+                    if folder.is_dir():
+                        change_folders.add(folder)
+
+        for folder in change_folders:
+            issues.extend(_validate_change_folder(folder))
+
         if issues:
-            emit_line('OpenSpec metadata/section validation failed.')
+            emit_line('OpenSpec validation failed.')
             for issue in issues:
                 emit_line(f'- {issue}')
             return 1
@@ -247,7 +190,8 @@ def main() -> int:
 
     emit_line('Spec delta required for code changes.')
     emit_line(
-        'Add a file under openspec/specs/active/, openspec/changes/active/, or openspec/decisions/active/.'
+        'Create a change folder under openspec/changes/<slug>/ with proposal.md, '
+        'or update a domain spec at openspec/specs/<domain>/spec.md.'
     )
     return 1
 

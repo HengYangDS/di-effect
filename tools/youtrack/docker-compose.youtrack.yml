@@ -3,7 +3,7 @@ name: di-effect-youtrack
 services:
   youtrack:
     image: ${DI_EFFECT_YOUTRACK_IMAGE:-jetbrains/youtrack:2025.3.121962}
-    container_name: di-effect-youtrack
+    container_name: di-effect-youtrack-youtrack
     restart: unless-stopped
     ports:
     - ${DI_EFFECT_YOUTRACK_PORT:-8081}:8080

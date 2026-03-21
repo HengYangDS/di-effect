@@ -1,6 +1,6 @@
 ---
 id: CHG-20260310-opaque-stage-marker-doc-gate
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Enforce semantic stage naming by integrating opaque-stage marker checks into fast doc gates and expanding planning-domain coverage.

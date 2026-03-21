@@ -1,6 +1,6 @@
 ---
 id: CHG-20260309-stage-selector-cutover-and-runtime-legacy-erasure
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-09
 summary: Replace phase-based runtime selectors with stage-based contracts and erase rollout selector legacy across scripts, Docker runtime wiring, and docs.

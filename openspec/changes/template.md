@@ -1,48 +1,71 @@
----
-id: CHG-YYYYMMDD-short-slug
-status: draft
-owner: your-team-or-login
-date: YYYY-MM-DD
-summary: One-sentence outcome.
-links:
-  spec: openspec/specs/active/0000-your-spec.md
-  decision: openspec/decisions/active/0000-your-decision.md
-ssot_refs:
-  - docs/ssot/adr/ADR-XXXX.md
----
+# Change Template
 
-# Change Title
+Each change is a **folder** under `openspec/changes/`, not a flat file.
 
-## Summary
+## Folder Structure
 
----
+```
+openspec/changes/<slug>/
+├── .openspec.yaml        # Change metadata (optional)
+├── proposal.md           # Why and what (required)
+├── design.md             # How — technical approach (optional)
+├── tasks.md              # Implementation checklist (optional)
+└── specs/                # Delta specs (optional)
+    └── <domain>/
+        └── spec.md       # ADDED / MODIFIED / REMOVED requirements
+```
 
-## Why
+## Creating a Change
 
----
+Use the OpenSpec slash commands:
 
-## Impacted Modules
+```
+/opsx:propose <slug>      # Creates folder with proposal + artifacts
+/opsx:apply               # Implements tasks
+/opsx:archive             # Merges deltas into specs, moves to archive
+```
 
----
+## proposal.md Template
 
-## Spec Delta
+```markdown
+# Proposal: <Title>
 
----
+## Intent
+<Why this change is needed>
 
-## Risks
+## Scope
+In scope:
+- <item>
 
----
+Out of scope:
+- <item>
 
-## Validation
+## Approach
+<High-level technical approach>
+```
 
----
+## Delta Spec Template
 
-## Rollback
+```markdown
+# Delta for <Domain>
 
----
+## ADDED Requirements
 
-## Migration Notes
+### Requirement: <Name>
+The system MUST <behavior>.
 
----
+#### Scenario: <Name>
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <result>
 
-## Evidence
+## MODIFIED Requirements
+
+### Requirement: <Name>
+<Updated behavior> (Previously: <old behavior>)
+
+## REMOVED Requirements
+
+### Requirement: <Name>
+(Reason for removal)
+```

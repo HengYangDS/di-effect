@@ -1,6 +1,6 @@
 ---
 id: CHG-20260311-work-tracking-governance-lint-alignment
-status: accepted
+status: in_review
 owner: architecture-committee
 date: 2026-03-11
 summary: Align work-tracking policy/provider modules and governance checks with current lint and layout gates.

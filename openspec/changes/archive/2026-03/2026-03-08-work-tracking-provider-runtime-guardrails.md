@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-work-tracking-provider-runtime-guardrails
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Add work-tracking provider guardrails, workflow/bootstrap integration, and checkpoint capture for cross-dialog recovery.

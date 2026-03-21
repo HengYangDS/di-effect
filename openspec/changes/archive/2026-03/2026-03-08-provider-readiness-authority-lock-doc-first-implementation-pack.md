@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-provider-readiness-authority-lock-doc-first-implementation-pack
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Publish the docs-first provider-authority implementation pack with provider boundary and single-master control-plane lock contracts.

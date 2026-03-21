@@ -11,6 +11,7 @@ x-agentic-common: &agentic-common
 
 services:
   openspec:
+    container_name: di-effect-agentic-tools-openspec
     <<: *agentic-common
     image: di-effect-agentic-openspec:local
     build:

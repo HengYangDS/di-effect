@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-enterprise-agentic-full-picture-doc-first-master-plan
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Publish the complete docs-first enterprise agentic full-picture blueprint and unattended execution roadmap.

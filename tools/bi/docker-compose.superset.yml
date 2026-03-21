@@ -3,7 +3,7 @@ name: di-effect-superset
 services:
   superset:
     image: dockerproxy.com/apache/superset:latest
-    container_name: di-effect-superset
+    container_name: di-effect-superset-superset
     environment:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
       SUPERSET_LOAD_EXAMPLES: no

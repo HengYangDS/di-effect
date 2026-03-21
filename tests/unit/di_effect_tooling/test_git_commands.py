@@ -4,10 +4,7 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from unittest.mock import patch
-
-import pytest
 
 from di_effect_tooling.git import commands as mod
 from di_effect_tooling.repo.root import repo_root
@@ -122,6 +119,21 @@ def test_resolve_diff_base_auto():
 def test_git_changed_files():
     files = mod.git_changed_files(ROOT, base='HEAD~1', head='HEAD')
     assert isinstance(files, list)
+
+
+def test_git_changed_files_skips_untracked_query_when_disabled():
+    calls = []
+
+    def _fake_git_lines(_root, args):  # noqa: ANN001
+        calls.append(tuple(args))
+        if '--cached' in args:
+            return ['b.py']
+        return ['a.py']
+
+    with patch.object(mod, '_git_lines', side_effect=_fake_git_lines):
+        files = mod.git_changed_files(ROOT, base=None, head=None, include_untracked=False)
+    assert files == ['a.py', 'b.py']
+    assert not any(args[:2] == ('ls-files', '--others') for args in calls)
 
 
 # ============================================================================

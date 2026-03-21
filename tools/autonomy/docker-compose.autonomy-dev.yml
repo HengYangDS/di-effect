@@ -67,6 +67,7 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
 
 services:
   runtime:
+    container_name: di-effect-autonomy-runtime
     <<: [*autonomy-common, *autonomy-runtime-resources]
     environment:
       AUTONOMY_REPO_ROOT: /workspace
@@ -116,6 +117,7 @@ services:
     - /opt/di-effect/tools/autonomy/scripts/run_scheduler.sh
 
   gate-dev:
+    container_name: di-effect-autonomy-gate-dev
     <<: [*autonomy-common, *autonomy-gate-resources]
     healthcheck: *autonomy-gate-healthcheck-default
     command:
@@ -123,6 +125,7 @@ services:
     - infinity
 
   gate-ci:
+    container_name: di-effect-autonomy-gate-ci
     <<: [*autonomy-common, *autonomy-gate-resources]
     healthcheck: *autonomy-gate-healthcheck-ci
     command:
@@ -130,6 +133,7 @@ services:
     - infinity
 
   gate-docs:
+    container_name: di-effect-autonomy-gate-docs
     <<: [*autonomy-common, *autonomy-gate-resources]
     healthcheck: *autonomy-gate-healthcheck-default
     command:
@@ -137,6 +141,7 @@ services:
     - infinity
 
   gate-security:
+    container_name: di-effect-autonomy-gate-security
     <<: [*autonomy-common, *autonomy-gate-resources]
     healthcheck: *autonomy-gate-healthcheck-default
     command:

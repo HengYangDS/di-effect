@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-agent-team-format-policy-unblock
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Unblock format-selection policy for agent-team templates by migrating curated skills to an approved text location and allowlisting role-matrix JSON.

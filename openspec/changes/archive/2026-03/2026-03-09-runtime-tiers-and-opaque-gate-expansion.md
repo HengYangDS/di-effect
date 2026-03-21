@@ -1,6 +1,6 @@
 ---
 id: CHG-20260309-runtime-tiers-and-opaque-gate-expansion
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-09
 summary: Replace an opaque lifecycle doc identifier with semantic runtime-tier naming and expand opaque-stage gate coverage to additional canonical docs.

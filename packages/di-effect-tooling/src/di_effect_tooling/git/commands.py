@@ -40,13 +40,20 @@ __all__ = [
 # ============================================================================
 
 
-def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> Optional[List[str]]:
+def git_changed_files(
+    root: Path,
+    base: Optional[str],
+    head: Optional[str],
+    *,
+    include_untracked: bool = True,
+) -> Optional[List[str]]:
     """Return changed files between refs or working tree.
 
     Args:
         root (Path): Repository root.
         base (Optional[str]): Base git ref.
         head (Optional[str]): Head git ref.
+        include_untracked (bool): Include untracked files when comparing working tree.
 
     Returns:
         Optional[List[str]]: Changed file paths or None on git failure.
@@ -63,10 +70,21 @@ def git_changed_files(root: Path, base: Optional[str], head: Optional[str]) -> O
     tracked_cached = _git_lines(root, ['diff', '--name-only', '--ignore-cr-at-eol', '--cached'])
     if tracked_cached is None:
         return None
-    untracked = _git_lines(root, ['ls-files', '--others', '--exclude-standard'])
-    if untracked is None:
-        return None
-    return [line.strip() for line in (tracked + tracked_cached + untracked) if line.strip()]
+    untracked: List[str] = []
+    if include_untracked:
+        untracked_result = _git_lines(root, ['ls-files', '--others', '--exclude-standard'])
+        if untracked_result is None:
+            return None
+        untracked = untracked_result
+    ordered: List[str] = []
+    seen = set()
+    for line in tracked + tracked_cached + untracked:
+        token = line.strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        ordered.append(token)
+    return ordered
 
 
 def git_diff_files(

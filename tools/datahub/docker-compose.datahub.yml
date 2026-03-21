@@ -5,6 +5,7 @@ networks:
     name: di_effect_datahub_network
 services:
   broker:
+    container_name: di-effect-datahub-broker
     depends_on:
       zookeeper:
         condition: service_healthy
@@ -33,6 +34,7 @@ services:
     volumes:
     - ../../var/tools/datahub/broker:/var/lib/kafka/data
   datahub-actions:
+    container_name: di-effect-datahub-datahub-actions
     depends_on:
       datahub-gms:
         condition: service_healthy
@@ -52,6 +54,7 @@ services:
     hostname: actions
     image: ${DATAHUB_ACTIONS_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/acryldata/datahub-actions}:${DATAHUB_VERSION:-head}
   datahub-frontend-react:
+    container_name: di-effect-datahub-datahub-frontend-react
     depends_on:
       datahub-gms:
         condition: service_healthy
@@ -74,6 +77,7 @@ services:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
     - ./user.props:/datahub-frontend/conf/user.props
   datahub-gms:
+    container_name: di-effect-datahub-datahub-gms
     depends_on:
       datahub-upgrade:
         condition: service_completed_successfully
@@ -119,6 +123,7 @@ services:
     volumes:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
   datahub-upgrade:
+    container_name: di-effect-datahub-datahub-upgrade
     command:
     - -u
     - SystemUpdate
@@ -153,6 +158,7 @@ services:
     labels:
       datahub_setup_job: true
   elasticsearch:
+    container_name: di-effect-datahub-elasticsearch
     deploy:
       resources:
         limits:
@@ -176,6 +182,7 @@ services:
     volumes:
     - ../../var/tools/datahub/elasticsearch:/usr/share/elasticsearch/data
   elasticsearch-setup:
+    container_name: di-effect-datahub-elasticsearch-setup
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -190,6 +197,7 @@ services:
     labels:
       datahub_setup_job: true
   kafka-setup:
+    container_name: di-effect-datahub-kafka-setup
     depends_on:
       broker:
         condition: service_healthy
@@ -202,6 +210,7 @@ services:
     labels:
       datahub_setup_job: true
   mysql:
+    container_name: di-effect-datahub-mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --default-authentication-plugin=mysql_native_password
     environment:
     - MYSQL_DATABASE=${DATAHUB_DB_NAME}
@@ -223,6 +232,7 @@ services:
     volumes:
     - ../../var/tools/datahub/mysql:/var/lib/mysql
   mysql-setup:
+    container_name: di-effect-datahub-mysql-setup
     depends_on:
       mysql:
         condition: service_healthy
@@ -241,6 +251,7 @@ services:
     labels:
       datahub_setup_job: true
   schema-registry:
+    container_name: di-effect-datahub-schema-registry
     depends_on:
       broker:
         condition: service_healthy
@@ -259,6 +270,7 @@ services:
     ports:
     - 8082:8081
   zookeeper:
+    container_name: di-effect-datahub-zookeeper
     environment:
     - ZOOKEEPER_CLIENT_PORT=2181
     - ZOOKEEPER_TICK_TIME=2000
@@ -266,7 +278,7 @@ services:
       interval: 5s
       retries: 3
       start_period: 30s
-      test: echo srvr | nc zookeeper $${DATAHUB_ZK_PORT}
+      test: echo srvr | nc localhost ${DATAHUB_ZK_PORT:-2181}
       timeout: 5s
     hostname: zookeeper
     image: ${DATAHUB_CONFLUENT_ZOOKEEPER_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/confluentinc/cp-zookeeper}:${DATAHUB_CONFLUENT_ZOOKEEPER_VERSION:-7.5.0}

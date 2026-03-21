@@ -1,6 +1,6 @@
 ---
 id: CHG-20260310-docos-control-plane-single-source
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Eliminate dual-source DocOS registry synchronization by enforcing filesystem as the single control-plane source in rollout batches.

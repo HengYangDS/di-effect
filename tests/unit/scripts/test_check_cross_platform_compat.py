@@ -112,11 +112,37 @@ def test_load_rules_uses_policy_overrides(monkeypatch, tmp_path: Path):
 
 
 def test_parse_args_accepts_report_path():
-    apply_fixes, report_path = check_cross_platform_compat._parse_args(  # noqa: SLF001
+    parsed = check_cross_platform_compat._parse_args(  # noqa: SLF001
         ['--fix', '--report-path', 'var/reports/compliance/cross-platform.json']
     )
-    assert apply_fixes is True
-    assert report_path == 'var/reports/compliance/cross-platform.json'
+    assert parsed.apply_fixes is True
+    assert parsed.report_path == 'var/reports/compliance/cross-platform.json'
+
+
+def test_parse_args_accepts_changed_only_scope():
+    parsed = check_cross_platform_compat._parse_args(  # noqa: SLF001
+        ['--changed-only', '--base', 'origin/main', '--head', 'HEAD', 'scripts/checks/demo.py']
+    )
+    assert parsed.changed_only is True
+    assert parsed.base == 'origin/main'
+    assert parsed.head == 'HEAD'
+    assert parsed.paths == ['scripts/checks/demo.py']
+
+
+def test_collect_issues_respects_explicit_candidates(tmp_path: Path):
+    target = tmp_path / 'docs' / 'CONTRIBUTING.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('- Full local CI-equivalent gate: `just ci`\n', encoding='utf-8')
+
+    ignored = tmp_path / 'README.md'
+    ignored.write_text('- Full local CI-equivalent gate: `just ci`\n', encoding='utf-8')
+
+    issues = check_cross_platform_compat._collect_issues(  # noqa: SLF001
+        tmp_path,
+        candidates=[target],
+    )
+    assert issues
+    assert all(issue.startswith('docs/CONTRIBUTING.md:') for issue in issues)
 
 
 def test_build_report_payload_and_write_report(tmp_path: Path):

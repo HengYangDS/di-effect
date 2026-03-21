@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -23,6 +24,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
@@ -57,18 +59,36 @@ EXTRA_NOTES = {
 # ============================================================================
 
 app = typer.Typer(help='Sync package metadata policy extras tables.', add_completion=False)
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Optional explicit changed paths (from pre-commit).',
+)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
+    paths: Optional[List[str]] = PATHS_ARGUMENT,
     check: bool = typer.Option(False, '--check', help='Check without writing changes.'),
+    changed_only: bool = typer.Option(
+        False,
+        '--changed-only',
+        help='Limit check to changed package metadata/doc inputs.',
+    ),
+    base: Optional[str] = typer.Option(None, '--base', help='Base git ref for changed-only mode.'),
+    head: Optional[str] = typer.Option(None, '--head', help='Head git ref for changed-only mode.'),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync package metadata policy tables."""
-    args = SimpleNamespace(check=check)
+    args = SimpleNamespace(
+        check=check,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+        paths=list(paths or []),
+    )
     apply_cli_options(
         ctx,
         args,
@@ -117,6 +137,37 @@ def _collect_extras(root: Path) -> Dict[str, List[str]]:
         package_name = _extract_project_name(data, pyproject_path)
         extras_by_package[package_name] = _extract_extras(data, pyproject_path)
     return extras_by_package
+
+
+def _is_relevant_changed_path(rel_path: str) -> bool:
+    """Return whether changed path can affect metadata policy tables."""
+    normalized = rel_path.replace('\\', '/')
+    if normalized == DOC_PATH.as_posix():
+        return True
+    return normalized.startswith('packages/') and normalized.endswith('/pyproject.toml')
+
+
+def _resolve_relevant_changed_paths(
+    root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+    paths: Optional[Sequence[str]] = None,
+) -> Optional[List[str]]:
+    """Resolve relevant changed paths or return None when git scope is unavailable."""
+    changed = (
+        list(paths)
+        if paths
+        else git_changed_files(
+            root,
+            base,
+            head,
+            include_untracked=False,
+        )
+    )
+    if changed is None:
+        return None
+    return [path for path in changed if _is_relevant_changed_path(path)]
 
 
 def _build_shared_extras(extras_by_package: Dict[str, List[str]]) -> Dict[str, List[str]]:
@@ -217,6 +268,10 @@ def _sync_doc(root: Path, check: bool) -> int:
     if content.endswith('\n'):
         updated += '\n'
 
+    if updated == content:
+        emit_line(f'{doc_path} is up to date.')
+        return 0
+
     formatted = format_markdown(doc_path, updated, config_dir=config_dir)
 
     if check:
@@ -237,6 +292,18 @@ def _sync_doc(root: Path, check: bool) -> int:
 def _run(args) -> int:
     """Execute the sync workflow."""
     root = repo_root()
+    if bool(getattr(args, 'changed_only', False)):
+        relevant = _resolve_relevant_changed_paths(
+            root,
+            base=getattr(args, 'base', None),
+            head=getattr(args, 'head', None),
+            paths=getattr(args, 'paths', []),
+        )
+        if relevant is None:
+            emit_line('Unable to resolve git changed files; running full package metadata policy sync.')
+        elif not relevant:
+            emit_line('No package metadata policy inputs changed; skipping.')
+            return 0
     return _sync_doc(root, args.check)
 
 

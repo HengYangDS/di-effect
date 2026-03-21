@@ -3,7 +3,7 @@ name: di-effect-lineage
 services:
   marquez-db:
     image: mirror.gcr.io/library/postgres:15
-    container_name: di-effect-marquez-db
+    container_name: di-effect-lineage-marquez-db
     environment:
       POSTGRES_USER: ${MARQUEZ_DB_USER}
       POSTGRES_PASSWORD: ${MARQUEZ_DB_PASSWORD}
@@ -22,7 +22,7 @@ services:
 
   marquez:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.50.0
-    container_name: di-effect-marquez
+    container_name: di-effect-lineage-marquez
     restart: unless-stopped
     environment:
       MARQUEZ_CONFIG: /marquez/marquez.yml
@@ -50,7 +50,7 @@ services:
 
   marquez-web:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.50.0
-    container_name: di-effect-marquez-web
+    container_name: di-effect-lineage-marquez-web
     environment:
       MARQUEZ_HOST: ${MARQUEZ_HOST}
       MARQUEZ_PORT: ${MARQUEZ_PORT}

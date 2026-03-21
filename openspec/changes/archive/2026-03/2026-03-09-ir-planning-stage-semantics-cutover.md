@@ -1,6 +1,6 @@
 ---
 id: CHG-20260309-ir-planning-stage-semantics-cutover
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-09
 summary: Replace opaque phase-number wording in IR execution planning with semantic stage naming, including stage-oriented file names, links, and evidence path conventions.

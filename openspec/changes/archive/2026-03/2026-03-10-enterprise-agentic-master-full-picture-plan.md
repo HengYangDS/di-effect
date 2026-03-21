@@ -1,6 +1,6 @@
 ---
 id: CHG-20260310-enterprise-agentic-master-full-picture-plan
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Add a full-picture enterprise master execution plan and wire it into planning indexes, roadmap companions, and opaque stage marker guardrails.

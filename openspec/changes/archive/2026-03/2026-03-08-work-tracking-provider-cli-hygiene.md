@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-work-tracking-provider-cli-hygiene
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Harden work-tracking provider CLI quality and mismatch behavior coverage.

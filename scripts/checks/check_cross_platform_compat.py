@@ -4,12 +4,14 @@
 # Imports
 # ============================================================================
 
+import fnmatch
 import json
 import re
 import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -22,6 +24,7 @@ from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX,
@@ -137,11 +140,38 @@ def _load_rules(_root: Path) -> Dict[str, Any]:
 # ============================================================================
 
 
-def _iter_scan_paths(root: Path, *, rules: Optional[Dict[str, Any]] = None) -> Iterable[Path]:
+def _matches_root_globs(rel_path: str, globs: Sequence[str]) -> bool:
+    """Return whether relative path matches any root-scan glob."""
+    return any(fnmatch.fnmatchcase(rel_path, pattern) for pattern in globs)
+
+
+def _iter_scan_paths(
+    root: Path,
+    *,
+    rules: Optional[Dict[str, Any]] = None,
+    candidates: Optional[Sequence[Path]] = None,
+) -> Iterable[Path]:
     """Iterate text-like files relevant to cross-platform policy."""
     active = rules or DEFAULT_RULES
-    scanned = iter_repo_paths_by_suffix(root, suffixes=active['scan_suffixes'])
-    scanned.extend(iter_paths_by_root_glob(root, active['root_scan_globs']))
+    if candidates is None:
+        scanned = iter_repo_paths_by_suffix(root, suffixes=active['scan_suffixes'])
+        scanned.extend(iter_paths_by_root_glob(root, active['root_scan_globs']))
+    else:
+        scanned = []
+        suffixes = tuple(str(suffix).lower() for suffix in active['scan_suffixes'])
+        for candidate in candidates:
+            try:
+                resolved = candidate.resolve()
+            except OSError:
+                continue
+            if not resolved.is_file():
+                continue
+            try:
+                rel = resolved.relative_to(root).as_posix()
+            except ValueError:
+                continue
+            if rel.lower().endswith(suffixes) or _matches_root_globs(rel, active['root_scan_globs']):
+                scanned.append(resolved)
     seen = set()
     ordered: List[Path] = []
     for path in scanned:
@@ -192,21 +222,27 @@ def _collect_file_issues(
                 f'{rel_path}:1 bash/shebang script detected in a cross-platform guarded path'
             )
 
-    for line_no, line in enumerate(lines, 1):
-        for legacy, replacement in active['legacy_literal_fixes']:
-            if legacy in line and not _is_legacy_reference_allowed(rel_path, rules=active):
-                issues.append(
-                    f'{rel_path}:{line_no} references legacy literal "{legacy}" '
-                    f'(use "{replacement}")'
-                )
+    legacy_pairs = tuple(active['legacy_literal_fixes'])
+    if legacy_pairs and not _is_legacy_reference_allowed(rel_path, rules=active):
+        present_pairs = [(legacy, replacement) for legacy, replacement in legacy_pairs if legacy in content]
+        if present_pairs:
+            for line_no, line in enumerate(lines, 1):
+                for legacy, replacement in present_pairs:
+                    if legacy in line:
+                        issues.append(
+                            f'{rel_path}:{line_no} references legacy literal "{legacy}" '
+                            f'(use "{replacement}")'
+                        )
 
     if rel_path.endswith('.md'):
-        for line_no, line in enumerate(lines, 1):
-            for pattern in active['platform_agnostic_patterns']:
-                if pattern.search(line):
-                    issues.append(
-                        f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `just ci`'
-                    )
+        patterns = tuple(active['platform_agnostic_patterns'])
+        if any(pattern.search(content) for pattern in patterns):
+            for line_no, line in enumerate(lines, 1):
+                for pattern in patterns:
+                    if pattern.search(line):
+                        issues.append(
+                            f'{rel_path}:{line_no} platform-agnostic wording must not rely solely on `just ci`'
+                        )
 
     if rel_path == active['gitleaks_hints_rel_path']:
         missing = [token for token in active['gitleaks_hint_tokens'] if token not in content]
@@ -225,11 +261,16 @@ def _collect_file_issues(
     return issues
 
 
-def _collect_issues(root: Path, *, rules: Optional[Dict[str, Any]] = None) -> List[str]:
+def _collect_issues(
+    root: Path,
+    *,
+    rules: Optional[Dict[str, Any]] = None,
+    candidates: Optional[Sequence[Path]] = None,
+) -> List[str]:
     """Collect all compatibility issues."""
     active = rules or DEFAULT_RULES
     issues: List[str] = []
-    for path in _iter_scan_paths(root, rules=active):
+    for path in _iter_scan_paths(root, rules=active, candidates=candidates):
         issues.extend(_collect_file_issues(path, root, rules=active))
     return issues
 
@@ -251,11 +292,16 @@ def _apply_safe_fixes(content: str, *, rules: Optional[Dict[str, Any]] = None) -
     return updated, replacements
 
 
-def _apply_fixes(root: Path, *, rules: Optional[Dict[str, Any]] = None) -> List[str]:
+def _apply_fixes(
+    root: Path,
+    *,
+    rules: Optional[Dict[str, Any]] = None,
+    candidates: Optional[Sequence[Path]] = None,
+) -> List[str]:
     """Apply safe fixes and return modified relative paths."""
     active = rules or DEFAULT_RULES
     modified: List[str] = []
-    for path in _iter_scan_paths(root, rules=active):
+    for path in _iter_scan_paths(root, rules=active, candidates=candidates):
         try:
             rel_path = path.relative_to(root).as_posix()
         except ValueError:
@@ -321,25 +367,80 @@ def _write_report(report_path: Path, payload: Dict[str, Any]) -> None:
     )
 
 
-def _parse_args(argv: Sequence[str]) -> tuple:
+def _resolve_input_path(root: Path, raw: str) -> Optional[Path]:
+    """Resolve one raw path input to an absolute path."""
+    candidate = Path(raw)
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    try:
+        return candidate.resolve()
+    except OSError:
+        return None
+
+
+def _resolve_scan_candidates(root: Path, args: SimpleNamespace) -> Optional[List[Path]]:
+    """Resolve optional scan candidates from explicit paths or git diff scope."""
+    if args.paths:
+        resolved = [_resolve_input_path(root, raw) for raw in args.paths]
+        return [path for path in resolved if path is not None]
+    if not args.changed_only:
+        return None
+    changed = git_changed_files(
+        root,
+        args.base,
+        args.head,
+        include_untracked=False,
+    )
+    if changed is None:
+        emit_line('Unable to resolve git changed files; falling back to full scan.')
+        return None
+    resolved = [_resolve_input_path(root, rel) for rel in changed]
+    return [path for path in resolved if path is not None]
+
+
+def _parse_args(argv: Sequence[str]) -> SimpleNamespace:
     """Parse CLI args."""
-    apply_fixes = False
-    report_path: Optional[str] = None
+    args = SimpleNamespace(
+        apply_fixes=False,
+        report_path=None,
+        changed_only=False,
+        base=None,
+        head=None,
+        paths=[],
+    )
     idx = 0
     while idx < len(argv):
         arg = argv[idx]
         if arg == '--fix':
-            apply_fixes = True
+            args.apply_fixes = True
             idx += 1
             continue
         if arg == '--report-path':
             if idx + 1 >= len(argv):
                 raise SystemExit('--report-path requires a value')
-            report_path = argv[idx + 1]
+            args.report_path = argv[idx + 1]
             idx += 2
             continue
-        raise SystemExit(f'Unsupported argument: {arg}')
-    return apply_fixes, report_path
+        if arg == '--changed-only':
+            args.changed_only = True
+            idx += 1
+            continue
+        if arg in {'--base', '--head'}:
+            if idx + 1 >= len(argv):
+                raise SystemExit(f'{arg} requires a value')
+            value = argv[idx + 1]
+            if arg == '--base':
+                args.base = value
+            else:
+                args.head = value
+            idx += 2
+            continue
+        if arg.startswith('-'):
+            raise SystemExit(f'Unsupported argument: {arg}')
+        args.paths.append(arg)
+        idx += 1
+        continue
+    return args
 
 
 # ============================================================================
@@ -349,15 +450,15 @@ def _parse_args(argv: Sequence[str]) -> tuple:
 
 def main(argv: Sequence[str] = ()) -> int:
     """CLI entrypoint."""
-    args = list(argv) if argv else list(sys.argv[1:])
-    apply_fixes, report_arg = _parse_args(args)
+    parsed = _parse_args(list(argv) if argv else list(sys.argv[1:]))
     root = repo_root()
     rules = _load_rules(root)
-    report_path = _resolve_report_path(report_arg, root)
+    candidates = _resolve_scan_candidates(root, parsed)
+    report_path = _resolve_report_path(parsed.report_path, root)
     modified: List[str] = []
 
-    if apply_fixes:
-        modified = _apply_fixes(root, rules=rules)
+    if parsed.apply_fixes:
+        modified = _apply_fixes(root, rules=rules, candidates=candidates)
         if modified:
             emit_line('Applied cross-platform safe fixes:')
             for rel_path in modified:
@@ -365,7 +466,7 @@ def main(argv: Sequence[str] = ()) -> int:
         else:
             emit_line('No cross-platform safe fixes were needed.')
 
-    issues = _collect_issues(root, rules=rules)
+    issues = _collect_issues(root, rules=rules, candidates=candidates)
     if report_path is not None:
         payload = _build_report_payload(root=root, rules=rules, modified=modified, issues=issues)
         _write_report(report_path, payload)

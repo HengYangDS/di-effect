@@ -1146,8 +1146,34 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '-m',
         'scripts.checks.check_non_semantic_naming',
     ]
+    package_metadata_policy_command = [
+        sys.executable,
+        'scripts/sync/sync_package_metadata_policy.py',
+        '--check',
+    ]
+    script_literals_command = [sys.executable, 'scripts/checks/check_script_literals.py']
+    cross_platform_compat_command = [
+        sys.executable,
+        'scripts/checks/check_cross_platform_compat.py',
+        '--report-path',
+        'var/reports/compliance/cross-platform-compat.json',
+    ]
     if changed_only:
         _append_changed_scope(non_semantic_naming_command, base=base, head=head)
+        _append_changed_scope(package_metadata_policy_command, base=base, head=head)
+        _append_changed_scope(script_literals_command, base=base, head=head)
+        _append_changed_scope(cross_platform_compat_command, base=base, head=head)
+        if changed_files:
+            inline_targets = list(dict.fromkeys(changed_files))
+            if _should_inline_bom_targets(inline_targets):
+                package_metadata_policy_command.extend(inline_targets)
+                script_literals_command.extend(inline_targets)
+                cross_platform_compat_command.extend(inline_targets)
+            else:
+                emit_line(
+                    'Changed target list too long for inline scope args; '
+                    'script literals/cross-platform/package-metadata checks will resolve git scope.'
+                )
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
@@ -1223,7 +1249,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check package metadata policy tables',
-            [sys.executable, 'scripts/sync/sync_package_metadata_policy.py', '--check'],
+            package_metadata_policy_command,
             requires=['packages', 'docs_ssot'],
         ),
         _make_step(
@@ -1577,7 +1603,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check script literals',
-            [sys.executable, 'scripts/checks/check_script_literals.py'],
+            script_literals_command,
             requires=['text'],
         ),
         _make_step(
@@ -1722,12 +1748,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check cross-platform compatibility',
-            [
-                sys.executable,
-                'scripts/checks/check_cross_platform_compat.py',
-                '--report-path',
-                'var/reports/compliance/cross-platform-compat.json',
-            ],
+            cross_platform_compat_command,
             requires=['text'],
         ),
         _make_step(

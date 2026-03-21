@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-agentic-workflow-summary-contract-and-docker-gate-regression
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Add workflow summary contract gate and docker-gate regression tests for control-plane enforcement flow.

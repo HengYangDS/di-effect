@@ -1,34 +1,39 @@
 # Changes
 
-Change notes capture spec deltas and implementation impacts.
+Changes are proposed modifications to the system, packaged as **folders** following
+the [OpenSpec change model](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md#changes).
 
-## When To Write A Change Note
+## When To Create A Change
 
-- Any code change that affects behavior or module responsibilities.
-- Any refactor that alters ownership boundaries.
-
----
-
-## Naming
-
-- Use `openspec/changes/active/YYYY-MM-DD-short-topic.md` (UTC date) for in-flight changes.
-
----
+- Any non-trivial behavior or interface modification.
+- Cross-module refactors that change ownership or dependencies.
+- Any change that benefits from explicit proposal, design, or spec deltas.
 
 ## Structure
 
-- Use `openspec/changes/template.md` as the baseline.
-- `openspec/changes/` is a control surface: keep only `README.md`, `template.md`, `active/`, and `archive/`.
-- Store active change notes in `openspec/changes/active/`.
-- Move closed historical notes to `openspec/changes/archive/YYYY-MM/` and keep stable links.
-- Required metadata front matter: `id`, `status`, `owner`, `date`, `summary`, `links`, `ssot_refs`.
-- Required sections: `Summary`, `Why`, `Impacted Modules`, `Spec Delta`, `Risks`, `Validation`,
-  `Rollback`, `Migration Notes`, `Evidence`.
+Each change is a folder, **not a flat file**:
 
----
+```
+openspec/changes/<slug>/
+├── proposal.md           # Intent, scope, approach
+├── design.md             # Technical decisions (optional)
+├── tasks.md              # Implementation checklist (optional)
+└── specs/<domain>/spec.md  # Delta specs (optional)
+```
+
+See `template.md` for detailed artifact templates.
+
+## Workflow
+
+```
+/opsx:propose <slug>  →  /opsx:apply  →  /opsx:archive
+```
+
+- **Active changes** live directly under `openspec/changes/`.
+- **Archived changes** move to `openspec/changes/archive/<date-slug>/` on completion.
 
 ## Writing Quality
 
-- `信`: every conclusion is backed by validation evidence.
-- `达`: lead with concise summary, then details.
-- `雅`: consistent terminology, short active sentences, avoid filler wording.
+- **信** (faithful): every conclusion backed by validation evidence.
+- **达** (clear): lead with concise summary, then details.
+- **雅** (elegant): consistent terminology, short active sentences.

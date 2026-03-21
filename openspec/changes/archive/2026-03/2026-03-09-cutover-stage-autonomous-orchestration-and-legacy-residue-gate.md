@@ -1,6 +1,6 @@
 ---
 id: CHG-20260309-cutover-stage-autonomous-orchestration-and-legacy-residue-gate
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-09
 summary: Add unattended cutover-stage orchestration runner, enforce tracked backup residue gate, and remove legacy backup artifacts.

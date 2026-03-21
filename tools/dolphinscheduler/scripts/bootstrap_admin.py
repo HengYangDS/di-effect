@@ -85,6 +85,15 @@ def _is_success(payload: Dict[str, object]) -> bool:
     return payload.get('code') == 0
 
 
+def _is_auth_error(payload: Dict[str, object]) -> bool:
+    """Return whether payload represents credential mismatch."""
+    code = payload.get('code')
+    if code in (10013, '10013'):
+        return True
+    message = str(payload.get('msg') or '').lower()
+    return 'password error' in message or 'user name or password error' in message
+
+
 def _extract_token(payload: Dict[str, object]) -> Optional[str]:
     """Return extract token."""
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
@@ -176,6 +185,10 @@ def main() -> int:
     token_header = get_env('DOLPHINSCHEDULER_TOKEN_HEADER', default='sessionId')
     retries = int(get_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', default='30'))
     sleep_s = float(get_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', default='2'))
+    strict_mode = (
+        get_env('DOLPHINSCHEDULER_BOOTSTRAP_STRICT', default='0').strip().lower()
+        in {'1', 'true', 'yes', 'on'}
+    )
 
     last_error: Optional[Exception] = None
     for attempt in range(1, retries + 1):
@@ -187,6 +200,12 @@ def main() -> int:
 
             token, user_id, login_response = _try_login(base_url, username, password)
             if not token:
+                if _is_auth_error(login_response) and not strict_mode:
+                    emit_line(
+                        'DolphinScheduler admin credentials do not match configured values; '
+                        'skipping bootstrap because DOLPHINSCHEDULER_BOOTSTRAP_STRICT is disabled.'
+                    )
+                    return 0
                 raise RuntimeError(f'Login failed: {login_response}')
 
             user_info = _get_json(f'{base_url}/users/get-user-info', headers={token_header: token})

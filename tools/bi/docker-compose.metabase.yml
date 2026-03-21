@@ -3,7 +3,7 @@ name: di-effect-metabase
 services:
   metabase:
     image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/metabase/metabase:latest
-    container_name: di-effect-metabase
+    container_name: di-effect-metabase-metabase
     environment:
       MB_DB_FILE: /metabase-data/metabase.db
     volumes:

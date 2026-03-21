@@ -1,68 +1,24 @@
----
-id: SPEC-0000-short-slug
-status: draft
-owner: your-team-or-login
-date: YYYY-MM-DD
-summary: One-sentence design intent.
-links:
-  decision: openspec/decisions/active/0000-your-decision.md
-  change: openspec/changes/YYYY-MM-DD-your-change.md
-ssot_refs:
-  - docs/ssot/adr/ADR-XXXX.md
----
+# <Domain> Specification
 
-# Spec Title
+## Purpose
 
-## Summary
+High-level description of this spec's domain.
 
----
+## Requirements
 
-## Context
+### Requirement: <Name>
 
----
+The system MUST/SHALL/SHOULD <behavior description>.
 
-## Goals
+#### Scenario: <Happy path>
 
----
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <expected result>
+- AND <additional assertion>
 
-## Non-Goals
+#### Scenario: <Edge case>
 
----
-
-## Scope
-
----
-
-## Interfaces
-
----
-
-## Data Contracts
-
----
-
-## Alternatives
-
----
-
-## Constraints
-
----
-
-## Risks
-
----
-
-## Acceptance Criteria
-
----
-
-## Validation
-
----
-
-## Rollout
-
----
-
-## Open Questions
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <expected result>

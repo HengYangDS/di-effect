@@ -1,6 +1,6 @@
 ---
 id: CHG-20260309-cutover-stage-strict-lane-readiness-hardening
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-09
 summary: Harden strict cutover-stage rollout by fixing DocOS registry drift, reducing legacy-marker false positives, and adding env-file preloading for provider readiness gates.

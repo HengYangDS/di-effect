@@ -870,6 +870,9 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     )
     by_label = {step['label']: step for step in steps}
     non_semantic_step = by_label['Check non-semantic naming']
+    package_metadata_step = by_label['Check package metadata policy tables']
+    script_literals_step = by_label['Check script literals']
+    cross_platform_step = by_label['Check cross-platform compatibility']
     assert non_semantic_step['command'] == [
         run_policy.sys.executable,
         '-m',
@@ -879,6 +882,39 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
         'origin/main',
         '--head',
         'HEAD',
+    ]
+    assert package_metadata_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/sync/sync_package_metadata_policy.py',
+        '--check',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+        'scripts/run/run_policy.py',
+    ]
+    assert script_literals_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_script_literals.py',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+        'scripts/run/run_policy.py',
+    ]
+    assert cross_platform_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_cross_platform_compat.py',
+        '--report-path',
+        'var/reports/compliance/cross-platform-compat.json',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+        'scripts/run/run_policy.py',
     ]
     assert non_semantic_step['requires'] == ['text']
 

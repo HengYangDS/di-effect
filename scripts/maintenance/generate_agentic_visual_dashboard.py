@@ -41,9 +41,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 OPEN_SPEC_ROOTS = (
     'openspec/specs',
     'openspec/changes',
-    'openspec/decisions',
 )
-OPEN_SPEC_BUCKETS = ('active', 'archive')
 OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 
 _FRONT_MATTER_KEY_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$')
@@ -247,14 +245,13 @@ def _discover_open_spec_docs(root: Path) -> List[Path]:
     """Return deterministic OpenSpec document list."""
     docs: List[Path] = []
     for domain in OPEN_SPEC_ROOTS:
-        for bucket in OPEN_SPEC_BUCKETS:
-            bucket_dir = root / domain / bucket
-            if not bucket_dir.is_dir():
+        domain_dir = root / domain
+        if not domain_dir.is_dir():
+            continue
+        for path in sorted(domain_dir.rglob('*.md')):
+            if path.name in OPEN_SPEC_CONTROL_NAMES:
                 continue
-            for path in sorted(bucket_dir.rglob('*.md')):
-                if path.name in OPEN_SPEC_CONTROL_NAMES:
-                    continue
-                docs.append(path)
+            docs.append(path)
     return docs
 
 
@@ -684,7 +681,7 @@ def _render_html(payload: Dict[str, object]) -> str:
         '<div class="card"><h2>Runtime Tasks</h2><p>tasks: {3} | events: {4}</p><table><tbody>{5}</tbody></table></div>\n'
         '<div class="card"><h2>Feature Workspaces</h2><p>features: {6}</p><table><tbody>{7}</tbody></table></div>\n'
         '</div>\n'
-        '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from openspec/specs, openspec/changes, and openspec/decisions only.</p>'
+        '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from openspec/specs and openspec/changes only.</p>'
         '<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n'
         '<section><h2>Runtime Task State</h2><p class="muted">Projected from runtime events log (read-only; legacy control-plane format compatible).</p>'
         '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'

@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-enterprise-agentic-doc-first-cutover-plan
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Establish documentation-first cutover baseline for enterprise human plus multi-agent collaboration.

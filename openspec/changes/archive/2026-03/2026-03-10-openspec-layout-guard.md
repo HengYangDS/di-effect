@@ -1,6 +1,6 @@
 ---
 id: CHG-20260310-openspec-layout-guard
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Enforce OpenSpec artifact placement so markdown records cannot be added to legacy flat roots.

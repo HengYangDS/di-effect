@@ -2,6 +2,7 @@ name: di-effect-integration
 
 services:
   postgres:
+    container_name: di-effect-integration-postgres
     image: mirror.gcr.io/library/postgres:15
     environment:
       POSTGRES_USER: ${DI_EFFECT_IT_POSTGRES_USER}
@@ -20,6 +21,7 @@ services:
     - tools_default
 
   mysql:
+    container_name: di-effect-integration-mysql
     image: mirror.gcr.io/library/mysql:8
     environment:
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
@@ -41,6 +43,7 @@ services:
     - tools_default
 
   mysql-bootstrap:
+    container_name: di-effect-integration-mysql-bootstrap
     image: mirror.gcr.io/library/mysql:8
     depends_on:
     - mysql
@@ -60,6 +63,7 @@ services:
     - tools_default
 
   mssql:
+    container_name: di-effect-integration-mssql
     image: ${MSSQL_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
     profiles:
     - heavy
@@ -88,6 +92,7 @@ services:
     - tools_default
 
   redis:
+    container_name: di-effect-integration-redis
     image: mirror.gcr.io/library/redis:7
     ports:
     - 6379:6379
@@ -102,6 +107,7 @@ services:
     - tools_default
 
   rabbitmq:
+    container_name: di-effect-integration-rabbitmq
     image: mirror.gcr.io/library/rabbitmq:3-management
     environment:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
@@ -120,6 +126,7 @@ services:
     - tools_default
 
   kafka:
+    container_name: di-effect-integration-kafka
     image: mirror.gcr.io/redpandadata/redpanda:v23.3.12
     command:
     - redpanda
@@ -150,6 +157,7 @@ services:
     - tools_default
 
   dolphindb:
+    container_name: di-effect-integration-dolphindb
     image: dolphindb/dolphindb:v3.00.4
     profiles:
     - heavy
@@ -161,7 +169,7 @@ services:
     - tools_default
   dolphindb-bootstrap:
     image: python:3.12-slim
-    container_name: di-effect-dolphindb-bootstrap
+    container_name: di-effect-integration-dolphindb-bootstrap
     profiles:
     - heavy
     depends_on:

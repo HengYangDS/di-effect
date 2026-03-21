@@ -1,6 +1,6 @@
 ---
 id: CHG-20260310-doc-contract-fence-aware-heading-depth
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Make DocOS contract heading detection fence-aware and align remaining real heading-depth violations to the ssot-strict H4 ceiling.

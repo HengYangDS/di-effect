@@ -6,7 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: di-effect-dagster
-    container_name: di-effect-dagster-web
+    container_name: di-effect-dagster-dagster-webserver
     environment:
       DAGSTER_HOME: /opt/dagster/var
       DI_EFFECT_REPO: /opt/dagster/di-effect
@@ -28,8 +28,7 @@ services:
     volumes:
     - ../../:/opt/dagster/di-effect
     - ../../var/tools/dagster:/opt/dagster/var
-    - ./workspace.yaml:/opt/dagster/app/workspace.yaml
-    - ./flows/repo.py:/opt/dagster/app/flows/repo.py
+    - ./:/opt/dagster/app
     command:
     - dagster-webserver
     - -h
@@ -43,15 +42,14 @@ services:
 
   dagster-daemon:
     image: di-effect-dagster
-    container_name: di-effect-dagster-daemon
+    container_name: di-effect-dagster-dagster-daemon
     environment:
       DAGSTER_HOME: /opt/dagster/var
       PYTHONPYCACHEPREFIX: /opt/dagster/di-effect/var/cache/pycache
     volumes:
     - ../../:/opt/dagster/di-effect
     - ../../var/tools/dagster:/opt/dagster/var
-    - ./workspace.yaml:/opt/dagster/app/workspace.yaml
-    - ./flows/repo.py:/opt/dagster/app/flows/repo.py
+    - ./:/opt/dagster/app
     command:
     - dagster-daemon
     - run

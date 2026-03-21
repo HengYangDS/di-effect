@@ -1,6 +1,6 @@
 ---
 id: CHG-20260311-rollout-checkpoint-id-uniqueness
-status: accepted
+status: in_review
 owner: architecture-committee
 date: 2026-03-11
 summary: Prevent stage checkpoint and handoff overwrite by making default checkpoint ids stage-aware.

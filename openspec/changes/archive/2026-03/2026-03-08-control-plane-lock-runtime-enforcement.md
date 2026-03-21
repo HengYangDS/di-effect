@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-control-plane-lock-runtime-enforcement
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Enforce single-master control-plane lock semantics in runtime preflight and workflow entrypoints.

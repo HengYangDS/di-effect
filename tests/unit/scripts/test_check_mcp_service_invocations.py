@@ -43,7 +43,7 @@ def test_main_fails_when_openspec_scope_lacks_evidence(monkeypatch, tmp_path: Pa
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['openspec/specs/active/0001-demo.md'],
+        lambda *_args, **_kwargs: ['openspec/specs/governance/spec.md'],
     )
     assert module.main() == 1
 
@@ -53,7 +53,7 @@ def test_main_passes_when_openspec_tool_invocation_event_exists(monkeypatch, tmp
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['openspec/specs/active/0001-demo.md'],
+        lambda *_args, **_kwargs: ['openspec/specs/governance/spec.md'],
     )
     _write_events(
         tmp_path / module.DEFAULT_EVENT_LOG,
@@ -98,7 +98,7 @@ def test_main_respects_event_age_window(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['openspec/specs/active/0001-demo.md'],
+        lambda *_args, **_kwargs: ['openspec/specs/governance/spec.md'],
     )
     old = (datetime.now(timezone.utc) - timedelta(hours=48)).isoformat()
     _write_events(

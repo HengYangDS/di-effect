@@ -1,6 +1,6 @@
 ---
 id: CHG-20260308-control-plane-dual-master-sentinel-and-evidence
-status: withdrawn
+status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Add a dual-master sentinel policy gate and persist control-plane lock status in workflow evidence.

@@ -109,13 +109,13 @@ repos:
     name: Format section governance
     entry: python -m scripts.checks.check_section_governance --fix --changed-only
     language: system
-    pass_filenames: false
+    pass_filenames: true
     always_run: true
   - id: check-section-governance
     name: Check section governance
     entry: python -m scripts.checks.check_section_governance --check --changed-only
     language: system
-    pass_filenames: false
+    pass_filenames: true
     always_run: true
   - id: check-execution-boundary
     name: Check execution boundary
@@ -193,15 +193,15 @@ repos:
     files: ^(packages/|examples/|scripts/|tools/|tests/)
   - id: check-script-literals
     name: Check script literals (SQL/DDB)
-    entry: python -m scripts.checks.check_script_literals
+    entry: python -m scripts.checks.check_script_literals --changed-only
     language: system
-    pass_filenames: false
+    pass_filenames: true
     files: \.(py|pyi|md|rst|toml|json|ya?ml)$
   - id: check-cross-platform-compat
     name: Check cross-platform compatibility
-    entry: python -m scripts.checks.check_cross_platform_compat
+    entry: python -m scripts.checks.check_cross_platform_compat --changed-only
     language: system
-    pass_filenames: false
+    pass_filenames: true
     files: ^(\.githooks/|\.config/ci/|justfile|README\.md|docs/|scripts/)
   - id: check-ci-template-consistency
     name: Check CI template consistency
@@ -233,9 +233,9 @@ repos:
     files: ^\.config/ide/pycharm/
   - id: run-package-metadata-policy
     name: Run package metadata policy sync check
-    entry: python -m scripts.sync.sync_package_metadata_policy --check
+    entry: python -m scripts.sync.sync_package_metadata_policy --check --changed-only
     language: system
-    pass_filenames: false
+    pass_filenames: true
     files: ^(packages/|docs/ssot/)
   - id: check-typevar-imports
     name: Check TypeVar imports (SSOT-13)

@@ -3,7 +3,7 @@ name: di-effect-data-map
 services:
   data-map:
     image: python:3.12-slim
-    container_name: di-effect-data-map
+    container_name: di-effect-data-map-data-map
     environment:
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
       DATA_MAP_HOST: ${DATA_MAP_HOST}
