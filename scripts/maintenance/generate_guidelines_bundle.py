@@ -21,6 +21,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_GUIDELINES_FULL_MARKDOWN
 
 # ============================================================================
 # Config
@@ -30,7 +31,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 ROOT = SCRIPT_ROOT
 GUIDELINES_ROOT = ROOT / 'rules' / 'guidelines'
 APPENDIX_ROOT = GUIDELINES_ROOT / 'appendices'
-DEFAULT_OUTPUT_PATH = ROOT / 'var' / 'artifacts' / 'docs' / 'guidelines_full.md'
+DEFAULT_OUTPUT_PATH = ROOT / DOCS_GUIDELINES_FULL_MARKDOWN
 
 MAIN_FILES = [
     GUIDELINES_ROOT / 'scope_boundary.md',
@@ -66,7 +67,7 @@ CHECK_OPTION = typer.Option(False, '--check', help='Check without writing output
 OUTPUT_PATH_OPTION = typer.Option(
     None,
     '--output-path',
-    help='Override output path (defaults to var/artifacts/docs/guidelines_full.md).',
+    help='Override output path (defaults to {0}).'.format(DOCS_GUIDELINES_FULL_MARKDOWN),
 )
 
 

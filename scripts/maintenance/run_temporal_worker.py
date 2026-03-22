@@ -4,13 +4,14 @@
 # Imports
 # ============================================================================
 
+import asyncio
 import contextlib
 import json
-import asyncio
 import subprocess
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -25,7 +26,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_orchestration import temporal_autonomy as temporal_worker_logic
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -46,7 +46,14 @@ except Exception:  # pragma: no cover - import availability is runtime-dependent
 # Config
 # ============================================================================
 
+
+def _load_temporal_worker_logic_module():
+    """Load Temporal worker workflow metadata lazily for CLI execution."""
+    return import_module('di_effect_orchestration.temporal_autonomy')
+
+
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+temporal_worker_logic = _load_temporal_worker_logic_module()
 _DEFAULTS = SimpleNamespace(
     address='temporal:7233',
     namespace='di-effect',
@@ -146,7 +153,9 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
     cwd = work_root if isinstance(work_root, Path) else repo_root()
     configured_timeout = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
     requested_timeout = _int_value(payload.get('activity_timeout_seconds'))
-    timeout_seconds = max(30, int(requested_timeout if requested_timeout is not None else configured_timeout))
+    timeout_seconds = max(
+        30, int(requested_timeout if requested_timeout is not None else configured_timeout)
+    )
     try:
         result = run_command(
             list(command),
@@ -224,6 +233,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the generic command payload."""
             return await _execute_command_workflow_payload(payload)
 
     @_temporal_workflow.defn(name='di-effect.single-agent-cycle')
@@ -232,6 +242,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the single-agent-cycle payload."""
             return await _execute_command_workflow_payload(payload)
 
     @_temporal_workflow.defn(name='di-effect.opportunity-discovery')
@@ -240,6 +251,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the opportunity-discovery payload."""
             return await _execute_command_workflow_payload(payload)
 
     @_temporal_workflow.defn(name='di-effect.learning-tune')
@@ -248,6 +260,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the learning-tune payload."""
             return await _execute_command_workflow_payload(payload)
 
     @_temporal_workflow.defn(name='di-effect.learning-ingest')
@@ -256,6 +269,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the learning-ingest payload."""
             return await _execute_command_workflow_payload(payload)
 
     @_temporal_workflow.defn(name='di-effect.learning-memory-maintenance')
@@ -264,6 +278,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            """Execute the learning-memory-maintenance payload."""
             return await _execute_command_workflow_payload(payload)
 
     _WORKFLOW_DEFINITIONS = [

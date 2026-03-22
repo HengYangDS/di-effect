@@ -24,6 +24,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_HTML_DIR
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -50,7 +51,7 @@ app = typer.Typer(help='Build di-effect docs (Sphinx).', add_completion=False)
 _DEFAULTS = SimpleNamespace(
     builder='html',
     source_dir='docs',
-    output_dir='var/artifacts/docs/html',
+    output_dir=DOCS_HTML_DIR,
     doctree_dir='var/tmp/docs/doctrees',
     copy_source=True,
     no_ssot_counts=False,
@@ -150,11 +151,7 @@ def run(  # noqa: PLR0913
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     doctree_dir.mkdir(parents=True, exist_ok=True)
-    if (
-        args.source_dir == 'docs'
-        and args.output_dir == 'var/artifacts/docs/html'
-        and evidence.evidence_dir
-    ):
+    if args.source_dir == 'docs' and args.output_dir == DOCS_HTML_DIR and evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
             context='docs builder paths not overridden',

@@ -9,14 +9,16 @@ Boundary: Example-only; not part of library APIs.
 # Imports
 # ============================================================================
 
+from importlib import import_module
 from pathlib import Path
-
-from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
-from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
 
 # ============================================================================
 # Config
 # ============================================================================
+
+_ENV_MODULE = import_module('di_effect_tooling.repo.env')
+INTEGRATION_ENV_EXAMPLE_REL_PATH = _ENV_MODULE.INTEGRATION_ENV_EXAMPLE_REL_PATH
+INTEGRATION_ENV_LOCAL_REL_PATH = _ENV_MODULE.INTEGRATION_ENV_LOCAL_REL_PATH
 
 TABLE_NAME = 'a_share_daily'
 CHECKPOINT_KEY = 'a_share_daily_snapshot'

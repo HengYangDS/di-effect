@@ -432,8 +432,7 @@ def test_check_runtime_env_path_literals_reports_hardcoded_source_literal(tmp_pa
 
     issues = check_config_layout._check_runtime_env_path_literals(tmp_path)  # noqa: SLF001
     assert any(
-        'Runtime env path literal should use di_effect_tooling.repo.env constants'
-        in issue
+        'Runtime env path literal should use di_effect_tooling.repo.env constants' in issue
         and 'scripts/sample.py:1' in issue
         for issue in issues
     )
@@ -493,6 +492,43 @@ def test_check_work_tracking_artifact_path_literals_allows_ssot_module(tmp_path)
     )
 
     issues = check_config_layout._check_work_tracking_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_docs_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'run' / 'run_docs.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/docs/html'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_docs_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Docs artifact path literal should use di_effect_tooling.repo.docs_artifact_defaults constants'
+        in issue
+        and 'scripts/run/run_docs.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_docs_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'docs_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "DOCS_ARTIFACTS_ROOT = 'var/artifacts/docs'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_docs_artifact_path_literals(tmp_path)  # noqa: SLF001
     assert issues == []
 
 

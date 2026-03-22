@@ -32,6 +32,7 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import refactor_opportunity_tasks_runtime_json
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
@@ -1240,7 +1241,7 @@ def _build_runtime_adapter_autopilot_command(*, provider: str) -> List[str]:
         '--max-actions',
         '1',
         '--report-json',
-        'var/artifacts/refactor/opportunity_tasks.{0}_runtime.json'.format(provider_token),
+        refactor_opportunity_tasks_runtime_json(provider_token),
     ]
 
 

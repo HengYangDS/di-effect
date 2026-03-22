@@ -8,6 +8,13 @@ from typing import Dict
 from typing import List
 from typing import Sequence
 
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SERVICE_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_DISPATCH_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -21,13 +28,13 @@ _SERVICES: Sequence[Dict[str, object]] = (
         'temporal_runtime_module': 'scripts.maintenance.manage_temporal_runtime',
         'control_plane_module': 'scripts.maintenance.manage_autonomy_service',
         'paths': {
-            'schedule_report_path': 'var/artifacts/autonomy/temporal_schedules_report.json',
-            'runtime_report_path': 'var/artifacts/autonomy/autonomy_runtime_report.json',
+            'schedule_report_path': AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON,
+            'runtime_report_path': AUTONOMY_RUNTIME_REPORT_JSON,
             'runtime_state_path': 'var/tools/autonomy/runtime/runtime_state.json',
-            'temporal_runtime_report_path': 'var/artifacts/autonomy/temporal_runtime_report.json',
-            'temporal_dispatch_path': 'var/artifacts/autonomy/temporal_dispatch.jsonl',
-            'control_plane_report_path': 'var/artifacts/autonomy/autonomy_service_report.json',
-            'host_residue_report_path': 'var/artifacts/autonomy/host_runtime_residue_cleanup.json',
+            'temporal_runtime_report_path': AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
+            'temporal_dispatch_path': AUTONOMY_TEMPORAL_DISPATCH_NDJSON,
+            'control_plane_report_path': AUTONOMY_SERVICE_REPORT_JSON,
+            'host_residue_report_path': AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON,
         },
         'managed_files': (
             'scripts/maintenance/audit_process_lifecycle.py',

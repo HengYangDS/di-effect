@@ -10,6 +10,7 @@ import re
 import time
 from datetime import datetime
 from datetime import timezone
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -24,7 +25,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_governance import temporal_namespace as temporal_governance
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -38,7 +38,14 @@ from di_effect_tooling.workflow.collections import dedupe_preserve_order
 # Config
 # ============================================================================
 
+
+def _load_temporal_governance_module():
+    """Load the Temporal governance module lazily for CLI execution."""
+    return import_module('di_effect_governance.temporal_namespace')
+
+
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+temporal_governance = _load_temporal_governance_module()
 VALID_ACTIONS = frozenset({'start', 'stop', 'restart', 'status', 'doctor', 'recover'})
 _DEFAULT_REQUIRED_SERVICES = (
     'temporal-postgres',
@@ -987,7 +994,9 @@ def _looks_like_namespace_not_found(text: str) -> bool:
     return any(token in raw for token in needles)
 
 
-def _evaluate_namespace_policy(*, temporal_namespace: str, allow_noncanonical: bool) -> Dict[str, object]:
+def _evaluate_namespace_policy(
+    *, temporal_namespace: str, allow_noncanonical: bool
+) -> Dict[str, object]:
     """Evaluate namespace governance policy for runtime actions."""
     return temporal_governance.evaluate_namespace_policy(
         temporal_namespace=temporal_namespace,
@@ -1048,16 +1057,8 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
     workflow_stderr = str(workflow_result.get('stderr') or '').strip()
     schedule_code = int(schedule_result.get('returncode', 1))
     workflow_code = int(workflow_result.get('returncode', 1))
-    schedule_ids = (
-        _parse_schedule_list_ids(schedule_stdout)
-        if schedule_code == 0
-        else []
-    )
-    open_workflow_ids = (
-        _parse_open_workflow_ids_json(workflow_stdout)
-        if workflow_code == 0
-        else []
-    )
+    schedule_ids = _parse_schedule_list_ids(schedule_stdout) if schedule_code == 0 else []
+    open_workflow_ids = _parse_open_workflow_ids_json(workflow_stdout) if workflow_code == 0 else []
     checked = schedule_code == 0 and workflow_code == 0
     healthy = checked and not schedule_ids and not open_workflow_ids
     return {

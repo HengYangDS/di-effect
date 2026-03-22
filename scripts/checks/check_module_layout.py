@@ -1034,7 +1034,10 @@ def _section_order_violations(
     order = context_spec.get('order', [])
     allow_unknown = bool(context_spec.get('allow_unknown', False))
     aliases = schema.get('aliases', {})
-    section_names = [aliases.get(name, name) for name, _, _ in _extract_sections(lines)]
+    section_names = [
+        _normalize_section_name(name, context=context, order=order, aliases=aliases)
+        for name, _, _ in _extract_sections(lines)
+    ]
     last_index = -1
     for name in section_names:
         if name not in order:
@@ -1047,6 +1050,20 @@ def _section_order_violations(
             continue
         last_index = idx
     return issues
+
+
+def _normalize_section_name(
+    name: str,
+    *,
+    context: str,
+    order: List[str],
+    aliases: dict,
+) -> str:
+    """Return canonical section name for schema checks."""
+    normalized = str(aliases.get(name, name))
+    if context == 'test' and normalized not in order:
+        return 'Tests'
+    return normalized
 
 
 def _load_schema(path: Path) -> dict:

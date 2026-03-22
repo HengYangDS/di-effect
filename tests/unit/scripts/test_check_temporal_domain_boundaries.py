@@ -1,0 +1,83 @@
+"""Tests for scripts.checks.check_temporal_domain_boundaries."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_temporal_domain_boundaries as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> None:
+    """Write UTF-8 fixture content."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_check_forbidden_paths_flags_compatibility_residue(tmp_path: Path):
+    (tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'autonomy').mkdir(
+        parents=True
+    )
+    issues = module._check_forbidden_paths(tmp_path)  # noqa: SLF001
+    assert (
+        'forbidden_path_present:packages/di-effect-tooling/src/di_effect_tooling/autonomy' in issues
+    )
+
+
+def test_check_forbidden_import_tokens_flags_removed_namespace(tmp_path: Path):
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'sample.py',
+        'from di_effect_tooling.autonomy.temporal import contracts\n',
+    )
+    issues = module._check_forbidden_import_tokens(tmp_path)  # noqa: SLF001
+    assert (
+        'forbidden_import_token:di_effect_tooling.autonomy.temporal:scripts/maintenance/sample.py'
+        in issues
+    )
+
+
+def test_check_required_domain_tokens_flags_missing_binding(tmp_path: Path):
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'manage_temporal_schedules.py',
+        '# missing domain import token\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'run_temporal_worker.py',
+        'import di_effect_orchestration.temporal_autonomy\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'manage_temporal_runtime.py',
+        'import di_effect_governance.temporal_namespace\n',
+    )
+    issues = module._check_required_domain_tokens(tmp_path)  # noqa: SLF001
+    assert (
+        'missing_required_domain_token:di_effect_orchestration.temporal_autonomy:'
+        'scripts/maintenance/manage_temporal_schedules.py'
+    ) in issues
+
+
+def test_collect_issues_passes_for_expected_temporal_domain_layout(tmp_path: Path):
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'manage_temporal_schedules.py',
+        'import di_effect_orchestration.temporal_autonomy\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'run_temporal_worker.py',
+        'import di_effect_orchestration.temporal_autonomy\n',
+    )
+    _write(
+        tmp_path / 'scripts' / 'maintenance' / 'manage_temporal_runtime.py',
+        'import di_effect_governance.temporal_namespace\n',
+    )
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+    assert issues == []

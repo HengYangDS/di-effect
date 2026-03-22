@@ -4,8 +4,9 @@
 # Imports
 # ============================================================================
 
-import pytest
 from types import SimpleNamespace
+
+import pytest
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.work_tracking import tasks as mod

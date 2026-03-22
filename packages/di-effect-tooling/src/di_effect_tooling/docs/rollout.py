@@ -10,6 +10,7 @@ Boundary: Pure planning/configuration logic only; no command execution.
 # ============================================================================
 
 from pathlib import Path
+from typing import Any
 from typing import Iterable
 from typing import List
 
@@ -28,7 +29,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 DOCOS_DEFAULT_BATCHES = (
@@ -47,12 +48,12 @@ DOCOS_DEFAULT_BATCHES = (
 
 
 def merge_rollout_defaults(
-    args: object,
+    args: Any,
     root: Path,
     *,
     defaults_path: str,
     section: str = 'docos_rollout',
-) -> object:
+) -> Any:
     """Merge repo-local rollout defaults into an argument object.
 
     Args:
@@ -84,9 +85,9 @@ def merge_rollout_defaults(
             continue
         setattr(args, key, value)
     if hasattr(args, 'zone_roots'):
-        zone_roots = getattr(args, 'zone_roots')
+        zone_roots = getattr(args, 'zone_roots', None)
         if zone_roots in (None, ''):
-            setattr(args, 'zone_roots', ['docs', 'rules', 'skills', 'openspec'])
+            args.zone_roots = ['docs', 'rules', 'skills', 'openspec']
     return args
 
 

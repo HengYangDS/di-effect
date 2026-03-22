@@ -24,6 +24,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
@@ -41,8 +43,8 @@ from di_effect_tooling.workflow.opportunity_decision import resolve_utility_payl
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPPORTUNITIES_JSON_DEFAULT = 'var/artifacts/refactor/opportunities.json'
-REPORT_JSON_DEFAULT = 'var/artifacts/refactor/opportunity_tasks.json'
+OPPORTUNITIES_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
+REPORT_JSON_DEFAULT = REFACTOR_OPPORTUNITY_TASKS_JSON
 SCORE_THRESHOLD_DEFAULT = 24
 REACTIVATE_THRESHOLD_DEFAULT = 36
 MAX_ACTIONS_DEFAULT = 4

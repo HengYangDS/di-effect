@@ -32,6 +32,14 @@ from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_DIAGRAM_DESIGN_CANDIDATES_DIR
+from di_effect_tooling.repo.docs_artifact_defaults import (
+    DOCS_DIAGRAM_DESIGN_REPLACEMENT_MANIFEST_JSON,
+)
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_DIAGRAM_DESIGN_REPORT_JSON
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_DIAGRAM_DESIGN_SHOWCASE_MARKDOWN
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_MERMAID_LAYOUT_COMPARE_DIR
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_MERMAID_LIKEC4_BEST_DIR
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
@@ -44,11 +52,11 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     models_dir='tools/likec4/models',
-    candidates_root='var/artifacts/docs/diagram-design/candidates',
-    selected_outdir='var/artifacts/docs/mermaid/likec4_best',
-    report_path='var/artifacts/docs/diagram-design/report.json',
-    showcase_path='var/artifacts/docs/diagram-design/SHOWCASE.md',
-    manifest_path='var/artifacts/docs/diagram-design/replacement_manifest.json',
+    candidates_root=DOCS_DIAGRAM_DESIGN_CANDIDATES_DIR,
+    selected_outdir=DOCS_MERMAID_LIKEC4_BEST_DIR,
+    report_path=DOCS_DIAGRAM_DESIGN_REPORT_JSON,
+    showcase_path=DOCS_DIAGRAM_DESIGN_SHOWCASE_MARKDOWN,
+    manifest_path=DOCS_DIAGRAM_DESIGN_REPLACEMENT_MANIFEST_JSON,
     compare_root='examples',
     compare_scope=['examples/README.md'],
     compare_jobs=None,
@@ -212,7 +220,7 @@ def _run(args: SimpleNamespace) -> int:
     renderer_quality: Optional[Dict[str, object]] = None
     manifest_payload: Optional[Dict[str, object]] = None
     source_index: Optional[Dict[str, Dict[str, object]]] = None
-    compare_output_root = root / 'var/artifacts/docs/mermaid/layout-compare'
+    compare_output_root = root / DOCS_MERMAID_LAYOUT_COMPARE_DIR
 
     if not models_dir.is_dir() and not args.skip_likec4:
         emit_line(f'LikeC4 model directory not found: {models_dir}')
@@ -331,13 +339,13 @@ def _run(args: SimpleNamespace) -> int:
     emit_line('Diagram design workflow completed.')
     if not args.skip_compare:
         emit_line(
-            'Mermaid layout comparison output: var/artifacts/docs/mermaid/layout-compare',
+            'Mermaid layout comparison output: {0}'.format(DOCS_MERMAID_LAYOUT_COMPARE_DIR),
         )
     if report_payload is not None:
         _write_showcase(
             showcase_path=showcase_path,
             report_payload=report_payload,
-            compare_output_root=root / 'var/artifacts/docs/mermaid/layout-compare',
+            compare_output_root=root / DOCS_MERMAID_LAYOUT_COMPARE_DIR,
             selected_outdir=selected_outdir,
             renderer_quality=renderer_quality,
             manifest_payload=manifest_payload,

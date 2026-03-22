@@ -27,6 +27,12 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HEARTBEAT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LOCAL_SCHEDULER_STARTUP_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_STATE_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SERVICE_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -52,11 +58,11 @@ LEGACY_PROCESS_SIGNATURES = ('local_scheduler',)
 LEGACY_RESIDUE_PATHS = (
     'var/tools/autonomy/locks/local_scheduler.lock',
     'var/tools/autonomy/locks/local_scheduler.stop',
-    'var/artifacts/autonomy/heartbeat.json',
-    'var/artifacts/autonomy/scheduler_state.json',
-    'var/artifacts/autonomy/scheduler_runs.jsonl',
-    'var/artifacts/autonomy/local_scheduler_manager.json',
-    'var/artifacts/autonomy/local_scheduler_startup.json',
+    AUTONOMY_HEARTBEAT_JSON,
+    AUTONOMY_SCHEDULER_STATE_JSON,
+    AUTONOMY_SCHEDULER_RUNS_NDJSON,
+    AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON,
+    AUTONOMY_LOCAL_SCHEDULER_STARTUP_JSON,
 )
 LEGACY_RESIDUE_GLOBS = ('var/tools/autonomy/startup/*local_scheduler*.cmd',)
 EXTERNAL_STARTUP_RESIDUE_PATHS = (
@@ -86,7 +92,7 @@ _DEFAULTS = SimpleNamespace(
     overlap_policy=manage_temporal_schedules._DEFAULTS.overlap_policy,
     catchup_window_seconds=manage_temporal_schedules._DEFAULTS.catchup_window_seconds,
     temporal_report_path=manage_temporal_schedules._DEFAULTS.report_path,
-    report_path='var/artifacts/autonomy/autonomy_service_report.json',
+    report_path=AUTONOMY_SERVICE_REPORT_JSON,
     max_heartbeat_age_seconds=300,
     require_running=False,
     require_healthy=False,

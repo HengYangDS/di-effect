@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
-import pytest
 from pathlib import Path
-from types import SimpleNamespace
+
+import pytest
 
 from di_effect_tooling.packaging import pyproject_layout as mod
 
@@ -289,7 +289,7 @@ def test_project_core_fields():
         'description': 'Test package',
         'requires-python': '>=3.12',
     }
-    name, version, desc, py = mod._project_core_fields(project, Path('test.toml'))  # noqa: SLF001
+    name, version, _desc, _py = mod._project_core_fields(project, Path('test.toml'))  # noqa: SLF001
     assert name == 'di-effect-test'
     assert version == '0.1.0'
 

@@ -15,6 +15,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -25,8 +26,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.control_plane import utc_now_timestamp
-from di_effect_tooling.docs.rollout import coerce_string_list
 from di_effect_tooling.docs.rollout import DOCOS_DEFAULT_BATCHES
+from di_effect_tooling.docs.rollout import coerce_string_list
 from di_effect_tooling.docs.rollout import merge_rollout_defaults
 from di_effect_tooling.docs.rollout import select_rollout_batches
 from di_effect_tooling.process.commands import build_module_command

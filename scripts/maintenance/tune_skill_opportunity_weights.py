@@ -25,6 +25,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
@@ -68,9 +71,9 @@ PROFILE_PRESETS: Dict[str, Dict[str, object]] = {
 }
 
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
-OUTPUT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
-SYNC_TASK_REPORT_PATH_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
-SYNC_TASK_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunity_tasks_*.json'
+OUTPUT_JSON_DEFAULT = SKILLS_OPPORTUNITY_WEIGHTS_JSON
+SYNC_TASK_REPORT_PATH_DEFAULT = SKILLS_OPPORTUNITY_TASKS_JSON
+SYNC_TASK_HISTORY_GLOB_DEFAULT = SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
 CAUSALITY_REPORT_GLOB_DEFAULT = 'var/evidence/*/skill-opportunity-causality.json'
 
 TASK_PREFIX = 'skill-opp-'

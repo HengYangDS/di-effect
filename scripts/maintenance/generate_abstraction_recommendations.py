@@ -23,6 +23,12 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON
+from di_effect_tooling.repo.opportunity_defaults import (
+    REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN,
+)
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_GRAPH_INDEX_JSON
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -32,10 +38,10 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    opportunities_path='var/artifacts/refactor/opportunities.json',
-    graph_index_path='var/artifacts/refactor/graph_index.json',
-    output_json_path='var/artifacts/refactor/abstraction_recommendations.json',
-    output_markdown_path='var/artifacts/refactor/abstraction_recommendations.md',
+    opportunities_path=REFACTOR_OPPORTUNITIES_JSON,
+    graph_index_path=REFACTOR_GRAPH_INDEX_JSON,
+    output_json_path=REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON,
+    output_markdown_path=REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN,
     top=20,
 )
 

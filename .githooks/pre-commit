@@ -24,6 +24,10 @@ from typing import Sequence
 
 from _git_locking import git_ops_guard as _shared_git_ops_guard
 from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
+from _hook_steps import build_hook_step as _build_hook_step
+from _hook_steps import emit_execution_plan as _emit_execution_plan
+from _hook_steps import has_runnable_steps as _has_runnable_steps
+from _hook_steps import runnable_group_steps as _runnable_group_steps
 
 # ============================================================================
 # Config
@@ -688,36 +692,33 @@ def _run_pre_commit_with_autofix(
         baseline_unstaged = set(_unstaged_files(repo_root))
 
 
-def _run_root_artifact_check(repo_root: Path, *, host_mode: bool) -> int:
-    """Run MCP memory heal then root artifact policy check."""
-    if not _should_run_root_artifact_check(repo_root):
-        return 0
-
+def _run_root_artifact_heal(repo_root: Path, *, host_mode: bool) -> int:
+    """Run MCP memory heal before structural root-artifact checks."""
     if host_mode:
         heal_result = _run(
             [sys.executable, '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
             cwd=repo_root,
             capture=False,
         )
-        if heal_result.returncode != 0:
-            return int(heal_result.returncode)
+        return int(heal_result.returncode)
+
+    return _run_in_docker_gate(
+        repo_root,
+        ['python', '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
+    )
+
+
+def _run_root_artifact_policy(repo_root: Path, *, host_mode: bool) -> int:
+    """Run structural root-artifact policy check after healing."""
+    if host_mode:
         result = _run(
             [sys.executable, '-m', 'scripts.checks.check_root_artifacts'],
             cwd=repo_root,
             capture=False,
         )
         code = int(result.returncode)
-        if code == 0:
-            _mark_root_artifact_check_success(repo_root)
-        return code
-
-    heal_code = _run_in_docker_gate(
-        repo_root,
-        ['python', '-m', 'scripts.maintenance.heal_mcp_memory_root_pollution'],
-    )
-    if heal_code != 0:
-        return heal_code
-    code = _run_in_docker_gate(repo_root, ['python', '-m', 'scripts.checks.check_root_artifacts'])
+    else:
+        code = _run_in_docker_gate(repo_root, ['python', '-m', 'scripts.checks.check_root_artifacts'])
     if code == 0:
         _mark_root_artifact_check_success(repo_root)
     return code
@@ -728,6 +729,46 @@ def _should_run_root_artifact_check(repo_root: Path) -> bool:
     if _env_enabled(FORCE_ROOT_ARTIFACT_CHECK_ENV, default=False):
         return True
     return not _is_root_artifact_check_fresh(repo_root)
+
+
+def _build_pre_commit_steps(
+    *,
+    staged_paths: Sequence[str],
+    config_exists: bool,
+    root_artifact_required: bool,
+) -> List[dict]:
+    """Build pre-commit execution plan."""
+    has_staged_paths = bool(staged_paths)
+    semantic_enabled = bool(config_exists and has_staged_paths)
+    if not has_staged_paths:
+        semantic_detail = 'no staged files'
+    elif not config_exists:
+        semantic_detail = 'missing .pre-commit-config.yaml'
+    else:
+        semantic_detail = 'staged scope present'
+    return [
+        _build_hook_step(
+            label='root artifact heal',
+            group='fix',
+            enabled=root_artifact_required,
+            detail='cache expired or forced' if root_artifact_required else 'fresh cache',
+            stage_key='root_artifact',
+        ),
+        _build_hook_step(
+            label='root artifact policy',
+            group='structural',
+            enabled=root_artifact_required,
+            detail='cache expired or forced' if root_artifact_required else 'fresh cache',
+            stage_key='root_artifact',
+        ),
+        _build_hook_step(
+            label='pre-commit hook stage',
+            group='semantic',
+            enabled=semantic_enabled,
+            detail=semantic_detail,
+            stage_key='hook_stage',
+        ),
+    ]
 
 
 # Validation
@@ -796,24 +837,13 @@ def main() -> int:  # noqa: C901
 
     config_exists = (repo_root / '.pre-commit-config.yaml').exists()
     root_artifact_required = _should_run_root_artifact_check(repo_root)
-    has_any_steps = root_artifact_required or config_exists
-    sys.stdout.write('[pre-commit] execution order: fix -> structural -> semantic -> integration\n')
-    sys.stdout.write(
-        '[pre-commit][fix] root artifact heal/check {0}.\n'.format(
-            'enabled' if root_artifact_required else 'skipped (fresh cache)'
-        )
+    steps = _build_pre_commit_steps(
+        staged_paths=staged_paths,
+        config_exists=config_exists,
+        root_artifact_required=root_artifact_required,
     )
-    sys.stdout.write(
-        '[pre-commit][structural] root artifact policy {0}.\n'.format(
-            'enabled' if root_artifact_required else 'skipped (fresh cache)'
-        )
-    )
-    if config_exists:
-        sys.stdout.write('[pre-commit][semantic] pre-commit hook stage enabled.\n')
-    else:
-        sys.stdout.write('[pre-commit][semantic] .pre-commit-config.yaml missing; skipping.\n')
-    sys.stdout.write('[pre-commit][integration] no integration-stage hooks configured.\n')
-    if not has_any_steps:
+    _emit_execution_plan('pre-commit', steps, emit=sys.stdout.write)
+    if not _has_runnable_steps(steps):
         sys.stdout.write('[pre-commit] no runnable groups for current scope; skipping gate startup.\n')
         return _finish(0)
 
@@ -831,29 +861,39 @@ def main() -> int:  # noqa: C901
 
     try:
         with _git_ops_guard(repo_root):
-            if root_artifact_required:
-                started_root = time.monotonic()
-                root_check = _run_root_artifact_check(repo_root, host_mode=host_mode)
-                stage_seconds['root_artifact'] = max(0.0, time.monotonic() - started_root)
-                sys.stdout.write(
-                    '[pre-commit] root artifact stage in {0:.2f}s\n'.format(
-                        stage_seconds['root_artifact']
-                    )
-                )
-                if root_check != 0:
-                    return _finish(root_check)
+            runnable_steps = _runnable_group_steps(steps)
             hook_code = 0
-            if config_exists:
-                started_hooks = time.monotonic()
-                hook_code = _run_pre_commit_with_autofix(
-                    repo_root,
-                    host_mode=host_mode,
-                    manifest_rel_path=manifest_rel_path,
-                )
-                stage_seconds['hook_stage'] = max(0.0, time.monotonic() - started_hooks)
+            for group, group_steps in runnable_steps.items():
+                if not group_steps:
+                    continue
                 sys.stdout.write(
-                    '[pre-commit] hook stage in {0:.2f}s\n'.format(stage_seconds['hook_stage'])
+                    '[pre-commit][{0}] running {1} step(s)...\n'.format(group, len(group_steps))
                 )
+                for step in group_steps:
+                    started_step = time.monotonic()
+                    label = str(step['label'])
+                    if label == 'root artifact heal':
+                        code = _run_root_artifact_heal(repo_root, host_mode=host_mode)
+                    elif label == 'root artifact policy':
+                        code = _run_root_artifact_policy(repo_root, host_mode=host_mode)
+                    else:
+                        code = _run_pre_commit_with_autofix(
+                            repo_root,
+                            host_mode=host_mode,
+                            manifest_rel_path=manifest_rel_path,
+                        )
+                    elapsed = max(0.0, time.monotonic() - started_step)
+                    stage_key = str(step.get('stage_key', 'hook_stage'))
+                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + elapsed
+                    sys.stdout.write(
+                        '[pre-commit] {0} finished in {1:.2f}s\n'.format(
+                            label,
+                            elapsed,
+                        )
+                    )
+                    if code != 0:
+                        hook_code = int(code)
+                        return _finish(hook_code)
             final_code = _finish(hook_code)
             sys.stdout.write('[pre-commit] total {0:.2f}s\n'.format(stage_seconds['total']))
             return final_code

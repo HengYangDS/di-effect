@@ -10,6 +10,7 @@ import sys
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -26,7 +27,6 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_orchestration import temporal_autonomy as temporal_domain
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -57,7 +57,14 @@ except Exception:  # pragma: no cover - runtime dependency
 # Config
 # ============================================================================
 
+
+def _load_temporal_domain_module():
+    """Load Temporal autonomy domain metadata lazily for CLI execution."""
+    return import_module('di_effect_orchestration.temporal_autonomy')
+
+
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+temporal_domain = _load_temporal_domain_module()
 KNOWN_JOB_NAMES = temporal_domain.KNOWN_JOB_NAMES
 UNSUPPORTED_JOB_NAMES = temporal_domain.UNSUPPORTED_JOB_NAMES
 DEFAULT_ENABLED_JOB_NAMES = temporal_domain.DEFAULT_ENABLED_JOB_NAMES
@@ -488,8 +495,7 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
     schedule_id = str(spec.get('schedule_id') or _schedule_id(args, job_name)).strip()
     workflow_id = '{0}-workflow'.format(schedule_id)
     workflow_name = str(
-        spec.get('workflow_name')
-        or _resolve_schedule_workflow_name(args=args, job_name=job_name)
+        spec.get('workflow_name') or _resolve_schedule_workflow_name(args=args, job_name=job_name)
     ).strip()
     overlap = _resolve_overlap_policy(str(args.overlap_policy))
     catchup_seconds = _resolve_catchup_window_seconds(args=args, every_minutes=every_minutes)

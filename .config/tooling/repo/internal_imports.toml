@@ -222,6 +222,42 @@ source_layer = "tools"
 target_layers = ["foundation", "tier2", "tier5", "tooling"]
 
 [[layers.path_allowed_packages]]
+path_prefix = "tests/"
+packages = [
+  "di-effect-ai",
+  "di-effect-api",
+  "di-effect-async",
+  "di-effect-cli",
+  "di-effect-cloud",
+  "di-effect-collections",
+  "di-effect-compat",
+  "di-effect-core",
+  "di-effect-data",
+  "di-effect-dataeng",
+  "di-effect-dataframe",
+  "di-effect-db",
+  "di-effect-distributed",
+  "di-effect-events",
+  "di-effect-fp",
+  "di-effect-governance",
+  "di-effect-observability",
+  "di-effect-orchestration",
+  "di-effect-perf",
+  "di-effect-reactive",
+  "di-effect-saga",
+  "di-effect-security",
+  "di-effect-serialization",
+  "di-effect-stdlib",
+  "di-effect-stream",
+  "di-effect-system",
+  "di-effect-test",
+  "di-effect-text",
+  "di-effect-tooling",
+  "di-effect-validators",
+  "di-effect-web",
+]
+
+[[layers.path_allowed_packages]]
 path_prefix = "examples/"
 packages = [
   "di-effect-compat",
@@ -259,40 +295,4 @@ packages = [
   "di-effect-orchestration",
   "di-effect-stdlib",
   "di-effect-tooling",
-]
-
-[[layers.path_allowed_packages]]
-path_prefix = "tests/"
-packages = [
-  "di-effect-ai",
-  "di-effect-api",
-  "di-effect-async",
-  "di-effect-cli",
-  "di-effect-cloud",
-  "di-effect-collections",
-  "di-effect-compat",
-  "di-effect-core",
-  "di-effect-data",
-  "di-effect-dataeng",
-  "di-effect-dataframe",
-  "di-effect-db",
-  "di-effect-distributed",
-  "di-effect-events",
-  "di-effect-fp",
-  "di-effect-governance",
-  "di-effect-observability",
-  "di-effect-orchestration",
-  "di-effect-perf",
-  "di-effect-reactive",
-  "di-effect-saga",
-  "di-effect-security",
-  "di-effect-serialization",
-  "di-effect-stdlib",
-  "di-effect-stream",
-  "di-effect-system",
-  "di-effect-test",
-  "di-effect-text",
-  "di-effect-tooling",
-  "di-effect-validators",
-  "di-effect-web",
 ]

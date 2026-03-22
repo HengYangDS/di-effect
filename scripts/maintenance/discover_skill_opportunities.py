@@ -25,6 +25,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MARKDOWN
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
 from di_effect_tooling.workflow.opportunity_decision import build_linear_utility
@@ -41,10 +46,10 @@ TARGET_COVERAGE_DEFAULT = 0.95
 WINDOW_DAYS_DEFAULT = 14
 TOP_DEFAULT = 12
 COVERAGE_SIGNAL_FLOOR = 0.50
-SCORING_WEIGHTS_PATH_DEFAULT = 'var/artifacts/skills/opportunity_weights.json'
+SCORING_WEIGHTS_PATH_DEFAULT = SKILLS_OPPORTUNITY_WEIGHTS_JSON
 DYNAMIC_DOMAIN_MIN_HITS = 2
-SYNC_TASK_REPORT_PATH_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
-SYNC_TASK_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunity_tasks_*.json'
+SYNC_TASK_REPORT_PATH_DEFAULT = SKILLS_OPPORTUNITY_TASKS_JSON
+SYNC_TASK_HISTORY_GLOB_DEFAULT = SKILLS_HISTORY_OPPORTUNITY_TASKS_GLOB
 SYNC_FEEDBACK_MIN_SAMPLES = opportunity_runtime.SYNC_FEEDBACK_MIN_SAMPLES
 DEFAULT_SCORING_WEIGHTS = opportunity_runtime.DEFAULT_SCORING_WEIGHTS
 DOMAIN_SKILL_MAP = opportunity_runtime.DOMAIN_SKILL_MAP
@@ -101,12 +106,12 @@ def run(  # noqa: PLR0913
         help='Coverage xml path.',
     ),
     output_json: str = typer.Option(
-        'var/artifacts/skills/opportunities.json',
+        SKILLS_OPPORTUNITIES_JSON,
         '--output-json',
         help='Latest opportunity report json path.',
     ),
     output_markdown: str = typer.Option(
-        'var/artifacts/skills/opportunities.md',
+        SKILLS_OPPORTUNITIES_MARKDOWN,
         '--output-markdown',
         help='Latest opportunity report markdown path.',
     ),

@@ -32,6 +32,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_MARKDOWN
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
@@ -55,8 +57,8 @@ WINDOW_DAYS_DEFAULT = 14
 TOP_DEFAULT = 20
 TARGET_COVERAGE_DEFAULT = 0.75
 
-OUTPUT_JSON_DEFAULT = 'var/artifacts/refactor/opportunities.json'
-OUTPUT_MARKDOWN_DEFAULT = 'var/artifacts/refactor/opportunities.md'
+OUTPUT_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
+OUTPUT_MARKDOWN_DEFAULT = REFACTOR_OPPORTUNITIES_MARKDOWN
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 QUALITY_TRENDS_PATH_DEFAULT = 'var/reports/quality/quality-trends.jsonl'
 COVERAGE_XML_PATH_DEFAULT = 'var/reports/tests/coverage.xml'

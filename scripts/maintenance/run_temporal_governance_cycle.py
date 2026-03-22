@@ -22,6 +22,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -36,7 +37,7 @@ _AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
 _DEFAULTS = SimpleNamespace(
     profile='unattended',
     fail_fast=True,
-    report_path='var/artifacts/autonomy/temporal_governance_cycle_report.json',
+    report_path=AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON,
 )
 
 # ============================================================================

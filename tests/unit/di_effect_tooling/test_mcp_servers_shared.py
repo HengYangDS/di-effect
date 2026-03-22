@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -131,7 +130,7 @@ def test_to_lines_empty():
 
 def test_extract_snippet_normal():
     lines = ['L0', 'L1', 'L2', 'L3', 'L4']
-    start, end, snippet = mod.extract_snippet(lines, 2, 1)
+    start, _end, snippet = mod.extract_snippet(lines, 2, 1)
     assert start == 2  # 1-based
     assert 'L1' in snippet
     assert 'L2' in snippet
@@ -144,7 +143,7 @@ def test_extract_snippet_empty():
 
 def test_extract_snippet_boundary():
     lines = ['only']
-    start, end, snippet = mod.extract_snippet(lines, 0, 5)
+    start, _end, snippet = mod.extract_snippet(lines, 0, 5)
     assert start == 1
     assert snippet == 'only'
 

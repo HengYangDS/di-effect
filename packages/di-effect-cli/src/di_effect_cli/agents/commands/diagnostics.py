@@ -24,8 +24,8 @@ from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.projection import build_state_projection
-from di_effect_cli.agents.state.projection import state_projection_warnings
 from di_effect_cli.agents.state.projection import state_projection_counts
+from di_effect_cli.agents.state.projection import state_projection_warnings
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state

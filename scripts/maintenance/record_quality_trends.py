@@ -32,6 +32,7 @@ from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_METRICS_JSON
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.root import repo_root
 
@@ -74,7 +75,7 @@ CHECKS = [
         [sys.executable, '-m', 'scripts.checks.check_doc_metrics'],
     ),
 ]
-DOC_METRICS_PATH = Path('var/artifacts/docs/metrics.json')
+DOC_METRICS_PATH = Path(DOCS_METRICS_JSON)
 
 # ============================================================================
 # CLI

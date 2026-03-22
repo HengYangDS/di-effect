@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_MERMAID_LAYOUT_COMPARE_DIR
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
@@ -35,7 +36,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     root='examples',
     base_config='.config/lint/markdown/mermaid.json',
-    output_root='var/artifacts/docs/mermaid/layout-compare',
+    output_root=DOCS_MERMAID_LAYOUT_COMPARE_DIR,
     renderer_a='dagre',
     renderer_b='elk',
     jobs=None,

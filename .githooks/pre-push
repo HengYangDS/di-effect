@@ -24,6 +24,10 @@ from typing import Tuple
 
 from _git_locking import git_ops_guard as _shared_git_ops_guard
 from _git_locking import reap_stale_index_lock as _shared_reap_stale_index_lock
+from _hook_steps import build_hook_step as _build_hook_step
+from _hook_steps import emit_execution_plan as _emit_execution_plan
+from _hook_steps import has_runnable_steps as _has_runnable_steps
+from _hook_steps import runnable_group_steps as _runnable_group_steps
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
@@ -41,6 +45,7 @@ CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE = Path(
     'var/tools/autonomous/cache/pre-push-changed-files.txt'
 )
+DOCKER_PYTHON_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-push-docker-python.txt')
 HOOK_PERF_ENFORCE_ENV = 'DI_EFFECT_HOOK_PERF_ENFORCE'
 PRE_PUSH_PERF_EVENTS_ENV = 'DI_EFFECT_PRE_PUSH_PERF_EVENTS'
 PRE_PUSH_PERF_EVENTS_RELATIVE = Path('var/reports/hooks/pre-push.events.jsonl')
@@ -416,12 +421,42 @@ def _run_in_docker_gate_capture_with_env(
 
 def _resolve_docker_python(root: Path) -> str:
     """Resolve available Python executable inside the docker gate service."""
-    for candidate in DOCKER_PYTHON_CANDIDATES:
+    cached = _load_cached_docker_python(root)
+    candidates = [cached] if cached else []
+    candidates.extend(
+        candidate for candidate in DOCKER_PYTHON_CANDIDATES if candidate and candidate != cached
+    )
+    for candidate in candidates:
         code, _stdout, _stderr = _run_in_docker_gate_capture(root, [candidate, '--version'])
         if code == 0:
+            _store_cached_docker_python(root, candidate)
             return candidate
     # Keep legacy default for deterministic behavior when probing fails.
-    return 'python'
+    return cached or 'python'
+
+
+def _docker_python_cache_path(root: Path) -> Path:
+    """Return docker-python cache file path."""
+    return root / DOCKER_PYTHON_CACHE_RELATIVE
+
+
+def _load_cached_docker_python(root: Path) -> str:
+    """Load cached docker Python executable candidate."""
+    path = _docker_python_cache_path(root)
+    try:
+        token = path.read_text(encoding='utf-8').strip()
+    except OSError:
+        return ''
+    return token if token in DOCKER_PYTHON_CANDIDATES else ''
+
+
+def _store_cached_docker_python(root: Path, candidate: str) -> None:
+    """Persist successful docker Python executable candidate."""
+    if candidate not in DOCKER_PYTHON_CANDIDATES:
+        return
+    path = _docker_python_cache_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(candidate + '\n', encoding='utf-8')
 
 
 @contextmanager
@@ -565,79 +600,76 @@ def _build_pre_push_steps(
     *,
     strict_mode: bool,
     run_hardening: bool,
+    template_checks_required: bool,
     docker_python: str,
-) -> Tuple[
-    List[Tuple[str, List[str]]],
-    List[Tuple[str, List[str]]],
-    List[Tuple[str, List[str]]],
-    List[Tuple[str, List[str]]],
-    List[Tuple[str, Sequence[str]]],
-    List[Tuple[str, Sequence[str]]],
-]:
-    """Build grouped host/docker pre-push steps."""
-    host_structural_steps: List[Tuple[str, List[str]]] = []
-    docker_structural_steps: List[Tuple[str, List[str]]] = []
-    host_semantic_steps: List[Tuple[str, List[str]]] = []
-    docker_semantic_steps: List[Tuple[str, List[str]]] = []
-    if run_hardening:
-        host_structural_steps.append(
-            (
-                'collaboration hardening check',
-                [
-                    sys.executable,
-                    '-m',
-                    'scripts.maintenance.harden_collaboration',
-                    '--no-refresh-cli-metadata',
-                    '--fail-on-open',
-                ],
-            )
-        )
-        docker_structural_steps.append(
-            (
-                'collaboration hardening check',
-                [
-                    docker_python,
-                    '-m',
-                    'scripts.maintenance.harden_collaboration',
-                    '--no-refresh-cli-metadata',
-                    '--fail-on-open',
-                ],
-            )
-        )
-    if strict_mode:
-        ci_label = 'fast local CI (strict)'
-        host_semantic_steps.append(
-            (
-                ci_label,
-                [
-                    sys.executable,
-                    '-m',
-                    'scripts.run.run_ci_pipeline',
-                    '--mode',
-                    'fast',
-                    '--skip-pre-commit',
-                    '--check-hosted-templates',
-                ],
-            )
-        )
-        docker_semantic_steps.append(
-            (
-                ci_label,
-                [
-                    docker_python,
-                    '-m',
-                    'scripts.run.run_ci_pipeline',
-                    '--mode',
-                    'fast',
-                    '--skip-pre-commit',
-                    '--check-hosted-templates',
-                ],
-            )
-        )
-    template_steps_host: List[Tuple[str, Sequence[str]]] = [
-        (
-            'hosted CI template sync check',
-            [
+) -> List[dict]:
+    """Build grouped pre-push step payloads."""
+    strict_detail = 'strict mode requested' if strict_mode else 'strict mode not requested'
+    hardening_detail = (
+        'strict or hardening mode requested' if run_hardening else 'hardening mode not requested'
+    )
+    integration_detail = (
+        'strict mode owns semantic validation'
+        if strict_mode
+        else 'template-sensitive changes present'
+        if template_checks_required
+        else 'no template-sensitive changes'
+    )
+    return [
+        _build_hook_step(
+            label='collaboration hardening check',
+            group='structural',
+            enabled=run_hardening,
+            detail=hardening_detail,
+            stage_key='serial_steps',
+            command_host=[
+                sys.executable,
+                '-m',
+                'scripts.maintenance.harden_collaboration',
+                '--no-refresh-cli-metadata',
+                '--fail-on-open',
+            ],
+            command_docker=[
+                docker_python,
+                '-m',
+                'scripts.maintenance.harden_collaboration',
+                '--no-refresh-cli-metadata',
+                '--fail-on-open',
+            ],
+        ),
+        _build_hook_step(
+            label='fast local CI (strict)',
+            group='semantic',
+            enabled=strict_mode,
+            detail=strict_detail,
+            stage_key='serial_steps',
+            command_host=[
+                sys.executable,
+                '-m',
+                'scripts.run.run_ci_pipeline',
+                '--mode',
+                'fast',
+                '--skip-pre-commit',
+                '--check-hosted-templates',
+            ],
+            command_docker=[
+                docker_python,
+                '-m',
+                'scripts.run.run_ci_pipeline',
+                '--mode',
+                'fast',
+                '--skip-pre-commit',
+                '--check-hosted-templates',
+            ],
+        ),
+        _build_hook_step(
+            label='hosted CI template sync check',
+            group='integration',
+            enabled=(not strict_mode) and template_checks_required,
+            detail=integration_detail,
+            parallel_safe=True,
+            stage_key='template_steps',
+            command_host=[
                 sys.executable,
                 '-m',
                 'scripts.sync.sync_ci_templates',
@@ -645,16 +677,7 @@ def _build_pre_push_steps(
                 'github,gitlab',
                 '--check',
             ],
-        ),
-        (
-            'hosted CI template logic consistency',
-            [sys.executable, '-m', 'scripts.checks.check_ci_template_consistency'],
-        ),
-    ]
-    template_steps_docker: List[Tuple[str, Sequence[str]]] = [
-        (
-            'hosted CI template sync check',
-            [
+            command_docker=[
                 docker_python,
                 '-m',
                 'scripts.sync.sync_ci_templates',
@@ -663,19 +686,17 @@ def _build_pre_push_steps(
                 '--check',
             ],
         ),
-        (
-            'hosted CI template logic consistency',
-            [docker_python, '-m', 'scripts.checks.check_ci_template_consistency'],
+        _build_hook_step(
+            label='hosted CI template logic consistency',
+            group='integration',
+            enabled=(not strict_mode) and template_checks_required,
+            detail=integration_detail,
+            parallel_safe=True,
+            stage_key='template_steps',
+            command_host=[sys.executable, '-m', 'scripts.checks.check_ci_template_consistency'],
+            command_docker=[docker_python, '-m', 'scripts.checks.check_ci_template_consistency'],
         ),
     ]
-    return (
-        host_structural_steps,
-        docker_structural_steps,
-        host_semantic_steps,
-        docker_semantic_steps,
-        template_steps_host,
-        template_steps_docker,
-    )
 
 
 def _run_named_step(
@@ -765,7 +786,7 @@ def _run_parallel_named_steps(
     return failure_code
 
 
-def main() -> int:  # noqa: C901, PLR0912, PLR0915
+def main() -> int:  # noqa: C901
     """Run pre-push gates."""
     root = _repo_root()
     started_total = time.monotonic()
@@ -804,23 +825,14 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
     changed_files, template_checks_required = _resolve_template_check_scope(root)
     shared_env = _build_shared_env(root, changed_files)
     manifest_rel_path = str(shared_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip() or None
-    has_structural_steps = run_hardening
-    has_semantic_steps = strict_mode
-    has_integration_steps = (not strict_mode) and template_checks_required
-    has_any_steps = has_structural_steps or has_semantic_steps or has_integration_steps
-    sys.stdout.write('[pre-push] execution order: fix -> structural -> semantic -> integration\n')
-    sys.stdout.write('[pre-push][fix] no fix-stage hooks configured; skipping.\n')
-    if not has_structural_steps:
-        sys.stdout.write('[pre-push][structural] no structural checks required for this run.\n')
-    if not has_semantic_steps:
-        sys.stdout.write('[pre-push][semantic] semantic fast-CI not requested.\n')
-    if strict_mode:
-        sys.stdout.write(
-            '[pre-push][integration] strict mode enables semantic CI; integration template smoke skipped.\n'
-        )
-    elif not template_checks_required:
-        sys.stdout.write('[pre-push][integration] no template-sensitive changes; skipping.\n')
-    if not has_any_steps:
+    plan_steps = _build_pre_push_steps(
+        strict_mode=strict_mode,
+        run_hardening=run_hardening,
+        template_checks_required=template_checks_required,
+        docker_python='python',
+    )
+    _emit_execution_plan('pre-push', plan_steps, emit=sys.stdout.write)
+    if not _has_runnable_steps(plan_steps):
         sys.stdout.write('[pre-push] no runnable step groups for current scope; skipping gate startup.\n')
         return _finish(0)
 
@@ -835,77 +847,57 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915
         if gate_code != 0:
             return _finish(gate_code)
         docker_python = _resolve_docker_python(root)
-    (
-        host_structural_steps,
-        docker_structural_steps,
-        host_semantic_steps,
-        docker_semantic_steps,
-        integration_steps_host,
-        integration_steps_docker,
-    ) = _build_pre_push_steps(
+    steps = _build_pre_push_steps(
         strict_mode=strict_mode,
         run_hardening=run_hardening,
+        template_checks_required=template_checks_required,
         docker_python=docker_python,
     )
 
     try:
         with _git_ops_guard(root), _pre_push_guard(root):
-            structural_steps = host_structural_steps if host_mode else docker_structural_steps
-            if structural_steps:
+            runnable_steps = _runnable_group_steps(steps)
+            for group, group_steps in runnable_steps.items():
+                if not group_steps:
+                    continue
                 sys.stdout.write(
-                    '[pre-push][structural] running {0} structural step(s)...\n'.format(
-                        len(structural_steps)
+                    '[pre-push][{0}] running {1} step(s)...\n'.format(group, len(group_steps))
+                )
+                if len(group_steps) > 1 and all(bool(step.get('parallel_safe')) for step in group_steps):
+                    prefixed_steps = [
+                        (
+                            '[{0}] {1}'.format(group, step['label']),
+                            step['command_host'] if host_mode else step['command_docker'],
+                        )
+                        for step in group_steps
+                    ]
+                    started_parallel = time.monotonic()
+                    code = _run_parallel_named_steps(
+                        root,
+                        host_mode=host_mode,
+                        steps=prefixed_steps,
+                        shared_env=shared_env,
                     )
-                )
-            for label, command in structural_steps:
-                started_step = time.monotonic()
-                code = _run_named_step(
-                    root,
-                    host_mode=host_mode,
-                    label='[structural] {0}'.format(label),
-                    command=command,
-                    shared_env=shared_env,
-                )
-                stage_seconds['serial_steps'] += max(0.0, time.monotonic() - started_step)
-                if code != 0:
-                    return _finish(code)
-
-            semantic_steps = host_semantic_steps if host_mode else docker_semantic_steps
-            if semantic_steps:
-                sys.stdout.write(
-                    '[pre-push][semantic] running {0} semantic step(s)...\n'.format(
-                        len(semantic_steps)
+                    elapsed = max(0.0, time.monotonic() - started_parallel)
+                    stage_key = str(group_steps[0].get('stage_key', 'template_steps'))
+                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + elapsed
+                    if code != 0:
+                        return _finish(code)
+                    continue
+                for step in group_steps:
+                    started_step = time.monotonic()
+                    code = _run_named_step(
+                        root,
+                        host_mode=host_mode,
+                        label='[{0}] {1}'.format(group, step['label']),
+                        command=step['command_host'] if host_mode else step['command_docker'],
+                        shared_env=shared_env,
                     )
-                )
-            for label, command in semantic_steps:
-                started_step = time.monotonic()
-                code = _run_named_step(
-                    root,
-                    host_mode=host_mode,
-                    label='[semantic] {0}'.format(label),
-                    command=command,
-                    shared_env=shared_env,
-                )
-                stage_seconds['serial_steps'] += max(0.0, time.monotonic() - started_step)
-                if code != 0:
-                    return _finish(code)
-
-            if not strict_mode and template_checks_required:
-                integration_steps = integration_steps_host if host_mode else integration_steps_docker
-                prefixed_integration_steps = [
-                    ('[integration] {0}'.format(label), command)
-                    for label, command in integration_steps
-                ]
-                started_template = time.monotonic()
-                template_code = _run_parallel_named_steps(
-                    root,
-                    host_mode=host_mode,
-                    steps=prefixed_integration_steps,
-                    shared_env=shared_env,
-                )
-                stage_seconds['template_steps'] += max(0.0, time.monotonic() - started_template)
-                if template_code != 0:
-                    return _finish(template_code)
+                    elapsed = max(0.0, time.monotonic() - started_step)
+                    stage_key = str(step.get('stage_key', 'serial_steps'))
+                    stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + elapsed
+                    if code != 0:
+                        return _finish(code)
     except TimeoutError:
         sys.stderr.write(
             'ERROR: Timed out waiting for git operations guard lock '

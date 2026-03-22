@@ -22,6 +22,7 @@ from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_LINKCHECK_DIR
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -40,7 +41,7 @@ _DEFAULTS = SimpleNamespace(
     markdown_root='.',
     skip_ssot=False,
     skip_docs_linkcheck=False,
-    docs_linkcheck_output='var/artifacts/docs/linkcheck',
+    docs_linkcheck_output=DOCS_LINKCHECK_DIR,
     verbose_output=False,
     mermaid_jobs=None,
     mermaid_cache=None,

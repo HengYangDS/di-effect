@@ -32,6 +32,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
@@ -60,9 +63,9 @@ MIN_CONFIDENCE_DEFAULT = 0.45
 MIN_EXPECTED_ROI_DEFAULT = 0.25
 OPEN_STATUSES = {'now', 'next', 'blocked'}
 
-REPORT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_tasks.json'
-OPPORTUNITIES_JSON_DEFAULT = 'var/artifacts/skills/opportunities.json'
-POLICY_JSON_DEFAULT = 'var/artifacts/skills/opportunity_sync_policy.json'
+REPORT_JSON_DEFAULT = SKILLS_OPPORTUNITY_TASKS_JSON
+OPPORTUNITIES_JSON_DEFAULT = SKILLS_OPPORTUNITIES_JSON
+POLICY_JSON_DEFAULT = SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 APPLY_MODE_DEFAULT = 'full'
 CANARY_CREATE_LIMIT_DEFAULT = 1
 APPLY_MODES = {'full', 'canary'}

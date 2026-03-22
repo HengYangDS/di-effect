@@ -50,3 +50,26 @@ def test_resolve_explicit_target_files_supports_directory_inputs(tmp_path):
     )
 
     assert result == [alpha.resolve(), beta.resolve()]
+
+
+def test_section_order_normalizes_descriptive_test_sections():
+    divider = check_module_layout.DIVIDER_LINE
+    schema = check_module_layout._load_schema(check_module_layout.SCHEMA_PATH)  # noqa: SLF001
+    lines = [
+        divider,
+        '# Imports',
+        divider,
+        '',
+        'import pytest',
+        '',
+        divider,
+        '# _helper_under_test',
+        divider,
+        '',
+        'def test_example():',
+        '    assert True',
+    ]
+
+    result = check_module_layout._section_order_violations(lines, 'test', schema)  # noqa: SLF001
+
+    assert result == []

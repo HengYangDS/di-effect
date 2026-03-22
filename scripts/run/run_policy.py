@@ -30,6 +30,9 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import (
+    DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
+)
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
@@ -48,10 +51,14 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON,
 )
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_POLICY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_POLICY_JSON,
+)
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON,
+)
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON
@@ -1185,7 +1192,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts.run.run_planning_archive_candidate_queue_dry_run',
         '--no-run-gates',
         '--report-json',
-        'var/artifacts/docs/planning_archive_candidate_queue_dry_run.policy.json',
+        DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
     ]
     non_semantic_naming_command = [
         sys.executable,

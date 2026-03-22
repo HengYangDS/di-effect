@@ -25,6 +25,12 @@ from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import (
+    DOCS_DIAGRAM_DESIGN_AGENTIC_PIPELINE_REPORT_JSON,
+)
+from di_effect_tooling.repo.docs_artifact_defaults import (
+    DOCS_DIAGRAM_DESIGN_WORKFLOW_SECONDS_HISTORY_JSON,
+)
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.steps import run_labeled_command
@@ -46,8 +52,8 @@ _DEFAULTS = SimpleNamespace(
 
 _FAST_SCOPE = ('docs/', 'examples/', 'README.md')
 _DEFAULT_CI_WORKFLOW_SECONDS = 6.0
-_WORKFLOW_HISTORY_PATH = Path('var/artifacts/docs/diagram-design/workflow_seconds_history.json')
-_PIPELINE_REPORT_PATH = Path('var/artifacts/docs/diagram-design/agentic_pipeline_report.json')
+_WORKFLOW_HISTORY_PATH = Path(DOCS_DIAGRAM_DESIGN_WORKFLOW_SECONDS_HISTORY_JSON)
+_PIPELINE_REPORT_PATH = Path(DOCS_DIAGRAM_DESIGN_AGENTIC_PIPELINE_REPORT_JSON)
 _MAX_HISTORY_SAMPLES = 60
 _MIN_ADAPTIVE_SAMPLES = 5
 _DEFAULT_ADAPTIVE_WINDOW = 40

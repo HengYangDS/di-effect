@@ -24,6 +24,15 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import (
+    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR,
+)
+from di_effect_tooling.repo.autonomy_defaults import (
+    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON,
+)
+from di_effect_tooling.repo.autonomy_defaults import (
+    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON,
+)
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
@@ -50,9 +59,9 @@ DEFAULT_SOURCE_PROVIDER = default_master_provider()
 DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
-DEFAULT_OUTPUT_JSON = 'var/artifacts/autonomy/problem_triggered_acceptance/latest.json'
-DEFAULT_ARCHIVE_DIR = 'var/artifacts/autonomy/problem_triggered_acceptance/archive'
-DEFAULT_INDEX_FILE = 'var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson'
+DEFAULT_OUTPUT_JSON = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON
+DEFAULT_ARCHIVE_DIR = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR
+DEFAULT_INDEX_FILE = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON
 
 # ============================================================================
 # CLI

@@ -32,6 +32,7 @@ from di_effect_tooling.repo.config_layout_policy import LINT_FORBIDDEN_PATHS
 from di_effect_tooling.repo.config_layout_policy import LINT_REQUIRED_FILES
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
@@ -61,10 +62,10 @@ RUNTIME_ENV_EXAMPLE_GLOB = '.env.*.example'
 RUNTIME_ENV_EXAMPLE_SUFFIX = '.example'
 RUNTIME_ENV_LOCAL_SUFFIX = '.local'
 RUNTIME_ENV_MACHINE_PATH_PATTERNS = (
-    re.compile(r'(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\s\"`]+)'),
     re.compile(
-        r'(?<![A-Za-z0-9_:/])/(?:Users|home)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~/-]+)?'
+        r'(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\s\"`]+)'
     ),
+    re.compile(r'(?<![A-Za-z0-9_:/])/(?:Users|home)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~/-]+)?'),
 )
 TOOLS_COMPOSE_ROOT = Path('tools')
 TOOLS_COMPOSE_GLOBS = ('docker-compose*.yml', 'docker-compose*.yaml')
@@ -100,6 +101,17 @@ WORK_TRACKING_LITERAL_SCAN_DIRS = (
 WORK_TRACKING_LITERAL_ALLOWED_FILES = frozenset(
     {
         Path('packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py'),
+    }
+)
+DOCS_ARTIFACT_LITERAL = DOCS_ARTIFACTS_ROOT + '/'
+DOCS_LITERAL_SCAN_DIRS = (
+    Path('scripts'),
+    Path('packages'),
+    Path('examples'),
+)
+DOCS_LITERAL_ALLOWED_FILES = frozenset(
+    {
+        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/docs_artifact_defaults.py'),
     }
 )
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
@@ -167,7 +179,9 @@ def _check_runtime_env(root: Path) -> list:
             rel_path = path.relative_to(root)
             if not path.is_file():
                 continue
-            local_name = path.name.removesuffix(RUNTIME_ENV_EXAMPLE_SUFFIX) + RUNTIME_ENV_LOCAL_SUFFIX
+            local_name = (
+                path.name.removesuffix(RUNTIME_ENV_EXAMPLE_SUFFIX) + RUNTIME_ENV_LOCAL_SUFFIX
+            )
             local_path = path.with_name(local_name)
             if _is_git_tracked(root, local_path.relative_to(root)):
                 local_rel = local_path.relative_to(root).as_posix()
@@ -177,7 +191,7 @@ def _check_runtime_env(root: Path) -> list:
                 if any(pattern.search(line) for pattern in RUNTIME_ENV_MACHINE_PATH_PATTERNS):
                     issues.append(
                         'Runtime env template must not contain machine-specific absolute paths: '
-                        + f'{rel_path.as_posix()}:{line_no}'
+                        f'{rel_path.as_posix()}:{line_no}'
                     )
                 stripped = line.strip()
                 if not stripped or stripped.startswith('#') or '=' not in stripped:
@@ -220,10 +234,17 @@ def _check_runtime_env_path_literals(root: Path) -> list:
     return issues
 
 
-def _check_work_tracking_artifact_path_literals(root: Path) -> list:
-    """Check that source code references work-tracking artifact paths via shared constants."""
+def _scan_python_literal_issues(
+    root: Path,
+    *,
+    scan_dirs,
+    allowed_files,
+    literals,
+    issue_builder: Callable[[Path, int, str], str],
+) -> list:
+    """Scan Python files and collect hard-coded literal issues."""
     issues = []
-    for scan_dir in WORK_TRACKING_LITERAL_SCAN_DIRS:
+    for scan_dir in scan_dirs:
         target_dir = root / scan_dir
         if not target_dir.is_dir():
             continue
@@ -231,18 +252,49 @@ def _check_work_tracking_artifact_path_literals(root: Path) -> list:
             if not path.is_file():
                 continue
             rel_path = path.relative_to(root)
-            if rel_path in WORK_TRACKING_LITERAL_ALLOWED_FILES:
+            if rel_path in allowed_files:
                 continue
             text = read_text(path, encoding='utf-8-sig', errors='replace')
             for line_no, line in enumerate(text.splitlines(), 1):
-                if WORK_TRACKING_ARTIFACT_LITERAL not in line:
+                matched_literal = ''
+                for literal in literals:
+                    if literal in line:
+                        matched_literal = literal
+                        break
+                if not matched_literal:
                     continue
-                issues.append(
-                    'Work-tracking artifact path literal should use '
-                    + 'di_effect_tooling.repo.work_tracking_defaults constants: '
-                    + '{0}:{1}'.format(rel_path.as_posix(), line_no)
-                )
+                issues.append(issue_builder(rel_path, line_no, matched_literal))
     return issues
+
+
+def _check_work_tracking_artifact_path_literals(root: Path) -> list:
+    """Check that source code references work-tracking artifact paths via shared constants."""
+    return _scan_python_literal_issues(
+        root,
+        scan_dirs=WORK_TRACKING_LITERAL_SCAN_DIRS,
+        allowed_files=WORK_TRACKING_LITERAL_ALLOWED_FILES,
+        literals=(WORK_TRACKING_ARTIFACT_LITERAL,),
+        issue_builder=lambda rel_path, line_no, _literal: (
+            'Work-tracking artifact path literal should use '
+            'di_effect_tooling.repo.work_tracking_defaults constants: '
+            + '{0}:{1}'.format(rel_path.as_posix(), line_no)
+        ),
+    )
+
+
+def _check_docs_artifact_path_literals(root: Path) -> list:
+    """Check that source code references docs artifact paths via shared constants."""
+    return _scan_python_literal_issues(
+        root,
+        scan_dirs=DOCS_LITERAL_SCAN_DIRS,
+        allowed_files=DOCS_LITERAL_ALLOWED_FILES,
+        literals=(DOCS_ARTIFACT_LITERAL,),
+        issue_builder=lambda rel_path, line_no, _literal: (
+            'Docs artifact path literal should use '
+            'di_effect_tooling.repo.docs_artifact_defaults constants: '
+            + '{0}:{1}'.format(rel_path.as_posix(), line_no)
+        ),
+    )
 
 
 def _check_tools_env_contract(root: Path) -> list:
@@ -307,7 +359,7 @@ def _check_tools_env_section_order(root: Path) -> list:
 
     sections = _parse_env_section_titles(env_example)
     section_positions = {title: index for index, (title, _line_no) in enumerate(sections)}
-    section_line_numbers = {title: line_no for title, line_no in sections}
+    section_line_numbers = dict(sections)
 
     missing = [title for title in TOOLS_ENV_SECTION_ORDER if title not in section_positions]
     if missing:
@@ -1636,6 +1688,7 @@ def main() -> int:
     issues.extend(_check_runtime_env(root))
     issues.extend(_check_runtime_env_path_literals(root))
     issues.extend(_check_work_tracking_artifact_path_literals(root))
+    issues.extend(_check_docs_artifact_path_literals(root))
     issues.extend(_check_tools_env_contract(root))
     issues.extend(_check_tools_env_local_pointer_contract(root))
     issues.extend(_check_tools_env_section_order(root))
@@ -1656,7 +1709,8 @@ def main() -> int:
             ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
             ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
-            ' tools env section order and local-env pointer keys preserved.'
+            ' tools env section order and local-env pointer keys preserved. Use shared defaults modules'
+            ' for work-tracking/docs artifact paths.'
         )
         return 1
 

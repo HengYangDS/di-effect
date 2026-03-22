@@ -60,10 +60,10 @@ from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
-    CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS,
+    CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
-    CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS,
+    CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH,
@@ -186,7 +186,9 @@ def _iter_scan_paths(
                 rel = resolved.relative_to(root).as_posix()
             except ValueError:
                 continue
-            if rel.lower().endswith(suffixes) or _matches_root_globs(rel, active['root_scan_globs']):
+            if rel.lower().endswith(suffixes) or _matches_root_globs(
+                rel, active['root_scan_globs']
+            ):
                 scanned.append(resolved)
     seen = set()
     ordered: List[Path] = []
@@ -257,7 +259,9 @@ def _collect_file_issues(
 
     legacy_pairs = tuple(active['legacy_literal_fixes'])
     if legacy_pairs and not _is_legacy_reference_allowed(rel_path, rules=active):
-        present_pairs = [(legacy, replacement) for legacy, replacement in legacy_pairs if legacy in content]
+        present_pairs = [
+            (legacy, replacement) for legacy, replacement in legacy_pairs if legacy in content
+        ]
         if present_pairs:
             for line_no, line in enumerate(lines, 1):
                 for legacy, replacement in present_pairs:

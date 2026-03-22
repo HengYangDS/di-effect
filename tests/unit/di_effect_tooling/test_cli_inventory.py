@@ -4,10 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
-import pytest
-
 from di_effect_tooling.cli import inventory as mod
 from di_effect_tooling.repo.root import repo_root
 
@@ -130,7 +126,9 @@ def test_resolve_jobs_large():
 
 
 def test_cli_entry_init():
-    entry = mod.CliEntry(command='python -m my.module', purpose='Do stuff.', source='scripts/run/my_module.py')
+    entry = mod.CliEntry(
+        command='python -m my.module', purpose='Do stuff.', source='scripts/run/my_module.py'
+    )
     assert entry.command == 'python -m my.module'
     assert entry.purpose == 'Do stuff.'
     assert entry.source == 'scripts/run/my_module.py'

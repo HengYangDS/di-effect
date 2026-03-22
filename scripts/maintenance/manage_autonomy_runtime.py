@@ -26,6 +26,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
@@ -53,7 +54,7 @@ _DEFAULTS = SimpleNamespace(
     project_name='di-effect-autonomy',
     service_name='runtime',
     required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
-    report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
+    report_path=AUTONOMY_RUNTIME_REPORT_JSON,
     state_path='var/tools/autonomy/runtime/runtime_state.json',
     max_heartbeat_age_seconds=300,
     require_running=False,

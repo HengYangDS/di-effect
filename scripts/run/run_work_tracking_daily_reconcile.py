@@ -28,7 +28,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
+)
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider

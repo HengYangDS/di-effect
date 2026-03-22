@@ -25,6 +25,7 @@ from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_LINKCHECK_DIR
 
 # ============================================================================
 # Config
@@ -166,7 +167,7 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
 
     if include_linkcheck:
         if docs_linkcheck_output is None:
-            docs_linkcheck_output = 'var/artifacts/docs/linkcheck'
+            docs_linkcheck_output = DOCS_LINKCHECK_DIR
         steps.append(
             _make_step(
                 'Sphinx linkcheck',

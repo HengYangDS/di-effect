@@ -21,6 +21,11 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_DISPATCH_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -31,11 +36,11 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    temporal_report_path='var/artifacts/autonomy/temporal_runtime_report.json',
-    autonomy_report_path='var/artifacts/autonomy/autonomy_runtime_report.json',
-    dispatch_path='var/artifacts/autonomy/temporal_dispatch.jsonl',
-    process_inventory_path='var/artifacts/autonomy/runtime_process_inventory.json',
-    report_path='var/artifacts/autonomy/temporal_capacity_report.json',
+    temporal_report_path=AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
+    autonomy_report_path=AUTONOMY_RUNTIME_REPORT_JSON,
+    dispatch_path=AUTONOMY_TEMPORAL_DISPATCH_NDJSON,
+    process_inventory_path=AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON,
+    report_path=AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON,
     max_dispatch_rows=500,
     max_running_workflows=5,
     max_submission_failure_rate=0.20,

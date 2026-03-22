@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_METRICS_JSON
 from di_effect_tooling.repo.governance_reporting_policy import GOVERNANCE_MAPPING_OUTPUT_JSON_PATH
 from di_effect_tooling.repo.governance_reporting_policy import (
     GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS,
@@ -48,7 +49,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_DOC_METRICS_PATH = Path('var/artifacts/docs/metrics.json')
+_DOC_METRICS_PATH = Path(DOCS_METRICS_JSON)
 
 # ============================================================================
 # CLI

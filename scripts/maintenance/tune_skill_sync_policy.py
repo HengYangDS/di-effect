@@ -25,6 +25,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_OPPORTUNITIES_GLOB
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import load_jsonl_objects
@@ -43,9 +46,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 WINDOW_DAYS_DEFAULT = 56
 PROFILE_DEFAULT = 'unattended'
 EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
-OPPORTUNITIES_JSON_DEFAULT = 'var/artifacts/skills/opportunities.json'
-OPPORTUNITIES_HISTORY_GLOB_DEFAULT = 'var/artifacts/skills/history/opportunities_*.json'
-OUTPUT_JSON_DEFAULT = 'var/artifacts/skills/opportunity_sync_policy.json'
+OPPORTUNITIES_JSON_DEFAULT = SKILLS_OPPORTUNITIES_JSON
+OPPORTUNITIES_HISTORY_GLOB_DEFAULT = SKILLS_HISTORY_OPPORTUNITIES_GLOB
+OUTPUT_JSON_DEFAULT = SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 
 DEFAULT_THRESHOLDS = {
     'min_priority_score': 20,

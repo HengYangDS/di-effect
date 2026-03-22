@@ -39,6 +39,7 @@ from di_effect_tooling.lint.paths import MERMAID_CONFIG
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_MERMAID_DIR
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -50,7 +51,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_ROOT = Path('docs')
 DEFAULT_CONFIG = MERMAID_CONFIG
-DEFAULT_OUTPUT = Path('var/artifacts/docs/mermaid')
+DEFAULT_OUTPUT = Path(DOCS_MERMAID_DIR)
 DEFAULT_ARTIFACT_INDEX = '.artifact_index.json'
 DEFAULT_MIN_JOBS = 4
 DEFAULT_MAX_JOBS = 16

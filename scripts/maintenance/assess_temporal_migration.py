@@ -21,6 +21,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_DOCTOR_ALL_GATES_LIVE_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_MIGRATION_ASSESSMENT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
@@ -32,9 +35,9 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    report_path='var/artifacts/autonomy/temporal_migration_assessment.json',
-    doctor_report_path='var/artifacts/autonomy/runtime-doctor-all-gates-live.json',
-    scheduler_runs_path='var/artifacts/autonomy/scheduler_runs.jsonl',
+    report_path=AUTONOMY_TEMPORAL_MIGRATION_ASSESSMENT_JSON,
+    doctor_report_path=AUTONOMY_RUNTIME_DOCTOR_ALL_GATES_LIVE_JSON,
+    scheduler_runs_path=AUTONOMY_SCHEDULER_RUNS_NDJSON,
     require_multi_worker=False,
     require_workflow_replay=False,
     require_distributed_compensation=False,

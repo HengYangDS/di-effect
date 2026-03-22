@@ -31,7 +31,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON,
+)
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
 from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider

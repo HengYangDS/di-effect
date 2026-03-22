@@ -31,10 +31,10 @@ from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR,
+    WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON,
 )
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON,
@@ -46,7 +46,9 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_CUTOVER_STAGE_DIR,
 )
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON,
+)
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
@@ -735,6 +737,7 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'command': [python, '-m', 'scripts.run.run_doc_checks_fast'],
         },
     ]
+
 
 def _env_bool(name: str, *, default: bool = False) -> bool:
     """Parse one bool-like environment variable.

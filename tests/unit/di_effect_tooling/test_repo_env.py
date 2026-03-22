@@ -9,13 +9,13 @@ from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_REL_DIR_PATH
+from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
-from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import resolve_env_file
 
 # ============================================================================

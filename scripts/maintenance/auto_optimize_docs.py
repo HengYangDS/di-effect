@@ -29,6 +29,7 @@ from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.docs_artifact_defaults import DOCS_AUTO_OPTIMIZE_REPORT_JSON
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance.opportunity_engine import CommandSpec
@@ -53,7 +54,7 @@ _DEFAULTS = SimpleNamespace(
     max_workflow_seconds=None,
     fallback_full_scope=False,
     fail_on_unfixed=False,
-    report_path='var/artifacts/docs/auto-optimize/report.json',
+    report_path=DOCS_AUTO_OPTIMIZE_REPORT_JSON,
 )
 
 _DEFAULT_SCOPE = ['docs', 'examples', 'README.md']

@@ -1,0 +1,69 @@
+"""Tests for .githooks/pre-push helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib.util
+import sys
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _load_pre_push_module():
+    root = Path(__file__).resolve().parents[3]
+    hooks_dir = root / '.githooks'
+    script_path = hooks_dir / 'pre-push'
+    sys.path.insert(0, str(hooks_dir))
+    try:
+        loader = SourceFileLoader('pre_push_hook', str(script_path))
+        spec = importlib.util.spec_from_loader('pre_push_hook', loader)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f'Unable to load pre-push hook at {script_path}')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.pop(0)
+
+
+pre_push_hook = _load_pre_push_module()
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_resolve_docker_python_prefers_cached_candidate(monkeypatch, tmp_path: Path):
+    seen = []
+
+    def _fake_capture(_root, command):  # noqa: ANN001
+        seen.append(list(command))
+        return (0, 'Python 3.12.0', '')
+
+    monkeypatch.setattr(pre_push_hook, '_run_in_docker_gate_capture', _fake_capture)
+    pre_push_hook._store_cached_docker_python(tmp_path, 'python3')  # noqa: SLF001
+
+    resolved = pre_push_hook._resolve_docker_python(tmp_path)  # noqa: SLF001
+
+    assert resolved == 'python3'
+    assert seen[0] == ['python3', '--version']
+
+
+def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
+    steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
+        strict_mode=True,
+        run_hardening=True,
+        template_checks_required=True,
+        docker_python='python',
+    )
+
+    integration = [step for step in steps if step['group'] == 'integration']
+
+    assert integration
+    assert all(step['enabled'] is False for step in integration)
+    assert all(step['detail'] == 'strict mode owns semantic validation' for step in integration)
