@@ -37,6 +37,7 @@ from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.target_batches import batch_python_targets_by_package
 
 # ============================================================================
 # Config
@@ -147,9 +148,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     env = apply_pythonpath()
-    command = _build_command(executable=executable, root=root, targets=targets)
-    returncode, diagnostics = _run_ty_command_with_windows_batches(
-        command=command,
+    returncode, diagnostics = _run_ty_command_with_target_batches(
         executable=executable,
         root=root,
         targets=targets,
@@ -218,6 +217,54 @@ def _run_ty_command(
     combined = '\n'.join(part for part in (stdout, stderr) if part)
     diagnostics = _parse_concise_diagnostics(combined)
     return result.returncode, diagnostics
+
+
+def _run_ty_command_with_target_batches(
+    *,
+    executable: str,
+    root: Path,
+    targets: List[str],
+    env: Dict[str, str],
+) -> Tuple[int, List[Dict[str, Any]]]:
+    """Run ty in stable package batches before any Windows command splitting."""
+    package_batches = batch_python_targets_by_package(targets) or [targets]
+    if len(package_batches) == 1:
+        command = _build_command(executable=executable, root=root, targets=targets)
+        return _run_ty_command_with_windows_batches(
+            command=command,
+            executable=executable,
+            root=root,
+            targets=targets,
+            env=env,
+        )
+    emit_line(
+        'Running ty in {0} package batches (targets={1}).'.format(
+            len(package_batches),
+            len(targets),
+        )
+    )
+    combined_diagnostics: List[Dict[str, Any]] = []
+    combined_code = 0
+    for index, batch in enumerate(package_batches, start=1):
+        emit_line(
+            'Running ty package batch {0}/{1} ({2} targets)...'.format(
+                index,
+                len(package_batches),
+                len(batch),
+            )
+        )
+        batch_command = _build_command(executable=executable, root=root, targets=batch)
+        batch_code, batch_diagnostics = _run_ty_command_with_windows_batches(
+            command=batch_command,
+            executable=executable,
+            root=root,
+            targets=batch,
+            env=env,
+        )
+        combined_diagnostics.extend(batch_diagnostics)
+        if batch_code != 0 and combined_code == 0:
+            combined_code = batch_code
+    return combined_code, combined_diagnostics
 
 
 def _run_ty_command_with_windows_batches(

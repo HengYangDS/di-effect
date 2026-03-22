@@ -146,26 +146,28 @@ repos:
     name: Docstring signature lint (pydoclint)
     entry: python -m scripts.run.run_pydoclint
     language: system
+    pass_filenames: false
     types: [python]
     files: ^packages/
   - id: mypy
     name: Mypy type check (SSOT)
     entry: python -m scripts.run.run_mypy --no-daemon
     language: system
-    pass_filenames: true
+    pass_filenames: false
     files: ^packages/
     types: [python]
   - id: ty
     name: Ty type check (supplemental)
     entry: python -m scripts.run.run_ty
     language: system
-    pass_filenames: true
+    pass_filenames: false
     files: ^packages/
     types: [python]
   - id: check-module-layout
     name: Check module layout (RUN-95)
     entry: python -m scripts.checks.check_module_layout --changed-only
     language: system
+    pass_filenames: false
     types: [python]
   - id: check-package-data-layout
     name: Check package data layout (SSOT)

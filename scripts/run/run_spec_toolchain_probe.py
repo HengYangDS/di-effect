@@ -28,6 +28,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_artifact_defaults import (
+    OPENSPEC_TOOLCHAIN_PROBE_LIVE_REPORT_JSON,
+)
+from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_TOOLCHAIN_PROBE_REPORT_JSON
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -35,7 +39,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_REPORT = 'var/artifacts/openspec/spec_toolchain_probe.json'
+DEFAULT_REPORT = OPENSPEC_TOOLCHAIN_PROBE_REPORT_JSON
 REPORT_SCHEMA_VERSION = 2
 DEFAULT_COMMAND_TIMEOUT_SECONDS = 8
 
@@ -264,7 +268,8 @@ def _build_step_remediation(*, label: str, category: str) -> List[str]:
         },
     }
     default_suggestion = [
-        'Rerun probe with command echo: python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json',
+        'Rerun probe with command echo: python -m scripts.run.run_spec_toolchain_probe '
+        '--report-json {0}'.format(OPENSPEC_TOOLCHAIN_PROBE_LIVE_REPORT_JSON),
     ]
     by_tool = suggestions.get(tool, {})
     if category in by_tool:

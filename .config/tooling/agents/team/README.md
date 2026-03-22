@@ -7,7 +7,8 @@ Purpose: reusable templates for multi-role agent collaboration bootstrap.
 ## Files
 
 - `role-matrix.template.json`:
-  canonical role responsibilities, required MCP servers, and done-evidence rules.
+  canonical role responsibilities, seat activation rules, quantitative-domain activation matrix,
+  required MCP servers, and done-evidence rules.
 - `../../requirements/skills.curated.txt`:
   recommended curated skills to install from `openai/skills`.
 
@@ -28,20 +29,21 @@ The script writes runtime output to:
 
 ## Seat Model
 
-- Target free-tier plan:
-  `10 seats = 1 human (yheng as PM) + 9 agents`.
-- Agent roles (MECE):
-  `arch`, `dev`, `qa`, `ops`, `security`, `doc`, `data`, `analyst`, `ml`.
+- Stable control surface:
+  `1 human + 1 coordinator + (6 core worker seats + 2 optional expansion seats)`.
+- Core worker seats:
+  `spec`, `design`, `build`, `verify`, `ship`, `knowledge`.
+- Optional expansion seats:
+  `guard`, `run`.
+- Scenario domains such as `Tech`, `Data`, `Research`, `ML`, and `Trade` do not replace seats;
+  they activate different subsets of the same seat model.
 
 ---
 
 ## First Principles
 
-- Decomposition basis:
-  split delivery into irreducible control loops:
-  `scope`, `architecture`, `implementation`, `quality`, `operations`, `security`,
-  `knowledge`, `data`, `intelligence`.
-- Ownership rule:
-  each loop has one primary owner and one closure artifact.
-- Validity check:
-  if two roles can close the same artifact, design is not MECE.
+- Human interacts through IDE Agent surfaces; Human is not the default YouTrack front door.
+- `OpenSpec` change modeling happens before `YouTrack` execution modeling.
+- `Coordinator` is the only orchestration seat; there is no separate PM control loop.
+- Each worker seat owns one primary closure artifact.
+- If two seats can close the same artifact, the model is not MECE.

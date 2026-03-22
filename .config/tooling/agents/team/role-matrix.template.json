@@ -3,60 +3,67 @@
     "design_principles": [
       "MECE",
       "SSOT",
-      "DRY"
+      "DRY",
+      "SOLID"
     ],
     "seat_plan": {
       "free_seats_total": 10,
       "human_seat_count": 1,
-      "agent_seat_count": 9,
+      "coordinator_seat_count": 1,
+      "worker_seat_capacity": 8,
+      "core_worker_seats": 6,
+      "optional_expansion_seats": 2,
       "human_login": "yheng"
     }
   },
   "first_principles_design": {
     "objective": "Maximize delivery speed and decision quality under 10 seats with minimum role overlap.",
     "constraints": [
-      "Human user remains YouTrack administrator and control-plane owner.",
-      "Human does not replace agent PM; human drives and audits agent PM.",
-      "Every agent owns one unique control loop and one closure artifact."
+      "Human interacts with Agents through IDE surfaces; Human is not the default YouTrack front door.",
+      "OpenSpec change modeling happens before YouTrack execution modeling.",
+      "Coordinator is the only orchestration seat; there is no separate PM control loop.",
+      "Every worker seat owns one unique closure object and one unique closure verdict.",
+      "Scenario domains such as Tech, Data, Research, ML, and Trade do not replace closure seats."
     ],
-    "control_loops": [
-      "product_scope",
-      "user_experience",
-      "system_architecture",
+    "closure_objects": [
+      "specification",
+      "design",
       "implementation",
       "verification",
-      "runtime_reliability",
-      "security_governance",
-      "knowledge_governance",
-      "intelligence_optimization"
+      "delivery",
+      "knowledge",
+      "risk_governance",
+      "runtime_evidence"
     ],
-    "artifact_ownership_ssot": {
-      "roadmap_and_acceptance_decision_pack": "pm",
-      "ux_flow_and_interaction_spec": "ux",
-      "architecture_decision_record": "arch",
-      "code_change_set_and_dev_validation": "dev",
-      "test_report_and_release_recommendation": "qa",
-      "release_runbook_and_sre_report": "sre",
-      "risk_register_and_mitigation_plan": "security",
-      "ssot_doc_diff_and_release_note": "doc",
-      "metrics_model_insight_brief": "intelligence"
-    },
-    "non_overlap_rule": "If two roles can close the same artifact, boundary is invalid and must be redesigned."
+    "non_overlap_rule": "If two seats can close the same closure object, the design is invalid and must be redesigned."
   },
   "control_plane": {
     "human_admin": {
       "login": "yheng",
-      "persona": "Administrator and strategic controller",
+      "persona": "Human principal operating through IDE Agent chat",
       "responsibilities": [
-        "Drive agent PM and arbitrate cross-role conflicts.",
-        "Own final authority on priority and resource allocation.",
-        "Audit role compliance against SSOT and non-overlap rule."
+        "Define goals, constraints, and final trade-off decisions.",
+        "Arbitrate unresolved conflicts escalated by the coordinator.",
+        "Own final risk waivers and business acceptance."
+      ],
+      "interaction_surface": [
+        "IDE chat",
+        "Junie or equivalent Agent console"
+      ]
+    },
+    "coordinator": {
+      "seat_type": "agent",
+      "login": "agent-coordinator",
+      "persona": "Single orchestration owner",
+      "responsibilities": [
+        "Translate Human intent into OpenSpec-first executable work.",
+        "Project approved OpenSpec work into YouTrack role-scoped tasks.",
+        "Own dependency order, dispatch, escalation, and final closeout."
       ],
       "required_mcp_servers": [
         "youtrack",
-        "di-effect-agents",
-        "di-effect-runbook",
-        "memory"
+        "memory",
+        "di-effect-runbook"
       ]
     }
   },
@@ -68,7 +75,7 @@
       "review_status"
     ],
     "skill_sets": {
-      "planning": [
+      "coordination": [
         "di-effect-control-plane-coordination"
       ],
       "delivery": [
@@ -76,9 +83,7 @@
         "di-effect-quality-gate-triage"
       ],
       "governance": [
-        "di-effect-ssot-doc-governance"
-      ],
-      "security": [
+        "di-effect-ssot-doc-governance",
         "security-best-practices"
       ],
       "knowledge": [
@@ -88,146 +93,85 @@
     }
   },
   "roles": {
-    "pm": {
+    "spec": {
       "seat_type": "agent",
-      "login": "agent-pm",
-      "persona": "Scope and sequencing owner",
-      "primary_scope": "Roadmap slicing, prioritization, acceptance criteria design",
-      "scope_in": [
-        "Convert goals into executable backlog.",
-        "Define acceptance criteria and completion gates.",
-        "Own dependency order and milestone cadence."
-      ],
+      "login": "agent-spec",
+      "persona": "Normative specification owner",
+      "closure_object": "specification",
+      "primary_scope": "Proposal, delta spec, acceptance semantics, scope boundaries",
       "scope_out": [
         "No architecture authority.",
-        "No code/test implementation ownership."
+        "No implementation ownership.",
+        "No release approval authority."
       ],
       "handoff_to": [
-        "ux",
-        "arch",
-        "dev",
-        "qa"
+        "design",
+        "build",
+        "knowledge"
       ],
       "required_mcp_servers": [
         "youtrack",
-        "di-effect-runbook",
-        "memory"
-      ],
-      "preferred_skills": [
-        "di-effect-control-plane-coordination"
+        "memory",
+        "di-effect-ssot"
       ],
       "done_requires": [
         "owner",
         "scope_statement",
         "evidence_link",
         "review_status",
-        "acceptance_criteria",
-        "priority_rationale"
+        "proposal_ref",
+        "delta_spec_ref",
+        "acceptance_contract"
       ]
     },
-    "ux": {
+    "design": {
       "seat_type": "agent",
-      "login": "agent-ux",
-      "persona": "User-flow and usability owner",
-      "primary_scope": "Interaction flow, UX acceptance, clarity constraints",
-      "scope_in": [
-        "Define user journeys and task flows.",
-        "Specify UX-level acceptance checks.",
-        "Review usability risk before QA closure."
-      ],
+      "login": "agent-design",
+      "persona": "System and strategy design owner",
+      "closure_object": "design",
+      "primary_scope": "Boundary design, architecture records, interface constraints, operating design",
       "scope_out": [
-        "No product priority ownership.",
-        "No code architecture ownership."
+        "No backlog prioritization authority.",
+        "No final implementation closure authority."
       ],
       "handoff_to": [
-        "dev",
-        "qa",
-        "doc"
-      ],
-      "required_mcp_servers": [
-        "youtrack",
-        "docs-mcp-server",
-        "memory"
-      ],
-      "preferred_skills": [
-        "notion-spec-to-implementation"
-      ],
-      "done_requires": [
-        "owner",
-        "scope_statement",
-        "evidence_link",
-        "review_status",
-        "ux_flow_spec",
-        "usability_checklist"
-      ]
-    },
-    "arch": {
-      "seat_type": "agent",
-      "login": "agent-arch",
-      "persona": "System boundary and design owner",
-      "primary_scope": "Architecture, interfaces, technical constraints",
-      "scope_in": [
-        "Own module boundaries and integration contracts.",
-        "Maintain architecture decision records.",
-        "Assess technical risk from design changes."
-      ],
-      "scope_out": [
-        "No backlog priority ownership.",
-        "No final release sign-off."
-      ],
-      "handoff_to": [
-        "dev",
-        "qa",
-        "security"
+        "build",
+        "verify",
+        "guard"
       ],
       "required_mcp_servers": [
         "youtrack",
         "di-effect-ssot",
-        "context7",
-        "local-skills",
         "memory"
-      ],
-      "preferred_skills": [
-        "di-effect-feature-delivery",
-        "di-effect-ssot-doc-governance"
       ],
       "done_requires": [
         "owner",
         "scope_statement",
         "evidence_link",
         "review_status",
-        "decision_record",
+        "design_ref",
         "boundary_check"
       ]
     },
-    "dev": {
+    "build": {
       "seat_type": "agent",
-      "login": "agent-dev",
+      "login": "agent-build",
       "persona": "Implementation owner",
-      "primary_scope": "Code delivery and developer validation",
-      "scope_in": [
-        "Implement approved tasks.",
-        "Attach unit/integration evidence.",
-        "Resolve defects raised by QA/security."
-      ],
+      "closure_object": "implementation",
+      "primary_scope": "Code, config, scripts, data pipelines, execution logic, model plumbing",
       "scope_out": [
-        "No independent architecture decisions.",
-        "No release gate ownership."
+        "No independent architecture authority.",
+        "No release sign-off authority."
       ],
       "handoff_to": [
-        "qa",
-        "doc",
-        "sre"
+        "verify",
+        "ship",
+        "knowledge"
       ],
       "required_mcp_servers": [
         "youtrack",
         "filesystem",
-        "di-effect-ssot",
         "memory-local"
-      ],
-      "preferred_skills": [
-        "di-effect-feature-delivery",
-        "di-effect-quality-gate-triage"
       ],
       "done_requires": [
         "owner",
@@ -238,33 +182,25 @@
         "validation_result"
       ]
     },
-    "qa": {
+    "verify": {
       "seat_type": "agent",
-      "login": "agent-qa",
+      "login": "agent-verify",
       "persona": "Verification owner",
-      "primary_scope": "Test strategy, regression, release recommendation",
-      "scope_in": [
-        "Execute verification against acceptance criteria.",
-        "Own regression matrix and reopen policy.",
-        "Issue release recommendation based on evidence."
-      ],
+      "closure_object": "verification",
+      "primary_scope": "Acceptance validation, regression, data quality checks, reproducibility verdicts",
       "scope_out": [
         "No feature implementation ownership.",
-        "No deployment execution ownership."
+        "No policy waiver authority."
       ],
       "handoff_to": [
-        "pm",
-        "sre",
-        "doc"
+        "ship",
+        "run",
+        "knowledge"
       ],
       "required_mcp_servers": [
         "youtrack",
-        "di-effect-agents",
         "di-effect-runbook",
         "memory-local"
-      ],
-      "preferred_skills": [
-        "di-effect-quality-gate-triage"
       ],
       "done_requires": [
         "owner",
@@ -272,73 +208,85 @@
         "evidence_link",
         "review_status",
         "verification_notes",
-        "release_recommendation"
+        "acceptance_verdict"
       ]
     },
-    "sre": {
+    "ship": {
       "seat_type": "agent",
-      "login": "agent-sre",
-      "persona": "Runtime reliability owner",
-      "primary_scope": "CI/CD, deployment safety, incident readiness",
-      "scope_in": [
-        "Own release execution and rollback process.",
-        "Maintain runbooks and on-call readiness.",
-        "Track runtime SLO/SLA evidence."
-      ],
+      "login": "agent-ship",
+      "persona": "Delivery-chain owner",
+      "closure_object": "delivery",
+      "primary_scope": "MR, pipeline, merge, release linkage, promotion evidence",
       "scope_out": [
-        "No product scope ownership.",
-        "No security policy authority."
+        "No production risk waiver authority.",
+        "No runtime health authority."
       ],
       "handoff_to": [
-        "security",
-        "pm",
-        "doc"
+        "run",
+        "knowledge"
       ],
       "required_mcp_servers": [
         "youtrack",
-        "docker",
-        "di-effect-runbook",
+        "github",
         "memory-local"
-      ],
-      "preferred_skills": [
-        "di-effect-quality-gate-triage"
       ],
       "done_requires": [
         "owner",
         "scope_statement",
         "evidence_link",
         "review_status",
-        "release_record",
-        "runtime_health_report"
+        "merge_request_ref",
+        "pipeline_ref"
       ]
     },
-    "security": {
+    "knowledge": {
       "seat_type": "agent",
-      "login": "agent-security",
-      "persona": "Risk and policy owner",
-      "primary_scope": "Threat/risk governance and mitigation tracking",
-      "scope_in": [
-        "Own threat model and risk triage.",
-        "Track vulnerability and dependency exposure.",
-        "Verify policy and least-privilege compliance."
-      ],
+      "login": "agent-knowledge",
+      "persona": "DocOS and durable knowledge owner",
+      "closure_object": "knowledge",
+      "primary_scope": "Canonical docs, registry/catalog updates, stable path and runbook coherence",
       "scope_out": [
-        "No product prioritization authority.",
-        "No direct release operation ownership."
+        "No implementation ownership.",
+        "No release gate authority."
       ],
       "handoff_to": [
-        "dev",
-        "sre",
-        "pm"
+        "coordinator"
       ],
       "required_mcp_servers": [
         "youtrack",
         "di-effect-ssot",
-        "memory-local",
-        "github"
+        "docs-mcp-server",
+        "memory"
       ],
-      "preferred_skills": [
-        "security-best-practices"
+      "done_requires": [
+        "owner",
+        "scope_statement",
+        "evidence_link",
+        "review_status",
+        "doc_diff_link",
+        "catalog_sync_check"
+      ]
+    },
+    "guard": {
+      "seat_type": "agent",
+      "login": "agent-guard",
+      "persona": "Risk, governance, and compliance owner",
+      "closure_object": "risk_governance",
+      "activation": "optional_expansion",
+      "primary_scope": "Risk acceptance, policy compliance, data/model/trade governance",
+      "scope_out": [
+        "No implementation ownership.",
+        "No routine feature verification ownership."
+      ],
+      "handoff_to": [
+        "ship",
+        "run",
+        "coordinator"
+      ],
+      "required_mcp_servers": [
+        "youtrack",
+        "di-effect-ssot",
+        "memory-local"
       ],
       "done_requires": [
         "owner",
@@ -349,89 +297,116 @@
         "mitigation_status"
       ]
     },
-    "doc": {
+    "run": {
       "seat_type": "agent",
-      "login": "agent-doc",
-      "persona": "Knowledge and SSOT owner",
-      "primary_scope": "Documentation completeness and decision traceability",
-      "scope_in": [
-        "Capture decision context and final outcomes.",
-        "Maintain SSOT links and changelog quality.",
-        "Prepare onboarding and release documentation."
-      ],
+      "login": "agent-run",
+      "persona": "Runtime evidence owner",
+      "closure_object": "runtime_evidence",
+      "activation": "optional_expansion",
+      "primary_scope": "Docker/runtime execution, live or paper evidence, operational health proof",
       "scope_out": [
-        "No implementation ownership.",
-        "No quality/release gate ownership."
+        "No backlog or spec authority.",
+        "No release merge authority."
       ],
       "handoff_to": [
-        "pm",
-        "ux",
-        "arch",
-        "dev",
-        "qa",
-        "sre",
-        "security",
-        "intelligence"
+        "knowledge",
+        "coordinator"
       ],
       "required_mcp_servers": [
         "youtrack",
-        "di-effect-ssot",
-        "docs-mcp-server",
-        "memory"
-      ],
-      "preferred_skills": [
-        "di-effect-ssot-doc-governance",
-        "notion-knowledge-capture"
+        "docker",
+        "di-effect-runbook",
+        "memory-local"
       ],
       "done_requires": [
         "owner",
         "scope_statement",
         "evidence_link",
         "review_status",
-        "doc_diff_link",
-        "ssot_reference_check"
+        "runtime_health_report",
+        "operational_verdict"
       ]
+    }
+  },
+  "quant_private_fund_activation_matrix": {
+    "principle": "Scenario domains do not replace closure seats; they activate different subsets of the same seat model.",
+    "tech": {
+      "always_active": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "ship",
+        "knowledge"
+      ],
+      "expansion_active": [
+        "guard",
+        "run"
+      ],
+      "typical_total_active": "7-8"
     },
-    "intelligence": {
-      "seat_type": "agent",
-      "login": "agent-intelligence",
-      "persona": "Data, analytics, and model insight owner",
-      "primary_scope": "Data quality, KPI analysis, model/automation insight",
-      "scope_in": [
-        "Own metrics design and signal quality.",
-        "Produce analysis briefs for prioritization and architecture tradeoffs.",
-        "Run model/automation evaluation for optimization opportunities."
+    "data": {
+      "always_active": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "ship",
+        "knowledge"
       ],
-      "scope_out": [
-        "No direct feature code ownership.",
-        "No release gate authority."
+      "expansion_active": [
+        "guard"
       ],
-      "handoff_to": [
-        "pm",
-        "arch",
-        "dev",
-        "qa"
+      "conditional_runtime": [
+        "run"
       ],
-      "required_mcp_servers": [
-        "youtrack",
-        "duckdb",
-        "mysql",
-        "mssql-reader",
-        "context7",
-        "memory"
+      "typical_total_active": "6-8"
+    },
+    "research": {
+      "always_active": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "knowledge"
       ],
-      "preferred_skills": [
-        "di-effect-feature-delivery"
+      "conditional_core": [
+        "ship"
       ],
-      "done_requires": [
-        "owner",
-        "scope_statement",
-        "evidence_link",
-        "review_status",
-        "kpi_definition",
-        "analysis_brief",
-        "model_eval_note"
-      ]
+      "expansion_active": [],
+      "typical_total_active": "5-6"
+    },
+    "ml": {
+      "always_active": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "ship",
+        "knowledge"
+      ],
+      "expansion_active": [
+        "guard",
+        "run"
+      ],
+      "typical_total_active": "7-8"
+    },
+    "trade": {
+      "always_active": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "ship",
+        "knowledge",
+        "guard",
+        "run"
+      ],
+      "expansion_active": [
+        "guard",
+        "run"
+      ],
+      "typical_total_active": "8"
     }
   }
 }

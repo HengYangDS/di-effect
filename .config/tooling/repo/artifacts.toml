@@ -9,8 +9,24 @@ updated = "2026-03-05"
 
 [var]
 artifact_subdirs = [
+  "agentic",
+  "autonomy",
+  "compliance",
+  "maintenance",
+  "work_tracking",
+
   "docs",
+  "handoffs",
+  "learning",
+  "openspec",
+  "refactor",
+  "skills",
+
+  "completions",
+  "diagrams",
   "e2e",
+  "golden_path",
+  "ir-cas",
 ]
 
 [tools]

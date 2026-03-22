@@ -27,6 +27,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -96,7 +97,7 @@ _DEFAULTS = SimpleNamespace(
     start_timeout_seconds=10,
     overlap_policy='skip',
     catchup_window_seconds=0,
-    report_path='var/artifacts/autonomy/temporal_schedules_report.json',
+    report_path=AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON,
     require_present=True,
     require_active=True,
 )

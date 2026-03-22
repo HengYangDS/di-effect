@@ -1,8 +1,8 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-22T11:46:58Z
-- Policy steps: 124
-- Policy tools: 115
+- Generated at (UTC): 2026-03-22T12:41:43Z
+- Policy steps: 125
+- Policy tools: 116
 - Pre-commit hooks: 52
 - Pre-commit tools: 50
 - just recipes (quality): 94
@@ -17,9 +17,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          110 |              8 |
-| full      |          115 |            107 |
-| scheduled |          117 |            116 |
+| local     |          111 |              8 |
+| full      |          116 |            108 |
+| scheduled |          118 |            117 |
 
 ---
 
@@ -55,6 +55,7 @@
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,scheduled`       | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                                                                   |
 | Check active-scope legacy terms            | `scripts.checks.check_active_legacy_terms`                  | `scheduled`            | \`\`                                           | `python -m scripts.checks.check_active_legacy_terms`                                                                                                                                                          |
 | Check agentic workflow summary contract    | `scripts/checks/check_agentic_workflow_summary_contract.py` | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_agentic_workflow_summary_contract.py`                                                                                                                                            |
+| Check artifact path defaults               | `scripts/checks/check_artifact_path_defaults.py`            | `full,scheduled`       | `scripts`                                      | `python scripts/checks/check_artifact_path_defaults.py`                                                                                                                                                       |
 | Check compact metric lines                 | `scripts/maintenance/normalize_markdown_compact_metrics.py` | `full,scheduled`       | `markdown`                                     | `python scripts/maintenance/normalize_markdown_compact_metrics.py --check`                                                                                                                                    |
 | Check compat imports                       | `scripts/checks/check_compat_imports.py`                    | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_imports.py`                                                                                                                                                               |
 | Check compat public exports                | `scripts/checks/check_compat_public_api.py`                 | `full,scheduled`       | `packages`                                     | `python scripts/checks/check_compat_public_api.py`                                                                                                                                                            |

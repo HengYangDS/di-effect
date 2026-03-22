@@ -24,6 +24,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
@@ -62,7 +63,7 @@ _DEFAULTS = SimpleNamespace(
     fast=False,
     fail_fast=True,
     capture_checkpoints=True,
-    report_path='var/artifacts/autonomy/cutover_stage_rollout_report.json',
+    report_path=AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON,
     checkpoint_output_root='var/evidence/rollout',
     env_file=TOOLS_ENV_LOCAL_REL,
     no_env_file=False,

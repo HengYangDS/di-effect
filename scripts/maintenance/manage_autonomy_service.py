@@ -597,7 +597,7 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
             external_paths.append(str(candidate))
 
     processes = _detect_legacy_processes()
-    heartbeat_path = resolve_repo_path(root, 'var/artifacts/autonomy/heartbeat.json')
+    heartbeat_path = resolve_repo_path(root, AUTONOMY_HEARTBEAT_JSON)
     heartbeat_age = _heartbeat_age_seconds(heartbeat_path)
 
     running = bool(processes)

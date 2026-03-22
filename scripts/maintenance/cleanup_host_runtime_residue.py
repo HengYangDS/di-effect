@@ -20,6 +20,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -35,7 +36,7 @@ _DEFAULTS = SimpleNamespace(
     strict=True,
     max_heartbeat_age_seconds=300,
     force=True,
-    report_path='var/artifacts/autonomy/host_runtime_residue_cleanup.json',
+    report_path=AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON,
 )
 
 # ============================================================================

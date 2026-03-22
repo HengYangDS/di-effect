@@ -128,6 +128,30 @@ def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
     ]
 
 
+def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
+    steps = run_policy_module._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        root=tmp_path,
+        changed_files=['scripts/maintenance/manage_temporal_runtime.py'],
+        docs_scoped_files=[],
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags={'scripts': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    target = next(step for step in steps if step.get('label') == 'Check artifact path defaults')
+    assert target['command'] == [
+        run_policy_module.sys.executable,
+        'scripts/checks/check_artifact_path_defaults.py',
+    ]
+
+
 def test_policy_steps_include_script_private_access_check(tmp_path):
     steps = run_policy_module._policy_steps(  # noqa: SLF001
         changed_only=True,

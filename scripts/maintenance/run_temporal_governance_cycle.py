@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -215,7 +216,7 @@ def _stage_commands(*, profile: str) -> List[Dict[str, object]]:
                 '--max-dispatch-rows',
                 '500',
                 '--report-path',
-                'var/artifacts/autonomy/temporal_runtime_report.json',
+                AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
             ],
         },
         {

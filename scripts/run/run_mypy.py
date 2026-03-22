@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
@@ -30,6 +31,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.target_batches import batch_python_targets_by_package
 
 # ============================================================================
 # Config
@@ -150,9 +152,12 @@ def run(
     env = apply_pythonpath()
     _add_warning_filter(env, 'ignore::DeprecationWarning')
     _ensure_mypy_path(env)
-    targets = _resolve_targets(root, args.paths or [])
+    explicit_paths = list(args.paths or [])
+    targets = (
+        _resolve_targets(root, explicit_paths) if explicit_paths else _resolve_default_targets(root)
+    )
     use_daemon = _resolve_daemon(args.daemon, targets)
-    return _run_mypy(
+    return _run_mypy_targets(
         root,
         env,
         python_exe,
@@ -295,6 +300,58 @@ def _ensure_mypy_path(env: dict) -> None:
     pythonpath = env.get('PYTHONPATH')
     if pythonpath:
         env['MYPYPATH'] = pythonpath
+
+
+def _resolve_default_targets(root: Path) -> List[str]:
+    """Resolve default targets from changed package Python files when available."""
+    changed = git_changed_files(root, base=None, head=None)
+    if changed is None:
+        return []
+    package_changed: List[Path] = []
+    for item in changed:
+        normalized = str(item or '').strip().replace('\\', '/')
+        if not normalized.startswith('packages/'):
+            continue
+        if not normalized.endswith(('.py', '.pyi')):
+            continue
+        package_changed.append(Path(normalized))
+    return _resolve_targets(root, package_changed)
+
+
+def _run_mypy_targets(
+    root: Path,
+    env: dict,
+    python_exe: Path,
+    targets: List[str],
+    *,
+    use_daemon: bool,
+    python_version: Tuple[int, int],
+) -> int:
+    """Run mypy once or in stable package batches for changed-file mode."""
+    batches = _mypy_target_batches(targets, use_daemon=use_daemon)
+    exit_code = 0
+    for batch in batches:
+        code = _run_mypy(
+            root,
+            env,
+            python_exe,
+            batch,
+            use_daemon=use_daemon,
+            python_version=python_version,
+        )
+        if code != 0 and exit_code == 0:
+            exit_code = code
+    return exit_code
+
+
+def _mypy_target_batches(targets: List[str], *, use_daemon: bool) -> List[List[str]]:
+    """Return mypy batches that avoid oversized multi-package changed-file runs."""
+    if not targets:
+        return [[]]
+    if use_daemon:
+        return [targets]
+    batches = batch_python_targets_by_package(targets)
+    return batches or [targets]
 
 
 def _run_mypy(

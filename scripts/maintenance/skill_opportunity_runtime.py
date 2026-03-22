@@ -14,6 +14,9 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.workflow.jsonio import load_json_object
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_trends import build_previous_item_map
@@ -219,9 +222,9 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.append(
         '- Sync backlog: `python -m scripts.maintenance.sync_skill_evolution_tasks --apply`'
     )
-    lines.append('- Consume output: `var/artifacts/skills/opportunities.json`')
-    lines.append('- Task sync report: `var/artifacts/skills/opportunity_tasks.json`')
-    lines.append('- Track trends: `var/artifacts/skills/history/`')
+    lines.append('- Consume output: `{0}`'.format(SKILLS_OPPORTUNITIES_JSON))
+    lines.append('- Task sync report: `{0}`'.format(SKILLS_OPPORTUNITY_TASKS_JSON))
+    lines.append('- Track trends: `{0}/`'.format(SKILLS_HISTORY_DIR))
     return '\n'.join(lines) + '\n'
 
 

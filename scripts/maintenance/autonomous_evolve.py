@@ -33,6 +33,7 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import autonomous_evolve_causality as causality_helpers
@@ -709,7 +710,7 @@ def _sync_steps(
         'scripts/maintenance/sync_skill_evolution_tasks.py',
         '--apply',
         '--policy-json',
-        'var/artifacts/skills/opportunity_sync_policy.json',
+        SKILLS_OPPORTUNITY_SYNC_POLICY_JSON,
         '--apply-mode',
         apply_mode,
     ]

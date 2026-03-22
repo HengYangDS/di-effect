@@ -23,6 +23,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_FULL_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -36,7 +37,7 @@ _DEFAULTS = SimpleNamespace(
     profile='full',
     fail_fast=True,
     ci_emulators_mode='check',
-    report_path='var/artifacts/autonomy/autonomy_full_rollout_report.json',
+    report_path=AUTONOMY_FULL_ROLLOUT_REPORT_JSON,
     runtime_matrix_max_attempts=3,
     runtime_matrix_retry_delay_seconds=8.0,
 )

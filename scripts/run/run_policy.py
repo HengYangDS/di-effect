@@ -1674,6 +1674,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['scripts'],
         ),
         _make_step(
+            'Check artifact path defaults',
+            [sys.executable, 'scripts/checks/check_artifact_path_defaults.py'],
+            requires=['scripts'],
+        ),
+        _make_step(
             'Check script private-access',
             [sys.executable, 'scripts/checks/check_script_private_access.py'],
             requires=['scripts'],

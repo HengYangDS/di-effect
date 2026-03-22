@@ -11,6 +11,7 @@ from typing import List
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -86,7 +87,7 @@ def main() -> int:
         emit_line('Legacy OpenSpec artifact paths detected:')
         for issue in issues:
             emit_line('- {0}'.format(issue))
-        emit_line('Use var/artifacts/openspec/spec_toolchain_probe.<name>.json.')
+        emit_line('Use {0}.<name>.json.'.format(OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX))
         return 1
     emit_line('OpenSpec artifact path contract check passed.')
     return 0

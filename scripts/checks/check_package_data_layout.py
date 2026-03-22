@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 from typing import List
 from typing import Optional
@@ -12,6 +13,7 @@ from typing import Set
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_data_layout_policy import (
@@ -37,19 +39,24 @@ DISALLOWED_STORAGE_DIRS = tuple(PACKAGE_DATA_LAYOUT_DISALLOWED_STORAGE_DIRS)
 PY_MODULE_SUFFIXES = tuple(PACKAGE_DATA_LAYOUT_PY_MODULE_SUFFIXES)
 PACKAGE_TYPED_MARKER = PACKAGE_DATA_LAYOUT_PACKAGE_TYPED_MARKER
 IGNORED_DIR_NAMES = tuple(PACKAGE_DATA_LAYOUT_IGNORED_DIR_NAMES)
+CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _iter_package_module_roots(root: Path) -> List[Path]:
+def _iter_package_module_roots(
+    root: Path, *, package_dirs: Optional[Set[Path]] = None
+) -> List[Path]:
     """Return package module roots under packages/*/src/di_effect_*."""
     roots: List[Path] = []
     packages_root = root / PACKAGES_ROOT
     if not packages_root.is_dir():
         return roots
     for package_dir in sorted(packages_root.iterdir()):
+        if package_dirs is not None and package_dir not in package_dirs:
+            continue
         src_dir = package_dir / 'src'
         if not src_dir.is_dir():
             continue
@@ -59,11 +66,41 @@ def _iter_package_module_roots(root: Path) -> List[Path]:
     return roots
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _manifest_scope_requested() -> bool:
+    """Return whether package-data layout should honor manifest-scoped paths."""
+    return bool(str(os.environ.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip())
+
+
+def _resolve_manifest_package_dirs(root: Path) -> Optional[Set[Path]]:
+    """Return package directories touched by the current manifest scope."""
+    if not _manifest_scope_requested():
+        return None
+    changed = git_changed_files(root, base=None, head=None)
+    if changed is None:
+        return None
+    package_dirs: Set[Path] = set()
+    for item in changed:
+        normalized = str(item or '').strip().replace('\\', '/')
+        if not normalized.startswith(PACKAGES_ROOT.as_posix() + '/'):
+            continue
+        parts = Path(normalized).parts
+        if len(parts) < 2:
+            continue
+        package_dir = root / parts[0] / parts[1]
+        if package_dir.is_dir():
+            package_dirs.add(package_dir)
+    return package_dirs
+
+
+def _collect_issues(root: Path, *, module_roots: Optional[List[Path]] = None) -> List[str]:
     """Collect package data naming issues."""
     issues: List[str] = []
-    tracked = _tracked_repo_relpaths(root)
-    for module_root in _iter_package_module_roots(root):
+    selected_roots = module_roots if module_roots is not None else _iter_package_module_roots(root)
+    tracked = _tracked_repo_relpaths(
+        root,
+        pathspecs=_tracked_pathspecs(root, selected_roots),
+    )
+    for module_root in selected_roots:
         issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked))
         issues.extend(_check_non_pkgdata_static_files(module_root, root, tracked))
         issues.extend(_check_pkgdata_logic_files(module_root, root, tracked))
@@ -237,11 +274,32 @@ def _include_covers_module(entry: str, expected: str) -> bool:
     return bool(text.startswith(expected + '*'))
 
 
-def _tracked_repo_relpaths(root: Path) -> Optional[Set[str]]:
+def _tracked_pathspecs(root: Path, module_roots: List[Path]) -> List[str]:
+    """Return git pathspecs for selected module roots."""
+    pathspecs: List[str] = []
+    seen = set()
+    for module_root in module_roots:
+        try:
+            parts = module_root.relative_to(root).parts
+        except ValueError:
+            continue
+        if len(parts) < 2:
+            continue
+        token = Path(*parts[:2]).as_posix()
+        if token in seen:
+            continue
+        seen.add(token)
+        pathspecs.append(token)
+    return pathspecs or [PACKAGES_ROOT.as_posix()]
+
+
+def _tracked_repo_relpaths(
+    root: Path, *, pathspecs: Optional[List[str]] = None
+) -> Optional[Set[str]]:
     """Return tracked repo-relative paths under packages, or None on git failure."""
     if not (root / '.git').exists():
         return None
-    tracked_paths = git_ls_files(root, ['packages'], suffixes=None)
+    tracked_paths = git_ls_files(root, pathspecs or [PACKAGES_ROOT.as_posix()], suffixes=None)
     if tracked_paths is None:
         return None
     return {path.relative_to(root).as_posix() for path in tracked_paths}
@@ -262,7 +320,13 @@ def _is_tracked(path: Path, root: Path, tracked: Optional[Set[str]]) -> bool:
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    issues = _collect_issues(root)
+    package_dirs = _resolve_manifest_package_dirs(root)
+    module_roots = (
+        _iter_package_module_roots(root, package_dirs=package_dirs)
+        if package_dirs is not None
+        else None
+    )
+    issues = _collect_issues(root, module_roots=module_roots)
     if issues:
         emit_line('Package data layout violations detected:')
         for issue in issues:

@@ -14,7 +14,24 @@ from di_effect_tooling.artifacts import policy as artifacts_policy
 
 
 def test_defaults_are_loaded():
-    assert artifacts_policy.VAR_ARTIFACT_SUBDIRS == ('docs', 'e2e')
+    assert artifacts_policy.VAR_ARTIFACT_SUBDIRS == (
+        'agentic',
+        'autonomy',
+        'compliance',
+        'maintenance',
+        'work_tracking',
+        'docs',
+        'handoffs',
+        'learning',
+        'openspec',
+        'refactor',
+        'skills',
+        'completions',
+        'diagrams',
+        'e2e',
+        'golden_path',
+        'ir-cas',
+    )
     assert 'tools/airflow/logs' in artifacts_policy.TOOLS_STATE_PATTERNS
     assert artifacts_policy.TOOLS_CACHE_PATTERNS == ('tools/**/__pycache__',)
 

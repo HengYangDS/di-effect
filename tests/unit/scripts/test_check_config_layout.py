@@ -263,6 +263,29 @@ def test_check_agent_automation_config_accepts_toml(tmp_path):
     assert issues == []
 
 
+def test_resolve_changed_scope_uses_manifest_env(monkeypatch, tmp_path):
+    monkeypatch.setenv(check_config_layout.CHANGED_FILES_MANIFEST_ENV, 'manifest.txt')
+    monkeypatch.setattr(
+        check_config_layout,
+        'git_changed_files',
+        lambda _root, base, head: ['.config/tooling/repo/internal_imports.toml', 'scripts/demo.py'],
+    )
+
+    result = check_config_layout._resolve_changed_scope(tmp_path)  # noqa: SLF001
+
+    assert result == {'.config/tooling/repo/internal_imports.toml', 'scripts/demo.py'}
+
+
+def test_scope_has_python_targets_ignores_config_only_scope():
+    result = check_config_layout._scope_has_python_targets(  # noqa: SLF001
+        {'.config/tooling/repo/internal_imports.toml'},
+        scan_dirs=check_config_layout.RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS,
+        allowed_files=check_config_layout.RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES,
+    )
+
+    assert result is False
+
+
 def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert any('Missing section governance policy' in issue for issue in issues)
@@ -529,6 +552,43 @@ def test_check_docs_artifact_path_literals_allows_ssot_module(tmp_path):
     )
 
     issues = check_config_layout._check_docs_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_openspec_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'run' / 'run_spec_toolchain_probe.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/openspec/spec_toolchain_probe.live.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_openspec_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'OpenSpec artifact path literal should use di_effect_tooling.repo.openspec_artifact_defaults constants'
+        in issue
+        and 'scripts/run/run_spec_toolchain_probe.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_openspec_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'openspec_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "OPENSPEC_ARTIFACTS_ROOT = 'var/artifacts/openspec'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_openspec_artifact_path_literals(tmp_path)  # noqa: SLF001
     assert issues == []
 
 

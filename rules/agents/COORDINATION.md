@@ -1,31 +1,36 @@
 # Agent Coordination (Control Plane)
 
-Purpose: Provide a single, durable coordination protocol for multi-agent work.
+Purpose: Define the durable orchestration protocol for multi-agent work when Human interacts in the
+IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable task state.
 
 ## Goals
 
-- Single shared truth for task state.
-- Exclusive ownership to prevent conflicts.
-- Append-only history for audit and recovery.
-- Low friction, cross-platform workflow.
+- Keep a single orchestration owner (`coordinator`) and prevent parallel PM/control loops.
+- Preserve `OpenSpec -> YouTrack -> delivery/runtime/knowledge` ordering.
+- Use role-scoped seat claims to prevent overlap.
+- Preserve durable auditability without promoting local runtime state into pseudo-SSOT.
 
 ---
 
 ## Invariants
 
-- `events.log` is the single source of truth. Do not edit by hand.
-- `board.md` is a generated view. It can be regenerated at any time.
-- `claims/*.lock` are leases; at most one active claim per task id.
+- Human interacts through IDE Agent surfaces; Human is not the default `YouTrack` front door.
+- `OpenSpec` change modeling happens before `YouTrack` execution modeling.
+- `YouTrack` is the executable task-state truth for role claims and execution progress.
+- `var/tools/agents/*` is an auxiliary runtime coordination surface, not the normative or execution
+  SSOT.
+- `board.md` is a generated local view. It can be regenerated at any time.
+- `claims/*.lock` are leases for local runtime coordination; at most one active claim per task id.
 
 ---
 
 ## Data layout (gitignored)
 
-- `var/tools/agents/events.log` (SSOT, JSONL)
-- `var/tools/agents/board.md` (generated view)
-- `var/tools/agents/claims/<task_id>.lock` (lease files)
+- `var/tools/agents/events.log` (local append-only runtime ledger, JSONL)
+- `var/tools/agents/board.md` (generated local view)
+- `var/tools/agents/claims/<task_id>.lock` (local lease files)
 - `var/tools/agents/agents/<agent_id>.json` (heartbeat + optional metadata)
-- `var/tools/agents/.lock` (global lock)
+- `var/tools/agents/.lock` (global local lock)
 - `var/tools/agents/git.lock` (git automation lock)
 - Task `files` should be repo-relative with forward slashes (for cross-platform overlap checks).
 - Scoring config lives at `.config/tooling/agents/score.toml` (override with `--score-config`).
@@ -35,6 +40,15 @@ Purpose: Provide a single, durable coordination protocol for multi-agent work.
   `unattended`) and are recommended for mode-specific `--git-config` selection.
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
+
+### Control-plane ordering
+
+1. Human intent enters through IDE chat.
+1. `coordinator` translates intent into `OpenSpec` change artifacts.
+1. Only after `OpenSpec` is executable-ready may work be projected into `YouTrack`.
+1. Worker seats claim role-scoped `YouTrack` tasks.
+1. Local `var/tools/agents/*` state exists only to support runtime automation, lease handling,
+   telemetry, and convenience views.
 
 ---
 

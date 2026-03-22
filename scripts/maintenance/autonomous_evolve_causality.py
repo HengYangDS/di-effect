@@ -15,6 +15,8 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_tooling.evidence.session import EvidenceSession
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_WEIGHTS_JSON
 from di_effect_tooling.workflow.telemetry import parse_float
 from di_effect_tooling.workflow.telemetry import parse_int
 from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
@@ -23,8 +25,8 @@ from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 # Config
 # ============================================================================
 
-SKILL_WEIGHTS_ARTIFACT = 'var/artifacts/skills/opportunity_weights.json'
-SKILL_OPPORTUNITIES_ARTIFACT = 'var/artifacts/skills/opportunities.json'
+SKILL_WEIGHTS_ARTIFACT = SKILLS_OPPORTUNITY_WEIGHTS_JSON
+SKILL_OPPORTUNITIES_ARTIFACT = SKILLS_OPPORTUNITIES_JSON
 SKILL_CAUSALITY_REPORT_NAME = 'skill-opportunity-causality.json'
 CAUSALITY_HISTORY_GLOB = 'var/evidence/*/skill-opportunity-causality.json'
 CAUSALITY_ALERT_HISTORY_LIMIT = 12

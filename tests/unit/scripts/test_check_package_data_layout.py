@@ -77,7 +77,7 @@ def test_collect_issues_ignores_untracked_static_file_noise(tmp_path: Path, monk
     monkeypatch.setattr(
         check,
         '_tracked_repo_relpaths',
-        lambda _root: {'packages/pkg-a/src/di_effect_pkg_a/py.typed'},
+        lambda _root, pathspecs=None: {'packages/pkg-a/src/di_effect_pkg_a/py.typed'},
     )
     issues = check._collect_issues(tmp_path)  # noqa: SLF001
     assert issues == []
@@ -135,3 +135,18 @@ def test_collect_issues_flags_missing_wheel_include_for_pkgdata(tmp_path: Path):
     )
     issues = check._collect_issues(tmp_path)  # noqa: SLF001
     assert any('Wheel include must cover pkgdata module path' in issue for issue in issues)
+
+
+def test_resolve_manifest_package_dirs_uses_changed_scope(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv(check.CHANGED_FILES_MANIFEST_ENV, 'manifest.txt')
+    package_dir = tmp_path / 'packages' / 'pkg-a'
+    package_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(
+        check,
+        'git_changed_files',
+        lambda _root, base, head: ['packages/pkg-a/src/di_effect_pkg_a/pkgdata/file.json'],
+    )
+
+    result = check._resolve_manifest_package_dirs(tmp_path)  # noqa: SLF001
+
+    assert result == {package_dir}

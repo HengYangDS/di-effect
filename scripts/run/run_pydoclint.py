@@ -15,8 +15,10 @@ from typing import List
 from typing import Set
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.modules import require_module
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.target_batches import batch_python_targets_by_package
 from di_effect_tooling.workflow.steps import run_labeled_command
 
 # ============================================================================
@@ -33,7 +35,7 @@ def _collect_targets(raw_args: List[str]) -> List[str]:
         candidate = Path(raw)
         full = candidate if candidate.is_absolute() else root / candidate
         if full.is_dir() or (full.is_file() and candidate.suffix in {'.py', '.pyi'}):
-            target = str(candidate) if not candidate.is_absolute() else str(full)
+            target = candidate.as_posix() if not candidate.is_absolute() else full.as_posix()
         else:
             continue
         if target in seen:
@@ -43,11 +45,44 @@ def _collect_targets(raw_args: List[str]) -> List[str]:
     return targets
 
 
+def _resolve_default_targets(root: Path) -> List[str]:
+    """Resolve default targets from changed package Python files when available."""
+    changed = git_changed_files(root, base=None, head=None)
+    if changed is None:
+        return ['packages']
+    raw_args = [
+        str(item).replace('\\', '/')
+        for item in changed
+        if str(item).startswith('packages/') and str(item).endswith(('.py', '.pyi'))
+    ]
+    targets = _collect_targets(raw_args)
+    return targets or ['packages']
+
+
 def _resolve_targets(raw_args: List[str]) -> List[str]:
     """Resolve targets."""
     if not raw_args:
-        return ['packages']
+        return _resolve_default_targets(repo_root())
     return _collect_targets(raw_args)
+
+
+def _run_pydoclint_targets(root: Path, targets: List[str]) -> int:
+    """Run pydoclint once or in stable package batches for changed-file mode."""
+    batches = batch_python_targets_by_package(targets) or [targets]
+    exit_code = 0
+    for batch in batches:
+        command = [
+            sys.executable,
+            '-m',
+            'pydoclint.main',
+            '--config',
+            'pyproject.toml',
+            *batch,
+        ]
+        code = run_labeled_command('Running pydoclint', command, cwd=root)
+        if code != 0 and exit_code == 0:
+            exit_code = code
+    return exit_code
 
 
 # ============================================================================
@@ -67,15 +102,7 @@ def main() -> int:
     if not targets:
         emit_line('No Python files to lint.')
         return 0
-    command = [
-        sys.executable,
-        '-m',
-        'pydoclint.main',
-        '--config',
-        'pyproject.toml',
-        *targets,
-    ]
-    return run_labeled_command('Running pydoclint', command, cwd=root)
+    return _run_pydoclint_targets(root, targets)
 
 
 if __name__ == '__main__':

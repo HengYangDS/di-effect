@@ -37,6 +37,9 @@ from di_effect_tooling.mcp.servers.shared import ensure_env
 from di_effect_tooling.mcp.servers.shared import fastmcp
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.openspec_artifact_defaults import (
+    OPENSPEC_TOOLCHAIN_PROBE_MCP_REPORT_JSON,
+)
 
 # ============================================================================
 # Exports
@@ -57,7 +60,7 @@ __all__ = [
 
 APP_NAME = 'openspec'
 DEFAULT_TIMEOUT_SECONDS = 120
-DEFAULT_PROBE_REPORT = 'var/artifacts/openspec/spec_toolchain_probe.mcp.json'
+DEFAULT_PROBE_REPORT = OPENSPEC_TOOLCHAIN_PROBE_MCP_REPORT_JSON
 DEFAULT_EVENT_LOG = 'var/tools/mcp/events.jsonl'
 
 

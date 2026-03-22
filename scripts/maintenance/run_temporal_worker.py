@@ -27,6 +27,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -60,7 +61,7 @@ _DEFAULTS = SimpleNamespace(
     task_queue='di-effect-command',
     activity_timeout_seconds=3600,
     execution_result_char_limit=3000,
-    heartbeat_path='var/artifacts/autonomy/temporal_worker_heartbeat.json',
+    heartbeat_path=AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON,
     heartbeat_seconds=15,
 )
 _WORKER_RUNTIME: Dict[str, Any] = {

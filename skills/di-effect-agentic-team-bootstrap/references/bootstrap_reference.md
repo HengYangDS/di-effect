@@ -33,7 +33,7 @@ python -m scripts.ops.bootstrap_agentic_team_workspace \
   `YOUTRACK_MCP_URL`,
   `YOUTRACK_MCP_AUTH_HEADER`.
 - Seat model SSOT:
-  10 seats = `1 human (yheng as PM) + 9 agents (ARCH/DEV/QA/OPS/SECURITY/DOC/DATA/ANALYST/ML)`.
+  `1 human + 1 coordinator + (6 core worker seats + 2 optional expansion seats)`.
 - Role template source:
   `.config/tooling/agents/team/role-matrix.template.json`.
 - Runtime role matrix output:

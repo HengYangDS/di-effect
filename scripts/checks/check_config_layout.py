@@ -5,18 +5,22 @@
 # ============================================================================
 
 import csv
+import os
 import re
 import subprocess
 from pathlib import Path
 from typing import Callable
 from typing import List
 from typing import Optional
+from typing import Set
+from typing import Tuple
 from urllib.parse import urlparse
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.lint.paths import LINT_DIR
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
@@ -42,6 +46,7 @@ from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
+from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_ARTIFACTS_ROOT
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
 
@@ -114,6 +119,17 @@ DOCS_LITERAL_ALLOWED_FILES = frozenset(
         Path('packages/di-effect-tooling/src/di_effect_tooling/repo/docs_artifact_defaults.py'),
     }
 )
+OPENSPEC_ARTIFACT_LITERAL = OPENSPEC_ARTIFACTS_ROOT + '/'
+OPENSPEC_LITERAL_SCAN_DIRS = (
+    Path('scripts'),
+    Path('packages'),
+    Path('examples'),
+)
+OPENSPEC_LITERAL_ALLOWED_FILES = frozenset(
+    {
+        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py'),
+    }
+)
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
@@ -124,10 +140,64 @@ LEGACY_LEARNING_ALLOWLIST_PATH = TOOLING_AUTOMATION_DIR / 'learning_allowlist.tx
 _ALLOWLIST_DOMAIN_RE = re.compile(
     r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$'
 )
+CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _manifest_scope_requested() -> bool:
+    """Return whether config-layout should honor manifest-scoped paths."""
+    return bool(str(os.environ.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip())
+
+
+def _resolve_changed_scope(root: Path) -> Optional[Set[str]]:
+    """Return normalized changed-path scope when manifest mode is active."""
+    if not _manifest_scope_requested():
+        return None
+    changed = git_changed_files(root, base=None, head=None)
+    if changed is None:
+        return None
+    return {
+        str(item or '').strip().replace('\\', '/') for item in changed if str(item or '').strip()
+    }
+
+
+def _scope_matches(
+    changed_paths: Optional[Set[str]],
+    *,
+    exact: Tuple[str, ...] = (),
+    prefixes: Tuple[str, ...] = (),
+) -> bool:
+    """Return whether changed scope intersects the requested exact/prefix paths."""
+    if changed_paths is None:
+        return True
+    for path in changed_paths:
+        if path in exact:
+            return True
+        if any(path.startswith(prefix) for prefix in prefixes):
+            return True
+    return False
+
+
+def _scope_has_python_targets(
+    changed_paths: Optional[Set[str]],
+    *,
+    scan_dirs,
+    allowed_files,
+) -> bool:
+    """Return whether changed scope touches Python files relevant to a literal scan."""
+    if changed_paths is None:
+        return True
+    prefixes = tuple(path.as_posix().rstrip('/') + '/' for path in scan_dirs)
+    allowed = {path.as_posix() for path in allowed_files}
+    for path in changed_paths:
+        if not path.endswith(('.py', '.pyi')):
+            continue
+        if path in allowed or any(path.startswith(prefix) for prefix in prefixes):
+            return True
+    return False
 
 
 def _check_root_files(root: Path) -> list:
@@ -292,6 +362,21 @@ def _check_docs_artifact_path_literals(root: Path) -> list:
         issue_builder=lambda rel_path, line_no, _literal: (
             'Docs artifact path literal should use '
             'di_effect_tooling.repo.docs_artifact_defaults constants: '
+            + '{0}:{1}'.format(rel_path.as_posix(), line_no)
+        ),
+    )
+
+
+def _check_openspec_artifact_path_literals(root: Path) -> list:
+    """Check that source code references OpenSpec artifact paths via shared constants."""
+    return _scan_python_literal_issues(
+        root,
+        scan_dirs=OPENSPEC_LITERAL_SCAN_DIRS,
+        allowed_files=OPENSPEC_LITERAL_ALLOWED_FILES,
+        literals=(OPENSPEC_ARTIFACT_LITERAL,),
+        issue_builder=lambda rel_path, line_no, _literal: (
+            'OpenSpec artifact path literal should use '
+            'di_effect_tooling.repo.openspec_artifact_defaults constants: '
             + '{0}:{1}'.format(rel_path.as_posix(), line_no)
         ),
     )
@@ -1682,23 +1767,93 @@ def main() -> int:
         int: Exit code.
     """
     root = repo_root()
+    changed_paths = _resolve_changed_scope(root)
+    config_scope = _scope_matches(
+        changed_paths,
+        exact=(ROOT_PRE_COMMIT.as_posix(),),
+        prefixes=(CONFIG_ROOT.as_posix() + '/',),
+    )
+    runtime_env_scope = _scope_matches(
+        changed_paths,
+        prefixes=(RUNTIME_ENV_DIR.as_posix() + '/',),
+    )
+    tools_env_scope = _scope_matches(
+        changed_paths,
+        exact=(TOOLS_ENV_EXAMPLE_PATH.as_posix(),),
+        prefixes=(TOOLS_COMPOSE_ROOT.as_posix() + '/',),
+    )
+    integration_env_scope = _scope_matches(
+        changed_paths,
+        exact=(INTEGRATION_ENV_EXAMPLE_PATH.as_posix(),),
+        prefixes=(INTEGRATION_COMPOSE_PATH.parent.as_posix() + '/',),
+    )
+    lint_scope = _scope_matches(
+        changed_paths,
+        exact=(ROOT_PRE_COMMIT.as_posix(),),
+        prefixes=(LINT_DIR.as_posix() + '/',),
+    )
+    learning_scope = _scope_matches(
+        changed_paths,
+        prefixes=(TOOLING_AUTOMATION_DIR.as_posix() + '/',),
+    )
+    agent_automation_scope = _scope_matches(
+        changed_paths,
+        prefixes=(AGENT_AUTOMATION_DIR.as_posix() + '/',),
+    )
+    tooling_repo_scope = _scope_matches(
+        changed_paths,
+        prefixes=(TOOLING_REPO_DIR.as_posix() + '/',),
+    )
+    runtime_literal_scope = _scope_has_python_targets(
+        changed_paths,
+        scan_dirs=RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS,
+        allowed_files=RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES,
+    )
+    work_tracking_literal_scope = _scope_has_python_targets(
+        changed_paths,
+        scan_dirs=WORK_TRACKING_LITERAL_SCAN_DIRS,
+        allowed_files=WORK_TRACKING_LITERAL_ALLOWED_FILES,
+    )
+    docs_literal_scope = _scope_has_python_targets(
+        changed_paths,
+        scan_dirs=DOCS_LITERAL_SCAN_DIRS,
+        allowed_files=DOCS_LITERAL_ALLOWED_FILES,
+    )
+    openspec_literal_scope = _scope_has_python_targets(
+        changed_paths,
+        scan_dirs=OPENSPEC_LITERAL_SCAN_DIRS,
+        allowed_files=OPENSPEC_LITERAL_ALLOWED_FILES,
+    )
     issues = []
-    issues.extend(_check_root_files(root))
-    issues.extend(_check_config_root_entries(root))
-    issues.extend(_check_runtime_env(root))
-    issues.extend(_check_runtime_env_path_literals(root))
-    issues.extend(_check_work_tracking_artifact_path_literals(root))
-    issues.extend(_check_docs_artifact_path_literals(root))
-    issues.extend(_check_tools_env_contract(root))
-    issues.extend(_check_tools_env_local_pointer_contract(root))
-    issues.extend(_check_tools_env_section_order(root))
-    issues.extend(_check_integration_env_contract(root))
-    issues.extend(_check_learning_automation_config(root))
-    issues.extend(_check_agent_automation_config(root))
-    issues.extend(_check_tooling_repo_registries(root))
-    issues.extend(_check_deprecated_ide_module(root))
-    issues.extend(_check_lint_baselines(root))
-    issues.extend(_check_lint_layout(root))
+    if config_scope:
+        issues.extend(_check_root_files(root))
+        issues.extend(_check_config_root_entries(root))
+        issues.extend(_check_deprecated_ide_module(root))
+    if runtime_env_scope:
+        issues.extend(_check_runtime_env(root))
+    if runtime_literal_scope:
+        issues.extend(_check_runtime_env_path_literals(root))
+    if work_tracking_literal_scope:
+        issues.extend(_check_work_tracking_artifact_path_literals(root))
+    if docs_literal_scope:
+        issues.extend(_check_docs_artifact_path_literals(root))
+    if openspec_literal_scope:
+        issues.extend(_check_openspec_artifact_path_literals(root))
+    if tools_env_scope:
+        issues.extend(_check_tools_env_contract(root))
+        issues.extend(_check_tools_env_local_pointer_contract(root))
+        issues.extend(_check_tools_env_section_order(root))
+    if integration_env_scope:
+        issues.extend(_check_integration_env_contract(root))
+    if learning_scope:
+        issues.extend(_check_learning_automation_config(root))
+    if agent_automation_scope:
+        issues.extend(_check_agent_automation_config(root))
+    if tooling_repo_scope:
+        issues.extend(_check_tooling_repo_registries(root))
+    if lint_scope:
+        issues.extend(_check_lint_baselines(root))
+        issues.extend(_check_lint_layout(root))
 
     if issues:
         emit_line('Config layout violations detected:')
@@ -1710,7 +1865,7 @@ def main() -> int:
             ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
             ' tools env section order and local-env pointer keys preserved. Use shared defaults modules'
-            ' for work-tracking/docs artifact paths.'
+            ' for work-tracking/docs/openspec artifact paths.'
         )
         return 1
 

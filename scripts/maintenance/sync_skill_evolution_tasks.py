@@ -1,6 +1,6 @@
 """Sync ranked skill opportunities into control-plane work-item backlog.
 
-The command consumes `var/artifacts/skills/opportunities.json` and transforms
+The command consumes the latest skill opportunity report and transforms
 top-ranked signals into actionable work items with dedupe/reactivation logic:
 1. Create new tasks for high-score opportunities with no existing task.
 2. Reopen done tasks when the same opportunity resurfaces.
@@ -33,6 +33,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_MARKDOWN
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.root import repo_root
@@ -817,8 +818,8 @@ def _build_task_spec(opportunity: Dict[str, object], task_id: str) -> Dict[str, 
 def _candidate_files(skill_name: str) -> List[str]:
     """Return candidate file list for the generated task."""
     files = [
-        'var/artifacts/skills/opportunities.json',
-        'var/artifacts/skills/opportunities.md',
+        SKILLS_OPPORTUNITIES_JSON,
+        SKILLS_OPPORTUNITIES_MARKDOWN,
     ]
     if skill_name and _is_skill_name(skill_name):
         files.extend(

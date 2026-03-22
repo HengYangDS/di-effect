@@ -22,6 +22,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
@@ -38,7 +39,7 @@ _DEFAULTS = SimpleNamespace(
     env_file=TOOLS_ENV_LOCAL_REL,
     project_name='di-effect-autonomy',
     services='runtime,gate-dev,gate-ci,gate-docs,gate-security',
-    report_path='var/artifacts/autonomy/runtime_process_inventory.json',
+    report_path=AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON,
     docker_timeout_seconds=30,
     max_processes_per_service=200,
     require_running=True,

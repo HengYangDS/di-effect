@@ -270,3 +270,34 @@ def test_run_ty_command_with_windows_batches_combines_results(monkeypatch, tmp_p
     assert len(calls) == 2
     assert code == 1
     assert [item['path'] for item in diagnostics] == targets
+
+
+def test_run_ty_command_with_target_batches_groups_by_package(monkeypatch, tmp_path):
+    calls = []
+
+    monkeypatch.setattr(
+        run_ty,
+        '_run_ty_command_with_windows_batches',
+        lambda **kwargs: calls.append(list(kwargs['targets'])) or (0, []),
+    )
+
+    code, diagnostics = run_ty._run_ty_command_with_target_batches(  # noqa: SLF001
+        executable='/usr/bin/ty',
+        root=tmp_path,
+        targets=[
+            'packages/di-effect-cli/src/di_effect_cli/app.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/defaults.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/more.py',
+        ],
+        env={},
+    )
+
+    assert code == 0
+    assert diagnostics == []
+    assert calls == [
+        ['packages/di-effect-cli/src/di_effect_cli/app.py'],
+        [
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/defaults.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/more.py',
+        ],
+    ]

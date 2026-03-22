@@ -24,6 +24,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_PROCESS_LIFECYCLE_AUDIT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_PROCESS_LIFECYCLE_AUDIT_MARKDOWN
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -35,8 +37,8 @@ from scripts.maintenance.autonomy_service_registry import MANAGED_PROCESS_LIFECY
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    output_json_path='var/artifacts/autonomy/process_lifecycle_audit.json',
-    output_markdown_path='var/artifacts/autonomy/process_lifecycle_audit.md',
+    output_json_path=AUTONOMY_PROCESS_LIFECYCLE_AUDIT_JSON,
+    output_markdown_path=AUTONOMY_PROCESS_LIFECYCLE_AUDIT_MARKDOWN,
     include_tests=True,
     strict=False,
 )

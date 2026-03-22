@@ -26,7 +26,21 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_ARTIFACTS_ROOT
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DECISION_SPECS_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DIFF_VALIDATION_REPORT_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_EVENTS_JSONL
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LATEST_CYCLE_JSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_MEMORY_LOG_JSONL
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_VERIFY_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON
+from di_effect_tooling.repo.opportunity_defaults import (
+    REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN,
+)
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_GRAPH_INDEX_JSON
+from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
+from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -47,13 +61,13 @@ _DEFAULTS = SimpleNamespace(
     stage='full',
     verify_mode='fast',
     executor_mode='full',
-    artifact_root='var/artifacts/autonomy',
-    decision_specs_path='var/artifacts/autonomy/decision_specs.json',
-    verify_report_path='var/artifacts/autonomy/verify_report.json',
-    cycle_report_path='var/artifacts/autonomy/latest_cycle.json',
-    events_log_path='var/artifacts/autonomy/events.jsonl',
+    artifact_root=AUTONOMY_ARTIFACTS_ROOT,
+    decision_specs_path=AUTONOMY_DECISION_SPECS_JSON,
+    verify_report_path=AUTONOMY_VERIFY_REPORT_JSON,
+    cycle_report_path=AUTONOMY_LATEST_CYCLE_JSON,
+    events_log_path=AUTONOMY_EVENTS_JSONL,
     memory_db_path='var/tools/autonomy/memory/autonomy_memory.sqlite',
-    memory_log_path='var/artifacts/autonomy/memory_log.jsonl',
+    memory_log_path=AUTONOMY_MEMORY_LOG_JSONL,
     max_decisions=20,
     max_changed_files=60,
     max_added_lines=1200,
@@ -434,15 +448,11 @@ def _resolve_roles(
 def _role_scout(context: Dict[str, object]) -> Dict[str, object]:
     """Discover opportunities and write scout artifact references."""
     artifacts = {
-        'refactor_opportunities': 'var/artifacts/refactor/opportunities.json',
-        'refactor_graph_index': 'var/artifacts/refactor/graph_index.json',
-        'abstraction_recommendations_json': (
-            'var/artifacts/refactor/abstraction_recommendations.json'
-        ),
-        'abstraction_recommendations_markdown': (
-            'var/artifacts/refactor/abstraction_recommendations.md'
-        ),
-        'skill_opportunities': 'var/artifacts/skills/opportunities.json',
+        'refactor_opportunities': REFACTOR_OPPORTUNITIES_JSON,
+        'refactor_graph_index': REFACTOR_GRAPH_INDEX_JSON,
+        'abstraction_recommendations_json': REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON,
+        'abstraction_recommendations_markdown': REFACTOR_ABSTRACTION_RECOMMENDATIONS_MARKDOWN,
+        'skill_opportunities': SKILLS_OPPORTUNITIES_JSON,
     }
     if not bool(context.get('enable_opportunity_discovery', True)):
         return {
@@ -592,7 +602,7 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'ci_pipeline_skipped': bool(skip_ci_pipeline),
         'tests_changed_files_manifest': str(context.get('verifier_changed_files_manifest') or ''),
         'tests_changed_files_count': int(context.get('verifier_changed_files_count') or 0),
-        'diff_validation_report': 'var/artifacts/autonomy/diff_validation_report.json',
+        'diff_validation_report': AUTONOMY_DIFF_VALIDATION_REPORT_JSON,
     }
     _write_json(verify_report_path, payload)
     context['verifier_exit_code'] = int(exit_code)
@@ -806,8 +816,8 @@ def _build_decision_specs(
     """Build a unified decision-spec backlog from refactor + skill opportunities."""
     specs: List[Dict[str, object]] = []
     source_counts = {'refactor': 0, 'skills': 0}
-    refactor = _load_json(root / 'var/artifacts/refactor/opportunities.json')
-    skill = _load_json(root / 'var/artifacts/skills/opportunities.json')
+    refactor = _load_json(root / REFACTOR_OPPORTUNITIES_JSON)
+    skill = _load_json(root / SKILLS_OPPORTUNITIES_JSON)
     ref_rows = refactor.get('opportunities')
     if isinstance(ref_rows, list):
         for item in ref_rows:
