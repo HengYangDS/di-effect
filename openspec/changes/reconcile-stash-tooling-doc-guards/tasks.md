@@ -3,7 +3,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 1/4 completed
+- Progress: 2/4 completed
 - Last Updated: 2026-03-26
 
 ## Change Preparation
@@ -16,6 +16,8 @@
   dropping current `dev` content.
 - [ ] 1.2 Preserve current `packages/` owners where the stash snapshot is older than
   the landed implementation.
+- [ ] 1.3 Restore remaining stash-held example/doc artifacts that were deleted from the
+  current tree but still need reconciliation review.
 
 ## Validation
 
