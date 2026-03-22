@@ -884,6 +884,8 @@ All Docs
    ../ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF
    ../ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP
    ../ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK
+   ../ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL
+   ../ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES

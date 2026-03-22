@@ -25,7 +25,7 @@
         "stdio",
         "--read-only",
         "--store-path",
-        "C:/Users/Administrator/projects/di-effect/var/tools/mcp/docs"
+        "<REPO_ROOT>/var/tools/mcp/docs"
       ],
       "_meta": {
         "description": "Grounded local docs MCP command (stdio, read-only).",

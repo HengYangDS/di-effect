@@ -20,7 +20,7 @@ DI_EFFECT_IT_MYSQL_PORT=3306
 
 Note: If required MySQL env vars are missing, the demo attempts to load
 `.config/env/integration/.env.integration.local` (fallback
-`.config/env/integration/.env.integration.example`, then repo root `.env.integration.*`).
+`.config/env/integration/.env.integration.example`).
 
 Optional DolphinDB:
 

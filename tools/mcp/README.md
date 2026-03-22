@@ -26,6 +26,8 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
   Path: `tools/mcp/mcp*.example.json`.
   Includes `mcp.example.json` (base template), `mcp.shared.example.json` (shared overlay),
   and all segment/profile overlay examples.
+  These example files use platform-neutral placeholder tokens (for example `<REPO_ROOT>`,
+  `<MCP_PYTHON_EXECUTABLE>`) and must not contain machine-specific absolute paths.
 - Default MCP runtime requirements.
   Path: `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`.
 - Repo overrides (server names + repo package list).

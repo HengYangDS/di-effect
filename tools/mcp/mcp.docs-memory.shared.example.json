@@ -25,7 +25,7 @@
         "stdio",
         "--read-only",
         "--store-path",
-        "C:/Users/Administrator/projects/di-effect/var/tools/mcp/docs"
+        "<REPO_ROOT>/var/tools/mcp/docs"
       ],
       "_meta": {
         "description": "Grounded local docs MCP command (stdio, read-only).",
@@ -66,7 +66,7 @@
         "@j0hanz/memory-mcp@1.7.0"
       ],
       "env": {
-        "MEMORY_DB_PATH": "C:/Users/Administrator/projects/di-effect/var/tools/mcp/memory/memory.db"
+        "MEMORY_DB_PATH": "<MEMORY_DB_PATH>"
       },
       "_meta": {
         "description": "Local SQLite persistent memory for offline and low-latency workflows.",

@@ -1,7 +1,7 @@
 # Guides - Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-03-21
+- **Last Updated**: 2026-03-22
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
@@ -55,3 +55,7 @@ the parent file as the entry point.
   roadmap for runtime boundary, scheduler strategy, and performance modernization.
 - [Temporal Runtime Playbook](20_TEMPORAL_MIGRATION_PLAYBOOK.md): Temporal-first runtime model,
   control commands, recovery protocol, and scaling guidance.
+- [Documentation Operating Model](21_DOCUMENTATION_OPERATING_MODEL.md): reusable repo-wide
+  documentation operating model for human + Agent systems.
+- [Documentation System Adoption Contract](22_DOCUMENTATION_SYSTEM_ADOPTION.md): project-level
+  canonical adoption and sedimentation contract for the documentation system.

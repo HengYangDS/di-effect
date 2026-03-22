@@ -30,11 +30,33 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_DUAL_TRACK_RECONCILE_POLICY_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_POLICY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from scripts.run.policy import change_flags as policy_change_flags
 from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import constants as policy_constants
@@ -780,16 +802,32 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     if work_tracking_lock_strict_readiness:
         work_tracking_control_plane_lock_command.append('--strict-readiness')
+    work_tracking_default_source = default_master_provider()
+    work_tracking_default_target = default_adapter_provider(work_tracking_default_source)
+    work_tracking_reconcile_source = str(
+        get_env(
+            _POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV,
+            default=work_tracking_default_source,
+        )
+        or work_tracking_default_source
+    )
+    work_tracking_reconcile_target = str(
+        get_env(
+            _POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV,
+            default=work_tracking_default_target,
+        )
+        or work_tracking_default_target
+    )
     work_tracking_reconcile_command = [
         sys.executable,
         '-m',
         'scripts.run.run_work_tracking_dual_track_reconcile',
         '--source-provider',
-        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab') or 'gitlab'),
+        work_tracking_reconcile_source,
         '--target-provider',
-        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack') or 'youtrack'),
+        work_tracking_reconcile_target,
         '--output-json',
-        'var/artifacts/work_tracking/dual_track_reconcile.policy.json',
+        WORK_TRACKING_DUAL_TRACK_RECONCILE_POLICY_JSON,
     ]
     if get_env_bool(_POLICY_WORK_TRACKING_RECONCILE_EXIT_ON_DRIFT_ENV, default=True):
         work_tracking_reconcile_command.append('--exit-on-drift')
@@ -806,25 +844,25 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_stability_daily_index = str(
         get_env(
             _POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX_ENV,
-            default='var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+            default=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
         )
-        or 'var/artifacts/work_tracking/reconcile_daily/index.ndjson'
+        or WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
     )
     work_tracking_stability_output_json = str(
         get_env(
             _POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON_ENV,
-            default='var/artifacts/work_tracking/stability_window.policy.json',
+            default=WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON,
         )
-        or 'var/artifacts/work_tracking/stability_window.policy.json'
+        or WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON
     )
     work_tracking_stability_command = [
         sys.executable,
         '-m',
         'scripts.run.run_work_tracking_stability_window',
         '--source-provider',
-        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab') or 'gitlab'),
+        work_tracking_reconcile_source,
         '--target-provider',
-        str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack') or 'youtrack'),
+        work_tracking_reconcile_target,
         '--required-runs',
         str(work_tracking_stability_required_runs),
         '--max-allowed-drift',
@@ -849,30 +887,30 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_master_switch_primary = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_ENV,
-            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack')),
+            default=work_tracking_reconcile_source,
         )
-        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack'))
+        or work_tracking_reconcile_source
     )
     work_tracking_master_switch_secondary = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_ENV,
-            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab')),
+            default=work_tracking_reconcile_target,
         )
-        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab'))
+        or work_tracking_reconcile_target
     )
     work_tracking_master_switch_env_file = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV,
-            default='.config/env/tools/.env.tools.local',
+            default=TOOLS_ENV_LOCAL_REL,
         )
-        or '.config/env/tools/.env.tools.local'
+        or TOOLS_ENV_LOCAL_REL
     )
     work_tracking_master_switch_output_json = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON_ENV,
-            default='var/artifacts/work_tracking/master_switch_drill.policy.json',
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_POLICY_JSON,
         )
-        or 'var/artifacts/work_tracking/master_switch_drill.policy.json'
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_POLICY_JSON
     )
     work_tracking_master_switch_command = [
         sys.executable,
@@ -940,30 +978,30 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_snapshot_artifact_root = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV,
-            default='var/artifacts/work_tracking/master_switch_drill/runs',
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR,
         )
-        or 'var/artifacts/work_tracking/master_switch_drill/runs'
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
     )
     work_tracking_snapshot_archive_dir = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV,
-            default='var/artifacts/work_tracking/master_switch_drill/archive',
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR,
         )
-        or 'var/artifacts/work_tracking/master_switch_drill/archive'
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR
     )
     work_tracking_snapshot_latest_output_json = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV,
-            default='var/artifacts/work_tracking/master_switch_drill/latest.policy.json',
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON,
         )
-        or 'var/artifacts/work_tracking/master_switch_drill/latest.policy.json'
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON
     )
     work_tracking_snapshot_index_file = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
-            default='var/artifacts/work_tracking/master_switch_drill/index.policy.ndjson',
+            default=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON,
         )
-        or 'var/artifacts/work_tracking/master_switch_drill/index.policy.ndjson'
+        or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_POLICY_NDJSON
     )
     work_tracking_master_switch_snapshot_command = [
         sys.executable,
@@ -1022,44 +1060,44 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_ops_cycle_source = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV,
-            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack')),
+            default=work_tracking_reconcile_source,
         )
-        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_TARGET_ENV, default='youtrack'))
+        or work_tracking_reconcile_source
     )
     work_tracking_ops_cycle_target = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_TARGET_ENV,
-            default=str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab')),
+            default=work_tracking_reconcile_target,
         )
-        or str(get_env(_POLICY_WORK_TRACKING_RECONCILE_SOURCE_ENV, default='gitlab'))
+        or work_tracking_reconcile_target
     )
     work_tracking_ops_cycle_env_file = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV,
-            default='.config/env/tools/.env.tools.local',
+            default=TOOLS_ENV_LOCAL_REL,
         )
-        or '.config/env/tools/.env.tools.local'
+        or TOOLS_ENV_LOCAL_REL
     )
     work_tracking_ops_cycle_output_json = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_OUTPUT_JSON_ENV,
-            default='var/artifacts/work_tracking/ops_cycle/latest.policy.json',
+            default=WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON,
         )
-        or 'var/artifacts/work_tracking/ops_cycle/latest.policy.json'
+        or WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON
     )
     work_tracking_ops_cycle_archive_dir = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR_ENV,
-            default='var/artifacts/work_tracking/ops_cycle/archive/policy',
+            default=WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR,
         )
-        or 'var/artifacts/work_tracking/ops_cycle/archive/policy'
+        or WORK_TRACKING_OPS_CYCLE_ARCHIVE_POLICY_DIR
     )
     work_tracking_ops_cycle_index_file = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_INDEX_FILE_ENV,
-            default='var/artifacts/work_tracking/ops_cycle/index.policy.ndjson',
+            default=WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON,
         )
-        or 'var/artifacts/work_tracking/ops_cycle/index.policy.ndjson'
+        or WORK_TRACKING_OPS_CYCLE_INDEX_POLICY_NDJSON
     )
     work_tracking_ops_cycle_stability_required_runs = _env_int(
         _POLICY_WORK_TRACKING_OPS_CYCLE_STABILITY_REQUIRED_RUNS_ENV,

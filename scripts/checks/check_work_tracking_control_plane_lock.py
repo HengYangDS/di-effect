@@ -28,8 +28,10 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
 from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
@@ -41,8 +43,8 @@ from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT = 'var/artifacts/work_tracking/control_plane_lock_check.json'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT = WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON
 YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'
 YOUTRACK_URL_ENV = 'DI_EFFECT_YOUTRACK_URL'
 YOUTRACK_MCP_AUTH_ENV = 'YOUTRACK_MCP_AUTH_HEADER'

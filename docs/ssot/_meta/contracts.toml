@@ -28,6 +28,28 @@ max_heading_level = 4
 warn_only = false
 
 [[contracts]]
+name = "repo-co-located"
+level = "L2"
+patterns = [
+  "openspec/**/*.md",
+  "skills/**/*.md",
+  "tools/**/*.md",
+  "examples/**/*.md",
+  "resources/**/*.md",
+  "scripts/**/*.md",
+  ".config/**/*.md",
+  ".github/*.md",
+  ".github/**/*.md",
+  ".gitlab/*.md",
+  ".gitlab/**/*.md",
+  "packages/**/*.md",
+]
+required_fields = []
+h1_required = true
+max_heading_level = 6
+warn_only = false
+
+[[contracts]]
 name = "docs-standard"
 level = "L2"
 patterns = ["docs/**/*.md"]

@@ -58,6 +58,9 @@ services:
       POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD:-temporal}
       POSTGRES_SEEDS: temporal-postgres
       DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/docker.yaml
+      SKIP_DEFAULT_NAMESPACE_CREATION: "false"
+      DEFAULT_NAMESPACE: ${TEMPORAL_NAMESPACE:-di-effect}
+      DEFAULT_NAMESPACE_RETENTION: ${TEMPORAL_NAMESPACE_RETENTION:-168h}
     ports:
     - ${TEMPORAL_GRPC_PORT:-7233}:7233
 
@@ -80,6 +83,9 @@ services:
     depends_on:
       temporal:
         condition: service_started
+    environment:
+      TEMPORAL_WORKER_HEARTBEAT_PATH: ${TEMPORAL_WORKER_HEARTBEAT_PATH:-var/artifacts/autonomy/temporal_worker_heartbeat.json}
+      TEMPORAL_WORKER_HEARTBEAT_SECONDS: ${TEMPORAL_WORKER_HEARTBEAT_SECONDS:-15}
     command:
     - /bin/bash
     - -lc
@@ -88,9 +94,11 @@ services:
       pip install --user "temporalio>=1.8,<2";
       python -m scripts.maintenance.run_temporal_worker
       --address "${TEMPORAL_WORKER_ADDRESS:-temporal:7233}"
-      --namespace "${TEMPORAL_NAMESPACE:-default}"
+      --namespace "${TEMPORAL_NAMESPACE:-di-effect}"
       --task-queue "${TEMPORAL_TASK_QUEUE:-di-effect-command}"
       --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS:-3600}"
+      --heartbeat-path "${TEMPORAL_WORKER_HEARTBEAT_PATH:-var/artifacts/autonomy/temporal_worker_heartbeat.json}"
+      --heartbeat-seconds "${TEMPORAL_WORKER_HEARTBEAT_SECONDS:-15}"
 
 volumes:
   temporal_postgres_data: {}

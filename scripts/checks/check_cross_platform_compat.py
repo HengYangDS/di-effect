@@ -33,6 +33,9 @@ from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
@@ -60,10 +63,16 @@ from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES
 from di_effect_tooling.repo.cross_platform_compat_policy import (
@@ -97,6 +106,10 @@ def _compile_doc_regex(pattern: str, *, label: str) -> re.Pattern:
 
 def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
     """Build runtime rules from policy constants."""
+    absolute_path_patterns = tuple(
+        _compile_doc_regex(pattern, label='paths.disallowed_absolute_path_patterns')
+        for pattern in CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS
+    )
     platform_agnostic_patterns = tuple(
         _compile_regex(pattern, label='content.platform_agnostic_ci_patterns')
         for pattern in CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS
@@ -110,11 +123,14 @@ def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
         'config_path': config_path,
         'scan_suffixes': CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES,
         'root_scan_globs': CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS,
+        'scan_ignore_prefixes': CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES,
         'bash_shebang': _compile_doc_regex(
             CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX,
             label='shebang.regex',
         ),
         'shebang_guard_prefixes': CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES,
+        'absolute_path_patterns': absolute_path_patterns,
+        'absolute_path_allow_exact_paths': CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS,
         'legacy_literal_fixes': CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS,
         'legacy_allow_prefixes': CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES,
         'legacy_allow_exact_paths': CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS,
@@ -178,6 +194,12 @@ def _iter_scan_paths(
         if path in seen:
             continue
         seen.add(path)
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if any(rel.startswith(prefix) for prefix in active['scan_ignore_prefixes']):
+            continue
         ordered.append(path)
     return sorted(ordered)
 
@@ -209,6 +231,17 @@ def _collect_file_issues(
 
     lines = content.splitlines()
     issues: List[str] = []
+
+    absolute_allow_paths = set(active['absolute_path_allow_exact_paths'])
+    if rel_path not in absolute_allow_paths:
+        for line_no, line in enumerate(lines, 1):
+            for pattern in active['absolute_path_patterns']:
+                if pattern.search(line):
+                    issues.append(
+                        f'{rel_path}:{line_no} contains machine-specific absolute path '
+                        '(use placeholders or repo-relative paths)'
+                    )
+                    break
 
     if rel_path.startswith('.config/ci/') and rel_path.endswith('.sh.template'):
         issues.append(

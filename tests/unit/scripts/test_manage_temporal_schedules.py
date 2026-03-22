@@ -58,6 +58,8 @@ def test_resolve_schedule_specs_external_discovery_disables_inline_scout():
     cycle_command = list(cycle.get('command') or [])
     discovery_command = list(discovery.get('command') or [])
     assert '--disable-opportunity-discovery' in cycle_command
+    assert '--disable-scout-role' in cycle_command
+    assert '--disable-curator-role' not in cycle_command
     assert '--stage' in discovery_command
     assert 'scout' in discovery_command
     assert int(discovery.get('every_minutes') or 0) == 240
@@ -106,11 +108,24 @@ def test_build_temporal_schedule_sets_workflow_id():
     ):
         pytest.skip('temporalio schedule types unavailable')
     args = _args()
-    spec = {'job_name': 'learning_tune', 'every_minutes': 10, 'command': ['python', '-m', 'x']}
+    spec = module._schedule_spec(  # noqa: SLF001
+        args=args,
+        job_name='learning_tune',
+        every_minutes=10,
+        command=['python', '-m', 'x'],
+        workflow_name='di-effect.learning-tune',
+    )
     schedule = module._build_temporal_schedule(args=args, spec=spec)  # noqa: SLF001
     assert schedule.action.id == 'di-effect-autonomy-learning-tune-workflow'
     assert schedule.policy.overlap == module.ScheduleOverlapPolicy.SKIP
     assert schedule.policy.catchup_window == timedelta(seconds=1)
+    assert schedule.action.run_timeout is not None
+    assert schedule.action.task_timeout is not None
+    assert schedule.action.memo.get('job_name') == 'learning_tune'
+    assert schedule.action.static_summary.startswith('[general]')
+    retry_policy = schedule.action.retry_policy
+    assert retry_policy is not None
+    assert int(retry_policy.maximum_attempts) >= 1
 
 
 def test_build_cycle_command_uses_stage_flag():
@@ -130,6 +145,24 @@ def test_build_cycle_command_includes_executor_mode():
     assert '--disable-opportunity-discovery' not in command
 
 
+def test_build_cycle_command_can_disable_curator_role():
+    args = _args(cycle_executor_mode='full')
+    command = module._build_cycle_command(args, disable_curator_role=True)  # noqa: SLF001
+    assert '--disable-curator-role' in command
+
+
+def test_resolve_schedule_specs_learning_lane_disables_inline_curator():
+    args = _args(
+        temporal_jobs='single-agent-cycle,learning-tune',
+        cycle_executor_mode='full',
+        enable_learning=True,
+    )
+    specs, _ignored = module._resolve_schedule_specs(args)  # noqa: SLF001
+    cycle = specs[0]
+    cycle_command = list(cycle.get('command') or [])
+    assert '--disable-curator-role' in cycle_command
+
+
 def test_resolve_catchup_window_seconds_zero_disables_backfill():
     args = _args(execution_timeout_seconds=1200, catchup_window_seconds=0)
     resolved = module._resolve_catchup_window_seconds(args=args, every_minutes=60)  # noqa: SLF001
@@ -145,3 +178,37 @@ def test_resolve_catchup_window_seconds_uses_explicit_value():
 def test_resolve_cycle_executor_mode_rejects_invalid_value():
     with pytest.raises(module.typer.BadParameter):
         module._resolve_cycle_executor_mode('invalid')  # noqa: SLF001
+
+
+def test_resolve_schedule_workflow_name_from_template():
+    args = _args(workflow_name='di-effect.{job_name}')
+    resolved = module._resolve_schedule_workflow_name(  # noqa: SLF001
+        args=args,
+        job_name='learning_tune',
+    )
+    assert resolved == 'di-effect.learning-tune'
+
+
+def test_resolve_schedule_workflow_name_legacy_command_maps_to_job():
+    args = _args(workflow_name='di-effect.command')
+    resolved = module._resolve_schedule_workflow_name(  # noqa: SLF001
+        args=args,
+        job_name='opportunity-discovery',
+    )
+    assert resolved == 'di-effect.opportunity-discovery'
+
+
+def test_schedule_spec_embeds_temporal_contract():
+    args = _args(execution_timeout_seconds=1800)
+    spec = module._schedule_spec(  # noqa: SLF001
+        args=args,
+        job_name='opportunity-discovery',
+        every_minutes=120,
+        command=['python', '-m', 'x'],
+        workflow_name='di-effect.opportunity-discovery',
+    )
+    contract = dict(spec.get('temporal_contract') or {})
+    assert int(contract.get('run_timeout_seconds', 0)) >= 1800
+    assert int(contract.get('task_timeout_seconds', 0)) > 0
+    retry = dict(contract.get('retry') or {})
+    assert int(retry.get('maximum_attempts', 0)) >= 1

@@ -32,6 +32,7 @@ from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 
@@ -40,7 +41,7 @@ from di_effect_tooling.work_tracking.provider import resolve_work_provider_statu
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_ENV_FILE = Path('.config/env/tools/.env.tools.local')
+DEFAULT_ENV_FILE = Path(TOOLS_ENV_LOCAL_REL)
 DEFAULT_COMPOSE_FILE = Path('tools/youtrack/docker-compose.youtrack.yml')
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')

@@ -2,16 +2,16 @@
   "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json. Template MCP config for di-effect (replace placeholders). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
   "mcpServers": {
     "di-effect-ssot": {
-      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "command": "<MCP_PYTHON_EXECUTABLE>",
       "args": [
         "-u",
         "-m",
         "di_effect_tooling.mcp.servers.ssot",
         "--root",
-        "C:/Users/Administrator/projects/di-effect"
+        "<REPO_ROOT>"
       ],
       "env": {
-        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+        "PYTHONPATH": "<REPO_PYTHONPATH>"
       },
       "_meta": {
         "description": "SSOT/rules search and read utilities.",
@@ -19,16 +19,16 @@
       }
     },
     "di-effect-runbook": {
-      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "command": "<MCP_PYTHON_EXECUTABLE>",
       "args": [
         "-u",
         "-m",
         "di_effect_tooling.mcp.servers.runbook",
         "--root",
-        "C:/Users/Administrator/projects/di-effect"
+        "<REPO_ROOT>"
       ],
       "env": {
-        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+        "PYTHONPATH": "<REPO_PYTHONPATH>"
       },
       "_meta": {
         "description": "Runbook registry search utilities.",
@@ -36,16 +36,16 @@
       }
     },
     "di-effect-agents": {
-      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "command": "<MCP_PYTHON_EXECUTABLE>",
       "args": [
         "-u",
         "-m",
         "di_effect_tooling.mcp.servers.agents",
         "--root",
-        "C:/Users/Administrator/projects/di-effect"
+        "<REPO_ROOT>"
       ],
       "env": {
-        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+        "PYTHONPATH": "<REPO_PYTHONPATH>"
       },
       "_meta": {
         "description": "Agent coordination bridge.",
@@ -53,16 +53,16 @@
       }
     },
     "openspec": {
-      "command": "C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe",
+      "command": "<MCP_PYTHON_EXECUTABLE>",
       "args": [
         "-u",
         "-m",
         "di_effect_tooling.mcp.servers.spec_native",
         "--root",
-        "C:/Users/Administrator/projects/di-effect"
+        "<REPO_ROOT>"
       ],
       "env": {
-        "PYTHONPATH": "C:/Users/Administrator/projects/di-effect/packages/di-effect-tooling/src"
+        "PYTHONPATH": "<REPO_PYTHONPATH>"
       },
       "_meta": {
         "description": "Native OpenSpec CLI bridge.",

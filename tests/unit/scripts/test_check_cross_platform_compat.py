@@ -35,6 +35,41 @@ def test_collect_file_issues_flags_platform_agnostic_ci_alias_only_claim(tmp_pat
     assert any('platform-agnostic wording' in issue for issue in issues)
 
 
+def test_collect_file_issues_flags_machine_specific_absolute_paths(tmp_path: Path):
+    path = tmp_path / 'docs' / 'MIGRATION.md'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    windows_path = 'C:/' + 'Users/alice/projects/di-effect'
+    path.write_text(f'Local checkout path: {windows_path}\n', encoding='utf-8')
+
+    issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
+    assert any('machine-specific absolute path' in issue for issue in issues)
+
+
+def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_path: Path):
+    path = tmp_path / '.config' / 'ci' / 'cross-platform-compat.toml'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    windows_path = 'C:/' + 'Users/alice/projects/di-effect'
+    path.write_text(f'demo = "{windows_path}"\n', encoding='utf-8')
+
+    issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
+    assert not any('machine-specific absolute path' in issue for issue in issues)
+
+
+def test_collect_issues_ignores_generated_prefixes(tmp_path: Path):
+    path = (
+        tmp_path / 'docs' / '_build' / '_sources' / 'local-first-decoupling-blueprint' / 'note.md.txt'
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    windows_path = 'C:/' + 'Users/alice/projects/di-effect'
+    path.write_text(f'Generated note contains: {windows_path}\n', encoding='utf-8')
+
+    issues = check_cross_platform_compat._collect_issues(  # noqa: SLF001
+        tmp_path,
+        candidates=[path],
+    )
+    assert issues == []
+
+
 def test_collect_file_issues_requires_dual_platform_gitleaks_hints(tmp_path: Path):
     path = tmp_path / 'scripts' / 'run' / 'run_gitleaks_local.py'
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 import subprocess
 from types import SimpleNamespace
 
@@ -63,3 +64,42 @@ def test_run_shell_command_activity_impl_failed_reason(monkeypatch, tmp_path) ->
     assert result['reason'] == 'command_failed'
     assert int(result['exit_code']) == 2
     assert bool(result['timed_out']) is False
+
+
+def test_resolve_heartbeat_path_uses_repo_root(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    resolved = module._resolve_heartbeat_path('var/artifacts/autonomy/worker.json')  # noqa: SLF001
+    assert resolved == tmp_path / 'var' / 'artifacts' / 'autonomy' / 'worker.json'
+
+
+def test_write_worker_heartbeat_writes_json(tmp_path) -> None:
+    path = tmp_path / 'heartbeat.json'
+    module._write_worker_heartbeat(  # noqa: SLF001
+        path=path,
+        address='temporal:7233',
+        namespace='di-effect',
+        task_queue='di-effect-command',
+        state='running',
+    )
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    assert payload['state'] == 'running'
+    assert payload['address'] == 'temporal:7233'
+    assert payload['namespace'] == 'di-effect'
+    assert payload['task_queue'] == 'di-effect-command'
+    assert str(payload['generated_at']).endswith('Z')
+
+
+def test_build_retryable_failure_exception_for_timeout(monkeypatch) -> None:
+    monkeypatch.setattr(module, '_TemporalApplicationError', None)
+    exc = module._build_retryable_failure_exception(  # noqa: SLF001
+        {'status': 'failed', 'reason': 'command_timed_out'}
+    )
+    assert isinstance(exc, RuntimeError)
+    assert 'retryable workflow failure' in str(exc)
+
+
+def test_build_retryable_failure_exception_ignores_non_retryable_reason() -> None:
+    exc = module._build_retryable_failure_exception(  # noqa: SLF001
+        {'status': 'failed', 'reason': 'command_failed'}
+    )
+    assert exc is None

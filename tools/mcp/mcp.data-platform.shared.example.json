@@ -40,7 +40,7 @@
       "args": [
         "mcp-server-motherduck==1.0.2",
         "--db-path",
-        "C:/data/analytics.duckdb"
+        "<DUCKDB_PATH>"
       ],
       "env": {
         "MOTHERDUCK_TOKEN": "replace_with_motherduck_token"

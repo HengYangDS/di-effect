@@ -15,6 +15,13 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 - Runtime env templates must be `.env` files only.
 - Do not place `environment.yml` or other tooling manifests here (enforced by
   `scripts.checks.check_config_layout`).
+- Every committed `.env.*.example` must have a matching untracked `.env.*.local`.
+- For integration stack, `.config/env/integration/.env.integration.example` is the env SSOT for
+  `tools/integration/docker-compose.integration.yml` variable references.
+- For tools stack, `.config/env/tools/.env.tools.example` is the env SSOT for
+  `tools/**/docker-compose*.yml|yaml` variable references.
+- Python source files must reference runtime env paths via `di_effect_tooling.repo.env`
+  constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
 
 ---
 
@@ -27,9 +34,13 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 
 ## Files
 
-- Integration template: `.config/env/integration/.env.integration.example` (copy to
-  `.config/env/integration/.env.integration.local`).
-- Integration notes: `.config/env/integration/README.md`.
-- Tools template: `.config/env/tools/.env.tools.example` (copy to
-  `.config/env/tools/.env.tools.local`).
-- Tools notes: `.config/env/tools/README.md`.
+1. Integration template:
+   `.config/env/integration/.env.integration.example`
+   -> local override: `.config/env/integration/.env.integration.local`
+1. Integration notes: `.config/env/integration/README.md`
+1. Tools template:
+   `.config/env/tools/.env.tools.example`
+   -> local override: `.config/env/tools/.env.tools.local`
+1. Tools notes: `.config/env/tools/README.md`
+
+Local files are ignored by git and should be created per developer machine only.

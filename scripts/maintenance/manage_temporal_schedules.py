@@ -12,6 +12,7 @@ from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -25,6 +26,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_orchestration import temporal_autonomy as temporal_domain
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -39,6 +41,7 @@ try:  # pragma: no cover - runtime dependency
     from temporalio.client import SchedulePolicy
     from temporalio.client import ScheduleSpec
     from temporalio.client import ScheduleState
+    from temporalio.common import RetryPolicy
 except Exception:  # pragma: no cover - runtime dependency
     Client = None
     Schedule = None
@@ -48,43 +51,29 @@ except Exception:  # pragma: no cover - runtime dependency
     SchedulePolicy = None
     ScheduleSpec = None
     ScheduleState = None
+    RetryPolicy = None
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-KNOWN_JOB_NAMES = (
-    'single-agent-cycle',
-    'opportunity-discovery',
-    'learning-tune',
-    'learning-ingest',
-    'learning-memory-maintenance',
-)
-UNSUPPORTED_JOB_NAMES = ('single-agent-cycle-once',)
-DEFAULT_ENABLED_JOB_NAMES = (
-    'single-agent-cycle',
-    'opportunity-discovery',
-    'learning-tune',
-    'learning-ingest',
-    'learning-memory-maintenance',
-)
-_JOB_NAME_ALIASES = {
-    'single_agent_cycle': 'single-agent-cycle',
-    'single_agent_cycle_once': 'single-agent-cycle-once',
-    'opportunity_discovery': 'opportunity-discovery',
-    'learning_tune': 'learning-tune',
-    'learning_ingest': 'learning-ingest',
-    'learning_memory_maintenance': 'learning-memory-maintenance',
-}
+KNOWN_JOB_NAMES = temporal_domain.KNOWN_JOB_NAMES
+UNSUPPORTED_JOB_NAMES = temporal_domain.UNSUPPORTED_JOB_NAMES
+DEFAULT_ENABLED_JOB_NAMES = temporal_domain.DEFAULT_ENABLED_JOB_NAMES
+_JOB_NAME_ALIASES = temporal_domain.JOB_NAME_ALIASES
+_JOB_WORKFLOW_NAMES = temporal_domain.JOB_WORKFLOW_NAMES
+_JOB_METADATA = temporal_domain.JOB_METADATA
+_JOB_TEMPORAL_CONTRACTS = temporal_domain.JOB_TEMPORAL_CONTRACTS
+_DEFAULT_WORKFLOW_TEMPLATE = temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
 
 _DEFAULTS = SimpleNamespace(
     action='status',
     address='host.docker.internal:7233',
-    namespace='default',
+    namespace='di-effect',
     task_queue='di-effect-command',
-    workflow_name='di-effect.command',
+    workflow_name=_DEFAULT_WORKFLOW_TEMPLATE,
     schedule_prefix='di-effect-autonomy',
     temporal_jobs=','.join(DEFAULT_ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
     profile='daily',
@@ -276,6 +265,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
             records=records,
             extra_present=extra_present,
             ignored_jobs=ignored_jobs,
+            desired_specs=specs,
             exit_code=2,
         )
 
@@ -298,6 +288,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
             records=records,
             extra_present=extra_present,
             ignored_jobs=ignored_jobs,
+            desired_specs=specs,
             exit_code=1,
         )
 
@@ -331,6 +322,7 @@ def _execute(args: SimpleNamespace) -> Dict[str, object]:
         records=records,
         extra_present=extra_present,
         ignored_jobs=ignored_jobs,
+        desired_specs=specs,
         exit_code=exit_code,
     )
 
@@ -493,24 +485,95 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
     """Build Temporal schedule payload for one managed job."""
     every_minutes = max(1, int(spec.get('every_minutes', 1)))
     job_name = str(spec.get('job_name') or '').strip()
-    workflow_id = '{0}-workflow'.format(_schedule_id(args, job_name))
+    schedule_id = str(spec.get('schedule_id') or _schedule_id(args, job_name)).strip()
+    workflow_id = '{0}-workflow'.format(schedule_id)
+    workflow_name = str(
+        spec.get('workflow_name')
+        or _resolve_schedule_workflow_name(args=args, job_name=job_name)
+    ).strip()
     overlap = _resolve_overlap_policy(str(args.overlap_policy))
     catchup_seconds = _resolve_catchup_window_seconds(args=args, every_minutes=every_minutes)
+    job_metadata = dict(spec.get('metadata') or {})
+    execution_timeout_seconds = max(
+        30, int(spec.get('execution_timeout_seconds', args.execution_timeout_seconds))
+    )
+    temporal_contract = dict(spec.get('temporal_contract') or {})
+    run_timeout_seconds = max(
+        execution_timeout_seconds,
+        int(temporal_contract.get('run_timeout_seconds', execution_timeout_seconds)),
+    )
+    task_timeout_seconds = max(
+        1,
+        int(
+            temporal_contract.get(
+                'task_timeout_seconds',
+                min(120, execution_timeout_seconds),
+            )
+        ),
+    )
     payload = {
         'job_name': job_name,
+        'schedule_id': schedule_id,
+        'workflow_name': workflow_name,
+        'workflow_id': workflow_id,
+        'namespace': str(args.namespace).strip(),
+        'task_queue': str(args.task_queue).strip(),
+        'interval_minutes': every_minutes,
+        'profile': str(args.profile).strip().lower(),
+        'cycle_stage': str(args.cycle_stage).strip().lower(),
+        'verify_mode': str(args.verify_mode).strip().lower(),
+        'cycle_executor_mode': str(getattr(args, 'cycle_executor_mode', '')).strip().lower(),
+        'job_metadata': job_metadata,
         'command': list(spec.get('command') or []),
         'source_command': list(spec.get('command') or []),
         'source_status': 'scheduled_dispatch',
         'submitted_at': _utc_now(),
-        'activity_timeout_seconds': max(30, int(args.execution_timeout_seconds)),
+        'activity_timeout_seconds': execution_timeout_seconds,
+        'temporal_contract': temporal_contract,
     }
+    retry_policy = _build_retry_policy(temporal_contract)
+    static_summary = _build_static_summary(
+        job_name=job_name,
+        every_minutes=every_minutes,
+        job_metadata=job_metadata,
+    )
+    static_details = _build_static_details(
+        job_name=job_name,
+        schedule_id=schedule_id,
+        workflow_name=workflow_name,
+        task_queue=str(args.task_queue).strip(),
+        namespace=str(args.namespace).strip(),
+        every_minutes=every_minutes,
+        execution_timeout_seconds=execution_timeout_seconds,
+        run_timeout_seconds=run_timeout_seconds,
+        task_timeout_seconds=task_timeout_seconds,
+        overlap_policy=str(args.overlap_policy),
+        job_metadata=job_metadata,
+    )
+    memo = _build_schedule_memo(
+        args=args,
+        spec=spec,
+        schedule_id=schedule_id,
+        workflow_id=workflow_id,
+        workflow_name=workflow_name,
+        execution_timeout_seconds=execution_timeout_seconds,
+        run_timeout_seconds=run_timeout_seconds,
+        task_timeout_seconds=task_timeout_seconds,
+        temporal_contract=temporal_contract,
+    )
     return Schedule(
         action=ScheduleActionStartWorkflow(
-            str(args.workflow_name).strip(),
+            workflow_name,
             payload,
             id=workflow_id,
             task_queue=str(args.task_queue).strip(),
-            execution_timeout=timedelta(seconds=max(30, int(args.execution_timeout_seconds))),
+            execution_timeout=timedelta(seconds=execution_timeout_seconds),
+            run_timeout=timedelta(seconds=run_timeout_seconds),
+            task_timeout=timedelta(seconds=task_timeout_seconds),
+            retry_policy=retry_policy,
+            memo=memo,
+            static_summary=static_summary,
+            static_details=static_details,
         ),
         spec=ScheduleSpec(intervals=[ScheduleIntervalSpec(every=timedelta(minutes=every_minutes))]),
         policy=SchedulePolicy(
@@ -519,6 +582,94 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
             pause_on_failure=False,
         ),
         state=ScheduleState(paused=False),
+    )
+
+
+def _build_retry_policy(temporal_contract: Dict[str, object]):
+    """Build Temporal retry policy from resolved contract."""
+    return temporal_domain.build_retry_policy(
+        temporal_contract=temporal_contract,
+        retry_policy_cls=RetryPolicy,
+        timedelta_factory=timedelta,
+    )
+
+
+def _build_schedule_memo(  # noqa: PLR0913
+    *,
+    args: SimpleNamespace,
+    spec: Dict[str, object],
+    schedule_id: str,
+    workflow_id: str,
+    workflow_name: str,
+    execution_timeout_seconds: int,
+    run_timeout_seconds: int,
+    task_timeout_seconds: int,
+    temporal_contract: Dict[str, object],
+) -> Dict[str, Any]:
+    """Build schedule memo metadata for workflow visibility."""
+    return temporal_domain.build_schedule_memo(
+        namespace=str(args.namespace).strip(),
+        task_queue=str(args.task_queue).strip(),
+        profile=str(args.profile).strip().lower(),
+        cycle_stage=str(args.cycle_stage).strip().lower(),
+        verify_mode=str(args.verify_mode).strip().lower(),
+        cycle_executor_mode=str(getattr(args, 'cycle_executor_mode', '')).strip().lower(),
+        overlap_policy=str(args.overlap_policy).strip().lower(),
+        job_name=str(spec.get('job_name') or '').strip(),
+        schedule_id=schedule_id,
+        workflow_id=workflow_id,
+        workflow_name=workflow_name,
+        every_minutes=max(1, int(spec.get('every_minutes', 1))),
+        execution_timeout_seconds=execution_timeout_seconds,
+        run_timeout_seconds=run_timeout_seconds,
+        task_timeout_seconds=task_timeout_seconds,
+        command=list(spec.get('command') or []),
+        metadata=dict(spec.get('metadata') or {}),
+        temporal_contract=temporal_contract,
+    )
+
+
+def _build_static_summary(
+    *,
+    job_name: str,
+    every_minutes: int,
+    job_metadata: Dict[str, str],
+) -> str:
+    """Build static workflow summary for Temporal UI."""
+    return temporal_domain.build_static_summary(
+        job_name=job_name,
+        every_minutes=every_minutes,
+        job_metadata=job_metadata,
+    )
+
+
+def _build_static_details(  # noqa: PLR0913
+    *,
+    job_name: str,
+    schedule_id: str,
+    workflow_name: str,
+    task_queue: str,
+    namespace: str,
+    every_minutes: int,
+    execution_timeout_seconds: int,
+    run_timeout_seconds: int,
+    task_timeout_seconds: int,
+    overlap_policy: str,
+    job_metadata: Dict[str, str],
+) -> str:
+    """Build static workflow details for Temporal UI."""
+    return temporal_domain.build_static_details(
+        job_name=job_name,
+        schedule_id=schedule_id,
+        workflow_name=workflow_name,
+        task_queue=task_queue,
+        namespace=namespace,
+        every_minutes=every_minutes,
+        execution_timeout_seconds=execution_timeout_seconds,
+        run_timeout_seconds=run_timeout_seconds,
+        task_timeout_seconds=task_timeout_seconds,
+        overlap_policy=overlap_policy,
+        job_metadata=job_metadata,
     )
 
 
@@ -554,6 +705,15 @@ def _resolve_catchup_window_seconds(*, args: SimpleNamespace, every_minutes: int
     return configured
 
 
+def _resolve_schedule_workflow_name(*, args: SimpleNamespace, job_name: str) -> str:
+    """Resolve workflow name for one job with backward-compatible template handling."""
+    template = str(getattr(args, 'workflow_name', '') or '').strip() or _DEFAULT_WORKFLOW_TEMPLATE
+    return temporal_domain.resolve_schedule_workflow_name(
+        template=template,
+        job_name=job_name,
+    )
+
+
 def _resolve_schedule_specs(
     args: SimpleNamespace,
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, str]]]:
@@ -571,6 +731,14 @@ def _resolve_schedule_specs(
             ignored_jobs.append({'job_name': name, 'reason': 'unsupported_in_periodic_schedule'})
 
     use_external_discovery = 'opportunity-discovery' in selected_set
+    use_external_learning = bool(args.enable_learning) and any(
+        job in selected_set
+        for job in (
+            'learning-tune',
+            'learning-ingest',
+            'learning-memory-maintenance',
+        )
+    )
 
     if 'single-agent-cycle' in selected_set:
         specs.append(
@@ -581,7 +749,13 @@ def _resolve_schedule_specs(
                 command=_build_cycle_command(
                     args,
                     disable_opportunity_discovery=use_external_discovery,
+                    disable_scout_role=use_external_discovery,
+                    disable_curator_role=use_external_learning,
                 ),
+                workflow_name=_resolve_schedule_workflow_name(
+                    args=args, job_name='single-agent-cycle'
+                ),
+                metadata=dict(_JOB_METADATA.get('single-agent-cycle') or {}),
             )
         )
 
@@ -592,6 +766,10 @@ def _resolve_schedule_specs(
                 job_name='opportunity-discovery',
                 every_minutes=int(getattr(args, 'discovery_minutes', args.learning_minutes)),
                 command=_build_opportunity_discovery_command(args),
+                workflow_name=_resolve_schedule_workflow_name(
+                    args=args, job_name='opportunity-discovery'
+                ),
+                metadata=dict(_JOB_METADATA.get('opportunity-discovery') or {}),
             )
         )
 
@@ -603,6 +781,10 @@ def _resolve_schedule_specs(
                     job_name='learning-tune',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_tune_command(),
+                    workflow_name=_resolve_schedule_workflow_name(
+                        args=args, job_name='learning-tune'
+                    ),
+                    metadata=dict(_JOB_METADATA.get('learning-tune') or {}),
                 )
             )
         if 'learning-ingest' in selected_set:
@@ -612,6 +794,10 @@ def _resolve_schedule_specs(
                     job_name='learning-ingest',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_ingest_command(),
+                    workflow_name=_resolve_schedule_workflow_name(
+                        args=args, job_name='learning-ingest'
+                    ),
+                    metadata=dict(_JOB_METADATA.get('learning-ingest') or {}),
                 )
             )
         if 'learning-memory-maintenance' in selected_set:
@@ -621,6 +807,10 @@ def _resolve_schedule_specs(
                     job_name='learning-memory-maintenance',
                     every_minutes=int(args.learning_minutes),
                     command=_build_learning_memory_maintenance_command(),
+                    workflow_name=_resolve_schedule_workflow_name(
+                        args=args, job_name='learning-memory-maintenance'
+                    ),
+                    metadata=dict(_JOB_METADATA.get('learning-memory-maintenance') or {}),
                 )
             )
     return specs, ignored_jobs
@@ -632,14 +822,44 @@ def _schedule_spec(
     job_name: str,
     every_minutes: int,
     command: Sequence[str],
+    workflow_name: str,
+    metadata: Optional[Dict[str, str]] = None,
+    execution_timeout_seconds: Optional[int] = None,
 ) -> Dict[str, object]:
     """Create one internal schedule spec."""
+    resolved_timeout = (
+        max(30, int(execution_timeout_seconds))
+        if execution_timeout_seconds is not None
+        else max(30, int(getattr(args, 'execution_timeout_seconds', 3600)))
+    )
+    resolved_metadata = dict(metadata or {})
+    temporal_contract = _resolve_job_temporal_contract(
+        job_name=job_name,
+        execution_timeout_seconds=resolved_timeout,
+    )
     return {
         'job_name': str(job_name),
         'schedule_id': _schedule_id(args, job_name),
+        'workflow_name': str(workflow_name).strip(),
         'every_minutes': max(1, int(every_minutes)),
+        'execution_timeout_seconds': resolved_timeout,
+        'metadata': resolved_metadata,
+        'temporal_contract': temporal_contract,
         'command': [str(part) for part in command if str(part).strip()],
     }
+
+
+def _resolve_job_temporal_contract(
+    *,
+    job_name: str,
+    execution_timeout_seconds: int,
+) -> Dict[str, object]:
+    """Resolve per-job Temporal contract defaults."""
+    return temporal_domain.resolve_job_temporal_contract(
+        job_name=job_name,
+        execution_timeout_seconds=execution_timeout_seconds,
+        default_contracts=_JOB_TEMPORAL_CONTRACTS,
+    )
 
 
 def _all_managed_schedule_ids(args: SimpleNamespace) -> List[str]:
@@ -660,6 +880,8 @@ def _build_cycle_command(
     args: SimpleNamespace,
     *,
     disable_opportunity_discovery: bool = False,
+    disable_scout_role: bool = False,
+    disable_curator_role: bool = False,
 ) -> List[str]:
     """Build autonomy cycle command."""
     executor_mode = _resolve_cycle_executor_mode(str(getattr(args, 'cycle_executor_mode', '')))
@@ -679,6 +901,10 @@ def _build_cycle_command(
     ]
     if bool(disable_opportunity_discovery):
         command.append('--disable-opportunity-discovery')
+    if bool(disable_scout_role):
+        command.append('--disable-scout-role')
+    if bool(disable_curator_role):
+        command.append('--disable-curator-role')
     if bool(args.cycle_dry_run):
         command.append('--dry-run')
     return command
@@ -769,9 +995,25 @@ def _build_payload(  # noqa: PLR0913
     extra_present: Sequence[str],
     ignored_jobs: Sequence[Dict[str, str]],
     exit_code: int,
+    desired_specs: Sequence[Dict[str, object]] = (),
 ) -> Dict[str, object]:
     """Build normalized command payload."""
     rows = list(records)
+    desired_jobs = []
+    for spec in desired_specs:
+        if not isinstance(spec, dict):
+            continue
+        desired_jobs.append(
+            {
+                'job_name': str(spec.get('job_name') or '').strip(),
+                'schedule_id': str(spec.get('schedule_id') or '').strip(),
+                'workflow_name': str(spec.get('workflow_name') or '').strip(),
+                'every_minutes': int(spec.get('every_minutes', 0) or 0),
+                'execution_timeout_seconds': int(spec.get('execution_timeout_seconds', 0) or 0),
+                'metadata': dict(spec.get('metadata') or {}),
+                'temporal_contract': dict(spec.get('temporal_contract') or {}),
+            }
+        )
     missing = [row['schedule_id'] for row in rows if not bool(row.get('present'))]
     paused = [row['schedule_id'] for row in rows if bool(row.get('paused'))]
     summary = {
@@ -798,6 +1040,7 @@ def _build_payload(  # noqa: PLR0913
         'issues': _dedupe_items(issues),
         'errors': _dedupe_items(errors),
         'summary': summary,
+        'desired_jobs': desired_jobs,
         'schedules': rows,
         'ignored_jobs': list(ignored_jobs),
     }
@@ -829,22 +1072,12 @@ def _parse_csv(raw: str) -> List[str]:
 
 def _normalize_job_name(raw: str) -> str:
     """Normalize one temporal job token to canonical kebab-case."""
-    raw_token = str(raw or '').strip().lower()
-    if not raw_token:
-        return ''
-    token = raw_token.replace('_', '-')
-    aliased = _JOB_NAME_ALIASES.get(raw_token, _JOB_NAME_ALIASES.get(token, token))
-    return str(aliased).strip().lower().replace('_', '-')
+    return temporal_domain.normalize_job_name(raw)
 
 
 def _normalize_job_names(values: Sequence[str]) -> List[str]:
     """Normalize and dedupe job tokens in a stable order."""
-    rows: List[str] = []
-    for value in values:
-        normalized = _normalize_job_name(value)
-        if normalized and normalized not in rows:
-            rows.append(normalized)
-    return rows
+    return temporal_domain.normalize_job_names(values)
 
 
 def _run_async(coro):  # type: ignore[no-untyped-def]

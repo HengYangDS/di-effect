@@ -25,6 +25,8 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -248,8 +250,10 @@ def _emit_verbose_output(args: SimpleNamespace, env: dict, evidence: EvidenceSes
     evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if args.include_e2e:
         evidence.emit(
-            'E2E env loaded from .config/env/integration/.env.integration.local/.example '
-            '(override via --env-file).'
+            'E2E env loaded from {0} then {1} (override via --env-file).'.format(
+                INTEGRATION_ENV_LOCAL_REL,
+                INTEGRATION_ENV_EXAMPLE_REL,
+            )
         )
     if evidence.evidence_dir:
         evidence.emit(f'Evidence log dir: {evidence.evidence_dir}')

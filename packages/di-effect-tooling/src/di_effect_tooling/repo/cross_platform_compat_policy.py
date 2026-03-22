@@ -23,6 +23,7 @@ from di_effect_tooling.repo.policy_loader import resolve_policy_path
 __all__ = [
     'CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX',
     'CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH',
+    'CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS',
     'CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES',
     'CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH',
     'CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS',
@@ -36,7 +37,9 @@ __all__ = [
     'CROSS_PLATFORM_COMPAT_POLICY_ENV',
     'CROSS_PLATFORM_COMPAT_POLICY_PATH',
     'CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH',
+    'CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS',
     'CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS',
+    'CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES',
     'CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES',
     'CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES',
 ]
@@ -125,8 +128,11 @@ def _apply_payload(payload: dict) -> None:
     """Apply policy payload values into module constants."""
     global CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS  # noqa: PLW0603
@@ -147,6 +153,11 @@ def _apply_payload(payload: dict) -> None:
         scan['root_globs'],
         label='scan.root_globs',
     )
+    CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES = _as_string_tuple(
+        scan['ignore_prefixes'],
+        label='scan.ignore_prefixes',
+        normalize_paths=True,
+    )
 
     shebang = payload['shebang']
     CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX = _as_required_string(
@@ -156,6 +167,17 @@ def _apply_payload(payload: dict) -> None:
     CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES = _as_string_tuple(
         shebang['guard_prefixes'],
         label='shebang.guard_prefixes',
+        normalize_paths=True,
+    )
+
+    paths = payload['paths']
+    CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS = _as_string_tuple(
+        paths['disallowed_absolute_path_patterns'],
+        label='paths.disallowed_absolute_path_patterns',
+    )
+    CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS = _as_string_tuple(
+        paths['allow_exact_paths'],
+        label='paths.allow_exact_paths',
         normalize_paths=True,
     )
 

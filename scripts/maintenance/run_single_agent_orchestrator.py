@@ -63,6 +63,8 @@ _DEFAULTS = SimpleNamespace(
     auto_rollback_on_governor_failure=False,
     rollback_command_timeout_seconds=30,
     enable_opportunity_discovery=True,
+    disable_scout_role=False,
+    disable_curator_role=False,
     continue_on_failure=True,
     commit=False,
     commit_message='chore(autonomous): single-agent cycle',
@@ -187,6 +189,16 @@ def run(  # noqa: PLR0913
         '--enable-opportunity-discovery/--disable-opportunity-discovery',
         help='Enable scout-stage discovery commands for refactor/skill opportunities.',
     ),
+    disable_scout_role: bool = typer.Option(
+        _DEFAULTS.disable_scout_role,
+        '--disable-scout-role/--enable-scout-role',
+        help='Skip scout role during full stage (for externalized discovery lane).',
+    ),
+    disable_curator_role: bool = typer.Option(
+        _DEFAULTS.disable_curator_role,
+        '--disable-curator-role/--enable-curator-role',
+        help='Skip curator role during full stage (for externalized learning lane).',
+    ),
     continue_on_failure: bool = typer.Option(
         _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--stop-on-failure',
@@ -244,6 +256,8 @@ def run(  # noqa: PLR0913
         auto_rollback_on_governor_failure=auto_rollback_on_governor_failure,
         rollback_command_timeout_seconds=rollback_command_timeout_seconds,
         enable_opportunity_discovery=enable_opportunity_discovery,
+        disable_scout_role=disable_scout_role,
+        disable_curator_role=disable_curator_role,
         continue_on_failure=continue_on_failure,
         commit=commit,
         commit_message=commit_message,
@@ -296,6 +310,8 @@ def _run_cycle(args: SimpleNamespace) -> int:
     selected_roles = _resolve_roles(
         str(args.stage).strip().lower(),
         executor_mode=str(getattr(args, 'executor_mode', 'full')).strip().lower(),
+        disable_scout_role=bool(getattr(args, 'disable_scout_role', False)),
+        disable_curator_role=bool(getattr(args, 'disable_curator_role', False)),
     )
     artifact_root = resolve_repo_path(root, args.artifact_root)
     artifact_root.mkdir(parents=True, exist_ok=True)
@@ -325,6 +341,8 @@ def _run_cycle(args: SimpleNamespace) -> int:
         'auto_rollback_on_governor_failure': bool(args.auto_rollback_on_governor_failure),
         'rollback_command_timeout_seconds': int(args.rollback_command_timeout_seconds),
         'enable_opportunity_discovery': bool(getattr(args, 'enable_opportunity_discovery', True)),
+        'disable_scout_role': bool(getattr(args, 'disable_scout_role', False)),
+        'disable_curator_role': bool(getattr(args, 'disable_curator_role', False)),
         'continue_on_failure': bool(args.continue_on_failure),
         'commit': bool(args.commit),
         'commit_message': str(args.commit_message),
@@ -395,12 +413,20 @@ def _run_cycle(args: SimpleNamespace) -> int:
     return exit_code
 
 
-def _resolve_roles(stage: str, *, executor_mode: str = 'full') -> List[str]:
+def _resolve_roles(
+    stage: str,
+    *,
+    executor_mode: str = 'full',
+    disable_scout_role: bool = False,
+    disable_curator_role: bool = False,
+) -> List[str]:
     """Resolve execution role list from stage selector."""
     if stage == 'full':
         roles = list(ROLE_SEQUENCE)
-        if str(executor_mode).strip().lower() == 'scheduled':
+        if str(executor_mode).strip().lower() == 'scheduled' or bool(disable_curator_role):
             roles = [role for role in roles if role != 'curator']
+        if bool(disable_scout_role):
+            roles = [role for role in roles if role != 'scout']
         return roles
     return [stage]
 

@@ -37,8 +37,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_YOUTRACK_CHANNEL_POC_JSON
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 
 # ============================================================================
@@ -50,8 +52,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_PROFILE = 'agentic-team'
 DEFAULT_STAGE = 'plan'
 DEFAULT_PROVIDER = 'youtrack'
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT = 'var/artifacts/work_tracking/youtrack_channel_poc.json'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT = WORK_TRACKING_YOUTRACK_CHANNEL_POC_JSON
 REPORT_SCHEMA_VERSION = 2
 
 YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'

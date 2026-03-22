@@ -2,8 +2,8 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-20"
-source = "docos-v2"
+updated = "2026-03-22"
+source = "docos"
 
 [[domains]]
 code = "ROOT"
@@ -2110,6 +2110,114 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-016"
+path = "dec/01_OPEN_SPEC_GOVERNANCE.md"
+title = "OpenSpec Governance"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-01 OpenSpec governance"
+
+[[documents]]
+doc_id = "DOC-ROOT-017"
+path = "dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR.md"
+title = "Architecture Tooling Baseline (Structurizr)"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-02 Structurizr tooling decision"
+
+[[documents]]
+doc_id = "DOC-ROOT-018"
+path = "dec/03_ARCHITECTURE_TOOLING_LIKEC4.md"
+title = "Architecture Tooling Baseline (LikeC4)"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-03 LikeC4 tooling decision"
+
+[[documents]]
+doc_id = "DOC-ROOT-019"
+path = "dec/04_ARCHITECTURE_CHECKS_PYTHON.md"
+title = "Python Architecture Checks"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-04 Python checks decision"
+
+[[documents]]
+doc_id = "DOC-ROOT-020"
+path = "dec/05_SUPERSEDED_SDD_TOOLING_SELECTION.md"
+title = "Historical SDD Tooling Selection (Superseded)"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-05 superseded SDD selection"
+
+[[documents]]
+doc_id = "DOC-ROOT-021"
+path = "dec/06_ENTERPRISE_AGENTIC_CONTROL_PLANE.md"
+title = "Enterprise Agentic Control Plane"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-06 enterprise control plane"
+
+[[documents]]
+doc_id = "DOC-ROOT-022"
+path = "dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT.md"
+title = "Provider Boundary and Single-Master Enforcement"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-07 provider boundary enforcement"
+
+[[documents]]
+doc_id = "DOC-ROOT-023"
+path = "dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md"
+title = "OpenSpec-Only SDD Toolchain"
+type = "decision"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-08 OpenSpec-only SDD toolchain"
+
+[[documents]]
+doc_id = "DOC-ROOT-015"
+path = "dec/README.md"
+title = "Tooling and Process Decisions (DEC)"
+type = "index"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC index and navigation"
 
 [[documents]]
 doc_id = "DOC-GUIDE-011"
@@ -6846,22 +6954,10 @@ title = "Repository Governance Operating Model: Completeness Appendices"
 type = "guide"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Companion appendices for governance operating model inventory surfaces"
-
-[[documents]]
-doc_id = "DOC-GUIDE-178"
-path = "guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES_CORE_SURFACES.md"
-title = "Repository Governance Operating Model: Completeness Appendices (Part 1)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Appendix part 1 covering A-G inventory surfaces"
+notes = "Companion appendices for governance inventory"
 
 [[documents]]
 doc_id = "DOC-GUIDE-179"
@@ -6870,10 +6966,22 @@ title = "Repository Governance Operating Model: Completeness Appendices (Part 2)
 type = "guide"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Appendix part 2 covering H-K inventory surfaces"
+notes = "Appendix part 2 (H-K) governance inventories"
+
+[[documents]]
+doc_id = "DOC-GUIDE-178"
+path = "guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES_CORE_SURFACES.md"
+title = "Repository Governance Operating Model: Completeness Appendices (Part 1)"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Appendix part 1 (A-G) governance inventories"
 
 [[documents]]
 doc_id = "DOC-GUIDE-173"
@@ -6910,6 +7018,30 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Temporal migration playbook"
+
+[[documents]]
+doc_id = "DOC-GUIDE-180"
+path = "guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md"
+title = "Documentation Operating Model"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Reusable documentation operating model for repo-wide human and Agent systems"
+
+[[documents]]
+doc_id = "DOC-GUIDE-181"
+path = "guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md"
+title = "Documentation System Adoption Contract"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Project-level adoption and sedimentation contract for the documentation system"
 
 [[documents]]
 doc_id = "DOC-GUIDE-012"

@@ -12,6 +12,7 @@ from typing import Sequence
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -25,7 +26,7 @@ REQUIRED_FILES = (
     'tools/agentic/README.md',
     'tools/agentic/Dockerfile',
     'docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
-    '.config/env/tools/.env.tools.example',
+    TOOLS_ENV_EXAMPLE_REL,
 )
 
 REQUIRED_DOCKERFILE_TOKENS = (
@@ -174,13 +175,13 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
                     )
                 )
 
-    env_path = root / '.config/env/tools/.env.tools.example'
+    env_path = root / TOOLS_ENV_EXAMPLE_REL
     if env_path.is_file():
         env_text = read_text(env_path, encoding='utf-8-sig')
         for key in REQUIRED_ENV_KEYS:
             if key not in env_text:
                 issues.append(
-                    '.config/env/tools/.env.tools.example missing key: {0}'.format(key.rstrip('='))
+                    '{0} missing key: {1}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('='))
                 )
 
     return issues

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run DocOS v2 rollout batches in a non-interactive pipeline."""
+"""Run DocOS rollout batches in a non-interactive pipeline."""
 
 # ============================================================================
 # Imports
@@ -15,8 +15,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -27,6 +25,10 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.control_plane import utc_now_timestamp
+from di_effect_tooling.docs.rollout import coerce_string_list
+from di_effect_tooling.docs.rollout import DOCOS_DEFAULT_BATCHES
+from di_effect_tooling.docs.rollout import merge_rollout_defaults
+from di_effect_tooling.docs.rollout import select_rollout_batches
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -40,21 +42,13 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_DEFAULTS = '.config/tooling/docs/docos_defaults.toml'
 DEFAULT_REPORT_ROOT = 'var/reports/docos'
-BATCHES = [
-    'batch-00',
-    'batch-01',
-    'batch-02',
-    'batch-03',
-    'batch-04',
-    'batch-05',
-    'batch-06',
-]
+BATCHES = list(DOCOS_DEFAULT_BATCHES)
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run DocOS v2 rollout batches.', add_completion=False)
+app = typer.Typer(help='Run DocOS rollout batches.', add_completion=False)
 
 
 @app.command()
@@ -95,6 +89,11 @@ def run(  # noqa: PLR0913
         '--uniqueness-threshold',
         help='Uniqueness ratio threshold.',
     ),
+    quality_root: str = typer.Option(
+        '.',
+        '--quality-root',
+        help='Repo-relative root for DocOS quality checks.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -112,6 +111,7 @@ def run(  # noqa: PLR0913
         contracts_warn_only=contracts_warn_only,
         uniqueness_warn_only=uniqueness_warn_only,
         uniqueness_threshold=uniqueness_threshold,
+        quality_root=quality_root,
         contracts_strict_paths=[],
     )
     apply_cli_options(
@@ -133,7 +133,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute selected DocOS rollout batches with shared context."""
     root = repo_root()
-    _merge_defaults(args, root)
+    merge_rollout_defaults(args, root, defaults_path=args.defaults)
     report_root = resolve_repo_path(root, args.report_root)
     report_root.mkdir(parents=True, exist_ok=True)
 
@@ -145,8 +145,9 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('mode must be apply, check, or list', file=sys.stderr)
         return 2
 
-    selected = _select_batches(args.from_batch, args.to_batch)
-    if not selected:
+    try:
+        selected = select_rollout_batches(args.from_batch, args.to_batch, batches=BATCHES)
+    except ValueError:
         emit_line('No batches selected.', file=sys.stderr)
         return 2
 
@@ -158,6 +159,7 @@ def _run(args: SimpleNamespace) -> int:
         'contracts_warn_only': args.contracts_warn_only,
         'uniqueness_warn_only': args.uniqueness_warn_only,
         'uniqueness_threshold': args.uniqueness_threshold,
+        'quality_root': args.quality_root,
         'contracts_strict_paths': args.contracts_strict_paths,
     }
     handlers = _batch_handlers()
@@ -177,69 +179,6 @@ def _run(args: SimpleNamespace) -> int:
         return 1
     emit_line('DocOS rollout completed successfully.')
     return 0
-
-
-def _merge_defaults(args: SimpleNamespace, root: Path) -> None:
-    """Apply default values from the rollout defaults TOML."""
-    defaults_path = resolve_repo_path(root, args.defaults)
-    if not defaults_path.exists():
-        return
-    payload = tomllib.loads(read_text(defaults_path, encoding='utf-8'))
-    rollout = payload.get('rollout', {}) if isinstance(payload, dict) else {}
-    checks = payload.get('checks', {}) if isinstance(payload, dict) else {}
-    reports = payload.get('reports', {}) if isinstance(payload, dict) else {}
-
-    if args.mode == 'apply':
-        args.mode = rollout.get('mode', args.mode)
-    if args.from_batch == 'batch-00':
-        args.from_batch = rollout.get('from', args.from_batch)
-    if args.to_batch == 'batch-06':
-        args.to_batch = rollout.get('to', args.to_batch)
-    if args.non_interactive is True:
-        args.non_interactive = bool(rollout.get('non_interactive', args.non_interactive))
-    if args.with_cleanup is True:
-        args.with_cleanup = bool(rollout.get('with_cleanup', args.with_cleanup))
-    if args.fail_fast is True:
-        args.fail_fast = bool(rollout.get('fail_fast', args.fail_fast))
-    if args.contracts_warn_only is True:
-        args.contracts_warn_only = bool(checks.get('contracts_warn_only', args.contracts_warn_only))
-    if args.uniqueness_warn_only is True:
-        args.uniqueness_warn_only = bool(
-            checks.get('uniqueness_warn_only', args.uniqueness_warn_only)
-        )
-    if args.uniqueness_threshold == 0.95:
-        args.uniqueness_threshold = float(
-            checks.get('uniqueness_threshold', args.uniqueness_threshold)
-        )
-    if not args.contracts_strict_paths:
-        args.contracts_strict_paths = _coerce_string_list(
-            checks.get('contracts_strict_paths', args.contracts_strict_paths)
-        )
-    if args.report_root == DEFAULT_REPORT_ROOT:
-        args.report_root = str(reports.get('root', args.report_root))
-
-
-def _coerce_string_list(value: object) -> List[str]:
-    """Return a normalized list of non-empty strings."""
-    if not isinstance(value, list):
-        return []
-    items: List[str] = []
-    for item in value:
-        text = str(item).strip()
-        if text:
-            items.append(text)
-    return items
-
-
-def _select_batches(start: str, end: str) -> List[str]:
-    """Return contiguous batch identifiers between start and end."""
-    if start not in BATCHES or end not in BATCHES:
-        return []
-    start_idx = BATCHES.index(start)
-    end_idx = BATCHES.index(end)
-    if end_idx < start_idx:
-        return []
-    return BATCHES[start_idx : end_idx + 1]
 
 
 def _batch_handlers() -> Dict[str, Callable[[dict], int]]:
@@ -282,14 +221,14 @@ def _batch_00_baseline(context: dict) -> int:
 def _batch_01_plan(context: dict) -> int:
     """Write rollout plan/change note artifact."""
     root = context['root']
-    note_path = root / 'changes' / '2026-03-03-docos-v2-rollout.md'
+    note_path = root / 'changes' / '2026-03-03-docos-rollout.md'
     if context.get('mode') == 'check':
         return 0
     if note_path.exists():
         return 0
     note_text = '\n'.join(
         [
-            '# 2026-03-03 DocOS v2 Rollout',
+            '# 2026-03-03 DocOS Rollout',
             '',
             '- Status: Active',
             '- Scope: Global documentation governance foundation',
@@ -344,24 +283,29 @@ def _batch_03_scaffold(context: dict) -> int:
 def _batch_04_quality(context: dict) -> int:
     """Run DocOS quality checks for contracts and uniqueness."""
     root = context['root']
-    strict_paths = _coerce_string_list(context.get('contracts_strict_paths', []))
+    quality_root = str(context.get('quality_root', '.'))
+    strict_paths = coerce_string_list(context.get('contracts_strict_paths', []))
     contracts_warn_only = bool(context.get('contracts_warn_only', True))
     if contracts_warn_only and strict_paths:
         strict_contracts = build_module_command(
             'scripts.checks.check_doc_contracts',
             '--root',
-            'docs',
+            quality_root,
         )
         strict_contracts.extend(strict_paths)
         code = run_command(strict_contracts, cwd=root).returncode
         if code != 0:
             return code
 
-    contracts = build_module_command('scripts.checks.check_doc_contracts', '--root', 'docs')
+    contracts = build_module_command(
+        'scripts.checks.check_doc_contracts',
+        '--root',
+        quality_root,
+    )
     uniqueness = build_module_command(
         'scripts.checks.check_doc_uniqueness',
         '--root',
-        'docs',
+        quality_root,
         '--threshold',
         str(context.get('uniqueness_threshold', 0.95)),
     )

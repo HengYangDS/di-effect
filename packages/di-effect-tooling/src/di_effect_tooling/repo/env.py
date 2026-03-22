@@ -1,6 +1,6 @@
-"""Repository integration environment helpers.
+"""Repository runtime environment helpers.
 
-Responsibility: Resolve .env files and integration paths for repo scripts.
+Responsibility: Resolve .env files and runtime env paths for repo scripts.
 Usage: Call load_env_file/resolve_env_file in test or integration scripts.
 Boundary: No network access; local filesystem I/O only.
 """
@@ -20,10 +20,80 @@ from di_effect_stdlib.io.text import read_text
 # ============================================================================
 
 __all__ = [
+    'CONFIG_ENV_DIR_REL_PATH',
+    'INTEGRATION_ENV_EXAMPLE_REL',
+    'INTEGRATION_ENV_EXAMPLE_REL_PATH',
+    'INTEGRATION_ENV_LOCAL_REL',
+    'INTEGRATION_ENV_LOCAL_REL_PATH',
+    'INTEGRATION_ENV_REL_DIR_PATH',
+    'TOOLS_ENV_EXAMPLE_REL',
+    'TOOLS_ENV_EXAMPLE_REL_PATH',
+    'TOOLS_ENV_LOCAL_POINTER_KEYS',
+    'TOOLS_ENV_SECTION_ORDER',
+    'TOOLS_ENV_DAG_SECTION_ORDER',
+    'TOOLS_ENV_LOCAL_REL',
+    'TOOLS_ENV_LOCAL_REL_PATH',
+    'TOOLS_ENV_REL_DIR_PATH',
     'ensure_duckdb_path',
     'load_env_file',
     'resolve_env_file',
 ]
+
+# ============================================================================
+# Config
+# ============================================================================
+
+CONFIG_ENV_DIR_REL_PATH = Path('.config') / 'env'
+
+TOOLS_ENV_REL_DIR_PATH = CONFIG_ENV_DIR_REL_PATH / 'tools'
+TOOLS_ENV_LOCAL_REL_PATH = TOOLS_ENV_REL_DIR_PATH / '.env.tools.local'
+TOOLS_ENV_EXAMPLE_REL_PATH = TOOLS_ENV_REL_DIR_PATH / '.env.tools.example'
+
+INTEGRATION_ENV_REL_DIR_PATH = CONFIG_ENV_DIR_REL_PATH / 'integration'
+INTEGRATION_ENV_LOCAL_REL_PATH = INTEGRATION_ENV_REL_DIR_PATH / '.env.integration.local'
+INTEGRATION_ENV_EXAMPLE_REL_PATH = INTEGRATION_ENV_REL_DIR_PATH / '.env.integration.example'
+
+TOOLS_ENV_LOCAL_REL = TOOLS_ENV_LOCAL_REL_PATH.as_posix()
+TOOLS_ENV_EXAMPLE_REL = TOOLS_ENV_EXAMPLE_REL_PATH.as_posix()
+INTEGRATION_ENV_LOCAL_REL = INTEGRATION_ENV_LOCAL_REL_PATH.as_posix()
+INTEGRATION_ENV_EXAMPLE_REL = INTEGRATION_ENV_EXAMPLE_REL_PATH.as_posix()
+
+# .env.tools.example section ordering is the review/navigation SSOT.
+TOOLS_ENV_SECTION_ORDER = (
+    'Global Defaults (Optional)',
+    'Autonomy Runtime (Docker-first)',
+    'Agentic Toolchain Runtime (OpenSpec)',
+    'Temporal Runtime',
+    'Shared Integration Connections',
+    'Airflow',
+    'Dagster',
+    'Prefect',
+    'DolphinScheduler',
+    'DBT',
+    'DataHub',
+    'Data Map',
+    'Lineage (Marquez)',
+    'Superset',
+    'Monitoring (Grafana)',
+    'GitLab (Work-Tracking Single Master)',
+    'YouTrack (Agentic Team Coordination)',
+    'Work-Tracking Stability Gates (Optional)',
+    'Cutover Stage Stability Gate (Optional)',
+    'Cutover Stage Master-Switch Gate (Optional)',
+)
+TOOLS_ENV_DAG_SECTION_ORDER = (
+    'Airflow',
+    'Dagster',
+    'Prefect',
+    'DolphinScheduler',
+)
+TOOLS_ENV_LOCAL_POINTER_KEYS = (
+    'DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE',
+    'DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_ENV_FILE',
+    'DI_EFFECT_POLICY_WORK_TRACKING_OPS_ENV_FILE',
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ENV_FILE',
+    'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_SNAPSHOT_ENV_FILE',
+)
 
 # ============================================================================
 # Public API
@@ -66,17 +136,10 @@ def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Pat
     """
     if env_file:
         return Path(env_file).expanduser().resolve()
-    config_env = root / '.config' / 'env' / 'integration'
-    candidate = config_env / '.env.integration.local'
+    candidate = root / INTEGRATION_ENV_LOCAL_REL_PATH
     if candidate.exists():
         return candidate
-    candidate = config_env / '.env.integration.example'
-    if candidate.exists():
-        return candidate
-    candidate = root / '.env.integration.local'
-    if candidate.exists():
-        return candidate
-    candidate = root / '.env.integration.example'
+    candidate = root / INTEGRATION_ENV_EXAMPLE_REL_PATH
     if candidate.exists():
         return candidate
     return None

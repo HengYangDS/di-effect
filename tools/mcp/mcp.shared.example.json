@@ -6,7 +6,7 @@
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem@2026.1.14",
-        "C:/Users/Administrator/projects/di-effect"
+        "<REPO_ROOT>"
       ],
       "_meta": {
         "description": "Repo-scoped filesystem access.",

@@ -16,14 +16,14 @@ from scripts.run import run_docos_rollout
 
 def test_batch_01_plan_skips_writing_in_check_mode(tmp_path: Path):
     context = {'root': tmp_path, 'mode': 'check'}
-    note_path = tmp_path / 'changes' / '2026-03-03-docos-v2-rollout.md'
+    note_path = tmp_path / 'changes' / '2026-03-03-docos-rollout.md'
     code = run_docos_rollout._batch_01_plan(context)  # noqa: SLF001
     assert code == 0
     assert not note_path.exists()
 
 
 def test_batch_01_plan_keeps_existing_note(tmp_path: Path):
-    note_path = tmp_path / 'changes' / '2026-03-03-docos-v2-rollout.md'
+    note_path = tmp_path / 'changes' / '2026-03-03-docos-rollout.md'
     note_path.parent.mkdir(parents=True, exist_ok=True)
     note_path.write_text('existing\n', encoding='utf-8')
     context = {'root': tmp_path, 'mode': 'apply'}
@@ -62,6 +62,7 @@ def test_batch_04_quality_runs_strict_contract_precheck(monkeypatch, tmp_path: P
     monkeypatch.setattr(run_docos_rollout, 'run_command', fake_run_command)
     context = {
         'root': tmp_path,
+        'quality_root': '.',
         'contracts_warn_only': True,
         'uniqueness_warn_only': True,
         'uniqueness_threshold': 0.95,
@@ -75,11 +76,14 @@ def test_batch_04_quality_runs_strict_contract_precheck(monkeypatch, tmp_path: P
     uniqueness = captured[2][0]
     assert captured[0][1] == tmp_path
     assert 'scripts.checks.check_doc_contracts' in ' '.join(strict_contracts)
+    assert strict_contracts[strict_contracts.index('--root') + 1] == '.'
     assert 'docs/ssot/planning/02' in strict_contracts
     assert '--warn-only' not in strict_contracts
     assert 'scripts.checks.check_doc_contracts' in ' '.join(global_contracts)
+    assert global_contracts[global_contracts.index('--root') + 1] == '.'
     assert '--warn-only' in global_contracts
     assert 'scripts.checks.check_doc_uniqueness' in ' '.join(uniqueness)
+    assert uniqueness[uniqueness.index('--root') + 1] == '.'
     assert '--warn-only' in uniqueness
 
 
@@ -96,6 +100,7 @@ def test_batch_04_quality_skips_strict_precheck_when_contracts_fail_mode(
     monkeypatch.setattr(run_docos_rollout, 'run_command', fake_run_command)
     context = {
         'root': tmp_path,
+        'quality_root': '.',
         'contracts_warn_only': False,
         'uniqueness_warn_only': True,
         'uniqueness_threshold': 0.95,
@@ -106,4 +111,5 @@ def test_batch_04_quality_skips_strict_precheck_when_contracts_fail_mode(
     assert len(captured) == 2
     global_contracts = captured[0][0]
     assert 'scripts.checks.check_doc_contracts' in ' '.join(global_contracts)
+    assert global_contracts[global_contracts.index('--root') + 1] == '.'
     assert '--warn-only' not in global_contracts

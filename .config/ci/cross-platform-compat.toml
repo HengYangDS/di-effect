@@ -1,10 +1,22 @@
 [scan]
 suffixes = [".py", ".toml", ".json", ".yml", ".yaml", ".md", ".rst", ".txt", ".sh", ".template"]
 root_globs = ["justfile"]
+ignore_prefixes = ["var/", "docs/_build/"]
 
 [shebang]
 regex = '^#!\s*/(?:usr/bin/env\s+)?(?:bash|sh)\b'
 guard_prefixes = ["scripts/", ".githooks/", ".config/ci/"]
+
+[paths]
+disallowed_absolute_path_patterns = [
+  '(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\\s\"`]+)',
+  '(?<![A-Za-z0-9_:/])/(?:Users|home)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~/-]+)?',
+]
+allow_exact_paths = [
+  ".config/ci/cross-platform-compat.toml",
+  "scripts/checks/check_cross_platform_compat.py",
+  "tests/unit/scripts/test_check_cross_platform_compat.py",
+]
 
 [legacy]
 fix_pairs = [

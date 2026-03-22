@@ -28,6 +28,10 @@ Migration note (2026-03-17):
 ## Env
 
 - Tool stacks read from `.config/env/tools/.env.tools.local` (copy from `.env.tools.example`).
+- `.config/env/tools/.env.tools.example` is the SSOT for compose env keys:
+  every `${VAR}` used by `tools/**/docker-compose*.yml|yaml` must be declared there.
+- Keep `.env.tools.local` key order aligned via
+  `python -m scripts.maintenance.sync_tools_env_local --apply`.
 
 - Start stacks with:
 
@@ -39,23 +43,38 @@ Migration note (2026-03-17):
 
 ## Layout
 
-- `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
+### Runtime Control Plane
+
 - `tools/agentic/`: OpenSpec runtime stack; state in `var/tools/agentic/`.
 - `tools/autonomy/`: Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
-- `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
+- `tools/mcp/`: MCP server templates/examples and install docs; runtime state in `var/tools/mcp/`.
+- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
+  `var/tools/youtrack/`.
+
+### DAG / Scheduler Tools
+
+- `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
 - `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
+- `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.
+- `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
+
+### Data Platform
+
+- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
+  `var/tools/integration/`.
+- `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
 - `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`
   for scripts.
-- `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/dolphindb/`: DolphinDB scripts; state in `var/tools/dolphindb/`.
-- `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
-- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
-  `var/tools/integration/`.
-- `tools/likec4/`: LikeC4 config; state in `var/tools/likec4/`.
 - `tools/lineage/`: lineage utilities; state in `var/tools/lineage/`.
+
+### Analytics and Observability
+
+- `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
 - `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
-- `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.
-- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
-  `var/tools/youtrack/`.
+
+### Supporting Tooling
+
+- `tools/likec4/`: LikeC4 config; state in `var/tools/likec4/`.

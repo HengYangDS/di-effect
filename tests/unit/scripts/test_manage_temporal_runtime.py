@@ -66,6 +66,7 @@ def test_probe_cluster_health_success(monkeypatch) -> None:
         env_file=None,
         project_name='demo',
         timeout_seconds=10,
+        temporal_address='temporal:7233',
     )
     assert payload['checked'] is True
     assert payload['healthy'] is True
@@ -87,6 +88,7 @@ def test_probe_cluster_health_cli_missing_is_not_applicable(monkeypatch) -> None
         env_file=None,
         project_name='demo',
         timeout_seconds=10,
+        temporal_address='temporal:7233',
     )
     assert payload['checked'] is False
     assert payload['not_applicable'] is True
@@ -111,6 +113,12 @@ def test_dispatch_start_fails_when_required_services_not_ready(monkeypatch, tmp_
             'temporal-worker',
         ],
         timeout_seconds=5,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+        temporal_namespace_retention='168h',
+        temporal_namespace_description='di-effect autonomous runtime namespace',
+        temporal_namespace_owner_email='platform@di-effect.local',
+        temporal_namespace_data='managed_by:di-effect,runtime:autonomy,scope:service',
     )
     assert payload['exit_code'] == 1
     assert payload['issues'] == ['temporal_start_not_ready']
@@ -182,6 +190,8 @@ def test_collect_dispatch_summary_handles_missing_report(tmp_path: Path) -> None
         dispatch_report_path=tmp_path / 'missing.jsonl',
         max_rows=20,
         max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
     )
     assert summary['available'] is False
     assert int(summary['rows_analyzed']) == 0
@@ -223,6 +233,8 @@ def test_collect_dispatch_summary_counts_submission_and_status(monkeypatch, tmp_
         dispatch_report_path=report,
         max_rows=20,
         max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
     )
     assert summary['available'] is True
     assert int(summary['rows_analyzed']) == 2
@@ -267,6 +279,8 @@ def test_collect_dispatch_summary_filters_stale_rows(monkeypatch, tmp_path: Path
         dispatch_report_path=report,
         max_rows=20,
         max_age_hours=24,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
     )
     assert int(summary['rows_filtered_by_age']) == 1
     assert int(summary['rows_analyzed']) == 1
@@ -545,3 +559,125 @@ def test_run_doctor_fails_when_task_queue_pollers_insufficient(monkeypatch, tmp_
     )
     code = module._run(args)  # noqa: SLF001
     assert code == 1
+
+
+def test_namespace_metadata_args_builds_expected_flags() -> None:
+    args = module._namespace_metadata_args(  # noqa: SLF001
+        retention='168h',
+        description='demo namespace',
+        owner_email='owner@example.com',
+        namespace_data='managed_by:demo,runtime:test',
+    )
+    assert args == [
+        '--description',
+        'demo namespace',
+        '--owner_email',
+        'owner@example.com',
+        '--retention',
+        '168h',
+        '--namespace_data',
+        'managed_by:demo,runtime:test',
+    ]
+
+
+def test_looks_like_namespace_not_found() -> None:
+    assert module._looks_like_namespace_not_found('Namespace does not exist')  # noqa: SLF001
+    assert not module._looks_like_namespace_not_found('permission denied')  # noqa: SLF001
+
+
+def test_ensure_temporal_namespace_reports_missing_without_create(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        '_safe_run_command',
+        lambda *_args, **_kwargs: {
+            'returncode': 1,
+            'stdout': '',
+            'stderr': 'Namespace does not exist.',
+        },
+    )
+    payload = module._ensure_temporal_namespace(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+        retention='168h',
+        description='desc',
+        owner_email='owner@example.com',
+        namespace_data='managed_by:demo',
+        create_if_missing=False,
+    )
+    assert payload['exit_code'] == 1
+    assert payload['reason'] == 'namespace_missing'
+
+
+def test_ensure_temporal_namespace_updates_existing_namespace(monkeypatch) -> None:
+    def _fake_safe_run_command(command, **_kwargs):  # noqa: ANN001
+        joined = ' '.join(str(part) for part in command)
+        if 'namespace describe' in joined:
+            return {'returncode': 0, 'stdout': 'ok', 'stderr': ''}
+        if 'namespace update' in joined:
+            return {'returncode': 0, 'stdout': 'updated', 'stderr': ''}
+        return {'returncode': 1, 'stdout': '', 'stderr': 'unexpected'}
+
+    monkeypatch.setattr(module, '_safe_run_command', _fake_safe_run_command)
+    payload = module._ensure_temporal_namespace(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        temporal_address='temporal:7233',
+        temporal_namespace='di-effect',
+        retention='168h',
+        description='desc',
+        owner_email='owner@example.com',
+        namespace_data='managed_by:demo',
+        create_if_missing=True,
+    )
+    assert payload['exit_code'] == 0
+    assert payload['created'] is False
+    assert payload['updated'] is True
+
+
+def test_evaluate_namespace_policy_detects_violation() -> None:
+    payload = module._evaluate_namespace_policy(  # noqa: SLF001
+        temporal_namespace='default',
+        allow_noncanonical=False,
+    )
+    assert payload['violated'] is True
+    assert payload['canonical_namespace'] == 'di-effect'
+
+
+def test_parse_open_workflow_ids_json() -> None:
+    workflow_ids = module._parse_open_workflow_ids_json(  # noqa: SLF001
+        '[{"execution":{"workflowId":"wf-1"}},{"execution":{"workflowId":"wf-2"}}]'
+    )
+    assert workflow_ids == ['wf-1', 'wf-2']
+
+
+def test_probe_default_namespace_isolation_not_healthy_when_default_active(monkeypatch) -> None:
+    responses = [
+        {'returncode': 0, 'stdout': 'di-effect-autonomy-single-agent-cycle\n', 'stderr': ''},
+        {
+            'returncode': 0,
+            'stdout': '[{"execution":{"workflowId":"wf-default-1"}}]',
+            'stderr': '',
+        },
+    ]
+
+    def _fake_safe_run_command(*_args, **_kwargs):  # noqa: ANN001
+        return responses.pop(0)
+
+    monkeypatch.setattr(module, '_safe_run_command', _fake_safe_run_command)
+    payload = module._probe_default_namespace_isolation(  # noqa: SLF001
+        compose_file=Path('docker-compose.yml'),
+        env_file=None,
+        project_name='demo',
+        timeout_seconds=10,
+        temporal_address='temporal:7233',
+    )
+    assert payload['checked'] is True
+    assert payload['healthy'] is False
+    assert payload['schedule_count'] == 1
+    assert payload['open_workflow_count'] == 1

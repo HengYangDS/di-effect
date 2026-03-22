@@ -21,6 +21,8 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.integration.compose import build_compose_base_args
 from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
@@ -42,6 +44,7 @@ app = typer.Typer(help='Manage integration docker compose stack.', add_completio
 
 _DEFAULTS = SimpleNamespace(
     action=None,
+    env_file=None,
     compose_file='tools/integration/docker-compose.integration.yml',
     profile='',
     parallel_limit='1',
@@ -56,6 +59,11 @@ _DEFAULTS = SimpleNamespace(
 def run(  # noqa: PLR0913 - CLI options surface
     ctx: typer.Context,
     action: str = typer.Argument(..., help='Action to run.'),
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
+        '--env-file',
+        help='Environment file path.',
+    ),
     compose_file: str = typer.Option(
         _DEFAULTS.compose_file,
         '--compose-file',
@@ -99,6 +107,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     _validate_action(action)
     args = SimpleNamespace(
         action=action,
+        env_file=env_file,
         compose_file=compose_file,
         profile=profile,
         parallel_limit=parallel_limit,
@@ -124,6 +133,9 @@ def run(  # noqa: PLR0913 - CLI options surface
     env = dict(os.environ)
     if args.parallel_limit:
         env['COMPOSE_PARALLEL_LIMIT'] = str(args.parallel_limit)
+    resolved_env_file = resolve_env_file(root, args.env_file)
+    if resolved_env_file:
+        env.update(load_env_file(resolved_env_file))
 
     evidence = EvidenceSession.from_args(
         root=root,
@@ -138,6 +150,17 @@ def run(  # noqa: PLR0913 - CLI options surface
         },
     )
     evidence.emit(f'compose_file={compose_file}')
+    if resolved_env_file:
+        evidence.emit(f'env_file={resolved_env_file}')
+    else:
+        record_assumption(
+            evidence.evidence_dir,
+            context='integration env file not found',
+            decision='use process environment only',
+            alternatives=['pass --env-file explicitly'],
+            reason='continue stack operations without blocking on env file discovery',
+            revisit=True,
+        )
     if profiles:
         evidence.emit(f'profiles={",".join(profiles)}')
     else:

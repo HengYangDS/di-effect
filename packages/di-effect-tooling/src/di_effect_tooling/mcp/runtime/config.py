@@ -22,6 +22,8 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 
@@ -246,8 +248,8 @@ def _load_repo_env_vars(root: Path) -> Dict[str, str]:
     """Load repository env defaults from tool/integration env files.
 
     Priority order is first-match-wins, where earlier files override later files:
-    1. `.config/env/tools/.env.tools.local`
-    2. `.config/env/tools/.env.tools.example`
+    1. tools local env file
+    2. tools example env file
     3. `resolve_env_file(root)` integration fallback
     """
     values: Dict[str, str] = {}
@@ -270,8 +272,8 @@ def _load_repo_env_vars(root: Path) -> Dict[str, str]:
 def _resolve_repo_env_candidates(root: Path) -> List[Path]:
     """Return candidate env files in precedence order for MCP rendering."""
     candidates: List[Path] = []
-    tools_local = (root / '.config' / 'env' / 'tools' / '.env.tools.local').resolve()
-    tools_example = (root / '.config' / 'env' / 'tools' / '.env.tools.example').resolve()
+    tools_local = (root / TOOLS_ENV_LOCAL_REL_PATH).resolve()
+    tools_example = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
     candidates.extend([tools_local, tools_example])
     try:
         integration_env = resolve_env_file(root)

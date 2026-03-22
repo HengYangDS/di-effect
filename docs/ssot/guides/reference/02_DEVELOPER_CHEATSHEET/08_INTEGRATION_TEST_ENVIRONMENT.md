@@ -33,7 +33,6 @@ Notes:
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
 - See `.config/env/integration/.env.integration.example` for a template; RUN-41 in
   [Runbook Registry](../05_RUNBOOK_REGISTRY.md) reads
-  `.config/env/integration/.env.integration.local` when present (fallback to repo root
-  `.env.integration.local`).
+  `.config/env/integration/.env.integration.local` when present.
 - Use RUN-40 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).

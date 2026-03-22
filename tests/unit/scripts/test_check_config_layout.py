@@ -373,3 +373,373 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'ty_baseline.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []
+
+
+def test_check_runtime_env_reports_tracked_local_override(tmp_path, monkeypatch):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+    (env_dir / '.env.tools.local').write_text('A=2\n', encoding='utf-8')
+    monkeypatch.setattr(check_config_layout, '_is_git_tracked', lambda *_: True)
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert any('Runtime env local override must be untracked' in issue for issue in issues)
+
+
+def test_check_runtime_env_ignores_untracked_local_override(tmp_path, monkeypatch):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+    (env_dir / '.env.tools.local').write_text('A=2\n', encoding='utf-8')
+    monkeypatch.setattr(check_config_layout, '_is_git_tracked', lambda *_: False)
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert not any('Runtime env local override must be untracked' in issue for issue in issues)
+
+
+def test_check_runtime_env_reports_machine_specific_absolute_path_in_example(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    windows_path = 'C:/' + 'Users/alice/projects/di-effect/var/tools/mcp/memory/memory.db'
+    (env_dir / '.env.tools.example').write_text(
+        f'DATABASE_URL=sqlite:///{windows_path}\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert any('machine-specific absolute paths' in issue for issue in issues)
+
+
+def test_check_runtime_env_accepts_platform_neutral_example(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_runtime_env_path_literals_reports_hardcoded_source_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'sample.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Runtime env path literal should use di_effect_tooling.repo.env constants'
+        in issue
+        and 'scripts/sample.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_runtime_env_path_literals_allows_canonical_env_module(tmp_path):
+    env_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'env.py'
+    )
+    env_module.parent.mkdir(parents=True, exist_ok=True)
+    env_module.write_text(
+        "TOOLS_ENV_LOCAL_REL = '.config/env/tools/.env.tools.local'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_work_tracking_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'sample.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/work_tracking/demo.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_work_tracking_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Work-tracking artifact path literal should use di_effect_tooling.repo.work_tracking_defaults constants'
+        in issue
+        and 'scripts/sample.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_work_tracking_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'work_tracking_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_work_tracking_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_contract_reports_missing_compose_key(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+
+    compose_dir = tmp_path / 'tools' / 'sample'
+    compose_dir.mkdir(parents=True, exist_ok=True)
+    (compose_dir / 'docker-compose.sample.yml').write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  app:',
+                '    environment:',
+                '      A: ${A}',
+                '      B: ${B:-2}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env contract missing key in .config/env/tools/.env.tools.example: B' in issue
+        and 'tools/sample/docker-compose.sample.yml:5' in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_contract_accepts_declared_compose_keys(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\nB=2\n', encoding='utf-8')
+
+    compose_dir = tmp_path / 'tools' / 'sample'
+    compose_dir.mkdir(parents=True, exist_ok=True)
+    (compose_dir / 'docker-compose.sample.yml').write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  app:',
+                '    environment:',
+                '      A: ${A}',
+                '      B: ${B:-2}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_contract_ignores_escaped_compose_vars(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+
+    compose_dir = tmp_path / 'tools' / 'sample'
+    compose_dir.mkdir(parents=True, exist_ok=True)
+    (compose_dir / 'docker-compose.sample.yml').write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  app:',
+                '    command: test "$${B}" = "$${B}"',
+                '    environment:',
+                '      A: ${A}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def _write_tools_env_example_with_sections(path, sections):
+    lines = [
+        '# ==============================================================================',
+        '# Tools Environment Example',
+        '# ==============================================================================',
+        '',
+    ]
+    for index, title in enumerate(sections, 1):
+        lines.extend(
+            [
+                '# ==============================================================================',
+                f'# {title}',
+                '# ==============================================================================',
+                f'SECTION_{index}=1',
+                '',
+            ]
+        )
+    path.write_text('\n'.join(lines).rstrip('\n') + '\n', encoding='utf-8')
+
+
+def test_check_tools_env_local_pointer_contract_reports_missing_keys(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    first = check_config_layout.TOOLS_ENV_LOCAL_POINTER_KEYS[0]
+    (env_dir / '.env.tools.example').write_text(
+        f'{first}={check_config_layout.TOOLS_ENV_LOCAL_REL}\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_local_pointer_contract(tmp_path)  # noqa: SLF001
+    assert any('Tools env local pointer key missing' in issue for issue in issues)
+
+
+def test_check_tools_env_local_pointer_contract_reports_noncanonical_value(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    lines = []
+    bad_key = check_config_layout.TOOLS_ENV_LOCAL_POINTER_KEYS[2]
+    for key in check_config_layout.TOOLS_ENV_LOCAL_POINTER_KEYS:
+        value = check_config_layout.TOOLS_ENV_LOCAL_REL
+        if key == bad_key:
+            value = '.config/env/tools/.env.alt.local'
+        lines.append(f'{key}={value}')
+    (env_dir / '.env.tools.example').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+    issues = check_config_layout._check_tools_env_local_pointer_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env local pointer key must map to .config/env/tools/.env.tools.local' in issue
+        and bad_key in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_local_pointer_contract_accepts_canonical_values(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    lines = [
+        f'{key}={check_config_layout.TOOLS_ENV_LOCAL_REL}'
+        for key in check_config_layout.TOOLS_ENV_LOCAL_POINTER_KEYS
+    ]
+    (env_dir / '.env.tools.example').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+    issues = check_config_layout._check_tools_env_local_pointer_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_section_order_reports_order_mismatch(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    sections = list(check_config_layout.TOOLS_ENV_SECTION_ORDER)
+    first_index = sections.index('Airflow')
+    second_index = sections.index('Dagster')
+    sections[first_index], sections[second_index] = sections[second_index], sections[first_index]
+    _write_tools_env_example_with_sections(env_dir / '.env.tools.example', sections)
+
+    issues = check_config_layout._check_tools_env_section_order(tmp_path)  # noqa: SLF001
+    assert any('Tools env section order mismatch' in issue for issue in issues)
+
+
+def test_check_tools_env_section_order_reports_non_adjacent_dag_sections(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    sections = list(check_config_layout.TOOLS_ENV_SECTION_ORDER)
+    airflow_index = sections.index('Airflow')
+    sections.insert(airflow_index + 1, 'DAG Bridge Notes')
+    _write_tools_env_example_with_sections(env_dir / '.env.tools.example', sections)
+
+    issues = check_config_layout._check_tools_env_section_order(tmp_path)  # noqa: SLF001
+    assert any('DAG scheduler sections must stay adjacent' in issue for issue in issues)
+
+
+def test_check_tools_env_section_order_accepts_canonical_layout(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    _write_tools_env_example_with_sections(
+        env_dir / '.env.tools.example',
+        check_config_layout.TOOLS_ENV_SECTION_ORDER,
+    )
+
+    issues = check_config_layout._check_tools_env_section_order(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_integration_env_contract_reports_missing_compose_key(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'integration'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.integration.example').write_text('A=1\n', encoding='utf-8')
+
+    compose_path = tmp_path / 'tools' / 'integration' / 'docker-compose.integration.yml'
+    compose_path.parent.mkdir(parents=True, exist_ok=True)
+    compose_path.write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  db:',
+                '    environment:',
+                '      A: ${A}',
+                '      B: ${B:-2}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_integration_env_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Integration env contract missing key in .config/env/integration/.env.integration.example: B'
+        in issue
+        and 'tools/integration/docker-compose.integration.yml:5' in issue
+        for issue in issues
+    )
+
+
+def test_check_integration_env_contract_accepts_declared_compose_keys(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'integration'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.integration.example').write_text('A=1\nB=2\n', encoding='utf-8')
+
+    compose_path = tmp_path / 'tools' / 'integration' / 'docker-compose.integration.yml'
+    compose_path.parent.mkdir(parents=True, exist_ok=True)
+    compose_path.write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  db:',
+                '    environment:',
+                '      A: ${A}',
+                '      B: ${B:-2}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_integration_env_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_runtime_env_reports_deprecated_key_prefix(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        'DI_EFFECT_WORK_TRACKING_OPS_SOURCE_PROVIDER=youtrack\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert any('deprecated key prefix "DI_EFFECT_WORK_TRACKING_OPS_"' in issue for issue in issues)

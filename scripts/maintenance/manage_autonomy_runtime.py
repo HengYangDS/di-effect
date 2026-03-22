@@ -27,6 +27,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -48,7 +49,7 @@ _DEFAULTS = SimpleNamespace(
     action='status',
     runtime='auto',
     compose_file='tools/autonomy/docker-compose.autonomy-dev.yml',
-    env_file='.config/env/tools/.env.tools.local',
+    env_file=TOOLS_ENV_LOCAL_REL,
     project_name='di-effect-autonomy',
     service_name='runtime',
     required_services=','.join(_DEFAULT_REQUIRED_SERVICES),

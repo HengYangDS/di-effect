@@ -180,6 +180,16 @@ def test_resolve_roles_scheduled_excludes_curator():
     assert roles == ['scout', 'architect', 'executor', 'verifier', 'governor']
 
 
+def test_resolve_roles_can_disable_scout_and_curator():
+    roles = orchestrator._resolve_roles(  # noqa: SLF001
+        'full',
+        executor_mode='full',
+        disable_scout_role=True,
+        disable_curator_role=True,
+    )
+    assert roles == ['architect', 'executor', 'verifier', 'governor']
+
+
 def test_role_governor_fails_when_budget_exceeded(monkeypatch, tmp_path: Path):
     baseline = ['a.py']
     monkeypatch.setattr(orchestrator, '_git_status_paths', lambda _root: ['a.py', 'b.py', 'c.py'])

@@ -22,10 +22,13 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_JSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from scripts.run import run_work_tracking_cutover_dry_run as cutover_dry_run
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
@@ -38,11 +41,11 @@ from scripts.run import run_work_tracking_state_mirror as state_mirror
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_PRIMARY_PROVIDER = single_master_provider()
+DEFAULT_PRIMARY_PROVIDER = default_master_provider()
 DEFAULT_SECONDARY_PROVIDER = ''
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT_JSON = 'var/artifacts/work_tracking/master_switch_drill.json'
-DEFAULT_ARTIFACT_DIR = 'var/artifacts/work_tracking/master_switch_drill'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT_JSON = WORK_TRACKING_MASTER_SWITCH_DRILL_JSON
+DEFAULT_ARTIFACT_DIR = WORK_TRACKING_MASTER_SWITCH_DRILL_DIR
 DEFAULT_CUTOVER_PROFILE = ''
 DEFAULT_CUTOVER_STAGE = 'plan'
 
@@ -603,14 +606,7 @@ def _summary_status(*, failed: List[Dict[str, object]], steps: List[Dict[str, ob
 
 def _default_secondary_provider(primary_provider: str) -> str:
     """Resolve default secondary provider from adapter-only policy list."""
-    primary = str(primary_provider or '').strip().lower()
-    for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS:
-        token = str(item or '').strip().lower()
-        if token and token != primary:
-            return token
-    if primary == 'youtrack':
-        return 'gitlab'
-    return 'youtrack'
+    return default_adapter_provider(primary_provider)
 
 
 def _artifact_rel_path(*, args: SimpleNamespace, filename: str) -> str:

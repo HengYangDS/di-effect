@@ -6,6 +6,7 @@
 
 import csv
 import re
+import subprocess
 from pathlib import Path
 from typing import Callable
 from typing import List
@@ -31,7 +32,17 @@ from di_effect_tooling.repo.config_layout_policy import LINT_FORBIDDEN_PATHS
 from di_effect_tooling.repo.config_layout_policy import LINT_REQUIRED_FILES
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
+from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
+from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
 
 # ============================================================================
 # Config
@@ -46,6 +57,51 @@ TOOLING_CONDA_ENV = Path('.config/tooling/conda/environment.yml')
 RUNTIME_ENV_DIR = Path('.config/env')
 RUNTIME_CONDA_DIR = RUNTIME_ENV_DIR / 'conda'
 RUNTIME_ENV_FILENAME = 'environment.yml'
+RUNTIME_ENV_EXAMPLE_GLOB = '.env.*.example'
+RUNTIME_ENV_EXAMPLE_SUFFIX = '.example'
+RUNTIME_ENV_LOCAL_SUFFIX = '.local'
+RUNTIME_ENV_MACHINE_PATH_PATTERNS = (
+    re.compile(r'(?<![A-Za-z0-9_])(?:[A-Za-z]:[\\/](?:Users|Documents and Settings)[\\/][^\s\"`]+)'),
+    re.compile(
+        r'(?<![A-Za-z0-9_:/])/(?:Users|home)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~/-]+)?'
+    ),
+)
+TOOLS_COMPOSE_ROOT = Path('tools')
+TOOLS_COMPOSE_GLOBS = ('docker-compose*.yml', 'docker-compose*.yaml')
+TOOLS_COMPOSE_ENV_REF_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+)(?::-[^}]*)?\}')
+TOOLS_ENV_EXAMPLE_PATH = TOOLS_ENV_EXAMPLE_REL_PATH
+INTEGRATION_ENV_EXAMPLE_PATH = INTEGRATION_ENV_EXAMPLE_REL_PATH
+INTEGRATION_COMPOSE_PATH = Path('tools/integration/docker-compose.integration.yml')
+ENV_SECTION_SEPARATOR_RE = re.compile(r'^#\s*=+\s*$')
+ENV_SECTION_TITLE_RE = re.compile(r'^#\s+(.+?)\s*$')
+DEPRECATED_RUNTIME_ENV_KEY_PREFIXES = ('DI_EFFECT_WORK_TRACKING_OPS_',)
+RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS = (
+    Path('scripts'),
+    Path('packages'),
+    Path('examples'),
+)
+RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES = frozenset(
+    {
+        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/env.py'),
+    }
+)
+RUNTIME_ENV_PATH_LITERALS = (
+    TOOLS_ENV_LOCAL_REL,
+    TOOLS_ENV_EXAMPLE_REL,
+    INTEGRATION_ENV_LOCAL_REL,
+    INTEGRATION_ENV_EXAMPLE_REL,
+)
+WORK_TRACKING_ARTIFACT_LITERAL = WORK_TRACKING_ARTIFACTS_ROOT + '/'
+WORK_TRACKING_LITERAL_SCAN_DIRS = (
+    Path('scripts'),
+    Path('packages'),
+    Path('examples'),
+)
+WORK_TRACKING_LITERAL_ALLOWED_FILES = frozenset(
+    {
+        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py'),
+    }
+)
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
 TOOLING_AUTOMATION_DIR = Path('.config/tooling/automation')
@@ -107,7 +163,318 @@ def _check_runtime_env(root: Path) -> list:
             issues.append(
                 f'Runtime env templates must not include {RUNTIME_ENV_FILENAME}: {rel_path}'
             )
+        for path in sorted(env_dir.rglob(RUNTIME_ENV_EXAMPLE_GLOB)):
+            rel_path = path.relative_to(root)
+            if not path.is_file():
+                continue
+            local_name = path.name.removesuffix(RUNTIME_ENV_EXAMPLE_SUFFIX) + RUNTIME_ENV_LOCAL_SUFFIX
+            local_path = path.with_name(local_name)
+            if _is_git_tracked(root, local_path.relative_to(root)):
+                local_rel = local_path.relative_to(root).as_posix()
+                issues.append(f'Runtime env local override must be untracked: {local_rel}')
+            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            for line_no, line in enumerate(text.splitlines(), 1):
+                if any(pattern.search(line) for pattern in RUNTIME_ENV_MACHINE_PATH_PATTERNS):
+                    issues.append(
+                        'Runtime env template must not contain machine-specific absolute paths: '
+                        + f'{rel_path.as_posix()}:{line_no}'
+                    )
+                stripped = line.strip()
+                if not stripped or stripped.startswith('#') or '=' not in stripped:
+                    continue
+                key = stripped.split('=', 1)[0].strip()
+                for prefix in DEPRECATED_RUNTIME_ENV_KEY_PREFIXES:
+                    if key.startswith(prefix):
+                        issues.append(
+                            'Runtime env template contains deprecated key prefix "{0}": {1}:{2}'.format(
+                                prefix,
+                                rel_path.as_posix(),
+                                line_no,
+                            )
+                        )
     return issues
+
+
+def _check_runtime_env_path_literals(root: Path) -> list:
+    """Check that source code references runtime env paths via shared constants."""
+    issues = []
+    for scan_dir in RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS:
+        target_dir = root / scan_dir
+        if not target_dir.is_dir():
+            continue
+        for path in sorted(target_dir.rglob('*.py')):
+            if not path.is_file():
+                continue
+            rel_path = path.relative_to(root)
+            if rel_path in RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES:
+                continue
+            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            for line_no, line in enumerate(text.splitlines(), 1):
+                for literal in RUNTIME_ENV_PATH_LITERALS:
+                    if literal not in line:
+                        continue
+                    issues.append(
+                        'Runtime env path literal should use di_effect_tooling.repo.env constants: '
+                        + '{0}:{1} ({2})'.format(rel_path.as_posix(), line_no, literal)
+                    )
+    return issues
+
+
+def _check_work_tracking_artifact_path_literals(root: Path) -> list:
+    """Check that source code references work-tracking artifact paths via shared constants."""
+    issues = []
+    for scan_dir in WORK_TRACKING_LITERAL_SCAN_DIRS:
+        target_dir = root / scan_dir
+        if not target_dir.is_dir():
+            continue
+        for path in sorted(target_dir.rglob('*.py')):
+            if not path.is_file():
+                continue
+            rel_path = path.relative_to(root)
+            if rel_path in WORK_TRACKING_LITERAL_ALLOWED_FILES:
+                continue
+            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            for line_no, line in enumerate(text.splitlines(), 1):
+                if WORK_TRACKING_ARTIFACT_LITERAL not in line:
+                    continue
+                issues.append(
+                    'Work-tracking artifact path literal should use '
+                    + 'di_effect_tooling.repo.work_tracking_defaults constants: '
+                    + '{0}:{1}'.format(rel_path.as_posix(), line_no)
+                )
+    return issues
+
+
+def _check_tools_env_contract(root: Path) -> list:
+    """Ensure tools compose env references are declared in tools env template."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append('Missing tools env example: {0}'.format(TOOLS_ENV_EXAMPLE_PATH.as_posix()))
+        return issues
+
+    env_keys = _parse_env_keys(env_example)
+    compose_refs = _collect_tools_compose_env_refs(root)
+    for key in sorted(compose_refs):
+        if key in env_keys:
+            continue
+        first_ref = compose_refs[key][0]
+        issues.append(
+            'Tools env contract missing key in {0}: '.format(TOOLS_ENV_EXAMPLE_PATH.as_posix())
+            + '{0} (referenced by {1})'.format(key, first_ref)
+        )
+    return issues
+
+
+def _check_tools_env_local_pointer_contract(root: Path) -> list:
+    """Ensure tool env-file pointer keys target the canonical local env path."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append('Missing tools env example: {0}'.format(TOOLS_ENV_EXAMPLE_PATH.as_posix()))
+        return issues
+
+    env_map = _parse_env_key_values(env_example)
+    for key in TOOLS_ENV_LOCAL_POINTER_KEYS:
+        value = env_map.get(key)
+        if value is None:
+            issues.append(
+                'Tools env local pointer key missing in {0}: {1}'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    key,
+                )
+            )
+            continue
+        if value == TOOLS_ENV_LOCAL_REL:
+            continue
+        issues.append(
+            'Tools env local pointer key must map to {0}: {1}={2}'.format(
+                TOOLS_ENV_LOCAL_REL,
+                key,
+                value,
+            )
+        )
+    return issues
+
+
+def _check_tools_env_section_order(root: Path) -> list:
+    """Ensure .env.tools.example keeps canonical section ordering for SSOT readability."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append('Missing tools env example: {0}'.format(TOOLS_ENV_EXAMPLE_PATH.as_posix()))
+        return issues
+
+    sections = _parse_env_section_titles(env_example)
+    section_positions = {title: index for index, (title, _line_no) in enumerate(sections)}
+    section_line_numbers = {title: line_no for title, line_no in sections}
+
+    missing = [title for title in TOOLS_ENV_SECTION_ORDER if title not in section_positions]
+    if missing:
+        issues.append(
+            'Tools env section missing in {0}: {1}'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                ', '.join(missing),
+            )
+        )
+
+    previous: Optional[str] = None
+    for title in TOOLS_ENV_SECTION_ORDER:
+        if title not in section_positions:
+            continue
+        if previous is None:
+            previous = title
+            continue
+        if section_positions[title] >= section_positions[previous]:
+            previous = title
+            continue
+        issues.append(
+            'Tools env section order mismatch in {0}: "{1}" appears before "{2}"'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                title,
+                previous,
+            )
+        )
+        break
+
+    dag_positions = []
+    for title in TOOLS_ENV_DAG_SECTION_ORDER:
+        if title not in section_positions:
+            dag_positions = []
+            break
+        dag_positions.append(section_positions[title])
+    if dag_positions:
+        ordered = sorted(dag_positions)
+        dag_is_adjacent = ordered[-1] - ordered[0] + 1 == len(ordered)
+        dag_is_ordered = dag_positions == ordered
+        if not dag_is_ordered or not dag_is_adjacent:
+            first_dag_line = section_line_numbers.get(TOOLS_ENV_DAG_SECTION_ORDER[0], 1)
+            issues.append(
+                'DAG scheduler sections must stay adjacent and in canonical order in {0}:{1} '
+                '(Airflow -> Dagster -> Prefect -> DolphinScheduler)'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    first_dag_line,
+                )
+            )
+    return issues
+
+
+def _collect_tools_compose_env_refs(root: Path) -> dict:
+    """Return compose env placeholders used by tools compose files with locations."""
+    refs = {}
+    compose_root = root / TOOLS_COMPOSE_ROOT
+    if not compose_root.is_dir():
+        return refs
+    for glob in TOOLS_COMPOSE_GLOBS:
+        for path in sorted(compose_root.rglob(glob)):
+            if not path.is_file():
+                continue
+            for key, locations in _collect_env_refs_from_file(root, path).items():
+                refs.setdefault(key, []).extend(locations)
+    return refs
+
+
+def _check_integration_env_contract(root: Path) -> list:
+    """Ensure integration compose env references are declared in integration env template."""
+    issues = []
+    env_example = root / INTEGRATION_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append(
+            'Missing integration env example: {0}'.format(INTEGRATION_ENV_EXAMPLE_PATH.as_posix())
+        )
+        return issues
+
+    compose_path = root / INTEGRATION_COMPOSE_PATH
+    if not compose_path.is_file():
+        issues.append(
+            'Missing integration compose file for env contract: {0}'.format(
+                INTEGRATION_COMPOSE_PATH.as_posix()
+            )
+        )
+        return issues
+
+    env_keys = _parse_env_keys(env_example)
+    compose_refs = _collect_env_refs_from_file(root, compose_path)
+    for key in sorted(compose_refs):
+        if key in env_keys:
+            continue
+        first_ref = compose_refs[key][0]
+        issues.append(
+            'Integration env contract missing key in {0}: '.format(
+                INTEGRATION_ENV_EXAMPLE_PATH.as_posix()
+            )
+            + '{0} (referenced by {1})'.format(key, first_ref)
+        )
+    return issues
+
+
+def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
+    """Return ${VAR} references from one file with repo-relative locations."""
+    refs = {}
+    rel = path.relative_to(root).as_posix()
+    text = read_text(path, encoding='utf-8-sig', errors='replace')
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for match in TOOLS_COMPOSE_ENV_REF_PATTERN.finditer(line):
+            key = match.group(1)
+            refs.setdefault(key, []).append('{0}:{1}'.format(rel, line_no))
+    return refs
+
+
+def _parse_env_keys(path: Path) -> set:
+    """Parse key names from a dotenv-like file."""
+    return set(_parse_env_key_values(path))
+
+
+def _parse_env_key_values(path: Path) -> dict:
+    """Parse dotenv key/value pairs from one file."""
+    values = {}
+    text = read_text(path, encoding='utf-8-sig', errors='replace')
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        name = key.strip()
+        if not name:
+            continue
+        values[name] = value.strip()
+    return values
+
+
+def _parse_env_section_titles(path: Path) -> list:
+    """Parse section titles in '# ===' / '# Title' / '# ===' blocks."""
+    titles = []
+    lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+    line_count = len(lines)
+    for index in range(line_count - 2):
+        if not ENV_SECTION_SEPARATOR_RE.match(lines[index].strip()):
+            continue
+        title_match = ENV_SECTION_TITLE_RE.match(lines[index + 1].strip())
+        if title_match is None:
+            continue
+        if not ENV_SECTION_SEPARATOR_RE.match(lines[index + 2].strip()):
+            continue
+        title = title_match.group(1).strip()
+        if not title:
+            continue
+        titles.append((title, index + 2))
+    return titles
+
+
+def _is_git_tracked(root: Path, rel_path: Path) -> bool:
+    """Return whether one repo-relative path is tracked by git."""
+    rel = rel_path.as_posix()
+    try:
+        result = subprocess.run(
+            ['git', 'ls-files', '--error-unmatch', rel],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
 
 
 def _check_learning_automation_config(root: Path) -> list:
@@ -1267,6 +1634,12 @@ def main() -> int:
     issues.extend(_check_root_files(root))
     issues.extend(_check_config_root_entries(root))
     issues.extend(_check_runtime_env(root))
+    issues.extend(_check_runtime_env_path_literals(root))
+    issues.extend(_check_work_tracking_artifact_path_literals(root))
+    issues.extend(_check_tools_env_contract(root))
+    issues.extend(_check_tools_env_local_pointer_contract(root))
+    issues.extend(_check_tools_env_section_order(root))
+    issues.extend(_check_integration_env_contract(root))
     issues.extend(_check_learning_automation_config(root))
     issues.extend(_check_agent_automation_config(root))
     issues.extend(_check_tooling_repo_registries(root))
@@ -1281,7 +1654,9 @@ def main() -> int:
         emit_line(
             'Keep runtime templates in .config/env, tooling envs in .config/tooling, and lint configs under'
             ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
-            ' must stay in .config/tooling/automation, and agent automation config must avoid .txt.'
+            ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
+            ' tools/integration compose variables must map to their .config/env templates, with canonical'
+            ' tools env section order and local-env pointer keys preserved.'
         )
         return 1
 

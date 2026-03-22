@@ -62,7 +62,7 @@ def test_stage_commands_fast_relaxes_provider_readiness_and_keeps_gate_rejection
 
 
 def test_stage_commands_gitlab_master_uses_agentic_team_gitlab_profile(monkeypatch):
-    monkeypatch.setattr(run_cutover_stage_rollout, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(run_cutover_stage_rollout, 'default_master_provider', lambda: 'gitlab')
     commands = run_cutover_stage_rollout._stage_commands(fast=True)  # noqa: SLF001
     provider = next(row for row in commands if row['label'] == 'provider boundary gate')
     bootstrap = next(row for row in commands if row['label'] == 'workspace bootstrap dry-run')
@@ -145,10 +145,10 @@ def test_stage_commands_include_stability_window_gate_when_enabled(monkeypatch):
         '-m',
         'scripts.run.run_work_tracking_stability_window',
         '--source-provider',
-        run_cutover_stage_rollout.single_master_provider(),
+        run_cutover_stage_rollout.default_master_provider(),
         '--target-provider',
-        run_cutover_stage_rollout._default_adapter_provider(  # noqa: SLF001
-            run_cutover_stage_rollout.single_master_provider()
+        run_cutover_stage_rollout.default_adapter_provider(  # noqa: SLF001
+            run_cutover_stage_rollout.default_master_provider()
         ),
         '--required-runs',
         '7',

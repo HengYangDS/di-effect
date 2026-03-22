@@ -337,7 +337,7 @@ def _render_registry_toml(documents: Sequence[dict], domains: Sequence[dict]) ->
         'status = "active"',
         'owner = "architecture-committee"',
         'updated = "{0}"'.format(utc_today_iso()),
-        'source = "docos-v2"',
+        'source = "docos"',
         '',
     ]
     for item in domains:

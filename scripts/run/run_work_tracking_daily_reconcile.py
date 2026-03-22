@@ -26,7 +26,13 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
 
 # ============================================================================
@@ -35,13 +41,13 @@ from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_SOURCE_PROVIDER = 'gitlab'
-DEFAULT_TARGET_PROVIDER = 'youtrack'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 DEFAULT_MAX_DIFFS = 200
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_ARCHIVE_DIR = 'var/artifacts/work_tracking/reconcile_daily'
-DEFAULT_LATEST_OUTPUT_JSON = 'var/artifacts/work_tracking/dual_track_reconcile.daily.json'
-DEFAULT_INDEX_FILE = 'var/artifacts/work_tracking/reconcile_daily/index.ndjson'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_ARCHIVE_DIR = WORK_TRACKING_RECONCILE_DAILY_DIR
+DEFAULT_LATEST_OUTPUT_JSON = WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
+DEFAULT_INDEX_FILE = WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
 
 # ============================================================================
 # CLI

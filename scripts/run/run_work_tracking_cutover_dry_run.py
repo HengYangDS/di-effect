@@ -22,10 +22,24 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_CUTOVER_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_CUTOVER_DRY_RUN_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_DUAL_TRACK_RECONCILE_CUTOVER_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STATE_MIRROR_CUTOVER_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STATE_MIRROR_REPORT_JSON
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_YOUTRACK_CHANNEL_POC_CUTOVER_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.repo.work_tracking_defaults import work_tracking_provider_acceptance_cutover_json
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from scripts.checks import check_work_tracking_control_plane_lock as lock_check
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
@@ -41,20 +55,13 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_PROFILE = ''
 DEFAULT_STAGE = 'plan'
-DEFAULT_SOURCE_PROVIDER = single_master_provider()
-DEFAULT_TARGET_PROVIDER = str(
-    next(
-        (
-            item
-            for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
-            if str(item or '').strip().lower() not in ('', DEFAULT_SOURCE_PROVIDER, 'control_plane')
-        ),
-        '',
-    )
-    or ''
-).strip().lower() or ('gitlab' if DEFAULT_SOURCE_PROVIDER != 'gitlab' else 'youtrack')
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT = 'var/artifacts/work_tracking/cutover_dry_run.json'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(
+    DEFAULT_SOURCE_PROVIDER,
+    exclude=('control_plane',),
+)
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT = WORK_TRACKING_CUTOVER_DRY_RUN_JSON
 
 # ============================================================================
 # CLI
@@ -197,7 +204,7 @@ def _run(args: SimpleNamespace) -> int:
         ),
     )
     with reconcile._temporary_env_overlay(overlay):  # noqa: SLF001
-        lock_output = 'var/artifacts/work_tracking/control_plane_lock_check.cutover.json'
+        lock_output = WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_CUTOVER_JSON
         lock_exit = lock_check._run(  # noqa: SLF001
             strict_readiness=bool(args.strict_readiness),
             env_file=str(args.env_file),
@@ -257,7 +264,7 @@ def _run(args: SimpleNamespace) -> int:
                 profile=resolved_profile,
             )
 
-        poc_output = 'var/artifacts/work_tracking/youtrack_channel_poc.cutover.json'
+        poc_output = WORK_TRACKING_YOUTRACK_CHANNEL_POC_CUTOVER_JSON
         poc_exit = youtrack_poc._run(  # noqa: SLF001
             SimpleNamespace(
                 profile=resolved_profile,
@@ -287,7 +294,7 @@ def _run(args: SimpleNamespace) -> int:
                 profile=resolved_profile,
             )
 
-        mirror_output = 'var/artifacts/work_tracking/state_mirror.cutover.json'
+        mirror_output = WORK_TRACKING_STATE_MIRROR_CUTOVER_JSON
         mirror_exit = state_mirror._run(  # noqa: SLF001
             SimpleNamespace(
                 source_provider=source_provider,
@@ -331,7 +338,7 @@ def _run(args: SimpleNamespace) -> int:
                 profile=resolved_profile,
             )
 
-        reconcile_output = 'var/artifacts/work_tracking/dual_track_reconcile.cutover.json'
+        reconcile_output = WORK_TRACKING_DUAL_TRACK_RECONCILE_CUTOVER_JSON
         reconcile_exit = reconcile._run(  # noqa: SLF001
             SimpleNamespace(
                 source_provider=source_provider,
@@ -386,7 +393,7 @@ def _run_provider_acceptance_step(
     steps: List[Dict[str, object]],
 ) -> None:
     """Run one provider acceptance gate and persist its report payload."""
-    output_json = 'var/artifacts/work_tracking/provider_acceptance.{0}.cutover.json'.format(role)
+    output_json = work_tracking_provider_acceptance_cutover_json(role)
     mcp_profile = str(profile) if enforce_mcp_profile else None
     provider_args = SimpleNamespace(
         provider=provider,

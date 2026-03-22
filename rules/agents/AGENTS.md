@@ -6,7 +6,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 ## Scope
 
-- Repo root: `C:\Users\Administrator\projects\di-effect`.
+- Repo root: current checkout root (do not hardcode machine-local absolute paths).
 - Mission: keep the DI + Effect contracts stable while extending the data-platform ecosystem through
   well-scoped packages.
 - Package boundaries: core stays minimal; extension-only features belong in extension packages

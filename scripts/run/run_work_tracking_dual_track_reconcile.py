@@ -31,9 +31,12 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_DUAL_TRACK_RECONCILE_JSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
 
@@ -43,10 +46,10 @@ from di_effect_tooling.work_tracking.tasks import load_work_item_state
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_SOURCE_PROVIDER = single_master_provider()
-DEFAULT_TARGET_PROVIDER = 'youtrack'
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT = 'var/artifacts/work_tracking/dual_track_reconcile.json'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT = WORK_TRACKING_DUAL_TRACK_RECONCILE_JSON
 DEFAULT_MAX_DIFFS = 200
 
 COMPARE_FIELDS = ('status', 'priority', 'scope', 'title')

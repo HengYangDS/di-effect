@@ -11,6 +11,9 @@ Boundary: Example-only; not part of library APIs.
 
 from pathlib import Path
 
+from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -23,10 +26,8 @@ SQL_RESOURCE_URI = 'res://di-effect/examples/sql/common/examples/quant_scenarios
 DOS_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1'
 REPO_ROOT = BASE_DIR.parents[1]
 ENV_FALLBACK_FILES = (
-    REPO_ROOT / '.config' / 'env' / 'integration' / '.env.integration.local',
-    REPO_ROOT / '.config' / 'env' / 'integration' / '.env.integration.example',
-    REPO_ROOT / '.env.integration.local',
-    REPO_ROOT / '.env.integration.example',
+    REPO_ROOT / INTEGRATION_ENV_LOCAL_REL_PATH,
+    REPO_ROOT / INTEGRATION_ENV_EXAMPLE_REL_PATH,
 )
 ENV_REQUIRED_MYSQL = (
     'DI_EFFECT_IT_MYSQL_HOST',

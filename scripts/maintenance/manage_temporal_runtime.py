@@ -24,9 +24,11 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_governance import temporal_namespace as temporal_governance
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -48,7 +50,7 @@ _DEFAULT_REQUIRED_SERVICES = (
 _DEFAULTS = SimpleNamespace(
     action='status',
     compose_file='tools/autonomy/docker-compose.temporal.yml',
-    env_file='.config/env/tools/.env.tools.local',
+    env_file=TOOLS_ENV_LOCAL_REL,
     project_name='di-effect-temporal',
     required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
     report_path='var/artifacts/autonomy/temporal_runtime_report.json',
@@ -59,10 +61,17 @@ _DEFAULTS = SimpleNamespace(
     max_timed_out_workflows=0,
     max_submission_failure_rate=0.20,
     temporal_address='temporal:7233',
+    temporal_namespace='di-effect',
     temporal_task_queue='di-effect-command',
+    temporal_namespace_retention='168h',
+    temporal_namespace_description='di-effect autonomous runtime namespace',
+    temporal_namespace_owner_email='platform@di-effect.local',
+    temporal_namespace_data='managed_by:di-effect,runtime:autonomy,scope:service',
     probe_task_queue_pollers=True,
     min_workflow_pollers=1,
     min_activity_pollers=1,
+    allow_noncanonical_namespace=False,
+    probe_default_namespace=True,
     docker_timeout_seconds=120,
     require_running=True,
     require_healthy=True,
@@ -70,6 +79,8 @@ _DEFAULTS = SimpleNamespace(
     probe_workflow_status=True,
 )
 _ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
+_CANONICAL_TEMPORAL_NAMESPACE = temporal_governance.CANONICAL_NAMESPACE
+_DEFAULT_TEMPORAL_NAMESPACE = temporal_governance.DEFAULT_NAMESPACE
 
 # ============================================================================
 # CLI
@@ -132,10 +143,35 @@ def run(
         '--temporal-address',
         help='Temporal address used by tctl probes.',
     ),
+    temporal_namespace: str = typer.Option(
+        _DEFAULTS.temporal_namespace,
+        '--temporal-namespace',
+        help='Temporal namespace used by probes and namespace reconciliation.',
+    ),
     temporal_task_queue: str = typer.Option(
         _DEFAULTS.temporal_task_queue,
         '--temporal-task-queue',
         help='Task queue used by task queue poller probes.',
+    ),
+    temporal_namespace_retention: str = typer.Option(
+        _DEFAULTS.temporal_namespace_retention,
+        '--temporal-namespace-retention',
+        help='Namespace retention window (for example 168h).',
+    ),
+    temporal_namespace_description: str = typer.Option(
+        _DEFAULTS.temporal_namespace_description,
+        '--temporal-namespace-description',
+        help='Namespace description metadata.',
+    ),
+    temporal_namespace_owner_email: str = typer.Option(
+        _DEFAULTS.temporal_namespace_owner_email,
+        '--temporal-namespace-owner-email',
+        help='Namespace owner email metadata.',
+    ),
+    temporal_namespace_data: str = typer.Option(
+        _DEFAULTS.temporal_namespace_data,
+        '--temporal-namespace-data',
+        help='Namespace data metadata in k1:v1,k2:v2 format.',
     ),
     probe_task_queue_pollers: bool = typer.Option(
         _DEFAULTS.probe_task_queue_pollers,
@@ -152,6 +188,16 @@ def run(
         '--min-activity-pollers',
         min=0,
         help='Doctor fails when activity poller count is below this threshold.',
+    ),
+    allow_noncanonical_namespace: bool = typer.Option(
+        _DEFAULTS.allow_noncanonical_namespace,
+        '--allow-noncanonical-namespace/--require-canonical-namespace',
+        help='Allow runtime actions against non-canonical namespace values.',
+    ),
+    probe_default_namespace: bool = typer.Option(
+        _DEFAULTS.probe_default_namespace,
+        '--probe-default-namespace/--no-probe-default-namespace',
+        help='Doctor probe for accidental schedules/workflows in default namespace.',
     ),
     docker_timeout_seconds: int = typer.Option(
         _DEFAULTS.docker_timeout_seconds,
@@ -187,10 +233,17 @@ def run(
         max_timed_out_workflows=max_timed_out_workflows,
         max_submission_failure_rate=max_submission_failure_rate,
         temporal_address=temporal_address,
+        temporal_namespace=temporal_namespace,
         temporal_task_queue=temporal_task_queue,
+        temporal_namespace_retention=temporal_namespace_retention,
+        temporal_namespace_description=temporal_namespace_description,
+        temporal_namespace_owner_email=temporal_namespace_owner_email,
+        temporal_namespace_data=temporal_namespace_data,
         probe_task_queue_pollers=probe_task_queue_pollers,
         min_workflow_pollers=min_workflow_pollers,
         min_activity_pollers=min_activity_pollers,
+        allow_noncanonical_namespace=allow_noncanonical_namespace,
+        probe_default_namespace=probe_default_namespace,
         docker_timeout_seconds=docker_timeout_seconds,
         require_running=require_running,
         require_healthy=require_healthy,
@@ -249,11 +302,30 @@ def _run(args: SimpleNamespace) -> int:
     temporal_address = str(getattr(args, 'temporal_address', _DEFAULTS.temporal_address)).strip()
     if not temporal_address:
         temporal_address = _DEFAULTS.temporal_address
+    temporal_namespace = str(
+        getattr(args, 'temporal_namespace', _DEFAULTS.temporal_namespace)
+    ).strip()
+    if not temporal_namespace:
+        temporal_namespace = _DEFAULTS.temporal_namespace
     temporal_task_queue = str(
         getattr(args, 'temporal_task_queue', _DEFAULTS.temporal_task_queue)
     ).strip()
     if not temporal_task_queue:
         temporal_task_queue = _DEFAULTS.temporal_task_queue
+    temporal_namespace_retention = str(
+        getattr(args, 'temporal_namespace_retention', _DEFAULTS.temporal_namespace_retention)
+    ).strip()
+    if not temporal_namespace_retention:
+        temporal_namespace_retention = _DEFAULTS.temporal_namespace_retention
+    temporal_namespace_description = str(
+        getattr(args, 'temporal_namespace_description', _DEFAULTS.temporal_namespace_description)
+    ).strip()
+    temporal_namespace_owner_email = str(
+        getattr(args, 'temporal_namespace_owner_email', _DEFAULTS.temporal_namespace_owner_email)
+    ).strip()
+    temporal_namespace_data = str(
+        getattr(args, 'temporal_namespace_data', _DEFAULTS.temporal_namespace_data)
+    ).strip()
     probe_task_queue_pollers = bool(
         getattr(args, 'probe_task_queue_pollers', _DEFAULTS.probe_task_queue_pollers)
     )
@@ -263,6 +335,12 @@ def _run(args: SimpleNamespace) -> int:
     min_activity_pollers = max(
         0, int(getattr(args, 'min_activity_pollers', _DEFAULTS.min_activity_pollers))
     )
+    allow_noncanonical_namespace = bool(
+        getattr(args, 'allow_noncanonical_namespace', _DEFAULTS.allow_noncanonical_namespace)
+    )
+    probe_default_namespace = bool(
+        getattr(args, 'probe_default_namespace', _DEFAULTS.probe_default_namespace)
+    )
     required_services = _resolve_required_services(raw=getattr(args, 'required_services', ''))
     timeout_seconds = int(args.docker_timeout_seconds)
 
@@ -270,6 +348,11 @@ def _run(args: SimpleNamespace) -> int:
     issues: List[str] = []
     details: Dict[str, object] = {}
     exit_code = 0
+    namespace_policy = _evaluate_namespace_policy(
+        temporal_namespace=temporal_namespace,
+        allow_noncanonical=allow_noncanonical_namespace,
+    )
+    namespace_violation = bool(namespace_policy.get('violated'))
 
     if not bool(docker_probe.get('available')):
         issues.append('docker_unavailable')
@@ -277,6 +360,14 @@ def _run(args: SimpleNamespace) -> int:
     elif not compose_file.exists():
         issues.append('compose_file_missing')
         exit_code = 1
+    elif namespace_violation and action in {'start', 'restart', 'recover'}:
+        issues.append('temporal_namespace_policy_violation')
+        exit_code = 1
+        details = {
+            'exit_code': 1,
+            'issues': ['temporal_namespace_policy_violation'],
+            'details': {'namespace_policy': namespace_policy},
+        }
     else:
         details = _dispatch_action(
             root=root,
@@ -286,14 +377,24 @@ def _run(args: SimpleNamespace) -> int:
             project_name=str(args.project_name),
             required_services=required_services,
             timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
+            temporal_namespace=temporal_namespace,
+            temporal_namespace_retention=temporal_namespace_retention,
+            temporal_namespace_description=temporal_namespace_description,
+            temporal_namespace_owner_email=temporal_namespace_owner_email,
+            temporal_namespace_data=temporal_namespace_data,
         )
         exit_code = int(details.get('exit_code', 1))
         issues.extend(list(details.get('issues') or []))
+    if namespace_violation and action == 'doctor':
+        issues.append('temporal_namespace_policy_violation')
+        exit_code = max(exit_code, 1)
 
     status = {}
     cluster_health = {}
     dispatch_summary = {}
     poller_summary = {}
+    default_namespace_probe = {}
     if compose_file.exists() and bool(docker_probe.get('available')):
         status = _collect_status(
             compose_file=compose_file,
@@ -311,6 +412,8 @@ def _run(args: SimpleNamespace) -> int:
                 dispatch_report_path=dispatch_report_path,
                 max_rows=max_dispatch_rows,
                 max_age_hours=max_dispatch_age_hours,
+                temporal_address=temporal_address,
+                temporal_namespace=temporal_namespace,
             )
         if bool(getattr(args, 'probe_cluster_health', True)):
             cluster_health = _probe_cluster_health(
@@ -318,6 +421,7 @@ def _run(args: SimpleNamespace) -> int:
                 env_file=env_file,
                 project_name=str(args.project_name),
                 timeout_seconds=timeout_seconds,
+                temporal_address=temporal_address,
             )
         if probe_task_queue_pollers and bool(status.get('all_required_running')):
             poller_summary = _probe_task_queue_pollers(
@@ -326,6 +430,7 @@ def _run(args: SimpleNamespace) -> int:
                 project_name=str(args.project_name),
                 timeout_seconds=timeout_seconds,
                 temporal_address=temporal_address,
+                temporal_namespace=temporal_namespace,
                 task_queue=temporal_task_queue,
                 min_workflow_pollers=min_workflow_pollers,
                 min_activity_pollers=min_activity_pollers,
@@ -383,6 +488,23 @@ def _run(args: SimpleNamespace) -> int:
             ):
                 issues.append('temporal_submission_failure_rate_exceeded')
                 exit_code = max(exit_code, 1)
+            if (
+                probe_default_namespace
+                and bool(status.get('all_required_running'))
+                and temporal_namespace != _DEFAULT_TEMPORAL_NAMESPACE
+            ):
+                default_namespace_probe = _probe_default_namespace_isolation(
+                    compose_file=compose_file,
+                    env_file=env_file,
+                    project_name=str(args.project_name),
+                    timeout_seconds=timeout_seconds,
+                    temporal_address=temporal_address,
+                )
+                if bool(default_namespace_probe.get('checked')) and not bool(
+                    default_namespace_probe.get('healthy')
+                ):
+                    issues.append('temporal_default_namespace_not_empty')
+                    exit_code = max(exit_code, 1)
 
     issues = _dedupe_items(issues)
     payload = {
@@ -392,6 +514,16 @@ def _run(args: SimpleNamespace) -> int:
         'issues': issues,
         'compose_file': str(compose_file),
         'project_name': str(args.project_name),
+        'temporal_address': temporal_address,
+        'temporal_namespace': temporal_namespace,
+        'temporal_task_queue': temporal_task_queue,
+        'namespace_guard': namespace_policy,
+        'namespace_policy': {
+            'retention': temporal_namespace_retention,
+            'description': temporal_namespace_description,
+            'owner_email': temporal_namespace_owner_email,
+            'namespace_data': temporal_namespace_data,
+        },
         'required_services': required_services,
         'dispatch_report_path': str(dispatch_report_path),
         'docker_probe': docker_probe,
@@ -400,12 +532,14 @@ def _run(args: SimpleNamespace) -> int:
         'cluster_health': cluster_health,
         'dispatch_summary': dispatch_summary,
         'poller_summary': poller_summary,
+        'default_namespace_probe': default_namespace_probe,
         'doctor_thresholds': {
             'max_running_workflows': max_running_workflows,
             'max_timed_out_workflows': max_timed_out_workflows,
             'max_submission_failure_rate': max_submission_failure_rate,
             'min_workflow_pollers': min_workflow_pollers,
             'min_activity_pollers': min_activity_pollers,
+            'probe_default_namespace': probe_default_namespace,
         },
     }
     _write_json(report_path, payload)
@@ -436,6 +570,12 @@ def _dispatch_action(  # noqa: PLR0913
     project_name: str,
     required_services: Sequence[str],
     timeout_seconds: int,
+    temporal_address: str,
+    temporal_namespace: str,
+    temporal_namespace_retention: str,
+    temporal_namespace_description: str,
+    temporal_namespace_owner_email: str,
+    temporal_namespace_data: str,
 ) -> Dict[str, object]:
     """Dispatch lifecycle action."""
     if action == 'start':
@@ -463,7 +603,30 @@ def _dispatch_action(  # noqa: PLR0913
                 'issues': ['temporal_start_not_ready'],
                 'details': {'up': up, 'ready': ready},
             }
-        return {'exit_code': 0, 'issues': [], 'details': {'up': up, 'ready': ready}}
+        namespace_sync = _ensure_temporal_namespace(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
+            temporal_namespace=temporal_namespace,
+            retention=temporal_namespace_retention,
+            description=temporal_namespace_description,
+            owner_email=temporal_namespace_owner_email,
+            namespace_data=temporal_namespace_data,
+            create_if_missing=True,
+        )
+        if int(namespace_sync.get('exit_code', 1)) != 0:
+            return {
+                'exit_code': 1,
+                'issues': ['temporal_namespace_ensure_failed'],
+                'details': {'up': up, 'ready': ready, 'namespace': namespace_sync},
+            }
+        return {
+            'exit_code': 0,
+            'issues': [],
+            'details': {'up': up, 'ready': ready, 'namespace': namespace_sync},
+        }
 
     if action == 'stop':
         return _docker_down(
@@ -512,7 +675,30 @@ def _dispatch_action(  # noqa: PLR0913
                 'issues': ['temporal_restart_not_ready'],
                 'details': {'down': down, 'up': up, 'ready': ready},
             }
-        return {'exit_code': 0, 'issues': [], 'details': {'down': down, 'up': up, 'ready': ready}}
+        namespace_sync = _ensure_temporal_namespace(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
+            temporal_namespace=temporal_namespace,
+            retention=temporal_namespace_retention,
+            description=temporal_namespace_description,
+            owner_email=temporal_namespace_owner_email,
+            namespace_data=temporal_namespace_data,
+            create_if_missing=True,
+        )
+        if int(namespace_sync.get('exit_code', 1)) != 0:
+            return {
+                'exit_code': 1,
+                'issues': ['temporal_namespace_ensure_failed'],
+                'details': {'down': down, 'up': up, 'ready': ready, 'namespace': namespace_sync},
+            }
+        return {
+            'exit_code': 0,
+            'issues': [],
+            'details': {'down': down, 'up': up, 'ready': ready, 'namespace': namespace_sync},
+        }
 
     if action == 'recover':
         down = _docker_down(
@@ -552,7 +738,30 @@ def _dispatch_action(  # noqa: PLR0913
                 'issues': ['temporal_recover_not_ready'],
                 'details': {'down': down, 'up': up, 'ready': ready},
             }
-        return {'exit_code': 0, 'issues': [], 'details': {'down': down, 'up': up, 'ready': ready}}
+        namespace_sync = _ensure_temporal_namespace(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
+            temporal_namespace=temporal_namespace,
+            retention=temporal_namespace_retention,
+            description=temporal_namespace_description,
+            owner_email=temporal_namespace_owner_email,
+            namespace_data=temporal_namespace_data,
+            create_if_missing=True,
+        )
+        if int(namespace_sync.get('exit_code', 1)) != 0:
+            return {
+                'exit_code': 1,
+                'issues': ['temporal_namespace_ensure_failed'],
+                'details': {'down': down, 'up': up, 'ready': ready, 'namespace': namespace_sync},
+            }
+        return {
+            'exit_code': 0,
+            'issues': [],
+            'details': {'down': down, 'up': up, 'ready': ready, 'namespace': namespace_sync},
+        }
 
     status = _collect_status(
         compose_file=compose_file,
@@ -566,7 +775,319 @@ def _dispatch_action(  # noqa: PLR0913
     if action == 'doctor' and not bool(status.get('all_required_healthy')):
         code = 1
         issues.append('temporal_required_services_unhealthy')
-    return {'exit_code': code, 'issues': _dedupe_items(issues), 'details': status}
+    details: Dict[str, object] = {'status': status}
+    if action == 'doctor' and bool(status.get('all_required_running')):
+        namespace_probe = _ensure_temporal_namespace(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+            timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
+            temporal_namespace=temporal_namespace,
+            retention=temporal_namespace_retention,
+            description=temporal_namespace_description,
+            owner_email=temporal_namespace_owner_email,
+            namespace_data=temporal_namespace_data,
+            create_if_missing=False,
+        )
+        details['namespace'] = namespace_probe
+        if int(namespace_probe.get('exit_code', 1)) != 0:
+            code = 1
+            issues.append('temporal_namespace_unavailable')
+    return {'exit_code': code, 'issues': _dedupe_items(issues), 'details': details}
+
+
+def _ensure_temporal_namespace(  # noqa: PLR0913
+    *,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+    temporal_address: str,
+    temporal_namespace: str,
+    retention: str,
+    description: str,
+    owner_email: str,
+    namespace_data: str,
+    create_if_missing: bool,
+) -> Dict[str, object]:
+    """Ensure namespace exists and metadata is converged."""
+    metadata_args = _namespace_metadata_args(
+        retention=retention,
+        description=description,
+        owner_email=owner_email,
+        namespace_data=namespace_data,
+    )
+    describe_command = [
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        temporal_address,
+        '--ns',
+        temporal_namespace,
+        'namespace',
+        'describe',
+    ]
+    describe = _safe_run_command(describe_command, timeout_seconds=timeout_seconds)
+    describe_code = int(describe.get('returncode', 1))
+    describe_stdout = str(describe.get('stdout') or '').strip()
+    describe_stderr = str(describe.get('stderr') or '').strip()
+    describe_text = '{0}\n{1}'.format(describe_stdout, describe_stderr)
+
+    if describe_code == 0:
+        update_command = [
+            *_compose_base_args(
+                compose_file=compose_file,
+                env_file=env_file,
+                project_name=project_name,
+            ),
+            'exec',
+            '-T',
+            'temporal',
+            'tctl',
+            '--address',
+            temporal_address,
+            '--ns',
+            temporal_namespace,
+            'namespace',
+            'update',
+            *metadata_args,
+        ]
+        update = _safe_run_command(update_command, timeout_seconds=timeout_seconds)
+        update_code = int(update.get('returncode', 1))
+        if update_code == 0:
+            return {
+                'exit_code': 0,
+                'created': False,
+                'updated': True,
+                'namespace': temporal_namespace,
+                'command': update_command,
+                'describe_stdout': describe_stdout,
+                'describe_stderr': describe_stderr,
+                'stdout': str(update.get('stdout') or '').strip(),
+                'stderr': str(update.get('stderr') or '').strip(),
+            }
+        return {
+            'exit_code': 1,
+            'created': False,
+            'updated': False,
+            'namespace': temporal_namespace,
+            'command': update_command,
+            'describe_stdout': describe_stdout,
+            'describe_stderr': describe_stderr,
+            'stdout': str(update.get('stdout') or '').strip(),
+            'stderr': str(update.get('stderr') or '').strip(),
+            'reason': 'namespace_update_failed',
+        }
+
+    if not _looks_like_namespace_not_found(describe_text):
+        return {
+            'exit_code': 1,
+            'created': False,
+            'updated': False,
+            'namespace': temporal_namespace,
+            'command': describe_command,
+            'stdout': describe_stdout,
+            'stderr': describe_stderr,
+            'reason': 'namespace_describe_failed',
+        }
+
+    if not create_if_missing:
+        return {
+            'exit_code': 1,
+            'created': False,
+            'updated': False,
+            'namespace': temporal_namespace,
+            'command': describe_command,
+            'stdout': describe_stdout,
+            'stderr': describe_stderr,
+            'reason': 'namespace_missing',
+        }
+
+    register_command = [
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        temporal_address,
+        '--ns',
+        temporal_namespace,
+        'namespace',
+        'register',
+        *metadata_args,
+    ]
+    register = _safe_run_command(register_command, timeout_seconds=timeout_seconds)
+    register_code = int(register.get('returncode', 1))
+    if register_code == 0:
+        return {
+            'exit_code': 0,
+            'created': True,
+            'updated': False,
+            'namespace': temporal_namespace,
+            'command': register_command,
+            'stdout': str(register.get('stdout') or '').strip(),
+            'stderr': str(register.get('stderr') or '').strip(),
+        }
+    return {
+        'exit_code': 1,
+        'created': False,
+        'updated': False,
+        'namespace': temporal_namespace,
+        'command': register_command,
+        'stdout': str(register.get('stdout') or '').strip(),
+        'stderr': str(register.get('stderr') or '').strip(),
+        'reason': 'namespace_register_failed',
+    }
+
+
+def _namespace_metadata_args(
+    *,
+    retention: str,
+    description: str,
+    owner_email: str,
+    namespace_data: str,
+) -> List[str]:
+    """Build namespace metadata args for tctl register/update."""
+    args: List[str] = []
+    if str(description).strip():
+        args.extend(['--description', str(description).strip()])
+    if str(owner_email).strip():
+        args.extend(['--owner_email', str(owner_email).strip()])
+    if str(retention).strip():
+        args.extend(['--retention', str(retention).strip()])
+    if str(namespace_data).strip():
+        args.extend(['--namespace_data', str(namespace_data).strip()])
+    return args
+
+
+def _looks_like_namespace_not_found(text: str) -> bool:
+    """Return True when namespace describe output indicates missing namespace."""
+    raw = str(text or '').strip().lower()
+    if not raw:
+        return False
+    needles = (
+        'namespace does not exist',
+        'namespace not found',
+        'statuscode.not_found',
+        'code=not_found',
+    )
+    return any(token in raw for token in needles)
+
+
+def _evaluate_namespace_policy(*, temporal_namespace: str, allow_noncanonical: bool) -> Dict[str, object]:
+    """Evaluate namespace governance policy for runtime actions."""
+    return temporal_governance.evaluate_namespace_policy(
+        temporal_namespace=temporal_namespace,
+        allow_noncanonical=allow_noncanonical,
+    )
+
+
+def _probe_default_namespace_isolation(  # noqa: PLR0913
+    *,
+    compose_file: Path,
+    env_file: Optional[Path],
+    project_name: str,
+    timeout_seconds: int,
+    temporal_address: str,
+) -> Dict[str, object]:
+    """Probe default namespace to prevent schedule/workflow drift."""
+    schedule_command = [
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        str(temporal_address),
+        '--ns',
+        _DEFAULT_TEMPORAL_NAMESPACE,
+        'schedule',
+        'list',
+    ]
+    workflow_command = [
+        *_compose_base_args(
+            compose_file=compose_file,
+            env_file=env_file,
+            project_name=project_name,
+        ),
+        'exec',
+        '-T',
+        'temporal',
+        'tctl',
+        '--address',
+        str(temporal_address),
+        '--ns',
+        _DEFAULT_TEMPORAL_NAMESPACE,
+        'wf',
+        'listall',
+        '--open',
+        '--print_json',
+    ]
+    schedule_result = _safe_run_command(schedule_command, timeout_seconds=timeout_seconds)
+    workflow_result = _safe_run_command(workflow_command, timeout_seconds=timeout_seconds)
+    schedule_stdout = str(schedule_result.get('stdout') or '').strip()
+    schedule_stderr = str(schedule_result.get('stderr') or '').strip()
+    workflow_stdout = str(workflow_result.get('stdout') or '').strip()
+    workflow_stderr = str(workflow_result.get('stderr') or '').strip()
+    schedule_code = int(schedule_result.get('returncode', 1))
+    workflow_code = int(workflow_result.get('returncode', 1))
+    schedule_ids = (
+        _parse_schedule_list_ids(schedule_stdout)
+        if schedule_code == 0
+        else []
+    )
+    open_workflow_ids = (
+        _parse_open_workflow_ids_json(workflow_stdout)
+        if workflow_code == 0
+        else []
+    )
+    checked = schedule_code == 0 and workflow_code == 0
+    healthy = checked and not schedule_ids and not open_workflow_ids
+    return {
+        'checked': checked,
+        'healthy': healthy,
+        'not_applicable': False,
+        'default_namespace': _DEFAULT_TEMPORAL_NAMESPACE,
+        'schedule_count': len(schedule_ids),
+        'schedule_ids': schedule_ids,
+        'open_workflow_count': len(open_workflow_ids),
+        'open_workflow_ids': open_workflow_ids,
+        'schedule_command': schedule_command,
+        'schedule_returncode': schedule_code,
+        'schedule_stdout': schedule_stdout,
+        'schedule_stderr': schedule_stderr,
+        'workflow_command': workflow_command,
+        'workflow_returncode': workflow_code,
+        'workflow_stdout': workflow_stdout,
+        'workflow_stderr': workflow_stderr,
+    }
+
+
+def _parse_schedule_list_ids(raw_stdout: str) -> List[str]:
+    """Parse schedule IDs from tctl schedule list output."""
+    return temporal_governance.parse_schedule_list_ids(raw_stdout)
+
+
+def _parse_open_workflow_ids_json(raw_stdout: str) -> List[str]:
+    """Parse workflow IDs from tctl wf listall --print_json output."""
+    return temporal_governance.parse_open_workflow_ids_json(raw_stdout)
 
 
 def _collect_status(
@@ -683,6 +1204,7 @@ def _probe_cluster_health(  # noqa: PLR0913
     env_file: Optional[Path],
     project_name: str,
     timeout_seconds: int,
+    temporal_address: str,
 ) -> Dict[str, object]:
     """Probe Temporal cluster health via CLI with tolerant fallback."""
     command = [
@@ -694,7 +1216,7 @@ def _probe_cluster_health(  # noqa: PLR0913
         'temporal',
         'tctl',
         '--address',
-        'temporal:7233',
+        str(temporal_address),
         'cluster',
         'health',
     ]
@@ -750,6 +1272,7 @@ def _probe_task_queue_pollers(  # noqa: PLR0913
     project_name: str,
     timeout_seconds: int,
     temporal_address: str,
+    temporal_namespace: str,
     task_queue: str,
     min_workflow_pollers: int,
     min_activity_pollers: int,
@@ -765,6 +1288,8 @@ def _probe_task_queue_pollers(  # noqa: PLR0913
         'tctl',
         '--address',
         temporal_address,
+        '--ns',
+        temporal_namespace,
         'taskqueue',
         'describe',
         '--taskqueue',
@@ -782,6 +1307,8 @@ def _probe_task_queue_pollers(  # noqa: PLR0913
         'tctl',
         '--address',
         temporal_address,
+        '--ns',
+        temporal_namespace,
         'taskqueue',
         'describe',
         '--taskqueue',
@@ -826,6 +1353,7 @@ def _probe_task_queue_pollers(  # noqa: PLR0913
         'reason': reason,
         'task_queue': str(task_queue),
         'temporal_address': str(temporal_address),
+        'temporal_namespace': str(temporal_namespace),
         'workflow_poller_count': int(workflow_count),
         'activity_poller_count': int(activity_count),
         'min_workflow_pollers': int(min_workflow_pollers),
@@ -878,6 +1406,8 @@ def _collect_dispatch_summary(  # noqa: PLR0913
     dispatch_report_path: Path,
     max_rows: int,
     max_age_hours: int,
+    temporal_address: str,
+    temporal_namespace: str,
 ) -> Dict[str, object]:
     """Collect recent temporal dispatch and workflow status summary."""
     rows = _load_dispatch_rows(path=dispatch_report_path, max_rows=max_rows)
@@ -955,7 +1485,9 @@ def _collect_dispatch_summary(  # noqa: PLR0913
             env_file=env_file,
             project_name=project_name,
             timeout_seconds=timeout_seconds,
+            temporal_address=temporal_address,
             workflow_id=workflow_id,
+            temporal_namespace=temporal_namespace,
         )
         source_job_name = str(workflow_sources.get(workflow_id) or '').strip()
         if source_job_name:
@@ -1107,7 +1639,9 @@ def _probe_workflow_execution(  # noqa: PLR0913
     env_file: Optional[Path],
     project_name: str,
     timeout_seconds: int,
+    temporal_address: str,
     workflow_id: str,
+    temporal_namespace: str,
 ) -> Dict[str, object]:
     """Probe one workflow execution status by workflow id."""
     command = [
@@ -1121,7 +1655,9 @@ def _probe_workflow_execution(  # noqa: PLR0913
         'temporal',
         'tctl',
         '--address',
-        'temporal:7233',
+        str(temporal_address),
+        '--ns',
+        temporal_namespace,
         'workflow',
         'describe',
         '-w',

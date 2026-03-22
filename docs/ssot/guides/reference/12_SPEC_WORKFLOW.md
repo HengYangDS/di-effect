@@ -195,7 +195,22 @@ Most changes should stay in Lite mode.
   in `openspec/specs/<domain>/spec.md` or `openspec/changes/<slug>/`.
 - Domain specs are validated for `## Purpose`, `### Requirement:`, and `#### Scenario:` sections.
 - Change folders are validated for `proposal.md` existence.
+- `tasks.md` is part of the required operating contract for active changes, even when the task list
+  is short.
+- `design.md` is required for architecture-affecting, cross-boundary, control-plane, or
+  runtime-contract changes.
 - Delta specs are validated for `## ADDED/MODIFIED/REMOVED Requirements` sections.
+
+Operationally, this workflow must also stay aligned with the surrounding repository planes:
+
+1. **OpenSpec** owns proposal / delta / design / tasks / archive truth.
+2. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
+3. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions, and
+   delivery coordination.
+4. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
+
+That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing work-tracking
+or runtime responsibilities.
 
 ---
 

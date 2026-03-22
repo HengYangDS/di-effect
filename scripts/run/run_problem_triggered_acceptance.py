@@ -25,10 +25,11 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
 # Config
@@ -45,14 +46,10 @@ TRIGGER_CHOICES = (
     TRIGGER_HIGH_RISK,
 )
 
-DEFAULT_SOURCE_PROVIDER = single_master_provider()
-DEFAULT_TARGET_PROVIDER = (
-    str(next(iter(WORK_TRACKING_ADAPTER_ONLY_PROVIDERS), '') or '').strip().lower() or 'gitlab'
-)
-if DEFAULT_TARGET_PROVIDER == DEFAULT_SOURCE_PROVIDER:
-    DEFAULT_TARGET_PROVIDER = 'gitlab' if DEFAULT_SOURCE_PROVIDER == 'youtrack' else 'youtrack'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_OUTPUT_JSON = 'var/artifacts/autonomy/problem_triggered_acceptance/latest.json'
 DEFAULT_ARCHIVE_DIR = 'var/artifacts/autonomy/problem_triggered_acceptance/archive'
 DEFAULT_INDEX_FILE = 'var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson'

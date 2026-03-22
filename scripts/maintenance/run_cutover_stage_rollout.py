@@ -25,13 +25,31 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON,
+)
+from di_effect_tooling.repo.work_tracking_defaults import (
+    WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_CUTOVER_STAGE_DIR,
+)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
 # Config
@@ -44,7 +62,7 @@ _DEFAULTS = SimpleNamespace(
     capture_checkpoints=True,
     report_path='var/artifacts/autonomy/cutover_stage_rollout_report.json',
     checkpoint_output_root='var/evidence/rollout',
-    env_file='.config/env/tools/.env.tools.local',
+    env_file=TOOLS_ENV_LOCAL_REL,
     no_env_file=False,
 )
 _STAGE_ORDER = (
@@ -280,8 +298,8 @@ def _run(args: SimpleNamespace) -> int:
 def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
     """Return semantic cutover stage command sequence."""
     python = sys.executable
-    master_provider = single_master_provider()
-    adapter_provider = _default_adapter_provider(master_provider)
+    master_provider = default_master_provider()
+    adapter_provider = default_adapter_provider(master_provider)
     mcp_profile = mcp_profile_for_provider(master_provider)
     provider_gate = [
         python,
@@ -342,16 +360,16 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         stability_daily_index = str(
             os.environ.get(
                 _CUTOVER_STABILITY_DAILY_INDEX_ENV,
-                'var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+                WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
             )
-            or 'var/artifacts/work_tracking/reconcile_daily/index.ndjson'
+            or WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
         )
         stability_output_json = str(
             os.environ.get(
                 _CUTOVER_STABILITY_OUTPUT_JSON_ENV,
-                'var/artifacts/work_tracking/stability_window.cutover_stage.json',
+                WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON,
             )
-            or 'var/artifacts/work_tracking/stability_window.cutover_stage.json'
+            or WORK_TRACKING_STABILITY_WINDOW_CUTOVER_STAGE_JSON
         )
         stability_command = [
             python,
@@ -410,16 +428,16 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_env_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_ENV_FILE_ENV,
-                '.config/env/tools/.env.tools.local',
+                TOOLS_ENV_LOCAL_REL,
             )
-            or '.config/env/tools/.env.tools.local'
+            or TOOLS_ENV_LOCAL_REL
         )
         master_switch_output_json = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_OUTPUT_JSON_ENV,
-                'var/artifacts/work_tracking/master_switch_drill.cutover_stage.json',
+                WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON,
             )
-            or 'var/artifacts/work_tracking/master_switch_drill.cutover_stage.json'
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_CUTOVER_STAGE_JSON
         )
         master_switch_command = [
             python,
@@ -491,9 +509,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_snapshot_env_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV,
-                '.config/env/tools/.env.tools.local',
+                TOOLS_ENV_LOCAL_REL,
             )
-            or '.config/env/tools/.env.tools.local'
+            or TOOLS_ENV_LOCAL_REL
         )
         master_switch_snapshot_run_id = str(
             os.environ.get(_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV, '') or ''
@@ -501,30 +519,30 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_snapshot_artifact_root = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_ARTIFACT_ROOT_ENV,
-                'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage',
+                WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_CUTOVER_STAGE_DIR,
             )
-            or 'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage'
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_CUTOVER_STAGE_DIR
         )
         master_switch_snapshot_archive_dir = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_ARCHIVE_DIR_ENV,
-                'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage',
+                WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR,
             )
-            or 'var/artifacts/work_tracking/master_switch_drill/archive/cutover_stage'
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR
         )
         master_switch_snapshot_latest_output_json = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV,
-                'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json',
+                WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON,
             )
-            or 'var/artifacts/work_tracking/master_switch_drill/latest.cutover_stage.json'
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON
         )
         master_switch_snapshot_index_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_INDEX_FILE_ENV,
-                'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson',
+                WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON,
             )
-            or 'var/artifacts/work_tracking/master_switch_drill/index.cutover_stage.ndjson'
+            or WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_CUTOVER_STAGE_NDJSON
         )
         master_switch_snapshot_command = [
             python,
@@ -717,27 +735,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             'command': [python, '-m', 'scripts.run.run_doc_checks_fast'],
         },
     ]
-
-
-def _default_adapter_provider(master_provider: str) -> str:
-    """Return one adapter provider for the current master provider.
-
-    Args:
-        master_provider (str): Current single-master provider.
-
-    Returns:
-        str: Adapter provider token.
-    """
-    for candidate in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS:
-        token = str(candidate or '').strip().lower()
-        if token and token != str(master_provider):
-            return token
-    if str(master_provider) == 'youtrack':
-        return 'gitlab'
-    if str(master_provider) == 'gitlab':
-        return 'youtrack'
-    return 'gitlab'
-
 
 def _env_bool(name: str, *, default: bool = False) -> bool:
     """Parse one bool-like environment variable.

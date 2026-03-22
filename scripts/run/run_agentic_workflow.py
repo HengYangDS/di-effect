@@ -34,8 +34,9 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.repo.work_tracking_defaults import work_tracking_state_mirror_runtime_json
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 from di_effect_tooling.workflow.evidence import make_evidence_execute
@@ -1339,7 +1340,7 @@ def _build_runtime_commit_command_gitlab(
         '--owner',
         'agentic-workflow-runtime-gitlab',
         '--report-json',
-        'var/artifacts/work_tracking/state_mirror.gitlab_runtime_{0}.json'.format(report_suffix),
+        work_tracking_state_mirror_runtime_json('gitlab', report_suffix),
     ]
     if push:
         command.extend(['--apply', '--prune-stale'])
@@ -1348,17 +1349,8 @@ def _build_runtime_commit_command_gitlab(
 
 def _resolve_runtime_sync_target_provider(*, source_provider: str) -> str:
     """Resolve one non-control-plane sync target provider for runtime bridge steps."""
-    source = str(source_provider or '').strip().lower()
-    for item in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS:
-        token = str(item or '').strip().lower()
-        if token and token != source and token != 'control_plane':
-            return token
-    master = str(single_master_provider() or '').strip().lower()
-    if master and master != source and master != 'control_plane':
-        return master
-    if source == 'gitlab':
-        return 'youtrack'
-    return 'gitlab'
+    source = str(source_provider or '').strip().lower() or default_master_provider()
+    return default_adapter_provider(source, exclude=('control_plane',))
 
 
 def _build_runtime_commit_command_youtrack(
@@ -1383,7 +1375,7 @@ def _build_runtime_commit_command_youtrack(
         '--owner',
         'agentic-workflow-runtime-youtrack',
         '--report-json',
-        'var/artifacts/work_tracking/state_mirror.youtrack_runtime_{0}.json'.format(report_suffix),
+        work_tracking_state_mirror_runtime_json('youtrack', report_suffix),
     ]
     if push:
         command.extend(['--apply', '--prune-stale'])

@@ -9,4 +9,4 @@ compatibility_window_releases = 1
 # from = "old/path.md"
 # to = "new/path.md"
 # remove_after_release = "vNext"
-# reason = "docos-v2 migration"
+# reason = "docos migration"

@@ -22,6 +22,7 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PROVIDERS
@@ -36,7 +37,7 @@ from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-ENV_TOOLS_EXAMPLE_REL = Path('.config/env/tools/.env.tools.example')
+ENV_TOOLS_EXAMPLE_REL = TOOLS_ENV_EXAMPLE_REL_PATH
 
 REQUIRED_CORE_PROVIDERS = ('gitlab', 'youtrack')
 PRIMARY_TRACKER_PROVIDERS = ('gitlab', 'youtrack')

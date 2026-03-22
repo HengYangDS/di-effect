@@ -39,5 +39,5 @@
 ```bash
 python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json --continue-on-failure
 python -m scripts.checks.check_agentic_toolchain_runtime
-C:/Users/Administrator/projects/di-effect/var/venvs/mcp/Scripts/python.exe -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec --timeout 20
+python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec --timeout 20
 ```

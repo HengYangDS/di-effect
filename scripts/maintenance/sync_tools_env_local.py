@@ -22,6 +22,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -29,8 +31,8 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_EXAMPLE_FILE = '.config/env/tools/.env.tools.example'
-DEFAULT_LOCAL_FILE = '.config/env/tools/.env.tools.local'
+DEFAULT_EXAMPLE_FILE = TOOLS_ENV_EXAMPLE_REL
+DEFAULT_LOCAL_FILE = TOOLS_ENV_LOCAL_REL
 LOCAL_TITLE = '# Tools Environment Local (gitignored)'
 ENV_LINE_RE = re.compile(r'^([A-Z0-9_]+)=(.*)$')
 

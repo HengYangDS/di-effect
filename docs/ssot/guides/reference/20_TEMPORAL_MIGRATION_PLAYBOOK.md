@@ -25,7 +25,11 @@ cutover to Temporal as the single scheduler ownership path.
 
 - Scheduling ownership: `scripts.maintenance.manage_temporal_schedules`.
 - Runtime ownership: Docker compose services (`runtime`, gate services, Temporal stack).
-- Worker ownership: `scripts.maintenance.run_temporal_worker` consuming `di-effect.command`.
+- Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
+- Worker ownership: `scripts.maintenance.run_temporal_worker` consuming per-job workflows:
+  `di-effect.single-agent-cycle`, `di-effect.opportunity-discovery`,
+  `di-effect.learning-tune`, `di-effect.learning-ingest`,
+  `di-effect.learning-memory-maintenance` (plus backward-compatible `di-effect.command`).
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
 

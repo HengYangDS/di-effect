@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import contextlib
+import json
 import asyncio
 import subprocess
 from datetime import datetime
@@ -23,6 +25,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_orchestration import temporal_autonomy as temporal_worker_logic
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -34,6 +37,11 @@ except Exception:  # pragma: no cover - import availability is runtime-dependent
     _temporal_activity = None
     _temporal_workflow = None
 
+try:  # pragma: no cover - import availability is runtime-dependent
+    from temporalio.exceptions import ApplicationError as _TemporalApplicationError
+except Exception:  # pragma: no cover - import availability is runtime-dependent
+    _TemporalApplicationError = None
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -41,15 +49,19 @@ except Exception:  # pragma: no cover - import availability is runtime-dependent
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     address='temporal:7233',
-    namespace='default',
+    namespace='di-effect',
     task_queue='di-effect-command',
     activity_timeout_seconds=3600,
     execution_result_char_limit=3000,
+    heartbeat_path='var/artifacts/autonomy/temporal_worker_heartbeat.json',
+    heartbeat_seconds=15,
 )
 _WORKER_RUNTIME: Dict[str, Any] = {
     'work_root': Path('.'),
     'activity_timeout_seconds': int(_DEFAULTS.activity_timeout_seconds),
     'execution_result_char_limit': int(_DEFAULTS.execution_result_char_limit),
+    'heartbeat_path': Path(_DEFAULTS.heartbeat_path),
+    'heartbeat_seconds': int(_DEFAULTS.heartbeat_seconds),
 }
 
 # ============================================================================
@@ -75,6 +87,16 @@ def run(
         '--execution-result-char-limit',
         min=200,
     ),
+    heartbeat_path: str = typer.Option(
+        _DEFAULTS.heartbeat_path,
+        '--heartbeat-path',
+        help='Worker heartbeat JSON path (repo-relative by default).',
+    ),
+    heartbeat_seconds: int = typer.Option(
+        _DEFAULTS.heartbeat_seconds,
+        '--heartbeat-seconds',
+        min=5,
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -86,6 +108,8 @@ def run(
         task_queue=task_queue,
         activity_timeout_seconds=activity_timeout_seconds,
         execution_result_char_limit=execution_result_char_limit,
+        heartbeat_path=heartbeat_path,
+        heartbeat_seconds=heartbeat_seconds,
     )
     apply_cli_options(
         ctx,
@@ -178,22 +202,78 @@ else:
 
 if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
+    async def _execute_command_workflow_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute one command payload via run_shell_command_activity."""
+        configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
+        requested = _int_value(payload.get('activity_timeout_seconds'))
+        timeout_seconds = max(30, int(requested if requested is not None else configured))
+        result = await _temporal_workflow.execute_activity(
+            run_shell_command_activity,
+            payload,
+            start_to_close_timeout=timedelta(seconds=timeout_seconds),
+            schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
+        )
+        retryable_exc = _build_retryable_failure_exception(result)
+        if retryable_exc is not None:
+            raise retryable_exc
+        return result
+
     @_temporal_workflow.defn(name='di-effect.command')
     class CommandWorkflow:
-        """Temporal workflow for command execution."""
+        """Backward-compatible generic command workflow."""
 
         @_temporal_workflow.run
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-            """Execute one command activity."""
-            configured = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
-            requested = _int_value(payload.get('activity_timeout_seconds'))
-            timeout_seconds = max(30, int(requested if requested is not None else configured))
-            return await _temporal_workflow.execute_activity(
-                run_shell_command_activity,
-                payload,
-                start_to_close_timeout=timedelta(seconds=timeout_seconds),
-                schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
-            )
+            return await _execute_command_workflow_payload(payload)
+
+    @_temporal_workflow.defn(name='di-effect.single-agent-cycle')
+    class SingleAgentCycleWorkflow:
+        """Dedicated workflow for single-agent delivery cycle."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            return await _execute_command_workflow_payload(payload)
+
+    @_temporal_workflow.defn(name='di-effect.opportunity-discovery')
+    class OpportunityDiscoveryWorkflow:
+        """Dedicated workflow for opportunity discovery lane."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            return await _execute_command_workflow_payload(payload)
+
+    @_temporal_workflow.defn(name='di-effect.learning-tune')
+    class LearningTuneWorkflow:
+        """Dedicated workflow for learning tune lane."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            return await _execute_command_workflow_payload(payload)
+
+    @_temporal_workflow.defn(name='di-effect.learning-ingest')
+    class LearningIngestWorkflow:
+        """Dedicated workflow for learning ingest lane."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            return await _execute_command_workflow_payload(payload)
+
+    @_temporal_workflow.defn(name='di-effect.learning-memory-maintenance')
+    class LearningMemoryMaintenanceWorkflow:
+        """Dedicated workflow for learning memory maintenance lane."""
+
+        @_temporal_workflow.run
+        async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+            return await _execute_command_workflow_payload(payload)
+
+    _WORKFLOW_DEFINITIONS = [
+        CommandWorkflow,
+        SingleAgentCycleWorkflow,
+        OpportunityDiscoveryWorkflow,
+        LearningTuneWorkflow,
+        LearningIngestWorkflow,
+        LearningMemoryMaintenanceWorkflow,
+    ]
 
 else:
 
@@ -204,6 +284,8 @@ else:
             """Fallback workflow when Temporal SDK is unavailable."""
             _ = payload
             raise ImportError('temporalio is required for CommandWorkflow')
+
+    _WORKFLOW_DEFINITIONS = [CommandWorkflow]
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -216,6 +298,8 @@ def _run(args: SimpleNamespace) -> int:
                 task_queue=str(args.task_queue).strip(),
                 activity_timeout_seconds=max(30, int(args.activity_timeout_seconds)),
                 execution_result_char_limit=max(200, int(args.execution_result_char_limit)),
+                heartbeat_path=str(args.heartbeat_path).strip(),
+                heartbeat_seconds=max(5, int(args.heartbeat_seconds)),
             )
         )
     except ImportError as exc:
@@ -234,6 +318,8 @@ async def _run_worker_async(  # noqa: PLR0913
     task_queue: str,
     activity_timeout_seconds: int,
     execution_result_char_limit: int,
+    heartbeat_path: str,
+    heartbeat_seconds: int,
 ) -> None:
     """Run Temporal worker event loop."""
     if _temporal_activity is None or _temporal_workflow is None:
@@ -246,6 +332,8 @@ async def _run_worker_async(  # noqa: PLR0913
     _WORKER_RUNTIME['work_root'] = repo_root()
     _WORKER_RUNTIME['activity_timeout_seconds'] = int(activity_timeout_seconds)
     _WORKER_RUNTIME['execution_result_char_limit'] = int(execution_result_char_limit)
+    _WORKER_RUNTIME['heartbeat_path'] = _resolve_heartbeat_path(heartbeat_path)
+    _WORKER_RUNTIME['heartbeat_seconds'] = int(heartbeat_seconds)
 
     client = await Client.connect(address, namespace=namespace)
     emit_line(
@@ -258,11 +346,88 @@ async def _run_worker_async(  # noqa: PLR0913
     worker = Worker(
         client,
         task_queue=task_queue,
-        workflows=[CommandWorkflow],
+        workflows=list(_WORKFLOW_DEFINITIONS),
         activities=[run_shell_command_activity],
         workflow_runner=UnsandboxedWorkflowRunner(),
     )
-    await worker.run()
+    resolved_heartbeat = _resolve_heartbeat_path(heartbeat_path)
+    _write_worker_heartbeat(
+        path=resolved_heartbeat,
+        address=address,
+        namespace=namespace,
+        task_queue=task_queue,
+        state='starting',
+    )
+    heartbeat_task = asyncio.create_task(
+        _heartbeat_loop(
+            path=resolved_heartbeat,
+            address=address,
+            namespace=namespace,
+            task_queue=task_queue,
+            interval_seconds=max(5, int(heartbeat_seconds)),
+        )
+    )
+    try:
+        await worker.run()
+    finally:
+        heartbeat_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await heartbeat_task
+        _write_worker_heartbeat(
+            path=resolved_heartbeat,
+            address=address,
+            namespace=namespace,
+            task_queue=task_queue,
+            state='stopped',
+        )
+
+
+async def _heartbeat_loop(  # noqa: PLR0913
+    *,
+    path: Path,
+    address: str,
+    namespace: str,
+    task_queue: str,
+    interval_seconds: int,
+) -> None:
+    """Continuously write worker heartbeat until cancelled."""
+    while True:
+        _write_worker_heartbeat(
+            path=path,
+            address=address,
+            namespace=namespace,
+            task_queue=task_queue,
+            state='running',
+        )
+        await asyncio.sleep(max(5, int(interval_seconds)))
+
+
+def _resolve_heartbeat_path(raw: str) -> Path:
+    """Resolve heartbeat path as absolute path."""
+    candidate = Path(str(raw or '').strip() or str(_DEFAULTS.heartbeat_path))
+    if candidate.is_absolute():
+        return candidate
+    return repo_root() / candidate
+
+
+def _write_worker_heartbeat(  # noqa: PLR0913
+    *,
+    path: Path,
+    address: str,
+    namespace: str,
+    task_queue: str,
+    state: str,
+) -> None:
+    """Write worker heartbeat snapshot JSON."""
+    payload = {
+        'generated_at': _utc_now(),
+        'state': str(state),
+        'address': str(address),
+        'namespace': str(namespace),
+        'task_queue': str(task_queue),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
 
 
 def _normalize_command(raw: object) -> List[str]:
@@ -302,6 +467,14 @@ def _int_value(raw: object) -> Optional[int]:
         return int(raw)
     except (TypeError, ValueError):
         return None
+
+
+def _build_retryable_failure_exception(result: object) -> Optional[BaseException]:
+    """Build retryable workflow exception for transient command failures."""
+    return temporal_worker_logic.build_retryable_failure_exception(
+        result=result,
+        application_error_cls=_TemporalApplicationError,
+    )
 
 
 def _run_async(coro):  # type: ignore[no-untyped-def]

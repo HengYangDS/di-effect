@@ -1,447 +1,575 @@
-# DocOS 完整设计方案
+# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
 
 Status: proposed
 Last Updated: 2026-03-22
 Owner: architecture-committee
 
----
+## 1. 问题定义
 
-## 1. 第一性原理：文档为什么会腐化
+### 1.1 第一性原理
 
-### 1.1 文档的本质
+文档系统的目标不是“把 Markdown 放进一个目录”，而是同时满足五个不可回避的约束：
 
-文档是**知识的快照**。与代码不同，代码有编译器和测试作为真值守护，文档没有天然的"编译器"——
-没有什么东西会在文档过时时报错。这是文档腐化的根本原因。
+1. **Truth**：哪些内容是权威事实，哪些只是派生说明。
+2. **Findability**：人和 Agent 都必须能快速定位正确文档。
+3. **Changeability**：代码和流程变化后，文档必须能被系统性追踪与更新。
+4. **Locality**：某些文档必须与其消费者共址，不能为了“整齐”而强制搬走。
+5. **Machine Actionability**：Agent、CI、脚本必须能把文档当作可扫描、可分类、可验证的资产。
 
-从第一性原理出发，文档治理必须回答三个问题：
+如果缺少其中任何一个约束，文档就会腐化：要么真假混杂，要么找不到，要么更新成本高，要么把 Agent 路径搞断。
 
-1. **写什么**（内容边界）——每篇文档服务于哪种用户需求？
-1. **放哪里**（组织结构）——用户如何找到它？作者如何知道放在哪？
-1. **何时淘汰**（生命周期）——谁负责维护？过时了怎么办？
+### 1.2 “完整覆盖” 的定义
 
-如果这三个问题中任何一个没有强制机制，文档就会退化为"只增不减的垃圾场"。
+本方案中的“完整覆盖”不是只覆盖 `docs/`，而是覆盖 **仓库中全部文档性资产**（排除 `var/` 产出物）：
 
-### 1.2 当前腐化诊断
+- 人类阅读型文档：`.md`、`.rst`、部分 `.txt`
+- 机器指令型文档：`.yaml`、`.yml`、`.toml`、`.json` 中承担规范/配置/协议说明职责的文件
+- 共址说明文件：`README.md`、模板、运行手册、skill 定义、MCP 配置、OpenSpec proposal/spec
+- 归档与历史文档：ADR/DEC archive、OpenSpec archive、planning archive
+- 门户与索引元数据：registry、taxonomy、contracts、stable paths、redirects、catalog
 
-| 根因                    | 表现                                                  | 量化                                |
-| ----------------------- | ----------------------------------------------------- | ----------------------------------- |
-| **无内容分类标准**      | ssot/core 同时存放架构 spec、快速入门、FAQ、术语表    | 85 个文件混杂 6 种文档类型          |
-| **碎片化失控**          | 一个概念被拆成多个 \<50 行文件，每个文件 40% 是元数据 | 62% 文件 \<50 行，元数据开销 35-52% |
-| **嵌套过深**            | data-platform 6-8 层嵌套，用户无法导航                | 最大嵌套 8 层                       |
-| **无淘汰机制**          | research 250 文件无 freshness 标注，只增不减          | 250 文件完全失控                    |
-| **治理边界 ≠ 文档边界** | check 脚本只扫 ssot/，其余 300 文件无人管             | 30% 完全盲区                        |
-| **顶层散落**            | 7 个 portal stub（10-22 行）+ 6 个实质文件混在一起    | 15 个文件无归属                     |
+`var/` 明确排除，因为它是运行产物与证据区，不是设计输入，也不是长期知识载体。
 
----
+### 1.3 当前设计的根本缺陷
 
-## 2. 理论基础：Diátaxis 框架
+本蓝图的方向是对的，但仍然有三个本质缺口：
 
-### 2.1 为什么选 Diátaxis
+1. **它是 `docs/`-only 设计，不是 repo-wide 设计**。
+2. **它把 Agent 当作附属读者，而不是一等消费者**。
+3. **它试图用单一物理目录解决全部问题，忽略了“共址文档”的必要性**。
 
-[Diátaxis](https://diataxis.fr/) 是当前最成熟的文档组织理论框架，被 Django、Cloudflare、
-Gatsby、NumPy 等数百个项目采用。它基于对**工艺（craft）的两个维度**的严格分析：
+因此，完美的 DocOS 不应等价于“把所有文档都搬进 `docs/`”，而应等价于：
 
-- **action vs. cognition**（实践知识 vs. 理论知识）
-- **acquisition vs. application**（学习阶段 vs. 应用阶段）
+> 用统一控制面治理分布在整个仓库中的文档资产，并通过统一门户、统一目录、统一契约、统一索引向人和 Agent 暴露一个逻辑上完整、物理上允许分布的文档系统。
 
-这两个维度的交叉产生**四种且仅四种**文档类型：
+### 1.4 与正式项目文档的关系
 
-```text
-                 ACQUISITION          APPLICATION
-              ┌─────────────────┬─────────────────┐
-   ACTION     │   Tutorials     │  How-to Guides   │
-  (实践)      │   学习导向       │  目标导向         │
-              │   "跟我做"      │  "如何完成X"      │
-              ├─────────────────┼─────────────────┤
-   COGNITION  │  Explanation    │   Reference      │
-  (认知)      │   理解导向       │  信息导向         │
-              │   "为什么这样"   │  "X是什么"       │
-              └─────────────────┴─────────────────┘
-```
+本文件是**本仓库的落地蓝图**，用于描述该机制如何迁移进入当前仓库。
 
-这不是经验性的分类，而是从用户需求的两个正交维度**推导**出来的完备分区——
-不多不少，恰好四种。
+更一般、可跨项目复用的机制定义见：
 
-### 2.2 Diátaxis 的关键约束
+- [`docs/ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md`](../ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md)
+- [`docs/ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md`](../ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md)
 
-1. **每篇文档有且仅有一种类型**——不混合 tutorial 和 reference
-1. **类型决定写法**——tutorial 用第二人称引导，reference 用声明式描述
-1. **类型决定组织位置**——用户按需求找文档，而非按主题找
-1. **复杂项目可叠加 topic 维度**——在四象限之上按领域分区
+两者关系如下：
 
-### 2.3 对本项目的适配
+1. `21_DOCUMENTATION_OPERATING_MODEL.md`：抽象机制、工具边界、可复用控制面。
+2. `22_DOCUMENTATION_SYSTEM_ADOPTION.md`：本仓库的正式采用契约与沉淀边界。
+3. 本文件：本仓库如何按该机制完成结构重组与迁移。
 
-本项目是一个**多层次的软件平台**，有三类用户：
+## 2. 文档资产全景（排除 `var/`）
 
-- **使用者**（集成 di-effect 的开发者）
-- **贡献者**（参与开发的团队成员）
-- **运维者**（管理部署和 CI/CD 的人）
+### 2.1 资产分区原则
 
-Diátaxis 建议：当不同用户类型的需求差异大到几乎是"不同产品"时，
-应以用户类型为第一维度，Diátaxis 四象限为第二维度。
+每个文档资产必须同时回答三个问题：
 
----
+1. **它服务谁**：human / agent / both
+2. **它属于哪类知识**：canonical / co-located / machine / generated / archive
+3. **它的权威等级**：source-of-truth / derived / historical
 
-## 3. 目标架构
+### 2.2 物理资产分区
 
-### 3.1 两层组织原则
+| 物理分区 | 典型内容 | 为什么必须保留在原位 | DocOS 中的角色 |
+| --- | --- | --- | --- |
+| `docs/` | SSOT、planning、research、blueprint、portal | 面向人类阅读与集中呈现 | **Canonical hub** |
+| `rules/` | Agent 入口、执行协议、工程准则 | Agent 必须稳定直达，且与仓库根语义强绑定 | **Operational authority** |
+| `skills/` | `SKILL.md`、`references/`、`agents/openai.yaml` | skill 包是可分发能力单元，说明必须与 skill 共址 | **Capability docs** |
+| `openspec/` | `specs/`、`changes/`、archive | OpenSpec 本身就是规范资产，不应被 portal 重组破坏 | **Spec/change corpus** |
+| `tools/` | 各工具 README、接入说明 | 工具文档与工具资产共址最合理 | **Tool-local docs** |
+| `packages/` | 每个 package README 与设计说明 | 包级文档要紧贴代码边界 | **Package docs** |
+| `examples/` | 示例说明、实验说明 | 示例与代码样例必须同域维护 | **Example docs** |
+| 根目录 / `.github/` / `.gitlab/` / `.config/` | README、PR/MR 模板、policy 配置说明 | 它们直接驱动协作流程和自动化 | **Governance surface** |
 
-```text
-Layer 1: Topic Domain（主题域）——用户是谁、关心什么
-Layer 2: Diátaxis Type（文档类型）——文档服务于什么需求
-```
+### 2.3 关键结论
 
-每个 domain 内部按 Diátaxis 四象限组织。不是所有 domain 都需要四种类型——
-一个 domain 可能只有 reference 和 how-to，这完全正常。
+1. **逻辑集中** 不等于 **物理集中**。
+2. `docs/` 应该是统一门户和规范中心，但不是所有文档的唯一存放地。
+3. 非 `docs/` 文档必须通过 registry 和 portal 被“逻辑纳管”，而不是被“强制搬家”。
+4. 任何会破坏 Agent 直达路径的重组，都不是正确设计。
 
-### 3.2 目标目录拓扑
+## 3. 理论与框架栈
 
-```text
-docs/
-├── index.rst                      # Sphinx 主入口
-├── conf.py                        # Sphinx 配置
-├── README.md                      # 项目文档总览（唯一顶层实质文件）
-│
-├── getting-started/               # Domain: 入门（面向所有新用户）
-│   ├── index.md                   #   landing page
-│   ├── tutorial.md                #   [Tutorial] 端到端上手教程
-│   ├── install.md                 #   [How-to] 安装指南
-│   ├── quickstart.md              #   [How-to] 快速开始
-│   └── contributing.md            #   [How-to] 贡献指南
-│
-├── architecture/                  # Domain: 架构（面向贡献者/深度用户）
-│   ├── index.md                   #   landing page
-│   ├── overview.md                #   [Explanation] 架构总览与设计哲学
-│   ├── layers.md                  #   [Explanation] 五层架构与 DSL
-│   ├── concurrency.md             #   [Explanation] 并发模型
-│   ├── type-system.md             #   [Explanation] 类型系统
-│   ├── lifecycle.md               #   [Explanation] 编译/缓存/生命周期
-│   └── di-system.md               #   [Explanation] 依赖注入
-│
-├── guides/                        # Domain: 操作指南（面向使用者）
-│   ├── index.md                   #   landing page
-│   ├── data-platform/             #   Sub-domain: 数据平台
-│   │   ├── index.md
-│   │   ├── connectors.md          #   [How-to] 连接器配置与使用
-│   │   ├── operations.md          #   [How-to] 数据操作（CDC/PIT/fusion）
-│   │   ├── governance.md          #   [How-to] 数据治理与可观测
-│   │   └── quant-blueprint.md     #   [Explanation] 量化平台蓝图
-│   ├── usage/                     #   Sub-domain: 通用使用
-│   │   ├── basic.md               #   [How-to] 基础用法
-│   │   ├── advanced.md            #   [How-to] 高级用法
-│   │   └── migration.md           #   [How-to] 迁移指南
-│   └── performance/               #   Sub-domain: 性能
-│       └── profiling.md           #   [How-to] 性能调优
-│
-├── reference/                     # Domain: API 与参考（面向所有用户）
-│   ├── index.md                   #   landing page
-│   ├── glossary.md                #   [Reference] 术语表
-│   ├── style-guide.md             #   [Reference] 代码风格指南
-│   ├── runbooks.md                #   [Reference] 运维手册索引
-│   ├── api/                       #   [Reference] API 文档（autodoc 生成）
-│   │   ├── index.rst
-│   │   └── di_effect_*.rst
-│   └── cli/                       #   [Reference] CLI 参考
-│       └── commands.md
-│
-├── decisions/                     # Domain: 决策记录（面向贡献者/架构师）
-│   ├── index.md                   #   landing page + 决策索引
-│   ├── adr/                       #   Architecture Decision Records
-│   │   ├── current/               #   活跃 ADR
-│   │   └── archives/              #   归档 ADR
-│   └── dec/                       #   工具/流程决策（DEC）
-│       └── *.md
-│
-├── operations/                    # Domain: 运维（面向运维者）
-│   ├── index.md                   #   landing page
-│   ├── ci-contract.md             #   [Reference] CI 契约
-│   ├── ci-checklist.md            #   [Reference] CI 执行清单
-│   ├── agentic-workspace.md       #   [How-to] Agent 工作空间
-│   └── blueprint/                 #   [Explanation] 解耦蓝图（历史参考）
-│       └── *.md
-│
-├── planning/                      # Domain: 规划（面向项目管理）
-│   ├── index.md                   #   landing page
-│   ├── ecosystem/                 #   生态系统规划
-│   ├── ir-execution/              #   IR 执行计划
-│   └── archive/                   #   历史规划（只读）
-│
-├── research/                      # Domain: 研究（只读参考，有 freshness 约束）
-│   ├── index.md                   #   landing page + 索引
-│   ├── platform/                  #   平台研究
-│   └── vendors/                   #   供应商评估
-│
-└── _meta/                         # DocOS 控制面（非内容）
-    ├── registry.toml              #   文档注册表
-    ├── contracts.toml             #   文档契约
-    ├── taxonomy.toml              #   文档分类法
-    └── redirects.toml             #   旧路径→新路径映射
-```
+### 3.1 Diátaxis：解决“文档按什么需求组织”
 
-### 3.3 关键设计决策
+[Diátaxis](https://diataxis.fr/) 仍然是本方案的基础，因为它解决的是**用户意图分类**问题，而不是物理文件布局问题。
 
-| #   | 决策                                        | 依据                                                                        |
-| --- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| D1  | **ssot/ 目录消失**                          | "ssot" 是实现细节不是用户概念；用语义化 domain 替代                         |
-| D2  | **Diátaxis 类型标注在文件内，不在目录名**   | 避免目录名过长；在文件头部 `Type: tutorial\|how-to\|reference\|explanation` |
-| D3  | **最大嵌套 3 层**（domain/sub-domain/file） | Diátaxis 建议列表 ≤7 项，嵌套 ≤3 层                                         |
-| D4  | **每个 domain 有且仅有一个 index.md**       | 作为 landing page，提供概述和导航                                           |
-| D5  | **碎片合并为主题文档**                      | 用 H2/H3 章节替代独立文件，消除元数据开销                                   |
-| D6  | **research/ 保留但加轻量治理**              | 研究文档天然是探索性的，不适合强契约                                        |
-| D7  | **blueprint/ 归入 operations/**             | 它是运维历史参考，不是独立 domain                                           |
+四种类型保持不变：
 
-### 3.4 合并策略与行数预测
+- `tutorial`：学习导向
+- `how-to`：任务导向
+- `reference`：事实导向
+- `explanation`：理解导向
 
-| 区域                              | 现状                       | 目标                                             | 行数变化          |
-| --------------------------------- | -------------------------- | ------------------------------------------------ | ----------------- |
-| ssot/core/ (85 文件, 7836 行)     | 6 种文档混杂               | architecture/ ~6 文件 + getting-started/ ~3 文件 | ~4,000 行 (-49%)  |
-| ssot/guides/ (466 文件, 26005 行) | 6-8 层嵌套                 | guides/ ~15 文件                                 | ~8,000 行 (-69%)  |
-| ssot/adr/ (80 文件, 10817 行)     | 已有良好结构               | decisions/adr/ 保持                              | ~10,800 行 (不变) |
-| ssot/dec/ (9 文件, 431 行)        | 已有良好结构               | decisions/dec/ 保持                              | ~430 行 (不变)    |
-| ssot/planning/ (52 文件, 2843 行) | 基本合理                   | planning/ 保持                                   | ~2,800 行 (不变)  |
-| research/ (250 文件, 6146 行)     | 无治理                     | research/ + index + freshness                    | ~6,200 行 (+1%)   |
-| blueprint/ (21 文件, 1645 行)     | 独立目录                   | operations/blueprint/                            | ~1,600 行 (不变)  |
-| docs/ 顶层 (15 文件, ~750 行)     | stub + 实质混杂            | 归入各 domain                                    | ~500 行 (-33%)    |
-| **总计**                          | **~1000 文件, ~60,000 行** | **~200 文件, ~34,000 行**                        | **-43%**          |
+但 Diátaxis 只解决了一半问题。本项目还需要另外三层现代化框架能力。
 
----
+### 3.2 Content Catalog：解决“仓库分布式文档如何统一治理”
 
-## 4. DocOS 控制面
+DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** 的思路：
 
-### 4.1 文档元数据（每个 .md 文件头部）
+- 文档可以分布在多个物理区域
+- 但所有文档都必须进入统一 catalog
+- catalog 决定门户导航、所有权、生命周期、验证规则、搜索权重
 
-```yaml
----
-title: "五层架构与 DSL 设计"
-type: explanation          # tutorial | how-to | reference | explanation
-domain: architecture       # 所属 domain
-status: active             # draft | active | stale | archived
-owner: architecture-committee
-last_updated: 2026-03-22
-review_after: 2026-06-22   # 3个月后必须 review
----
-```
+换言之，**catalog 是控制面，目录树只是存储面**。
 
-**强制字段**：title, type, domain, status, last_updated
-**可选字段**：owner, review_after（L1/L2 domain 强制）
+### 3.3 Docs-as-Code：解决“变更如何进入 CI 门禁”
 
-### 4.2 文档生命周期状态机
+需要保留现有 `Sphinx + MyST + checks + pytest + OpenSpec` 的 docs-as-code 优势：
+
+- 文档跟代码一起变更
+- 文档在 CI 中被校验
+- 文档状态可追踪、可 review、可归档
+
+### 3.4 Stable Paths：解决“Agent 和自动化不能被重构打断”
+
+这是现有设计中最欠缺的一层，也是本项目必须新增的第一原则：
+
+- 对人类可以用 redirect
+- 对 Agent 不够，**Agent 依赖真实文件路径**
+- 因此必须定义稳定入口路径集合，禁止随意移动
+
+稳定路径优先级高于目录整洁性。
+
+### 3.5 渲染框架选型
+
+**推荐：继续使用 `Sphinx + MyST` 作为渲染层，不切换框架；同时引入 catalog 思想。**
+
+理由：
+
+1. 项目已有 Sphinx，切换到 Docusaurus/Antora 的收益不足以覆盖迁移成本。
+2. Sphinx 对 API autodoc、交叉引用、构建门禁最成熟。
+3. 真正缺的不是新的站点框架，而是 repo-wide catalog、stable paths、sidecar metadata、agent manifest。
+
+未来如果需要多版本、多站点、多仓库聚合，可以在 catalog 层借鉴 Antora 组件模型，但当前不需要为了“现代化”而替换渲染引擎。
+
+### 3.6 包级复用优先于脚本堆积
+
+为了让 DocOS 能力可跨项目复用，仓库必须坚持以下实现边界：
+
+1. **可复用控制面逻辑先进入 package**，再由脚本调用。
+2. **脚本只做 orchestration**，不承载唯一业务语义。
+3. **第三方成熟能力优先**，package 只做 glue layer，而不是重写 lint/schema/render/catalog 平台。
+
+在本仓库中，这意味着：
+
+- `di_effect_tooling.docs.*` 承载可复用 DocOS 路径、控制面、rollout planning 等能力；
+- `scripts/run/run_docos_rollout.py` 一类入口只负责 repo-local 批次编排；
+- 未来其他仓库应优先复用 package 模块，而不是复制脚本。
+
+## 4. 用户模型：人类与 Agent 并列
+
+### 4.1 四类一等用户
+
+1. **使用者**：集成和使用 `di-effect` 的开发者
+2. **贡献者**：修改代码、文档、测试的工程成员
+3. **运维者**：维护 CI/CD、控制面、运行时环境的人
+4. **AI Agent**：执行阅读、修改、验证、协调任务的自动化主体
+
+### 4.2 Agent 不是“特殊说明页”，而是系统消费者
+
+Agent 需要的不是“更多散文”，而是：
+
+- 稳定入口
+- 机器可解析目录
+- 权威顺序
+- 文档与代码的影响映射
+- 对 YAML/TOML/JSON 类 machine docs 的一致分类
+
+因此，DocOS 必须同时提供：
+
+- **Human Portal**：给人浏览
+- **Agent Manifest**：给 Agent/脚本消费
+- **Stable Path Contract**：给自动化保底
+
+### 4.3 Agent 友好约束
+
+1. `rules/agents/AGENTS.md`、`rules/guidelines.md`、关键 SSOT/Runbook 路径必须进入稳定路径名单。
+2. 任何 redirect 不能替代 Agent 真实入口；需要真实文件仍然存在，或提供真实兼容 shim。
+3. 非 Markdown 的 machine docs 必须有 sidecar 或 registry 元数据，不能成为盲区。
+4. 门户导航、registry、checks 必须能覆盖 `docs/` 外的文档。
+
+## 5. Repo-Wide DocOS 架构
+
+### 5.1 三层架构
 
 ```text
-  draft ──────→ active ──────→ stale ──────→ archived
-    │              ↑                            │
-    │              └────────── revive ───────────┘
-    └── 7天未激活 → 自动删除提案
+Experience Plane（体验层）
+  - Sphinx Portal
+  - 搜索、导航、landing pages、cross-links
+  - 面向 human first，但可导出 machine index
+
+Control Plane（控制层）
+  - registry.toml
+  - taxonomy.toml
+  - contracts.toml
+  - stable_paths.toml
+  - redirects.toml
+  - collections.toml
+  - catalog.json（生成）
+  - checks / reports / freshness / impact analysis
+
+Storage Plane（存储层）
+  - docs/
+  - rules/
+  - skills/
+  - openspec/
+  - tools/
+  - packages/
+  - examples/
+  - root templates / config docs
 ```
 
-| 状态     | 含义                       | 自动转换条件                    |
-| -------- | -------------------------- | ------------------------------- |
-| draft    | 新建，内容未完成           | 7 天内未变为 active → 触发告警  |
-| active   | 正常维护中                 | —                               |
-| stale    | 超过 review_after 未更新   | review_after 到期 → 自动标记    |
-| archived | 只读，移入 domain/archive/ | stale 状态持续 14 天 → 候选归档 |
-
-### 4.3 契约分级
-
-| 级别          | 适用 domain                     | 必需字段                             | 违规后果          |
-| ------------- | ------------------------------- | ------------------------------------ | ----------------- |
-| L1 (strict)   | architecture/, decisions/       | 全部 6 字段 + review_after           | 阻断合并          |
-| L2 (standard) | guides/, operations/, planning/ | title + type + status + last_updated | 阻断合并          |
-| L3 (light)    | research/, getting-started/     | title + last_updated                 | 警告 + 自动 issue |
-| L4 (exempt)   | \_meta/, api/ (auto-generated)  | 无                                   | 无                |
-
-### 4.4 门禁链路
+为避免 `tooling` 再次变成大杂烩，本仓库落地时还必须增加一个 **package implementation layer**：
 
 ```text
-Pre-commit (本地)
-  ├── check_doc_format       # EOF, line-breaks, encoding
-  └── check_doc_frontmatter  # 元数据字段完整性（新增）
-
-CI-fast (PR 检查)
-  ├── check_doc_registry     # 全量：每个 .md 必须在 registry.toml
-  ├── check_doc_contracts    # 按 L1-L4 校验元数据
-  ├── check_doc_naming       # 文件命名规范
-  ├── check_doc_freshness    # stale 检测
-  ├── check_doc_depth        # 嵌套 ≤3 层（新增）
-  └── check_doc_orphan       # .md 不在 registry 中报错（新增）
-
-CI-full (合并前)
-  ├── check_doc_uniqueness   # 标题唯一性
-  ├── check_doc_size         # soft=500 / hard=750（architecture/ 放宽到 900）
-  ├── check_doc_anchors      # 内部链接有效性
-  ├── check_doc_type_purity  # Diátaxis 类型纯度（新增）
-  └── sphinx-build -W        # 文档站构建（fail_on_warning）
+Reusable Package Layer（可复用实现层）
+  - di_effect_tooling.docs.paths
+  - di_effect_tooling.docs.control_plane
+  - di_effect_tooling.docs.rollout
+  - future: catalog / contracts / integration slices
 ```
 
-### 4.5 新增检查工具
+边界要求：
 
-#### check_doc_depth（嵌套深度检查）
+- package 层负责复用抽象；
+- script 层负责批次执行与 operator UX；
+- 文档层负责规范和采用契约；
+- 不允许把全部逻辑继续堆回 `scripts/` 或无边界堆进 `tooling`。
+
+### 5.1.1 仓库控制面与运行面的关系
+
+除了 DocOS 三层架构，本仓库还存在两个必须显式接入的邻接平面：
+
+| 平面 | 当前仓库中的角色 | 与 DocOS 的接口 |
+| --- | --- | --- |
+| work-tracking control plane | YouTrack 单主控，GitLab 协作/镜像/交付面 | 负责任务状态、责任归属、review/cutover 流程；DocOS 只记录契约与可发现性 |
+| run plane | Docker-first 运行、worker、CI、验证脚本 | 负责可执行证明；DocOS 只登记入口、规则、证据位置 |
+
+因此完整闭环应当是：
+
+1. **OpenSpec** 定义 change intent / delta / design / tasks；
+2. **DocOS** 定义知识资产分类、稳定路径、目录、治理门禁；
+3. **YouTrack/GitLab** 定义交付推进、状态与协作边界；
+4. **Docker/CI/runtime** 定义运行验证与执行证据。
+
+这四者必须串联，但不能互相吞并。
+
+### 5.2 逻辑域（Logical Domains）
+
+逻辑域用于导航与治理，不要求与物理路径一一对应。
+
+| logical domain | 主要内容 | 典型物理来源 |
+| --- | --- | --- |
+| `onboarding` | 新人入门、安装、快速开始、贡献 | `docs/`, 根 README |
+| `architecture` | 核心架构、DSL、类型系统、生命周期 | `docs/ssot/core/` |
+| `guides` | 使用/运维/how-to | `docs/ssot/guides/`, `tools/` |
+| `reference` | 术语、命令、API、runbook 索引 | `docs/`, `packages/`, `tools/` |
+| `decisions` | ADR、DEC | `docs/ssot/adr/`, `docs/ssot/dec/` |
+| `planning` | roadmap、program、迁移计划 | `docs/ssot/planning/` |
+| `operations` | CI、control plane、runtime、蓝图 | `docs/`, `docs/local-first-decoupling-blueprint/` |
+| `research` | 外部研究与评估 | `docs/research/` |
+| `agentic` | Agent 协议、MCP、协同、workspace | `rules/`, `tools/mcp/`, `docs/` |
+| `governance` | 规范、模板、policy、贡献边界 | `rules/`, `.github/`, `.gitlab/`, `.config/` |
+| `packages` | 包级 README 与 API surface 说明 | `packages/*/README.md` |
+| `examples` | 示例导览、实验说明 | `examples/` |
+| `specs` | OpenSpec domain specs、proposal、archive 索引 | `openspec/` |
+
+### 5.3 文档类型（Knowledge Classes）
+
+除 Diátaxis 外，每个资产还要标记其知识类别：
+
+| knowledge class | 含义 | 典型例子 |
+| --- | --- | --- |
+| `canonical` | 项目级权威说明 | `docs/ssot/**`、核心架构文档 |
+| `co_located` | 必须贴近消费者的说明 | `rules/`, `skills/`, `packages/*/README.md` |
+| `machine` | 机器直接消费的规范/配置 | `skills/*/agents/openai.yaml`, MCP config |
+| `generated` | 自动生成、不可手工编辑 | API docs、catalog.json |
+| `historical` | 归档、审计、历史资料 | OpenSpec archive、ADR archive |
+
+### 5.4 “三重身份”模型
+
+每个文档资产在 DocOS 中必须有三重身份：
+
+1. **物理身份**：真实路径在哪里。
+2. **逻辑身份**：属于哪个 domain / 哪种 doc type / 哪种 knowledge class。
+3. **治理身份**：权威级别、生命周期、owner、验证规则、稳定路径要求是什么。
+
+这三重身份缺一不可。只有这样，DocOS 才能同时支持物理分布和逻辑统一。
+
+## 6. 控制面设计
+
+### 6.1 Registry：单一文档目录
+
+`docs/_meta/registry.toml` 不再只记录 `docs/ssot/`，而记录**整个仓库的文档资产**。
+
+建议字段：
+
+```toml
+[[doc]]
+id = "rules-agents-entrypoint"
+path = "rules/agents/AGENTS.md"
+zone = "rules"
+format = "md"
+logical_domain = "agentic"
+doc_type = "reference"
+knowledge_class = "co_located"
+audience = "agent"
+authority = "source_of_truth"
+status = "active"
+owner = "architecture-committee"
+portal = true
+stable_path = true
+render = true
+last_updated = "2026-03-22"
+```
+
+关键点：
+
+- `path` 是真实 repo 路径，不允许只登记虚拟路径。
+- `portal=true` 表示进入站点导航，不等于文件必须位于 `docs/`。
+- `stable_path=true` 表示路径重构受严格约束。
+- `render=false` 可用于 machine docs 或仅索引不渲染的配置文件。
+
+### 6.2 Metadata：frontmatter 与 sidecar 并存
+
+不是所有文档都适合内嵌 frontmatter。
+
+| 资产类型 | 元数据方式 |
+| --- | --- |
+| `.md` / `.rst` 人类文档 | frontmatter 或标准头部 |
+| `.yaml` / `.yml` / `.toml` / `.json` machine docs | sidecar：`<file>.docmeta.toml` 或 registry-only |
+| generated 文档 | 生成器写入 registry + provenance |
+| archive 文档 | registry 最小字段 + historical 标记 |
+
+### 6.3 Control Objects
+
+除现有 `registry.toml`、`contracts.toml`、`taxonomy.toml`、`redirects.toml` 外，补齐以下控制对象：
+
+- `stable_paths.toml`：声明 Agent/CI/外部引用不可轻易变更的路径
+- `collections.toml`：定义 portal collections 与导航分组
+- `catalog.json`：由 CI 生成，供搜索、Agent、脚本消费
+- `ownership.toml`：将文档域映射到 owner / review cadence
+- `provenance.toml`：generated 文档与其源文件映射
+
+### 6.4 Stable Paths Contract
+
+稳定路径契约至少覆盖以下资产：
+
+- `rules/agents/AGENTS.md`
+- `rules/agents/AUTONOMY.md`
+- `rules/agents/COORDINATION.md`
+- `rules/guidelines.md`
+- `docs/ssot/README.md`（若未来迁移，必须保留兼容入口）
+- 关键 runbook / repo layout / autonomous execution 文档
+- `openspec/specs/*/spec.md`
+- `openspec/changes/template.md`
+- `skills/*/agents/openai.yaml`
+
+原则：
+
+1. 稳定路径默认不能直接删除或改名。
+2. 如必须迁移，先新增兼容层，再迁移消费者，再删除旧路径。
+3. 对 Agent 入口文档，redirect 不构成兼容；必须保留真实文件可读取。
+
+## 7. 契约与生命周期
+
+### 7.1 契约分级（按资产类别，不只按目录）
+
+| 级别 | 适用对象 | 最低要求 | 违规后果 |
+| --- | --- | --- | --- |
+| `L1-strict` | 核心 canonical docs、ADR/DEC、Agent entrypoints、OpenSpec specs | 完整元数据、owner、review_after、stable path、anchors、uniqueness | 阻断合并 |
+| `L2-standard` | guides、operations、package/tool READMEs、portal docs | 元数据、registry、naming、freshness | 阻断合并 |
+| `L3-light` | research、examples、辅助说明 | 标题、last_updated、registry | 警告 + 自动 issue |
+| `L4-machine` | YAML/TOML/JSON machine docs | registry/sidecar、schema 校验、consumer 声明 | 阻断合并 |
+| `L5-historical` | archive、历史 planning、superseded docs | historical 标记、来源、不可编辑策略 | 只允许受控更新 |
+
+### 7.2 生命周期
 
 ```text
-规则：从 docs/ 起算，.md 文件路径深度 ≤ 3 层
-      即 docs/domain/sub-domain/file.md 是最深允许
-违规：ERROR，阻断合并
-豁免：research/（允许 4 层）、_meta/
+draft -> active -> stale -> archived
+          |         |
+          |         └-> superseded
+          └-> deprecated
 ```
 
-#### check_doc_orphan（孤儿文件检查）
+- `draft`：新建中，未进入正式引用
+- `active`：当前有效
+- `stale`：过 review_after 未更新
+- `deprecated`：仍可读，但已有替代入口
+- `superseded`：被新规范替代
+- `archived`：只读历史
+
+### 7.3 Archive 原则
+
+archive 不是垃圾桶，而是受控历史层：
+
+- 必须保留 provenance
+- 必须说明为何归档
+- 不能继续充当权威入口
+- portal 默认弱化展示，但 catalog 必须仍可检索
+
+## 8. 自动化与门禁
+
+### 8.1 Repo-Wide Checks
+
+现有 `check_doc_*` 需要从 `docs/` 扩展为 **repo-wide doc governance**：
+
+- `check_doc_registry`：所有受管资产都必须进入 registry
+- `check_doc_contracts`：按 L1-L5 校验字段和状态
+- `check_doc_naming`：不同 zone 采用不同命名规则，但统一由 taxonomy 驱动
+- `check_doc_freshness`：按 owner/review cadence 追踪 stale
+- `check_doc_anchors`：对 render=true 的文档校验链接
+- `check_doc_size`：只对 human docs 做大小约束，不对 machine docs 生硬套用
+
+### 8.2 新增检查
+
+- `check_doc_stable_paths`：禁止破坏稳定路径契约
+- `check_doc_sidecars`：machine docs 缺 sidecar / registry 元数据时报错
+- `check_doc_catalog_sync`：portal navigation 与 registry 不一致时报错
+- `check_doc_zone_rules`：例如 `rules/`、`skills/`、`openspec/` 的专属契约
+- `check_doc_renderability`：渲染型文档必须能被 Sphinx/MyST 正常纳入
+- `check_machine_doc_schema`：对 skill YAML、MCP config、policy TOML 做 schema 校验
+
+### 8.3 生成产物
+
+CI 额外生成：
+
+- `docs/_meta/catalog.json`
+- `docs/_meta/coverage_report.md`
+- `docs/_meta/stale_report.md`
+- `docs/_meta/agent_manifest.json`
+
+其中 `agent_manifest.json` 用于给 Agent 提供最小稳定入口集合、权威顺序、关键文档索引和 machine docs 映射。
+
+## 9. OpenSpec、Rules、Skills 与 DocOS 的关系
+
+### 9.1 OpenSpec
+
+OpenSpec 管理的是**变更语义与规格演进**，不是整个文档系统。
+
+- `openspec/specs/`：系统应然行为
+- `openspec/changes/`：变更提案与 delta specs
+- `openspec/archive/`：历史变更证据
+
+DocOS 不替代 OpenSpec；DocOS 只负责：
+
+- 把 OpenSpec 资产纳入统一 catalog
+- 在门户中提供索引与跳转
+- 在 CI 中校验这些规范资产的元数据、稳定路径、归档策略
+
+### 9.2 Rules
+
+`rules/` 是**操作性权威面**，不是“零散文档区”。
+
+它必须被视为 DocOS 的一级受管分区，因为这里定义了：
+
+- Agent 入口
+- 工程指导
+- 自主权与协调协议
+- lint baselines 与规则集合
+
+### 9.3 Skills
+
+`skills/` 是**能力包文档面**：
+
+- `SKILL.md` 是人类与 Agent 的能力说明
+- `references/` 是背景材料
+- `agents/openai.yaml` 是 machine doc
+
+因此 skills 必须进入同一 catalog，但物理上继续保持共址，不搬入 `docs/`。
+
+## 10. 完整工作流
 
 ```text
-规则：docs/ 下每个 .md 文件必须在 registry.toml 中有记录
-违规：ERROR，阻断合并
-豁免：_build/、_meta/、index.md（自动注册）
+需求 / 变更意图
+  -> OpenSpec change proposal
+  -> impact analyzer 找到受影响代码 + 文档资产
+  -> 作者更新代码 / tests / docs / machine docs
+  -> repo-wide checks 校验 registry / contracts / stable paths / schema / anchors
+  -> Sphinx portal 重建 + catalog.json 重建
+  -> merge
+  -> stale / archive / quarterly health report 持续治理
 ```
 
-#### check_doc_frontmatter（前置元数据检查）
+关键新增点：
 
-```text
-规则：每个 .md 文件必须有 YAML frontmatter，包含契约级别要求的字段
-违规：按契约级别决定（L1/L2 = ERROR，L3 = WARNING）
-```
+1. **impact analyzer** 必须能识别 `docs/` 外文档受影响面。
+2. OpenSpec change 可以声明 `affected_doc_ids`，但最终以 catalog 实际扫描结果为准。
+3. Agent 执行时优先读取 `agent_manifest.json` 与稳定入口路径，而不是猜测目录结构。
 
-#### check_doc_type_purity（Diátaxis 类型纯度检查）
+## 11. 迁移路线图
 
-```text
-规则：type=tutorial 的文档不应包含 reference 风格的 API 列表
-      type=reference 的文档不应包含 tutorial 风格的叙事引导
-      通过关键词模式匹配 + 启发式评分
-违规：WARNING（辅助性检查，不阻断）
-```
+### Phase 0 — 冻结入口与建模（1~2 天）
 
----
+- [ ] 盘点全部受管文档资产（`docs/` + 非 `docs/`）
+- [ ] 定义 registry schema
+- [ ] 创建 `stable_paths.toml`
+- [ ] 创建 `collections.toml`
+- [ ] 创建 `ownership.toml`
+- [ ] 生成初版 `catalog.json`
+- [ ] 冻结 Agent 稳定入口清单
 
-## 5. SDD + DocOS 完整链路
+### Phase 1 — 先纳管，后重组（3~5 天）
 
-```text
-开发者视角的完整工作流：
+- [ ] 让现有 `check_doc_*` 支持 repo-wide 扫描
+- [ ] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
+- [ ] 为 machine docs 建 sidecar 或 registry-only 元数据
+- [ ] 生成 `agent_manifest.json`
+- [ ] 在不改物理路径的前提下先打通 portal 索引
 
-1. 需求/想法
-   │
-   ├─→ OpenSpec /opsx:propose
-   │     └─→ openspec/changes/<slug>/proposal.md
-   │
-2. 评审 + 规范
-   │
-   ├─→ 编写/更新 delta specs
-   │     └─→ openspec/changes/<slug>/specs/
-   │
-3. 实现
-   │
-   ├─→ 代码变更 + 测试
-   │
-4. 文档同步（DocOS 链路）
-   │
-   ├─→ 创建/更新对应 domain 文档
-   │     ├── 选择正确的 Diátaxis 类型
-   │     ├── 填写 frontmatter 元数据
-   │     ├── 更新 last_updated
-   │     └── 确保 registry.toml 覆盖
-   │
-   ├─→ Pre-commit gates（本地即时反馈）
-   │     ├── format ✓
-   │     └── frontmatter ✓
-   │
-   ├─→ CI gates（PR 检查）
-   │     ├── registry + contracts + naming + freshness ✓
-   │     ├── depth + orphan ✓
-   │     └── sphinx-build ✓
-   │
-5. 归档
-   │
-   ├─→ OpenSpec /opsx:archive
-   └─→ DocOS lifecycle（stale → archive 自动化）
-```
+### Phase 2 — 门户虚拟化（1 周）
 
----
+- [ ] 让 portal 按 logical domain 展示全部资产，而不是只展示 `docs/` 物理树
+- [ ] 生成 rules / skills / openspec / packages / examples 的 landing/index 页面
+- [ ] 建立跨 zone 搜索与 breadcrumbs
+- [ ] 为稳定路径建立“真实文件 + 门户索引”双轨模式
 
-## 6. 实施路线图
+### Phase 3 — 内容重构（2~4 周）
 
-### Phase 0 — 基础设施（1~2 天）
+- [ ] 合并 `docs/ssot/core/` 碎片
+- [ ] 合并 `docs/ssot/guides/` 碎片
+- [ ] 顶层 stub 文件归位或删除
+- [ ] blueprint / planning / research 重新分类
+- [ ] 仅在不破坏 stable paths 的前提下调整物理路径
 
-- [ ] 创建 docs/\_meta/redirects.toml（旧路径→新路径映射）
-- [ ] 实现 check_doc_depth 检查脚本
-- [ ] 实现 check_doc_orphan 检查脚本
-- [ ] 实现 check_doc_frontmatter 检查脚本
-- [ ] 更新 registry.toml schema 增加 type/domain 字段
+### Phase 4 — 机器文档治理（1 周）
 
-### Phase 1 — 顶层归位 + domain 创建（3~5 天）
+- [ ] 为 skill YAML、MCP config、关键 policy TOML 建 schema
+- [ ] 实现 `check_machine_doc_schema`
+- [ ] 实现 `check_doc_sidecars`
+- [ ] 让 catalog 能区分 human docs 和 machine docs
 
-- [ ] 创建目标 domain 目录（getting-started/, architecture/, guides/, reference/, operations/）
-- [ ] docs/ 顶层 7 个 stub 文件删除，内容归入对应 domain
-- [ ] docs/ 顶层 6 个实质文件归入对应 domain
-- [ ] blueprint/ 21 文件移入 operations/blueprint/
-- [ ] ssot/dec/ 移入 decisions/dec/
-- [ ] ssot/adr/ 移入 decisions/adr/
-- [ ] 每个 domain 创建 index.md landing page
-- [ ] redirects.toml 记录所有旧路径
+### Phase 5 — 固化与运营（持续）
 
-### Phase 2 — ssot/core 碎片合并（1 周）
+- [ ] 季度文档健康报告
+- [ ] stale / deprecated / superseded 自动提案
+- [ ] Portal 导航自动生成
+- [ ] 文档影响分析纳入变更流程
+- [ ] 用健康指标约束文档腐化回潮
 
-- [ ] 85 个碎片按 Diátaxis 类型分类
-- [ ] Tutorial 类：合并为 getting-started/tutorial.md
-- [ ] Explanation 类：合并为 architecture/ 下 5~6 个主题文档
-- [ ] Reference 类：合并为 reference/ 下对应文档
-- [ ] How-to 类：合并为 guides/ 或 getting-started/ 下对应文档
-- [ ] 所有合并文档添加 frontmatter 元数据
-- [ ] registry.toml 更新
+## 12. 量化目标
 
-### Phase 3 — ssot/guides 碎片合并（2 周）
+| 指标 | 当前基线 | Phase 1 后 | Phase 3 后 | 终态 |
+| --- | --- | --- | --- | --- |
+| 受管文档覆盖范围 | 仅 `docs/ssot` 为主 | 覆盖全部 repo 文档资产 | 全量受管 | 全量受管 |
+| `docs/` 盲区 | 存在 | 0 | 0 | 0 |
+| `docs/` 外文档盲区 | 大量存在 | 0 | 0 | 0 |
+| Agent 稳定入口契约 | 无 | 有 | 有 | 有 |
+| Portal 导航来源 | 手工目录树 | catalog 驱动 | catalog 驱动 | catalog 驱动 |
+| machine docs 治理 | 基本无 | 初步纳入 | 完整纳入 | 完整纳入 |
+| 稳定路径保护 | 无 | L1 入口受保护 | 扩展到关键协议面 | 制度化 |
+| 物理嵌套深度 | 最高 8 层 | 不强制搬迁 | `docs/` 内收敛到 ≤3 | 长期维持 |
 
-- [ ] data-platform/ 288 碎片按主题合并为 ~6 文档
-- [ ] usage/ 54 碎片合并为 ~3 文档
-- [ ] reference/ 84 碎片合并为 ~5 文档
-- [ ] design/ 15 碎片合并为 ~2 文档
-- [ ] perf/ 22 碎片合并为 ~1 文档
-- [ ] 合并后最大嵌套 ≤ 3 层
-- [ ] registry.toml 全量更新
+## 13. 最终结论
 
-### Phase 4 — research 纳入治理 + Portal 建成（1 周）
+完美的 DocOS 不是“一个更漂亮的 `docs/` 目录”，而是一个 **repo-wide、agent-ready、catalog-driven、stable-path-aware** 的文档操作系统。
 
-- [ ] research/ 250 文件添加轻量 frontmatter（title + last_updated）
-- [ ] research/index.md 索引页
-- [ ] Sphinx portal 建成（landing page + 导航）
-- [ ] autodoc 生成核心 packages API 文档
-- [ ] sphinx-build -W 纳入 CI
-- [ ] ssot/ 目录正式退役（内容已分散到语义化 domain）
+它必须同时做到：
 
-### Phase 5 — 固化（持续）
+1. **对人类清晰**：用 Diátaxis + 逻辑域组织知识。
+2. **对 Agent 稳定**：用 stable paths + agent manifest 提供确定入口。
+3. **对自动化可治理**：用 registry、contracts、schema、catalog 做控制面。
+4. **对仓库现实友好**：允许文档分布在 `docs/`、`rules/`、`skills/`、`openspec/`、`tools/`、`packages/`、`examples/` 等真实消费位置。
+5. **对未来可演进**：先纳管、后重构；先保证路径与治理，再做内容压缩与结构优化。
 
-- [ ] 淘汰机制上线（freshness → stale → archive 自动化）
-- [ ] check_doc_type_purity 实现并启用
-- [ ] 文档数量稳定在 ~200
-- [ ] 每个 domain index 从 registry 自动生成
-- [ ] 季度性文档健康报告
-
----
-
-## 7. 量化目标
-
-| 指标                | 当前    | Phase 1 后 | Phase 4 后 | 终态    |
-| ------------------- | ------- | ---------- | ---------- | ------- |
-| 总文档数            | ~1000   | ~950       | ~200       | ~200    |
-| 总行数              | ~60,000 | ~58,000    | ~34,000    | ~34,000 |
-| 治理覆盖率          | 70%     | 100%       | 100%       | 100%    |
-| 最大嵌套深度        | 8 层    | 4 层       | 3 层       | 3 层    |
-| Diátaxis 类型标注率 | 0%      | 30%        | 100%       | 100%    |
-| Sphinx build errors | 0       | 0          | 0          | 0       |
-| contracts warn_only | 0/5     | 0/5        | 0/5        | 0/5     |
-| 盲区文件数          | ~300    | 0          | 0          | 0       |
-| stale 自动检测      | ✗       | ✗          | ✓          | ✓       |
-| Portal 可部署       | ✗       | ✗          | ✓          | ✓       |
-
----
-
-## 8. 与 OpenSpec 的关系
-
-DocOS 和 OpenSpec 是两个正交的系统：
-
-- **OpenSpec** 管理**变更**（change proposals, delta specs, archive）
-- **DocOS** 管理**文档**（分类、生命周期、质量门禁）
-
-它们的交互点：
-
-1. OpenSpec change 可能包含文档变更 → DocOS 门禁在 CI 中校验
-1. OpenSpec specs 描述系统应有行为 → architecture/ 文档解释设计决策
-1. OpenSpec archive 记录历史变更 → planning/archive/ 记录历史规划
-
-两者不重叠、不冲突，各自守护自己的领域。
+如果遵守这五点，文档不会再退化成“只在 `docs/` 内部看起来整齐、但对 Agent 和 repo 实际结构不友好”的假秩序，而会成为一个真正可持续的知识系统。

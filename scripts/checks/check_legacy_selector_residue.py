@@ -12,6 +12,7 @@ from typing import Sequence
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -29,7 +30,7 @@ TARGET_FILES = (
     'scripts/maintenance/manage_autonomy_runtime.py',
     'tools/autonomy/docker-compose.autonomy-dev.yml',
     'tools/autonomy/scripts/run_scheduler.sh',
-    '.config/env/tools/.env.tools.example',
+    TOOLS_ENV_EXAMPLE_REL,
     '.config/env/tools/README.md',
     'justfile',
 )

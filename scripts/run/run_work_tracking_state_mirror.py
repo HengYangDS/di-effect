@@ -27,8 +27,12 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STATE_MIRROR_REPORT_JSON
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 from di_effect_tooling.work_tracking.tasks import create_work_item
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
@@ -41,10 +45,10 @@ from di_effect_tooling.work_tracking.tasks import update_work_item
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_SOURCE_PROVIDER = 'youtrack'
-DEFAULT_TARGET_PROVIDER = 'gitlab'
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_REPORT_JSON = 'var/artifacts/work_tracking/state_mirror_report.json'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_REPORT_JSON = WORK_TRACKING_STATE_MIRROR_REPORT_JSON
 DEFAULT_OWNER = 'work-tracking-mirror-bot'
 
 MIRROR_FIELDS = ('title', 'scope', 'priority', 'status')

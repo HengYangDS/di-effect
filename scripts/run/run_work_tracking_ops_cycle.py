@@ -22,10 +22,27 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_OPS_CYCLE_LATEST_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON
+from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
+from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
-from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 from scripts.run import run_work_tracking_daily_reconcile as daily_reconcile
 from scripts.run import run_work_tracking_master_switch_snapshot as master_switch_snapshot
 from scripts.run import run_work_tracking_stability_window as stability_window
@@ -36,17 +53,13 @@ from scripts.run import run_work_tracking_stability_window as stability_window
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_SOURCE_PROVIDER = single_master_provider()
-DEFAULT_TARGET_PROVIDER = (
-    str(next(iter(WORK_TRACKING_ADAPTER_ONLY_PROVIDERS), '') or '').strip().lower() or 'gitlab'
-)
-if DEFAULT_TARGET_PROVIDER == DEFAULT_SOURCE_PROVIDER:
-    DEFAULT_TARGET_PROVIDER = 'gitlab' if DEFAULT_SOURCE_PROVIDER == 'youtrack' else 'youtrack'
+DEFAULT_SOURCE_PROVIDER = default_master_provider()
+DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
 
-DEFAULT_ENV_FILE = '.config/env/tools/.env.tools.local'
-DEFAULT_OUTPUT_JSON = 'var/artifacts/work_tracking/ops_cycle/latest.json'
-DEFAULT_ARCHIVE_DIR = 'var/artifacts/work_tracking/ops_cycle/archive'
-DEFAULT_INDEX_FILE = 'var/artifacts/work_tracking/ops_cycle/index.ndjson'
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
+DEFAULT_OUTPUT_JSON = WORK_TRACKING_OPS_CYCLE_LATEST_JSON
+DEFAULT_ARCHIVE_DIR = WORK_TRACKING_OPS_CYCLE_ARCHIVE_DIR
+DEFAULT_INDEX_FILE = WORK_TRACKING_OPS_CYCLE_INDEX_NDJSON
 
 # ============================================================================
 # CLI
@@ -251,9 +264,9 @@ def _run(args: SimpleNamespace) -> int:
                 no_env_file=no_env_file,
                 use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
                 run_id=run_id,
-                archive_dir='var/artifacts/work_tracking/reconcile_daily',
-                latest_output_json='var/artifacts/work_tracking/dual_track_reconcile.daily.json',
-                index_file='var/artifacts/work_tracking/reconcile_daily/index.ndjson',
+                archive_dir=WORK_TRACKING_RECONCILE_DAILY_DIR,
+                latest_output_json=WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
+                index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
             )
         )
         steps.append(
@@ -288,12 +301,12 @@ def _run(args: SimpleNamespace) -> int:
                 no_env_file=no_env_file,
                 use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
                 run_id=run_id,
-                daily_index_file='var/artifacts/work_tracking/reconcile_daily/index.ndjson',
-                daily_archive_dir='var/artifacts/work_tracking/reconcile_daily',
-                daily_latest_output_json='var/artifacts/work_tracking/dual_track_reconcile.daily.json',
-                output_json='var/artifacts/work_tracking/stability_window/latest.ops_cycle.json',
-                archive_dir='var/artifacts/work_tracking/stability_window/archive',
-                report_index_file='var/artifacts/work_tracking/stability_window/index.ndjson',
+                daily_index_file=WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON,
+                daily_archive_dir=WORK_TRACKING_RECONCILE_DAILY_DIR,
+                daily_latest_output_json=WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
+                output_json=WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON,
+                archive_dir=WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR,
+                report_index_file=WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON,
             )
         )
         steps.append(
@@ -335,10 +348,10 @@ def _run(args: SimpleNamespace) -> int:
                 no_env_file=no_env_file,
                 use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
                 run_id=run_id,
-                artifact_root='var/artifacts/work_tracking/master_switch_drill/runs/ops_cycle',
-                archive_dir='var/artifacts/work_tracking/master_switch_drill/archive/ops_cycle',
-                latest_output_json='var/artifacts/work_tracking/master_switch_drill/latest.ops_cycle.json',
-                index_file='var/artifacts/work_tracking/master_switch_drill/index.ops_cycle.ndjson',
+                artifact_root=WORK_TRACKING_MASTER_SWITCH_DRILL_RUNS_DIR + '/ops_cycle',
+                archive_dir=WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_DIR + '/ops_cycle',
+                latest_output_json=WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON,
+                index_file=WORK_TRACKING_MASTER_SWITCH_DRILL_INDEX_OPS_CYCLE_NDJSON,
             )
         )
         steps.append(

@@ -48,10 +48,14 @@ Scheduling note:
   `python -m scripts.maintenance.manage_temporal_schedules`.
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
   forbidden for runtime ownership and treated as residue cleanup only.
+- Canonical namespace is `di-effect` (not `default`) with explicit metadata ownership.
 - Managed job naming is canonical kebab-case:
   `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
+- Managed workflow naming is per-job (template: `di-effect.{job_name}`) for lane-level isolation and observability.
 - `opportunity-discovery` owns scout discovery for refactor/skill opportunities; scheduled
   `single-agent-cycle` reuses artifacts instead of re-running scout discovery.
+- When dedicated learning schedules are enabled, scheduled `single-agent-cycle` disables curator role
+  to avoid duplication with learning lane jobs.
 - Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
   retention maintenance.
 
@@ -125,6 +129,8 @@ Canonical scheduler command:
 
 ```bash
 python -m scripts.maintenance.manage_temporal_schedules apply \
+  --namespace di-effect \
+  --workflow-name 'di-effect.{job_name}' \
   --profile daily --cycle-stage full --verify-mode fast \
   --temporal-jobs single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance \
   --discovery-minutes 180 --learning-minutes 180
@@ -134,6 +140,13 @@ Policy note:
 
 - Host scheduler apply/create paths are blocked by Docker FIRST policy.
 - Legacy host scheduler ownership is cleanup-only through centralized residue tooling.
+- Scheduler apply is heartbeat-gated by Temporal worker liveness. Runtime scheduler checks
+  `AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_PATH` each cycle; stale, missing, or non-running
+  heartbeat (`AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS`) skips apply for that cycle.
+- When `AUTONOMY_REMOVE_SCHEDULES_WHEN_WORKER_STALE=true`, stale heartbeat triggers schedule
+  removal before the next reconciliation window to prevent timeout storms.
+- Temporal worker writes `starting|running|stopped` heartbeat snapshots via
+  `run_temporal_worker --heartbeat-path --heartbeat-seconds`.
 
 Unified runtime control-plane (docker-only, required for unattended service mode):
 
@@ -225,6 +238,7 @@ Operational checks:
 
 - Schedule control report: `var/artifacts/autonomy/temporal_schedules_report.json`
 - Temporal dispatch journal: `var/artifacts/autonomy/temporal_dispatch.jsonl`
+- Worker heartbeat snapshot: `var/artifacts/autonomy/temporal_worker_heartbeat.json`
 - Runtime state: `var/tools/autonomy/runtime/runtime_state.json`
 
 Crash handling policy:
@@ -245,6 +259,19 @@ Role pipeline details:
 - `verifier`: run `scripts.maintenance.run_diff_validation` then `scripts.run.run_ci_pipeline`.
 - `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
 - `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
+
+Temporal job business mapping (top-down):
+
+- `single-agent-cycle` (`delivery` lane): converts opportunity artifacts into controlled code change
+  attempts and governance closure (`architect -> executor -> verifier -> governor`).
+- `opportunity-discovery` (`discovery` lane): continuously updates refactor/skill opportunity supply
+  (`scout`) so delivery consumes fresh, structured backlog instead of recomputing inline.
+- `learning-tune` (`learning` lane): calibrates opportunity ranking weights for better next-cycle
+  prioritization quality.
+- `learning-ingest` (`learning` lane): ingests external signals/knowledge into autonomy memory so
+  future decisions are not restricted to local repo history only.
+- `learning-memory-maintenance` (`learning` lane): performs memory retention/compaction to keep
+  retrieval quality stable and bound storage growth.
 
 ---
 

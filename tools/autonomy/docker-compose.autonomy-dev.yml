@@ -86,13 +86,16 @@ services:
       AUTONOMY_TEMPORAL_ENABLED: ${AUTONOMY_TEMPORAL_ENABLED:-true}
       AUTONOMY_TEMPORAL_JOBS: ${AUTONOMY_TEMPORAL_JOBS:-single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance}
       AUTONOMY_TEMPORAL_ADDRESS: ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233}
-      AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-default}
+      AUTONOMY_TEMPORAL_NAMESPACE: ${AUTONOMY_TEMPORAL_NAMESPACE:-di-effect}
       AUTONOMY_TEMPORAL_TASK_QUEUE: ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command}
-      AUTONOMY_TEMPORAL_WORKFLOW_NAME: ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command}
+      AUTONOMY_TEMPORAL_WORKFLOW_NAME: ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.{job_name}}
       AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS: ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS:-3600}
       AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS: ${AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS:-10}
       AUTONOMY_TEMPORAL_OVERLAP_POLICY: ${AUTONOMY_TEMPORAL_OVERLAP_POLICY:-skip}
       AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS: ${AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS:-0}
+      AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_PATH: ${AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_PATH:-var/artifacts/autonomy/temporal_worker_heartbeat.json}
+      AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS: ${AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS:-180}
+      AUTONOMY_REMOVE_SCHEDULES_WHEN_WORKER_STALE: ${AUTONOMY_REMOVE_SCHEDULES_WHEN_WORKER_STALE:-true}
     healthcheck:
       test:
       - CMD-SHELL
@@ -100,9 +103,9 @@ services:
         /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
         scripts.maintenance.manage_temporal_schedules doctor --address
         ${AUTONOMY_TEMPORAL_ADDRESS:-host.docker.internal:7233} --namespace
-        ${AUTONOMY_TEMPORAL_NAMESPACE:-default} --task-queue
+        ${AUTONOMY_TEMPORAL_NAMESPACE:-di-effect} --task-queue
         ${AUTONOMY_TEMPORAL_TASK_QUEUE:-di-effect-command} --workflow-name
-        ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.command} --temporal-jobs
+        ${AUTONOMY_TEMPORAL_WORKFLOW_NAME:-di-effect.{job_name}} --temporal-jobs
         ${AUTONOMY_TEMPORAL_JOBS:-single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance}
         --profile ${AUTONOMY_PROFILE:-daily} --cycle-stage
         ${AUTONOMY_CYCLE_STAGE:-full} --verify-mode ${AUTONOMY_VERIFY_MODE:-fast}
