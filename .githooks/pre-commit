@@ -551,6 +551,25 @@ def _merged_skip_value(existing: str, extra_hooks: Sequence[str]) -> str:
     return ','.join(sorted(merged))
 
 
+def _merge_unique_paths(paths: Sequence[str], extra_paths: Sequence[str]) -> List[str]:
+    """Return stable path scope with extras appended once."""
+    merged: List[str] = []
+    seen = set()
+    for raw in [*paths, *extra_paths]:
+        token = str(raw or '').strip()
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        merged.append(token)
+    return merged
+
+
+def _has_unstaged_overlap(staged_paths: Sequence[str], unstaged_paths: Sequence[str]) -> bool:
+    """Return whether staged scope overlaps with unstaged working-tree paths."""
+    unstaged = {str(path or '').strip() for path in unstaged_paths if str(path or '').strip()}
+    return any(str(path or '').strip() in unstaged for path in staged_paths)
+
+
 def _build_pre_commit_env(*, manifest_rel_path: Optional[str] = None) -> Dict[str, str]:
     """Build environment for pre-commit run with default fast-lane skips."""
     env = dict(os.environ)
@@ -581,6 +600,7 @@ def _run_pre_commit(
     *,
     host_mode: bool,
     manifest_rel_path: Optional[str] = None,
+    target_paths: Optional[Sequence[str]] = None,
 ) -> int:
     """Run pre-commit using host or docker gate depending on policy."""
     config_path = repo_root / '.pre-commit-config.yaml'
@@ -589,6 +609,10 @@ def _run_pre_commit(
     pre_commit_env = _build_pre_commit_env(manifest_rel_path=manifest_rel_path)
     skip_value = str(pre_commit_env.get('SKIP', '') or '').strip()
     manifest_value = str(pre_commit_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
+    scoped_paths = [
+        str(path or '').strip() for path in (target_paths or []) if str(path or '').strip()
+    ]
+    file_args = ['--files', *scoped_paths] if scoped_paths else []
 
     if host_mode:
         command = _pre_commit_command()
@@ -602,6 +626,7 @@ def _run_pre_commit(
                 'pre-commit',
                 '--config',
                 str(config_path),
+                *file_args,
             ],
             repo_root=repo_root,
             env=pre_commit_env,
@@ -627,6 +652,7 @@ def _run_pre_commit(
             'pre-commit',
             '--config',
             '.pre-commit-config.yaml',
+            *file_args,
         ],
         repo_root=repo_root,
     )
@@ -653,6 +679,7 @@ def _run_pre_commit_with_autofix(
     repo_root: Path,
     *,
     host_mode: bool,
+    staged_paths: Sequence[str],
     manifest_rel_path: Optional[str] = None,
 ) -> int:
     """Run pre-commit and auto-restage hook-fixed files within a bounded retry budget."""
@@ -662,12 +689,30 @@ def _run_pre_commit_with_autofix(
         minimum=0,
     )
     baseline_unstaged = set(_unstaged_files(repo_root))
+    target_paths = _merge_unique_paths(staged_paths, [])
+    active_manifest_rel_path = manifest_rel_path
     round_index = 0
     while True:
+        scoped_paths = (
+            target_paths
+            if target_paths and not _has_unstaged_overlap(target_paths, baseline_unstaged)
+            else []
+        )
+        if scoped_paths:
+            sys.stdout.write(
+                '[pre-commit] file-scoped pre-commit run enabled '
+                '({0} path(s), no staged/unstaged overlap).\n'.format(len(scoped_paths))
+            )
+        elif target_paths:
+            sys.stdout.write(
+                '[pre-commit] falling back to staged-index pre-commit run '
+                '(staged/unstaged overlap detected).\n'
+            )
         hook_code = _run_pre_commit(
             repo_root,
             host_mode=host_mode,
-            manifest_rel_path=manifest_rel_path,
+            manifest_rel_path=active_manifest_rel_path,
+            target_paths=scoped_paths,
         )
         if hook_code == 0:
             return 0
@@ -680,10 +725,11 @@ def _run_pre_commit_with_autofix(
         stage_code = _stage_paths(repo_root, auto_stage_paths)
         if stage_code != 0:
             return int(stage_code)
+        target_paths = _merge_unique_paths(target_paths, auto_stage_paths)
+        active_manifest_rel_path = _write_changed_files_manifest(repo_root, target_paths)
         round_index += 1
         sys.stdout.write(
-            '[pre-commit] auto-staged {0} hook-fixed file(s); rerunning hooks '
-            '({1}/{2}).\n'.format(
+            '[pre-commit] auto-staged {0} hook-fixed file(s); rerunning hooks ({1}/{2}).\n'.format(
                 len(auto_stage_paths),
                 round_index,
                 max_rounds,
@@ -718,7 +764,9 @@ def _run_root_artifact_policy(repo_root: Path, *, host_mode: bool) -> int:
         )
         code = int(result.returncode)
     else:
-        code = _run_in_docker_gate(repo_root, ['python', '-m', 'scripts.checks.check_root_artifacts'])
+        code = _run_in_docker_gate(
+            repo_root, ['python', '-m', 'scripts.checks.check_root_artifacts']
+        )
     if code == 0:
         _mark_root_artifact_check_success(repo_root)
     return code
@@ -844,7 +892,9 @@ def main() -> int:  # noqa: C901
     )
     _emit_execution_plan('pre-commit', steps, emit=sys.stdout.write)
     if not _has_runnable_steps(steps):
-        sys.stdout.write('[pre-commit] no runnable groups for current scope; skipping gate startup.\n')
+        sys.stdout.write(
+            '[pre-commit] no runnable groups for current scope; skipping gate startup.\n'
+        )
         return _finish(0)
 
     _reap_stale_index_lock(repo_root)
@@ -880,6 +930,7 @@ def main() -> int:  # noqa: C901
                         code = _run_pre_commit_with_autofix(
                             repo_root,
                             host_mode=host_mode,
+                            staged_paths=staged_paths,
                             manifest_rel_path=manifest_rel_path,
                         )
                     elapsed = max(0.0, time.monotonic() - started_step)

@@ -49,3 +49,21 @@ def test_build_pre_commit_steps_disables_semantic_step_without_staged_paths():
 
     assert semantic['enabled'] is False
     assert semantic['detail'] == 'no staged files'
+
+
+def test_has_unstaged_overlap_detects_shared_path():
+    result = pre_commit_hook._has_unstaged_overlap(  # noqa: SLF001
+        staged_paths=['packages/demo.py', 'tests/test_demo.py'],
+        unstaged_paths=['docs/guide.md', 'packages/demo.py'],
+    )
+
+    assert result is True
+
+
+def test_has_unstaged_overlap_ignores_disjoint_paths():
+    result = pre_commit_hook._has_unstaged_overlap(  # noqa: SLF001
+        staged_paths=['packages/demo.py'],
+        unstaged_paths=['docs/guide.md'],
+    )
+
+    assert result is False
