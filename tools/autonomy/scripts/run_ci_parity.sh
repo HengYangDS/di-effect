@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${AUTONOMY_REPO_ROOT:-/workspace}"
+: "${AUTONOMY_REPO_ROOT:?AUTONOMY_REPO_ROOT is required}"
+
+ROOT="${AUTONOMY_REPO_ROOT}"
 cd "${ROOT}"
 
 MODE="${1:-fast}"

@@ -20,10 +20,10 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 ```
 
 UI endpoint:
-`http://localhost:${DI_EFFECT_YOUTRACK_PORT:-8081}`
+`http://localhost:<DI_EFFECT_YOUTRACK_PORT from .config/env/tools/.env.tools.local>`
 
 OAuth discovery endpoint (required by `mcp-remote` during MCP auth negotiation):
-`http://localhost:${DI_EFFECT_YOUTRACK_OAUTH_PORT:-8080}/hub`
+`http://localhost:<DI_EFFECT_YOUTRACK_OAUTH_PORT from .config/env/tools/.env.tools.local>/hub`
 
 ---
 
@@ -39,7 +39,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 
 1. Create a permanent token in YouTrack (Hub token).
 1. Export:
-   `YOUTRACK_MCP_URL=http://localhost:8081/mcp`
+   `YOUTRACK_MCP_URL=<value from .config/env/tools/.env.tools.local>`
 1. Export:
    `YOUTRACK_MCP_AUTH_HEADER=Bearer <token>`
 1. Install profile:

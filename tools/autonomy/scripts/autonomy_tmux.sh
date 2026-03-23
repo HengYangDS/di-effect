@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${AUTONOMY_REPO_ROOT:-/workspace}"
+: "${AUTONOMY_REPO_ROOT:?AUTONOMY_REPO_ROOT is required}"
+: "${AUTONOMY_TMUX_SESSION:?AUTONOMY_TMUX_SESSION is required}"
+
+ROOT="${AUTONOMY_REPO_ROOT}"
 cd "${ROOT}"
 
-SESSION="${AUTONOMY_TMUX_SESSION:-autonomy}"
+SESSION="${AUTONOMY_TMUX_SESSION}"
 LOG_FILE="${ROOT}/var/tools/autonomy/logs/local_scheduler.stdout.log"
 
 if ! tmux has-session -t "${SESSION}" 2>/dev/null; then

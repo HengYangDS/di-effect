@@ -23,6 +23,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -62,6 +64,7 @@ PLACEHOLDER_SAMPLE_VALUES = {
     'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
     'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
 }
+TOOLS_ENV_DRIVEN_SAMPLE_KEYS = ('YOUTRACK_MCP_URL',)
 
 # ============================================================================
 # CLI
@@ -110,8 +113,14 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run MCP example overlay sync."""
     root = repo_root()
+    sample_values = _build_placeholder_sample_values(root)
     source_files = _discover_example_source_files(root)
-    return _sync_examples(root, check=bool(args.check), source_files=source_files)
+    return _sync_examples(
+        root,
+        check=bool(args.check),
+        source_files=source_files,
+        sample_values=sample_values,
+    )
 
 
 def _discover_example_source_files(root: Path) -> Sequence[str]:
@@ -130,16 +139,26 @@ def _discover_example_source_files(root: Path) -> Sequence[str]:
     return tuple(names)
 
 
-def _sync_examples(root: Path, *, check: bool, source_files: Sequence[str]) -> int:
+def _sync_examples(
+    root: Path,
+    *,
+    check: bool,
+    source_files: Sequence[str],
+    sample_values: Dict[str, str],
+) -> int:
     """Sync all configured MCP example overlays."""
-    legacy_stale, legacy_updated = _sync_legacy_docs_memory_example(root, check=check)
+    legacy_stale, legacy_updated = _sync_legacy_docs_memory_example(
+        root,
+        check=check,
+        sample_values=sample_values,
+    )
     stale_targets = []
     updated_targets = []
 
     for source_name in source_files:
         source_path = (root / PKGDATA_MCP_DIR / source_name).resolve()
         target_path = (root / _resolve_example_target_path(source_name)).resolve()
-        rendered = _render_example_text(source_path, source_name)
+        rendered = _render_example_text(source_path, source_name, sample_values)
         current = _read_optional_text(target_path)
         if current == rendered:
             continue
@@ -182,7 +201,12 @@ def _resolve_example_target_path(source_name: str) -> Path:
     return TOOLS_MCP_DIR / f'{stem}.example.json'
 
 
-def _sync_legacy_docs_memory_example(root: Path, *, check: bool) -> tuple:
+def _sync_legacy_docs_memory_example(
+    root: Path,
+    *,
+    check: bool,
+    sample_values: Dict[str, str],
+) -> tuple:
     """Sync legacy docs-memory example from docs+memory segments."""
     docs_path = (root / PKGDATA_MCP_DIR / DOCS_SHARED_FILE).resolve()
     memory_base_path = (root / PKGDATA_MCP_DIR / MEMORY_BASE_SHARED_FILE).resolve()
@@ -205,6 +229,7 @@ def _sync_legacy_docs_memory_example(root: Path, *, check: bool) -> tuple:
             f'{PKGDATA_MCP_DIR.as_posix()}/{MEMORY_BASE_SHARED_FILE} + '
             f'{PKGDATA_MCP_DIR.as_posix()}/{MEMORY_SHARED_FILE}'
         ),
+        sample_values=sample_values,
     )
     current = _read_optional_text(legacy_path)
     if current == rendered:
@@ -242,7 +267,7 @@ def _build_legacy_docs_memory_payload(
     }
 
 
-def _render_example_text(source_path: Path, source_name: str) -> str:
+def _render_example_text(source_path: Path, source_name: str, sample_values: Dict[str, str]) -> str:
     """Render one example payload from a source MCP payload."""
     payload = json.loads(read_text(source_path, encoding='utf-8-sig'))
     if not isinstance(payload, dict):
@@ -250,12 +275,18 @@ def _render_example_text(source_path: Path, source_name: str) -> str:
     return _render_example_payload(
         payload=payload,
         source_ref=f'{PKGDATA_MCP_DIR.as_posix()}/{source_name}',
+        sample_values=sample_values,
     )
 
 
-def _render_example_payload(*, payload: Dict[str, object], source_ref: str) -> str:
+def _render_example_payload(
+    *,
+    payload: Dict[str, object],
+    source_ref: str,
+    sample_values: Dict[str, str],
+) -> str:
     """Render one example payload from a source payload."""
-    rendered_payload = _replace_placeholders(payload)
+    rendered_payload = _replace_placeholders(payload, sample_values)
     if not isinstance(rendered_payload, dict):
         raise TypeError(f'Rendered MCP payload must be object: {source_ref}')
 
@@ -270,25 +301,42 @@ def _render_example_payload(*, payload: Dict[str, object], source_ref: str) -> s
     return f'{json.dumps(rendered_payload, indent=2, ensure_ascii=True)}\n'
 
 
-def _replace_placeholders(value: object) -> object:
+def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> object:
     """Recursively replace ${VAR} placeholders with stable sample values."""
     if isinstance(value, dict):
-        return {key: _replace_placeholders(item) for key, item in value.items()}
+        return {key: _replace_placeholders(item, sample_values) for key, item in value.items()}
     if isinstance(value, list):
-        return [_replace_placeholders(item) for item in value]
+        return [_replace_placeholders(item, sample_values) for item in value]
     if isinstance(value, str):
-        return _replace_placeholder_string(value)
+        return _replace_placeholder_string(value, sample_values)
     return value
 
 
-def _replace_placeholder_string(text: str) -> str:
+def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
     """Replace placeholders inside one string value."""
 
     def _replace(match: re.Match) -> str:
         key = match.group(1)
-        return PLACEHOLDER_SAMPLE_VALUES.get(key, match.group(0))
+        return sample_values.get(key, match.group(0))
 
     return PLACEHOLDER_PATTERN.sub(_replace, text)
+
+
+def _build_placeholder_sample_values(root: Path) -> Dict[str, str]:
+    """Build stable placeholder sample values with env-template-derived overrides."""
+    values = dict(PLACEHOLDER_SAMPLE_VALUES)
+    env_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
+    if not env_path.is_file():
+        return values
+    try:
+        env_values = load_env_file(env_path)
+    except Exception:  # noqa: BLE001 - sample rendering fallback only
+        return values
+    for key in TOOLS_ENV_DRIVEN_SAMPLE_KEYS:
+        value = str(env_values.get(key) or '').strip()
+        if value:
+            values[key] = value
+    return values
 
 
 def _read_optional_text(path: Path) -> str:

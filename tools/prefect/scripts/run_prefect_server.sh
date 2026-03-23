@@ -3,9 +3,10 @@ set -euo pipefail
 
 : "${PREFECT_SERVER_HOST:?PREFECT_SERVER_HOST is required}"
 : "${PREFECT_SERVER_PORT:?PREFECT_SERVER_PORT is required}"
+: "${PREFECT_BOOTSTRAP_PACKAGES?PREFECT_BOOTSTRAP_PACKAGES must be set (blank allowed)}"
 
-PREFECT_BOOTSTRAP_PACKAGES="${PREFECT_BOOTSTRAP_PACKAGES:-attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions}"
-REPO_ROOT="${DI_EFFECT_REPO:-/opt/prefect/di-effect}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 PY_PATH="${REPO_ROOT}"
 for path in "${REPO_ROOT}"/packages/*/src; do

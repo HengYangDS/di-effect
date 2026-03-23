@@ -8,8 +8,9 @@ services:
       PYTHONPYCACHEPREFIX: /opt/di-effect/var/cache/pycache
       DATA_MAP_HOST: ${DATA_MAP_HOST}
       DATA_MAP_PORT: ${DATA_MAP_PORT}
+      DATA_MAP_BOOTSTRAP_PACKAGES: ${DATA_MAP_BOOTSTRAP_PACKAGES}
     ports:
-    - 8000:8000
+    - ${DATA_MAP_PORT}:${DATA_MAP_PORT}
     volumes:
     - ../../:/opt/di-effect
     - ../../var/tools/data_map:/opt/di-effect/var/tools/data_map

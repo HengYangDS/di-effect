@@ -1,7 +1,7 @@
 """Repository runtime environment helpers.
 
 Responsibility: Resolve .env files and runtime env paths for repo scripts.
-Usage: Call load_env_file/resolve_env_file in test or integration scripts.
+Usage: Call load_env_file/resolve_env_file/resolve_tools_env_file in repo scripts.
 Boundary: No network access; local filesystem I/O only.
 """
 
@@ -29,14 +29,15 @@ __all__ = [
     'TOOLS_ENV_EXAMPLE_REL',
     'TOOLS_ENV_EXAMPLE_REL_PATH',
     'TOOLS_ENV_LOCAL_POINTER_KEYS',
-    'TOOLS_ENV_SECTION_ORDER',
-    'TOOLS_ENV_DAG_SECTION_ORDER',
     'TOOLS_ENV_LOCAL_REL',
     'TOOLS_ENV_LOCAL_REL_PATH',
+    'TOOLS_ENV_SECTION_ORDER',
+    'TOOLS_ENV_DAG_SECTION_ORDER',
     'TOOLS_ENV_REL_DIR_PATH',
     'ensure_duckdb_path',
     'load_env_file',
     'resolve_env_file',
+    'resolve_tools_env_file',
 ]
 
 # ============================================================================
@@ -150,6 +151,27 @@ def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Pat
     if candidate.exists():
         return candidate
     candidate = root / INTEGRATION_ENV_EXAMPLE_REL_PATH
+    if candidate.exists():
+        return candidate
+    return None
+
+
+def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+    """Resolve the tools env file path.
+
+    Args:
+        root (Path): Repository root.
+        env_file (Optional[str]): Explicit env file override.
+
+    Returns:
+        Optional[Path]: Resolved tools env file path.
+    """
+    if env_file:
+        return Path(env_file).expanduser().resolve()
+    candidate = root / TOOLS_ENV_LOCAL_REL_PATH
+    if candidate.exists():
+        return candidate
+    candidate = root / TOOLS_ENV_EXAMPLE_REL_PATH
     if candidate.exists():
         return candidate
     return None

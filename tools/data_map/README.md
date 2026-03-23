@@ -31,9 +31,9 @@ Optional dependencies:
 ## Quickstart
 
 - Generate overrides + snapshot (cross-platform): `python tools/data_map/scripts/run_local.py`
-- Start the local API server: `python tools/data_map/scripts/run_local.py --serve --port 8000`
+- Start the local API server: `python tools/data_map/scripts/run_local.py --serve`
 - Run the local data map service:
-  `docker compose -f tools/data_map/docker-compose.data-map.yml up -d`
+  `docker compose --env-file .config/env/tools/.env.tools.local -f tools/data_map/docker-compose.data-map.yml up -d`
 
 ---
 
@@ -41,8 +41,8 @@ Optional dependencies:
 
 - Optional: point the service at a custom snapshot with `DI_EFFECT_DATA_MAP_PATH`.
 - Example flow:
-  - `python tools/data_map/scripts/run_local.py --serve --port 8000`
-  - `curl http://host:8000/data-map`
+  - `python tools/data_map/scripts/run_local.py --serve`
+  - `curl http://host:<DATA_MAP_PORT>/data-map`
 
 ---
 
@@ -75,11 +75,14 @@ Optional dependencies:
 | `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation                  | `ds://market/minute_rt`                    |
 | `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path                    | unset                                      |
 | `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                                | `var/tools/data_map/health_overrides.json` |
-| `DATA_MAP_HOST`                      | Local API server host                                | `0.0.0.0`                                  |
-| `DATA_MAP_PORT`                      | Local API server port                                | `8000`                                     |
+| `DATA_MAP_HOST`                      | Local API server host                                | `.config/env/tools/.env.tools.example`     |
+| `DATA_MAP_PORT`                      | Local API server port                                | `.config/env/tools/.env.tools.example`     |
+| `DATA_MAP_BOOTSTRAP_PACKAGES`        | Extra bootstrap packages for container startup       | `.config/env/tools/.env.tools.example`     |
 
 ---
 
 ## State
 
 - `var/tools/data_map/` stores snapshots and override payloads.
+- `scripts/run_local.py` resolves `DATA_MAP_HOST` / `DATA_MAP_PORT` from process env first, then
+  `.config/env/tools/.env.tools.local`, then the tracked example template.

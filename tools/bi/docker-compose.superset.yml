@@ -20,7 +20,7 @@ services:
     - ../../var/tools/bi/superset:/app/superset_home
     - ../../tools/bi/scripts:/opt/di-effect/bi/scripts:ro
     ports:
-    - 8088:8088
+    - ${SUPERSET_RUN_PORT}:${SUPERSET_RUN_PORT}
     entrypoint:
     - /bin/bash
     - /opt/di-effect/bi/scripts/run_superset.sh

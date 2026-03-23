@@ -570,6 +570,35 @@ def _check_tools_env_inline_defaults(root: Path) -> list:
     return issues
 
 
+def _check_tools_shell_env_defaults(root: Path) -> list:
+    """Ensure tool shell launchers do not duplicate tracked env defaults inline."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        return issues
+
+    env_keys = _parse_env_keys(env_example)
+    for path in sorted((root / TOOLS_ROOT_REL_PATH).rglob('*.sh')):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        for line_no, line in enumerate(text.splitlines(), 1):
+            for match in TOOLS_ENV_INLINE_DEFAULT_PATTERN.finditer(line):
+                key = match.group(1)
+                if key not in env_keys:
+                    continue
+                issues.append(
+                    'Tools env default must live in {0}, not inline in {1}:{2}: {3}'.format(
+                        TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                        rel,
+                        line_no,
+                        key,
+                    )
+                )
+    return issues
+
+
 def _check_lineage_runtime_env_contract(root: Path) -> list:
     """Ensure Marquez runtime env aliases are mapped through the lineage compose service."""
     issues = []
@@ -2149,6 +2178,7 @@ def main() -> int:
     if tools_env_scope:
         issues.extend(_check_tools_env_contract(root))
         issues.extend(_check_tools_env_inline_defaults(root))
+        issues.extend(_check_tools_shell_env_defaults(root))
         issues.extend(_check_lineage_runtime_env_contract(root))
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
@@ -2174,7 +2204,7 @@ def main() -> int:
             ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
             ' tools env section order and local-env pointer keys preserved, tool env defaults defined only'
-            ' in the tracked tools env example, and lineage runtime env aliases mapped through'
+            ' in the tracked tools env example (including tool shell launchers), and lineage runtime env aliases mapped through'
             ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
             ' artifact/tool-stack paths instead of hard-coded literals.'
         )

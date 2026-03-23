@@ -31,4 +31,5 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 
 ## Environment Variables
 
-- `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)
+- Canonical env defaults live in `.config/env/tools/.env.tools.example`.
+- Agentic runtime version key: `DI_EFFECT_AGENTIC_OPENSPEC_VERSION`

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_BIND_HOST="${DI_EFFECT_DEFAULT_BIND_HOST:-0.0.0.0}"
-DEFAULT_PORT="${DI_EFFECT_DEFAULT_PORT:-8000}"
-DATA_MAP_HOST="${DATA_MAP_HOST:-$DEFAULT_BIND_HOST}"
-DATA_MAP_PORT="${DATA_MAP_PORT:-$DEFAULT_PORT}"
-DATA_MAP_BOOTSTRAP_PACKAGES="${DATA_MAP_BOOTSTRAP_PACKAGES:-attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions}"
-REPO_ROOT="/opt/di-effect"
+: "${DATA_MAP_HOST:?DATA_MAP_HOST is required}"
+: "${DATA_MAP_PORT:?DATA_MAP_PORT is required}"
+: "${DATA_MAP_BOOTSTRAP_PACKAGES?DATA_MAP_BOOTSTRAP_PACKAGES must be set (blank allowed)}"
+
+DATA_MAP_HOST="${DATA_MAP_HOST}"
+DATA_MAP_PORT="${DATA_MAP_PORT}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 PY_PATH="${REPO_ROOT}"
 for path in "${REPO_ROOT}"/packages/*/src; do

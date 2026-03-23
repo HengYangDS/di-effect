@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${AUTONOMY_REPO_ROOT:-/workspace}"
+: "${AUTONOMY_REPO_ROOT:?AUTONOMY_REPO_ROOT is required}"
+: "${AUTONOMY_GIT_USER_NAME:?AUTONOMY_GIT_USER_NAME is required}"
+: "${AUTONOMY_GIT_USER_EMAIL:?AUTONOMY_GIT_USER_EMAIL is required}"
+
+ROOT="${AUTONOMY_REPO_ROOT}"
 cd "${ROOT}"
 
 git config --global --add safe.directory "${ROOT}" >/dev/null 2>&1 || true
-git config --global user.name "${AUTONOMY_GIT_USER_NAME:-autonomy-bot}" >/dev/null 2>&1 || true
-git config --global user.email "${AUTONOMY_GIT_USER_EMAIL:-autonomy-bot@example.local}" >/dev/null 2>&1 || true
+git config --global user.name "${AUTONOMY_GIT_USER_NAME}" >/dev/null 2>&1 || true
+git config --global user.email "${AUTONOMY_GIT_USER_EMAIL}" >/dev/null 2>&1 || true
 
 PY_PATH="${ROOT}"
 for path in "${ROOT}"/packages/*/src; do

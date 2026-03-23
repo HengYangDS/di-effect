@@ -17,7 +17,7 @@ services:
       PREFECT_SERVER_PORT: ${PREFECT_SERVER_PORT}
       PREFECT_BOOTSTRAP_PACKAGES: ${PREFECT_BOOTSTRAP_PACKAGES}
     ports:
-    - 4200:4200
+    - ${PREFECT_SERVER_PORT}:${PREFECT_SERVER_PORT}
     volumes:
     - ../../:/opt/prefect/di-effect
     - ../../var/tools/prefect:/opt/prefect/var

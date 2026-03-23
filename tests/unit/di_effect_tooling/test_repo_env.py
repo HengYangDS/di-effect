@@ -16,6 +16,7 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
+from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 
 # ============================================================================
@@ -50,6 +51,35 @@ def test_resolve_env_file_ignores_repo_root_legacy_files(tmp_path):
     (root / '.env.integration.example').write_text('A=0\n', encoding='utf-8')
 
     assert resolve_env_file(root) is None
+
+
+def test_resolve_tools_env_file_prefers_config_local(tmp_path):
+    root = tmp_path
+    env_dir = root / TOOLS_ENV_LOCAL_REL_PATH.parent
+    env_dir.mkdir(parents=True, exist_ok=True)
+    local_path = env_dir / TOOLS_ENV_LOCAL_REL_PATH.name
+    local_path.write_text('A=1\n', encoding='utf-8')
+    (env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name).write_text('A=0\n', encoding='utf-8')
+
+    assert resolve_tools_env_file(root) == local_path
+
+
+def test_resolve_tools_env_file_falls_back_to_config_example(tmp_path):
+    root = tmp_path
+    env_dir = root / TOOLS_ENV_EXAMPLE_REL_PATH.parent
+    env_dir.mkdir(parents=True, exist_ok=True)
+    example_path = env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name
+    example_path.write_text('A=0\n', encoding='utf-8')
+
+    assert resolve_tools_env_file(root) == example_path
+
+
+def test_resolve_tools_env_file_honors_explicit_override(tmp_path):
+    root = tmp_path
+    explicit = root / 'custom-tools.env'
+    explicit.write_text('A=1\n', encoding='utf-8')
+
+    assert resolve_tools_env_file(root, str(explicit)) == explicit.resolve()
 
 
 def test_runtime_env_path_constants_are_canonical():

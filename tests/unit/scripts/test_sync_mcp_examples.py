@@ -85,7 +85,10 @@ def test_replace_placeholders_recursively():
         },
         'args': ['${MYSQL_CONNECTION_STRING}', '${YOUTRACK_MCP_URL}', 'raw'],
     }
-    rendered = sync_mcp_examples._replace_placeholders(payload)  # noqa: SLF001
+    rendered = sync_mcp_examples._replace_placeholders(  # noqa: SLF001
+        payload,
+        dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
+    )
     assert rendered['env']['CONTEXT7_API_KEY'] == 'replace_with_context7_api_key'
     assert rendered['env']['UNKNOWN'] == '${UNMAPPED_PLACEHOLDER}'
     assert rendered['env']['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer replace_with_youtrack_token'
@@ -126,6 +129,7 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
             tmp_path,
             check=False,
             source_files=(source_name,),
+            sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
         )
         == 0
     )
@@ -142,6 +146,7 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
             tmp_path,
             check=True,
             source_files=(source_name,),
+            sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
         )
         == 0
     )
@@ -174,6 +179,7 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
             tmp_path,
             check=True,
             source_files=(source_name,),
+            sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
         )
         == 1
     )
@@ -213,6 +219,7 @@ def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
     stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
         tmp_path,
         check=False,
+        sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
     )
     assert stale is None
     assert updated == legacy_path.resolve()
@@ -223,6 +230,16 @@ def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
     stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
         tmp_path,
         check=True,
+        sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
     )
     assert stale is None
     assert updated is None
+
+
+def test_build_placeholder_sample_values_reads_tools_env_example(tmp_path: Path):
+    env_path = tmp_path / sync_mcp_examples.TOOLS_ENV_EXAMPLE_REL_PATH
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text('YOUTRACK_MCP_URL=http://localhost:9099/mcp\n', encoding='utf-8')
+
+    values = sync_mcp_examples._build_placeholder_sample_values(tmp_path)  # noqa: SLF001
+    assert values['YOUTRACK_MCP_URL'] == 'http://localhost:9099/mcp'

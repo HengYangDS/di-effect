@@ -1021,6 +1021,38 @@ def test_check_tools_env_inline_defaults_reports_jinja_default(tmp_path):
     )
 
 
+def test_check_tools_shell_env_defaults_reports_tracked_default_duplication(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+
+    script_path = tmp_path / 'tools' / 'sample' / 'scripts' / 'run_sample.sh'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text('VALUE="${A:-1}"\n', encoding='utf-8')
+
+    issues = check_config_layout._check_tools_shell_env_defaults(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env default must live in .config/env/tools/.env.tools.example, not inline in'
+        in issue
+        and 'tools/sample/scripts/run_sample.sh:1' in issue
+        and issue.endswith(': A')
+        for issue in issues
+    )
+
+
+def test_check_tools_shell_env_defaults_ignores_internal_runtime_aliases(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+
+    script_path = tmp_path / 'tools' / 'sample' / 'scripts' / 'run_sample.sh'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text('ROOT="${AUTONOMY_REPO_ROOT:-/workspace}"\n', encoding='utf-8')
+
+    issues = check_config_layout._check_tools_shell_env_defaults(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_check_lineage_runtime_env_contract_reports_missing_alias(tmp_path):
     lineage_dir = tmp_path / 'tools' / 'lineage'
     lineage_dir.mkdir(parents=True, exist_ok=True)

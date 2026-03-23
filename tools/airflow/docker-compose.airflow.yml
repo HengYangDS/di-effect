@@ -23,7 +23,6 @@ services:
       PYTHONWARNINGS: ignore:::airflow.providers.common.compat.security.permissions
       AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_API_JWT_SECRET}
       AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
-      DI_EFFECT_REPO: /opt/airflow/di-effect
       PYTHONPYCACHEPREFIX: /opt/airflow/di-effect/var/cache/pycache
       DI_EFFECT_E2E_USE_DOLPHINDB: '0'
       DI_EFFECT_E2E_RESET_DOLPHINDB: '1'

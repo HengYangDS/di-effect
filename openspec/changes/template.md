@@ -8,12 +8,29 @@ Each change is a **folder** under `openspec/changes/`, not a flat file.
 openspec/changes/<slug>/
 ├── .openspec.yaml        # Change metadata (optional)
 ├── proposal.md           # Why and what (required)
-├── design.md             # How — technical approach (optional)
-├── tasks.md              # Implementation checklist (optional)
-└── specs/                # Delta specs (optional)
+├── tasks.md              # Implementation checklist (required)
+├── design.md             # How — technical approach (required for cross-boundary changes)
+└── specs/                # Delta specs (recommended)
     └── <domain>/
         └── spec.md       # ADDED / MODIFIED / REMOVED requirements
 ```
+
+## Completeness Requirements
+
+Every active change folder **must** contain at least:
+
+1. `proposal.md` — intent, scope, approach
+2. `tasks.md` — implementation checklist with checkboxes
+
+Additionally, `design.md` is **required** when the change involves:
+- Architecture or cross-package boundary changes
+- Control-plane or Agent protocol changes
+- New machine-doc schemas or stable-path changes
+
+Delta specs under `specs/<domain>/spec.md` are **recommended** when domain
+requirements are affected.
+
+The `check_openspec_change_completeness` gate enforces these rules.
 
 ## Creating a Change
 

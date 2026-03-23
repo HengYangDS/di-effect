@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 from typing import Optional
 
 # ============================================================================
@@ -23,6 +24,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
+from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_stdlib.config.defaults import resolve_default_bind_host
 from di_effect_stdlib.config.defaults import resolve_default_port
 from di_effect_stdlib.config.env import get_env
@@ -34,8 +37,29 @@ from di_effect_stdlib.config.env import get_env_int
 
 REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 DEFAULT_OUT_DIR = REPO_ROOT / 'var' / 'tools' / 'data_map'
-DEFAULT_HOST = get_env('DATA_MAP_HOST', default=resolve_default_bind_host())
-DEFAULT_PORT = get_env_int('DATA_MAP_PORT', default=resolve_default_port(8000))
+TOOLS_ENV_DEFAULTS = {}
+
+
+def _load_tools_env_defaults(root: Path) -> Dict[str, str]:
+    """Load tools env defaults from the canonical local/example env file."""
+    env_path = resolve_tools_env_file(root)
+    if env_path is None or not env_path.is_file():
+        return {}
+    try:
+        return load_env_file(env_path)
+    except Exception:  # noqa: BLE001 - local fallback only
+        return {}
+
+
+TOOLS_ENV_DEFAULTS = _load_tools_env_defaults(REPO_ROOT)
+DEFAULT_HOST = get_env(
+    'DATA_MAP_HOST',
+    default=str(TOOLS_ENV_DEFAULTS.get('DATA_MAP_HOST') or resolve_default_bind_host()),
+)
+DEFAULT_PORT = get_env_int(
+    'DATA_MAP_PORT',
+    default=int(TOOLS_ENV_DEFAULTS.get('DATA_MAP_PORT') or resolve_default_port(8000)),
+)
 
 # ============================================================================
 # CLI

@@ -4,11 +4,12 @@ set -euo pipefail
 : "${AIRFLOW_ADMIN_USER:?AIRFLOW_ADMIN_USER is required}"
 : "${AIRFLOW_ADMIN_PASSWORD:?AIRFLOW_ADMIN_PASSWORD is required}"
 : "${AIRFLOW_ADMIN_EMAIL:?AIRFLOW_ADMIN_EMAIL is required}"
+: "${AIRFLOW_ADMIN_FIRSTNAME:?AIRFLOW_ADMIN_FIRSTNAME is required}"
+: "${AIRFLOW_ADMIN_LASTNAME:?AIRFLOW_ADMIN_LASTNAME is required}"
+: "${AIRFLOW_BOOTSTRAP_PACKAGES?AIRFLOW_BOOTSTRAP_PACKAGES must be set (blank allowed)}"
 
-AIRFLOW_ADMIN_FIRSTNAME="${AIRFLOW_ADMIN_FIRSTNAME:-admin}"
-AIRFLOW_ADMIN_LASTNAME="${AIRFLOW_ADMIN_LASTNAME:-admin}"
-AIRFLOW_BOOTSTRAP_PACKAGES="${AIRFLOW_BOOTSTRAP_PACKAGES:-apache-airflow-providers-fab psycopg2-binary pymysql pandas dolphindb faker tomli attrs pyrsistent pluggy lazy-object-proxy cachetools croniter graphlib-backport}"
-REPO_ROOT="${DI_EFFECT_REPO:-/opt/airflow/di-effect}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 PY_PATH="${REPO_ROOT}"
 for path in "${REPO_ROOT}"/packages/*/src; do

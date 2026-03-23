@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PREFECT_WORKER_DELAY="${PREFECT_WORKER_DELAY:-10}"
-PREFECT_WORK_POOL_NAME="${PREFECT_WORK_POOL_NAME:-default}"
-PREFECT_BOOTSTRAP_PACKAGES="${PREFECT_BOOTSTRAP_PACKAGES:-attrs cachetools lazy-object-proxy packaging pluggy pyrsistent typing-extensions}"
-REPO_ROOT="${DI_EFFECT_REPO:-/opt/prefect/di-effect}"
+: "${PREFECT_WORKER_DELAY:?PREFECT_WORKER_DELAY is required}"
+: "${PREFECT_WORK_POOL_NAME:?PREFECT_WORK_POOL_NAME is required}"
+: "${PREFECT_BOOTSTRAP_PACKAGES?PREFECT_BOOTSTRAP_PACKAGES must be set (blank allowed)}"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 PY_PATH="${REPO_ROOT}"
 for path in "${REPO_ROOT}"/packages/*/src; do

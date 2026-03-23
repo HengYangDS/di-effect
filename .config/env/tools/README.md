@@ -19,6 +19,9 @@ Runtime env templates for tool stacks.
   `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml` must be declared in
   `.env.tools.example` (enforced by `python -m scripts.checks.check_config_layout`).
+- Launcher contract: shell launchers under `tools/**/scripts/*.sh` may read tracked env keys
+  directly, but they must not reintroduce `${VAR:-default}` for keys already declared in
+  `.env.tools.example`.
 - Runtime alias contract: configs such as `tools/lineage/marquez.yml` may consume
   container-only env names, but those aliases must be injected by the companion compose
   service instead of relying on inline defaults.

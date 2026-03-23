@@ -15,13 +15,16 @@ Each change is a folder, **not a flat file**:
 
 ```
 openspec/changes/<slug>/
-├── proposal.md           # Intent, scope, approach
-├── design.md             # Technical decisions (optional)
-├── tasks.md              # Implementation checklist (optional)
-└── specs/<domain>/spec.md  # Delta specs (optional)
+├── proposal.md           # Intent, scope, approach (required)
+├── tasks.md              # Implementation checklist (required)
+├── design.md             # Technical decisions (required for cross-boundary changes)
+└── specs/<domain>/spec.md  # Delta specs (recommended)
 ```
 
-See `template.md` for detailed artifact templates.
+See `template.md` for detailed artifact templates and completeness requirements.
+
+The `check_openspec_change_completeness` gate enforces that every active change
+folder contains at least `proposal.md` and `tasks.md`.
 
 ## Workflow
 

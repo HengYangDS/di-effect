@@ -23,8 +23,6 @@ services:
       DI_EFFECT_IT_DOLPHINDB_PASSWORD: ${DI_EFFECT_IT_DOLPHINDB_PASSWORD}
       DAGSTER_WEB_HOST: ${DAGSTER_WEB_HOST}
       DAGSTER_WEB_PORT: ${DAGSTER_WEB_PORT}
-    ports:
-    - 3000:3000
     volumes:
     - ../../:/opt/dagster/di-effect
     - ../../var/tools/dagster:/opt/dagster/var
@@ -39,6 +37,8 @@ services:
     - /opt/dagster/app/workspace.yaml
     networks:
     - tools_default
+    ports:
+    - ${DAGSTER_WEB_PORT}:${DAGSTER_WEB_PORT}
 
   dagster-daemon:
     image: di-effect-dagster
