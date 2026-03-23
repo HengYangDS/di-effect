@@ -48,7 +48,6 @@ CACHE_PATH_ENV = 'DI_EFFECT_CLI_INVENTORY_CACHE_PATH'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
-SKIP_FORMAT_ENV = 'DI_EFFECT_CLI_INVENTORY_SKIP_FORMAT_IF_UNCHANGED'
 DEFAULT_CHECK = False
 
 # ============================================================================
@@ -120,6 +119,12 @@ def _build_table() -> List[str]:
     return lines
 
 
+def _build_formatted_table(*, path: Path, config_dir: Optional[Path]) -> List[str]:
+    """Build the inventory table and format only that block."""
+    block = '\n'.join(_build_table()) + '\n'
+    return format_markdown(path, block, config_dir=config_dir).splitlines()
+
+
 def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str]) -> List[str]:
     """Replace block."""
     start_idx = None
@@ -133,7 +138,14 @@ def _replace_block(lines: List[str], start: str, end: str, block_lines: List[str
             break
     if start_idx is None or end_idx is None:
         raise ValueError('CLI inventory markers not found.')
-    return lines[: start_idx + 1] + block_lines + lines[end_idx:]
+    leading_padding = []
+    trailing_padding = []
+    if start_idx + 1 < end_idx and lines[start_idx + 1].strip() == '':
+        leading_padding.append(lines[start_idx + 1])
+    if end_idx - 1 > start_idx and lines[end_idx - 1].strip() == '':
+        trailing_padding.append(lines[end_idx - 1])
+    replacement = leading_padding + block_lines + trailing_padding
+    return lines[: start_idx + 1] + replacement + lines[end_idx:]
 
 
 def _resolve_cache_enabled(*, value: Optional[bool]) -> bool:
@@ -170,14 +182,6 @@ def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
         return
     elapsed = time.monotonic() - started
     emit_line('CLI inventory timing: {0}={1:.2f}s'.format(label, elapsed))
-
-
-def _skip_format_if_unchanged() -> bool:
-    """Return True when formatting can be skipped if unchanged."""
-    raw = os.environ.get(SKIP_FORMAT_ENV)
-    if raw is None:
-        return False
-    return raw.strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
 
 
 def _load_cache(path: Path) -> dict:
@@ -284,6 +288,21 @@ def _maybe_update_cache(
     _save_cache(cache_path, cache_entries)
 
 
+def _render_updated_runbook(*, content: str, runbook: Path, config_dir: Optional[Path]) -> str:
+    """Render the runbook with only the CLI inventory block refreshed."""
+    lines = content.splitlines()
+    updated_lines = _replace_block(
+        lines,
+        START_MARKER,
+        END_MARKER,
+        _build_formatted_table(path=runbook, config_dir=config_dir),
+    )
+    updated = '\n'.join(updated_lines)
+    if content.endswith('\n'):
+        updated += '\n'
+    return updated
+
+
 def _run(args) -> int:  # noqa: C901
     """Execute the CLI inventory sync."""
     root = repo_root()
@@ -307,32 +326,17 @@ def _run(args) -> int:  # noqa: C901
                 return 0
 
     content = read_text(runbook, encoding='utf-8-sig')
-    lines = content.splitlines()
     started = time.monotonic()
-    block = _build_table()
-    _emit_timing(enabled=timing_enabled, label='build_table', started=started)
-    updated_lines = _replace_block(lines, START_MARKER, END_MARKER, block)
-    updated = '\n'.join(updated_lines)
-    if content.endswith('\n'):
-        updated += '\n'
-
-    if updated == content and _skip_format_if_unchanged():
-        emit_line('CLI inventory already up to date.')
-        _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
-        return 0
-
-    started = time.monotonic()
-    formatted = format_markdown(runbook, updated, config_dir=config_dir)
-    _emit_timing(enabled=timing_enabled, label='format', started=started)
-
-    if formatted == content:
+    updated = _render_updated_runbook(content=content, runbook=runbook, config_dir=config_dir)
+    _emit_timing(enabled=timing_enabled, label='render', started=started)
+    if updated == content:
         emit_line('CLI inventory already up to date.')
         _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
         return 0
     if args.check:
         emit_line('CLI inventory is out of date. Run python -m scripts.sync.sync_cli_inventory')
         return 1
-    write_text(runbook, formatted, encoding='utf-8', newline='\n')
+    write_text(runbook, updated, encoding='utf-8', newline='\n')
     emit_line('Updated CLI inventory in runbook registry.')
     _maybe_update_cache(root, runbook, config_dir, cache_path, cache_entries)
     return 0

@@ -1,4 +1,4 @@
-﻿SSOT Index
+SSOT Index
 ==========
 
 .. toctree::
@@ -86,10 +86,9 @@
 .. toctree::
    :maxdepth: 2
    :caption: Guides - Design
-
-   guides/design/README
    guides/design/01_DESIGN_STYLE_GUIDE
    guides/design/02_GUIDE_ORGANIZATION
+   guides/design/README
 
 .. toctree::
    :maxdepth: 2
@@ -101,87 +100,58 @@
 .. toctree::
    :maxdepth: 2
    :caption: Guides - Reference
-
-   guides/reference/README
    guides/reference/01_QUICK_REFERENCE
    guides/reference/02_DEVELOPER_CHEATSHEET
    guides/reference/03_GLOSSARY
    guides/reference/04_TESTING_STRATEGY
    guides/reference/05_RUNBOOK_REGISTRY
-   guides/reference/runbooks/README
-   guides/reference/runbooks/01_ENVIRONMENT_SETUP
-   guides/reference/runbooks/02_POLICY_GATES
-   guides/reference/runbooks/03_TESTS_AND_DOCS
-   guides/reference/runbooks/04_ANALYSIS_AND_ARCH
-   guides/reference/runbooks/05_SCENARIOS_AND_IR
-   guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS
-   guides/reference/runbooks/07_BENCHMARKS
-   guides/reference/runbooks/08_MAINTENANCE_AND_SYNC
-   guides/reference/runbooks/09_JUSTFILE_AND_CI
    guides/reference/06_REPO_LAYOUT
    guides/reference/07_PACKAGE_METADATA_POLICY
    guides/reference/08_CLI_CONFIG_PRECEDENCE
+   guides/reference/08_CODE_QUALITY_REPORT
    guides/reference/09_AUTONOMOUS_EXECUTION
    guides/reference/10_IDE_TOOLING
    guides/reference/11_DOCUMENTATION_STYLE_GUIDE
+   guides/reference/12_SPEC_WORKFLOW
+   guides/reference/13_FORMAT_SELECTION_GUIDE
+   guides/reference/14_RESOURCE_URI_MIGRATION_NOTICE
+   guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE
+   guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT
+   guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL
+   guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES
+   guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES_ASSURANCE_AND_RULES
+   guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL_APPENDICES_CORE_SURFACES
+   guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF
+   guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP
+   guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK
+   guides/reference/21_DOCUMENTATION_OPERATING_MODEL
+   guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION
+   guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL
+   guides/reference/README
 
 .. toctree::
    :maxdepth: 2
    :caption: Guides - Usage
-
-   guides/usage/README
    guides/usage/01_CODE_EXAMPLES
+   guides/usage/02_MIGRATION_GUIDE
+   guides/usage/03_ENTERPRISE_POSITIONING
    guides/usage/04_BASIC_USAGE
    guides/usage/05_ADVANCED_FEATURES
    guides/usage/06_OPTIMIZATION_ERROR
    guides/usage/07_CONVENTIONS_TYPES
    guides/usage/08_APPLICATION_PATTERNS
-   guides/usage/02_MIGRATION_GUIDE
-   guides/usage/03_ENTERPRISE_POSITIONING
+   guides/usage/README
 
 .. toctree::
    :maxdepth: 2
    :caption: Guides - Data Platform
-
-   guides/data-platform/README
-   guides/data-platform/00_INTRO/01_FAST_READ
-   guides/data-platform/00_INTRO/02_OVERVIEW
    guides/data-platform/01_DSL
    guides/data-platform/02_METADATA_POLICY
    guides/data-platform/03_ADAPTERS
-   guides/data-platform/04_CONNECTORS/README
-   guides/data-platform/04_CONNECTORS/01_DISTRIBUTED_COMPUTE
-   guides/data-platform/04_CONNECTORS/02_SCHEMA_CHECKPOINT
-   guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB
-   guides/data-platform/04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET
-   guides/data-platform/04_CONNECTORS/05_FUSION_ACCEPTANCE_CASES
-   guides/data-platform/04_CONNECTORS/06_MULTI_SINK_POC
-   guides/data-platform/04_CONNECTORS/07_DB_OBJECT_STORE_POC
-   guides/data-platform/04_CONNECTORS/08_REDIS_SNAPSHOT_POC
-   guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC
-   guides/data-platform/04_CONNECTORS/10_MULTI_SOURCE_FUSION_POC
-   guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E
-   guides/data-platform/04_CONNECTORS/12_MEMMAP_POC
-   guides/data-platform/04_CONNECTORS/13_A_SHARE_MIDLOW_FREQ_POC
-   guides/data-platform/04_CONNECTORS/14_CSV_OPTIONS
-   guides/data-platform/05_PIT_CDC/README
-   guides/data-platform/05_PIT_CDC/01_FOUNDATIONS
-   guides/data-platform/05_PIT_CDC/02_OPERATIONS_RECOVERY
-   guides/data-platform/05_PIT_CDC/03_CDC_MERGE_CHECKPOINT
-   guides/data-platform/05_PIT_CDC/04_PIT_QUERY_FAILURES
-   guides/data-platform/05_PIT_CDC/05_RDBMS_CDC_PIT_POC
-   guides/data-platform/05_PIT_CDC/06_MULTI_SOURCE_PIT_POC
-   guides/data-platform/05_PIT_CDC/07_BINLOG_CDC_PIT_POC
-   guides/data-platform/05_PIT_CDC/08_FUNDAMENTAL_PIT_A_SHARE
+   guides/data-platform/04_CONNECTORS
+   guides/data-platform/05_PIT_CDC
    guides/data-platform/06_GOVERNANCE_OBSERVABILITY
-   guides/data-platform/07_OPERATIONS/README
-   guides/data-platform/07_OPERATIONS/01_PLATFORM_BASELINE
-   guides/data-platform/07_OPERATIONS/02_PERFORMANCE_BACKFILL
-   guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE
-   guides/data-platform/07_OPERATIONS/04_RELIABILITY_INTEGRATION
-   guides/data-platform/07_OPERATIONS/05_OPERATIONAL_CHECKLIST
-   guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE
-   guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK
+   guides/data-platform/07_OPERATIONS
    guides/data-platform/08_BI_CONSUMPTION
    guides/data-platform/09_STREAMING_REALTIME
    guides/data-platform/10_FEATURE_STORE_ML
@@ -191,7 +161,9 @@
    guides/data-platform/14_DOMAIN_MODELING
    guides/data-platform/15_REFERENCE_SERVICES
    guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT
+   guides/data-platform/17_IR_EXECUTION_ARCHITECTURE
    guides/data-platform/90_APPENDIX
+   guides/data-platform/README
 
 .. toctree::
    :maxdepth: 2

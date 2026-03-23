@@ -12,51 +12,98 @@ Exit codes:
 # ============================================================================
 # Imports
 # ============================================================================
-import sys
+
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
 
 try:
     import tomllib  # Python 3.11+
 except ModuleNotFoundError:  # pragma: no cover
     import tomli as tomllib  # type: ignore[no-redef]
 
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
+
 # ============================================================================
-# Constants
+# Config
 # ============================================================================
-DEFAULT_REGISTRY = "docs/ssot/_meta/registry.toml"
-DEFAULT_ZONES: Tuple[str, ...] = ("docs",)
+
+DEFAULT_REGISTRY = 'docs/ssot/_meta/registry.toml'
+DEFAULT_ZONES: Tuple[str, ...] = ('docs',)
 
 # Paths that are always exempt (relative to repo root).
 EXEMPT_PREFIXES: Tuple[str, ...] = (
-    "docs/_build/",
-    "docs/_generated/",
-    "docs/_static/",
-    "docs/_templates/",
-    "docs/api/",
-    "docs/portal/",
+    'docs/_build/',
+    'docs/_generated/',
+    'docs/_static/',
+    'docs/_templates/',
+    'docs/api/',
+    'docs/portal/',
 )
 
 EXEMPT_NAMES: Tuple[str, ...] = (
-    "index.rst",
-    "conf.py",
+    'index.rst',
+    'conf.py',
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(
+    help='Check for orphan markdown files not registered in the DocOS registry.',
+    add_completion=False,
+)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Path to registry TOML.'),
+    zones: Optional[List[str]] = typer.Option(None, '--zones', help='Documentation zones to scan.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run the orphan markdown check."""
+    args = SimpleNamespace(registry=registry, zones=zones)
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    return _run(args)
 
 
 # ============================================================================
 # Core logic
 # ============================================================================
+
+
 def load_registry_paths(registry_path: Path) -> Set[str]:
     """Load registered document paths from the registry TOML."""
     if not registry_path.is_file():
         return set()
-    with open(registry_path, "rb") as fh:
+    with open(registry_path, 'rb') as fh:
         data = tomllib.load(fh)
     paths: Set[str] = set()
-    for entry in data.get("docs", []):
-        p = entry.get("path", "")
+    for entry in data.get('docs', []):
+        p = entry.get('path', '')
         if p:
-            paths.add(p.replace("\\", "/"))
+            paths.add(p.replace('\\', '/'))
     return paths
 
 
@@ -72,7 +119,7 @@ def find_orphans(
         zone_path = Path(zone)
         if not zone_path.is_dir():
             continue
-        for md in sorted(zone_path.rglob("*.md")):
+        for md in sorted(zone_path.rglob('*.md')):
             rel = md.as_posix()
             if md.name in exempt_names:
                 continue
@@ -84,44 +131,41 @@ def find_orphans(
 
 
 # ============================================================================
-# CLI
+# Helpers
 # ============================================================================
-def main(argv: List[str] | None = None) -> int:
-    import argparse
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--registry",
-        default=DEFAULT_REGISTRY,
-        help=f"Path to registry TOML (default: {DEFAULT_REGISTRY})",
-    )
-    parser.add_argument(
-        "--zones",
-        nargs="*",
-        default=list(DEFAULT_ZONES),
-        help="Documentation zones to scan (default: docs)",
-    )
-    args = parser.parse_args(argv)
 
-    registry_path = Path(args.registry)
+def _run(args: SimpleNamespace) -> int:
+    """Execute the orphan markdown check."""
+    registry_path = Path(str(args.registry))
     if not registry_path.is_file():
-        print(f"WARNING: registry not found at {registry_path}, skipping check")
+        emit_line(f'WARNING: registry not found at {registry_path}, skipping check')
         return 0
 
     registered = load_registry_paths(registry_path)
-    orphans = find_orphans(tuple(args.zones), registered)
+    zones = tuple(args.zones) if args.zones else DEFAULT_ZONES
+    orphans = find_orphans(zones, registered)
 
     if not orphans:
-        print(f"OK: all markdown files are registered ({len(registered)} entries)")
+        emit_line(f'OK: all markdown files are registered ({len(registered)} entries)')
         return 0
 
-    print(f"FAIL: {len(orphans)} orphan file(s) not in registry:")
+    emit_line(f'FAIL: {len(orphans)} orphan file(s) not in registry:')
     for o in orphans[:50]:
-        print(f"  {o}")
+        emit_line(f'  {o}')
     if len(orphans) > 50:
-        print(f"  ... and {len(orphans) - 50} more")
+        emit_line(f'  ... and {len(orphans) - 50} more')
     return 1
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def main(argv: Optional[List[str]] = None) -> int:
+    """CLI entrypoint."""
+    if argv is not None:
+        import sys
+
+        sys.argv = [sys.argv[0], *list(argv)]
+    return run_app(app)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

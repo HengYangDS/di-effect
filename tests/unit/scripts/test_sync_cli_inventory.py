@@ -1,0 +1,103 @@
+"""Regression tests for scripts.sync.sync_cli_inventory."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from types import SimpleNamespace
+
+from scripts.sync import sync_cli_inventory
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
+    runbook = Path('docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md')
+    content = (
+        '# Runbook Registry\n\n'
+        '<!-- CLI-INVENTORY:START -->\n'
+        '| Old | Purpose | Source |\n'
+        '<!-- CLI-INVENTORY:END -->\n\n'
+        '## Runbook: Environment Setup\n\n\n'
+        'Outside block spacing should stay untouched.\n'
+    )
+    monkeypatch.setattr(
+        sync_cli_inventory,
+        '_build_formatted_table',
+        lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |', '| `python -m demo` | Demo | `demo.py` |'],
+    )
+    updated = sync_cli_inventory._render_updated_runbook(  # noqa: SLF001
+        content=content,
+        runbook=runbook,
+        config_dir=None,
+    )
+    assert updated == (
+        '# Runbook Registry\n\n'
+        '<!-- CLI-INVENTORY:START -->\n'
+        '| Command | Purpose | Source |\n'
+        '| --- | --- | --- |\n'
+        '| `python -m demo` | Demo | `demo.py` |\n'
+        '<!-- CLI-INVENTORY:END -->\n\n'
+        '## Runbook: Environment Setup\n\n\n'
+        'Outside block spacing should stay untouched.\n'
+    )
+
+
+def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
+    runbook = Path('docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md')
+    content = (
+        '# Runbook Registry\n\n'
+        '<!-- CLI-INVENTORY:START -->\n\n'
+        '| Old | Purpose | Source |\n\n'
+        '<!-- CLI-INVENTORY:END -->\n'
+    )
+    monkeypatch.setattr(
+        sync_cli_inventory,
+        '_build_formatted_table',
+        lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |'],
+    )
+    updated = sync_cli_inventory._render_updated_runbook(  # noqa: SLF001
+        content=content,
+        runbook=runbook,
+        config_dir=None,
+    )
+    assert updated == (
+        '# Runbook Registry\n\n'
+        '<!-- CLI-INVENTORY:START -->\n\n'
+        '| Command | Purpose | Source |\n'
+        '| --- | --- | --- |\n\n'
+        '<!-- CLI-INVENTORY:END -->\n'
+    )
+
+
+def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, monkeypatch):
+    runbook = tmp_path / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
+    runbook.parent.mkdir(parents=True, exist_ok=True)
+    runbook.write_text(
+        '# Runbook Registry\n\n'
+        '<!-- CLI-INVENTORY:START -->\n'
+        '| Command | Purpose | Source |\n'
+        '| --- | --- | --- |\n'
+        '| `python -m demo` | Demo | `demo.py` |\n'
+        '<!-- CLI-INVENTORY:END -->\n\n'
+        '## Runbook: Environment Setup\n\n\n'
+        'Outside block spacing should stay untouched.\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(sync_cli_inventory, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(sync_cli_inventory, 'resolve_mdformat_config_dir', lambda _root: None)
+    monkeypatch.setattr(
+        sync_cli_inventory,
+        '_build_formatted_table',
+        lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |', '| `python -m demo` | Demo | `demo.py` |'],
+    )
+
+    code = sync_cli_inventory._run(  # noqa: SLF001
+        SimpleNamespace(check=True, cache=False, cache_path=None),
+    )
+
+    assert code == 0
