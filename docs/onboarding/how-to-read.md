@@ -86,7 +86,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 1. [Project Status](core/framework-overview.md) (15 min)
 1. [Layers & DSL](core/architecture-layers.md) (40 min)
-1. [ADR-002: Five-Layer Architecture](adr/current/ADR-002-EFFECT_FIVE_LAYER.md) (20 min)
+1. [ADR-002: Five-Layer Architecture](adr/current/adr-002-effect-five-layer.md) (20 min)
 1. [Concurrency & Graph](core/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
 
 ### "Implement Feature"
@@ -108,7 +108,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Data Platform Overview](guides/data-platform/README.md#data-platform---overview) (30 min)
 1. [Connectors Overview](guides/data-platform/connectors.md) (40 min)
 1. [PIT Foundations](guides/data-platform/pit-cdc.md#data-platform---pit-and-cdc---foundations) (50 min)
-1. [ADR-034: Pipeline DSL Specification](adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md) (30 min)
+1. [ADR-034: Pipeline DSL Specification](adr/current/adr-034-pipeline-dsl-specification.md) (30 min)
 
 ---
 

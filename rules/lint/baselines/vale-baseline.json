@@ -52,25 +52,25 @@
       "check": "project.Weasel",
       "line": 70,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/current/ADR-018-GRAPH_PERSISTENCE.md"
+      "path": "docs/adr/current/adr-018-graph-persistence.md"
     },
     {
       "check": "project.Weasel",
       "line": 156,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/current/ADR-018-GRAPH_PERSISTENCE.md"
+      "path": "docs/adr/current/adr-018-graph-persistence.md"
     },
     {
       "check": "project.Weasel",
       "line": 187,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/current/ADR-027-HOOK_CONTRACTS.md"
+      "path": "docs/adr/current/adr-027-hook-contracts.md"
     },
     {
       "check": "project.Weasel",
       "line": 209,
       "message": "Avoid vague qualifier 'clearly'.",
-      "path": "docs/adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md"
+      "path": "docs/adr/current/adr-033-dependency-cycle-policy.md"
     },
     {
       "check": "project.Weasel",

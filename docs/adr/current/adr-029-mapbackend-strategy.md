@@ -287,7 +287,7 @@ hidden behind the compat boundary.
 
 ## Appendix
 
-See ADR-029-MAPBACKEND_STRATEGY/APPENDIX.md for the selection sketch, full
+See adr-029-mapbackend-strategy/APPENDIX.md for the selection sketch, full
 semantics contract, diagnostics payload, and performance notes.
 
 ---

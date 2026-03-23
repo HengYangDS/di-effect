@@ -165,7 +165,7 @@ objects (ExecutionPlan, Computation, Registration).
 | Computation     | `attrs.frozen` + tuple + `MapBackend`            | Immutable description + hot path metadata |
 | Scope           | Mutable store + `MapBackend` + `Lock`            | Copy-on-Write concurrent reads            |
 | Config          | `di_effect_compat.attrs.frozen`                  | Simple value object, uniform style        |
-| Result          | See [ADR-023](ADR-023-RESULT_TYPE_DEFINITION.md) | Result semantics SSOT                     |
+| Result          | See [ADR-023](adr-023-result-type-definition.md) | Result semantics SSOT                     |
 
 **Notes**:
 
@@ -373,7 +373,7 @@ immutability semantics and version retention.
 
 ## Appendix
 
-See ADR-001-IMMUTABILITY/APPENDIX.md for representative examples, retention sketches, and
+See adr-001-immutability/APPENDIX.md for representative examples, retention sketches, and
 supplemental notes. This ADR remains the normative decision record; the appendix is supporting
 material only.
 

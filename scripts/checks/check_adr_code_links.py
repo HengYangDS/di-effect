@@ -261,8 +261,10 @@ def _validate_registry(root: Path, registry: Path, adr_root: Path) -> List[str]:
 def _existing_adr_ids(adr_root: Path) -> Set[str]:
     """Return ADR IDs discovered under the ADR root once per validation run."""
     ids: Set[str] = set()
+    _lowercase_re = re.compile(r'adr-(\d{3})', re.IGNORECASE)
     for path in adr_root.glob('**/*.md'):
-        ids.update(ADR_ID_RE.findall(path.name))
+        for m in _lowercase_re.finditer(path.name):
+            ids.add('ADR-{0}'.format(m.group(1)))
     return ids
 
 

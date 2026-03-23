@@ -160,9 +160,9 @@ Mirror)](../../../rules/guidelines/context_rationale.md#quality)):
 
 ### ADRs
 
-- [ADR-001: Immutability](../adr/current/ADR-001-IMMUTABILITY.md)
-- [ADR-002: Five-Layer Architecture](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md)
-- [ADR-013: Compilation & Caching](../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md)
+- [ADR-001: Immutability](../adr/current/adr-001-immutability.md)
+- [ADR-002: Five-Layer Architecture](../adr/current/adr-002-effect-five-layer.md)
+- [ADR-013: Compilation & Caching](../adr/current/adr-013-progressive-compilation.md)
 
 ### Guides
 
@@ -663,11 +663,11 @@ For cross-links and navigation, use the section index above.
 - **Next**: [Phase 3: Advanced Features Implementation - 8 Days](#05-phase-3-advanced-features-implementation---8-days)
 - **Parent**: [Implementation Guide](#05-implementation-guide)
 - **Related**:
-  - [ADR-003](../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
-  - [ADR-002](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
-  - [ADR-010](../adr/current/ADR-010-ASYNC_PROCESSING.md) - Async support
-  - [ADR-012](../adr/current/ADR-012-THREAD_SAFETY.md) - Thread safety
-  - [ADR-005](../adr/current/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
+  - [ADR-003](../adr/current/adr-003-effect-standardization.md) - Effect system decisions
+  - [ADR-002](../adr/current/adr-002-effect-five-layer.md) - Computation layer
+  - [ADR-010](../adr/current/adr-010-async-processing.md) - Async support
+  - [ADR-012](../adr/current/adr-012-thread-safety.md) - Thread safety
+  - [ADR-005](../adr/current/adr-005-scope-abstraction.md) - Scope management
 
 ### Document Purpose
 
@@ -1118,10 +1118,10 @@ This phase produces a production-ready core framework in 15 days.
 - **Next**: [Phase 4: Production Ready Implementation - 5 Days](#05-phase-4-production-ready-implementation---5-days)
 - **Parent**: [Implementation Guide](#05-implementation-guide)
 - **Related**:
-  - [ADR-013](../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
-  - [ADR-016](../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache
-  - [ADR-006](../adr/current/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
-  - [ADR-033](../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
+  - [ADR-013](../adr/current/adr-013-progressive-compilation.md) - Progressive compilation
+  - [ADR-016](../adr/current/adr-016-global-cache.md) - Global cache
+  - [ADR-006](../adr/current/adr-006-constructor-injection.md) - Constructor injection
+  - [ADR-033](../adr/current/adr-033-dependency-cycle-policy.md) - Lazy resolution
   - [Benchmark Guide](../guides/perf/benchmarks.md) - Performance targets
 
 ### Document Purpose

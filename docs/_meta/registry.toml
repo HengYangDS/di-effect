@@ -1,6280 +1,1546 @@
-[meta]
-version = 1
-status = "active"
-owner = "architecture-committee"
-updated = "2026-03-23"
-source = "docos"
+# DocOS Registry (auto-generated)
 
-[[domains]]
-code = "ARCH"
-name = "Architecture"
-prefixes = ["architecture/"]
-
-[[domains]]
-code = "ADR"
-name = "Architecture Decision Records"
-prefixes = ["adr/"]
-
-[[domains]]
-code = "DEC"
-name = "Tool & Process Decisions"
-prefixes = ["dec/"]
-
-[[domains]]
-code = "GUIDE"
-name = "Guides"
-prefixes = ["guides/"]
-
-[[domains]]
-code = "PLAN"
-name = "Planning"
-prefixes = ["planning/"]
-
-[[domains]]
-code = "OPS"
-name = "Operations"
-prefixes = ["operations/"]
-
-[[domains]]
-code = "ONBOARD"
-name = "Onboarding"
-prefixes = ["onboarding/"]
-
-[[domains]]
-code = "RESEARCH"
-name = "Research"
-prefixes = ["research/"]
-
-[[domains]]
-code = "PORTAL"
-name = "Portal"
-prefixes = ["portal/"]
-
-[[domains]]
-code = "API"
-name = "API Reference"
-prefixes = ["api/"]
-
-[[domains]]
-code = "RULES"
-name = "Rules & Governance"
-prefixes = ["rules/"]
-
-[[domains]]
-code = "SKILLS"
-name = "Agent Skills"
-prefixes = ["skills/"]
-
-[[domains]]
-code = "OPENSPEC"
-name = "OpenSpec Artifacts"
-prefixes = ["openspec/"]
-
-[[domains]]
-code = "PKG"
-name = "Package Docs"
-prefixes = ["packages/"]
-
-[[documents]]
-doc_id = "DOC-ROOT-003"
-path = "README.md"
-title = "DI+Effect Documentation"
-type = "index"
-domain = "ROOT"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Main entry point and navigation"
-
-[[documents]]
-doc_id = "DOC-ROOT-024"
-path = "_generated/governance_mapping.md"
-title = "Governance Mapping"
-type = "spec"
-domain = "ROOT"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ROOT-025"
-path = "_generated/quality_tooling_inventory.md"
-title = "Quality Tooling Inventory"
-type = "spec"
-domain = "ROOT"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-042"
-path = "adr/README.md"
-title = "Architecture Decision Records (ADR)"
-type = "index"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-043"
+[[entries]]
 path = "adr/adr-code-links.md"
-title = "ADR Code Link Registry"
-type = "reference"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "ADR/code bidirectional link registry"
 
-[[documents]]
-doc_id = "DOC-ADR-039"
+[[entries]]
 path = "adr/adr-dependency-map.md"
-title = "ADR: Dependency Map - di-effect-core"
-type = "decision"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-040"
+[[entries]]
 path = "adr/adr-index.md"
-title = "ADR Index (di-effect-core)"
-type = "decision"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-019"
-path = "adr/archives/ADR-019-VISUALIZATION.md"
-title = "ADR-019: Dependency Graph Visualization"
-type = "decision"
-domain = "ADR"
-status = "superseded"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/archives/adr-019-visualization.md"
 
-[[documents]]
-doc_id = "DOC-ADR-001"
-path = "adr/current/ADR-001-IMMUTABILITY.md"
-title = "ADR-001: Core Data Structure Immutability"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-001-immutability/appendix.md"
 
-[[documents]]
-doc_id = "DOC-ADR-122"
-path = "adr/current/ADR-001-IMMUTABILITY/appendix.md"
-title = "ADR-001 Appendix"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-001-immutability.md"
 
-[[documents]]
-doc_id = "DOC-ADR-002"
-path = "adr/current/ADR-002-EFFECT_FIVE_LAYER.md"
-title = "ADR-002: Five-Layer Effect Architecture"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-002-effect-five-layer.md"
 
-[[documents]]
-doc_id = "DOC-ADR-003"
-path = "adr/current/ADR-003-EFFECT_STANDARDIZATION.md"
-title = "ADR-003: Core Effect Type Standardization"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-003-effect-standardization.md"
 
-[[documents]]
-doc_id = "DOC-ADR-004"
-path = "adr/current/ADR-004-DI_RUN_RETURN.md"
-title = "ADR-004: Injector.run Return Semantics"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-004-di-run-return.md"
 
-[[documents]]
-doc_id = "DOC-ADR-005"
-path = "adr/current/ADR-005-SCOPE_ABSTRACTION.md"
-title = "ADR-005: Scope Lifecycle Abstraction"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-005-scope-abstraction.md"
 
-[[documents]]
-doc_id = "DOC-ADR-006"
-path = "adr/current/ADR-006-CONSTRUCTOR_INJECTION.md"
-title = "ADR-006: Constructor Injection Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-006-constructor-injection.md"
 
-[[documents]]
-doc_id = "DOC-ADR-007"
-path = "adr/current/ADR-007-EXCEPTIONS_IMPLEMENTATION.md"
-title = "ADR-007: Framework Exceptions Taxonomy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-007-exceptions-implementation.md"
 
-[[documents]]
-doc_id = "DOC-ADR-008"
-path = "adr/current/ADR-008-BACKPORTS_INTEGRATION.md"
-title = "ADR-008: Backports Integration"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-008-backports-integration.md"
 
-[[documents]]
-doc_id = "DOC-ADR-009"
-path = "adr/current/ADR-009-TYPE_VARIABLE_MANAGEMENT.md"
-title = "ADR-009: Type Variable Management"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-009-type-variable-management.md"
 
-[[documents]]
-doc_id = "DOC-ADR-010"
-path = "adr/current/ADR-010-ASYNC_PROCESSING.md"
-title = "ADR-010: Async Injector Architecture"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-010-async-processing.md"
 
-[[documents]]
-doc_id = "DOC-ADR-011"
-path = "adr/current/ADR-011-OBSERVABILITY_STRATEGY.md"
-title = "ADR-011: Observability Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-011-observability-strategy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-012"
-path = "adr/current/ADR-012-THREAD_SAFETY.md"
-title = "ADR-012: Thread Safety Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-012-thread-safety.md"
 
-[[documents]]
-doc_id = "DOC-ADR-013"
-path = "adr/current/ADR-013-PROGRESSIVE_COMPILATION.md"
-title = "ADR-013: Progressive Execution Plan Compilation"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-013-progressive-compilation.md"
 
-[[documents]]
-doc_id = "DOC-ADR-014"
-path = "adr/current/ADR-014-PARALLEL_RESOLUTION.md"
-title = "ADR-014: Synchronous Parallel Dependency Resolution"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-014-parallel-resolution.md"
 
-[[documents]]
-doc_id = "DOC-ADR-015"
-path = "adr/current/ADR-015-OPENTELEMETRY.md"
-title = "ADR-015: Optional OpenTelemetry Integration"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-015-opentelemetry.md"
 
-[[documents]]
-doc_id = "DOC-ADR-016"
-path = "adr/current/ADR-016-GLOBAL_CACHE.md"
-title = "ADR-016: Cross-Injector Global Cache Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-016-global-cache.md"
 
-[[documents]]
-doc_id = "DOC-ADR-017"
-path = "adr/current/ADR-017-HKT_SIMULATION.md"
-title = "ADR-017: Higher-Kinded Types Simulation"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-017-hkt-simulation.md"
 
-[[documents]]
-doc_id = "DOC-ADR-018"
-path = "adr/current/ADR-018-GRAPH_PERSISTENCE.md"
-title = "ADR-018: Dependency Graph Export Format"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-018-graph-persistence.md"
 
-[[documents]]
-doc_id = "DOC-ADR-020"
-path = "adr/current/ADR-020-ENTERPRISE_ARCHITECTURE.md"
-title = "ADR-020: Enterprise Architecture and Ecosystem Layout"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-020-enterprise-architecture.md"
 
-[[documents]]
-doc_id = "DOC-ADR-021"
-path = "adr/current/ADR-021-CONFIG_DSL_SYNTAX_SUGAR.md"
-title = "ADR-021: Configuration Adapter and Syntax Sugar Specification"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-021-config-dsl-syntax-sugar.md"
 
-[[documents]]
-doc_id = "DOC-ADR-022"
-path = "adr/current/ADR-022-OPERATOR_OVERLOADING.md"
-title = "ADR-022: Operator Overloading and Algebraic Laws Specification"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-022-operator-overloading.md"
 
-[[documents]]
-doc_id = "DOC-ADR-023"
-path = "adr/current/ADR-023-RESULT_TYPE_DEFINITION.md"
-title = "ADR-023: Result Type Definition"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-023-result-type-definition.md"
 
-[[documents]]
-doc_id = "DOC-ADR-024"
-path = "adr/current/ADR-024-RESULT_EXTENSIONS.md"
-title = "ADR-024: Optional Result Combinator Extensions"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-024-result-extensions.md"
 
-[[documents]]
-doc_id = "DOC-ADR-025"
-path = "adr/current/ADR-025-OPTIONAL-DEPENDENCIES.md"
-title = "ADR-025: Optional Dependency Resolution Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-025-optional-dependencies.md"
 
-[[documents]]
-doc_id = "DOC-ADR-026"
-path = "adr/current/ADR-026-SERIALIZATION_STRATEGY.md"
-title = "ADR-026: Serde Serialization Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-026-serialization-strategy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-027"
-path = "adr/current/ADR-027-HOOK_CONTRACTS.md"
-title = "ADR-027: Hook Contracts and Event Taxonomy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-027-hook-contracts.md"
 
-[[documents]]
-doc_id = "DOC-ADR-028"
-path = "adr/current/ADR-028-ERROR_CHANNEL_POLICY.md"
-title = "ADR-028: Exception vs Result Error Channel Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-028-error-channel-policy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-029"
-path = "adr/current/ADR-029-MAPBACKEND_STRATEGY.md"
-title = "ADR-029: MapBackend Strategy and Diagnostics"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-029-mapbackend-strategy/appendix.md"
 
-[[documents]]
-doc_id = "DOC-ADR-123"
-path = "adr/current/ADR-029-MAPBACKEND_STRATEGY/appendix.md"
-title = "ADR-029 Appendix"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-029-mapbackend-strategy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-030"
-path = "adr/current/ADR-030-DEPENDENCY_KEY_POLICY.md"
-title = "ADR-030: Dependency Key Identity Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-030-dependency-key-policy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-031"
-path = "adr/current/ADR-031-FIELD_CAPABILITY_ABSORPTION.md"
-title = "ADR-031: No-Facade Field Capability Absorption"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-031-field-capability-absorption.md"
 
-[[documents]]
-doc_id = "DOC-ADR-032"
-path = "adr/current/ADR-032-COMPATIBILITY_BASE_BOUNDARY.md"
-title = "ADR-032: Compatibility Package Boundary"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-032-compatibility-base-boundary.md"
 
-[[documents]]
-doc_id = "DOC-ADR-033"
-path = "adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md"
-title = "ADR-033: Dependency Cycle Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-033-dependency-cycle-policy.md"
 
-[[documents]]
-doc_id = "DOC-ADR-034"
-path = "adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md"
-title = "ADR-034: Pipeline DSL Extension Contract"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-034-pipeline-dsl-specification.md"
 
-[[documents]]
-doc_id = "DOC-ADR-035"
-path = "adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md"
-title = "ADR-035: Orchestration Adapter Contract"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-035-orchestration-adapter-contract.md"
 
-[[documents]]
-doc_id = "DOC-ADR-036"
-path = "adr/current/ADR-036-RESOURCE_LIMITS_PLACEMENT.md"
-title = "ADR-036: Resource Limits and Safety Boundaries Placement"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-036-resource-limits-placement.md"
 
-[[documents]]
-doc_id = "DOC-ADR-037"
-path = "adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE.md"
-title = "ADR-037: Unified IR Foundation and Audit Envelope"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/current/adr-037-ir-foundation-and-audit-envelope.md"
 
-[[documents]]
-doc_id = "DOC-ADR-038"
-path = "adr/reports/adr-audit-report.md"
-title = "ADR: Audit Report - di-effect-core End State"
-type = "decision"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "adr/README.md"
 
-[[documents]]
-doc_id = "DOC-ADR-085"
+[[entries]]
 path = "adr/reports/adr-audit-report/01-executive-intent.md"
-title = "ADR Audit Report: Executive Intent"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-086"
+[[entries]]
 path = "adr/reports/adr-audit-report/02-first-principles-frame.md"
-title = "ADR Audit Report: First-Principles Frame"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-087"
+[[entries]]
 path = "adr/reports/adr-audit-report/03-hard-constraints-and-optimization-objectives.md"
-title = "ADR Audit Report: Hard Constraints and Optimization Objectives"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-088"
+[[entries]]
 path = "adr/reports/adr-audit-report/04-decision-precedence.md"
-title = "ADR Audit Report: Decision Precedence"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-089"
+[[entries]]
 path = "adr/reports/adr-audit-report/05-optimization-model.md"
-title = "ADR Audit Report: Optimization Model"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-090"
+[[entries]]
 path = "adr/reports/adr-audit-report/06-non-goals.md"
-title = "ADR Audit Report: Non-Goals"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-091"
+[[entries]]
 path = "adr/reports/adr-audit-report/07-scope-and-inputs.md"
-title = "ADR Audit Report: Scope and Inputs"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-092"
+[[entries]]
 path = "adr/reports/adr-audit-report/08-method-overview.md"
-title = "ADR Audit Report: Method Overview"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-093"
+[[entries]]
 path = "adr/reports/adr-audit-report/09-analysis-trace-evidence-walkthrough.md"
-title = "ADR Audit Report: Analysis Trace - Evidence Walkthrough"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-094"
+[[entries]]
 path = "adr/reports/adr-audit-report/10-archive-adr-delta-analysis-historical-inputs.md"
-title = "ADR Audit Report: Archive ADR Delta Analysis (Historical Inputs)"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-095"
+[[entries]]
 path = "adr/reports/adr-audit-report/11-core-invariants-non-negotiables.md"
-title = "ADR Audit Report: Core Invariants - Non-Negotiables"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-096"
+[[entries]]
 path = "adr/reports/adr-audit-report/12-mece-axes.md"
-title = "ADR Audit Report: MECE Axes"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-097"
+[[entries]]
 path = "adr/reports/adr-audit-report/13-mece-and-overlap-diagnostics.md"
-title = "ADR Audit Report: MECE and Overlap Diagnostics"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-098"
+[[entries]]
 path = "adr/reports/adr-audit-report/14-merge-split-and-new-adr-assessment.md"
-title = "ADR Audit Report: Merge, Split, and New ADR Assessment"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-099"
+[[entries]]
 path = "adr/reports/adr-audit-report/15-proof-obligations-and-quality-gates.md"
-title = "ADR Audit Report: Proof Obligations and Quality Gates"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-100"
+[[entries]]
 path = "adr/reports/adr-audit-report/16-ci-verification-matrix.md"
-title = "ADR Audit Report: CI Verification Matrix"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-101"
+[[entries]]
 path = "adr/reports/adr-audit-report/17-gap-register.md"
-title = "ADR Audit Report: Gap Register"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-102"
+[[entries]]
 path = "adr/reports/adr-audit-report/18-ssot-drift-scan-core-guides.md"
-title = "ADR Audit Report: SSOT Drift Scan (Core + Guides)"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-103"
+[[entries]]
 path = "adr/reports/adr-audit-report/19-design-corrections.md"
-title = "ADR Audit Report: Design Corrections"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-104"
+[[entries]]
 path = "adr/reports/adr-audit-report/20-field-metaphor-audit.md"
-title = "ADR Audit Report: Field Metaphor Audit"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-105"
+[[entries]]
 path = "adr/reports/adr-audit-report/21-target-end-state-final-design.md"
-title = "ADR Audit Report: Target End State - Final Design"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-106"
+[[entries]]
 path = "adr/reports/adr-audit-report/22-pipeline-dsl-and-orchestration-alignment-extension-only.md"
-title = "ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-107"
+[[entries]]
 path = "adr/reports/adr-audit-report/23-integration-architecture-pattern-set.md"
-title = "ADR Audit Report: Integration Architecture Pattern Set"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-108"
+[[entries]]
 path = "adr/reports/adr-audit-report/24-adapter-template-canonical.md"
-title = "ADR Audit Report: Adapter Template - Canonical"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-109"
+[[entries]]
 path = "adr/reports/adr-audit-report/25-minimal-app-workflow-and-anti-patterns.md"
-title = "ADR Audit Report: Minimal App Workflow and Anti-Patterns"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-110"
+[[entries]]
 path = "adr/reports/adr-audit-report/26-constraint-to-adr-traceability-matrix.md"
-title = "ADR Audit Report: Constraint to ADR Traceability Matrix"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-111"
+[[entries]]
 path = "adr/reports/adr-audit-report/27-optimization-mapping-before-to-after.md"
-title = "ADR Audit Report: Optimization Mapping - Before to After"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-112"
+[[entries]]
 path = "adr/reports/adr-audit-report/28-post-029-adrs-current.md"
-title = "ADR Audit Report: Post-029 ADRs - Current"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-113"
+[[entries]]
 path = "adr/reports/adr-audit-report/29-final-adr-shape-current.md"
-title = "ADR Audit Report: Final ADR Shape - Current"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-114"
+[[entries]]
 path = "adr/reports/adr-audit-report/30-adr-ordering-plan.md"
-title = "ADR Ordering Plan"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-115"
+[[entries]]
 path = "adr/reports/adr-audit-report/31-future-adr-extension-guide.md"
-title = "ADR Audit Report: Future ADR Extension Guide"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-116"
+[[entries]]
 path = "adr/reports/adr-audit-report/32-next-step-plan-sustainment-and-expansion.md"
-title = "ADR Audit Report: Next Step Plan - Sustainment and Expansion"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-117"
+[[entries]]
 path = "adr/reports/adr-audit-report/33-conclusion.md"
-title = "ADR Audit Report: Conclusion"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-118"
+[[entries]]
 path = "adr/reports/adr-audit-report/34-acceptance-summary.md"
-title = "ADR Audit Report: Acceptance Summary"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-119"
+[[entries]]
 path = "adr/reports/adr-audit-report/35-execution-status.md"
-title = "ADR Audit Report: Execution Status"
-type = "appendix"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ADR-041"
+[[entries]]
+path = "adr/reports/adr-audit-report.md"
+
+[[entries]]
 path = "adr/templates/adr-template.md"
-title = "ADR-XXX: [English Title]"
-type = "template"
-domain = "ADR"
-status = "draft"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-032"
-path = "architecture/README.md"
-title = "Core Documents Index"
-type = "index"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ROOT-027"
+[[entries]]
 path = "architecture/architecture-layers.md"
-title = "Architecture Layers and Concurrency"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-026"
+[[entries]]
 path = "architecture/framework-overview.md"
-title = "Framework Overview"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-029"
+[[entries]]
 path = "architecture/implementation-reference.md"
-title = "Implementation Reference"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-031"
+[[entries]]
 path = "architecture/implementation-roadmap.md"
-title = "Implementation Roadmap and Optimization"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-030"
+[[entries]]
 path = "architecture/lifecycle-and-diagnostics.md"
-title = "Lifecycle, Compilation, and Diagnostics"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-028"
+[[entries]]
+path = "architecture/README.md"
+
+[[entries]]
 path = "architecture/type-system.md"
-title = "Type System Specification"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-016"
+[[entries]]
 path = "dec/01-open-spec-governance.md"
-title = "OpenSpec Governance"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-01 OpenSpec governance"
 
-[[documents]]
-doc_id = "DOC-ROOT-017"
+[[entries]]
 path = "dec/02-architecture-tooling-structurizr.md"
-title = "Architecture Tooling Baseline (Structurizr)"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-02 Structurizr tooling decision"
 
-[[documents]]
-doc_id = "DOC-ROOT-018"
+[[entries]]
 path = "dec/03-architecture-tooling-likec4.md"
-title = "Architecture Tooling Baseline (LikeC4)"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-03 LikeC4 tooling decision"
 
-[[documents]]
-doc_id = "DOC-ROOT-019"
+[[entries]]
 path = "dec/04-architecture-checks-python.md"
-title = "Python Architecture Checks"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-04 Python checks decision"
 
-[[documents]]
-doc_id = "DOC-ROOT-020"
+[[entries]]
 path = "dec/05-superseded-sdd-tooling-selection.md"
-title = "Historical SDD Tooling Selection (Superseded)"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-05 superseded SDD selection"
 
-[[documents]]
-doc_id = "DOC-ROOT-021"
+[[entries]]
 path = "dec/06-enterprise-agentic-control-plane.md"
-title = "Enterprise Agentic Control Plane"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-06 enterprise control plane"
 
-[[documents]]
-doc_id = "DOC-ROOT-022"
+[[entries]]
 path = "dec/07-provider-boundary-and-single-master-enforcement.md"
-title = "Provider Boundary and Single-Master Enforcement"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-07 provider boundary enforcement"
 
-[[documents]]
-doc_id = "DOC-ROOT-023"
+[[entries]]
 path = "dec/08-openspec-only-sdd-toolchain.md"
-title = "OpenSpec-Only SDD Toolchain"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-08 OpenSpec-only SDD toolchain"
 
-[[documents]]
-doc_id = "DOC-ROOT-015"
+[[entries]]
 path = "dec/README.md"
-title = "Tooling and Process Decisions (DEC)"
-type = "index"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC index and navigation"
 
-[[documents]]
-doc_id = "DOC-GUIDE-011"
-path = "guides/README.md"
-title = "Guides Index"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-DATA-040"
-path = "guides/data-platform/README.md"
-title = "Data Platform Guide"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-DATA-005"
+[[entries]]
 path = "guides/data-platform/adapters.md"
-title = "Data Platform - Orchestration Adapters"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-039"
+[[entries]]
 path = "guides/data-platform/appendix.md"
-title = "Data Platform - Appendix"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-034"
+[[entries]]
 path = "guides/data-platform/bi-consumption.md"
-title = "Data Platform - BI and Consumption"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-289"
+[[entries]]
 path = "guides/data-platform/connectors.md"
-title = "Connectors"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-037"
+[[entries]]
 path = "guides/data-platform/data-apis-sharing.md"
-title = "Data Platform - Data APIs and Sharing"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-045"
+[[entries]]
 path = "guides/data-platform/domain-modeling.md"
-title = "Data Domain and Business Domain Modeling"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-003"
+[[entries]]
 path = "guides/data-platform/dsl.md"
-title = "Data Platform - DSL Core"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-036"
+[[entries]]
 path = "guides/data-platform/feature-store-ml.md"
-title = "Data Platform - Feature Store and ML"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-026"
+[[entries]]
 path = "guides/data-platform/governance-observability.md"
-title = "Data Platform - Governance and Observability"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-038"
+[[entries]]
 path = "guides/data-platform/integration-recommendations.md"
-title = "Data Platform - Integration Recommendations"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-051"
+[[entries]]
 path = "guides/data-platform/ir-execution-architecture.md"
-title = "Data Platform - IR Execution Architecture"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "IR execution architecture"
 
-[[documents]]
-doc_id = "DOC-DATA-004"
+[[entries]]
 path = "guides/data-platform/metadata-policy.md"
-title = "Data Platform - Metadata Policy"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-291"
+[[entries]]
 path = "guides/data-platform/operations.md"
-title = "Operations"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-290"
+[[entries]]
 path = "guides/data-platform/pit-cdc.md"
-title = "PIT and CDC"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-048"
+[[entries]]
 path = "guides/data-platform/quant-platform-blueprint.md"
-title = "Data Platform - Quant Blueprint (Centralized, Non-Colo)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-047"
+[[entries]]
+path = "guides/data-platform/README.md"
+
+[[entries]]
 path = "guides/data-platform/reference-services.md"
-title = "Reference Services (Calendar, Symbology, Universe)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-041"
+[[entries]]
 path = "guides/data-platform/spec-plan-runner.md"
-title = "Data Platform - Spec/Plan/Runner Architecture"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-DATA-035"
+[[entries]]
 path = "guides/data-platform/streaming-realtime.md"
-title = "Data Platform - Streaming and Real-time"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-013"
-path = "guides/design/README.md"
-title = "Guides - Design"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-004"
+[[entries]]
 path = "guides/design/design-style-guide.md"
-title = "Design Document Style Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-008"
+[[entries]]
 path = "guides/design/guide-organization.md"
-title = "Guide Organization Rules"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-015"
-path = "guides/fp/README.md"
-title = "Guides - FP"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "guides/design/README.md"
 
-[[documents]]
-doc_id = "DOC-GUIDE-001"
+[[entries]]
 path = "guides/fp/monad-decision.md"
-title = "Monad Decision Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-016"
-path = "guides/perf/README.md"
-title = "Guides - Performance"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "guides/fp/README.md"
 
-[[documents]]
-doc_id = "DOC-GUIDE-002"
+[[entries]]
 path = "guides/perf/benchmarks.md"
-title = "Benchmark Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-026"
+[[entries]]
 path = "guides/perf/ci-integration.md"
-title = "CI Integration for Benchmarks"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-049"
+[[entries]]
 path = "guides/perf/dashboard-templates.md"
-title = "Observability Dashboard Templates"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-025"
+[[entries]]
 path = "guides/perf/metrics-aggregation.md"
-title = "Metrics Aggregation Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-027"
+[[entries]]
 path = "guides/perf/monitoring-integration.md"
-title = "Monitoring Integration"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-024"
+[[entries]]
+path = "guides/perf/README.md"
+
+[[entries]]
 path = "guides/perf/resource-limits-tuning.md"
-title = "Resource Limits Tuning Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-028"
+[[entries]]
 path = "guides/perf/troubleshooting.md"
-title = "Performance Troubleshooting Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-012"
-path = "guides/reference/README.md"
-title = "Guides - Reference"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "guides/README.md"
 
-[[documents]]
-doc_id = "DOC-GUIDE-022"
+[[entries]]
 path = "guides/reference/autonomous-execution.md"
-title = "Autonomous Execution"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-171"
+[[entries]]
 path = "guides/reference/autonomy-foundation-rollout.md"
-title = "Autonomy Foundation Rollout"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Autonomy foundation rollout execution guidance"
 
-[[documents]]
-doc_id = "DOC-GUIDE-021"
+[[entries]]
 path = "guides/reference/cli-config-precedence.md"
-title = "CLI Config Precedence"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-035"
+[[entries]]
 path = "guides/reference/code-quality-report.md"
-title = "Code Quality Report"
-type = "report"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Code quality & coverage analysis"
 
-[[documents]]
-doc_id = "DOC-GUIDE-005"
+[[entries]]
 path = "guides/reference/developer-cheatsheet.md"
-title = "Developer Cheat Sheet"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-175"
+[[entries]]
 path = "guides/reference/docker-first-runtime-governance-roadmap.md"
-title = "Docker FIRST Runtime Governance Roadmap"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Docker-first runtime governance roadmap"
 
-[[documents]]
-doc_id = "DOC-GUIDE-180"
+[[entries]]
 path = "guides/reference/documentation-operating-model.md"
-title = "Documentation Operating Model"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Reusable documentation operating model"
 
-[[documents]]
-doc_id = "DOC-GUIDE-036"
+[[entries]]
 path = "guides/reference/documentation-style-guide.md"
-title = "Documentation Style Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Documentation style guide"
 
-[[documents]]
-doc_id = "DOC-GUIDE-181"
+[[entries]]
 path = "guides/reference/documentation-system-adoption.md"
-title = "Documentation System Adoption Contract"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Repository-specific documentation adoption contract"
 
-[[documents]]
-doc_id = "DOC-GUIDE-038"
+[[entries]]
 path = "guides/reference/format-selection-guide.md"
-title = "Format Selection Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Format selection guide"
 
-[[documents]]
-doc_id = "DOC-GUIDE-007"
+[[entries]]
 path = "guides/reference/glossary.md"
-title = "Glossary"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-023"
+[[entries]]
 path = "guides/reference/ide-tooling.md"
-title = "IDE Tooling Alignment (PyCharm + Ruff + Mypy)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-170"
+[[entries]]
 path = "guides/reference/legacy-control-plane-unified-baseline.md"
-title = "Legacy Control-Plane Unified Operating Baseline"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Legacy control-plane unified operating baseline"
 
-[[documents]]
-doc_id = "DOC-GUIDE-020"
+[[entries]]
 path = "guides/reference/package-metadata-policy.md"
-title = "Package Metadata Policy (pyproject.toml)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-182"
+[[entries]]
 path = "guides/reference/quant-private-fund-agent-operating-model.md"
-title = "Quant Private Fund Agent Operating Model"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-010"
+[[entries]]
 path = "guides/reference/quick-reference.md"
-title = "DI+Effect Framework - Quick Reference"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-173"
+[[entries]]
+path = "guides/reference/README.md"
+
+[[entries]]
 path = "guides/reference/repo-governance-executive-brief.md"
-title = "Repository Governance Executive Brief"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Decision-focused governance summary"
 
-[[documents]]
-doc_id = "DOC-GUIDE-179"
+[[entries]]
 path = "guides/reference/repo-governance-operating-model-appendices-assurance-and-rules.md"
-title = "Repository Governance Operating Model: Completeness Appendices (Part 2)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Appendix part 2 (H-K) governance inventories"
 
-[[documents]]
-doc_id = "DOC-GUIDE-178"
+[[entries]]
 path = "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md"
-title = "Repository Governance Operating Model: Completeness Appendices (Part 1)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Appendix part 1 (A-G) governance inventories"
 
-[[documents]]
-doc_id = "DOC-GUIDE-177"
+[[entries]]
 path = "guides/reference/repo-governance-operating-model-appendices.md"
-title = "Repository Governance Operating Model: Completeness Appendices"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Companion appendices for governance inventory"
 
-[[documents]]
-doc_id = "DOC-GUIDE-172"
+[[entries]]
 path = "guides/reference/repo-governance-operating-model.md"
-title = "Repository Governance Operating Model"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "First-principles governance operating model"
 
-[[documents]]
-doc_id = "DOC-GUIDE-019"
+[[entries]]
 path = "guides/reference/repo-layout.md"
-title = "Repo Layout and Artifact Policy"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-169"
+[[entries]]
 path = "guides/reference/resource-uri-migration-notice.md"
-title = "Resource URI Migration Notice"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Resource URI migration notice"
 
-[[documents]]
-doc_id = "DOC-GUIDE-018"
+[[entries]]
 path = "guides/reference/runbook-registry.md"
-title = "Runbook Registry"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-037"
+[[entries]]
 path = "guides/reference/spec-workflow.md"
-title = "Spec Workflow (OpenSpec)"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "OpenSpec workflow"
 
-[[documents]]
-doc_id = "DOC-GUIDE-176"
+[[entries]]
 path = "guides/reference/temporal-migration-playbook.md"
-title = "Temporal Runtime Playbook"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Temporal migration playbook"
 
-[[documents]]
-doc_id = "DOC-GUIDE-017"
+[[entries]]
 path = "guides/reference/testing-strategy.md"
-title = "Testing Strategy"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-014"
-path = "guides/usage/README.md"
-title = "Guides - Usage"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-030"
+[[entries]]
 path = "guides/usage/advanced-features.md"
-title = "Core Code Examples - Advanced Features"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-033"
+[[entries]]
 path = "guides/usage/application-patterns.md"
-title = "Core Code Examples - Application Patterns"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-029"
+[[entries]]
 path = "guides/usage/basic-usage.md"
-title = "Core Code Examples - Basic Usage"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-003"
+[[entries]]
 path = "guides/usage/code-examples.md"
-title = "Core Code Examples - Index"
-type = "index"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Example registry (refactored, 44 Example IDs)"
 
-[[documents]]
-doc_id = "DOC-GUIDE-032"
+[[entries]]
 path = "guides/usage/conventions-types.md"
-title = "Core Code Examples - Conventions & Types"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-006"
+[[entries]]
 path = "guides/usage/enterprise-positioning.md"
-title = "Enterprise Positioning and Infinite Extensibility - Matured View"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-009"
+[[entries]]
 path = "guides/usage/migration-guide.md"
-title = "DI+Effect Framework Migration Guide"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-GUIDE-031"
+[[entries]]
 path = "guides/usage/optimization-error.md"
-title = "Core Code Examples - Optimization & Error Handling"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-033"
+[[entries]]
+path = "guides/usage/README.md"
+
+[[entries]]
 path = "onboarding/contributing.md"
-title = "Contributing"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-034"
+[[entries]]
 path = "onboarding/doc-structure.md"
-title = "SSOT Documentation Structure"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-035"
+[[entries]]
 path = "onboarding/getting-started.md"
-title = "Getting Started"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-036"
+[[entries]]
 path = "onboarding/guidelines-overview.md"
-title = "Guidelines"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-037"
+[[entries]]
 path = "onboarding/how-to-read.md"
-title = "How to Read SSOT Documentation"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-038"
+[[entries]]
 path = "onboarding/rules-overview.md"
-title = "Rules (Docs Mirror)"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-039"
+[[entries]]
 path = "operations/agentic-workspace.md"
-title = "Agentic Team Workspace"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-040"
+[[entries]]
 path = "operations/blueprint/01-current-state-full-picture-plain-language.md"
-title = "01 现状全景（说人话）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-041"
+[[entries]]
 path = "operations/blueprint/02-target-end-state-perfect-design.md"
-title = "02 终局完美设计（本地优先 + 可插拔 + 深度解耦）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-042"
+[[entries]]
 path = "operations/blueprint/03-docos-design.md"
-title = "DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-043"
+[[entries]]
 path = "operations/blueprint/03-implementation-program-and-legacy-erasure.md"
-title = "03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-044"
+[[entries]]
 path = "operations/blueprint/04-ide-adapter-strategy-pycharm-vscode.md"
-title = "04 IDE 交互平面适配策略（PyCharm / VS Code / 其他）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-045"
+[[entries]]
 path = "operations/blueprint/05-tool-capability-contract-openspec.md"
-title = "05 工具能力契约（OpenSpec）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-046"
+[[entries]]
 path = "operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md"
-title = "06 W0 基线冻结与冲突矩阵（快速落地版）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-047"
+[[entries]]
 path = "operations/blueprint/07-execution-wave-status-and-next-batch.md"
-title = "07 执行状态与后续批次（A+B+C+D+E+F+G）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-048"
+[[entries]]
 path = "operations/blueprint/08-p2-p3-stability-window-and-doc-governance-playbook.md"
-title = "08 P2/P3 落地手册（稳定窗口 + 文档深治）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-049"
+[[entries]]
 path = "operations/blueprint/09-p4-master-switch-live-verification.md"
-title = "09 P4 主控回切 Live 验证记录"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-050"
+[[entries]]
 path = "operations/blueprint/10-p4-master-switch-snapshot-runbook.md"
-title = "10 P4 主控回切巡检归档 Runbook"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-051"
+[[entries]]
 path = "operations/blueprint/11-p4-ops-cycle-live-verification.md"
-title = "11 P4 Ops-Cycle Live 验证"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-052"
+[[entries]]
 path = "operations/blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md"
-title = "12 P5/P6 活跃面门禁收口（Provider Contract 解耦 + Legacy 术语防回归）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-053"
+[[entries]]
 path = "operations/blueprint/13-p6-legacy-theme-pruning-roadmap.md"
-title = "13 P6 文档治理：planning/02 主题裁剪路线图"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-054"
+[[entries]]
 path = "operations/blueprint/14-p6-legacy-archive-candidate-queue.md"
-title = "14 P6 planning/02 归档候选队列与执行清单"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-055"
+[[entries]]
 path = "operations/blueprint/15-p8-final-acceptance-and-baseline-freeze.md"
-title = "15 P8 终局验收与基线冻结"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-056"
+[[entries]]
 path = "operations/blueprint/17-run-mode-operations-and-slo.md"
-title = "17 触发式运维与 SLO（非节奏目标）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-057"
+[[entries]]
 path = "operations/blueprint/18-weekly-run-mode-report-template.md"
-title = "18 历史周报模板（已冻结）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-058"
+[[entries]]
 path = "operations/blueprint/19-monthly-full-chain-rehearsal-2026-03.md"
-title = "19 历史月度全链路演练记录（2026-03，已封存）"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-059"
+[[entries]]
 path = "operations/blueprint/20-blueprint-authority-and-historical-entry-map.md"
-title = "20 蓝图权威链路与历史证据入口映射"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-060"
+[[entries]]
 path = "operations/blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md"
-title = "21 触发式执行入口与 Handoff 硬化方案"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-061"
+[[entries]]
 path = "operations/blueprint/README.md"
-title = "本地优先解耦蓝图（Full Picture）"
-type = "index"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-062"
+[[entries]]
 path = "operations/ci-checklist.md"
-title = "CI Execution Checklist"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-063"
+[[entries]]
 path = "operations/ci-contract.md"
-title = "CI Contract"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-064"
+[[entries]]
 path = "operations/deployment-checklist.md"
-title = "Documentation Portal Deployment Checklist"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-065"
+[[entries]]
 path = "operations/notice.md"
-title = "SSOT Notice"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-066"
+[[entries]]
 path = "operations/registry-guide.md"
-title = "REGISTRY - Document Registry (SSOT)"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-069"
-path = "operations/release/README.md"
-title = "Release Hub"
-type = "index"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-OPS-001"
+[[entries]]
 path = "operations/release/changelog.md"
-title = "Changelog"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-068"
+[[entries]]
 path = "operations/release/gitlab-release-guide.md"
-title = "GitLab Release Creation Guide - v0.3.0"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-OPS-002"
+[[entries]]
+path = "operations/release/README.md"
+
+[[entries]]
 path = "operations/release/release-notes-v030.md"
-title = "Release Notes - di-effect v0.3.0"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-005"
-path = "planning/README.md"
-title = "Planning Directory"
-type = "index"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-038"
+[[entries]]
 path = "planning/cutover/01-enterprise-agentic-platform-cutover-playbook.md"
-title = "Enterprise Agentic Platform Cutover Playbook"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Docker-first cutover plan"
 
-[[documents]]
-doc_id = "DOC-PLAN-039"
+[[entries]]
 path = "planning/cutover/02-cross-dialog-continuity-protocol.md"
-title = "Cross-Dialog Continuity Protocol"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Cross-dialog recovery contract"
 
-[[documents]]
-doc_id = "DOC-PLAN-040"
+[[entries]]
 path = "planning/cutover/03-execution-checkpoint-log-template.md"
-title = "Execution Checkpoint Log Template"
-type = "template"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Checkpoint log template"
 
-[[documents]]
-doc_id = "DOC-PLAN-042"
+[[entries]]
 path = "planning/cutover/05-toolchain-integration-and-replacement-matrix.md"
-title = "Toolchain Integration and Replacement Matrix"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Tool ownership and replacement matrix"
 
-[[documents]]
-doc_id = "DOC-PLAN-043"
+[[entries]]
 path = "planning/cutover/06-unattended-execution-full-roadmap.md"
-title = "Unattended Execution Full Roadmap"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Unattended end-to-end stage roadmap"
 
-[[documents]]
-doc_id = "DOC-PLAN-053"
+[[entries]]
 path = "planning/cutover/08-agentic-toolchain-runtime-stack.md"
-title = "Agentic Toolchain Runtime Stack"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Docker-first runtime surface for external agentic tools"
 
-[[documents]]
-doc_id = "DOC-PLAN-044"
+[[entries]]
 path = "planning/cutover/09-provider-readiness-boundary-productionization-plan.md"
-title = "Provider Readiness Boundary Productionization Plan"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Provider-readiness boundary productionization contract"
 
-[[documents]]
-doc_id = "DOC-PLAN-046"
+[[entries]]
 path = "planning/cutover/11-provider-authority-acceptance-gate-catalog.md"
-title = "Provider-Authority Acceptance Gate Catalog"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Unified provider-authority gate catalog and evidence rules"
 
-[[documents]]
-doc_id = "DOC-PLAN-047"
+[[entries]]
 path = "planning/cutover/12-cutover-stage-orchestration-protocol.md"
-title = "Cutover Stage Orchestration Protocol"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Semantic unattended stage orchestration protocol"
 
-[[documents]]
-doc_id = "DOC-PLAN-055"
+[[entries]]
 path = "planning/cutover/14-openspec-inventory-and-cutover-matrix.md"
-title = "OpenSpec Inventory and Cutover Matrix"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "OpenSpec inventory baseline and deterministic cutover matrix"
 
-[[documents]]
-doc_id = "DOC-PLAN-056"
+[[entries]]
 path = "planning/cutover/15-operational-closeout-pilot-checklist-and-dry-run.md"
-title = "Operational Closeout Pilot Checklist And Dry-Run"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Operational closeout pilot checklist and dry-run protocol"
 
-[[documents]]
-doc_id = "DOC-PLAN-037"
+[[entries]]
 path = "planning/cutover/README.md"
-title = "Enterprise Cutover Planning"
-type = "index"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Enterprise cutover index"
 
-[[documents]]
-doc_id = "DOC-PLAN-001"
+[[entries]]
 path = "planning/ecosystem/01-ecosystem-plan.md"
-title = "Ecosystem Plan (Monorepo + Extensions)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-002"
+[[entries]]
 path = "planning/ecosystem/02-ssot-alignment-checklist.md"
-title = "SSOT Alignment Checklist"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-003"
+[[entries]]
 path = "planning/ecosystem/03-closed-loop-checklist.md"
-title = "Closed-Loop Checklist (Ecosystem Completion)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-004"
+[[entries]]
 path = "planning/ecosystem/04-full-picture-progress.md"
-title = "Full Picture and Progress Control"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-006"
+[[entries]]
 path = "planning/ecosystem/05-ecosystem-plan-appendix.md"
-title = "Ecosystem Plan Appendix"
-type = "appendix"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Ecosystem plan appendix"
 
-[[documents]]
-doc_id = "DOC-PLAN-059"
+[[entries]]
 path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
-title = "Authority Lock GitLab Single-Master Plan"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-060"
+[[entries]]
 path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
-title = "Enterprise Agentic Full Picture Blueprint"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-061"
+[[entries]]
 path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
-title = "Enterprise Agentic Master Execution Plan"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-062"
+[[entries]]
 path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
-title = "Information Architecture Canonicalization Plan"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-017"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/10-observability-package-detail.md"
-title = "Observability Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-018"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/11-testing-package-detail.md"
-title = "Testing Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-019"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/12-functional-and-data-package-detail.md"
-title = "Functional and Data Package Detail"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-020"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/13-monorepo-layout.md"
-title = "Monorepo Layout"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-021"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/14-versioning-and-release.md"
-title = "Versioning and Release"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-022"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/15-migration-guidance.md"
-title = "Migration guidance"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-023"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/16-risk-register.md"
-title = "Risk Register"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-024"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/17-expert-committee-review-summary.md"
-title = "Expert Committee Review (Summary)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-025"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/18-multi-agent-coordination-roadmap.md"
-title = "Multi-Agent Coordination Roadmap"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-026"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/19-open-decisions.md"
-title = "Open Decisions"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-027"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/20-next-actions.md"
-title = "Next Actions"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-028"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/21-execution-roadmap-stages-0-5.md"
-title = "Execution Roadmap (Stages 0-5)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-063"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-title = "Alignment with Final Design SSOT"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-064"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/core-architecture-overview.md"
-title = "Core Architecture Overview"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-065"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/core-dependency-policy.md"
-title = "Core Dependency Policy"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-066"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
-title = "Core Scope (di-effect-core)"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-067"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/executive-summary.md"
-title = "Executive Summary"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-068"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md"
-title = "Extension Panorama (Full Ecosystem)"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-069"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/goals.md"
-title = "Goals"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-070"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/non-goals.md"
-title = "Non-goals"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-071"
+[[entries]]
 path = "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md"
-title = "Stdlib Scope (di-effect-stdlib)"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-007"
+[[entries]]
 path = "planning/ir/01-ir-execution-plan.md"
-title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "IR execution plan"
 
-[[documents]]
-doc_id = "DOC-PLAN-072"
+[[entries]]
 path = "planning/ir/ir-execution-plan/cross-agent-coordination.md"
-title = "Cross-Agent Coordination"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-073"
+[[entries]]
 path = "planning/ir/ir-execution-plan/data-platform-scenario-mapping.md"
-title = "Data Platform Scenario Mapping"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-074"
+[[entries]]
 path = "planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md"
-title = "Effort, Risk, Decisions, and References"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-075"
+[[entries]]
 path = "planning/ir/ir-execution-plan/executive-summary-and-goals.md"
-title = "Executive Summary and Goals"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-076"
+[[entries]]
 path = "planning/ir/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md"
-title = "Stage 0-1 Implementation Tasks and Footprint"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-077"
+[[entries]]
 path = "planning/ir/ir-execution-plan/stage-2-6-detailed-plan.md"
-title = "Stage 2-6 Detailed Plan"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-078"
+[[entries]]
 path = "planning/ir/ir-execution-plan/stage-2-6-execution-breakdown.md"
-title = "Stage 2-6 Execution Breakdown"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-079"
+[[entries]]
 path = "planning/ir/ir-execution-plan/stage-plan-month-1.md"
-title = "Stage Plan (Month 1)"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-057"
+[[entries]]
 path = "planning/next-steps-roadmap-appendix.md"
-title = "Next Steps Roadmap Appendix"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-PLAN-058"
+[[entries]]
 path = "planning/next-steps-roadmap.md"
-title = "Documentation System Next Steps Roadmap"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-071"
+[[entries]]
+path = "planning/README.md"
+
+[[entries]]
 path = "portal/README.md"
-title = "di-effect Documentation Portal"
-type = "index"
-domain = "PORTAL"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-176"
-path = "research/README.md"
-title = "Research Documentation"
-type = "index"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+[[entries]]
+path = "README.md"
 
-[[documents]]
-doc_id = "DOC-RESEARCH-244"
+[[entries]]
 path = "research/creative-mode-template.md"
-title = "Creative Mode Template"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-245"
+[[entries]]
 path = "research/legacy-control-plane-operating-model-v1.md"
-title = "Legacy Control-Plane Operating Model v1 (Draft)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-175"
-path = "research/platform/governance/README.md"
-title = "Platform Governance Framework"
-type = "index"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-032"
+[[entries]]
 path = "research/platform/governance/access-access-masking.md"
-title = "Access and Standards: Access and Masking"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-033"
+[[entries]]
 path = "research/platform/governance/access-audit-report.md"
-title = "Isolation and Ops: Audit Report"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-034"
+[[entries]]
 path = "research/platform/governance/access-isolation.md"
-title = "Isolation and Ops: Access and Enforcement"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-035"
+[[entries]]
 path = "research/platform/governance/access-job-governance.md"
-title = "Isolation and Ops: Job Governance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-036"
+[[entries]]
 path = "research/platform/governance/access-query-governance.md"
-title = "Isolation and Ops: Query Governance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-037"
+[[entries]]
 path = "research/platform/governance/access-readme.md"
-title = "Access & Security"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-051"
+[[entries]]
 path = "research/platform/governance/advanced-backtest-traceability.md"
-title = "ML and Research Governance: Backtest Traceability"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-052"
+[[entries]]
 path = "research/platform/governance/advanced-calendar-alignment.md"
-title = "Metadata and Runbooks: Calendar Alignment"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-053"
+[[entries]]
 path = "research/platform/governance/advanced-calendars.md"
-title = "ML and Research Governance: Calendars and Rolls"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-068"
+[[entries]]
 path = "research/platform/governance/advanced-change-freeze.md"
-title = "Cross-Region and Lifecycle: Change Freeze"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-069"
+[[entries]]
 path = "research/platform/governance/advanced-contract-tests.md"
-title = "Cross-Region and Lifecycle: Contract Tests"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-070"
+[[entries]]
 path = "research/platform/governance/advanced-cross-region-strategy.md"
-title = "Cross-Region and Lifecycle: Strategy"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-071"
+[[entries]]
 path = "research/platform/governance/advanced-dependency-drills.md"
-title = "Cross-Region and Lifecycle: Dependency Drills"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-054"
+[[entries]]
 path = "research/platform/governance/advanced-event-orchestration.md"
-title = "ML and Research Governance: Event-Driven Orchestration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-055"
+[[entries]]
 path = "research/platform/governance/advanced-feature-service.md"
-title = "Metadata and Runbooks: Feature Service Consistency"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-072"
+[[entries]]
 path = "research/platform/governance/advanced-incident-response.md"
-title = "Cross-Region and Lifecycle: Incident Response"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-073"
+[[entries]]
 path = "research/platform/governance/advanced-key-lifecycle.md"
-title = "Cross-Region and Lifecycle: Key Lifecycle"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-056"
+[[entries]]
 path = "research/platform/governance/advanced-market-structure.md"
-title = "Metadata and Runbooks: Market Structure and Fusion"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-074"
+[[entries]]
 path = "research/platform/governance/advanced-platform-value.md"
-title = "Cross-Region and Lifecycle: Platform Value"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-075"
+[[entries]]
 path = "research/platform/governance/advanced-portal-self-service.md"
-title = "Cross-Region and Lifecycle: Self-Service Portal"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-246"
+[[entries]]
 path = "research/platform/governance/advanced-readme-alt.md"
-title = "Advanced Governance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-247"
+[[entries]]
 path = "research/platform/governance/advanced-readme.md"
-title = "Advanced Topics"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-077"
+[[entries]]
 path = "research/platform/governance/advanced-retention-legal-hold.md"
-title = "Cross-Region and Lifecycle: Retention and Legal Hold"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-079"
+[[entries]]
 path = "research/platform/governance/advanced-retirement-notice-windows.md"
-title = "Cross-Region and Lifecycle: Retirement Notice Windows"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-078"
+[[entries]]
 path = "research/platform/governance/advanced-retirement.md"
-title = "Cross-Region and Lifecycle: Retirement"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-087"
+[[entries]]
 path = "research/platform/governance/audit-accountability-access.md"
-title = "Policy and Audit: Accountability and Access"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-088"
+[[entries]]
 path = "research/platform/governance/audit-api-compat-retention.md"
-title = "Policy and Audit: Compatibility and Retention"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-089"
+[[entries]]
 path = "research/platform/governance/audit-data-map-export.md"
-title = "Policy and Audit: Data Map Audit"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-090"
+[[entries]]
 path = "research/platform/governance/audit-error-budget-lineage.md"
-title = "Policy and Audit: Error Budgets and Lineage"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-091"
+[[entries]]
 path = "research/platform/governance/audit-masking-sampling.md"
-title = "Policy and Audit: Masking and Sampling"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-092"
+[[entries]]
 path = "research/platform/governance/audit-readme.md"
-title = "Audit & Compliance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-045"
+[[entries]]
 path = "research/platform/governance/compliance-backup-restore.md"
-title = "Quality and Reliability: Backup and Restore"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-046"
+[[entries]]
 path = "research/platform/governance/compliance-export-compliance.md"
-title = "Quality and Reliability: Export Compliance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-047"
+[[entries]]
 path = "research/platform/governance/compliance-governance-kpis.md"
-title = "Quality and Reliability: Governance KPIs"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-048"
+[[entries]]
 path = "research/platform/governance/compliance-readme.md"
-title = "Compliance & Reconciliation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-049"
+[[entries]]
 path = "research/platform/governance/compliance-reconciliation.md"
-title = "Quality and Reliability: Reconciliation Pipeline"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-050"
+[[entries]]
 path = "research/platform/governance/compliance-streaming-ha.md"
-title = "Quality and Reliability: Streaming HA"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-080"
+[[entries]]
 path = "research/platform/governance/cost-anomaly-alerts.md"
-title = "Change and FinOps: Cost Anomalies"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-081"
+[[entries]]
 path = "research/platform/governance/cost-canary-dual-write.md"
-title = "Change and FinOps: Canary and Dual Write"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-082"
+[[entries]]
 path = "research/platform/governance/cost-change-announcements.md"
-title = "Change and FinOps: Change Announcements"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-083"
+[[entries]]
 path = "research/platform/governance/cost-readme.md"
-title = "Cost & Workload Management"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-084"
+[[entries]]
 path = "research/platform/governance/cost-requirements-backlog.md"
-title = "Change and FinOps: Requirements Backlog"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-085"
+[[entries]]
 path = "research/platform/governance/cost-tier-rules.md"
-title = "Change and FinOps: Tier Rules"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-086"
+[[entries]]
 path = "research/platform/governance/cost-workload-classification.md"
-title = "Change and FinOps: Workload Classification"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-093"
+[[entries]]
 path = "research/platform/governance/delivery-deliverables-closeout.md"
-title = "Closeout and Pilot: Deliverables"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-094"
+[[entries]]
 path = "research/platform/governance/delivery-metrics-risks-cadence.md"
-title = "Closeout and Pilot: Metrics and Cadence"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-095"
+[[entries]]
 path = "research/platform/governance/delivery-operations-handover.md"
-title = "Closeout and Pilot: Operations and Handover"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-096"
+[[entries]]
 path = "research/platform/governance/delivery-pilot-launch.md"
-title = "Closeout and Pilot: Pilot Launch"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-097"
+[[entries]]
 path = "research/platform/governance/delivery-readme.md"
-title = "Delivery & Enablement"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-098"
+[[entries]]
 path = "research/platform/governance/delivery-training-enablement.md"
-title = "Closeout and Pilot: Training"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-248"
+[[entries]]
 path = "research/platform/governance/executive-summary.md"
-title = "Platform Governance Framework - Executive Summary"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-058"
+[[entries]]
 path = "research/platform/governance/observability-anomaly-self-healing.md"
-title = "Observability and Contracts: Anomaly Response"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-059"
+[[entries]]
 path = "research/platform/governance/observability-caching-nearline.md"
-title = "Observability and Contracts: Caching"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-060"
+[[entries]]
 path = "research/platform/governance/observability-chaos-drills.md"
-title = "Observability and Contracts: Chaos Drills"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-061"
+[[entries]]
 path = "research/platform/governance/observability-data-map-sync.md"
-title = "Observability and Contracts: Data Map Sync"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-062"
+[[entries]]
 path = "research/platform/governance/observability-feature-model-monitoring.md"
-title = "ML and Research Governance: Feature and Model Monitoring"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-063"
+[[entries]]
 path = "research/platform/governance/observability-readme.md"
-title = "Observability & Data Management"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-064"
+[[entries]]
 path = "research/platform/governance/observability-schema-registry.md"
-title = "Observability and Contracts: Schema Registry"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-065"
+[[entries]]
 path = "research/platform/governance/observability-security-baseline.md"
-title = "Observability and Contracts: Security Baseline"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-066"
+[[entries]]
 path = "research/platform/governance/observability-sla-metrics.md"
-title = "Observability and Contracts: SLA Metrics"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-067"
+[[entries]]
 path = "research/platform/governance/observability-tenant-onboarding.md"
-title = "ML and Research Governance: Tenant Onboarding"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-015"
+[[entries]]
 path = "research/platform/governance/operations-drill-checklist.md"
-title = "Metadata and Runbooks: Drill Checklist"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-016"
+[[entries]]
 path = "research/platform/governance/operations-flow-control.md"
-title = "Isolation and Ops: Flow Control"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-017"
+[[entries]]
 path = "research/platform/governance/operations-health-alerts.md"
-title = "Performance and Cost: Health Alerts"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-018"
+[[entries]]
 path = "research/platform/governance/operations-health-score.md"
-title = "Metadata and Runbooks: Health Score"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-019"
+[[entries]]
 path = "research/platform/governance/operations-incident-escalation.md"
-title = "SLA and Supplier Management: Incident Response"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-020"
+[[entries]]
 path = "research/platform/governance/operations-metric-definitions.md"
-title = "Isolation and Ops: Metric Definitions"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-021"
+[[entries]]
 path = "research/platform/governance/operations-readme.md"
-title = "Operations & Runbooks"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-022"
+[[entries]]
 path = "research/platform/governance/operations-risk-monitoring.md"
-title = "Metadata and Runbooks: Risk Monitoring"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-023"
+[[entries]]
 path = "research/platform/governance/operations-runbook-template.md"
-title = "Metadata and Runbooks: Runbook Template"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-001"
+[[entries]]
 path = "research/platform/governance/products-batch.md"
-title = "Data Products and Examples: Batch Products"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-002"
+[[entries]]
 path = "research/platform/governance/products-consumer-mapping.md"
-title = "Data Products and Examples: Consumer Mapping"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-003"
+[[entries]]
 path = "research/platform/governance/products-data-map-entity.md"
-title = "Data Products and Examples: Data Map Entity"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-004"
+[[entries]]
 path = "research/platform/governance/products-e2e-example.md"
-title = "Data Products and Examples: End-to-End Example"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-005"
+[[entries]]
 path = "research/platform/governance/products-hot-path.md"
-title = "Data Products and Examples: Hot Path Products"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-006"
+[[entries]]
 path = "research/platform/governance/products-pit-semantics.md"
-title = "Data Products and Examples: PIT Semantics"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-007"
+[[entries]]
 path = "research/platform/governance/products-readme.md"
-title = "Data Products Standards"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-008"
+[[entries]]
 path = "research/platform/governance/quality-ingest-matrix.md"
-title = "Access and Standards: Ingest Strategy"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-009"
+[[entries]]
 path = "research/platform/governance/quality-lineage-events.md"
-title = "Access and Standards: Lineage Events"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-010"
+[[entries]]
 path = "research/platform/governance/quality-naming-versioning.md"
-title = "Access and Standards: Naming and Versioning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-011"
+[[entries]]
 path = "research/platform/governance/quality-quality-drift.md"
-title = "Quality and Reliability: Quality Profiles and Drift"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-012"
+[[entries]]
 path = "research/platform/governance/quality-quality-gates.md"
-title = "Access and Standards: Quality Gates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-013"
+[[entries]]
 path = "research/platform/governance/quality-readme.md"
-title = "Quality & Lineage"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-014"
+[[entries]]
 path = "research/platform/governance/quality-research-prod-consistency.md"
-title = "Access and Standards: Research vs Production Consistency"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-099"
+[[entries]]
+path = "research/platform/governance/README.md"
+
+[[entries]]
 path = "research/platform/governance/references-glossary.md"
-title = "References"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-100"
+[[entries]]
 path = "research/platform/governance/references-readme.md"
-title = "Governance References"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-024"
+[[entries]]
 path = "research/platform/governance/release-billing-capacity.md"
-title = "Performance and Cost: Billing and Capacity"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-025"
+[[entries]]
 path = "research/platform/governance/release-cost-attribution.md"
-title = "Performance and Cost: Cost Attribution"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-026"
+[[entries]]
 path = "research/platform/governance/release-delivery-package.md"
-title = "Isolation and Ops: Delivery Package"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-027"
+[[entries]]
 path = "research/platform/governance/release-maturity.md"
-title = "Performance and Cost: Maturity and Asset Partitioning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-028"
+[[entries]]
 path = "research/platform/governance/release-performance-replay.md"
-title = "Performance and Cost: Performance and Replay"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-029"
+[[entries]]
 path = "research/platform/governance/release-readme.md"
-title = "Release Management"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-030"
+[[entries]]
 path = "research/platform/governance/release-release-acceptance.md"
-title = "Performance and Cost: Release Acceptance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-031"
+[[entries]]
 path = "research/platform/governance/release-replay-orchestration.md"
-title = "Isolation and Ops: Replay Orchestration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-038"
+[[entries]]
 path = "research/platform/governance/sla-change-impact.md"
-title = "SLA and Supplier Management: Change Impact"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-039"
+[[entries]]
 path = "research/platform/governance/sla-data-map-fields.md"
-title = "SLA and Supplier Management: Data Map Fields"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-040"
+[[entries]]
 path = "research/platform/governance/sla-readme.md"
-title = "SLA & Contracts"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-041"
+[[entries]]
 path = "research/platform/governance/sla-sla-baselines.md"
-title = "SLA and Supplier Management: SLA Baselines"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-042"
+[[entries]]
 path = "research/platform/governance/sla-sla-contracts.md"
-title = "SLA and Supplier Management: SLA Contracts"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-043"
+[[entries]]
 path = "research/platform/governance/sla-trading-sessions.md"
-title = "SLA and Supplier Management: Trading Sessions"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-044"
+[[entries]]
 path = "research/platform/governance/sla-vendor-failover.md"
-title = "SLA and Supplier Management: Vendor Strategy"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-177"
+[[entries]]
+path = "research/README.md"
+
+[[entries]]
 path = "research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
-title = "美国股票统计套利：数据侧子项目方案（规划稿）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-178"
+[[entries]]
 path = "research/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
-title = "美国股票统计套利项目：内部执行计划（0-12 个月）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-179"
+[[entries]]
 path = "research/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
-title = "美国股票统计套利项目总方案（规划稿）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-180"
+[[entries]]
 path = "research/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
-title = "美国股票统计套利项目规划总纲（管理层短版）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-181"
+[[entries]]
 path = "research/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
-title = "美国股票统计套利项目：管理层汇报稿（Planning 版）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-ROOT-326"
-path = "research/vendors/dolphindb/README.md"
-title = "DolphinDB Evaluation - Complete Research Documentation"
-type = "index"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-230"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-capacity.md"
-title = "Advanced Optimizations: Diagnostics and Capacity"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-231"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-import-throughput.md"
-title = "Advanced Optimizations: Import Throughput"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-232"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-multi-model-mapping.md"
-title = "Advanced Optimizations: Multi-Model Mapping"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-233"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-perf-profiling.md"
-title = "Advanced Optimizations: Performance and Profiling"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-234"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-readme.md"
-title = "Diagnostics & Profiling"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-235"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-script-versioning.md"
-title = "Advanced Optimizations: Script Versioning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-236"
+[[entries]]
 path = "research/vendors/dolphindb/diagnostics-streaming-cep.md"
-title = "Advanced Optimizations: Streaming and CEP"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-249"
+[[entries]]
 path = "research/vendors/dolphindb/executive-summary.md"
-title = "DolphinDB Evaluation - Executive Summary"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-225"
+[[entries]]
 path = "research/vendors/dolphindb/export-downstream-consumption.md"
-title = "Downstream and Exchange: Consumption"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-226"
+[[entries]]
 path = "research/vendors/dolphindb/export-exchange-formats.md"
-title = "Downstream and Exchange: Export Formats"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-227"
+[[entries]]
 path = "research/vendors/dolphindb/export-governance-templates-note.md"
-title = "Downstream and Exchange: Governance Templates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-228"
+[[entries]]
 path = "research/vendors/dolphindb/export-readme.md"
-title = "Export & Downstream"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-229"
+[[entries]]
 path = "research/vendors/dolphindb/export-training-data.md"
-title = "Downstream and Exchange: Training Data"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-101"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-assessment.md"
-title = "Overview and Fit: Platform Fit"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-102"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-capabilities.md"
-title = "Overview and Fit: Capability Landscape"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-103"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-compatibility-risks.md"
-title = "Overview and Fit: Compatibility Risks"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-104"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-overview.md"
-title = "Overview and Fit: Summary"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-105"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-readme.md"
-title = "DolphinDB Fit Assessment"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-106"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-release-highlights.md"
-title = "Overview and Fit: Release Highlights"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-107"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-sdk-plugins.md"
-title = "Overview and Fit: SDK and Plugin Updates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-108"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-streaming-batch.md"
-title = "Overview and Fit: Streaming and Unified Batch"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-109"
+[[entries]]
 path = "research/vendors/dolphindb/fit-assessment-version-facts.md"
-title = "Overview and Fit: Version Facts and Limits"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-210"
+[[entries]]
 path = "research/vendors/dolphindb/integration-alignment-di-effect.md"
-title = "Delivery Readiness: Alignment with di-effect"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-129"
+[[entries]]
 path = "research/vendors/dolphindb/integration-architecture.md"
-title = "Architecture and Models: Reference Architecture"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-211"
+[[entries]]
 path = "research/vendors/dolphindb/integration-catalog-security.md"
-title = "Delivery Readiness: Catalog and Security"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-130"
+[[entries]]
 path = "research/vendors/dolphindb/integration-data-models.md"
-title = "Architecture and Models: Data Models"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-131"
+[[entries]]
 path = "research/vendors/dolphindb/integration-decision-matrices.md"
-title = "Architecture and Models: Decision Matrices"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-132"
+[[entries]]
 path = "research/vendors/dolphindb/integration-ecosystem.md"
-title = "Architecture and Models: Ecosystem Integrations"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-212"
+[[entries]]
 path = "research/vendors/dolphindb/integration-end-to-end-path.md"
-title = "Delivery Readiness: End-to-End Path"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-133"
+[[entries]]
 path = "research/vendors/dolphindb/integration-integration-map.md"
-title = "Closeout Summary: Integration Map"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-213"
+[[entries]]
 path = "research/vendors/dolphindb/integration-ops-checklists.md"
-title = "Delivery Readiness: Ops Checklists"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-134"
+[[entries]]
 path = "research/vendors/dolphindb/integration-performance-security.md"
-title = "Architecture and Models: Performance and Security"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-214"
+[[entries]]
 path = "research/vendors/dolphindb/integration-promotion-checklist.md"
-title = "Delivery Readiness: Promotion Checklist"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-250"
+[[entries]]
 path = "research/vendors/dolphindb/integration-readme-03.md"
-title = "DolphinDB Integration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-251"
+[[entries]]
 path = "research/vendors/dolphindb/integration-readme-11.md"
-title = "Integration & Alignment"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-136"
+[[entries]]
 path = "research/vendors/dolphindb/integration-roadmap-acceptance.md"
-title = "Architecture and Models: Roadmap and Acceptance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-137"
+[[entries]]
 path = "research/vendors/dolphindb/integration-streaming-patterns.md"
-title = "Architecture and Models: Streaming Patterns"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-199"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-capacity-estimation.md"
-title = "Ops Tooling: Capacity Estimation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-200"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-dashboard.md"
-title = "Ops Tooling: Monitoring Dashboard"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-201"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-domain-dictionary.md"
-title = "Ops Tooling: Domain Dictionary"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-202"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-interface-contracts.md"
-title = "Ops Tooling: Interface Contracts"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-203"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-multi-cluster-collab.md"
-title = "Ops Tooling: Multi-Cluster Collaboration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-204"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-ops-scripts.md"
-title = "Ops Tooling: Operations Scripts"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-205"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-partition-tuning.md"
-title = "Ops Tooling: Partition and Index Tuning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-206"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-readme.md"
-title = "Monitoring & Capacity"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-207"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-regression-scenarios.md"
-title = "Ops Tooling: Regression Scenarios"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-208"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-release-mechanism.md"
-title = "Ops Tooling: Release Mechanism"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-209"
+[[entries]]
 path = "research/vendors/dolphindb/monitoring-resource-governance.md"
-title = "Ops Tooling: Resource Governance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-182"
+[[entries]]
 path = "research/vendors/dolphindb/operations-delivery-flow.md"
-title = "Ops Productization: Research-to-Production Delivery"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-183"
+[[entries]]
 path = "research/vendors/dolphindb/operations-ingest-standardization.md"
-title = "Ops Productization: Ingest Standardization"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-184"
+[[entries]]
 path = "research/vendors/dolphindb/operations-metadata-isolation.md"
-title = "Ops Productization: Metadata and Isolation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-185"
+[[entries]]
 path = "research/vendors/dolphindb/operations-productization-service.md"
-title = "Ops Productization: Data Productization and Service Layer"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-186"
+[[entries]]
 path = "research/vendors/dolphindb/operations-readme.md"
-title = "Operations & Productization"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-187"
+[[entries]]
 path = "research/vendors/dolphindb/operations-release-management.md"
-title = "Ops Productization: Release and Change Management"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-188"
+[[entries]]
 path = "research/vendors/dolphindb/operations-runbook.md"
-title = "Ops Productization: Operations Runbook"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-189"
+[[entries]]
 path = "research/vendors/dolphindb/operations-schema-evolution.md"
-title = "Ops Productization: Schema Evolution"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-190"
+[[entries]]
 path = "research/vendors/dolphindb/operations-sli-slo.md"
-title = "Ops Productization: SLI and SLO Templates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-176"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-patch-backfill.md"
-title = "Ops Foundation: Patch and Backfill"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-177"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-performance-tuning.md"
-title = "Ops Foundation: Performance Tuning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-178"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-pit-cdc.md"
-title = "Ops Foundation: PIT and CDC"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-179"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-query-optimization.md"
-title = "Ops Foundation: Query Optimization"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-180"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-readme.md"
-title = "Optimization & Tuning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-181"
+[[entries]]
 path = "research/vendors/dolphindb/optimization-subscription-fault-tolerance.md"
-title = "Ops Foundation: Subscription Fault Tolerance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-138"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase0-assess.md"
-title = "Closeout Phase Plan: Phase 0"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-139"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase1-evidence.md"
-title = "Closeout Phase Plan: Phase 1 Evidence Pack"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-140"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase1-execution.md"
-title = "Closeout Phase Plan: Phase 1 Execution"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-141"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase1-poc.md"
-title = "Closeout Phase Plan: Phase 1"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-142"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase2-pilot.md"
-title = "Closeout Phase Plan: Phase 2"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-143"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase3-scale.md"
-title = "Closeout Phase Plan: Phase 3"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-144"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-phase4-optimize.md"
-title = "Closeout Phase Plan: Phase 4"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-145"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-readme.md"
-title = "Closeout Phase Plan: Detailed"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-146"
+[[entries]]
 path = "research/vendors/dolphindb/phase-execution-roadmap.md"
-title = "Closeout Phase Plan: Roadmap"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-110"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-acceptance-metrics.md"
-title = "Core Templates: POC Acceptance Metrics"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-111"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-batch-stream-script.md"
-title = "Core Templates: Batch/Stream Consistency Script"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-112"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-evidence-pack.md"
-title = "Ops Foundation: Evidence Pack"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-113"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-execution-cadence.md"
-title = "Core Templates: POC Cadence"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-114"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-forward-plan.md"
-title = "POC and Strategy: Forward Plan"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-115"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-l1-checklist.md"
-title = "Core Templates: POC L1 Checklist"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-116"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-learning-path.md"
-title = "POC and Strategy: Learning Path"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-117"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-load-test-script.md"
-title = "Core Templates: Load Test Script"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-118"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-readme.md"
-title = "DolphinDB POC Planning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-119"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-source-onboarding.md"
-title = "Core Templates: Source Onboarding"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-120"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-batch-stream.md"
-title = "POC and Strategy: Full-Potential Strategy (Batch and Stream)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-121"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-ecosystem.md"
-title = "POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-122"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-engine.md"
-title = "POC and Strategy: Full-Potential Strategy (Engine Matching)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-123"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-modeling.md"
-title = "POC and Strategy: Full-Potential Strategy (Modeling)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-124"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-pipeline.md"
-title = "POC and Strategy: Full-Potential Strategy (Pipeline and Topology)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-125"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-strategy-roadmap.md"
-title = "POC and Strategy: Full-Potential Strategy (Roadmap)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-126"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-templates-ddl.md"
-title = "Core Templates: DDL"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-127"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-test-matrix.md"
-title = "Core Templates: POC Test Matrix"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-128"
+[[entries]]
 path = "research/vendors/dolphindb/poc-planning-validation-plan.md"
-title = "POC and Strategy: Validation Checklist"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-237"
+[[entries]]
+path = "research/vendors/dolphindb/README.md"
+
+[[entries]]
 path = "research/vendors/dolphindb/references-conclusion.md"
-title = "Closeout Summary: Conclusion"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-238"
+[[entries]]
 path = "research/vendors/dolphindb/references-config-baselines.md"
-title = "Closeout Summary: Configuration Baselines"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-239"
+[[entries]]
 path = "research/vendors/dolphindb/references-glossary.md"
-title = "References"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-240"
+[[entries]]
 path = "research/vendors/dolphindb/references-pitfalls.md"
-title = "Closeout Summary: Pitfalls"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-241"
+[[entries]]
 path = "research/vendors/dolphindb/references-query-isolation.md"
-title = "Closeout Summary: Query Isolation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-242"
+[[entries]]
 path = "research/vendors/dolphindb/references-readme.md"
-title = "DolphinDB References"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-243"
+[[entries]]
 path = "research/vendors/dolphindb/references-ssot-promotion.md"
-title = "Closeout Summary: SSOT Promotion Map"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-216"
+[[entries]]
 path = "research/vendors/dolphindb/scale-assumptions.md"
-title = "Scale and SLA: Scale Assumptions"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-217"
+[[entries]]
 path = "research/vendors/dolphindb/scale-cost-ops-governance.md"
-title = "Scale and SLA: Cost and Ops Governance"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-218"
+[[entries]]
 path = "research/vendors/dolphindb/scale-environment-release.md"
-title = "Scale and SLA: Environment and Release"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-219"
+[[entries]]
 path = "research/vendors/dolphindb/scale-index-late-data.md"
-title = "Scale and SLA: Index and Late Data"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-220"
+[[entries]]
 path = "research/vendors/dolphindb/scale-multi-asset-models.md"
-title = "Scale and SLA: Multi-Asset Models"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-221"
+[[entries]]
 path = "research/vendors/dolphindb/scale-multi-market-dr.md"
-title = "Scale and SLA: Multi-Market and DR"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-222"
+[[entries]]
 path = "research/vendors/dolphindb/scale-readme.md"
-title = "Scale & Multi-Environment"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-223"
+[[entries]]
 path = "research/vendors/dolphindb/scale-scale-out-strategy.md"
-title = "Downstream and Exchange: Scale-Out Strategy"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-224"
+[[entries]]
 path = "research/vendors/dolphindb/scale-sla-budget-gates.md"
-title = "Scale and SLA: Budget and Gates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-191"
+[[entries]]
 path = "research/vendors/dolphindb/services-audit-isolation.md"
-title = "Ops Serving and Quality: Audit and Isolation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-192"
+[[entries]]
 path = "research/vendors/dolphindb/services-contracts-versioning.md"
-title = "Ops Serving and Quality: Contracts and Versioning"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-193"
+[[entries]]
 path = "research/vendors/dolphindb/services-people-improvement.md"
-title = "Ops Serving and Quality: People and Improvement"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-194"
+[[entries]]
 path = "research/vendors/dolphindb/services-quality-dictionary.md"
-title = "Ops Serving and Quality: Quality Dictionary"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-195"
+[[entries]]
 path = "research/vendors/dolphindb/services-readme.md"
-title = "Services & Interfaces"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-196"
+[[entries]]
 path = "research/vendors/dolphindb/services-service-interfaces.md"
-title = "Ops Serving and Quality: Service Interfaces"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-197"
+[[entries]]
 path = "research/vendors/dolphindb/services-serving-views.md"
-title = "Ops Serving and Quality: Serving and Views"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-198"
+[[entries]]
 path = "research/vendors/dolphindb/services-testing-gates.md"
-title = "Ops Serving and Quality: Testing and Gates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-147"
+[[entries]]
 path = "research/vendors/dolphindb/technical-acceptance-optimizations.md"
-title = "Implementation Delivery Readiness: Acceptance and Optimization"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-148"
+[[entries]]
 path = "research/vendors/dolphindb/technical-baseline-load-test.md"
-title = "Implementation Delivery Readiness: Baseline Load Tests"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-149"
+[[entries]]
 path = "research/vendors/dolphindb/technical-canary-rollback.md"
-title = "Implementation Delivery Readiness: Canary and Rollback"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-150"
+[[entries]]
 path = "research/vendors/dolphindb/technical-capacity-baselines.md"
-title = "Governance and Quality: Capacity Baselines"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-151"
+[[entries]]
 path = "research/vendors/dolphindb/technical-consistency-quality.md"
-title = "Governance and Quality: Consistency and Quality"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-152"
+[[entries]]
 path = "research/vendors/dolphindb/technical-execution-checklist.md"
-title = "Implementation Core: Execution Checklist"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-153"
+[[entries]]
 path = "research/vendors/dolphindb/technical-lifecycle-tiers.md"
-title = "Governance and Quality: Lifecycle and Tiers"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-154"
+[[entries]]
 path = "research/vendors/dolphindb/technical-observability-alerting.md"
-title = "Implementation Core: Observability and Alerting"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-155"
+[[entries]]
 path = "research/vendors/dolphindb/technical-org-raci.md"
-title = "Implementation Delivery Readiness: Organizational RACI"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-156"
+[[entries]]
 path = "research/vendors/dolphindb/technical-readme.md"
-title = "Technical Infrastructure"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-157"
+[[entries]]
 path = "research/vendors/dolphindb/technical-reference-blueprint.md"
-title = "Implementation Core: Reference Blueprint"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-158"
+[[entries]]
 path = "research/vendors/dolphindb/technical-reliability-recovery.md"
-title = "Governance and Quality: Reliability and Recovery"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-159"
+[[entries]]
 path = "research/vendors/dolphindb/technical-risk-migration.md"
-title = "Implementation Core: Risk and Migration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-160"
+[[entries]]
 path = "research/vendors/dolphindb/technical-risks-capacity.md"
-title = "Implementation Delivery Readiness: Risks and Capacity"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-161"
+[[entries]]
 path = "research/vendors/dolphindb/technical-schema-script-standards.md"
-title = "Implementation Delivery Readiness: Schema and Script Standards"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-162"
+[[entries]]
 path = "research/vendors/dolphindb/technical-security-access.md"
-title = "Governance and Quality: Security and Access"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-163"
+[[entries]]
 path = "research/vendors/dolphindb/technical-tactical-plan.md"
-title = "Implementation Delivery Readiness: Tactical Plan"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-164"
+[[entries]]
 path = "research/vendors/dolphindb/technical-validation-matrix.md"
-title = "Implementation Core: Validation Matrix"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-165"
+[[entries]]
 path = "research/vendors/dolphindb/templates-ddl-cash-corp-actions.md"
-title = "Streaming Templates: DDL (Cash and Corporate Actions)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-166"
+[[entries]]
 path = "research/vendors/dolphindb/templates-ddl-risk-nav.md"
-title = "Streaming Templates: DDL (Risk and NAV)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-167"
+[[entries]]
 path = "research/vendors/dolphindb/templates-ddl-signals.md"
-title = "Streaming Templates: DDL (Signals)"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-168"
+[[entries]]
 path = "research/vendors/dolphindb/templates-load-test-skeleton.md"
-title = "Streaming Templates: Load Test Skeleton"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-169"
+[[entries]]
 path = "research/vendors/dolphindb/templates-pipeline-skeleton.md"
-title = "Streaming Templates: Pipeline Skeleton"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-170"
+[[entries]]
 path = "research/vendors/dolphindb/templates-query-templates.md"
-title = "Streaming Templates: Query Templates"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-171"
+[[entries]]
 path = "research/vendors/dolphindb/templates-readme.md"
-title = "Templates & Examples"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-172"
+[[entries]]
 path = "research/vendors/dolphindb/templates-stream-engine-examples.md"
-title = "Streaming Templates: Engine Configuration"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-173"
+[[entries]]
 path = "research/vendors/dolphindb/templates-streaming-ddl-core.md"
-title = "Streaming Templates: Core DDL"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-174"
+[[entries]]
 path = "research/vendors/dolphindb/templates-streaming-quality.md"
-title = "Streaming Templates: Quality Validation"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
-[[documents]]
-doc_id = "DOC-RESEARCH-175"
+[[entries]]
 path = "research/vendors/dolphindb/templates-streaming-sql-cep.md"
-title = "Streaming Templates: Streaming SQL and CEP"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""

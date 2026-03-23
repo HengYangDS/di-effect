@@ -270,7 +270,7 @@ Historical change logs and prior fix notes are maintained in release notes and A
 1. [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report) - current implementation status
    and quality baseline
 1. [Architecture Layers and DSL](architecture-layers.md) - five-layer mental model
-1. [ADR-002](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - architecture decision anchor
+1. [ADR-002](../adr/current/adr-002-effect-five-layer.md) - architecture decision anchor
 1. [Testing Strategy](../guides/reference/testing-strategy.md)
    \- test and verification expectations
 
@@ -1077,7 +1077,7 @@ In production:
 
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
-- See [ADR-011: Observability Strategy](../adr/current/ADR-011-OBSERVABILITY_STRATEGY.md)
+- See [ADR-011: Observability Strategy](../adr/current/adr-011-observability-strategy.md)
 
 ### End-to-End Examples
 
@@ -1621,27 +1621,27 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 **Core architecture**:
 
-- [ADR-001](../adr/current/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
-- [ADR-002](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Five-Layer Effect Architecture
-- [ADR-003](../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Core Effect Type
+- [ADR-001](../adr/current/adr-001-immutability.md) - Core Data Structure Immutability
+- [ADR-002](../adr/current/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
+- [ADR-003](../adr/current/adr-003-effect-standardization.md) - Core Effect Type
   Standardization
 
 **Concurrency model**:
 
-- [ADR-010](../adr/current/ADR-010-ASYNC_PROCESSING.md) - Async Injector Architecture
-- [ADR-012](../adr/current/ADR-012-THREAD_SAFETY.md) - Thread Safety Strategy
+- [ADR-010](../adr/current/adr-010-async-processing.md) - Async Injector Architecture
+- [ADR-012](../adr/current/adr-012-thread-safety.md) - Thread Safety Strategy
 
 **Performance optimization**:
 
-- [ADR-013](../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive Execution Plan
+- [ADR-013](../adr/current/adr-013-progressive-compilation.md) - Progressive Execution Plan
   Compilation
-- [ADR-016](../adr/current/ADR-016-GLOBAL_CACHE.md) - Cross-Injector Global Cache Strategy
+- [ADR-016](../adr/current/adr-016-global-cache.md) - Cross-Injector Global Cache Strategy
 
 **Dependency integration**:
 
-- [ADR-007](../adr/current/ADR-007-EXCEPTIONS_IMPLEMENTATION.md) - Framework Exceptions
+- [ADR-007](../adr/current/adr-007-exceptions-implementation.md) - Framework Exceptions
   Taxonomy
-- [ADR-008](../adr/current/ADR-008-BACKPORTS_INTEGRATION.md) - Backports Integration
+- [ADR-008](../adr/current/adr-008-backports-integration.md) - Backports Integration
 
 ## 00 Glossary
 

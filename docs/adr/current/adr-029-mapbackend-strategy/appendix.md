@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR-029-MAPBACKEND_STRATEGY.md](../../adr-index.md)
+- **Reference map**: [adr-029-mapbackend-strategy.md](../../adr-index.md)
 
 ---
 

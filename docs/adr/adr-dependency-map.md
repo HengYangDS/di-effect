@@ -34,7 +34,7 @@ By ADR:
 
 | ADR                                    | References (ADR IDs)                                                                     |
 | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| ADR-001-IMMUTABILITY                   | ADR-008, ADR-009, ADR-012, ADR-013, ADR-016, ADR-023, ADR-029, ADR-032                   |
+| adr-001-immutability                   | ADR-008, ADR-009, ADR-012, ADR-013, ADR-016, ADR-023, ADR-029, ADR-032                   |
 | ADR-002-EFFECT_FIVE_LAYER              | ADR-001, ADR-003, ADR-004, ADR-005, ADR-009, ADR-011, ADR-013, ADR-022, ADR-023, ADR-027 |
 | ADR-003-EFFECT_STANDARDIZATION         | ADR-002, ADR-008, ADR-009, ADR-017, ADR-023, ADR-027                                     |
 | ADR-004-DI_RUN_RETURN                  | ADR-002, ADR-007, ADR-008, ADR-009, ADR-011, ADR-023, ADR-028                            |
@@ -62,7 +62,7 @@ By ADR:
 | ADR-026-SERIALIZATION_STRATEGY         | ADR-008, ADR-009, ADR-011, ADR-023, ADR-025, ADR-027                                     |
 | ADR-027-HOOK_CONTRACTS                 | ADR-009, ADR-011, ADR-015, ADR-025, ADR-026, ADR-028                                     |
 | ADR-028-ERROR_CHANNEL_POLICY           | ADR-004, ADR-007, ADR-008, ADR-009, ADR-021, ADR-023, ADR-025, ADR-026, ADR-027          |
-| ADR-029-MAPBACKEND_STRATEGY            | ADR-001, ADR-008, ADR-009, ADR-011, ADR-012, ADR-027, ADR-032                            |
+| adr-029-mapbackend-strategy            | ADR-001, ADR-008, ADR-009, ADR-011, ADR-012, ADR-027, ADR-032                            |
 | ADR-030-DEPENDENCY_KEY_POLICY          | ADR-001, ADR-005, ADR-007, ADR-009, ADR-018, ADR-028, ADR-031                            |
 | ADR-031-FIELD_CAPABILITY_ABSORPTION    | ADR-001, ADR-018, ADR-020, ADR-023, ADR-027, ADR-028, ADR-030                            |
 | ADR-032-COMPATIBILITY_BASE_BOUNDARY    | ADR-008, ADR-009, ADR-029                                                                |

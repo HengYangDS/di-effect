@@ -95,7 +95,7 @@ change filenames.
 ### Superseded - not in reading order
 
 - ADR-019 Dependency Graph Visualization (Superseded; archived under
-  `adr/archives/ADR-019-VISUALIZATION.md`)
+  `adr/archives/adr-019-visualization.md`)
 
 ---
 

@@ -2,21 +2,21 @@
 # Doc Naming Policy
 # ============================================================================
 #
-# Naming convention: lowercase-kebab-case
+# Naming convention: lowercase-kebab-case (universal, no exceptions)
 #
 # Categories:
 #   general  — lowercase-kebab-case (e.g. framework-overview.md)
 #   ordered  — NN-lowercase-kebab (e.g. 01-executive-intent.md)
-#   adr      — ADR-NNN-UPPER-KEBAB (e.g. ADR-001-IMMUTABILITY.md)
+#   adr      — adr-NNN-lowercase-kebab (e.g. adr-001-immutability.md)
 #   readme   — README.md only
 #
 # Ordered files (NN- prefix) are allowed ONLY in directories that require
 # explicit reading order: dec/, blueprint/, planning/ subdirs,
-# adr/reports/adr-audit-report/.
+# adr/reports/adr-audit-report/, adr/current/.
 #
 # Forbidden patterns:
 #   NN_UPPER_SNAKE.md  (old style)
-#   UPPER_SNAKE.md     (except README.md and ADR-NNN-*)
+#   UPPER_SNAKE.md     (except README.md)
 
 [meta]
 version = 2
@@ -28,8 +28,8 @@ updated = "2026-03-23"
 general = "^[a-z][a-z0-9-]*\\.md$"
 # Ordered docs: NN-lowercase-kebab
 ordered = "^\\d{2}-[a-z][a-z0-9-]*\\.md$"
-# ADR: ADR-NNN-TITLE.md (uppercase allowed in ADR names)
-adr = "^ADR-\\d{3}-[A-Z0-9_-]+\\.md$"
+# ADR: adr-NNN-title.md (lowercase-kebab, same as everything else)
+adr = "^adr-\\d{3}-[a-z0-9-]+\\.md$"
 # Forbidden: old NN_UPPER style
 forbidden = "^\\d{2}_[A-Z]"
 

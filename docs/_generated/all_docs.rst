@@ -1,5 +1,5 @@
 All Docs
-=========
+========
 
 .. toctree::
    :maxdepth: 1
@@ -7,45 +7,45 @@ All Docs
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
-   ../adr/archives/ADR-019-VISUALIZATION
-   ../adr/current/ADR-001-IMMUTABILITY/appendix
-   ../adr/current/ADR-001-IMMUTABILITY
-   ../adr/current/ADR-002-EFFECT_FIVE_LAYER
-   ../adr/current/ADR-003-EFFECT_STANDARDIZATION
-   ../adr/current/ADR-004-DI_RUN_RETURN
-   ../adr/current/ADR-005-SCOPE_ABSTRACTION
-   ../adr/current/ADR-006-CONSTRUCTOR_INJECTION
-   ../adr/current/ADR-007-EXCEPTIONS_IMPLEMENTATION
-   ../adr/current/ADR-008-BACKPORTS_INTEGRATION
-   ../adr/current/ADR-009-TYPE_VARIABLE_MANAGEMENT
-   ../adr/current/ADR-010-ASYNC_PROCESSING
-   ../adr/current/ADR-011-OBSERVABILITY_STRATEGY
-   ../adr/current/ADR-012-THREAD_SAFETY
-   ../adr/current/ADR-013-PROGRESSIVE_COMPILATION
-   ../adr/current/ADR-014-PARALLEL_RESOLUTION
-   ../adr/current/ADR-015-OPENTELEMETRY
-   ../adr/current/ADR-016-GLOBAL_CACHE
-   ../adr/current/ADR-017-HKT_SIMULATION
-   ../adr/current/ADR-018-GRAPH_PERSISTENCE
-   ../adr/current/ADR-020-ENTERPRISE_ARCHITECTURE
-   ../adr/current/ADR-021-CONFIG_DSL_SYNTAX_SUGAR
-   ../adr/current/ADR-022-OPERATOR_OVERLOADING
-   ../adr/current/ADR-023-RESULT_TYPE_DEFINITION
-   ../adr/current/ADR-024-RESULT_EXTENSIONS
-   ../adr/current/ADR-025-OPTIONAL-DEPENDENCIES
-   ../adr/current/ADR-026-SERIALIZATION_STRATEGY
-   ../adr/current/ADR-027-HOOK_CONTRACTS
-   ../adr/current/ADR-028-ERROR_CHANNEL_POLICY
-   ../adr/current/ADR-029-MAPBACKEND_STRATEGY/appendix
-   ../adr/current/ADR-029-MAPBACKEND_STRATEGY
-   ../adr/current/ADR-030-DEPENDENCY_KEY_POLICY
-   ../adr/current/ADR-031-FIELD_CAPABILITY_ABSORPTION
-   ../adr/current/ADR-032-COMPATIBILITY_BASE_BOUNDARY
-   ../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY
-   ../adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION
-   ../adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT
-   ../adr/current/ADR-036-RESOURCE_LIMITS_PLACEMENT
-   ../adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE
+   ../adr/archives/adr-019-visualization
+   ../adr/current/adr-001-immutability/appendix
+   ../adr/current/adr-001-immutability
+   ../adr/current/adr-002-effect-five-layer
+   ../adr/current/adr-003-effect-standardization
+   ../adr/current/adr-004-di-run-return
+   ../adr/current/adr-005-scope-abstraction
+   ../adr/current/adr-006-constructor-injection
+   ../adr/current/adr-007-exceptions-implementation
+   ../adr/current/adr-008-backports-integration
+   ../adr/current/adr-009-type-variable-management
+   ../adr/current/adr-010-async-processing
+   ../adr/current/adr-011-observability-strategy
+   ../adr/current/adr-012-thread-safety
+   ../adr/current/adr-013-progressive-compilation
+   ../adr/current/adr-014-parallel-resolution
+   ../adr/current/adr-015-opentelemetry
+   ../adr/current/adr-016-global-cache
+   ../adr/current/adr-017-hkt-simulation
+   ../adr/current/adr-018-graph-persistence
+   ../adr/current/adr-020-enterprise-architecture
+   ../adr/current/adr-021-config-dsl-syntax-sugar
+   ../adr/current/adr-022-operator-overloading
+   ../adr/current/adr-023-result-type-definition
+   ../adr/current/adr-024-result-extensions
+   ../adr/current/adr-025-optional-dependencies
+   ../adr/current/adr-026-serialization-strategy
+   ../adr/current/adr-027-hook-contracts
+   ../adr/current/adr-028-error-channel-policy
+   ../adr/current/adr-029-mapbackend-strategy/appendix
+   ../adr/current/adr-029-mapbackend-strategy
+   ../adr/current/adr-030-dependency-key-policy
+   ../adr/current/adr-031-field-capability-absorption
+   ../adr/current/adr-032-compatibility-base-boundary
+   ../adr/current/adr-033-dependency-cycle-policy
+   ../adr/current/adr-034-pipeline-dsl-specification
+   ../adr/current/adr-035-orchestration-adapter-contract
+   ../adr/current/adr-036-resource-limits-placement
+   ../adr/current/adr-037-ir-foundation-and-audit-envelope
    ../adr/README
    ../adr/reports/adr-audit-report/01-executive-intent
    ../adr/reports/adr-audit-report/02-first-principles-frame
