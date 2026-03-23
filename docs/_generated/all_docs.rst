@@ -4,21 +4,9 @@
 .. toctree::
    :maxdepth: 1
 
-   ../AGENTIC_TEAM_WORKSPACE
-   ../ARCHITECTURE
-   ../CI_CONTRACT
-   ../CI_EXECUTION_CHECKLIST
-   ../CONTRIBUTING
-   ../DECISIONS
-   ../GETTING_STARTED
-   ../INSTALL
-   ../MIGRATION
-   ../QUICKSTART
-   ../README
-   ../TESTING
-   ../api/di_effect_core
-   ../api/index
-   ../examples
+   ../onboarding/contributing
+   ../onboarding/getting-started
+   ../operations/agentic-workspace
    ../operations/blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
    ../operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
    ../operations/blueprint/03_DOCOS_DESIGN
@@ -41,81 +29,83 @@
    ../operations/blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP
    ../operations/blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN
    ../operations/blueprint/README
+   ../operations/ci-checklist
+   ../operations/ci-contract
    ../portal/README
+   ../README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE
    ../release/README
    ../release/RELEASE_NOTES_v0.3.0
-   ../research/README
+   ../research/creative_mode_template
    ../research/legacy_control_plane_operating_model_v1
-   ../research/platform/governance/01_products/README
    ../research/platform/governance/01_products/batch
    ../research/platform/governance/01_products/consumer_mapping
    ../research/platform/governance/01_products/data_map_entity
    ../research/platform/governance/01_products/e2e_example
    ../research/platform/governance/01_products/hot_path
    ../research/platform/governance/01_products/pit_semantics
-   ../research/platform/governance/02_quality/README
+   ../research/platform/governance/01_products/README
    ../research/platform/governance/02_quality/ingest_matrix
    ../research/platform/governance/02_quality/lineage_events
    ../research/platform/governance/02_quality/naming_versioning
    ../research/platform/governance/02_quality/quality_drift
    ../research/platform/governance/02_quality/quality_gates
+   ../research/platform/governance/02_quality/README
    ../research/platform/governance/02_quality/research_prod_consistency
-   ../research/platform/governance/03_operations/README
    ../research/platform/governance/03_operations/drill_checklist
    ../research/platform/governance/03_operations/flow_control
    ../research/platform/governance/03_operations/health_alerts
    ../research/platform/governance/03_operations/health_score
    ../research/platform/governance/03_operations/incident_escalation
    ../research/platform/governance/03_operations/metric_definitions
+   ../research/platform/governance/03_operations/README
    ../research/platform/governance/03_operations/risk_monitoring
    ../research/platform/governance/03_operations/runbook_template
-   ../research/platform/governance/04_release/README
    ../research/platform/governance/04_release/billing_capacity
    ../research/platform/governance/04_release/cost_attribution
    ../research/platform/governance/04_release/delivery_package
    ../research/platform/governance/04_release/maturity
    ../research/platform/governance/04_release/performance_replay
+   ../research/platform/governance/04_release/README
    ../research/platform/governance/04_release/release_acceptance
    ../research/platform/governance/04_release/replay_orchestration
-   ../research/platform/governance/05_access/README
    ../research/platform/governance/05_access/access_masking
    ../research/platform/governance/05_access/audit_report
    ../research/platform/governance/05_access/isolation
    ../research/platform/governance/05_access/job_governance
    ../research/platform/governance/05_access/query_governance
-   ../research/platform/governance/06_sla/README
+   ../research/platform/governance/05_access/README
    ../research/platform/governance/06_sla/change_impact
    ../research/platform/governance/06_sla/data_map_fields
+   ../research/platform/governance/06_sla/README
    ../research/platform/governance/06_sla/sla_baselines
    ../research/platform/governance/06_sla/sla_contracts
    ../research/platform/governance/06_sla/trading_sessions
    ../research/platform/governance/06_sla/vendor_failover
-   ../research/platform/governance/07_compliance/README
    ../research/platform/governance/07_compliance/backup_restore
    ../research/platform/governance/07_compliance/export_compliance
    ../research/platform/governance/07_compliance/governance_kpis
+   ../research/platform/governance/07_compliance/README
    ../research/platform/governance/07_compliance/reconciliation
    ../research/platform/governance/07_compliance/streaming_ha
-   ../research/platform/governance/08_advanced/README
    ../research/platform/governance/08_advanced/backtest_traceability
    ../research/platform/governance/08_advanced/calendar_alignment
    ../research/platform/governance/08_advanced/calendars
    ../research/platform/governance/08_advanced/event_orchestration
    ../research/platform/governance/08_advanced/feature_service
    ../research/platform/governance/08_advanced/market_structure
-   ../research/platform/governance/09_observability/README
+   ../research/platform/governance/08_advanced/README
    ../research/platform/governance/09_observability/anomaly_self_healing
    ../research/platform/governance/09_observability/caching_nearline
    ../research/platform/governance/09_observability/chaos_drills
    ../research/platform/governance/09_observability/data_map_sync
    ../research/platform/governance/09_observability/feature_model_monitoring
+   ../research/platform/governance/09_observability/README
    ../research/platform/governance/09_observability/schema_registry
    ../research/platform/governance/09_observability/security_baseline
    ../research/platform/governance/09_observability/sla_metrics
    ../research/platform/governance/09_observability/tenant_onboarding
-   ../research/platform/governance/10_advanced/README
    ../research/platform/governance/10_advanced/change_freeze
    ../research/platform/governance/10_advanced/contract_tests
    ../research/platform/governance/10_advanced/cross_region_strategy
@@ -124,42 +114,43 @@
    ../research/platform/governance/10_advanced/key_lifecycle
    ../research/platform/governance/10_advanced/platform_value
    ../research/platform/governance/10_advanced/portal_self_service
+   ../research/platform/governance/10_advanced/README
    ../research/platform/governance/10_advanced/retention_legal_hold
    ../research/platform/governance/10_advanced/retirement
    ../research/platform/governance/10_advanced/retirement_notice_windows
-   ../research/platform/governance/11_cost/README
    ../research/platform/governance/11_cost/anomaly_alerts
    ../research/platform/governance/11_cost/canary_dual_write
    ../research/platform/governance/11_cost/change_announcements
+   ../research/platform/governance/11_cost/README
    ../research/platform/governance/11_cost/requirements_backlog
    ../research/platform/governance/11_cost/tier_rules
    ../research/platform/governance/11_cost/workload_classification
-   ../research/platform/governance/12_audit/README
    ../research/platform/governance/12_audit/accountability_access
    ../research/platform/governance/12_audit/api_compat_retention
    ../research/platform/governance/12_audit/data_map_export
    ../research/platform/governance/12_audit/error_budget_lineage
    ../research/platform/governance/12_audit/masking_sampling
-   ../research/platform/governance/13_delivery/README
+   ../research/platform/governance/12_audit/README
    ../research/platform/governance/13_delivery/deliverables_closeout
    ../research/platform/governance/13_delivery/metrics_risks_cadence
    ../research/platform/governance/13_delivery/operations_handover
    ../research/platform/governance/13_delivery/pilot_launch
+   ../research/platform/governance/13_delivery/README
    ../research/platform/governance/13_delivery/training_enablement
-   ../research/platform/governance/90_references/README
    ../research/platform/governance/90_references/glossary
-   ../research/platform/governance/README
+   ../research/platform/governance/90_references/README
    ../research/platform/governance/executive_summary
-   ../research/vendors/dolphindb/01_fit_assessment/README
+   ../research/platform/governance/README
+   ../research/README
    ../research/vendors/dolphindb/01_fit_assessment/assessment
    ../research/vendors/dolphindb/01_fit_assessment/capabilities
    ../research/vendors/dolphindb/01_fit_assessment/compatibility_risks
    ../research/vendors/dolphindb/01_fit_assessment/overview
+   ../research/vendors/dolphindb/01_fit_assessment/README
    ../research/vendors/dolphindb/01_fit_assessment/release_highlights
    ../research/vendors/dolphindb/01_fit_assessment/sdk_plugins
    ../research/vendors/dolphindb/01_fit_assessment/streaming_batch
    ../research/vendors/dolphindb/01_fit_assessment/version_facts
-   ../research/vendors/dolphindb/02_poc_planning/README
    ../research/vendors/dolphindb/02_poc_planning/acceptance_metrics
    ../research/vendors/dolphindb/02_poc_planning/batch_stream_script
    ../research/vendors/dolphindb/02_poc_planning/evidence_pack
@@ -168,6 +159,7 @@
    ../research/vendors/dolphindb/02_poc_planning/l1_checklist
    ../research/vendors/dolphindb/02_poc_planning/learning_path
    ../research/vendors/dolphindb/02_poc_planning/load_test_script
+   ../research/vendors/dolphindb/02_poc_planning/README
    ../research/vendors/dolphindb/02_poc_planning/source_onboarding
    ../research/vendors/dolphindb/02_poc_planning/strategy_batch_stream
    ../research/vendors/dolphindb/02_poc_planning/strategy_ecosystem
@@ -178,16 +170,15 @@
    ../research/vendors/dolphindb/02_poc_planning/templates_ddl
    ../research/vendors/dolphindb/02_poc_planning/test_matrix
    ../research/vendors/dolphindb/02_poc_planning/validation_plan
-   ../research/vendors/dolphindb/03_integration/README
    ../research/vendors/dolphindb/03_integration/architecture
    ../research/vendors/dolphindb/03_integration/data_models
    ../research/vendors/dolphindb/03_integration/decision_matrices
    ../research/vendors/dolphindb/03_integration/ecosystem
    ../research/vendors/dolphindb/03_integration/integration_map
    ../research/vendors/dolphindb/03_integration/performance_security
+   ../research/vendors/dolphindb/03_integration/README
    ../research/vendors/dolphindb/03_integration/roadmap_acceptance
    ../research/vendors/dolphindb/03_integration/streaming_patterns
-   ../research/vendors/dolphindb/04_phase_execution/README
    ../research/vendors/dolphindb/04_phase_execution/phase0_assess
    ../research/vendors/dolphindb/04_phase_execution/phase1_evidence
    ../research/vendors/dolphindb/04_phase_execution/phase1_execution
@@ -195,8 +186,8 @@
    ../research/vendors/dolphindb/04_phase_execution/phase2_pilot
    ../research/vendors/dolphindb/04_phase_execution/phase3_scale
    ../research/vendors/dolphindb/04_phase_execution/phase4_optimize
+   ../research/vendors/dolphindb/04_phase_execution/README
    ../research/vendors/dolphindb/04_phase_execution/roadmap
-   ../research/vendors/dolphindb/05_technical/README
    ../research/vendors/dolphindb/05_technical/acceptance_optimizations
    ../research/vendors/dolphindb/05_technical/baseline_load_test
    ../research/vendors/dolphindb/05_technical/canary_rollback
@@ -206,6 +197,7 @@
    ../research/vendors/dolphindb/05_technical/lifecycle_tiers
    ../research/vendors/dolphindb/05_technical/observability_alerting
    ../research/vendors/dolphindb/05_technical/org_raci
+   ../research/vendors/dolphindb/05_technical/README
    ../research/vendors/dolphindb/05_technical/reference_blueprint
    ../research/vendors/dolphindb/05_technical/reliability_recovery
    ../research/vendors/dolphindb/05_technical/risk_migration
@@ -214,41 +206,40 @@
    ../research/vendors/dolphindb/05_technical/security_access
    ../research/vendors/dolphindb/05_technical/tactical_plan
    ../research/vendors/dolphindb/05_technical/validation_matrix
-   ../research/vendors/dolphindb/06_templates/README
    ../research/vendors/dolphindb/06_templates/ddl_cash_corp_actions
    ../research/vendors/dolphindb/06_templates/ddl_risk_nav
    ../research/vendors/dolphindb/06_templates/ddl_signals
    ../research/vendors/dolphindb/06_templates/load_test_skeleton
    ../research/vendors/dolphindb/06_templates/pipeline_skeleton
    ../research/vendors/dolphindb/06_templates/query_templates
+   ../research/vendors/dolphindb/06_templates/README
    ../research/vendors/dolphindb/06_templates/stream_engine_examples
    ../research/vendors/dolphindb/06_templates/streaming_ddl_core
    ../research/vendors/dolphindb/06_templates/streaming_quality
    ../research/vendors/dolphindb/06_templates/streaming_sql_cep
-   ../research/vendors/dolphindb/07_optimization/README
    ../research/vendors/dolphindb/07_optimization/patch_backfill
    ../research/vendors/dolphindb/07_optimization/performance_tuning
    ../research/vendors/dolphindb/07_optimization/pit_cdc
    ../research/vendors/dolphindb/07_optimization/query_optimization
+   ../research/vendors/dolphindb/07_optimization/README
    ../research/vendors/dolphindb/07_optimization/subscription_fault_tolerance
-   ../research/vendors/dolphindb/08_operations/README
    ../research/vendors/dolphindb/08_operations/delivery_flow
    ../research/vendors/dolphindb/08_operations/ingest_standardization
    ../research/vendors/dolphindb/08_operations/metadata_isolation
    ../research/vendors/dolphindb/08_operations/productization_service
+   ../research/vendors/dolphindb/08_operations/README
    ../research/vendors/dolphindb/08_operations/release_management
    ../research/vendors/dolphindb/08_operations/runbook
    ../research/vendors/dolphindb/08_operations/schema_evolution
    ../research/vendors/dolphindb/08_operations/sli_slo
-   ../research/vendors/dolphindb/09_services/README
    ../research/vendors/dolphindb/09_services/audit_isolation
    ../research/vendors/dolphindb/09_services/contracts_versioning
    ../research/vendors/dolphindb/09_services/people_improvement
    ../research/vendors/dolphindb/09_services/quality_dictionary
+   ../research/vendors/dolphindb/09_services/README
    ../research/vendors/dolphindb/09_services/service_interfaces
    ../research/vendors/dolphindb/09_services/serving_views
    ../research/vendors/dolphindb/09_services/testing_gates
-   ../research/vendors/dolphindb/10_monitoring/README
    ../research/vendors/dolphindb/10_monitoring/capacity_estimation
    ../research/vendors/dolphindb/10_monitoring/dashboard
    ../research/vendors/dolphindb/10_monitoring/domain_dictionary
@@ -256,64 +247,60 @@
    ../research/vendors/dolphindb/10_monitoring/multi_cluster_collab
    ../research/vendors/dolphindb/10_monitoring/ops_scripts
    ../research/vendors/dolphindb/10_monitoring/partition_tuning
+   ../research/vendors/dolphindb/10_monitoring/README
    ../research/vendors/dolphindb/10_monitoring/regression_scenarios
    ../research/vendors/dolphindb/10_monitoring/release_mechanism
    ../research/vendors/dolphindb/10_monitoring/resource_governance
-   ../research/vendors/dolphindb/11_integration/README
    ../research/vendors/dolphindb/11_integration/alignment_di_effect
    ../research/vendors/dolphindb/11_integration/catalog_security
    ../research/vendors/dolphindb/11_integration/end_to_end_path
    ../research/vendors/dolphindb/11_integration/ops_checklists
    ../research/vendors/dolphindb/11_integration/promotion_checklist
-   ../research/vendors/dolphindb/12_scale/README
+   ../research/vendors/dolphindb/11_integration/README
    ../research/vendors/dolphindb/12_scale/assumptions
    ../research/vendors/dolphindb/12_scale/cost_ops_governance
    ../research/vendors/dolphindb/12_scale/environment_release
    ../research/vendors/dolphindb/12_scale/index_late_data
    ../research/vendors/dolphindb/12_scale/multi_asset_models
    ../research/vendors/dolphindb/12_scale/multi_market_dr
+   ../research/vendors/dolphindb/12_scale/README
    ../research/vendors/dolphindb/12_scale/scale_out_strategy
    ../research/vendors/dolphindb/12_scale/sla_budget_gates
-   ../research/vendors/dolphindb/13_export/README
    ../research/vendors/dolphindb/13_export/downstream_consumption
    ../research/vendors/dolphindb/13_export/exchange_formats
    ../research/vendors/dolphindb/13_export/governance_templates_note
+   ../research/vendors/dolphindb/13_export/README
    ../research/vendors/dolphindb/13_export/training_data
-   ../research/vendors/dolphindb/14_diagnostics/README
    ../research/vendors/dolphindb/14_diagnostics/capacity
    ../research/vendors/dolphindb/14_diagnostics/import_throughput
    ../research/vendors/dolphindb/14_diagnostics/multi_model_mapping
    ../research/vendors/dolphindb/14_diagnostics/perf_profiling
+   ../research/vendors/dolphindb/14_diagnostics/README
    ../research/vendors/dolphindb/14_diagnostics/script_versioning
    ../research/vendors/dolphindb/14_diagnostics/streaming_cep
-   ../research/vendors/dolphindb/90_references/README
    ../research/vendors/dolphindb/90_references/conclusion
    ../research/vendors/dolphindb/90_references/config_baselines
    ../research/vendors/dolphindb/90_references/glossary
    ../research/vendors/dolphindb/90_references/pitfalls
    ../research/vendors/dolphindb/90_references/query_isolation
+   ../research/vendors/dolphindb/90_references/README
    ../research/vendors/dolphindb/90_references/ssot_promotion
-   ../research/vendors/dolphindb/README
    ../research/vendors/dolphindb/executive_summary
-   ../rules/README
+   ../research/vendors/dolphindb/README
    ../rules/guidelines
-   ../rules/guidelines/README
    ../rules/guidelines/context_rationale
    ../rules/guidelines/implementation_reference
-   ../rules/guidelines/index
    ../rules/guidelines/quick_reference
+   ../rules/guidelines/README
+   ../rules/README
    ../ssot/00_DEPLOYMENT_CHECKLIST
    ../ssot/00_HOW_TO_READ
    ../ssot/00_NEXT_STEPS_ROADMAP
    ../ssot/00_STRUCTURE
    ../ssot/01_NEXT_STEPS_ROADMAP_APPENDIX
-   ../ssot/NOTICE
-   ../ssot/README
-   ../ssot/REGISTRY
    ../ssot/adr/ADR_CODE_LINKS
    ../ssot/adr/ADR_DEPENDENCY_MAP
    ../ssot/adr/ADR_INDEX
-   ../ssot/adr/README
    ../ssot/adr/archives/ADR-019-VISUALIZATION
    ../ssot/adr/current/ADR-001-IMMUTABILITY
    ../ssot/adr/current/ADR-001-IMMUTABILITY/APPENDIX
@@ -353,6 +340,7 @@
    ../ssot/adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT
    ../ssot/adr/current/ADR-036-RESOURCE_LIMITS_PLACEMENT
    ../ssot/adr/current/ADR-037-IR_FOUNDATION_AND_AUDIT_ENVELOPE
+   ../ssot/adr/README
    ../ssot/adr/reports/ADR_AUDIT_REPORT
    ../ssot/adr/reports/ADR_AUDIT_REPORT/01_EXECUTIVE_INTENT
    ../ssot/adr/reports/ADR_AUDIT_REPORT/02_FIRST_PRINCIPLES_FRAME
@@ -390,90 +378,12 @@
    ../ssot/adr/reports/ADR_AUDIT_REPORT/34_ACCEPTANCE_SUMMARY
    ../ssot/adr/reports/ADR_AUDIT_REPORT/35_EXECUTION_STATUS
    ../ssot/adr/templates/ADR_TEMPLATE
-   ../ssot/core/00/00_DOC_AUDIT
-   ../ssot/core/00/00_STATUS
-   ../ssot/core/00/01_QUICK_START
-   ../ssot/core/00/01_QUICK_START/01_QUICK_NAVIGATION
-   ../ssot/core/00/01_QUICK_START/02_TABLE_OF_CONTENTS
-   ../ssot/core/00/01_QUICK_START/03_0_MINIMAL_ONBOARDING_PATH_WEEK_1
-   ../ssot/core/00/01_QUICK_START/04_1_WHY_THIS_FRAMEWORK
-   ../ssot/core/00/01_QUICK_START/05_2_CORE_CONCEPTS
-   ../ssot/core/00/01_QUICK_START/06_3_QUICK_START
-   ../ssot/core/00/01_QUICK_START/07_4_ADR_DECISION_SUMMARY
-   ../ssot/core/00/01_QUICK_START/08_5_API_REFERENCE
-   ../ssot/core/00/01_QUICK_START/09_NEXT_STEPS
-   ../ssot/core/00/02_EXAMPLES_FAQ
-   ../ssot/core/00/03_EXAMPLES_FAQ_APPENDIX
-   ../ssot/core/00/03_EXAMPLES_FAQ_APPENDIX/01_6_END_TO_END_EXAMPLES
-   ../ssot/core/00/03_EXAMPLES_FAQ_APPENDIX/02_8_FAQ
-   ../ssot/core/00/03_EXAMPLES_FAQ_APPENDIX/03_ADR_QUICK_INDEX
-   ../ssot/core/00/03_EXAMPLES_FAQ_APPENDIX/04_GLOSSARY
-   ../ssot/core/01/01_LAYERS_DSL
-   ../ssot/core/01/01_LAYERS_DSL/01_THIS_DOCUMENT_COVERS
-   ../ssot/core/01/01_LAYERS_DSL/02_TARGET_AUDIENCE
-   ../ssot/core/01/01_LAYERS_DSL/03_PREREQUISITES
-   ../ssot/core/01/01_LAYERS_DSL/04_DOCUMENT_NOTES
-   ../ssot/core/01/01_LAYERS_DSL/05_1_ARCHITECTURE_OVERVIEW
-   ../ssot/core/01/01_LAYERS_DSL/06_2_FIVE_LAYER_ARCHITECTURE_USER_VIEW_THREE_SEGMENTS
-   ../ssot/core/01/01_LAYERS_DSL/07_3_CONCURRENCY_MODEL
-   ../ssot/core/01/01_LAYERS_DSL/08_4_CORE_COMPONENTS
-   ../ssot/core/01/01_LAYERS_DSL/09_5_DATA_FLOW
-   ../ssot/core/01/01_LAYERS_DSL/10_NEXT_STEPS
-   ../ssot/core/01/02_CONCURRENCY_GRAPH
-   ../ssot/core/02/01_CORE_TYPES_SPEC
-   ../ssot/core/02/01_CORE_TYPES_SPEC/01_THIS_DOCUMENT_COVERS
-   ../ssot/core/02/01_CORE_TYPES_SPEC/02_TARGET_AUDIENCE
-   ../ssot/core/02/01_CORE_TYPES_SPEC/03_PREREQUISITES
-   ../ssot/core/02/01_CORE_TYPES_SPEC/04_DOCUMENT_NOTES
-   ../ssot/core/02/01_CORE_TYPES_SPEC/05_0_LAYER_0_RESULT_EXPLICIT_ERROR_BOUNDARY
-   ../ssot/core/02/01_CORE_TYPES_SPEC/06_1_LAYER_1_EFFECT_PURE_COMPOSITION
-   ../ssot/core/02/01_CORE_TYPES_SPEC/07_2_LAYER_2_COMPUTATION_POLICY_WRAPPER_OVER_EFFECT_DEPENDENCIE
-   ../ssot/core/02/01_CORE_TYPES_SPEC/08_3_LAYER_4_INJECTOR_ORCHESTRATION_LAYER
-   ../ssot/core/02/01_CORE_TYPES_SPEC/09_4_SUPPORTING_TYPES
-   ../ssot/core/02/01_CORE_TYPES_SPEC/10_NEXT_STEPS
-   ../ssot/core/02/02_ADVANCED_TYPES
-   ../ssot/core/03/01_CORE_TYPES_IMPLEMENTATION
-   ../ssot/core/03/02_DI_SYSTEM
-   ../ssot/core/03/03_UTILITIES
-   ../ssot/core/03/04_HOOKS_PLUGINS
-   ../ssot/core/03/05_TESTING
-   ../ssot/core/03/06_CORE_TYPES_IMPLEMENTATION_APPENDIX
-   ../ssot/core/04/01_COMPILATION_CACHE
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/01_THIS_DOCUMENT_COVERS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/02_TARGET_AUDIENCE
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/03_PREREQUISITES
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/04_3_CONSTRUCTOR_INJECTION
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/05_4_LAZY_T_CYCLE_HANDLING
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/06_5_LIFECYCLE_PROTOCOL
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/07_6_ENHANCED_ERROR_DIAGNOSTICS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS
-   ../ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS
-   ../ssot/core/05/01_IMPLEMENTATION_GUIDE
-   ../ssot/core/05/02_PHASE1_MVP
-   ../ssot/core/05/02_PHASE1_MVP/01_NAVIGATION
-   ../ssot/core/05/02_PHASE1_MVP/02_DOCUMENT_PURPOSE
-   ../ssot/core/05/02_PHASE1_MVP/03_SECTION_GOAL
-   ../ssot/core/05/02_PHASE1_MVP/04_1_SCOPE
-   ../ssot/core/05/02_PHASE1_MVP/05_2_IMPLEMENTATION_TASKS
-   ../ssot/core/05/02_PHASE1_MVP/06_3_PHASE_1_DELIVERABLES
-   ../ssot/core/05/02_PHASE1_MVP/07_SUMMARY
-   ../ssot/core/05/03_PHASE2_CORE_FEATURES
-   ../ssot/core/05/04_PHASE3_ADVANCED
-   ../ssot/core/05/05_PHASE4_PRODUCTION
-   ../ssot/core/05/05_PHASE4_PRODUCTION/01_NAVIGATION
-   ../ssot/core/05/05_PHASE4_PRODUCTION/02_DOCUMENT_PURPOSE
-   ../ssot/core/05/05_PHASE4_PRODUCTION/03_SECTION_GOAL
-   ../ssot/core/05/05_PHASE4_PRODUCTION/04_1_TASKS
-   ../ssot/core/05/05_PHASE4_PRODUCTION/05_2_IMPLEMENTATION_DETAILS
-   ../ssot/core/05/05_PHASE4_PRODUCTION/06_3_MILESTONE_CHECKPOINTS
-   ../ssot/core/05/05_PHASE4_PRODUCTION/07_4_IMPLEMENTATION_SUMMARY
-   ../ssot/core/05/05_PHASE4_PRODUCTION/08_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011
-   ../ssot/core/05/05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE
-   ../ssot/core/05/05_PHASE4_PRODUCTION/10_SUMMARY
-   ../ssot/core/06/01_OPTIMIZATION_STRATEGY
-   ../ssot/core/06/02_POLICY_ENGINE
+   ../ssot/core/00_FRAMEWORK_OVERVIEW
+   ../ssot/core/01_ARCHITECTURE_LAYERS
+   ../ssot/core/02_TYPE_SYSTEM
+   ../ssot/core/03_IMPLEMENTATION_REFERENCE
+   ../ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS
+   ../ssot/core/05_IMPLEMENTATION_ROADMAP
    ../ssot/core/README
    ../ssot/dec/01_OPEN_SPEC_GOVERNANCE
    ../ssot/dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR
@@ -484,7 +394,6 @@
    ../ssot/dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT
    ../ssot/dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN
    ../ssot/dec/README
-   ../ssot/guides/README
    ../ssot/guides/data-platform/00_INTRO/01_FAST_READ
    ../ssot/guides/data-platform/00_INTRO/02_OVERVIEW
    ../ssot/guides/data-platform/00_INTRO/02_OVERVIEW/01_CONTENTS
@@ -812,6 +721,7 @@
    ../ssot/guides/perf/06_TROUBLESHOOTING/05_SEE_ALSO
    ../ssot/guides/perf/07_DASHBOARD_TEMPLATES
    ../ssot/guides/perf/README
+   ../ssot/guides/README
    ../ssot/guides/reference/01_QUICK_REFERENCE
    ../ssot/guides/reference/01_QUICK_REFERENCE/01_CLI_CONFIG
    ../ssot/guides/reference/01_QUICK_REFERENCE/02_CLI_COMPLETIONS
@@ -886,6 +796,7 @@
    ../ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK
    ../ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL
    ../ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION
+   ../ssot/guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL
    ../ssot/guides/reference/README
    ../ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP
    ../ssot/guides/reference/runbooks/02_POLICY_GATES
@@ -941,7 +852,6 @@
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/16_BOOTSTRAP_BLUEPRINT_EXPLICIT_ASSEMBLY
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/17_DECLARATIVE_SYSTEMSPEC_COMPOSITION_ROOT
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/18_SYSTEMSPEC_VALIDATION_DETERMINISTIC_CHECKS
-   ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/19_SPEC_PACK_BUILDER_PURE_DATA
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/20_SPEC_COMPOSITION_ORDER_BASE_ENV_TEST
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/21_VALIDATE_COMPILE_MINIMAL_PIPELINE
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/03_APPLICATION_LAYER_MINIMIZATION_PATTERNS/22_SPEC_OVERLAY_VALIDATE_COMPILE
@@ -952,7 +862,7 @@
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/06_VERSION_HISTORY
    ../ssot/guides/usage/08_APPLICATION_PATTERNS/07_MAINTENANCE
    ../ssot/guides/usage/README
-   ../ssot/index
+   ../ssot/NOTICE
    ../ssot/planning/00/01_ECOSYSTEM_PLAN
    ../ssot/planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY
    ../ssot/planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS
@@ -1005,8 +915,10 @@
    ../ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN
    ../ssot/planning/02/README
    ../ssot/planning/README
+   ../ssot/README
+   ../ssot/REGISTRY
+   ../us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN
    ../us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN
-   ../us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN

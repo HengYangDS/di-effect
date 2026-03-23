@@ -1,2 +1,0 @@
-SpecKit
-speckit

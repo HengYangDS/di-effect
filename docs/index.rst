@@ -18,8 +18,8 @@ Location: ``docs/research/``
 Quick Start Paths
 -----------------
 
-- **New Developer**: :doc:`QUICKSTART` → :doc:`ssot/core/00/01_QUICK_START`
-- **Technical Architect**: :doc:`ARCHITECTURE` → :doc:`ssot/core/01/01_LAYERS_DSL`
+- **New Developer**: :doc:`onboarding/getting-started`
+- **Technical Architect**: :doc:`ssot/core/01_ARCHITECTURE_LAYERS`
 - **Researcher**: :doc:`research/README` → Explore findings
 
 .. toctree::
@@ -27,10 +27,16 @@ Quick Start Paths
    :caption: Getting Started
 
    README
-   QUICKSTART
-   examples
-   ARCHITECTURE
-   CONTRIBUTING
+   onboarding/getting-started
+   onboarding/contributing
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Operations
+
+   operations/ci-contract
+   operations/ci-checklist
+   operations/agentic-workspace
 
 .. toctree::
    :maxdepth: 2

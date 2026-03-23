@@ -680,7 +680,7 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'ts': (now - timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'payload': {
                 'files': [
-                    'docs/ssot/core/00/00_STATUS.md',
+                    'docs/ssot/core/00_FRAMEWORK_OVERVIEW.md',
                     'docs/guides/reference/overview.md',
                 ]
             },
@@ -689,7 +689,7 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'ts': (now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'payload': {
                 'files': [
-                    'docs/ssot/core/00/00_STATUS.md',
+                    'docs/ssot/core/00_FRAMEWORK_OVERVIEW.md',
                     'docs/guides/reference/overview.md',
                 ]
             },

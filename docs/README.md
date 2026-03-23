@@ -12,9 +12,9 @@ research archive, and provides role-based entry points.
 
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
-| Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
-| Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
+| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](ssot/core/00_FRAMEWORK_OVERVIEW.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
+| Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01_ARCHITECTURE_LAYERS.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
+| Product Manager     | [Project Status](ssot/core/00_FRAMEWORK_OVERVIEW.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
 | Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
@@ -90,14 +90,14 @@ flowchart LR
 ### Add a New Feature
 
 1. Review related ADRs: [ADR Index](ssot/adr/ADR_INDEX.md)
-1. Check core types: [Core Types Spec](ssot/core/02/01_CORE_TYPES_SPEC.md)
-1. Follow implementation guide: [Implementation Guide](ssot/core/05/01_IMPLEMENTATION_GUIDE.md)
+1. Check core types: [Core Types Spec](ssot/core/02_TYPE_SYSTEM.md)
+1. Follow implementation guide: [Implementation Guide](ssot/core/05_IMPLEMENTATION_ROADMAP.md)
 1. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
 
 ### Debug Performance Issues
 
 1. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
-1. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md)
+1. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md)
 1. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
 
 ### Write a New ADR

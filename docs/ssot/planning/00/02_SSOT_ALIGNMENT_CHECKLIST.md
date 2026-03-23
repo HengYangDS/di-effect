@@ -23,12 +23,12 @@
 
 | Area                      | SSOT Doc                                                                  | Code                                       | Status | Notes                                          |
 | ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ | ------ | ---------------------------------------------- |
-| Result/Effect/Computation | docs/ssot/core/02/01_CORE_TYPES_SPEC.md + 01_CORE_TYPES_IMPLEMENTATION.md | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
-| DI + Graph + Registry     | docs/ssot/core/03/02_DI_SYSTEM.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Graph export + registry + injector implemented |
-| Scope + Lazy              | docs/ssot/core/03/03_UTILITIES.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Request + Session scopes implemented           |
-| Hooks + Plugins           | docs/ssot/core/03/04_HOOKS_PLUGINS.md                                     | core + di-effect-observability             | ✅     | Hook manager in core, OTel in extension        |
-| Compilation cache         | docs/ssot/core/04/01_COMPILATION_CACHE.md                                 | core compiler + plan cache                 | ✅     | Progressive compilation implemented            |
-| Lifecycle/diagnostics     | docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md                             | core injector/scope                        | ✅     | pre/post hooks in injector/scope               |
+| Result/Effect/Computation | docs/ssot/core/02_TYPE_SYSTEM.md + 01_CORE_TYPES_IMPLEMENTATION.md | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
+| DI + Graph + Registry     | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Graph export + registry + injector implemented |
+| Scope + Lazy              | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Request + Session scopes implemented           |
+| Hooks + Plugins           | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                     | core + di-effect-observability             | ✅     | Hook manager in core, OTel in extension        |
+| Compilation cache         | docs/ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md                                 | core compiler + plan cache                 | ✅     | Progressive compilation implemented            |
+| Lifecycle/diagnostics     | docs/ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md                             | core injector/scope                        | ✅     | pre/post hooks in injector/scope               |
 
 ---
 
@@ -86,7 +86,7 @@
 | Root artifact guard              | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-23](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Tools state guard                | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-24](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | var layout guard                 | guides/reference/06_REPO_LAYOUT.md             | ✅      | [SSOT-27](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
-| TypeVar import gate              | core/02/02_ADVANCED_TYPES.md                   | ✅      | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
+| TypeVar import gate              | core/02_TYPE_SYSTEM.md                   | ✅      | [SSOT-13](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Superseded ADR refs              | adr/reports/ADR_AUDIT_REPORT.md                | ✅      | [SSOT-05](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | ADR metadata check               | adr/templates/ADR_TEMPLATE.md                  | ✅      | [SSOT-22](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |
 | Mermaid label lint               | guides/design/01_DESIGN_STYLE_GUIDE.md         | ✅      | [SSOT-04](../../guides/reference/05_RUNBOOK_REGISTRY.md)                                       |

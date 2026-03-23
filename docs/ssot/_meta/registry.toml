@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-22"
+updated = "2026-03-23"
 source = "docos"
 
 [[domains]]
@@ -1092,1009 +1092,73 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-025"
-path = "core/00/00_DOC_AUDIT.md"
-title = "00 Documentation Audit"
-type = "report"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Doc freshness report"
-
-[[documents]]
-doc_id = "DOC-CORE-003"
-path = "core/00/00_STATUS.md"
-title = "DI + Effect Framework - Project Status Report"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-001"
-path = "core/00/01_QUICK_START.md"
-title = "00 Quick Start Guide"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-026"
-path = "core/00/01_QUICK_START/01_QUICK_NAVIGATION.md"
-title = "00 Quick Navigation"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-027"
-path = "core/00/01_QUICK_START/02_TABLE_OF_CONTENTS.md"
-title = "00 Table of Contents"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-028"
-path = "core/00/01_QUICK_START/03_0_MINIMAL_ONBOARDING_PATH_WEEK_1.md"
-title = "00 Minimal Onboarding Path (Week 1)"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-029"
-path = "core/00/01_QUICK_START/04_1_WHY_THIS_FRAMEWORK.md"
-title = "00 Why This Framework"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-030"
-path = "core/00/01_QUICK_START/05_2_CORE_CONCEPTS.md"
-title = "00 Core Concepts"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-031"
-path = "core/00/01_QUICK_START/06_3_QUICK_START.md"
-title = "00 Quick Start"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-032"
-path = "core/00/01_QUICK_START/07_4_ADR_DECISION_SUMMARY.md"
-title = "00 ADR Decision Summary"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-033"
-path = "core/00/01_QUICK_START/08_5_API_REFERENCE.md"
-title = "00 API Reference"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-034"
-path = "core/00/01_QUICK_START/09_NEXT_STEPS.md"
-title = "00 Next Steps"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-002"
-path = "core/00/02_EXAMPLES_FAQ.md"
-title = "00 Examples and FAQ"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-023"
-path = "core/00/03_EXAMPLES_FAQ_APPENDIX.md"
-title = "00 Examples and FAQ Appendix"
-type = "appendix"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Examples FAQ appendix"
-
-[[documents]]
-doc_id = "DOC-CORE-035"
-path = "core/00/03_EXAMPLES_FAQ_APPENDIX/01_6_END_TO_END_EXAMPLES.md"
-title = "00 End-to-End Examples"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-036"
-path = "core/00/03_EXAMPLES_FAQ_APPENDIX/02_8_FAQ.md"
-title = "00 FAQ"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-037"
-path = "core/00/03_EXAMPLES_FAQ_APPENDIX/03_ADR_QUICK_INDEX.md"
-title = "00 ADR Quick Index"
-type = "appendix"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-038"
-path = "core/00/03_EXAMPLES_FAQ_APPENDIX/04_GLOSSARY.md"
-title = "00 Glossary"
-type = "appendix"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-004"
-path = "core/01/01_LAYERS_DSL.md"
-title = "01 Architecture Layers and DSL"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-039"
-path = "core/01/01_LAYERS_DSL/01_THIS_DOCUMENT_COVERS.md"
-title = "01 This Document Covers"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-040"
-path = "core/01/01_LAYERS_DSL/02_TARGET_AUDIENCE.md"
-title = "01 Target Audience"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-041"
-path = "core/01/01_LAYERS_DSL/03_PREREQUISITES.md"
-title = "01 Prerequisites"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-042"
-path = "core/01/01_LAYERS_DSL/04_DOCUMENT_NOTES.md"
-title = "01 Document Notes"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-043"
-path = "core/01/01_LAYERS_DSL/05_1_ARCHITECTURE_OVERVIEW.md"
-title = "01 Architecture Overview"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-044"
-path = "core/01/01_LAYERS_DSL/06_2_FIVE_LAYER_ARCHITECTURE_USER_VIEW_THREE_SEGMENTS.md"
-title = "01 Five-Layer Architecture - User View, Three Segments"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-045"
-path = "core/01/01_LAYERS_DSL/07_3_CONCURRENCY_MODEL.md"
-title = "01 Concurrency Model"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-046"
-path = "core/01/01_LAYERS_DSL/08_4_CORE_COMPONENTS.md"
-title = "01 Core Components"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-047"
-path = "core/01/01_LAYERS_DSL/09_5_DATA_FLOW.md"
-title = "01 Data Flow"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-048"
-path = "core/01/01_LAYERS_DSL/10_NEXT_STEPS.md"
-title = "01 Next Steps"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-005"
-path = "core/01/02_CONCURRENCY_GRAPH.md"
-title = "01 Module Dependencies and Extensions"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-006"
-path = "core/02/01_CORE_TYPES_SPEC.md"
-title = "02 Core Type System Specification"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-049"
-path = "core/02/01_CORE_TYPES_SPEC/01_THIS_DOCUMENT_COVERS.md"
-title = "02 This Document Covers"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-050"
-path = "core/02/01_CORE_TYPES_SPEC/02_TARGET_AUDIENCE.md"
-title = "02 Target Audience"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-051"
-path = "core/02/01_CORE_TYPES_SPEC/03_PREREQUISITES.md"
-title = "02 Prerequisites"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-052"
-path = "core/02/01_CORE_TYPES_SPEC/04_DOCUMENT_NOTES.md"
-title = "02 Document Notes"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-053"
-path = "core/02/01_CORE_TYPES_SPEC/05_0_LAYER_0_RESULT_EXPLICIT_ERROR_BOUNDARY.md"
-title = "02 Layer 0: Result - explicit error boundary"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-054"
-path = "core/02/01_CORE_TYPES_SPEC/06_1_LAYER_1_EFFECT_PURE_COMPOSITION.md"
-title = "02 Layer 1: Effect - pure composition"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-055"
-path = "core/02/01_CORE_TYPES_SPEC/07_2_LAYER_2_COMPUTATION_POLICY_WRAPPER_OVER_EFFECT_DEPENDENCIE.md"
-title = "02 Layer 2: Computation - policy wrapper over Effect + dependencies"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-056"
-path = "core/02/01_CORE_TYPES_SPEC/08_3_LAYER_4_INJECTOR_ORCHESTRATION_LAYER.md"
-title = "02 Layer 4: Injector - orchestration layer"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-057"
-path = "core/02/01_CORE_TYPES_SPEC/09_4_SUPPORTING_TYPES.md"
-title = "02 Supporting Types"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-058"
-path = "core/02/01_CORE_TYPES_SPEC/10_NEXT_STEPS.md"
-title = "02 Next Steps"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-007"
-path = "core/02/02_ADVANCED_TYPES.md"
-title = "02 Type Constraints and Generics"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-008"
-path = "core/03/01_CORE_TYPES_IMPLEMENTATION.md"
-title = "03 Core Type Implementation"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-009"
-path = "core/03/02_DI_SYSTEM.md"
-title = "03 Dependency Injection System Implementation"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-010"
-path = "core/03/03_UTILITIES.md"
-title = "03 Utility Implementations"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-011"
-path = "core/03/04_HOOKS_PLUGINS.md"
-title = "03 Hooks and Plugin System"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-012"
-path = "core/03/05_TESTING.md"
-title = "03 Testing and Acceptance Standards"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-024"
-path = "core/03/06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md"
-title = "03 Core Type Implementation Appendix"
-type = "appendix"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Core types implementation appendix"
-
-[[documents]]
-doc_id = "DOC-CORE-013"
-path = "core/04/01_COMPILATION_CACHE.md"
-title = "04 Compilation Optimization and Caching"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-014"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS.md"
-title = "04 Lifecycle and Diagnostics"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-059"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/01_THIS_DOCUMENT_COVERS.md"
-title = "04 This Document Covers"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-060"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/02_TARGET_AUDIENCE.md"
-title = "04 Target Audience"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-061"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/03_PREREQUISITES.md"
-title = "04 Prerequisites"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-062"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/04_3_CONSTRUCTOR_INJECTION.md"
-title = "04 Constructor injection"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-063"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/05_4_LAZY_T_CYCLE_HANDLING.md"
-title = "04 Lazy[T] cycle handling"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-064"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/06_5_LIFECYCLE_PROTOCOL.md"
-title = "04 Lifecycle protocol"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-065"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/07_6_ENHANCED_ERROR_DIAGNOSTICS.md"
-title = "04 Enhanced error diagnostics"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-066"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/08_7_COMPLETENESS_CHECKS.md"
-title = "04 Completeness checks"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-067"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md"
-title = "04 Health checks - Runtime tiers"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-068"
-path = "core/04/02_LIFECYCLE_DIAGNOSTICS/10_NEXT_STEPS.md"
-title = "04 Next Steps"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-015"
-path = "core/05/01_IMPLEMENTATION_GUIDE.md"
-title = "05 Implementation Guide"
-type = "index"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Phase roadmap index (refactored v7.0)"
-
-[[documents]]
-doc_id = "DOC-CORE-019"
-path = "core/05/02_PHASE1_MVP.md"
-title = "05 Phase 1: MVP Implementation - 10 Days"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Phase 1: MVP (10 days)"
-
-[[documents]]
-doc_id = "DOC-CORE-069"
-path = "core/05/02_PHASE1_MVP/01_NAVIGATION.md"
-title = "05 Navigation"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-070"
-path = "core/05/02_PHASE1_MVP/02_DOCUMENT_PURPOSE.md"
-title = "05 Document Purpose"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-071"
-path = "core/05/02_PHASE1_MVP/03_SECTION_GOAL.md"
-title = "05 Section Goal"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-072"
-path = "core/05/02_PHASE1_MVP/04_1_SCOPE.md"
-title = "05 Scope"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-073"
-path = "core/05/02_PHASE1_MVP/05_2_IMPLEMENTATION_TASKS.md"
-title = "05 Implementation Tasks"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-074"
-path = "core/05/02_PHASE1_MVP/06_3_PHASE_1_DELIVERABLES.md"
-title = "05 Phase 1 Deliverables"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-075"
-path = "core/05/02_PHASE1_MVP/07_SUMMARY.md"
-title = "05 Summary"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-020"
-path = "core/05/03_PHASE2_CORE_FEATURES.md"
-title = "05 Phase 2: Core Features Implementation - 15 Days"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Phase 2: Core Features (15 days)"
-
-[[documents]]
-doc_id = "DOC-CORE-021"
-path = "core/05/04_PHASE3_ADVANCED.md"
-title = "05 Phase 3: Advanced Features Implementation - 8 Days"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Phase 3: Advanced (8 days)"
-
-[[documents]]
-doc_id = "DOC-CORE-022"
-path = "core/05/05_PHASE4_PRODUCTION.md"
-title = "05 Phase 4: Production Ready Implementation - 5 Days"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Phase 4: Production (5 days)"
-
-[[documents]]
-doc_id = "DOC-CORE-076"
-path = "core/05/05_PHASE4_PRODUCTION/01_NAVIGATION.md"
-title = "05 Navigation"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-077"
-path = "core/05/05_PHASE4_PRODUCTION/02_DOCUMENT_PURPOSE.md"
-title = "05 Document Purpose"
-type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-078"
-path = "core/05/05_PHASE4_PRODUCTION/03_SECTION_GOAL.md"
-title = "05 Section Goal"
+doc_id = "DOC-CORE-086"
+path = "core/00_FRAMEWORK_OVERVIEW.md"
+title = "Framework Overview"
 type = "spec"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-079"
-path = "core/05/05_PHASE4_PRODUCTION/04_1_TASKS.md"
-title = "05 Tasks"
+doc_id = "DOC-CORE-087"
+path = "core/01_ARCHITECTURE_LAYERS.md"
+title = "Architecture Layers and Concurrency"
 type = "spec"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-080"
-path = "core/05/05_PHASE4_PRODUCTION/05_2_IMPLEMENTATION_DETAILS.md"
-title = "05 Implementation Details"
+doc_id = "DOC-CORE-088"
+path = "core/02_TYPE_SYSTEM.md"
+title = "Type System Specification"
 type = "spec"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-081"
-path = "core/05/05_PHASE4_PRODUCTION/06_3_MILESTONE_CHECKPOINTS.md"
-title = "05 Milestone Checkpoints"
+doc_id = "DOC-CORE-089"
+path = "core/03_IMPLEMENTATION_REFERENCE.md"
+title = "Implementation Reference"
 type = "spec"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-082"
-path = "core/05/05_PHASE4_PRODUCTION/07_4_IMPLEMENTATION_SUMMARY.md"
-title = "05 Implementation Summary"
+doc_id = "DOC-CORE-090"
+path = "core/04_LIFECYCLE_AND_DIAGNOSTICS.md"
+title = "Lifecycle, Compilation, and Diagnostics"
 type = "spec"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-083"
-path = "core/05/05_PHASE4_PRODUCTION/08_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011.md"
-title = "05 Observability Implementation Guide - ADR-011"
-type = "appendix"
-domain = "CORE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-084"
-path = "core/05/05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md"
-title = "05 Type System Implementation Guide"
-type = "appendix"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-CORE-085"
-path = "core/05/05_PHASE4_PRODUCTION/10_SUMMARY.md"
-title = "05 Summary"
+doc_id = "DOC-CORE-091"
+path = "core/05_IMPLEMENTATION_ROADMAP.md"
+title = "Implementation Roadmap and Optimization"
 type = "spec"
 domain = "CORE"
 status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-016"
-path = "core/06/01_OPTIMIZATION_STRATEGY.md"
-title = "06 Unified Optimization Strategy"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-CORE-017"
-path = "core/06/02_POLICY_ENGINE.md"
-title = "06 Policy Engine"
-type = "spec"
-domain = "CORE"
-status = "complete"
-owner = "architecture-committee"
+owner = "core-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -7029,7 +6093,7 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Reusable documentation operating model for repo-wide human and Agent systems"
+notes = "Reusable documentation operating model"
 
 [[documents]]
 doc_id = "DOC-GUIDE-181"
@@ -7041,7 +6105,19 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Project-level adoption and sedimentation contract for the documentation system"
+notes = "Repository-specific documentation adoption contract"
+
+[[documents]]
+doc_id = "DOC-GUIDE-182"
+path = "guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL.md"
+title = "Quant Private Fund Agent Operating Model"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-012"

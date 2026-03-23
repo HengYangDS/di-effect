@@ -93,7 +93,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [ ] Confirm navigation: sidebar, toctree, search bar.
 - [ ] Verify key pages:
   - SSOT README: `https://di-effect.readthedocs.io/en/latest/ssot/README.html`
-  - Quick Start: `https://di-effect.readthedocs.io/en/latest/ssot/core/00/01_QUICK_START.html`
+  - Quick Start: `https://di-effect.readthedocs.io/en/latest/ssot/core/01_QUICK_START.html`
   - ADR Index: `https://di-effect.readthedocs.io/en/latest/ssot/adr/README.html`
 - [ ] Test search queries: "DI+Effect", "ADR-001", "Resource limits".
 - [ ] Verify Mermaid diagram rendering in ADRs and guides.

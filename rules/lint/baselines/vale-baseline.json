@@ -94,7 +94,7 @@
       "check": "project.Weasel",
       "line": 283,
       "message": "Avoid vague qualifier 'Easy'.",
-      "path": "docs/ssot/core/00/01_QUICK_START.md"
+      "path": "docs/ssot/core/00_FRAMEWORK_OVERVIEW.md"
     },
     {
       "check": "project.Weasel",

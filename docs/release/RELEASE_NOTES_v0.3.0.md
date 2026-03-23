@@ -236,7 +236,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ### Key Guides
 
-- **Quick Start**: `docs/ssot/core/00/01_QUICK_START.md`
+- **Quick Start**: `docs/ssot/core/00_FRAMEWORK_OVERVIEW.md`
 - **Architecture**: `docs/ARCHITECTURE.md`
 - **Migration**: `docs/ssot/guides/usage/02_MIGRATION_GUIDE.md`
 - **Code Quality**: `docs/ssot/guides/reference/08_CODE_QUALITY_REPORT.md`
