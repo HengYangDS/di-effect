@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-23T03:07:24Z
+- Generated at (UTC): 2026-03-23T04:01:43Z
 - Policy steps: 128
 - Policy tools: 118
 - Pre-commit hooks: 53
@@ -10,7 +10,7 @@
 - lint config files: 23
 - direct-referenced scripts: 151
 - transitively covered scripts: 264
-- uncovered check scripts: 1
+- uncovered check scripts: 2
 - uncovered run scripts: 0
 
 ---
@@ -466,6 +466,7 @@
 
 ### checks/
 
+- `scripts/checks/check_openspec_change_completeness.py`
 - `scripts/checks/check_section_headers.py`
 
 ### run/

@@ -19,8 +19,9 @@
 | `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
 | `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
 | `docs/`                   | Documentation      | SSOT lives in `docs/ssot/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
+| `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                     |
 | `openspec/specs/`         | Specs              | Domain-organized behavior specs (`<domain>/spec.md`), source of truth for system behavior.                                                                                                                        |
-| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`proposal.md`, `design.md`, `tasks.md`, delta specs).                                                                                                                 |
+| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs).                                                                                               |
 | `docs/ssot/adr/`          | ADR                | Architecture Decision Records (`current/ADR-NNN-TITLE.md`).                                                                                                                                                       |
 | `docs/ssot/dec/`          | DEC                | Tooling and process decisions (`DEC-NN-slug.md`). Separate from ADR.                                                                                                                                              |
 | `examples/`               | Examples           | Runtime artifacts go to `var/`.                                                                                                                                                                                   |
@@ -60,8 +61,9 @@
   `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
 - ADR docs: `ADR-NNN-TITLE.md` under `docs/ssot/adr/current/`.
 - DEC docs: `DEC-NN-slug.md` under `docs/ssot/dec/`.
-- `openspec/changes/`: folder-per-change with `proposal.md`, `design.md`, `tasks.md`.
+- `openspec/changes/`: folder-per-change with `.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`.
 - `openspec/specs/`: `<domain>/spec.md` using Requirements/Scenarios format.
+- `openspec/config.yaml`: project-level configuration (schema, context, rules).
 - Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.
 
 ### Naming Rules

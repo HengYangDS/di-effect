@@ -1,28 +1,32 @@
 # Specs
 
-Specs are the **source of truth** for system behavior. They describe what the system
-does using structured requirements and scenarios, following the
-[OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md).
+Domain specifications organized by bounded context. Each domain has exactly one `spec.md`.
 
-## Organization
-
-Specs are organized by **domain** — logical groupings that match system boundaries:
+## Structure
 
 ```
 openspec/specs/
-├── governance/spec.md      # Repo governance, SDD workflow, doc lifecycle
-├── architecture/spec.md    # Layer boundaries, dependency rules, modeling
-├── quality/spec.md         # Test coverage, CI gates, documentation build
-└── agentic/spec.md         # Control plane, provider boundary, Docker runtime
+├── config.yaml          # ← Project config (parent directory)
+├── README.md            # This file
+├── template.md          # Domain spec template
+├── governance/spec.md   # Repository governance contracts
+├── architecture/spec.md # Core architecture constraints
+├── quality/spec.md      # Quality tooling baseline
+└── agentic/spec.md      # Agent collaboration protocols
 ```
 
-Add new domains as the system grows. Each domain has exactly one `spec.md`.
+## Domain Spec Format
 
-## Format
-
-Specs use the OpenSpec official format — Requirements with Scenarios:
+Domain specs use the official OpenSpec **Requirements/Scenarios** format:
 
 ```markdown
+# <Domain> Specification
+
+## Purpose
+High-level description of the domain.
+
+## Requirements
+
 ### Requirement: <Name>
 The system MUST/SHALL/SHOULD <behavior>.
 
@@ -32,18 +36,38 @@ The system MUST/SHALL/SHOULD <behavior>.
 - THEN <expected result>
 ```
 
-Use RFC 2119 keywords: **MUST/SHALL** (absolute), **SHOULD** (recommended), **MAY** (optional).
+See `template.md` for the full template.
 
 ## How Specs Evolve
 
-Specs grow via **delta specs** inside change folders:
+Specs change through the **delta spec** mechanism in change folders:
 
-1. A change proposes ADDED / MODIFIED / REMOVED requirements in `changes/<slug>/specs/<domain>/spec.md`
-2. On archive, deltas merge into the main `specs/<domain>/spec.md`
+1. A change at `openspec/changes/<slug>/specs/<domain>/spec.md` proposes
+   ADDED, MODIFIED, or REMOVED requirements.
+2. On archive (`openspec archive <slug>` or `/opsx:archive`), deltas merge
+   into the main spec here.
 
-Never edit `specs/<domain>/spec.md` directly for non-trivial changes — use the change workflow.
+Direct edits to domain specs are allowed for minor corrections but should
+generally go through a change folder for traceability.
 
-## See Also
+## Validation
 
-- [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
-- [Spec Workflow](../../docs/ssot/guides/reference/12_SPEC_WORKFLOW.md)
+Domain specs are validated by `check_spec_deltas` for:
+- `## Purpose` section present
+- `## Requirements` section present
+- At least one `### Requirement:` entry
+- At least one `#### Scenario:` entry
+
+## Configuration
+
+The project-level `openspec/config.yaml` provides:
+- Default schema for new changes affecting these specs
+- Context and rules injected into AI-driven spec generation
+- Per-artifact rules for the `specs` artifact type
+
+## Adding a New Domain
+
+1. Create `openspec/specs/<domain>/spec.md` using `template.md`.
+2. Register the domain purpose in the spec's `## Purpose` section.
+3. Add at least one requirement with a scenario.
+4. The `check_spec_deltas` gate will automatically include it in validation.

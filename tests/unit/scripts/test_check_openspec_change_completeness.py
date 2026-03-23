@@ -53,6 +53,7 @@ def test_active_change_folders_empty_when_no_dir(tmp_path: Path) -> None:
 def test_check_folder_complete(tmp_path: Path) -> None:
     folder = tmp_path / 'my-change'
     folder.mkdir()
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (folder / 'proposal.md').write_text('# Proposal')
     (folder / 'tasks.md').write_text('# Tasks')
     (folder / 'design.md').write_text('# Design')
@@ -65,6 +66,7 @@ def test_check_folder_complete(tmp_path: Path) -> None:
 def test_check_folder_missing_tasks(tmp_path: Path) -> None:
     folder = tmp_path / 'my-change'
     folder.mkdir()
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (folder / 'proposal.md').write_text('# Proposal')
 
     errors, warnings = _check_folder(folder)
@@ -76,6 +78,7 @@ def test_check_folder_missing_tasks(tmp_path: Path) -> None:
 def test_check_folder_missing_proposal(tmp_path: Path) -> None:
     folder = tmp_path / 'my-change'
     folder.mkdir()
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (folder / 'tasks.md').write_text('# Tasks')
 
     errors, warnings = _check_folder(folder)
@@ -83,17 +86,29 @@ def test_check_folder_missing_proposal(tmp_path: Path) -> None:
     assert 'proposal.md' in errors[0]
 
 
-def test_check_folder_missing_both(tmp_path: Path) -> None:
+def test_check_folder_missing_all(tmp_path: Path) -> None:
     folder = tmp_path / 'my-change'
     folder.mkdir()
 
     errors, warnings = _check_folder(folder)
-    assert len(errors) == 2
+    assert len(errors) == 3
+
+
+def test_check_folder_missing_openspec_yaml(tmp_path: Path) -> None:
+    folder = tmp_path / 'my-change'
+    folder.mkdir()
+    (folder / 'proposal.md').write_text('# Proposal')
+    (folder / 'tasks.md').write_text('# Tasks')
+
+    errors, warnings = _check_folder(folder)
+    assert len(errors) == 1
+    assert '.openspec.yaml' in errors[0]
 
 
 def test_check_folder_design_advisory(tmp_path: Path) -> None:
     folder = tmp_path / 'my-change'
     folder.mkdir()
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (folder / 'proposal.md').write_text('# Proposal')
     (folder / 'tasks.md').write_text('# Tasks')
 
@@ -113,6 +128,7 @@ def test_main_passes_when_all_complete(tmp_path: Path) -> None:
     changes.mkdir(parents=True)
     change_a = changes / 'change-a'
     change_a.mkdir()
+    (change_a / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (change_a / 'proposal.md').write_text('# Proposal')
     (change_a / 'tasks.md').write_text('# Tasks')
 
@@ -130,6 +146,7 @@ def test_main_fails_when_missing_required(tmp_path: Path) -> None:
     changes.mkdir(parents=True)
     change_a = changes / 'change-a'
     change_a.mkdir()
+    (change_a / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (change_a / 'proposal.md').write_text('# Proposal')
     # No tasks.md
 
@@ -156,5 +173,6 @@ def test_main_returns_zero_when_no_folders(tmp_path: Path) -> None:
 
 
 def test_required_artifacts_tuple() -> None:
+    assert '.openspec.yaml' in REQUIRED_ARTIFACTS
     assert 'proposal.md' in REQUIRED_ARTIFACTS
     assert 'tasks.md' in REQUIRED_ARTIFACTS

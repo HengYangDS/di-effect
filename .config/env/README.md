@@ -21,6 +21,9 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 - For tools stack, `.config/env/tools/.env.tools.example` is the env SSOT for
   `tools/**/docker-compose*.yml|yaml` variable references and direct env consumers such as
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml`.
+- Shared integration keys that appear in both templates should keep the same defaults/placeholders.
+  The only documented value variants are host-vs-container addresses such as
+  `DI_EFFECT_IT_MYSQL_HOST` and `DI_EFFECT_IT_DOLPHINDB_URL`.
 - Runtime configs that consume container-only aliases (for example `tools/lineage/marquez.yml`)
   must receive those aliases from their companion compose service instead of embedding defaults.
 - Python source files must reference runtime env paths via `di_effect_tooling.repo.env`

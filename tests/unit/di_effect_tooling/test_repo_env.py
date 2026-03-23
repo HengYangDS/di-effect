@@ -8,6 +8,7 @@ from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
+from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_REL_DIR_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
@@ -91,6 +92,13 @@ def test_runtime_env_path_constants_are_canonical():
     assert TOOLS_ENV_EXAMPLE_REL == '.config/env/tools/.env.tools.example'
     assert INTEGRATION_ENV_LOCAL_REL == '.config/env/integration/.env.integration.local'
     assert INTEGRATION_ENV_EXAMPLE_REL == '.config/env/integration/.env.integration.example'
+
+
+def test_integration_tools_env_allowed_differences_are_explicit():
+    assert INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS == (
+        'DI_EFFECT_IT_MYSQL_HOST',
+        'DI_EFFECT_IT_DOLPHINDB_URL',
+    )
 
 
 def test_resolve_env_file_honors_explicit_override(tmp_path):

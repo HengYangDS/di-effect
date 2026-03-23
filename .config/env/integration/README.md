@@ -17,6 +17,10 @@ developer-local secrets.
 - Compose contract source of truth: every `${VAR}` referenced by
   `tools/integration/docker-compose.integration.yml` must be declared in
   `.env.integration.example` (enforced by `python -m scripts.checks.check_config_layout`).
+- Shared integration keys that also exist in `.config/env/tools/.env.tools.example` must keep the
+  same defaults/placeholders, except documented network-address variants where tools use
+  in-container service names but integration uses host entrypoints
+  (`DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_DOLPHINDB_URL`).
 - Code contract source of truth: Python code should import integration env path constants from
   `di_effect_tooling.repo.env` (for example `INTEGRATION_ENV_LOCAL_REL`,
   `INTEGRATION_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.

@@ -19,6 +19,10 @@ Runtime env templates for tool stacks.
   `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml` must be declared in
   `.env.tools.example` (enforced by `python -m scripts.checks.check_config_layout`).
+- Shared integration alignment: overlapping connection/auth defaults that also exist in
+  `.config/env/integration/.env.integration.example` must stay identical, except documented
+  network-address variants where tools run inside the compose network
+  (`DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_DOLPHINDB_URL`).
 - Launcher contract: shell launchers under `tools/**/scripts/*.sh` may read tracked env keys
   directly, but they must not reintroduce `${VAR:-default}` for keys already declared in
   `.env.tools.example`.

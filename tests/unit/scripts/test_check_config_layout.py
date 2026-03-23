@@ -1053,6 +1053,44 @@ def test_check_tools_shell_env_defaults_ignores_internal_runtime_aliases(tmp_pat
     assert issues == []
 
 
+def test_check_tools_python_env_defaults_reports_tracked_literal_default(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('DI_EFFECT_OPENLINEAGE_URL=http://host\n', encoding='utf-8')
+
+    script_path = tmp_path / 'tools' / 'lineage' / 'scripts' / 'emit_openlineage.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='http://host:5000/api/v1/lineage')\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_python_env_defaults(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env default must live in .config/env/tools/.env.tools.example, not inline in'
+        in issue
+        and 'tools/lineage/scripts/emit_openlineage.py:1' in issue
+        and issue.endswith(': DI_EFFECT_OPENLINEAGE_URL')
+        for issue in issues
+    )
+
+
+def test_check_tools_python_env_defaults_ignores_dynamic_env_file_fallback(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('DATA_MAP_HOST=0.0.0.0\n', encoding='utf-8')
+
+    script_path = tmp_path / 'tools' / 'data_map' / 'scripts' / 'run_local.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "host = get_env('DATA_MAP_HOST', default=str(TOOLS_ENV_DEFAULTS.get('DATA_MAP_HOST') or resolve_default_bind_host()))\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_python_env_defaults(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_check_lineage_runtime_env_contract_reports_missing_alias(tmp_path):
     lineage_dir = tmp_path / 'tools' / 'lineage'
     lineage_dir.mkdir(parents=True, exist_ok=True)
@@ -1273,6 +1311,54 @@ def test_check_integration_env_contract_accepts_declared_compose_keys(tmp_path):
     )
 
     issues = check_config_layout._check_integration_env_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_shared_integration_env_alignment_reports_unexpected_mismatch(tmp_path):
+    tools_env = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    integration_env = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
+    tools_env.parent.mkdir(parents=True, exist_ok=True)
+    integration_env.parent.mkdir(parents=True, exist_ok=True)
+    tools_env.write_text('DI_EFFECT_IT_MYSQL_PORT=3307\n', encoding='utf-8')
+    integration_env.write_text('DI_EFFECT_IT_MYSQL_PORT=3306\n', encoding='utf-8')
+
+    issues = check_config_layout._check_shared_integration_env_alignment(tmp_path)  # noqa: SLF001
+    assert any(
+        'Shared integration env key mismatch between .config/env/integration/.env.integration.example and .config/env/tools/.env.tools.example: DI_EFFECT_IT_MYSQL_PORT'
+        in issue
+        for issue in issues
+    )
+
+
+def test_check_shared_integration_env_alignment_accepts_documented_network_variants(tmp_path):
+    tools_env = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    integration_env = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
+    tools_env.parent.mkdir(parents=True, exist_ok=True)
+    integration_env.parent.mkdir(parents=True, exist_ok=True)
+    tools_env.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_IT_MYSQL_HOST=mysql',
+                'DI_EFFECT_IT_DOLPHINDB_URL=dolphindb:8848',
+                'DI_EFFECT_IT_MYSQL_PORT=3306',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    integration_env.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_IT_MYSQL_HOST=host',
+                'DI_EFFECT_IT_DOLPHINDB_URL=host:8848',
+                'DI_EFFECT_IT_MYSQL_PORT=3306',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_shared_integration_env_alignment(tmp_path)  # noqa: SLF001
     assert issues == []
 
 

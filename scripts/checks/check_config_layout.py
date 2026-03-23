@@ -48,6 +48,7 @@ from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
@@ -96,6 +97,11 @@ TOOLS_ENV_INLINE_DEFAULT_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+):-([^}]*)
 TOOLS_ENV_JINJA_ENV_VAR_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*\)')
 TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
     r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,'
+)
+TOOLS_PYTHON_ENV_DEFAULT_PATTERNS = (
+    re.compile(r'get_env\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,\s*default\s*=\s*[\'"][^\'"]+[\'"]'),
+    re.compile(r'get_env\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,\s*default\s*=\s*(?:True|False)'),
+    re.compile(r'get_env_int\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,\s*default\s*=\s*-?\d+'),
 )
 TOOLS_ENV_EXAMPLE_PATH = TOOLS_ENV_EXAMPLE_REL_PATH
 INTEGRATION_ENV_EXAMPLE_PATH = INTEGRATION_ENV_EXAMPLE_REL_PATH
@@ -599,6 +605,34 @@ def _check_tools_shell_env_defaults(root: Path) -> list:
     return issues
 
 
+def _check_tools_python_env_defaults(root: Path) -> list:
+    """Ensure tools Python entrypoints do not duplicate tracked env defaults inline."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        return issues
+
+    env_keys = _parse_env_keys(env_example)
+    for path in sorted((root / TOOLS_ROOT_REL_PATH).rglob('*.py')):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        for line_no, line in enumerate(text.splitlines(), 1):
+            key = _match_tools_python_env_default_key(line)
+            if not key or key not in env_keys:
+                continue
+            issues.append(
+                'Tools env default must live in {0}, not inline in {1}:{2}: {3}'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    rel,
+                    line_no,
+                    key,
+                )
+            )
+    return issues
+
+
 def _check_lineage_runtime_env_contract(root: Path) -> list:
     """Ensure Marquez runtime env aliases are mapped through the lineage compose service."""
     issues = []
@@ -834,6 +868,46 @@ def _check_integration_env_contract(root: Path) -> list:
                 INTEGRATION_ENV_EXAMPLE_PATH.as_posix()
             )
             + '{0} (referenced by {1})'.format(key, first_ref)
+        )
+    return issues
+
+
+def _match_tools_python_env_default_key(line: str) -> str:
+    """Return tracked env key when one Python line embeds an inline default."""
+    for pattern in TOOLS_PYTHON_ENV_DEFAULT_PATTERNS:
+        match = pattern.search(line)
+        if match is not None:
+            return str(match.group(1) or '').strip()
+    return ''
+
+
+def _check_shared_integration_env_alignment(root: Path) -> list:
+    """Ensure shared integration keys stay aligned across tools and integration env templates."""
+    issues = []
+    integration_env = root / INTEGRATION_ENV_EXAMPLE_PATH
+    tools_env = root / TOOLS_ENV_EXAMPLE_PATH
+    if not integration_env.is_file() or not tools_env.is_file():
+        return issues
+
+    integration_values = _parse_env_key_values(integration_env)
+    tools_values = _parse_env_key_values(tools_env)
+    shared_keys = sorted(set(integration_values) & set(tools_values))
+    for key in shared_keys:
+        if key in INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS:
+            continue
+        integration_value = integration_values[key]
+        tools_value = tools_values[key]
+        if integration_value == tools_value:
+            continue
+        issues.append(
+            'Shared integration env key mismatch between {0} and {1}: {2} '
+            '(integration={3!r}, tools={4!r})'.format(
+                INTEGRATION_ENV_EXAMPLE_PATH.as_posix(),
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                key,
+                integration_value,
+                tools_value,
+            )
         )
     return issues
 
@@ -2164,6 +2238,7 @@ def main() -> int:
         scan_dirs=ARTIFACT_LITERAL_SCAN_DIRS,
         allowed_files=ARTIFACT_LITERAL_ALLOWED_FILES,
     )
+    shared_integration_env_scope = tools_env_scope or integration_env_scope
     issues = []
     if config_scope:
         issues.extend(_check_root_files(root))
@@ -2179,11 +2254,14 @@ def main() -> int:
         issues.extend(_check_tools_env_contract(root))
         issues.extend(_check_tools_env_inline_defaults(root))
         issues.extend(_check_tools_shell_env_defaults(root))
+        issues.extend(_check_tools_python_env_defaults(root))
         issues.extend(_check_lineage_runtime_env_contract(root))
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
     if integration_env_scope:
         issues.extend(_check_integration_env_contract(root))
+    if shared_integration_env_scope:
+        issues.extend(_check_shared_integration_env_alignment(root))
     if learning_scope:
         issues.extend(_check_learning_automation_config(root))
     if agent_automation_scope:
@@ -2203,7 +2281,8 @@ def main() -> int:
             ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
             ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
-            ' tools env section order and local-env pointer keys preserved, tool env defaults defined only'
+            ' tools env section order and local-env pointer keys preserved, shared integration env keys'
+            ' aligned between tools/integration templates except documented network-address variants, tool env defaults defined only'
             ' in the tracked tools env example (including tool shell launchers), and lineage runtime env aliases mapped through'
             ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
             ' artifact/tool-stack paths instead of hard-coded literals.'

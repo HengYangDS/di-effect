@@ -1,10 +1,10 @@
 """Enforce OpenSpec change folder completeness.
 
 Every active (non-archive) change folder under ``openspec/changes/`` must
-contain at least ``proposal.md`` and ``tasks.md``.  When the change touches
-architecture, cross-package boundaries, or control-plane surfaces, a
-``design.md`` is also expected — but that rule is advisory (warning) rather
-than blocking.
+contain at least ``.openspec.yaml``, ``proposal.md``, and ``tasks.md``.
+When the change touches architecture, cross-package boundaries, or
+control-plane surfaces, a ``design.md`` is also expected — but that rule
+is advisory (warning) rather than blocking.
 
 Exit codes:
     0  all active changes are complete
@@ -32,7 +32,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 CHANGES_DIR = 'openspec/changes'
 CONTROL_FILES = {'README.md', 'template.md'}
-REQUIRED_ARTIFACTS = ('proposal.md', 'tasks.md')
+REQUIRED_ARTIFACTS = ('.openspec.yaml', 'proposal.md', 'tasks.md')
 
 # ============================================================================
 # Helpers
