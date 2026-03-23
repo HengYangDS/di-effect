@@ -19,8 +19,10 @@ from typing import Final
 # ============================================================================
 
 if TYPE_CHECKING:
+    from . import catalog
     from . import changed
     from . import control_plane
+    from . import manifest
     from . import mdformat
     from . import paths
     from . import rollout
@@ -30,8 +32,10 @@ if TYPE_CHECKING:
 # ============================================================================
 
 __all__ = [
+    'catalog',
     'changed',
     'control_plane',
+    'manifest',
     'mdformat',
     'paths',
     'rollout',

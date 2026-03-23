@@ -1,0 +1,110 @@
+{
+  "generated": true,
+  "stable_paths": [
+    {
+      "path": "rules/agents/AGENTS.md",
+      "reason": "Agent execution entrypoint — referenced by all agent sessions",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true
+    },
+    {
+      "path": "rules/agents/COORDINATION.md",
+      "reason": "Multi-agent coordination protocol",
+      "consumers": [
+        "coordinator-agent"
+      ],
+      "exists": true
+    },
+    {
+      "path": "rules/agents/AUTONOMY.md",
+      "reason": "Agent autonomy boundaries",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true
+    },
+    {
+      "path": "rules/README.md",
+      "reason": "Rules root index",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true
+    },
+    {
+      "path": "rules/guidelines.md",
+      "reason": "Engineering guidelines entrypoint",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true
+    },
+    {
+      "path": "docs/_meta/registry.toml",
+      "reason": "Repo-wide document registry — consumed by check scripts and generators",
+      "consumers": [
+        "check_doc_orphan",
+        "check_doc_contracts",
+        "generate_ssot_views",
+        "new_doc"
+      ],
+      "exists": true
+    },
+    {
+      "path": "docs/_meta/contracts.toml",
+      "reason": "Document governance contracts",
+      "consumers": [
+        "check_doc_contracts"
+      ],
+      "exists": true
+    },
+    {
+      "path": "docs/_meta/taxonomy.toml",
+      "reason": "Document taxonomy and domain definitions",
+      "consumers": [
+        "generate_ssot_views",
+        "new_doc"
+      ],
+      "exists": true
+    },
+    {
+      "path": "openspec/config.yaml",
+      "reason": "OpenSpec project configuration",
+      "consumers": [
+        "openspec-cli",
+        "check_openspec_change_completeness"
+      ],
+      "exists": true
+    },
+    {
+      "path": "openspec/specs",
+      "reason": "OpenSpec domain specs root",
+      "consumers": [
+        "check_spec_deltas"
+      ],
+      "exists": false
+    },
+    {
+      "path": "openspec/changes",
+      "reason": "OpenSpec changes root",
+      "consumers": [
+        "check_openspec_change_completeness",
+        "check_spec_deltas"
+      ],
+      "exists": false
+    },
+    {
+      "path": ".config/tooling/agents/team/role-matrix.template.json",
+      "reason": "Agent team bootstrap template",
+      "consumers": [
+        "bootstrap_agentic_team_workspace"
+      ],
+      "exists": true
+    }
+  ],
+  "stable_path_count": 12,
+  "machine_docs": [],
+  "machine_doc_count": 0
+}

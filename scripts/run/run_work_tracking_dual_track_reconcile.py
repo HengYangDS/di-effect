@@ -10,18 +10,14 @@ one reconciliation report for drift analysis.
 # ============================================================================
 
 import json
-import os
-from contextlib import contextmanager
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
-from typing import Iterator
 from typing import List
 from typing import Mapping
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -32,12 +28,14 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
-from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_DUAL_TRACK_RECONCILE_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
+from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
+from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
 from di_effect_tooling.work_tracking.tasks import load_work_item_state
 
 # ============================================================================
@@ -53,12 +51,6 @@ DEFAULT_OUTPUT = WORK_TRACKING_DUAL_TRACK_RECONCILE_JSON
 DEFAULT_MAX_DIFFS = 200
 
 COMPARE_FIELDS = ('status', 'priority', 'scope', 'title')
-
-YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'
-YOUTRACK_URL_ENV = 'DI_EFFECT_YOUTRACK_URL'
-YOUTRACK_MCP_AUTH_ENV = 'YOUTRACK_MCP_AUTH_HEADER'
-YOUTRACK_MCP_URL_ENV = 'YOUTRACK_MCP_URL'
-PLACEHOLDER_MARKERS = ('__set_me__', 'replace', 'changeme', 'example.com')
 
 # ============================================================================
 # CLI
@@ -112,7 +104,7 @@ def run(
     use_mcp_auth_token_fallback: bool = typer.Option(
         True,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER Bearer token.',
+        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -152,8 +144,13 @@ def _run(args: SimpleNamespace) -> int:
     target_provider = resolve_work_provider_name(str(args.target_provider))
     if source_provider == target_provider:
         raise typer.BadParameter('source-provider and target-provider must be different')
-    overlay, overlay_meta = _resolve_env_overlay(root=root, args=args)
-    with _temporary_env_overlay(overlay):
+    overlay, overlay_meta = load_work_tracking_env_overlay(
+        root=root,
+        env_file=str(args.env_file),
+        no_env_file=bool(args.no_env_file),
+        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
+    )
+    with temporary_env_overlay(overlay):
         source_state, source_meta = load_work_item_state(source_provider)
         target_state, target_meta = load_work_item_state(target_provider)
 
@@ -261,68 +258,6 @@ def _compare_states(
         'drift_count': drift_count,
         'truncated': total_field_mismatch_rows > len(mismatches),
     }
-
-
-def _resolve_env_overlay(
-    *,
-    root: Path,
-    args: SimpleNamespace,
-) -> Tuple[Dict[str, str], Dict[str, bool]]:
-    """Resolve env overlay for provider adapters and optional fallbacks."""
-    overlay: Dict[str, str] = {}
-    if not bool(args.no_env_file):
-        env_path = (root / str(args.env_file)).resolve()
-        loaded = load_env_file(env_path)
-        for key, value in loaded.items():
-            overlay[str(key)] = str(value)
-
-    token_fallback_applied = False
-    url_fallback_applied = False
-
-    if bool(args.use_mcp_auth_token_fallback):
-        token_raw = str(
-            overlay.get(YOUTRACK_TOKEN_ENV, os.environ.get(YOUTRACK_TOKEN_ENV, '')) or ''
-        )
-        if _is_missing_value(token_raw):
-            auth_raw = str(
-                overlay.get(YOUTRACK_MCP_AUTH_ENV, os.environ.get(YOUTRACK_MCP_AUTH_ENV, '')) or ''
-            )
-            token = _extract_bearer_token(auth_raw)
-            if token:
-                overlay[YOUTRACK_TOKEN_ENV] = token
-                token_fallback_applied = True
-
-        url_raw = str(overlay.get(YOUTRACK_URL_ENV, os.environ.get(YOUTRACK_URL_ENV, '')) or '')
-        if _is_missing_value(url_raw):
-            mcp_url = str(
-                overlay.get(YOUTRACK_MCP_URL_ENV, os.environ.get(YOUTRACK_MCP_URL_ENV, '')) or ''
-            )
-            derived = _derive_youtrack_base_url_from_mcp_url(mcp_url)
-            if derived:
-                overlay[YOUTRACK_URL_ENV] = derived
-                url_fallback_applied = True
-
-    return overlay, {
-        'token_fallback_applied': token_fallback_applied,
-        'url_fallback_applied': url_fallback_applied,
-    }
-
-
-@contextmanager
-def _temporary_env_overlay(overlay: Mapping[str, str]) -> Iterator[None]:
-    """Apply env overlay for adapter calls and restore afterwards."""
-    previous: Dict[str, Optional[str]] = {}
-    for key, value in overlay.items():
-        previous[key] = os.environ.get(key)
-        os.environ[key] = str(value)
-    try:
-        yield
-    finally:
-        for key, old in previous.items():
-            if old is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = old
 
 
 def _normalized_row(task_id: str, row: Mapping[str, object]) -> Dict[str, object]:
@@ -455,35 +390,6 @@ def _build_next_actions(*, summary: Mapping[str, object]) -> List[Dict[str, str]
             }
         )
     return actions
-
-
-def _extract_bearer_token(value: str) -> str:
-    """Extract bearer token value from one auth header string."""
-    token = str(value or '').strip()
-    if not token:
-        return ''
-    lower = token.lower()
-    if lower.startswith('bearer '):
-        return token.split(' ', 1)[1].strip()
-    return ''
-
-
-def _derive_youtrack_base_url_from_mcp_url(mcp_url: str) -> str:
-    """Derive DI_EFFECT_YOUTRACK_URL from YOUTRACK_MCP_URL when possible."""
-    raw = str(mcp_url or '').strip()
-    if not raw:
-        return ''
-    if raw.endswith('/mcp'):
-        return raw[:-4]
-    return raw
-
-
-def _is_missing_value(value: str) -> bool:
-    """Return whether a value is missing or placeholder-like."""
-    token = str(value or '').strip().lower()
-    if not token:
-        return True
-    return any(marker in token for marker in PLACEHOLDER_MARKERS)
 
 
 def _safe_int(value: object) -> int:

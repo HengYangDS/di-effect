@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Dict
 from typing import Iterator
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -86,7 +87,7 @@ def load_work_tracking_env(
     return env, metadata
 
 
-def build_work_tracking_env_file_cli_args(*, env_file: str, no_env_file: bool) -> list[str]:
+def build_work_tracking_env_file_cli_args(*, env_file: str, no_env_file: bool) -> List[str]:
     """Build standard `--env-file/--no-env-file` flags for work-tracking scripts."""
     if bool(no_env_file):
         return ['--no-env-file']
@@ -98,7 +99,7 @@ def build_work_tracking_env_cli_args(
     env_file: str,
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool,
-) -> list[str]:
+) -> List[str]:
     """Build standard env-related CLI flags for work-tracking scripts."""
     args = build_work_tracking_env_file_cli_args(env_file=env_file, no_env_file=no_env_file)
     args.append(
