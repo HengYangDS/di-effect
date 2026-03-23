@@ -8,9 +8,9 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md
-  - docs/ssot/planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md
-  - docs/ssot/planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md
+  - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
+  - docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
+  - docs/ssot/planning/02/03-execution-checkpoint-log-template.md
 ---
 
 # Enterprise Agentic Doc-First Cutover Plan

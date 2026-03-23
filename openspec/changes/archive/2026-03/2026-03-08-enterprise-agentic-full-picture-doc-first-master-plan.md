@@ -8,9 +8,9 @@ links:
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
 ssot_refs:
-  - docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-  - docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
+  - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+  - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
 ---
 
 # Enterprise Agentic Full Picture Doc-First Master Plan
@@ -76,9 +76,9 @@ first-principles governance coverage and explicit no-legacy cutover constraints.
 ## Evidence
 
 - New docs:
-  - `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-  - `docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md`
-  - `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
+  - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
+  - `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
+  - `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
 - Updated indexes and registries:
   - `docs/ssot/planning/02/README.md`
   - `docs/ssot/planning/README.md`

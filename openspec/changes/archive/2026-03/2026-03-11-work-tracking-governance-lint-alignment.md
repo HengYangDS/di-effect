@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
-  - docs/ssot/guides/reference/06_REPO_LAYOUT.md
+  - docs/ssot/guides/reference/runbook-registry.md
+  - docs/ssot/guides/reference/repo-layout.md
 ---
 
 # Work-Tracking Governance Lint Alignment

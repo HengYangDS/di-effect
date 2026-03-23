@@ -3,7 +3,7 @@
 - **Last Updated**: 2026-03-22
 - **Scope**: ADR index and reading guide
 - **Status**: Active
-- **Reference map**: [ADR Index](ADR_INDEX.md)
+- **Reference map**: [ADR Index](adr-index.md)
 
 Core framework design decisions (`current/ADR-NNN-*.md`).
 These cover immutability, layer boundaries, DI system, type system, concurrency, and other
@@ -99,7 +99,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 
 ## ADR Format
 
-ADRs must follow the unified structure (see [ADR Template: [English Title]](templates/ADR_TEMPLATE.md)):
+ADRs must follow the unified structure (see [ADR Template: [English Title]](templates/adr-template.md)):
 
 ```markdown
 # ADR-XXX: Title
@@ -136,17 +136,17 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 
 ## ADR Author Checklist
 
-- [ ] Update `ADR_CODE_LINKS.md` with ADR-to-code and code-to-ADR entries.
+- [ ] Update `adr-code-links.md` with ADR-to-code and code-to-ADR entries.
 - [ ] Run `python -m scripts.checks.check_adr_code_links`.
 
 ---
 
 ## Supporting ADR Artifacts
 
-- [ADR Index (di-effect-core)](ADR_INDEX.md) - ADR reading order SSOT
-- [ADR: Dependency Map - di-effect-core](ADR_DEPENDENCY_MAP.md) - ADR dependency map
-- [ADR Code Link Registry](ADR_CODE_LINKS.md) - ADR/code bidirectional link registry
-- [ADR: Audit Report - di-effect-core End State](reports/ADR_AUDIT_REPORT.md) - ADR audit report and
+- [ADR Index (di-effect-core)](adr-index.md) - ADR reading order SSOT
+- [ADR: Dependency Map - di-effect-core](adr-dependency-map.md) - ADR dependency map
+- [ADR Code Link Registry](adr-code-links.md) - ADR/code bidirectional link registry
+- [ADR: Audit Report - di-effect-core End State](reports/adr-audit-report.md) - ADR audit report and
   SSOT alignment review
 
 ---
@@ -155,11 +155,11 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 
 ### Active documents
 
-- [Implementation Roadmap](../core/05_IMPLEMENTATION_ROADMAP.md)
-- [Design Style Guide](../guides/design/01_DESIGN_STYLE_GUIDE.md)
-- [Framework Overview](../core/00_FRAMEWORK_OVERVIEW.md)
-- [Type System](../core/02_TYPE_SYSTEM.md)
-- [Implementation Reference](../core/03_IMPLEMENTATION_REFERENCE.md)
+- [Implementation Roadmap](../core/implementation-roadmap.md)
+- [Design Style Guide](../guides/design/design-style-guide.md)
+- [Framework Overview](../core/framework-overview.md)
+- [Type System](../core/type-system.md)
+- [Implementation Reference](../core/implementation-reference.md)
 
 ---
 

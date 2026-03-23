@@ -9,7 +9,7 @@
 - **Latest Version**: 1.1
 - **Scope**: di-effect-core / Core / dependency identity
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph,
 > and injector; it does not define runtime behavior or business naming conventions.
@@ -89,7 +89,7 @@ name-based keys are explicit, deterministic, and collision-safe across the entir
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

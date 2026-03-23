@@ -117,8 +117,8 @@ ssot_refs: []
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - tests/unit/di_effect_tooling/test_runtime_provider.py
 - docs/local-first-decoupling-blueprint/
-- docs/ssot/guides/reference/12_SPEC_WORKFLOW.md
-- docs/ssot/planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md
+- docs/ssot/guides/reference/spec-workflow.md
+- docs/ssot/planning/02/14-openspec-inventory-and-cutover-matrix.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/\_generated/
 - var/artifacts/work_tracking/

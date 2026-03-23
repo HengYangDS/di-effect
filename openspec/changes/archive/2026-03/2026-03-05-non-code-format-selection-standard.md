@@ -31,7 +31,7 @@ ssot_refs: []
 
 - `packages/di-effect-tooling/src/di_effect_tooling/format/policy.py`
 - `packages/di-effect-cli/src/di_effect_cli/doctor/commands/format.py`
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
 - `docs/ssot/guides/reference/01_QUICK_REFERENCE/10_FORMAT_SELECTION.md`
 - `tests/unit/di_effect_tooling/test_format_selection.py`
 - `tests/unit/di_effect_cli/test_doctor_format_command.py`

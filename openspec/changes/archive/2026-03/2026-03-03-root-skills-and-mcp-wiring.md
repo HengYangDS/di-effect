@@ -40,15 +40,15 @@ ssot_refs: []
 - `tests/unit/di_effect_tooling/test_mcp_config.py`
 - `tests/unit/scripts/test_sync_mcp_examples.py`
 - `README.md`
-- `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `docs/ssot/guides/reference/repo-layout.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
 
 ---
 
 ## Spec Delta
 
-- `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `docs/ssot/guides/reference/repo-layout.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
 
 ---
 

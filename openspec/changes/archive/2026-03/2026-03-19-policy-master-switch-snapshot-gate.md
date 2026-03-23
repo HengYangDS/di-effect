@@ -46,7 +46,7 @@ ssot_refs: []
 - scripts/run/policy/constants.py
 - tests/unit/scripts/test_run_policy.py
 - .config/env/tools/.env.tools.example
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
 
 ---
 

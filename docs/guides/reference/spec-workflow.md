@@ -1,0 +1,382 @@
+# Spec Workflow (OpenSpec)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-23
+- **Decision**: `docs/dec/08-openspec-only-sdd-toolchain.md`
+- **Reference map**: [Reference Guides Index](README.md)
+- **Back**: [Guides - Reference](README.md)
+
+---
+
+## Tool Selection
+
+**OpenSpec** is the sole Spec-Driven Development (SDD) tool in this project.
+
+- Official site: [openspec.dev](https://openspec.dev/)
+- Official repo: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
+- Official docs:
+  [getting-started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md) ·
+  [concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) ·
+  [commands](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md) ·
+  [CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) ·
+  [customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md) ·
+  [migration guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md)
+
+A previously listed competing SDD workflow (DEC-05) was **never used** and has been
+**removed** (DEC-08).
+
+---
+
+## Scope
+
+- Applies to repo-local OpenSpec surface under `openspec/`.
+- Architecture decisions live in `docs/adr/` (not in `openspec/`).
+- CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
+  AI-assistant-driven bridge.
+
+Boundary notes:
+
+1. OpenSpec official layout: `openspec/specs/` (domain-organized) and
+   `openspec/changes/` (folder-per-change).
+1. `openspec/` is the only accepted spec-delta root.
+1. Decisions are **not** part of the OpenSpec surface — they live in `docs/adr/`.
+
+Execution notes:
+
+1. OpenSpec must be invoked through CLI-first workflow.
+1. MCP/IDE integrations are bridge adapters only, not semantic owners.
+1. Repo-local checks (`check_spec_deltas`, `check_openspec_change_completeness`)
+   supplement but do not replace official tooling.
+
+---
+
+## Project Configuration
+
+The project uses `openspec/config.yaml` to customize OpenSpec behavior. This is the
+official configuration mechanism described in the
+[customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).
+
+### config.yaml
+
+```yaml
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Project: di-effect — a local-first, docs-as-code Python monorepo.
+  Tech stack: Python 3.12+, Hatch, Sphinx/MyST, Docker, GitLab CI.
+  ...
+
+rules:
+  proposal:
+    - Lead with intent and scope before technical detail.
+    - Identify affected domain specs under openspec/specs/.
+  specs:
+    - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
+  design:
+    - Required for cross-package, cross-control-plane, or runtime-contract changes.
+  tasks:
+    - Use checkbox format for trackable implementation steps.
+```
+
+**How it works:**
+
+- **`schema`**: Sets the default schema for new changes (avoids `--schema` on every command).
+- **`context`**: Injected into ALL artifact generation prompts — AI always sees project conventions.
+- **`rules`**: Per-artifact rules injected ONLY when generating that specific artifact type.
+
+### Schema Resolution Order
+
+When OpenSpec needs a schema, it checks in this order:
+
+1. CLI flag: `--schema <name>`
+2. Change metadata: `.openspec.yaml` in the change folder
+3. Project config: `openspec/config.yaml`
+4. Built-in default: `spec-driven`
+
+### Schema Customization
+
+OpenSpec supports custom schemas for teams with unique workflows. Schemas live in
+`openspec/schemas/` and are version-controlled with the project.
+
+```bash
+# Fork the built-in schema for customization
+openspec schema fork spec-driven my-workflow
+
+# Create a new schema from scratch
+openspec schema init rapid --artifacts "proposal,tasks"
+
+# Validate a custom schema
+openspec schema validate my-workflow
+
+# Check which schema resolves for a change
+openspec schema which my-workflow
+```
+
+A custom schema defines artifacts, their dependencies, templates, and AI instructions.
+See the [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md)
+for full schema.yaml structure.
+
+This project currently uses the built-in `spec-driven` schema. Custom schemas should
+only be introduced when the built-in schema is demonstrably insufficient.
+
+---
+
+## SDD Full Lifecycle
+
+OpenSpec provides the complete Spec-Driven Development lifecycle:
+
+```text
+explore ──► propose ──► apply ──► verify ──► archive
+                │
+                ▼
+        ┌── .openspec.yaml
+        ├── proposal.md
+        ├── specs/ (delta specs)
+        ├── design.md
+        └── tasks.md
+```
+
+### Slash Commands — Core Profile
+
+The default quick path:
+
+```text
+/opsx:propose ──► /opsx:apply ──► /opsx:archive
+```
+
+| Command | Purpose |
+| --- | --- |
+| `/opsx:propose <slug>` | Create change folder with proposal and initial artifacts |
+| `/opsx:apply` | Implement tasks from the active change |
+| `/opsx:archive` | Merge deltas into main specs, move change to archive |
+
+### Slash Commands — Expanded Profile
+
+For more control over artifact creation and verification:
+
+| Command | Purpose |
+| --- | --- |
+| `/opsx:explore` | Research and gather context before proposing |
+| `/opsx:new <artifact>` | Create a specific artifact (proposal, specs, design, tasks) |
+| `/opsx:continue` | Resume work on an in-progress artifact |
+| `/opsx:ff` | Fast-forward: generate all remaining artifacts |
+| `/opsx:verify` | Verify change completeness before archiving |
+| `/opsx:sync` | Sync specs after implementation changes |
+
+### CLI Reference
+
+Full CLI commands for terminal-driven workflows:
+
+```bash
+# Project setup
+openspec init                        # Initialize OpenSpec in a project
+openspec update                      # Update tools and migrate legacy files
+
+# Change management
+openspec new change <slug>           # Create new change folder
+openspec new change <slug> --all     # Create change with all artifacts
+openspec new change <slug> --schema <name>  # Use specific schema
+openspec list                        # List active changes
+openspec show <slug>                 # Show change details and artifact status
+openspec validate <slug>             # Validate artifact completeness
+openspec archive <slug>              # Archive completed change
+
+# Schema management
+openspec schema fork <base> <name>   # Fork existing schema for customization
+openspec schema init <name>          # Create new schema from scratch
+openspec schema validate <name>      # Validate custom schema definition
+openspec schema which <name>         # Show schema resolution source
+openspec schema which --all          # List all available schemas
+
+# Configuration
+openspec config profile              # Manage workflow profiles (core/expanded/custom)
+```
+
+---
+
+## Artifact Model
+
+Each change lives in its own folder under `openspec/changes/<change-name>/`:
+
+| Artifact | File | Purpose | Required |
+| --- | --- | --- | --- |
+| Metadata | `.openspec.yaml` | Schema and created date | Yes |
+| Proposal | `proposal.md` | Why and what — intent, scope, approach | Yes |
+| Tasks | `tasks.md` | Implementation checklist with checkboxes | Yes |
+| Delta Specs | `specs/**/*.md` | What's changing — ADDED/MODIFIED/REMOVED | Recommended |
+| Design | `design.md` | How — technical approach and architecture | Conditional |
+
+Artifact dependency graph (from the `spec-driven` schema):
+
+```text
+proposal (root)
+│
+├──────────────┐
+▼              ▼
+specs        design
+│              │
+└──────┬───────┘
+       ▼
+     tasks
+```
+
+Dependencies are enablers, not gates. You can skip `design` if not needed.
+
+### Change Metadata (.openspec.yaml)
+
+Every change folder must include `.openspec.yaml`:
+
+```yaml
+schema: spec-driven
+created: 2026-03-21
+```
+
+This tells OpenSpec which schema governs the change and when it was created. If
+the `schema` field is omitted, resolution falls through to `openspec/config.yaml`.
+
+### Spec Format (Domain Specs)
+
+Domain specs live at `openspec/specs/<domain>/spec.md` and use Requirements/Scenarios:
+
+```markdown
+# <Domain> Specification
+
+## Purpose
+High-level description of the domain.
+
+## Requirements
+
+### Requirement: <Name>
+The system MUST/SHALL/SHOULD <behavior>.
+
+#### Scenario: <Name>
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <expected result>
+```
+
+### Delta Spec Format
+
+Delta specs inside change folders use sections to indicate the type of change:
+
+```markdown
+# Delta for <Domain>
+
+## ADDED Requirements
+### Requirement: <Name>
+The system MUST ...
+#### Scenario: <Name>
+- GIVEN ... - WHEN ... - THEN ...
+
+## MODIFIED Requirements
+### Requirement: <Name>
+The system SHALL ... (Previously: ...)
+
+## REMOVED Requirements
+### Requirement: <Name>
+(Deprecated because ...)
+```
+
+On archive: ADDED → appended to main spec; MODIFIED → replaces existing; REMOVED → deleted.
+
+### Progressive Rigor
+
+- **Lite spec** (default): Short behavior-first requirements, clear scope/non-goals, a few
+  acceptance checks.
+- **Full spec** (higher risk): Cross-team changes, API/contract changes, migrations,
+  security/privacy concerns.
+
+Most changes should stay in Lite mode.
+
+---
+
+## Templates
+
+- `openspec/specs/template.md` — domain spec structure (Requirements/Scenarios).
+- `openspec/changes/template.md` — change folder structure, artifact templates, and
+  completeness requirements.
+
+---
+
+## Validation Gates
+
+### Automated Checks
+
+| Check | What it validates |
+| --- | --- |
+| `check_spec_deltas` | Code changes include spec artifacts; domain spec format; delta spec format; change folder has proposal.md |
+| `check_openspec_change_completeness` | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md`; advisory warning for missing `design.md` |
+| `openspec validate <slug>` | Official CLI validation of artifact completeness against schema |
+
+### Validation Rules
+
+- Domain specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
+  `#### Scenario:` sections.
+- Change folders must have `.openspec.yaml`, `proposal.md`, and `tasks.md`.
+- `design.md` is required for architecture-affecting, cross-boundary, control-plane,
+  or runtime-contract changes.
+- Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
+- `tasks.md` items use checkbox format (`- [ ]` / `- [x]`).
+
+### System Boundary Alignment
+
+This workflow stays aligned with the surrounding repository planes:
+
+1. **OpenSpec** owns proposal / delta / design / tasks / archive truth.
+2. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
+3. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions,
+   and delivery coordination.
+4. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
+
+That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing
+work-tracking or runtime responsibilities.
+
+---
+
+## Storage Rules
+
+- Project config: `openspec/config.yaml`.
+- Domain specs: `openspec/specs/<domain>/spec.md` (one per domain).
+- Active changes: `openspec/changes/<slug>/` (folder per change).
+- Archived changes: `openspec/changes/archive/<date-slug>/` (preserves full context).
+- Custom schemas: `openspec/schemas/<name>/` (if needed).
+- Decisions: `docs/adr/` (not in `openspec/`).
+
+---
+
+## MCP Bridge
+
+The `openspec` MCP server provides bridge access for AI assistants:
+
+| MCP Tool | Purpose |
+| --- | --- |
+| `openspec` | Execute OpenSpec CLI with local-first fallbacks |
+| `spec_bridge_status` | Check toolchain readiness |
+| `spec_toolchain_probe` | Run full readiness probe |
+
+Minimal verification:
+
+```powershell
+# OpenSpec CLI reachable
+openspec --help
+
+# Repo-local spec delta check reachable
+python -m scripts.checks.check_spec_deltas
+```
+
+---
+
+## References
+
+- `docs/dec/08-openspec-only-sdd-toolchain.md`
+- `docs/dec/01-open-spec-governance.md`
+- `openspec/config.yaml`
+- `openspec/specs/README.md`
+- `openspec/changes/README.md`
+- [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
+- [OpenSpec Concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)
+- [OpenSpec Commands (OPSX)](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md)
+- [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
+- [OpenSpec Customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md)
+- [OpenSpec Migration Guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md)

@@ -51,7 +51,7 @@ ssot_refs: []
 - .config/env/tools/.env.tools.example
 - scripts/checks/check_agentic_toolchain_runtime.py
 - tests/unit/scripts/test_check_agentic_toolchain_runtime.py
-- docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md
+- docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
 
 ---
 

@@ -8,10 +8,10 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md
-  - docs/ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # Work-Tracking Provider Contract Completeness Gate
@@ -49,9 +49,9 @@ cohesive policy:
 - `tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 - `.config/env/tools/.env.tools.example`
-- `docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md`
-- `docs/ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
+- `docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md`
+- `docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
 
 ---
 

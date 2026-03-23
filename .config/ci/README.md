@@ -202,7 +202,7 @@ artifacts and defaults to local CI execution (`just ci`, or
 
 ## Core Commands
 
-These templates rely on repo tooling (see `docs/guides/reference/05_RUNBOOK_REGISTRY.md`):
+These templates rely on repo tooling (see `docs/guides/reference/runbook-registry.md`):
 
 - RUN-01 (policy gates)
 - RUN-10 (tests)

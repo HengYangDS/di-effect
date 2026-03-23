@@ -10,7 +10,7 @@ links:
 ssot_refs:
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md
-  - docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md
+  - docs/ssot/guides/data-platform/spec-plan-runner.md
 ---
 
 # Runtime Tiers Naming and Opaque Gate Expansion
@@ -40,7 +40,7 @@ canonical docs that should not reintroduce opaque stage tokens.
 
 - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
 - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
-- `docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md`
+- `docs/ssot/guides/data-platform/spec-plan-runner.md`
 - `docs/ssot/_meta/registry.toml`
 - `docs/ssot/REGISTRY.md`
 - `scripts/checks/check_opaque_stage_markers.py`
@@ -56,7 +56,7 @@ canonical docs that should not reintroduce opaque stage tokens.
 - Opaque stage marker gate now includes:
   - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
   - `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
-  - `docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md`
+  - `docs/ssot/guides/data-platform/spec-plan-runner.md`
 
 ---
 
@@ -74,7 +74,7 @@ canonical docs that should not reintroduce opaque stage tokens.
   `docs/ssot/REGISTRY.md`
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
-  `docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md`
+  `docs/ssot/guides/data-platform/spec-plan-runner.md`
   `openspec/changes/active/2026-03-09-runtime-tiers-and-opaque-gate-expansion.md`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`

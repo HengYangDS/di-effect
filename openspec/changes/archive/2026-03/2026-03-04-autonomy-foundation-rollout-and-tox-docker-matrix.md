@@ -40,7 +40,7 @@ Key outcomes:
 - `tests/unit/scripts/test_cleanup_host_runtime_residue.py`
 - `tests/unit/scripts/test_run_autonomy_foundation_rollout.py`
 - `tests/unit/scripts/test_run_tox_docker_matrix.py`
-- `docs/ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md`
+- `docs/ssot/guides/reference/autonomy-foundation-rollout.md`
 - `docs/ssot/guides/reference/README.md`
 - `tools/README.md`
 - `tools/autonomy/README.md`

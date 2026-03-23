@@ -39,4 +39,4 @@ See pyproject.toml for exact requirements.
 ## Docs
 
 - `docs/README.md`
-- `docs/guides/reference/01_QUICK_REFERENCE.md`
+- `docs/guides/reference/quick-reference.md`

@@ -9,7 +9,7 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-core / Module / graph export and statistics
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage,
 > transport, and rendering are out of scope; it applies to di-effect-core.
@@ -84,7 +84,7 @@ automated tooling, and diagnostics?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

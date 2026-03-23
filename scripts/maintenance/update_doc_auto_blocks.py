@@ -265,7 +265,7 @@ def _render_status_metrics(root: Path) -> str:
     """Render status metrics summary."""
     junit = _read_junit(root / 'var/reports/tests/junit.xml')
     coverage = _read_coverage(root / 'var/reports/tests/coverage.xml')
-    adr_counts = _read_adr_counts(root / 'docs/adr/ADR_INDEX.md')
+    adr_counts = _read_adr_counts(root / 'docs/adr/adr-index.md')
     packages = _count_packages(root / 'packages')
     python_policy = _read_python_policy(root / 'pyproject.toml')
     summary = _read_summary(root / 'var/reports/tests/summary.json')

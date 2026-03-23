@@ -9,7 +9,7 @@
 - **Latest Version**: 1.6
 - **Scope**: di-effect-core / Core / map_backend
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
 > boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
@@ -91,7 +91,7 @@ ensuring stable semantics and diagnostics across environments?
 
 #### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # DocOS Control Plane Single-Source Enforcement
@@ -35,8 +35,8 @@ creates avoidable drift and conflicts with the no-legacy, single-authority princ
 
 - `scripts/run/run_docos_rollout.py`
 - `tests/unit/scripts/test_run_docos_rollout.py`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+- `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
 
 ---
 

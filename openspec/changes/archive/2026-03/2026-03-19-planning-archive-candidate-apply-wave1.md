@@ -15,9 +15,9 @@ ssot_refs: []
 ## Summary
 
 - Move full historical content for three thematic planning docs into archive path:
-  - `docs/ssot/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-  - `docs/ssot/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`
-  - `docs/ssot/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md`
+  - `docs/ssot/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md`
+  - `docs/ssot/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md`
+  - `docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md`
 - Replace original paths under `docs/ssot/planning/02/` with compact pointer docs.
 - Keep migration-window rollback by preserving original filenames as pointers.
 - Update planning index and blueprint execution/queue docs to reflect `Applied (Pointer)` state.
@@ -42,16 +42,16 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/ssot/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-- docs/ssot/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-- docs/ssot/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
-- docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-- docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-- docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+- docs/ssot/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md
+- docs/ssot/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md
+- docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 - docs/ssot/planning/02/README.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md
-- docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
+- docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md
 
 ---
 
@@ -71,9 +71,9 @@ ssot_refs: []
 
 - `git revert <commit-sha>` for this wave.
 - Or reverse move:
-  - `git mv docs/ssot/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md docs/ssot/planning/02/`
-  - `git mv docs/ssot/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md docs/ssot/planning/02/`
-  - `git mv docs/ssot/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md docs/ssot/planning/02/`
+  - `git mv docs/ssot/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md docs/ssot/planning/02/`
+  - `git mv docs/ssot/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md docs/ssot/planning/02/`
+  - `git mv docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md docs/ssot/planning/02/`
 
 ---
 
@@ -85,4 +85,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `docs/ssot/planning/00/02_ARCHIVE/`
+- `docs/ssot/planning/00/archive/`

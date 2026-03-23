@@ -12,7 +12,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
   unless an ADR explicitly moves them into core.
 - Repo hygiene and layout: follow
-  [docs/guides/reference/06_REPO_LAYOUT.md](../../docs/guides/reference/06_REPO_LAYOUT.md).
+  [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md).
 
 ---
 
@@ -35,10 +35,10 @@ If conflicts exist, obey the highest authority.
 1. [rules/agents/COORDINATION.md](./COORDINATION.md)
 1. [rules/guidelines.md](../guidelines.md)
 1. [docs/README.md](../../docs/README.md)
-1. [docs/adr/ADR_INDEX.md](../../docs/adr/ADR_INDEX.md)
-1. [docs/guides/reference/06_REPO_LAYOUT.md](../../docs/guides/reference/06_REPO_LAYOUT.md)
-1. [docs/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/guides/reference/09_AUTONOMOUS_EXECUTION.md)
-1. [docs/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/guides/reference/05_RUNBOOK_REGISTRY.md)
+1. [docs/adr/adr-index.md](../../docs/adr/adr-index.md)
+1. [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md)
+1. [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
+1. [docs/guides/reference/runbook-registry.md](../../docs/guides/reference/runbook-registry.md)
 
 ---
 
@@ -55,7 +55,7 @@ If conflicts exist, obey the highest authority.
 
 - Follow defaults and output requirements in [rules/agents/AUTONOMY.md](./AUTONOMY.md).
 - Use
-  [docs/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+  [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
   for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps, present a complete multi-phase plan for the

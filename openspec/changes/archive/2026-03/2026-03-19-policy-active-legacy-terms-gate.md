@@ -46,13 +46,13 @@ ssot_refs: []
 - scripts/run/run_policy.py
 - tests/unit/scripts/test_run_policy.py
 - .config/env/tools/.env.tools.example
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
 - docs/ssot/planning/README.md
 - docs/ssot/planning/02/README.md
-- docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-- docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-- docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-- docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+- docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 
 ---
 

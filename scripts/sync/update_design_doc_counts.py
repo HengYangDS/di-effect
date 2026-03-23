@@ -329,31 +329,31 @@ def _update_framework_overview(
     totals = counts['totals']
 
     row_counts: Dict[str, Optional[int]] = {
-        '00_FRAMEWORK_OVERVIEW.md': core_counts.get('00_FRAMEWORK_OVERVIEW.md'),
-        '01_ARCHITECTURE_LAYERS.md': core_counts.get('01_ARCHITECTURE_LAYERS.md'),
-        '02_TYPE_SYSTEM.md': core_counts.get('02_TYPE_SYSTEM.md'),
-        '03_IMPLEMENTATION_REFERENCE.md': core_counts.get('03_IMPLEMENTATION_REFERENCE.md'),
-        '04_LIFECYCLE_AND_DIAGNOSTICS.md': core_counts.get('04_LIFECYCLE_AND_DIAGNOSTICS.md'),
-        '05_IMPLEMENTATION_ROADMAP.md': core_counts.get('05_IMPLEMENTATION_ROADMAP.md'),
+        'framework-overview.md': core_counts.get('framework-overview.md'),
+        'architecture-layers.md': core_counts.get('architecture-layers.md'),
+        'type-system.md': core_counts.get('type-system.md'),
+        'implementation-reference.md': core_counts.get('implementation-reference.md'),
+        'lifecycle-and-diagnostics.md': core_counts.get('lifecycle-and-diagnostics.md'),
+        'implementation-roadmap.md': core_counts.get('implementation-roadmap.md'),
         'adr/README.md': totals['adr_readme_lines'],
         'planning/README.md': totals['planning_readme_lines'],
     }
 
     patterns = [
-        (('| [Framework Overview](00_FRAMEWORK_OVERVIEW.md)',), '00_FRAMEWORK_OVERVIEW.md'),
-        (('| [Architecture Layers](01_ARCHITECTURE_LAYERS.md)',), '01_ARCHITECTURE_LAYERS.md'),
-        (('| [Type System](02_TYPE_SYSTEM.md)',), '02_TYPE_SYSTEM.md'),
+        (('| [Framework Overview](framework-overview.md)',), 'framework-overview.md'),
+        (('| [Architecture Layers](architecture-layers.md)',), 'architecture-layers.md'),
+        (('| [Type System](type-system.md)',), 'type-system.md'),
         (
-            ('| [Implementation Reference](03_IMPLEMENTATION_REFERENCE.md)',),
-            '03_IMPLEMENTATION_REFERENCE.md',
+            ('| [Implementation Reference](implementation-reference.md)',),
+            'implementation-reference.md',
         ),
         (
-            ('| [Lifecycle and Diagnostics](04_LIFECYCLE_AND_DIAGNOSTICS.md)',),
-            '04_LIFECYCLE_AND_DIAGNOSTICS.md',
+            ('| [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md)',),
+            'lifecycle-and-diagnostics.md',
         ),
         (
-            ('| [Implementation Roadmap](05_IMPLEMENTATION_ROADMAP.md)',),
-            '05_IMPLEMENTATION_ROADMAP.md',
+            ('| [Implementation Roadmap](implementation-roadmap.md)',),
+            'implementation-roadmap.md',
         ),
         (('| [Architecture Decision Records (ADR)](../adr/README.md)',), 'adr/README.md'),
         (('| [Planning Directory](../planning/README.md)',), 'planning/README.md'),
@@ -462,7 +462,7 @@ def _run(args: SimpleNamespace) -> int:
 
     readme_changed = _update_readme(final_dir / 'README.md', counts, write=not args.check)
     overview_changed = _update_framework_overview(
-        core_dir / '00_FRAMEWORK_OVERVIEW.md', counts, write=not args.check
+        core_dir / 'framework-overview.md', counts, write=not args.check
     )
 
     emit_line('Updated counts:')

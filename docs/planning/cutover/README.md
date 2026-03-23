@@ -19,8 +19,8 @@ This directory contains earlier-stage planning documents and currently includes 
 For current execution contracts, use these authoritative sources first:
 
 - `docs/operations/blueprint/`
-- `docs/guides/reference/12_SPEC_WORKFLOW.md`
-- `docs/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md` (deprecation boundary and migration constraints)
+- `docs/guides/reference/spec-workflow.md`
+- `docs/guides/reference/legacy-control-plane-unified-baseline.md` (deprecation boundary and migration constraints)
 
 Legacy terms found in this folder (for example `legacy task orchestrator`, `legacy parallel spec runner`, `legacy goal synthesis adapter`) are treated as:
 
@@ -36,10 +36,10 @@ This table is the active mapping baseline for the current pruning wave.
 
 | Legacy File Name                                       | Final Location in This Section                                          | Current Authority                                      | Final Status         |
 | ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------ | -------------------- |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `../00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
-| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `../00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
+| `04-enterprise-agentic-full-picture-blueprint.md`      | `../00/archive/04-enterprise-agentic-full-picture-blueprint.md`      | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
+| `07-enterprise-agentic-master-execution-plan.md`       | `../00/archive/07-enterprise-agentic-master-execution-plan.md`       | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
+| `10-authority-lock-gitlab-single-master-plan.md`       | `../00/archive/10-authority-lock-gitlab-single-master-plan.md`       | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
+| `13-information-architecture-canonicalization-plan.md` | `../00/archive/13-information-architecture-canonicalization-plan.md` | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
 The migration-window pointer files have been removed from `planning/02`; only archive copies remain.
 
@@ -48,30 +48,30 @@ The migration-window pointer files have been removed from `planning/02`; only ar
 ## Documents
 
 - Canonical single-entry master plan:
-  - [Target End State Perfect Design](../../../operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+  - [Target End State Perfect Design](../../../operations/blueprint/02-target-end-state-perfect-design.md)
 - Required execution companions:
-  - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
-  - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
-  - [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
-  - [Archive: Information Architecture Canonicalization Plan](../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)
+  - [Unattended Execution Full Roadmap](06-unattended-execution-full-roadmap.md)
+  - [Cutover Stage Orchestration Protocol](12-cutover-stage-orchestration-protocol.md)
+  - [Agentic Toolchain Runtime Stack](08-agentic-toolchain-runtime-stack.md)
+  - [Archive: Information Architecture Canonicalization Plan](../00/archive/13-information-architecture-canonicalization-plan.md)
 
 Full document set:
 
-- [Enterprise Agentic Platform Cutover Playbook](01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md)
-- [Cross-Dialog Continuity Protocol](02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md)
-- [Execution Checkpoint Log Template](03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md)
-- [Toolchain Integration and Replacement Matrix](05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md)
-- [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
-- [Agentic Toolchain Runtime Stack](08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md)
-- [Provider Readiness Boundary Productionization Plan](09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md)
-- [Provider-Authority Acceptance Gate Catalog](11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md)
-- [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)
-- [OpenSpec Inventory and Cutover Matrix](14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md)
-- [Operational Closeout Pilot Checklist And Dry-Run](15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md)
+- [Enterprise Agentic Platform Cutover Playbook](01-enterprise-agentic-platform-cutover-playbook.md)
+- [Cross-Dialog Continuity Protocol](02-cross-dialog-continuity-protocol.md)
+- [Execution Checkpoint Log Template](03-execution-checkpoint-log-template.md)
+- [Toolchain Integration and Replacement Matrix](05-toolchain-integration-and-replacement-matrix.md)
+- [Unattended Execution Full Roadmap](06-unattended-execution-full-roadmap.md)
+- [Agentic Toolchain Runtime Stack](08-agentic-toolchain-runtime-stack.md)
+- [Provider Readiness Boundary Productionization Plan](09-provider-readiness-boundary-productionization-plan.md)
+- [Provider-Authority Acceptance Gate Catalog](11-provider-authority-acceptance-gate-catalog.md)
+- [Cutover Stage Orchestration Protocol](12-cutover-stage-orchestration-protocol.md)
+- [OpenSpec Inventory and Cutover Matrix](14-openspec-inventory-and-cutover-matrix.md)
+- [Operational Closeout Pilot Checklist And Dry-Run](15-operational-closeout-pilot-checklist-and-dry-run.md)
 
 Archived full-content copies (finalized):
 
-- [Archive: Master Execution Plan](../00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md)
-- [Archive: Full Picture Blueprint](../00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md)
-- [Archive: Authority Lock Single-Master Plan](../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md)
-- [Archive: Information Architecture Canonicalization Plan](../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md)
+- [Archive: Master Execution Plan](../00/archive/07-enterprise-agentic-master-execution-plan.md)
+- [Archive: Full Picture Blueprint](../00/archive/04-enterprise-agentic-full-picture-blueprint.md)
+- [Archive: Authority Lock Single-Master Plan](../00/archive/10-authority-lock-gitlab-single-master-plan.md)
+- [Archive: Information Architecture Canonicalization Plan](../00/archive/13-information-architecture-canonicalization-plan.md)

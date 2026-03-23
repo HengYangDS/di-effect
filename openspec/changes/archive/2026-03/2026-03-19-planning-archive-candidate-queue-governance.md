@@ -14,7 +14,7 @@ ssot_refs: []
 
 ## Summary
 
-- Add `docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`.
+- Add `docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md`.
 - Define candidate scope (`04/10/13`) and deferred anchor (`07`) with queue states.
 - Define batch execution template: `precheck -> dry-run -> apply -> validate -> release`.
 - Update blueprint index and execution status docs with queue reference.
@@ -37,10 +37,10 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md
+- docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md
 - docs/local-first-decoupling-blueprint/README.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
 
 ---
 
@@ -70,4 +70,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`
+- `docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md`

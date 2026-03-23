@@ -70,9 +70,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report: `docs/guides/reference/08_CODE_QUALITY_REPORT.md`
+- Code quality report: `docs/guides/reference/code-quality-report.md`
 - Benchmark guide: `tests/benchmarks/README.md`
-- Migration guide: `docs/guides/usage/02_MIGRATION_GUIDE.md`
+- Migration guide: `docs/guides/usage/migration-guide.md`
 
 ### Added (v0.3.0 specific)
 

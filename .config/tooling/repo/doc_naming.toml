@@ -1,25 +1,52 @@
 # ============================================================================
 # Doc Naming Policy
 # ============================================================================
+#
+# Naming convention: lowercase-kebab-case
+#
+# Categories:
+#   general  — lowercase-kebab-case (e.g. framework-overview.md)
+#   ordered  — NN-lowercase-kebab (e.g. 01-executive-intent.md)
+#   adr      — ADR-NNN-UPPER-KEBAB (e.g. ADR-001-IMMUTABILITY.md)
+#   readme   — README.md only
+#
+# Ordered files (NN- prefix) are allowed ONLY in directories that require
+# explicit reading order: dec/, blueprint/, planning/ subdirs,
+# adr/reports/adr-audit-report/.
+#
+# Forbidden patterns:
+#   NN_UPPER_SNAKE.md  (old style)
+#   UPPER_SNAKE.md     (except README.md and ADR-NNN-*)
 
 [meta]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-23"
 
 [patterns]
-name = "^\\d{2}_[A-Z0-9][A-Z0-9_]*\\.md$"
+# General docs: lowercase-kebab-case
+general = "^[a-z][a-z0-9-]*\\.md$"
+# Ordered docs: NN-lowercase-kebab
+ordered = "^\\d{2}-[a-z][a-z0-9-]*\\.md$"
+# ADR: ADR-NNN-TITLE.md (uppercase allowed in ADR names)
 adr = "^ADR-\\d{3}-[A-Z0-9_-]+\\.md$"
-double_prefix = "^\\d{2}_\\d{2}_"
+# Forbidden: old NN_UPPER style
+forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
-root = ["README.md", "NOTICE.md", "REGISTRY.md"]
-adr = [
-  "README.md",
-  "ADR_TEMPLATE.md",
-  "ADR_INDEX.md",
-  "ADR_DEPENDENCY_MAP.md",
-  "ADR_AUDIT_REPORT.md",
-  "ADR_CODE_LINKS.md",
-  "APPENDIX.md",
+# Files exempt from all naming rules
+exempt = ["README.md"]
+# Directories where NN- ordered prefix is allowed
+ordered_dirs = [
+  "dec",
+  "blueprint",
+  "adr-audit-report",
+  "ecosystem-plan",
+  "archive",
+  "ir-execution-plan",
+  "cutover",
+  "ecosystem",
+  "ir",
 ]
+# Directories exempt from naming checks entirely
+exempt_dirs = ["_generated"]

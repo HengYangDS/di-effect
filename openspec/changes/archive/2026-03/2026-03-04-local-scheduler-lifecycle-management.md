@@ -42,8 +42,8 @@ Key outcomes:
 - `tests/unit/scripts/test_manage_local_scheduler.py`
 - `tests/unit/scripts/test_audit_process_lifecycle.py`
 - `scripts/README.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
 
 ---
 

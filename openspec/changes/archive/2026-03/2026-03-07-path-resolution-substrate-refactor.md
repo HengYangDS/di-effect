@@ -144,7 +144,7 @@ ssot_refs: []
 - `python -m scripts.run.run_policy --mode full`
 - `python scripts/generate/generate_governance_mapping.py --check`
 - `python -m scripts.run.run_markdown_format --include-ssot`
-  `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md scripts/README.md`
+  `docs/ssot/guides/reference/temporal-migration-playbook.md scripts/README.md`
 
 ---
 

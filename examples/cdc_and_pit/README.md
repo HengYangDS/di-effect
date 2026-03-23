@@ -758,7 +758,7 @@ except Exception as e:
 ### Documentation:
 
 - `examples/REFERENCE.md` - Quick reference for CDC/PIT patterns
-- `docs/ssot/adr/ADR_INDEX.md` - PIT semantics design decisions
+- `docs/ssot/adr/adr-index.md` - PIT semantics design decisions
 
 ### Related Examples:
 

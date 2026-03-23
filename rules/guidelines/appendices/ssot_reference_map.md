@@ -11,14 +11,14 @@ points to the domain map (or the parent document for split sections).
 
 - SSOT root: `docs/`
 - ADR-032 Compatibility Base Boundary: `docs/adr/current/\1.md`
-- Package Metadata Policy: `docs/guides/reference/07_PACKAGE_METADATA_POLICY.md`
-- CLI Config Precedence: `docs/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
-- Runbook Registry: `docs/guides/reference/05_RUNBOOK_REGISTRY.md`
+- Package Metadata Policy: `docs/guides/reference/package-metadata-policy.md`
+- CLI Config Precedence: `docs/guides/reference/cli-config-precedence.md`
+- Runbook Registry: `docs/guides/reference/runbook-registry.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
 - Autonomy defaults registry: `rules/agents/AUTONOMY.md`
-- Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/01_ECOSYSTEM_PLAN.md`
+- Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/01-ecosystem-plan.md`
 - REGISTRY: `docs/operations/registry-guide.md`
-- Design Style Guide: `docs/guides/design/01_DESIGN_STYLE_GUIDE.md`
+- Design Style Guide: `docs/guides/design/design-style-guide.md`
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`
 
 ### Key Policy Details (Project-Specific)

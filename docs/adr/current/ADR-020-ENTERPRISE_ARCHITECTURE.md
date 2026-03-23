@@ -9,7 +9,7 @@
 - **Latest Version**: 1.7
 - **Scope**: di-effect-core / Global / ecosystem
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines ecosystem layering and package boundaries; core semantics
 > are unaffected; it applies to di-effect-core.
@@ -90,7 +90,7 @@ dependency-robust while extensions remain discoverable and governed?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---
@@ -170,8 +170,8 @@ This ADR defines which budgets apply.
   dependencies.
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
   packages for large integrations.
-- Keep app-layer minimization patterns aligned with `guides/usage/03_ENTERPRISE_POSITIONING.md`
-  (Section 9) and `guides/usage/01_CODE_EXAMPLES.md`; do not add facades or implicit scanning.
+- Keep app-layer minimization patterns aligned with `guides/usage/enterprise-positioning.md`
+  (Section 9) and `guides/usage/code-examples.md`; do not add facades or implicit scanning.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -437,7 +437,7 @@ Notes:
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
   extension index.
-- See [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/01_ECOSYSTEM_PLAN.md) for the full
+- See [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/01-ecosystem-plan.md) for the full
   package panorama.
 
 #### Compatibility Matrix Sketch - Illustrative Only

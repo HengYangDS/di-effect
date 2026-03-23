@@ -41,7 +41,7 @@ Key outcomes:
 - `tests/unit/scripts/test_manage_autonomy_service.py`
 - `tests/unit/scripts/test_schedule_autonomous_evolve.py`
 - `scripts/README.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 - `justfile`
 
 ---

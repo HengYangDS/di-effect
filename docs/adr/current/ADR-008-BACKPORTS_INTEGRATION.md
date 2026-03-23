@@ -9,7 +9,7 @@
 - **Latest Version**: 3.10
 - **Scope**: di-effect-core / Module / runtime backports
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR covers runtime stdlib and feature backports for di-effect-core;
 > typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
@@ -112,7 +112,7 @@ consistent, and maintainable way across Python 3.6+?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

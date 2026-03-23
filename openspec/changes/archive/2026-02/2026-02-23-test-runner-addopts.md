@@ -28,13 +28,13 @@ ssot_refs: []
 ## Impacted Modules
 
 - `scripts/run/run_tests.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 
 ## Spec Delta
 
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

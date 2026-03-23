@@ -1,22 +1,20 @@
 """Tests for doc naming policy helpers."""
-
 # ============================================================================
 # Imports
 # ============================================================================
-
 import importlib
-
 from di_effect_tooling.repo import doc_naming_policy
-
 # ============================================================================
 # Tests
 # ============================================================================
-
-
 def test_defaults_are_loaded():
-    assert doc_naming_policy.DOC_NAMING_NAME_PATTERN.startswith('^\\d{2}_')
-    assert 'README.md' in doc_naming_policy.DOC_NAMING_ROOT_ALLOW_FILES
-    assert 'ADR_TEMPLATE.md' in doc_naming_policy.DOC_NAMING_ADR_ALLOW_FILES
+    assert doc_naming_policy.DOC_NAMING_GENERAL_PATTERN.startswith('^[a-z]')
+    assert 'README.md' in doc_naming_policy.DOC_NAMING_EXEMPT_FILES
+    assert isinstance(doc_naming_policy.DOC_NAMING_ORDERED_DIRS, tuple)
+    assert len(doc_naming_policy.DOC_NAMING_ORDERED_DIRS) > 0
+    # Legacy aliases still work
+    assert doc_naming_policy.DOC_NAMING_NAME_PATTERN == doc_naming_policy.DOC_NAMING_GENERAL_PATTERN
+    assert doc_naming_policy.DOC_NAMING_ROOT_ALLOW_FILES == doc_naming_policy.DOC_NAMING_EXEMPT_FILES
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -25,27 +23,25 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         '\n'.join(
             [
                 '[patterns]',
-                'name = "^DOC_[A-Z]+\\\\.md$"',
-                'adr = "^ADR-[0-9]+-[A-Z]+\\\\.md$"',
-                'double_prefix = "^DOC_DOC_"',
+                'general = "^[a-z][a-z0-9-]*\\\\.md$"',
+                'ordered = "^\\\\d{2}-[a-z][a-z0-9-]*\\\\.md$"',
+                'adr = "^ADR-\\\\d{3}-[A-Z0-9_-]+\\\\.md$"',
+                'forbidden = "^\\\\d{2}_[A-Z]"',
                 '',
                 '[allow]',
-                'root = ["README.md", "INDEX.md"]',
-                'adr = ["README.md", "ADR_INDEX.md"]',
+                'exempt = ["README.md"]',
+                'ordered_dirs = ["dec", "blueprint"]',
             ]
         )
         + '\n',
         encoding='utf-8',
     )
-
     monkeypatch.setenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_naming_policy)
     try:
-        assert module.DOC_NAMING_NAME_PATTERN == '^DOC_[A-Z]+\\.md$'
-        assert module.DOC_NAMING_ADR_PATTERN == '^ADR-[0-9]+-[A-Z]+\\.md$'
-        assert module.DOC_NAMING_DOUBLE_PREFIX_PATTERN == '^DOC_DOC_'
-        assert module.DOC_NAMING_ROOT_ALLOW_FILES == ('README.md', 'INDEX.md')
-        assert module.DOC_NAMING_ADR_ALLOW_FILES == ('README.md', 'ADR_INDEX.md')
+        assert module.DOC_NAMING_GENERAL_PATTERN == '^[a-z][a-z0-9-]*\\.md$'
+        assert module.DOC_NAMING_EXEMPT_FILES == ('README.md',)
+        assert module.DOC_NAMING_ORDERED_DIRS == ('dec', 'blueprint')
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', raising=False)
         importlib.reload(module)

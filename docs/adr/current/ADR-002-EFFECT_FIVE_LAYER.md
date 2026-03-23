@@ -9,7 +9,7 @@
 - **Latest Version**: 3.5
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime
 > execution; business code and plugins are out of scope; it applies to di-effect-core.
@@ -98,7 +98,7 @@ enabling enterprise-grade extension and runtime orchestration?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

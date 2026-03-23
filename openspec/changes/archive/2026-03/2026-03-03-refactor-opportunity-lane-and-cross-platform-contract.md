@@ -35,7 +35,7 @@ ssot_refs: []
 - `scripts/maintenance/run_destructive_refactor_lane.py`
 - `scripts/maintenance/autonomous_evolve.py`
 - `scripts/run/run_policy.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

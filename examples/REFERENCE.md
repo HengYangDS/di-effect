@@ -387,7 +387,7 @@ result = effect.run(context)
 1. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
 1. **Read docstrings**: Each file has detailed module and function documentation
 1. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
-1. **Review ADRs**: Architecture decisions at `docs/ssot/adr/ADR_INDEX.md`
+1. **Review ADRs**: Architecture decisions at `docs/ssot/adr/adr-index.md`
 
 ---
 

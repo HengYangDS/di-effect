@@ -64,7 +64,7 @@ ssot_refs: []
 - tests/unit/di_effect_compat/test_metadata.py
 - tests/unit/di_effect_compat/test_zoneinfo.py
 - tests/unit/di_effect_stdlib/test_logging_formatting.py
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 - .config/ci/github-actions.yml.template
 - .config/ci/gitlab-ci.yml.template
 - .config/ci/README.md

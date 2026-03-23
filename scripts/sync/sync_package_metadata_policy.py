@@ -37,7 +37,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-DOC_PATH = Path('docs/guides/reference/07_PACKAGE_METADATA_POLICY.md')
+DOC_PATH = Path('docs/guides/reference/package-metadata-policy.md')
 SHARED_START = '<!-- extras-shared:start -->'
 SHARED_END = '<!-- extras-shared:end -->'
 PER_PACKAGE_START = '<!-- extras-per-package:start -->'

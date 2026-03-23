@@ -1,6 +1,6 @@
 """Doc naming policy helpers.
 
-Responsibility: Load SSOT naming patterns and allowlists from policy TOML.
+Responsibility: Load naming patterns and allowlists from policy TOML.
 Usage: Import constants in doc naming checks.
 Boundary: Parse policy file with strict validation.
 """
@@ -23,11 +23,13 @@ __all__ = [
     'DOC_NAMING_POLICY_DEFAULT_PATH',
     'DOC_NAMING_POLICY_ENV',
     'DOC_NAMING_POLICY_PATH',
-    'DOC_NAMING_ADR_ALLOW_FILES',
+    'DOC_NAMING_GENERAL_PATTERN',
+    'DOC_NAMING_ORDERED_PATTERN',
     'DOC_NAMING_ADR_PATTERN',
-    'DOC_NAMING_DOUBLE_PREFIX_PATTERN',
-    'DOC_NAMING_NAME_PATTERN',
-    'DOC_NAMING_ROOT_ALLOW_FILES',
+    'DOC_NAMING_FORBIDDEN_PATTERN',
+    'DOC_NAMING_EXEMPT_FILES',
+    'DOC_NAMING_ORDERED_DIRS',
+    'DOC_NAMING_EXEMPT_DIRS',
 ]
 
 # ============================================================================
@@ -38,11 +40,19 @@ DOC_NAMING_POLICY_ENV = 'DI_EFFECT_DOC_NAMING_POLICY_PATH'
 DOC_NAMING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_naming.toml')
 DOC_NAMING_POLICY_PATH = DOC_NAMING_POLICY_DEFAULT_PATH.as_posix()
 
-DOC_NAMING_NAME_PATTERN: object
-DOC_NAMING_ADR_PATTERN: object
-DOC_NAMING_DOUBLE_PREFIX_PATTERN: object
-DOC_NAMING_ROOT_ALLOW_FILES: object
-DOC_NAMING_ADR_ALLOW_FILES: object
+DOC_NAMING_GENERAL_PATTERN: str
+DOC_NAMING_ORDERED_PATTERN: str
+DOC_NAMING_ADR_PATTERN: str
+DOC_NAMING_FORBIDDEN_PATTERN: str
+DOC_NAMING_EXEMPT_FILES: Tuple[str, ...]
+DOC_NAMING_ORDERED_DIRS: Tuple[str, ...]
+DOC_NAMING_EXEMPT_DIRS: Tuple[str, ...]
+
+# Keep legacy aliases for backward compat
+DOC_NAMING_NAME_PATTERN: str
+DOC_NAMING_DOUBLE_PREFIX_PATTERN: str
+DOC_NAMING_ROOT_ALLOW_FILES: Tuple[str, ...]
+DOC_NAMING_ADR_ALLOW_FILES: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers
@@ -73,20 +83,34 @@ def _as_pattern(raw: object) -> str:
 
 
 def _apply_payload(payload: dict) -> None:
-    global DOC_NAMING_NAME_PATTERN  # noqa: PLW0603
+    global DOC_NAMING_GENERAL_PATTERN  # noqa: PLW0603
+    global DOC_NAMING_ORDERED_PATTERN  # noqa: PLW0603
     global DOC_NAMING_ADR_PATTERN  # noqa: PLW0603
+    global DOC_NAMING_FORBIDDEN_PATTERN  # noqa: PLW0603
+    global DOC_NAMING_EXEMPT_FILES  # noqa: PLW0603
+    global DOC_NAMING_ORDERED_DIRS  # noqa: PLW0603
+    global DOC_NAMING_EXEMPT_DIRS  # noqa: PLW0603
+    global DOC_NAMING_NAME_PATTERN  # noqa: PLW0603
     global DOC_NAMING_DOUBLE_PREFIX_PATTERN  # noqa: PLW0603
     global DOC_NAMING_ROOT_ALLOW_FILES  # noqa: PLW0603
     global DOC_NAMING_ADR_ALLOW_FILES  # noqa: PLW0603
 
     patterns = payload['patterns']
-    DOC_NAMING_NAME_PATTERN = _as_pattern(patterns['name'])
+    DOC_NAMING_GENERAL_PATTERN = _as_pattern(patterns['general'])
+    DOC_NAMING_ORDERED_PATTERN = _as_pattern(patterns['ordered'])
     DOC_NAMING_ADR_PATTERN = _as_pattern(patterns['adr'])
-    DOC_NAMING_DOUBLE_PREFIX_PATTERN = _as_pattern(patterns['double_prefix'])
+    DOC_NAMING_FORBIDDEN_PATTERN = _as_pattern(patterns['forbidden'])
 
     allow = payload['allow']
-    DOC_NAMING_ROOT_ALLOW_FILES = _as_string_tuple(allow['root'])
-    DOC_NAMING_ADR_ALLOW_FILES = _as_string_tuple(allow['adr'])
+    DOC_NAMING_EXEMPT_FILES = _as_string_tuple(allow['exempt'])
+    DOC_NAMING_ORDERED_DIRS = _as_string_tuple(allow['ordered_dirs'])
+    DOC_NAMING_EXEMPT_DIRS = _as_string_tuple(allow.get('exempt_dirs', []))
+
+    # Legacy aliases
+    DOC_NAMING_NAME_PATTERN = DOC_NAMING_GENERAL_PATTERN
+    DOC_NAMING_DOUBLE_PREFIX_PATTERN = DOC_NAMING_FORBIDDEN_PATTERN
+    DOC_NAMING_ROOT_ALLOW_FILES = DOC_NAMING_EXEMPT_FILES
+    DOC_NAMING_ADR_ALLOW_FILES = DOC_NAMING_EXEMPT_FILES
 
 
 # ============================================================================

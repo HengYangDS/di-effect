@@ -39,7 +39,7 @@ architecture/analysis runners in the runbook.
 - scripts/
 - .config/
 - pyproject.toml
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 
 ---
 

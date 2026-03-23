@@ -1,0 +1,17 @@
+# Versioning and Release
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../01-ecosystem-plan.md)
+
+Recommended approach:
+
+- Unified version across packages in early phases.
+- Allow independent versions after stability.
+
+Release flow:
+
+1. Lint and type check per package.
+1. Unit tests per package.
+1. Integration tests for tier 3+ packages.
+1. Publish core first, then extensions.

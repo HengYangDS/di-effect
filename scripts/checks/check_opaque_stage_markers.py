@@ -23,14 +23,14 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
-    'docs/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
-    'docs/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md',
-    'docs/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',
-    'docs/guides/reference/05_RUNBOOK_REGISTRY.md',
-    'docs/architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md',
-    'docs/guides/data-platform/13_SPEC_PLAN_RUNNER.md',
-    'docs/planning/ecosystem/04_FULL_PICTURE_PROGRESS.md',
-    'docs/planning/ir/01_IR_EXECUTION_PLAN.md',
+    'docs/guides/reference/repo-governance-operating-model.md',
+    'docs/guides/reference/repo-governance-executive-brief.md',
+    'docs/guides/reference/docker-first-runtime-governance-roadmap.md',
+    'docs/guides/reference/runbook-registry.md',
+    'docs/architecture/lifecycle-and-diagnostics.md',
+    'docs/guides/data-platform/spec-plan-runner.md',
+    'docs/planning/ecosystem/04-full-picture-progress.md',
+    'docs/planning/ir/01-ir-execution-plan.md',
     'docs/planning/ir/01_IR_EXECUTION_PLAN',
     'docs/planning/02',
 )

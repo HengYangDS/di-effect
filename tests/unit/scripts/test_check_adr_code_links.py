@@ -25,7 +25,7 @@ def _write(path: Path, content: str) -> None:
 
 def test_validate_registry_passes_for_symmetric_mapping(tmp_path):
     adr_root = tmp_path / 'docs' / 'ssot' / 'adr'
-    registry = adr_root / 'ADR_CODE_LINKS.md'
+    registry = adr_root / 'adr-code-links.md'
     code_path = tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core'
     code_path.mkdir(parents=True)
     _write(adr_root / 'ADR-002-EFFECT_FIVE_LAYER.md', '# ADR-002\n')
@@ -54,7 +54,7 @@ def test_validate_registry_passes_for_symmetric_mapping(tmp_path):
 
 def test_validate_registry_reports_missing_reverse_mapping(tmp_path):
     adr_root = tmp_path / 'docs' / 'ssot' / 'adr'
-    registry = adr_root / 'ADR_CODE_LINKS.md'
+    registry = adr_root / 'adr-code-links.md'
     code_path = tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core' / 'injector'
     code_path.mkdir(parents=True)
     _write(adr_root / 'ADR-010-ASYNC_PROCESSING.md', '# ADR-010\n')

@@ -8,11 +8,11 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-  - docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
+  - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---
 
 # Agentic Toolchain Docker Runtime Integration
@@ -50,11 +50,11 @@ gate contract checks.
 - `tests/unit/scripts/test_check_agentic_toolchain_runtime.py`
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 - `docs/ssot/planning/02/README.md`
-- `docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
-- `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
+- `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+- `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
+- `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
+- `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
 - `docs/ssot/REGISTRY.md`
 - `docs/ssot/_meta/registry.toml`
 
@@ -77,7 +77,7 @@ gate contract checks.
   `python -m scripts.checks.check_agentic_toolchain_runtime`.
 - Added rollout stage enforcement step for agentic runtime contract in `runtime_enforcement`.
 - Added planning SSOT runtime document:
-  `08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md` and registered it as `DOC-PLAN-053`.
+  `08-agentic-toolchain-runtime-stack.md` and registered it as `DOC-PLAN-053`.
 
 ---
 
@@ -97,22 +97,22 @@ gate contract checks.
 - `python -m scripts.run.run_markdown_format --check`
   `docs/ssot/REGISTRY.md`
   `docs/ssot/planning/02/README.md`
-  `docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md`
-  `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-  `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
-  `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-  `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
+  `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
+  `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+  `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
+  `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
+  `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
   `openspec/changes/active/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
 - `python -m scripts.run.run_doc_checks_fast`
   `docs/ssot/planning/02/README.md`
-  `docs/ssot/planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md`
-  `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-  `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
-  `docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md`
-  `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
+  `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
+  `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+  `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
+  `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
+  `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
   `docs/ssot/REGISTRY.md`
   `openspec/changes/active/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`

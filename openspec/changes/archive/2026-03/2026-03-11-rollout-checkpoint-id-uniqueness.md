@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
-  - docs/ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # Rollout Checkpoint ID Uniqueness

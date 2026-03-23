@@ -9,7 +9,7 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / optional dependency management
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the optional dependency resolution module for
 > di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
@@ -105,7 +105,7 @@ deterministic behavior, version validation, thread safety, and observability?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

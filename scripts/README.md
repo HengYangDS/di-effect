@@ -2,9 +2,9 @@
 
 Repository automation and validation scripts.
 
-- **Reference map**: [Runbook Registry](../docs/guides/reference/05_RUNBOOK_REGISTRY.md)
+- **Reference map**: [Runbook Registry](../docs/guides/reference/runbook-registry.md)
 
-Canonical invocation forms live in docs/guides/reference/05_RUNBOOK_REGISTRY.md. Items without
+Canonical invocation forms live in docs/guides/reference/runbook-registry.md. Items without
 IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 Migration note (2026-03-17):
@@ -14,8 +14,8 @@ Migration note (2026-03-17):
 1. During migration, prefer provider-neutral wording and route new automation through adapter ports
    rather than direct legacy task APIs.
 1. Authority references:
-   `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
-   `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.
+   `docs/operations/blueprint/03-implementation-program-and-legacy-erasure.md` and
+   `docs/operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md`.
 
 ## Environment + maintenance
 

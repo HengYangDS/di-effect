@@ -51,7 +51,7 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
-    index: str = typer.Option('docs/adr/ADR_INDEX.md', '--index', help='ADR index path.'),
+    index: str = typer.Option('docs/adr/adr-index.md', '--index', help='ADR index path.'),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,

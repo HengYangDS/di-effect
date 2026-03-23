@@ -41,9 +41,9 @@ ssot_refs: []
 - `tests/unit/di_effect_orchestration/test_export_helpers.py`
 - `tests/unit/di_effect_orchestration/test_export_contract.py`
 - `tests/snapshots/unit/di_effect_orchestration/test_export_contract/export_payload_contract.json`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md`
-- `docs/ssot/guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/planning/01/01-ir-execution-plan.md`
+- `docs/ssot/guides/data-platform/ir-execution-architecture.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

@@ -44,7 +44,7 @@ def _write_runtime_contract_files(tmp_path: Path) -> None:
         encoding='utf-8',
     )
 
-    runtime_doc = tmp_path / 'docs/planning/cutover/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md'
+    runtime_doc = tmp_path / 'docs/planning/cutover/08-agentic-toolchain-runtime-stack.md'
     runtime_doc.parent.mkdir(parents=True, exist_ok=True)
     runtime_doc.write_text('# Runtime\n', encoding='utf-8')
 

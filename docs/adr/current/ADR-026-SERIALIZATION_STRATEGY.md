@@ -9,7 +9,7 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Module / serde
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the serialization strategy for the serde module,
 > including evaluation of third-party serializers; it does not define API schema validation or
@@ -102,7 +102,7 @@ integrated without violating core guarantees?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

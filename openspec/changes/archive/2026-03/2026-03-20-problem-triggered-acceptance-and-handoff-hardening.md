@@ -46,8 +46,8 @@ ssot_refs: []
 - tests/unit/scripts/test_run_problem_triggered_acceptance.py
 - tests/unit/scripts/test_capture_rollout_checkpoint.py
 - tests/unit/scripts/test_run_cutover_stage_rollout.py
-- docs/local-first-decoupling-blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
+- docs/local-first-decoupling-blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
 - docs/local-first-decoupling-blueprint/README.md
 
 ---

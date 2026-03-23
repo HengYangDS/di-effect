@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0006-enterprise-agentic-control-plane.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-  - docs/local-first-decoupling-blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN.md
+  - docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+  - docs/local-first-decoupling-blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md
 ---
 
 # Handoff Recovery Contract Gate

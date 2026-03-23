@@ -9,7 +9,7 @@
 - **Latest Version**: 2.0
 - **Scope**: di-effect-core / Core / capability absorption
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities
 > into core contracts only; no new runtime layer is introduced.
@@ -86,7 +86,7 @@ facade and keeping a single, explicit runtime surface?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

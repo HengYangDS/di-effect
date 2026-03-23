@@ -9,7 +9,7 @@
 - **Latest Version**: 1.5
 - **Scope**: di-effect-core / Modules / result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines non-core Result combinators and optional ergonomics;
 > Result core semantics remain governed by ADR-023.
@@ -92,7 +92,7 @@ explicit boundaries, and low cognitive load for enterprise teams?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

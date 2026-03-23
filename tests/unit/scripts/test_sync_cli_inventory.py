@@ -15,7 +15,7 @@ from scripts.sync import sync_cli_inventory
 
 
 def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
-    runbook = Path('docs/guides/reference/05_RUNBOOK_REGISTRY.md')
+    runbook = Path('docs/guides/reference/runbook-registry.md')
     content = (
         '# Runbook Registry\n\n'
         '<!-- CLI-INVENTORY:START -->\n'
@@ -47,7 +47,7 @@ def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
 
 
 def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
-    runbook = Path('docs/guides/reference/05_RUNBOOK_REGISTRY.md')
+    runbook = Path('docs/guides/reference/runbook-registry.md')
     content = (
         '# Runbook Registry\n\n'
         '<!-- CLI-INVENTORY:START -->\n\n'
@@ -74,7 +74,7 @@ def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
 
 
 def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, monkeypatch):
-    runbook = tmp_path / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
+    runbook = tmp_path / 'docs' / 'ssot' / 'guides' / 'reference' / 'runbook-registry.md'
     runbook.parent.mkdir(parents=True, exist_ok=True)
     runbook.write_text(
         '# Runbook Registry\n\n'

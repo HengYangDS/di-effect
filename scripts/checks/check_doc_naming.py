@@ -1,11 +1,13 @@
 #!/usr/bin/env python
-"""Validate SSOT doc naming conventions.
+"""Validate doc naming conventions.
 
-Rules:
-- Non-ADR docs use a single numeric prefix: NN_TITLE.md.
-- No duplicate numeric prefixes inside NN_* folders (e.g., 04_CONNECTORS/04_01_*).
-- README.md, NOTICE.md, REGISTRY.md are exempt.
-- ADRs follow ADR-###-TITLE.md (plus ADR_* index/template files).
+Rules (lowercase-kebab-case):
+- General files: lowercase-kebab-case (e.g. framework-overview.md)
+- Ordered files: NN-lowercase-kebab (e.g. 01-executive-intent.md)
+  Only allowed in specific directories (dec/, blueprint/, etc.)
+- ADRs: ADR-NNN-TITLE.md (industry standard, uppercase allowed)
+- README.md: exempt everywhere
+- Forbidden: NN_UPPER_SNAKE.md (old style)
 """
 
 # ============================================================================
@@ -29,11 +31,13 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_ALLOW_FILES
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_PATTERN
-from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_DOUBLE_PREFIX_PATTERN
-from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_NAME_PATTERN
-from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ROOT_ALLOW_FILES
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_FILES
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_FORBIDDEN_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GENERAL_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_DIRS
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_DIRS
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -42,19 +46,20 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-
-NAME_RE = re.compile(DOC_NAMING_NAME_PATTERN)
+GENERAL_RE = re.compile(DOC_NAMING_GENERAL_PATTERN)
+ORDERED_RE = re.compile(DOC_NAMING_ORDERED_PATTERN)
 ADR_RE = re.compile(DOC_NAMING_ADR_PATTERN)
-DOUBLE_PREFIX_RE = re.compile(DOC_NAMING_DOUBLE_PREFIX_PATTERN)
+FORBIDDEN_RE = re.compile(DOC_NAMING_FORBIDDEN_PATTERN)
 
-ALLOW_ROOT = set(DOC_NAMING_ROOT_ALLOW_FILES)
-ALLOW_ADR = set(DOC_NAMING_ADR_ALLOW_FILES)
+EXEMPT = set(DOC_NAMING_EXEMPT_FILES)
+ORDERED_DIRS = set(DOC_NAMING_ORDERED_DIRS)
+EXEMPT_DIRS = set(DOC_NAMING_EXEMPT_DIRS)
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Validate SSOT doc naming conventions.', add_completion=False)
+app = typer.Typer(help='Validate doc naming conventions.', add_completion=False)
 
 PATHS_ARGUMENT = typer.Argument(
     None,
@@ -71,7 +76,7 @@ def run(
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Validate SSOT naming conventions for markdown files.
+    """Validate naming conventions for markdown files.
 
     Args:
         ctx: Typer context.
@@ -101,26 +106,55 @@ def run(
 # ============================================================================
 
 
-def _should_skip(path: Path, root: Path) -> bool:
-    """Return True when naming rules should be skipped."""
-    rel = path.relative_to(root).as_posix()
-    if rel.startswith('adr/'):
-        return path.name in ALLOW_ADR or ADR_RE.match(path.name) is not None
-    return path.name in ALLOW_ROOT or path.name == 'README.md'
+def _is_in_ordered_dir(path: Path) -> bool:
+    """Return True if path is inside a directory that allows NN- prefix."""
+    return bool(ORDERED_DIRS & set(path.parts))
+
+
+def _is_in_adr_dir(path: Path, root: Path) -> bool:
+    """Return True if path is inside the adr/ directory."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
+        return False
+    return len(rel.parts) > 0 and rel.parts[0] == 'adr'
 
 
 def _validate_naming(path: Path, root: Path) -> List[str]:
     """Return naming errors for a path relative to root."""
     errors: List[str] = []
-    if _should_skip(path, root):
+    name = path.name
+    rel = path.relative_to(root).as_posix()
+
+    # Exempt files
+    if name in EXEMPT:
         return errors
 
-    if not NAME_RE.match(path.name):
-        errors.append(f'Invalid file name: {path.relative_to(root).as_posix()}')
+    # Check forbidden pattern first (old NN_UPPER style)
+    if FORBIDDEN_RE.match(name):
+        errors.append(f'Forbidden old-style name: {rel}')
         return errors
 
-    if DOUBLE_PREFIX_RE.match(path.name):
-        errors.append(f'Double numeric prefix: {path.relative_to(root).as_posix()}')
+    # ADR files: ADR-NNN-TITLE.md
+    if _is_in_adr_dir(path, root) and ADR_RE.match(name):
+        return errors
+
+    # Ordered files: NN-kebab.md — only in allowed dirs
+    if ORDERED_RE.match(name):
+        if _is_in_ordered_dir(path):
+            return errors
+        errors.append(f'Ordered prefix (NN-) not allowed here: {rel}')
+        return errors
+
+    # General files: lowercase-kebab.md
+    if GENERAL_RE.match(name):
+        return errors
+
+    # ADR helper files in adr/ (e.g. appendix.md)
+    if _is_in_adr_dir(path, root) and name == name.lower():
+        return errors
+
+    errors.append(f'Invalid file name (expected lowercase-kebab): {rel}')
     return errors
 
 
@@ -145,6 +179,8 @@ def _run(args) -> int:
         except ValueError:
             continue
         if 'archives' in rel.parts:
+            continue
+        if EXEMPT_DIRS & set(rel.parts):
             continue
         if is_translation_backup(path):
             continue

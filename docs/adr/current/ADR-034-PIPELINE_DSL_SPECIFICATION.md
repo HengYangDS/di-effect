@@ -9,7 +9,7 @@
 - **Latest Version**: 1.2
 - **Scope**: di-effect-data / Module / pipeline DSL
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the extension-level PipelineSpec and StepSpec contract
 > only; core runtime semantics are unchanged and no orchestration runtime is added to core.
@@ -68,7 +68,7 @@ execution and orchestrator export without changing core runtime semantics?
 - **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the
   policy registry (`di_effect_data/pkgdata/policy/registry.toml`) and is strict in CI; runtime
   warns and preserves unknown keys; Policy DSL - Metadata Keys in
-  `guides/data-platform/90_APPENDIX.md` mirrors the registry.
+  `guides/data-platform/appendix.md` mirrors the registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
@@ -91,7 +91,7 @@ execution and orchestrator export without changing core runtime semantics?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---
@@ -114,7 +114,7 @@ This ADR defines which budgets apply.
 
 - **Metadata SSOT**: The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) is the
   SSOT for approved metadata keys; Policy DSL - Metadata Keys in
-  `guides/data-platform/90_APPENDIX.md` is the documentation mirror; ADR-034/ADR-035 define
+  `guides/data-platform/appendix.md` is the documentation mirror; ADR-034/ADR-035 define
   validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
@@ -178,7 +178,7 @@ schema and graph separation, compiled to core Computation and Injector.
   `ddb.*`, `lifecycle.*`, `release.*`).
 - The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) is the SSOT for metadata
   keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-- Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` mirrors the policy registry,
+- Policy DSL - Metadata Keys in `guides/data-platform/appendix.md` mirrors the policy registry,
   is generated, and must not be edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
@@ -232,7 +232,7 @@ schema and graph separation, compiled to core Computation and Injector.
 No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
 at implementation stage.
 
-**Acceptance**: Implementation stage only. See `guides/data-platform/03_ADAPTERS.md` (Acceptance
+**Acceptance**: Implementation stage only. See `guides/data-platform/adapters.md` (Acceptance
 Gates - Executable Checklist) for the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.

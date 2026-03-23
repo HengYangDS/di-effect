@@ -42,7 +42,7 @@ def _render_empty_policy_doc() -> str:
 
 def test_is_relevant_changed_path_matches_doc_and_package_pyproject():
     assert sync_package_metadata_policy._is_relevant_changed_path(  # noqa: SLF001
-        'docs/guides/reference/07_PACKAGE_METADATA_POLICY.md'
+        'docs/guides/reference/package-metadata-policy.md'
     )
     assert sync_package_metadata_policy._is_relevant_changed_path(  # noqa: SLF001
         'packages/di-effect-core/pyproject.toml'

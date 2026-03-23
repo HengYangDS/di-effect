@@ -143,7 +143,7 @@ def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
         / 'docs'
         / 'guides'
         / 'reference'
-        / '05_RUNBOOK_REGISTRY.md',
+        / 'runbook-registry.md',
     )
 
 

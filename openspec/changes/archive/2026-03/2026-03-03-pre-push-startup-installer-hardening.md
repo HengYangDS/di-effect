@@ -31,8 +31,8 @@ and add a dedicated startup installer for unattended local scheduler boot regist
 - `scripts/maintenance/harden_collaboration.py`
 - `scripts/maintenance/install_local_scheduler_startup.py`
 - `scripts/README.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
 - `tests/unit/scripts/test_install_local_scheduler_startup.py`
 
 ---

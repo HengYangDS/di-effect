@@ -12,20 +12,20 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 ### 5 Minutes
 
-1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
+1. [Quick Reference](guides/reference/quick-reference.md) (5 min)
 
 ### 30 Minutes
 
-1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
-1. [Quick Start](core/00_FRAMEWORK_OVERVIEW.md#00-quick-start) (20 min)
-1. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) - browse (5 min)
+1. [Quick Reference](guides/reference/quick-reference.md) (5 min)
+1. [Quick Start](core/framework-overview.md#00-quick-start) (20 min)
+1. [Code Examples](guides/usage/code-examples.md) - browse (5 min)
 
 ### 2 Hours (Foundation)
 
-1. [Project Status](core/00_FRAMEWORK_OVERVIEW.md) (15 min)
-1. [Quick Start](core/00_FRAMEWORK_OVERVIEW.md#00-quick-start) (30 min)
-1. [Layers & DSL](core/01_ARCHITECTURE_LAYERS.md) (40 min)
-1. [Core Types](core/02_TYPE_SYSTEM.md) (35 min)
+1. [Project Status](core/framework-overview.md) (15 min)
+1. [Quick Start](core/framework-overview.md#00-quick-start) (30 min)
+1. [Layers & DSL](core/architecture-layers.md) (40 min)
+1. [Core Types](core/type-system.md) (35 min)
 
 ---
 
@@ -41,19 +41,19 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 **Essential Docs**:
 
-1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
-1. [Quick Start](core/00_FRAMEWORK_OVERVIEW.md#00-quick-start) (30 min)
-1. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
-1. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
+1. [Quick Reference](guides/reference/quick-reference.md) (5 min)
+1. [Quick Start](core/framework-overview.md#00-quick-start) (30 min)
+1. [Code Examples](guides/usage/code-examples.md) (browse)
+1. [Developer Cheatsheet](guides/reference/developer-cheatsheet.md) (reference)
 
 ### Technical Architect
 
 **Foundation (2h)**:
 
-1. [Project Status](core/00_FRAMEWORK_OVERVIEW.md) (15 min)
-1. [Layers & DSL](core/01_ARCHITECTURE_LAYERS.md) (40 min)
-1. [Concurrency & Graph](core/01_ARCHITECTURE_LAYERS.md#01-module-dependencies-and-extensions) (20 min)
-1. [Core Types](core/02_TYPE_SYSTEM.md) (40 min)
+1. [Project Status](core/framework-overview.md) (15 min)
+1. [Layers & DSL](core/architecture-layers.md) (40 min)
+1. [Concurrency & Graph](core/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
+1. [Core Types](core/type-system.md) (40 min)
 
 **Key ADRs (3h)**:
 
@@ -65,18 +65,18 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 **Pipeline Focus (3h)**:
 
 1. [Data Platform Overview](guides/data-platform/README.md#data-platform---overview) (30 min)
-1. [Connectors Overview](guides/data-platform/04_CONNECTORS.md) (40 min)
-1. [PIT Foundations](guides/data-platform/05_PIT_CDC.md#data-platform---pit-and-cdc---foundations) (50 min)
-1. [Spec Plan Runner](guides/data-platform/13_SPEC_PLAN_RUNNER.md) (60 min)
+1. [Connectors Overview](guides/data-platform/connectors.md) (40 min)
+1. [PIT Foundations](guides/data-platform/pit-cdc.md#data-platform---pit-and-cdc---foundations) (50 min)
+1. [Spec Plan Runner](guides/data-platform/spec-plan-runner.md) (60 min)
 
 ### SRE / DevOps
 
 **Operations Focus (2h)**:
 
-1. [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) (10 min)
-1. [Operations Guide](guides/data-platform/07_OPERATIONS.md) (60 min)
+1. [Runbook Registry](guides/reference/runbook-registry.md) (10 min)
+1. [Operations Guide](guides/data-platform/operations.md) (60 min)
 1. [Performance Tuning](guides/perf/README.md) (30 min)
-1. [Troubleshooting](guides/perf/06_TROUBLESHOOTING.md) (20 min)
+1. [Troubleshooting](guides/perf/troubleshooting.md) (20 min)
 
 ---
 
@@ -84,30 +84,30 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 ### "Understand Architecture"
 
-1. [Project Status](core/00_FRAMEWORK_OVERVIEW.md) (15 min)
-1. [Layers & DSL](core/01_ARCHITECTURE_LAYERS.md) (40 min)
+1. [Project Status](core/framework-overview.md) (15 min)
+1. [Layers & DSL](core/architecture-layers.md) (40 min)
 1. [ADR-002: Five-Layer Architecture](adr/current/ADR-002-EFFECT_FIVE_LAYER.md) (20 min)
-1. [Concurrency & Graph](core/01_ARCHITECTURE_LAYERS.md#01-module-dependencies-and-extensions) (20 min)
+1. [Concurrency & Graph](core/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
 
 ### "Implement Feature"
 
-1. [Implementation Guide](core/05_IMPLEMENTATION_ROADMAP.md) (90 min, selective)
-1. [Core Types](core/02_TYPE_SYSTEM.md) (40 min, reference)
-1. [DI System](core/03_IMPLEMENTATION_REFERENCE.md#03-dependency-injection-system-implementation) (50 min, reference)
-1. [Testing Strategy](core/03_IMPLEMENTATION_REFERENCE.md#03-testing-and-acceptance-standards) (35 min)
+1. [Implementation Guide](core/implementation-roadmap.md) (90 min, selective)
+1. [Core Types](core/type-system.md) (40 min, reference)
+1. [DI System](core/implementation-reference.md#03-dependency-injection-system-implementation) (50 min, reference)
+1. [Testing Strategy](core/implementation-reference.md#03-testing-and-acceptance-standards) (35 min)
 
 ### "Optimize Performance"
 
-1. [Performance Benchmarks](guides/perf/01_BENCHMARKS.md) (20 min)
-1. [Optimization Strategy](core/05_IMPLEMENTATION_ROADMAP.md#06-unified-optimization-strategy) (30 min)
-1. [Performance Tuning Guide](guides/perf/02_RESOURCE_LIMITS_TUNING.md) (40 min)
-1. [Troubleshooting](guides/perf/06_TROUBLESHOOTING.md) (20 min)
+1. [Performance Benchmarks](guides/perf/benchmarks.md) (20 min)
+1. [Optimization Strategy](core/implementation-roadmap.md#06-unified-optimization-strategy) (30 min)
+1. [Performance Tuning Guide](guides/perf/resource-limits-tuning.md) (40 min)
+1. [Troubleshooting](guides/perf/troubleshooting.md) (20 min)
 
 ### "Build Data Pipeline"
 
 1. [Data Platform Overview](guides/data-platform/README.md#data-platform---overview) (30 min)
-1. [Connectors Overview](guides/data-platform/04_CONNECTORS.md) (40 min)
-1. [PIT Foundations](guides/data-platform/05_PIT_CDC.md#data-platform---pit-and-cdc---foundations) (50 min)
+1. [Connectors Overview](guides/data-platform/connectors.md) (40 min)
+1. [PIT Foundations](guides/data-platform/pit-cdc.md#data-platform---pit-and-cdc---foundations) (50 min)
 1. [ADR-034: Pipeline DSL Specification](adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md) (30 min)
 
 ---
@@ -124,10 +124,10 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 ### When Stuck
 
-1. Check [FAQ](core/00_FRAMEWORK_OVERVIEW.md#00-examples-and-faq)
-1. Search [Glossary](guides/reference/03_GLOSSARY.md)
-1. Review [Code Examples](guides/usage/01_CODE_EXAMPLES.md)
-1. Check [Troubleshooting Guide](guides/perf/06_TROUBLESHOOTING.md)
+1. Check [FAQ](core/framework-overview.md#00-examples-and-faq)
+1. Search [Glossary](guides/reference/glossary.md)
+1. Review [Code Examples](guides/usage/code-examples.md)
+1. Check [Troubleshooting Guide](guides/perf/troubleshooting.md)
 
 ### Finding Information
 

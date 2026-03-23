@@ -187,7 +187,7 @@ def _emit_violations(
     emit_line('Allowed root files:')
     _emit_allowed_root_files()
     emit_line('')
-    emit_line('See docs/guides/reference/13_FORMAT_SELECTION_GUIDE.md for policy.')
+    emit_line('See docs/guides/reference/format-selection-guide.md for policy.')
     if warn_only:
         emit_line('Warning-only mode enabled; policy gate did not fail.')
         return 0

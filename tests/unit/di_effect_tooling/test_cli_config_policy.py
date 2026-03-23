@@ -16,7 +16,7 @@ from di_effect_tooling.repo import cli_config_policy
 def test_defaults_are_loaded():
     assert 'CONFIG_OPTION' in cli_config_policy.CLI_CONFIG_REQUIRED_TOKENS
     assert cli_config_policy.CLI_CONFIG_SCRIPT_PATH_TOKEN == 'script_path=Path(__file__)'
-    assert cli_config_policy.CLI_CONFIG_DOC_PATH.endswith('08_CLI_CONFIG_PRECEDENCE.md')
+    assert cli_config_policy.CLI_CONFIG_DOC_PATH.endswith('cli-config-precedence.md')
     assert cli_config_policy.CLI_CONFIG_CACHE_ENABLE_ENV == 'DI_EFFECT_CLI_CONFIG_CACHE'
 
 

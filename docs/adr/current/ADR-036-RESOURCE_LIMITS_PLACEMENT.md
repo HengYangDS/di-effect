@@ -9,7 +9,7 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Architecture / package boundaries
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines where resource limits, resilience patterns, and safety
 > mechanisms belong in the di-effect ecosystem architecture.
@@ -115,7 +115,7 @@ This ADR resolves the placement question definitively.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply to each package tier.
 
 ---
@@ -361,7 +361,7 @@ operational resilience and monitoring via hooks.
 **Acceptance**: Documentation stage.
 
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
-1. Add package responsibility matrix to `docs/guides/usage/03_ENTERPRISE_POSITIONING.md`
+1. Add package responsibility matrix to `docs/guides/usage/enterprise-positioning.md`
 1. Verify no duplicate resilience implementations exist in core
 
 ---

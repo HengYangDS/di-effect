@@ -10,7 +10,7 @@ architecture and policy references in this repo.
 ## Maintenance
 
 This SSOT is maintained in this repository. In this repo, use RUN-01 in
-[Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) for the full gate
+[Runbook Registry](guides/reference/runbook-registry.md) for the full gate
 set. Direct checks and SSOT tooling are registered as:
 
 - SSOT-01: doc anchors

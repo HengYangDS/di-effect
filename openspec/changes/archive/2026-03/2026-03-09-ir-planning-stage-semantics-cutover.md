@@ -8,11 +8,11 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md
-  - docs/ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md
-  - docs/ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md
-  - docs/ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md
-  - docs/ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md
+  - docs/ssot/planning/01/01-ir-execution-plan.md
+  - docs/ssot/planning/01/ir-execution-plan/02-2-stage-plan-month-1.md
+  - docs/ssot/planning/01/ir-execution-plan/03-3-stage-0-1-implementation-tasks-and-footprint.md
+  - docs/ssot/planning/01/ir-execution-plan/05-5-stage-2-6-detailed-plan.md
+  - docs/ssot/planning/01/ir-execution-plan/06-6-stage-2-6-execution-breakdown.md
 ---
 
 # IR Planning Stage Semantics Cutover
@@ -38,20 +38,20 @@ names and section links with the stage model.
 
 ## Impacted Modules
 
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md`
-- `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md`
+- `docs/ssot/planning/01/01-ir-execution-plan.md`
+- `docs/ssot/planning/01/ir-execution-plan/02-2-stage-plan-month-1.md`
+- `docs/ssot/planning/01/ir-execution-plan/03-3-stage-0-1-implementation-tasks-and-footprint.md`
+- `docs/ssot/planning/01/ir-execution-plan/04-4-cross-agent-coordination.md`
+- `docs/ssot/planning/01/ir-execution-plan/05-5-stage-2-6-detailed-plan.md`
+- `docs/ssot/planning/01/ir-execution-plan/06-6-stage-2-6-execution-breakdown.md`
+- `docs/ssot/planning/01/ir-execution-plan/08-8-effort-risk-decisions-and-references.md`
 - `scripts/checks/check_opaque_stage_markers.py`
 
 ---
 
 ## Spec Delta
 
-- IR planning file names under `planning/01/01_IR_EXECUTION_PLAN/` now use `STAGE` naming.
+- IR planning file names under `planning/01/ir-execution-plan/` now use `STAGE` naming.
 - Month-1 planning now references `foundation_pipeline_ir` and `foundation_query_ir_logical`.
 - Post-month planning now references semantic stage ids:
   `adapter_enablement`, `governance_consistency`, `cross_language_canonicalization`,
@@ -70,13 +70,13 @@ names and section links with the stage model.
 
 ## Validation
 
-- `python -m scripts.run.run_markdown_format --check docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md`
-  `docs/ssot/planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md`
+- `python -m scripts.run.run_markdown_format --check docs/ssot/planning/01/01-ir-execution-plan.md`
+  `docs/ssot/planning/01/ir-execution-plan/02-2-stage-plan-month-1.md`
+  `docs/ssot/planning/01/ir-execution-plan/03-3-stage-0-1-implementation-tasks-and-footprint.md`
+  `docs/ssot/planning/01/ir-execution-plan/04-4-cross-agent-coordination.md`
+  `docs/ssot/planning/01/ir-execution-plan/05-5-stage-2-6-detailed-plan.md`
+  `docs/ssot/planning/01/ir-execution-plan/06-6-stage-2-6-execution-breakdown.md`
+  `docs/ssot/planning/01/ir-execution-plan/08-8-effort-risk-decisions-and-references.md`
 - `python -m scripts.checks.check_opaque_stage_markers`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`

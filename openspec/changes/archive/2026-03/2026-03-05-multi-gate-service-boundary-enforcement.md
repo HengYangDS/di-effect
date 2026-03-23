@@ -38,7 +38,7 @@ ssot_refs: []
 - `scripts/checks/check_execution_boundary.py`
 - `tests/unit/scripts/test_check_execution_boundary.py`
 - `tests/unit/di_effect_tooling/test_execution_boundary_policy.py`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
 
 ---
 

@@ -14,8 +14,8 @@ ssot_refs: []
 
 ## Summary
 
-- Move full historical content for `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md` into archive path:
-  - `docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+- Move full historical content for `07-enterprise-agentic-master-execution-plan.md` into archive path:
+  - `docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md`
 - Replace original path under `docs/ssot/planning/02/` with compact pointer doc.
 - Update planning queue/mapping and registry to reflect `Applied (Pointer)` state.
 
@@ -38,13 +38,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-- docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
+- docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 - docs/ssot/planning/02/README.md
 - docs/ssot/REGISTRY.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md
-- docs/local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
+- docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md
 
 ---
 
@@ -64,7 +64,7 @@ ssot_refs: []
 
 - `git revert <commit-sha>` for this wave.
 - Or reverse move:
-  - `git mv docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md docs/ssot/planning/02/`
+  - `git mv docs/ssot/planning/00/archive/07-enterprise-agentic-master-execution-plan.md docs/ssot/planning/02/`
 
 ---
 
@@ -76,4 +76,4 @@ ssot_refs: []
 
 ## Evidence
 
-- `docs/ssot/planning/00/02_ARCHIVE/`
+- `docs/ssot/planning/00/archive/`

@@ -524,7 +524,7 @@ pytest tests/integration/examples/ -v
 ### Documentation
 
 - [Architecture Overview](../docs/ssot/guides/data-platform/README.md#data-platform---overview)
-- [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md)
+- [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/spec-plan-runner.md)
 - [ADR-034: Pipeline DSL](../docs/ssot/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md)
 - [ADR-035: Orchestration Adapter
   Contract](../docs/ssot/adr/current/ADR-035-ORCHESTRATION_ADAPTER_CONTRACT.md)

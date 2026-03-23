@@ -13,9 +13,9 @@ high_impact = [
   "docs/_meta/taxonomy.toml",
   "docs/_meta/contracts.toml",
   "docs/_meta/redirects.toml",
-  "docs/adr/ADR_INDEX.md",
-  "docs/architecture/00_FRAMEWORK_OVERVIEW.md",
-  "docs/guides/reference/05_RUNBOOK_REGISTRY.md",
+  "docs/adr/adr-index.md",
+  "docs/architecture/framework-overview.md",
+  "docs/guides/reference/runbook-registry.md",
 ]
 
 [doc_classes.core]
@@ -49,21 +49,21 @@ paths = ["packages/", "pyproject.toml", "docs/", "scripts/", "tools/"]
 paths = [".pre-commit-config.yaml", ".config/lint/", "scripts/checks/", "scripts/docs/", "scripts/run/"]
 
 [auto_blocks.status_metrics]
-doc_path = "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+doc_path = "docs/architecture/framework-overview.md"
 block_id = "status_metrics"
 
 [auto_blocks.doc_freshness_audit]
-doc_path = "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+doc_path = "docs/architecture/framework-overview.md"
 block_id = "doc_freshness_audit"
 
 [auto_blocks.package_inventory]
-doc_path = "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+doc_path = "docs/architecture/framework-overview.md"
 block_id = "package_inventory"
 
 [auto_blocks.core_module_tree]
-doc_path = "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+doc_path = "docs/architecture/framework-overview.md"
 block_id = "core_module_tree"
 
 [auto_blocks.test_layout_tree]
-doc_path = "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+doc_path = "docs/architecture/framework-overview.md"
 block_id = "test_layout_tree"

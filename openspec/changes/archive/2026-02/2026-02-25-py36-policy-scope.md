@@ -109,7 +109,7 @@ ssot_refs: []
 - scripts/checks/check_markdown_format.py
 - scripts/checks/check_markdown_line_breaks.py
 - scripts/sync/sync_cli_inventory.py
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 - .config/ci/github-actions.yml.template
 
 ---

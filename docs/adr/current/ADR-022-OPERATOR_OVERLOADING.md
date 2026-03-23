@@ -9,7 +9,7 @@
 - **Latest Version**: 7.1
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR governs operator overloads and required algebraic laws; config
 > adapter syntax sugar is governed by ADR-021; core method semantics remain primary.
@@ -78,7 +78,7 @@ obscuring the primary API?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

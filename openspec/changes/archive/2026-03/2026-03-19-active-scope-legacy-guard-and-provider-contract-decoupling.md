@@ -44,8 +44,8 @@ ssot_refs: []
 - tests/unit/scripts/test_check_work_tracking_provider_contract.py
 - tests/unit/scripts/test_check_active_legacy_terms.py
 - tests/unit/scripts/test_run_cutover_stage_rollout.py
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/local-first-decoupling-blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md
 - docs/local-first-decoupling-blueprint/README.md
 
 ---

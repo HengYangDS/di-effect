@@ -9,7 +9,7 @@
 - **Latest Version**: 2.3
 - **Scope**: di-effect-observability / Module / observability extensions
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines optional OpenTelemetry integration as an extension
 > plugin; API/SDK dependencies are not core and remain opt-in.
@@ -84,7 +84,7 @@ configuration?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

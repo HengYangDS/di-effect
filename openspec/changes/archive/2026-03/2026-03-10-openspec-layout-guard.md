@@ -8,7 +8,7 @@ links:
   spec: openspec/specs/active/0001-open-spec-process.md
   decision: openspec/decisions/active/0001-open-spec-governance.md
 ssot_refs:
-  - docs/ssot/guides/reference/12_SPEC_WORKFLOW.md
+  - docs/ssot/guides/reference/spec-workflow.md
 ---
 
 # OpenSpec Layout Guard

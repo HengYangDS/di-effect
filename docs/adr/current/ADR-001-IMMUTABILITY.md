@@ -9,7 +9,7 @@
 - **Latest Version**: 2.12
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR constrains immutability to di-effect-core core data structures;
 > business code, and plugins are out of scope; Scope is a runtime-store exception.
@@ -104,7 +104,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 #### Performance and Stability Targets
 
-- **Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+- **Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
   This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 

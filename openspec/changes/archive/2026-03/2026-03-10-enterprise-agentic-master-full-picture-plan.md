@@ -9,9 +9,9 @@ links:
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/README.md
-  - docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
+  - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # Enterprise Agentic Master Full-Picture Plan
@@ -39,10 +39,10 @@ roadmap as the authoritative full-picture execution contract.
 
 ## Impacted Modules
 
-- `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+- `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
 - `docs/ssot/planning/02/README.md`
-- `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
+- `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
 - `scripts/checks/check_opaque_stage_markers.py`
 
 ---
@@ -69,18 +69,18 @@ roadmap as the authoritative full-picture execution contract.
 
 - `python -m scripts.run.run_markdown_format --check`
   `docs/ssot/planning/02/README.md`
-  `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-  `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-  `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+  `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
+  `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+  `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `openspec/changes/active/2026-03-10-enterprise-agentic-master-full-picture-plan.md`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
 - `python -m scripts.run.run_doc_checks_fast`
   `docs/ssot/planning/02/README.md`
-  `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-  `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-  `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
+  `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
+  `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+  `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `openspec/changes/active/2026-03-10-enterprise-agentic-master-full-picture-plan.md`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
@@ -97,7 +97,7 @@ roadmap as the authoritative full-picture execution contract.
 
 - No runtime migration is required.
 - Operators should switch full-picture references to
-  `planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md` as the master execution authority.
+  `planning/02/07-enterprise-agentic-master-execution-plan.md` as the master execution authority.
 - Existing lower-level planning documents remain valid and are now subordinate companion artifacts.
 
 ---

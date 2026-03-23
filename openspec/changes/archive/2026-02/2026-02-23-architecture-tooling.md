@@ -33,7 +33,7 @@ toolchain. Document Node LTS setup in the runbook for consistent onboarding.
 - tools/
 - scripts/
 - .node-version
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 
 ---
 

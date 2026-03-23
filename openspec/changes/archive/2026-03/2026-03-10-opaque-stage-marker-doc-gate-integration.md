@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-  - docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 ---
 
 # Opaque Stage Marker Doc-Gate Integration

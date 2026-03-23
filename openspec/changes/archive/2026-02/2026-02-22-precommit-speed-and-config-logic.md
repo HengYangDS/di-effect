@@ -37,8 +37,8 @@ ssot_refs: []
 
 - `.pre-commit-config.yaml`
 - `justfile`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/repo-layout.md`
 - `.config/README.md`
 - `.config/env/README.md`
 - `.config/tooling/README.md`

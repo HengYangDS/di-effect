@@ -140,5 +140,5 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 
 For full command catalog and advanced workflows, see:
 
-- [Runbook Registry](../guides/reference/05_RUNBOOK_REGISTRY.md)
-- [Environment Setup Runbook](../guides/reference/05_RUNBOOK_REGISTRY.md#runbook-environment-setup)
+- [Runbook Registry](../guides/reference/runbook-registry.md)
+- [Environment Setup Runbook](../guides/reference/runbook-registry.md#runbook-environment-setup)

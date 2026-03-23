@@ -36,7 +36,7 @@ ssot_refs: []
 - `docs/README.md`
 - `docs/ssot/core/00/00_STATUS.md`
 - `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE/04_2_MERMAID_DIAGRAM_RULES.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 - `docs/_generated/all_docs.rst`
 - `scripts/README.md`
 - `scripts/run/run_diagram_design_workflow.py`

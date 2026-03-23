@@ -17,7 +17,7 @@ repo quality policy.
 1. Read baseline constraints before editing code.
 1. Open [rules/agents/AGENTS.md](../../rules/agents/AGENTS.md),
    [rules/guidelines/quick_reference.md](../../rules/guidelines/quick_reference.md), and
-   [docs/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/guides/reference/05_RUNBOOK_REGISTRY.md).
+   [docs/guides/reference/runbook-registry.md](../../docs/guides/reference/runbook-registry.md).
 1. Define a narrow change envelope.
 1. Keep package boundaries explicit; avoid cross-package private imports.
 1. Keep generated outputs under `var/`; avoid new root artifacts.

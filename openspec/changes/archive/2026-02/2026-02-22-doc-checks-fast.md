@@ -34,7 +34,7 @@ ssot_refs: []
 - `scripts/_shared/_mdformat_utils.py`
 - `.config/lint/markdown/mdformat.toml`
 - `justfile`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

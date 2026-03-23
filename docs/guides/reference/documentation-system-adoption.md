@@ -1,0 +1,213 @@
+﻿# Documentation System Adoption Contract
+
+- **Status**: Active
+- **Last Updated**: 2026-03-22
+- **Reference map**: [Reference Guides Index](README.md)
+- **Back**: [Guides - Reference](README.md)
+
+---
+
+## Purpose
+
+Declare the **project-level canonical adoption** of the documentation operating model so that the
+repository has a stable Markdown contract answering four questions without ambiguity:
+
+1. Which DocOS documents are canonical?
+1. Which documents are reusable mechanism vs. repository-specific instantiation?
+1. Which non-`docs/` assets are part of the governed documentation surface?
+1. Which items are implementation blueprints, not the canonical operating contract?
+
+This document is intentionally repository-specific. It turns the reusable operating model into a
+clear adoption contract for this repository.
+
+---
+
+## Canonical Set
+
+The canonical documentation-system set for this repository is:
+
+| Role                         | Canonical artifact                                                                                                             | Why it exists                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| General mechanism            | [`documentation-operating-model.md`](documentation-operating-model.md)                                                   | reusable documentation operating model that can be adopted by other repositories |
+| Repository adoption contract | `documentation-system-adoption.md`                                                                                          | defines how the reusable model is instantiated here                              |
+| Repository rollout blueprint | [`../../../operations/blueprint/03-docos-design.md`](../../../operations/blueprint/03-docos-design.md) | records the repository-specific restructuring blueprint and migration logic      |
+| OpenSpec workflow contract   | [`spec-workflow.md`](spec-workflow.md)                                                                                   | defines how spec/change lifecycle integrates with repository governance          |
+| Agent authority entry        | `rules/agents/AGENTS.md`                                                                                                       | gives Agents stable authority order and required reading                         |
+
+These documents serve different roles and must not be collapsed into a single oversized file.
+
+---
+
+## Sedimented Project Contract
+
+The following points are now considered formally sedimented in the project surface:
+
+1. **The reusable mechanism is canonical**.
+   - `documentation-operating-model.md` is the general Documentation Operating Model.
+   - It is no longer a temporary design note.
+1. **The project-specific adoption is canonical**.
+   - This document is the repository adoption contract.
+   - It explains how the general model is applied here.
+1. **The blueprint remains an implementation blueprint**.
+   - `03-docos-design.md` remains the local migration and restructuring blueprint.
+   - It is normative for rollout sequencing, but it is not the reusable cross-project mechanism.
+1. **OpenSpec remains the normative spec/change layer**.
+   - `openspec/` is not replaced by DocOS.
+   - DocOS consumes OpenSpec outputs and governs discoverability, indexing, and compatibility.
+   - OpenSpec artifacts, work-tracking provider state, and runtime validation evidence are three
+     different surfaces and must not be collapsed into one control bucket.
+1. **Non-`docs/` documentation assets are governed assets**.
+   - `rules/`, `skills/`, `openspec/`, package READMEs, tool READMEs, example docs, and selected
+     machine-doc surfaces belong to the governed documentation system.
+1. **Reusable DocOS capability belongs in packages before scripts**.
+   - Shared DocOS control-plane logic should live under package modules such as
+     `di_effect_tooling.docs.*`.
+   - Repository scripts remain thin entrypoints for orchestration, rollout sequencing, and
+     operator-facing execution.
+
+---
+
+## Repository Documentation Zones
+
+This repository adopts the following physical zones as first-class documentation zones:
+
+| Zone                                   | Status in this repository | Canonical role                                |
+| -------------------------------------- | ------------------------- | --------------------------------------------- |
+| `docs/`                                | canonical                 | portal-oriented project documentation hub     |
+| `rules/`                               | canonical                 | operational authority and Agent entrypoints   |
+| `skills/`                              | canonical                 | capability-local documentation + machine docs |
+| `openspec/`                            | canonical                 | normative specification/change corpus         |
+| `packages/`                            | governed                  | package-local explanatory surfaces            |
+| `examples/`                            | governed                  | example-local narrative surfaces              |
+| `tools/`                               | governed                  | tool-local onboarding and operating notes     |
+| root / workflow templates / `.config/` | governed                  | collaboration and governance surfaces         |
+
+`var/` is explicitly excluded from the design-input documentation system unless a specific artifact
+is intentionally promoted into a durable knowledge asset.
+
+The repository also uses two adjacent planes that must integrate with, but remain distinct from,
+DocOS:
+
+| Adjacent plane              | Canonical implementation here                                              | Why it stays separate                                                   |
+| --------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Work-tracking control plane | YouTrack single-master policy with GitLab collaboration/mirroring surfaces | owns execution state, review flow, ownership, and delivery coordination |
+| Run plane                   | Docker-first runtime, workers, CI, and command execution                   | owns executable realization and runtime proof                           |
+
+DocOS links these planes through contracts and discoverability; it does not replace them.
+
+---
+
+## Quantitative Private Fund Domain Mapping
+
+This repository adopts the stable worker-seat model as:
+
+- `1 human + 1 coordinator + (6 core worker seats + 2 optional expansion seats)`.
+
+The seat model is **cross-project reusable**, while the quantitative private fund domain changes which
+seats are activated for a given change.
+
+### Stable Seats
+
+- Core 6: `spec`, `design`, `build`, `verify`, `ship`, `knowledge`
+- Expansion 2: `guard`, `run`
+
+### Domain Principle
+
+`Tech`, `Data`, `Research`, `ML`, and `Trade` are **scenario domains**, not replacement role sets.
+The repository must keep closure seats stable and vary only the activation matrix and artifact mix by
+domain.
+
+### Domain Activation Matrix
+
+| Domain     | Typical focus                                                         | Core activation                                  | Expansion activation                                 | Typical active seats |
+| ---------- | --------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- | -------------------- |
+| `Research` | alpha hypotheses, factor studies, simulation notes, reproducibility   | `spec`, `design`, `build`, `verify`, `knowledge` | optional `guard`, optional `run`, conditional `ship` | `5-6`                |
+| `Data`     | sources, PIT/CDC, data quality, schemas, lineage, freshness           | core 6                                           | common `guard`, conditional `run`                    | `6-8`                |
+| `Tech`     | OMS/EMS, services, adapters, infra-facing product engineering         | core 6                                           | common `guard`, common `run`                         | `7-8`                |
+| `ML`       | features, training, evaluation, deployment, drift, model serving      | core 6                                           | common `guard`, common `run`                         | `7-8`                |
+| `Trade`    | execution logic, routing, pre/post-trade controls, live/paper runtime | core 6                                           | required `guard`, required `run`                     | `8`                  |
+
+### Quant-Specific Interpretation
+
+Within this repository, the seat meanings must be interpreted as follows when the change belongs to a
+quantitative private fund domain:
+
+- `spec`: strategy/data/risk intent, acceptance semantics, scope contract
+- `design`: research/system/dataflow/execution design and boundary decisions
+- `build`: code, pipeline, adapters, model plumbing, execution logic implementation
+- `verify`: backtest checks, regression, data quality checks, reproducibility, offline evaluation
+- `ship`: MR/pipeline/release/promotion linkage
+- `knowledge`: runbooks, research notes, data dictionaries, model cards, strategy documentation
+- `guard`: model risk, data governance, strategy risk, policy/compliance, trade-risk acceptance
+- `run`: runtime health, paper/live evidence, latency/slippage/runtime proof, operational evidence
+
+This mapping is intentionally domain-aware without turning domain names into role names.
+
+---
+
+## What Counts as Fully Sedimented
+
+A documentation decision or operating rule is considered sedimented only when all of the following
+are true:
+
+1. it exists in a canonical Markdown document,
+1. it is indexed from the relevant reference surface,
+1. it is registered in the documentation registry when the registry governs that area,
+1. it is discoverable from generated documentation views,
+1. its boundary relative to blueprint, runbook, and OpenSpec material is explicit.
+1. its boundary relative to work-tracking control-plane state and Docker/runtime evidence is
+   explicit.
+
+For this repository, the DocOS core now meets that bar through the relationship among:
+
+- `documentation-operating-model.md`,
+- `documentation-system-adoption.md`,
+- `03-docos-design.md`,
+- `spec-workflow.md`, and
+- `rules/agents/AGENTS.md`.
+
+---
+
+## What Is Not Canonical DocOS Contract
+
+The following are important, but they are **not** the canonical DocOS operating contract:
+
+- rollout scripts and automation entrypoints,
+- generated views such as `docs/_generated/*`,
+- blueprint-only migration sequencing,
+- archived planning material,
+- OpenSpec change folders used for implementation history.
+
+They remain part of the broader governed system, but they do not replace the canonical contract.
+
+---
+
+## Required Consistency Rules
+
+Any future DocOS or documentation-governance change in this repository must preserve these rules:
+
+1. do not reintroduce an ad-hoc parallel DocOS definition outside the canonical set,
+1. do not let blueprint content silently become the only source of truth,
+1. do not centralize co-located documentation purely for cosmetic directory cleanup,
+1. do not expand custom control-plane logic where mature tooling already solves the problem,
+1. do not break Agent stable entrypaths without updating the declared authority surface,
+1. do not let repository scripts become the only home of reusable DocOS logic,
+1. do not mix OpenSpec truth, work-tracking truth, and runtime truth into a single pseudo-SSOT.
+
+---
+
+## Operational Use
+
+Use the canonical set in the following way:
+
+1. read `documentation-operating-model.md` for the general mechanism,
+1. read this document for the repository adoption contract,
+1. read `03-docos-design.md` for restructuring and migration logic,
+1. read `spec-workflow.md` when a change affects specs/change lifecycle,
+1. read `rules/agents/AGENTS.md` when the consumer is an Agent or an Agent-integrated workflow,
+1. read the repository governance / work-tracking control-plane material when the change crosses
+   YouTrack, GitLab, or delivery-state boundaries,
+1. read Docker/runtime operation material when the change affects executable validation or worker
+   behavior.
+
+That separation keeps the system reusable, explicit, and maintainable.

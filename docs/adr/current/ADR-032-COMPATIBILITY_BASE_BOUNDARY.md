@@ -9,7 +9,7 @@
 - **Latest Version**: 1.6
 - **Scope**: di-effect-core / Global / compatibility boundary
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the package boundary for runtime compatibility and
 > backend selection; it does not change core semantics.
@@ -86,7 +86,7 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

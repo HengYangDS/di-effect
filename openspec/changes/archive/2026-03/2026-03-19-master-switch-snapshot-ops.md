@@ -23,7 +23,7 @@ ssot_refs: []
 - Add unit coverage for archive/index and non-zero propagation:
   `tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py`.
 - Add operator-facing runbook doc:
-  `docs/local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK.md`.
+  `docs/local-first-decoupling-blueprint/10-p4-master-switch-snapshot-runbook.md`.
 - Update blueprint index to include the new P4 snapshot runbook.
 
 ---
@@ -48,7 +48,7 @@ ssot_refs: []
 - scripts/run/run_work_tracking_master_switch_snapshot.py
 - tests/unit/scripts/test_run_work_tracking_master_switch_snapshot.py
 - docs/local-first-decoupling-blueprint/README.md
-- docs/local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK.md
+- docs/local-first-decoupling-blueprint/10-p4-master-switch-snapshot-runbook.md
 
 ---
 

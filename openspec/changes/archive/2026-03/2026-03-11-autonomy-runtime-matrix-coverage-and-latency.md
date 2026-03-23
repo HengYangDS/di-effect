@@ -40,7 +40,7 @@ The rollout now defaults to a speed-safe emulator gate (`check`) while preservin
 - `scripts/maintenance/plan_ty_debt_waves.py`
 - `scripts/run/run_tox_docker_matrix.py`
 - `scripts/README.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
 - `justfile`
 - `tools/autonomy/docker-compose.autonomy-dev.yml`
 - `tests/unit/scripts/test_run_autonomy_full_rollout.py`

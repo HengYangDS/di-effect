@@ -9,7 +9,7 @@
 - **Latest Version**: 3.6
 - **Scope**: di-effect-core / Core / type system
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules;
 > user code and plugins are out of scope.
@@ -102,7 +102,7 @@ composable, and stable across modules under Python 3.6-3.13?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

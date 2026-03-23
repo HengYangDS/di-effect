@@ -8,9 +8,9 @@ links:
   spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md
-  - docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-  - docs/ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+  - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
 ---
 
 # Provider-Authority Docs-First Implementation Pack
@@ -35,9 +35,9 @@ This change publishes the execution-ready documentation baseline for stages `pro
 
 - `openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md`
 - `openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md`
-- `docs/ssot/planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md`
-- `docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`
-- `docs/ssot/planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md`
+- `docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md`
+- `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`
+- `docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md`
 
 ---
 

@@ -37,8 +37,8 @@ ssot_refs: []
   - `docs/_generated/quality_tooling_inventory.md`
   - `var/reports/quality/quality_tooling_inventory.json`
   - `docs/ssot/_meta/registry.toml`
-  - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-  - `docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md`
+  - `docs/ssot/guides/reference/runbook-registry.md`
+  - `docs/ssot/guides/reference/repo-governance-operating-model.md`
 
 ---
 

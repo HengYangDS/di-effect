@@ -33,7 +33,7 @@ ssot_refs: []
 - `.config/ci/README.md`
 - `.config/ci/github-actions.yml.template`
 - `.config/ci/gitlab-ci.yml.template`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

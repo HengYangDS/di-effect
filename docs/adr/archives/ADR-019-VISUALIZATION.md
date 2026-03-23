@@ -9,7 +9,7 @@
 - **Latest Version**: 3.0
 - **Scope**: di-effect-core / Module / graph tooling
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: Superseded by ADR-018; retained only as a historical pointer.
 >

@@ -7,4 +7,4 @@
 
 ## Documents
 
-- [Monad Decision Guide](01_MONAD_DECISION.md): monad selection and boundaries.
+- [Monad Decision Guide](monad-decision.md): monad selection and boundaries.

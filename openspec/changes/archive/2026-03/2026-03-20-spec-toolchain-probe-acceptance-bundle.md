@@ -45,8 +45,8 @@ ssot_refs: []
 - scripts/run/run_spec_toolchain_probe.py
 - tests/unit/scripts/test_run_spec_toolchain_probe.py
 - docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECFACT.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/ssot/guides/reference/runbook-registry.md
 
 ---
 

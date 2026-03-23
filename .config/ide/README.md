@@ -21,4 +21,4 @@ Tracked IDE templates for consistent, cross-platform settings.
 
 ## References
 
-See `docs/guides/reference/10_IDE_TOOLING.md` for details.
+See `docs/guides/reference/ide-tooling.md` for details.

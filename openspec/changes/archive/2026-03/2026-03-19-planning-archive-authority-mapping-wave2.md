@@ -15,10 +15,10 @@ ssot_refs: []
 ## Summary
 
 - Add `Current Authority` and `Archive Candidate` metadata to:
-  - `docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`
-  - `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
-  - `docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`
-  - `docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md`
+  - `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
+  - `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
+  - `docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md`
+  - `docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md`
 - Add `Archive Candidate Exit Conditions` sections to the four files above.
 - Add wave-2 mapping table to `docs/ssot/planning/02/README.md`.
 - Update blueprint status and roadmap snapshot for this wave.
@@ -41,13 +41,13 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/ssot/planning/02/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md
-- docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-- docs/ssot/planning/02/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md
-- docs/ssot/planning/02/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md
+- docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 - docs/ssot/planning/02/README.md
-- docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md
-- docs/local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md
+- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
 
 ---
 

@@ -86,7 +86,7 @@ Key entries:
 - **archives/**: Superseded ADRs retained for history.
 - **reports/**: Audit report and supporting analysis sections.
 
-See [ADR Index (di-effect-core)](adr/ADR_INDEX.md) for the canonical list and status.
+See [ADR Index (di-effect-core)](adr/adr-index.md) for the canonical list and status.
 
 ---
 

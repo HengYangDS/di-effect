@@ -25,7 +25,7 @@ the parent file as the entry point.
 
 ### Benchmarks
 
-**[Benchmark Guide](01_BENCHMARKS.md)**: Performance benchmarking guide
+**[Benchmark Guide](benchmarks.md)**: Performance benchmarking guide
 
 - **Writing benchmarks**: pytest + pytest-benchmark patterns
 - **Running benchmarks**: pytest commands and options
@@ -37,7 +37,7 @@ the parent file as the entry point.
 
 ### Resource Limits
 
-**[Resource Limits Tuning Guide](02_RESOURCE_LIMITS_TUNING.md)**: Production resource configuration
+**[Resource Limits Tuning Guide](resource-limits-tuning.md)**: Production resource configuration
 
 - **Environment variables**: Manual mapping into `DIConfig`
 - **Programmatic configuration**: `DIConfig`
@@ -49,7 +49,7 @@ the parent file as the entry point.
 
 ### Metrics Aggregation
 
-**[Metrics Aggregation Guide](03_METRICS_AGGREGATION.md)**: Statistical metrics analysis
+**[Metrics Aggregation Guide](metrics-aggregation.md)**: Statistical metrics analysis
 
 - **MetricsAggregator API**: Batch metrics collection
 - **Percentiles**: P50/P95/P99 calculations
@@ -61,7 +61,7 @@ the parent file as the entry point.
 
 ### CI Integration
 
-**[CI Integration for Benchmarks](04_CI_INTEGRATION.md)**: CI/CD pipeline integration
+**[CI Integration for Benchmarks](ci-integration.md)**: CI/CD pipeline integration
 
 - **GitHub Actions**: Automated benchmark runs
 - **GitLab CI**: Pipeline configuration
@@ -73,7 +73,7 @@ the parent file as the entry point.
 
 ### Monitoring Integration
 
-**[Monitoring Integration](05_MONITORING_INTEGRATION.md)**: Production monitoring
+**[Monitoring Integration](monitoring-integration.md)**: Production monitoring
 
 - **Prometheus**: Metrics export and queries
 - **Datadog**: Custom metrics and dashboards
@@ -85,7 +85,7 @@ the parent file as the entry point.
 
 ### Troubleshooting
 
-**[Performance Troubleshooting Guide](06_TROUBLESHOOTING.md)**: Performance issue diagnosis
+**[Performance Troubleshooting Guide](troubleshooting.md)**: Performance issue diagnosis
 
 - **Common issues**: Slow resolution, low cache hits, memory growth
 - **Diagnosis tools**: Metrics analysis, profiling
@@ -97,7 +97,7 @@ the parent file as the entry point.
 
 ### Dashboard Templates
 
-**[Observability Dashboard Templates](07_DASHBOARD_TEMPLATES.md)**: Standard observability dashboard
+**[Observability Dashboard Templates](dashboard-templates.md)**: Standard observability dashboard
 starter
 pack
 

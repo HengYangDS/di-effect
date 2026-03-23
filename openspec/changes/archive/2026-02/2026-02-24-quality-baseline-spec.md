@@ -30,7 +30,7 @@ ssot_refs: []
 - `openspec/specs/active/0005-quality-tooling-baseline.md`
 - `openspec/specs/README.md`
 - `scripts/run/run_benchmarks.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

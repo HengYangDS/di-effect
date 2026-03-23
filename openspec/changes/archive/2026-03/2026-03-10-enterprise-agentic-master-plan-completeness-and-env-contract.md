@@ -8,9 +8,9 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
-  - docs/ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # Enterprise Agentic Master Plan Completeness And Env Contract
@@ -33,10 +33,10 @@ automation to avoid hidden drift between template and local runtime overlays.
 
 ## Impacted Modules
 
-- `docs/ssot/planning/02/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
-- `docs/ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md`
+- `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+- `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
+- `docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md`
 - `docs/ssot/planning/02/README.md`
 - `scripts/maintenance/sync_tools_env_local.py`
 - `scripts/maintenance/run_cutover_stage_rollout.py`

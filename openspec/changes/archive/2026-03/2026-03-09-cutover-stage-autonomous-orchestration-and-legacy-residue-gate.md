@@ -8,8 +8,8 @@ links:
   spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---
 
 # Cutover-Stage Autonomous Orchestration and Legacy Residue Gate
@@ -38,9 +38,9 @@ Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
 - `tests/unit/scripts/test_check_no_backup_artifacts.py`
 - `tests/unit/scripts/test_run_policy.py`
-- `docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
+- `docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+- `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
 
 ---
 

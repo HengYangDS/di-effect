@@ -307,7 +307,7 @@ def _run(args) -> int:  # noqa: C901
     """Execute the CLI inventory sync."""
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
-    runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / '05_RUNBOOK_REGISTRY.md'
+    runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / 'runbook-registry.md'
     if not runbook.exists():
         emit_line('Runbook registry not found.', file=sys.stderr)
         return 2

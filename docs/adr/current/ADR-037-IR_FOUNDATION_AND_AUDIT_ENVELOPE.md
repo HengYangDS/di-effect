@@ -9,7 +9,7 @@
 - **Scope**: di-effect-data / Extension / IR + Governance
 - **Constraints**: See [Constraints](#constraints)
 - **Last Updated**: 2026-03-01
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR introduces an extension-level IR substrate and audit envelope;
 > the core runtime semantics (Result/Effect/Computation/Injector) remain unchanged.
@@ -193,7 +193,7 @@ switch; failures in IR emission are treated as errors.
 - **ADR-034**: Pipeline DSL Extension Contract
 - **ADR-035**: Orchestration Adapter Contract
 - **ADR-027**: Hook Contracts and Event Taxonomy
-- **SSOT**: `docs/guides/data-platform/13_SPEC_PLAN_RUNNER.md`
+- **SSOT**: `docs/guides/data-platform/spec-plan-runner.md`
 
 ---
 

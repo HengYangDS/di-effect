@@ -41,7 +41,7 @@ ssot_refs: []
 - docs/README.md
 - docs/index.rst
 - docs/\_generated/all_docs.rst
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 - tests/unit/di_effect_stdlib/test_resources.py
 - tests/unit/di_effect_stdlib/test_config_extra.py
 - tests/unit/di_effect_core/test_import_smoke.py

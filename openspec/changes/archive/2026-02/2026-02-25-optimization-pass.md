@@ -56,7 +56,7 @@ ssot_refs: []
 - `resources/registry/resources.json`
 - `tests/unit/di_effect_stdlib/test_resources.py`
 - `tests/unit/di_effect_data/test_metadata.py`
-- `docs/ssot/guides/data-platform/90_APPENDIX.md`
+- `docs/ssot/guides/data-platform/appendix.md`
 - `scripts/checks/check_config_layout.py`
 - `scripts/checks/check_cli_config.py`
 - `scripts/checks/check_cli_framework.py`
@@ -77,12 +77,12 @@ ssot_refs: []
 - `.config/requirements/README.md`
 - `.config/tooling/README.md`
 - `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`
-- `docs/ssot/guides/reference/04_TESTING_STRATEGY.md`
-- `docs/ssot/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`
-- `docs/ssot/planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/06_REPO_LAYOUT.md`
-- `docs/ssot/guides/perf/04_CI_INTEGRATION.md`
+- `docs/ssot/guides/reference/testing-strategy.md`
+- `docs/ssot/planning/00/02-ssot-alignment-checklist.md`
+- `docs/ssot/planning/00/05-ecosystem-plan-appendix.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/repo-layout.md`
+- `docs/ssot/guides/perf/ci-integration.md`
 - `docs/ssot/guides/perf/README.md`
 - `docs/README.md`
 - `docs/conf.py`

@@ -17,11 +17,11 @@
       "label": "Architecture",
       "description": "Core architecture and design documents",
       "entries": [
-        "docs/architecture/00_FRAMEWORK_OVERVIEW.md",
-        "docs/architecture/01_ARCHITECTURE_LAYERS.md",
-        "docs/architecture/02_TYPE_SYSTEM.md",
-        "docs/architecture/03_IMPLEMENTATION_REFERENCE.md",
-        "docs/architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md"
+        "docs/architecture/framework-overview.md",
+        "docs/architecture/architecture-layers.md",
+        "docs/architecture/type-system.md",
+        "docs/architecture/implementation-reference.md",
+        "docs/architecture/lifecycle-and-diagnostics.md"
       ]
     },
     {
@@ -59,7 +59,7 @@
         "rules/agents/AGENTS.md",
         "rules/agents/COORDINATION.md",
         "rules/agents/AUTONOMY.md",
-        "docs/guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL.md"
+        "docs/guides/reference/quant-private-fund-agent-operating-model.md"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "label": "OpenSpec",
       "description": "Spec-driven development workflow and artifacts",
       "entries": [
-        "docs/guides/reference/12_SPEC_WORKFLOW.md",
+        "docs/guides/reference/spec-workflow.md",
         "openspec/specs/governance/spec.md",
         "openspec/specs/architecture/spec.md",
         "openspec/specs/quality/spec.md",
@@ -79,9 +79,9 @@
       "label": "Documentation System",
       "description": "DocOS design, operating model, and adoption",
       "entries": [
-        "docs/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md",
-        "docs/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md",
-        "docs/operations/blueprint/03_DOCOS_DESIGN.md"
+        "docs/guides/reference/documentation-operating-model.md",
+        "docs/guides/reference/documentation-system-adoption.md",
+        "docs/operations/blueprint/03-docos-design.md"
       ]
     }
   ],

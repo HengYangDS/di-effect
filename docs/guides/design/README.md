@@ -10,5 +10,5 @@
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-- [Design Document Style Guide](01_DESIGN_STYLE_GUIDE.md): design doc style rules.
-- [Guide Organization Rules](02_GUIDE_ORGANIZATION.md): guide organization rules.
+- [Design Document Style Guide](design-style-guide.md): design doc style rules.
+- [Guide Organization Rules](guide-organization.md): guide organization rules.

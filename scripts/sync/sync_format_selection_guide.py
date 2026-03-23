@@ -32,7 +32,7 @@ from di_effect_tooling.repo.root import repo_root
 # Config
 # ============================================================================
 
-DOC_PATH = Path('docs/guides/reference/13_FORMAT_SELECTION_GUIDE.md')
+DOC_PATH = Path('docs/guides/reference/format-selection-guide.md')
 ALLOWLIST_START = '<!-- format-json-allowlist:start -->'
 ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False

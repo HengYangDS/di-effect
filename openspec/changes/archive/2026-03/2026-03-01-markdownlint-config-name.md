@@ -32,7 +32,7 @@ ssot_refs: []
 - `.config/lint/markdown/.markdownlint-cli2.yaml`
 - `.config/lint/README.md`
 - `.config/lint/markdown/README.md`
-- `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
+- `docs/ssot/guides/reference/documentation-style-guide.md`
 - `scripts/_shared/_lint_paths.py`
 - `scripts/checks/check_config_layout.py`
 - `scripts/checks/check_markdown_lint.py`

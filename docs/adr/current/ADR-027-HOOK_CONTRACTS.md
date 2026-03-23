@@ -9,7 +9,7 @@
 - **Latest Version**: 1.4
 - **Scope**: di-effect-core / Core / hooks
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines hook interfaces, event names, envelope schema, and
 > error-handling rules for core events; it does not define sink implementations or plugin
@@ -90,7 +90,7 @@ minimizes overhead, and supports long-term extensibility?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---
@@ -265,7 +265,7 @@ flowchart LR
 | Risk                                                                | Impact                  | Level  | Mitigation                       |
 | ------------------------------------------------------------------- | ----------------------- | ------ | -------------------------------- |
 | Overloaded payloads                                                 | Performance regressions | Medium | Keep payloads small; use context |
-| Drift across docs and code ([ADR_CODE_LINKS](../ADR_CODE_LINKS.md)) | Plugin breakage         | Medium | ADR is SSOT; enforce in reviews  |
+| Drift across docs and code ([ADR_CODE_LINKS](../adr-code-links.md)) | Plugin breakage         | Medium | ADR is SSOT; enforce in reviews  |
 
 **Acceptance**: Implementation stage only.
 

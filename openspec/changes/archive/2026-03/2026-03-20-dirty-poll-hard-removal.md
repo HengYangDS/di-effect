@@ -41,11 +41,11 @@ ssot_refs: []
 - `tests/unit/scripts/test_run_autonomous_if_dirty.py` (deleted)
 - `tests/unit/scripts/test_manage_temporal_schedules.py`
 - `tests/unit/scripts/test_assess_temporal_migration.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-- `docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md`
-- `docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md`
-- `docs/ssot/guides/reference/20_TEMPORAL_MIGRATION_PLAYBOOK.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
+- `docs/ssot/guides/reference/repo-governance-operating-model.md`
+- `docs/ssot/guides/reference/docker-first-runtime-governance-roadmap.md`
+- `docs/ssot/guides/reference/temporal-migration-playbook.md`
 - `scripts/README.md`
 
 ---

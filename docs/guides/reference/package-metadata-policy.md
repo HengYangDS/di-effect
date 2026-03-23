@@ -1,0 +1,269 @@
+# Package Metadata Policy (pyproject.toml)
+
+- **Goal**: Keep package metadata SSOT, MECE, and DRY across the monorepo.
+- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
+- **Owner**: Architecture Committee
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Reference Guides Index](README.md)
+
+---
+
+## SSOT Rules
+
+- Each package declares its direct dependencies only; transitive deps are not a contract.
+- Version, `requires-python`, license, authors, and readme are consistent across packages.
+- Package names are the distribution names; module names live under `src/`.
+
+---
+
+## pyproject Layout and Ordering (Required)
+
+### Section Order
+
+Use the same structure in every `packages/*/pyproject.toml`:
+
+1. Build System Configuration (`[build-system]`)
+1. Project Metadata (`[project]`)
+1. Runtime Dependencies (`dependencies` inside `[project]`)
+1. Entry Points (`[project.scripts]` / `[project.entry-points.*]`, when present)
+1. Optional Dependencies (`[project.optional-dependencies]`, when present)
+1. Build Tool Configuration (`[tool.hatch.build.targets.wheel]`)
+
+Use the standard divider style (same as `quant-utils-base`):
+
+```text
+# ==============================================================================
+# Section Title
+# ==============================================================================
+```
+
+and intra-section dividers:
+
+```text
+# ---------------------------------------------------------------------------
+# Subsection Title
+# ---------------------------------------------------------------------------
+```
+
+### Field Order Inside `[project]`
+
+Keep the metadata keys in this order: `name`, `version`, `description`, `readme`, `requires-python`,
+`license`, `authors`, `dependencies`.
+
+### Dependency Grouping + Order
+
+- **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
+- **Internal order**: follow the ecosystem tiers from `01-ecosystem-plan.md` (core → compat → stdlib
+  → tiered packages in tier order).
+- **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
+  metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
+- **Compatibility packages** (`di-effect-compat`): group by compat capability (foundation,
+  immutables, async/context, decorators/dispatch, importlib metadata/resources, graph/timezone,
+  toml), not by Python version ordering.
+- **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
+  Python) constraint first and the modern constraint second; keep variants adjacent.
+- **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse. Apply
+  the same rule to `requires-python` and dependency specifiers.
+
+### Optional Dependencies + `all`
+
+- Use a single **Capability Extras** block for named extras.
+- Preserve declared extra order (do not auto-sort).
+- `all` is required whenever extras exist and must list only `project[extra]` entries, in the same
+  order as the declared capability extras.
+
+### Layout Automation (Required)
+
+- Regenerate canonical layouts: `python -m scripts.generate.generate_pyproject_layout`
+- Check layouts without rewriting: `python -m scripts.generate.generate_pyproject_layout --check`
+- Narrow to a package:
+  `python -m scripts.generate.generate_pyproject_layout --package di-effect-compat`
+- Policy gate (layout): `python -m scripts.checks.check_pyproject_layout`
+
+---
+
+## Required Fields (PEP 621)
+
+| Field                     | Policy                   | Notes                                             |
+| ------------------------- | ------------------------ | ------------------------------------------------- |
+| `[build-system]`          | `hatchling`              | Single build backend across packages.             |
+| `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
+| `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
+| `project.requires-python` | `>=3.6,<3.14`            | SSOT for supported Python range.                  |
+| `project.license`         | MIT                      | Use the root LICENSE.                             |
+| `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
+| `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
+
+---
+
+## Optional Metadata (Uniform Only)
+
+- `project.urls`, `project.keywords`, and `project.classifiers` are intentionally omitted unless
+  defined across all packages.
+- If added, they must be identical for every package and synced via
+  `scripts/sync/sync_package_metadata.py`.
+- Keep package-specific positioning in the package README instead of per-package keywords.
+
+---
+
+## Build Targets (Hatch)
+
+- Each package defines `[tool.hatch.build.targets.wheel]`.
+- `include = ["/src/<module>"]` where `<module>` is `project.name` with `-` -> `_`.
+- `sources = ["src"]`.
+- Keep this in sync with RUN-67.
+
+---
+
+## Dependency Policy
+
+- `di-effect-core` is the base runtime dependency for extension packages.
+- `di-effect-compat` provides backports and compatibility shims; use it when a package imports
+  compat helpers.
+- Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
+- Third-party dependencies (including optional extras) must declare a minimum version.
+- Dependency marker sets must be consistent across packages; do not mix marker variants for the same
+  dependency.
+- Within a package, a dependency must use the same marker set across dependency groups (dependencies
+  vs extras).
+- Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
+- Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
+
+### New Dependency Evaluation (py36+)
+
+Before adding a new third-party dependency, all criteria below must hold:
+
+- **Python support**: Must support Python 3.6+ or be fully gated behind version markers without
+  changing `requires-python`. If not, update the compatibility ADRs and SSOT first.
+- **Net reduction**: Demonstrably reduces duplicated logic or complexity (rule of three); prefer
+  removing existing helpers to offset added surface area.
+- **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras are
+  required for heavy or optional features.
+- **Boundary fit**: Compatibility/backport behavior must live behind the compat boundary and follow
+  fail-fast rules for required deps.
+- **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules; do not
+  introduce overlapping capabilities or duplicate sources of truth.
+
+If a dependency fails any criterion, do not add it; refactor or consolidate existing code instead.
+
+---
+
+## Optional Extras Policy
+
+- Extras are MECE and map to one capability per key (`redis`, `kafka`, `otel`, `pandas`).
+- `all` is the union of all extras in the package and must be complete.
+- Keep extra names consistent across packages (for example, `redis`, `kafka`, `pandas`).
+
+---
+
+## Shared Extras Registry (Multi-Package)
+
+This registry lists extras that appear in more than one package. Single-package extras are owned by
+the package that defines them and are not listed here.
+
+Auto-generated table. Run RUN-65 to refresh.
+
+<!-- extras-shared:start -->
+
+| Extra    | Packages                                           | Notes                                                         |
+| -------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| kafka    | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters.                               |
+| logging  | di-effect-observability, di-effect-stdlib          | Structured logging helpers.                                   |
+| mcp      | di-effect-ai, di-effect-api                        | MCP adapters.                                                 |
+| orjson   | di-effect-core, di-effect-serialization            | Fast JSON serialization.                                      |
+| pandas   | di-effect-dataeng, di-effect-dataframe             | Dataframe adapters.                                           |
+| postgres | di-effect-db, di-effect-events                     | Postgres connectors.                                          |
+| pydantic | di-effect-compat, di-effect-validators             | Pydantic validation helpers.                                  |
+| redis    | di-effect-db, di-effect-perf                       | Redis protocol connectors and caching (Dragonfly compatible). |
+
+<!-- extras-shared:end -->
+
+When a new extra becomes multi-package, add its note in
+`scripts/sync/sync_package_metadata_policy.py` and rerun RUN-65.
+
+---
+
+## Per-Package Extras Summary (Excluding `all`)
+
+Every package that defines extras must include `all` as the union. The table below omits `all` and
+lists only capability extras.
+
+Auto-generated table. Run RUN-65 to refresh.
+
+<!-- extras-per-package:start -->
+
+| Package                 | Shared extras   | Unique extras                                     |
+| ----------------------- | --------------- | ------------------------------------------------- |
+| di-effect-ai            | mcp             | langchain, llama-index, openai                    |
+| di-effect-api           | mcp             | grpc                                              |
+| di-effect-async         | none            | none                                              |
+| di-effect-cli           | none            | rich, tqdm                                        |
+| di-effect-cloud         | none            | boto3, oss                                        |
+| di-effect-collections   | none            | bidict                                            |
+| di-effect-compat        | pydantic        | immutables                                        |
+| di-effect-core          | orjson          | docs, graph, makefun, wrapt                       |
+| di-effect-data          | kafka           | croniter, memmap                                  |
+| di-effect-dataeng       | pandas          | great_expectations, soda                          |
+| di-effect-dataframe     | pandas          | delta, fsspec, polars, pyarrow                    |
+| di-effect-db            | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
+| di-effect-distributed   | none            | dask, ray                                         |
+| di-effect-events        | kafka, postgres | none                                              |
+| di-effect-fp            | none            | none                                              |
+| di-effect-governance    | none            | datahub, openlineage                              |
+| di-effect-observability | logging         | metrics, otel, resources, stdlib                  |
+| di-effect-orchestration | none            | airflow, dagster, dolphinscheduler, prefect       |
+| di-effect-perf          | redis           | parallel                                          |
+| di-effect-reactive      | none            | rx                                                |
+| di-effect-saga          | none            | none                                              |
+| di-effect-security      | none            | bcrypt, cryptography, pyjwt                       |
+| di-effect-serialization | orjson          | msgpack, msgspec                                  |
+| di-effect-stdlib        | logging         | config, datetime                                  |
+| di-effect-stream        | kafka           | rabbitmq                                          |
+| di-effect-system        | none            | filelock                                          |
+| di-effect-test          | none            | none                                              |
+| di-effect-text          | none            | humanize, inflection                              |
+| di-effect-tooling       | none            | none                                              |
+| di-effect-validators    | pydantic        | marshmallow                                       |
+| di-effect-web           | none            | none                                              |
+
+<!-- extras-per-package:end -->
+
+---
+
+## Audit Snapshot (2026-02-09)
+
+Uniform metadata across all packages:
+
+- Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, Markdown readme (`file` +
+  `content-type`).
+- Authors set to `di-effect contributors`.
+- Build backend: `hatchling`.
+- Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
+- Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1)
+  and patch-level Python minima (python_full_version >= 3.7.1 for openai; python_full_version >=
+  3.6.1 for pandas/pydantic).
+
+Checks passing:
+
+- RUN-02 (dependency consistency)
+- RUN-03 (package metadata consistency)
+- RUN-04 (optional dependency usage)
+- RUN-05 (optional extras MECE/SSOT)
+- RUN-08 (package build target consistency)
+
+---
+
+## Automation
+
+- RUN-02: dependency consistency gate.
+- RUN-02C: pyproject layout gate.
+- RUN-03: package metadata consistency gate.
+- RUN-04: optional dependency usage gate.
+- RUN-05: optional extras MECE gate.
+- RUN-61..RUN-63: regenerate requirements and extras lists.
+- RUN-65: sync package metadata extras tables.
+- RUN-66: sync package metadata fields
+  (version/requires-python/license/readme/authors/build-system).
+- RUN-67: sync package build targets (Hatch wheel include/sources).
+- RUN-69: generate canonical pyproject layouts.

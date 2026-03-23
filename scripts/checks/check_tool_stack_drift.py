@@ -49,8 +49,8 @@ SPECIAL_SCAN_PATHS: Sequence[str] = (
     '.config/ci/README.md',
     'docs/operations/ci-contract.md',
     'docs/operations/ci-checklist.md',
-    'docs/guides/reference/09_AUTONOMOUS_EXECUTION.md',
-    'docs/guides/reference/05_RUNBOOK_REGISTRY.md',
+    'docs/guides/reference/autonomous-execution.md',
+    'docs/guides/reference/runbook-registry.md',
     'tools/README.md',
     'tools/autonomy/README.md',
 )

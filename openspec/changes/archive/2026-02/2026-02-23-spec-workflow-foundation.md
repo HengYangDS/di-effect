@@ -27,7 +27,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`
+- `docs/ssot/guides/reference/spec-workflow.md`
 - `docs/ssot/guides/reference/README.md`
 - `docs/ssot/REGISTRY.md`
 - `openspec/specs/template.md`

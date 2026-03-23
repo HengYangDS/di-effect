@@ -8,9 +8,9 @@ links:
   spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
   decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/guides/reference/autonomous-execution.md
 ---
 
 # Stage Selector Cutover and Runtime Legacy Erasure
@@ -49,8 +49,8 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 - `tools/autonomy/scripts/run_scheduler.sh`
 - `.config/env/tools/.env.tools.example`
 - `.config/env/tools/README.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-- `docs/ssot/guides/reference/16_AUTONOMY_FOUNDATION_ROLLOUT.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
+- `docs/ssot/guides/reference/autonomy-foundation-rollout.md`
 - `justfile`
 - `tests/unit/scripts/`
 - `tests/unit/scripts/test_check_spec_deltas.py`

@@ -12,15 +12,15 @@
 
 ## 当前权威执行链（只看这一组即可落地）
 
-1. `01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`
-1. `02_TARGET_END_STATE_PERFECT_DESIGN.md`
-1. `03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-1. `04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md`
-1. `05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
-1. `07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md`
-1. `15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`
-1. `20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP.md`
-1. `21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN.md`
+1. `01-current-state-full-picture-plain-language.md`
+1. `02-target-end-state-perfect-design.md`
+1. `03-implementation-program-and-legacy-erasure.md`
+1. `04-ide-adapter-strategy-pycharm-vscode.md`
+1. `05-tool-capability-contract-openspec.md`
+1. `07-execution-wave-status-and-next-batch.md`
+1. `15-p8-final-acceptance-and-baseline-freeze.md`
+1. `20-blueprint-authority-and-historical-entry-map.md`
+1. `21-problem-triggered-execution-and-handoff-hardening-plan.md`
 
 默认执行入口：
 
@@ -30,17 +30,17 @@
 
 ## 历史证据链路（只读，不作为新增目标输入）
 
-1. `06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
-1. `08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md`
-1. `09_P4_MASTER_SWITCH_LIVE_VERIFICATION.md`
-1. `10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK.md`
-1. `11_P4_OPS_CYCLE_LIVE_VERIFICATION.md`
-1. `12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING.md`
-1. `13_P6_LEGACY_THEME_PRUNING_ROADMAP.md`
-1. `14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`
-1. `17_RUN_MODE_OPERATIONS_AND_SLO.md`
-1. `18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md`
-1. `19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md`
+1. `06-w0-baseline-freeze-conflict-matrix.md`
+1. `08-p2-p3-stability-window-and-doc-governance-playbook.md`
+1. `09-p4-master-switch-live-verification.md`
+1. `10-p4-master-switch-snapshot-runbook.md`
+1. `11-p4-ops-cycle-live-verification.md`
+1. `12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
+1. `13-p6-legacy-theme-pruning-roadmap.md`
+1. `14-p6-legacy-archive-candidate-queue.md`
+1. `17-run-mode-operations-and-slo.md`
+1. `18-weekly-run-mode-report-template.md`
+1. `19-monthly-full-chain-rehearsal-2026-03.md`
 
 ---
 

@@ -8,8 +8,8 @@ links:
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
 ssot_refs:
-  - docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md
-  - docs/ssot/planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md
+  - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
+  - docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
 ---
 
 # Work Tracking Provider Runtime Guardrails

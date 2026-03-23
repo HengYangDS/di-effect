@@ -8,9 +8,9 @@ links:
   spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
   decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md
-  - docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md
-  - docs/ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # SpecFact Drift GitLab Sync And Closeout Pilot
@@ -40,10 +40,10 @@ tracking artifacts.
 - `scripts/maintenance/run_cutover_stage_rollout.py`
 - `tests/unit/scripts/test_sync_specfact_drift_gitlab.py`
 - `tests/unit/scripts/test_run_cutover_stage_rollout.py`
-- `docs/ssot/planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md`
-- `docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md`
-- `docs/ssot/planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md`
-- `docs/ssot/planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md`
+- `docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md`
+- `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
+- `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
+- `docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md`
 
 ---
 

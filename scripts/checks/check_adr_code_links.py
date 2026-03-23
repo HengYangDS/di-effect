@@ -27,7 +27,7 @@ ADR_ID_RE = re.compile(r'ADR-\d{3}')
 _SEPARATOR_ROW_RE = re.compile(r'^\|\s*[-:]+(?:\s*\|\s*[-:]+)+\s*\|?$')
 _MIN_COLUMNS = 2
 
-REGISTRY_REL = Path('docs/adr/ADR_CODE_LINKS.md')
+REGISTRY_REL = Path('docs/adr/adr-code-links.md')
 ADR_ROOT_REL = Path('docs/adr')
 
 _SECTION_ADR_TO_CODE = 'adr_to_code'

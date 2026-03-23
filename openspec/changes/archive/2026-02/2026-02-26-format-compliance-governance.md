@@ -41,8 +41,8 @@ ssot_refs: []
 - `scripts/run/run_policy.py`
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/sync/sync_format_selection_guide.py`
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
-- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
+- `docs/ssot/guides/reference/quick-reference.md`
 - `docs/research/format_templates/config.example.toml`
 - `.pre-commit-config.yaml`
 

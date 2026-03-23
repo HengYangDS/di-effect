@@ -76,25 +76,25 @@
       "check": "project.Weasel",
       "line": 269,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/reports/ADR_AUDIT_REPORT.md"
+      "path": "docs/adr/reports/adr-audit-report.md"
     },
     {
       "check": "project.Weasel",
       "line": 271,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/reports/ADR_AUDIT_REPORT.md"
+      "path": "docs/adr/reports/adr-audit-report.md"
     },
     {
       "check": "project.Weasel",
       "line": 610,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/adr/reports/ADR_AUDIT_REPORT.md"
+      "path": "docs/adr/reports/adr-audit-report.md"
     },
     {
       "check": "project.Weasel",
       "line": 283,
       "message": "Avoid vague qualifier 'Easy'.",
-      "path": "docs/architecture/00_FRAMEWORK_OVERVIEW.md"
+      "path": "docs/architecture/framework-overview.md"
     },
     {
       "check": "project.Weasel",
@@ -106,61 +106,61 @@
       "check": "project.Weasel",
       "line": 92,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/data-platform/12_INTEGRATION_RECOMMENDATIONS.md"
+      "path": "docs/guides/data-platform/integration-recommendations.md"
     },
     {
       "check": "project.Weasel",
       "line": 718,
       "message": "Avoid vague qualifier 'just'.",
-      "path": "docs/guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md"
+      "path": "docs/guides/data-platform/quant-platform-blueprint.md"
     },
     {
       "check": "project.Weasel",
       "line": 828,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/data-platform/90_APPENDIX.md"
+      "path": "docs/guides/data-platform/appendix.md"
     },
     {
       "check": "project.Weasel",
       "line": 34,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/reference/03_GLOSSARY.md"
+      "path": "docs/guides/reference/glossary.md"
     },
     {
       "check": "project.Weasel",
       "line": 273,
       "message": "Avoid vague qualifier 'clearly'.",
-      "path": "docs/guides/reference/03_GLOSSARY.md"
+      "path": "docs/guides/reference/glossary.md"
     },
     {
       "check": "project.Weasel",
       "line": 19,
       "message": "Avoid vague qualifier 'just'.",
-      "path": "docs/guides/reference/04_TESTING_STRATEGY.md"
+      "path": "docs/guides/reference/testing-strategy.md"
     },
     {
       "check": "project.Weasel",
       "line": 15,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
+      "path": "docs/guides/reference/cli-config-precedence.md"
     },
     {
       "check": "project.Weasel",
       "line": 16,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md"
+      "path": "docs/guides/reference/documentation-style-guide.md"
     },
     {
       "check": "project.Weasel",
       "line": 696,
       "message": "Avoid vague qualifier 'just'.",
-      "path": "docs/guides/usage/02_MIGRATION_GUIDE.md"
+      "path": "docs/guides/usage/migration-guide.md"
     },
     {
       "check": "project.Weasel",
       "line": 276,
       "message": "Avoid vague qualifier 'easy'.",
-      "path": "docs/guides/usage/03_ENTERPRISE_POSITIONING.md"
+      "path": "docs/guides/usage/enterprise-positioning.md"
     },
     {
       "check": "project.Weasel",

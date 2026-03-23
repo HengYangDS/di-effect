@@ -26,7 +26,7 @@ REQUIRED_FILES = (
     AGENTIC_COMPOSE_REL,
     'tools/agentic/README.md',
     'tools/agentic/Dockerfile',
-    'docs/planning/cutover/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
+    'docs/planning/cutover/08-agentic-toolchain-runtime-stack.md',
     TOOLS_ENV_EXAMPLE_REL,
 )
 

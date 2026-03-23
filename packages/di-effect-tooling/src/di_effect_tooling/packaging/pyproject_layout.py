@@ -139,7 +139,7 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
         List[str]: Ordered package names.
     """
     base = root or repo_root()
-    plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01_ECOSYSTEM_PLAN.md'
+    plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01-ecosystem-plan.md'
     order: List[str] = []
     if plan_path.exists():
         lines = read_text(plan_path, encoding='utf-8').splitlines()

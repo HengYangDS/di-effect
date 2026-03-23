@@ -28,7 +28,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
 - `scripts/checks/check_format_selection.py`
 - `scripts/run/run_policy.py`
 - `docs/conf.py`

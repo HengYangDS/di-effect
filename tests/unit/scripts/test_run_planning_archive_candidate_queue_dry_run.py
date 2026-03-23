@@ -38,10 +38,10 @@ def _seed_required_files(tmp_path: Path) -> None:
             [
                 '# planning index',
                 '## Current Authority Mapping (Wave-2)',
-                '04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
-                '07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
-                '10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
-                '13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+                '04-enterprise-agentic-full-picture-blueprint.md',
+                '07-enterprise-agentic-master-execution-plan.md',
+                '10-authority-lock-gitlab-single-master-plan.md',
+                '13-information-architecture-canonicalization-plan.md',
             ]
         ),
     )

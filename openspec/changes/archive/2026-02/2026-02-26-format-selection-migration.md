@@ -34,9 +34,9 @@ ssot_refs: []
 - `tools/data_map/scripts/generate_snapshot.py`
 - `examples/governance_and_quality/data_map_health_overrides.sample.toml`
 - `scripts/checks/check_format_selection.py`
-- `docs/ssot/guides/reference/13_FORMAT_SELECTION_GUIDE.md`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`
+- `docs/ssot/guides/reference/format-selection-guide.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/data-platform/governance-observability.md`
 - `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`
 - `tools/data_map/README.md`
 

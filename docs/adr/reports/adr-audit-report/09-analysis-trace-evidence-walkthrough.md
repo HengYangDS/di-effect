@@ -1,0 +1,17 @@
+# ADR Audit Report: Analysis Trace - Evidence Walkthrough
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
+
+1. Apply [Guidelines: Quick Reference (Docs
+   Mirror)](../../../../rules/guidelines/quick_reference.md)
+   as the top-level constraint system (SSOT/MECE/DRY, minimal core, Rule of Three).
+1. Cross-check all ADRs for SSOT ownership and overlap, then validate against core docs and the
+   ecosystem plan.
+1. Inspect Field implementation modules (`core.py`, `observe.py`, `scope.py`, `path.py`, `cache.py`,
+   `safe.py`, `fluid.py`, `free.py`) to classify capabilities into core, extensions, or reject.
+1. Validate data-platform DSL/orchestration guides (README.md, 00_INTRO/02_OVERVIEW.md, dsl.md,
+   adapters.md, appendix.md) against ADR-034/ADR-035 and policy registry SSOT.
+1. Review archived ADRs and dependency capability analyses for missing or conflicting decisions;
+   adopt only those consistent with current boundaries.

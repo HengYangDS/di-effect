@@ -36,24 +36,24 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT = DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_JSON
-QUEUE_DOC = 'docs/operations/blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md'
+QUEUE_DOC = 'docs/operations/blueprint/14-p6-legacy-archive-candidate-queue.md'
 PLANNING_INDEX_PATH = 'docs/planning/02/README.md'
 
 TOPIC_FILES = [
     {
-        'path': 'docs/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
+        'path': 'docs/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
+        'path': 'docs/planning/00/archive/07-enterprise-agentic-master-execution-plan.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
+        'path': 'docs/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+        'path': 'docs/planning/00/archive/13-information-architecture-canonicalization-plan.md',
         'archive_expected': 'Yes',
     },
 ]
@@ -194,10 +194,10 @@ def _check_planning_index_mapping(root: Path) -> Dict[str, object]:
     path = root / PLANNING_INDEX_PATH
     required_tokens = [
         '## Current Authority Mapping (Wave-2)',
-        '04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
-        '07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
-        '10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
-        '13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+        '04-enterprise-agentic-full-picture-blueprint.md',
+        '07-enterprise-agentic-master-execution-plan.md',
+        '10-authority-lock-gitlab-single-master-plan.md',
+        '13-information-architecture-canonicalization-plan.md',
     ]
     return _check_file_tokens(
         label='planning/02 index mapping',

@@ -9,7 +9,7 @@
 - **Latest Version**: 2.2
 - **Scope**: di-effect-core / Module / configuration layer
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for
 > configuration; operator syntax sugar is governed by ADR-022; core Effect semantics are unchanged.
@@ -84,7 +84,7 @@ without compromising type safety?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

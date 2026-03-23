@@ -107,7 +107,7 @@ Start here for a 5-minute overview:
 | SQL DolphinDB Connector  | `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`        |
 | DolphinDB POC            | `docs/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md`  |
 | Quant Daily E2E          | `docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`      |
-| Governance Observability | `docs/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`           |
+| Governance Observability | `docs/guides/data-platform/governance-observability.md`           |
 | Hot Path SLA Runbook     | `docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
 
 ### Governance Integration

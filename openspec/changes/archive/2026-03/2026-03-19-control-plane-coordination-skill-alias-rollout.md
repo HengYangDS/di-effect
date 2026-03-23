@@ -51,7 +51,7 @@ ssot_refs: []
 - skills/di-effect-agentic-team-bootstrap/SKILL.md
 - skills/di-effect-feature-delivery/SKILL.md
 - skills/di-effect-mcp-profile-ops/SKILL.md
-- docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md
+- docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md
 
 ---
 

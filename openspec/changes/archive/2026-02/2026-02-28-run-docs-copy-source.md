@@ -33,7 +33,7 @@ ssot_refs: []
 
 - scripts/run/run_docs.py
 - scripts/maintenance/classify_doc_changes.py
-- docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md
+- docs/ssot/guides/reference/runbook-registry.md
 - docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md
 - docs/ssot/index.rst
 - packages/di-effect-cli/src/di_effect_cli/agents/core/constants.py

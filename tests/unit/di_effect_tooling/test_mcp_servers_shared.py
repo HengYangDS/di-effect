@@ -20,7 +20,7 @@ def test_repo_paths_attributes():
         root=Path('/r'),
         docs_root=Path('/r/docs'),
         rules_root=Path('/r/rules'),
-        runbook_registry=Path('/r/docs/guides/reference/05_RUNBOOK_REGISTRY.md'),
+        runbook_registry=Path('/r/docs/guides/reference/runbook-registry.md'),
     )
     assert rp.root == Path('/r')
     assert rp.docs_root == Path('/r/docs')

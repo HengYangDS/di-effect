@@ -42,7 +42,7 @@ ssot_refs: []
 - `scripts/checks/check_script_literals.py`
 - `resources/registry/resources.json`
 - `resources/packs/examples/scripts/**`
-- `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`
+- `docs/ssot/guides/data-platform/metadata-policy.md`
 - `packages/di-effect-db/src/di_effect_db/script_paths.py` (removed)
 - `scripts/generate/generate_resource_registry.py`
 - `scripts/checks/check_resource_uris.py`
@@ -94,7 +94,7 @@ ssot_refs: []
 
 - Use `resource.uri` with `res://<pack>/<path>@<version>` and set `resource.type` to `sql` or `ddb`.
 - Keep SQL/DDB params unchanged; only the script locator changes.
-- See the checklist in `docs/ssot/guides/data-platform/02_METADATA_POLICY.md`.
+- See the checklist in `docs/ssot/guides/data-platform/metadata-policy.md`.
 
 ---
 

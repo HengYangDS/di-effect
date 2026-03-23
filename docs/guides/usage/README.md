@@ -10,17 +10,17 @@
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-- [Core Code Examples - Index](01_CODE_EXAMPLES.md): code examples SSOT.
-- [Core Code Examples - Basic Usage](04_BASIC_USAGE.md): basic usage examples.
-- [Core Code Examples - Advanced Features](05_ADVANCED_FEATURES.md): advanced features examples.
-- [Core Code Examples - Optimization & Error Handling](06_OPTIMIZATION_ERROR.md): optimization and
+- [Core Code Examples - Index](code-examples.md): code examples SSOT.
+- [Core Code Examples - Basic Usage](basic-usage.md): basic usage examples.
+- [Core Code Examples - Advanced Features](advanced-features.md): advanced features examples.
+- [Core Code Examples - Optimization & Error Handling](optimization-error.md): optimization and
   error handling examples.
-- [Core Code Examples - Conventions & Types](07_CONVENTIONS_TYPES.md): conventions and type system
+- [Core Code Examples - Conventions & Types](conventions-types.md): conventions and type system
   examples.
-- [Core Code Examples - Application Patterns](08_APPLICATION_PATTERNS.md): application patterns and
+- [Core Code Examples - Application Patterns](application-patterns.md): application patterns and
   minimization
   examples.
-- [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md): migration guide.
-- [Enterprise Positioning and Infinite Extensibility - Matured View](03_ENTERPRISE_POSITIONING.md):
+- [DI+Effect Framework Migration Guide](migration-guide.md): migration guide.
+- [Enterprise Positioning and Infinite Extensibility - Matured View](enterprise-positioning.md):
   enterprise positioning and
   extensibility.

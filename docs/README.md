@@ -12,11 +12,11 @@ research archive, and provides role-based entry points.
 
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](architecture/00_FRAMEWORK_OVERVIEW.md) -> [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)   |
-| Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/01_ARCHITECTURE_LAYERS.md) -> [ADR Index](adr/ADR_INDEX.md)                                     |
-| Product Manager     | [Project Status](architecture/00_FRAMEWORK_OVERVIEW.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/01_ECOSYSTEM_PLAN.md) -> [Data Platform](guides/data-platform/README.md)           |
-| SRE / DevOps        | [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](guides/data-platform/07_OPERATIONS.md) -> [Performance Tuning](guides/perf/README.md) |
-| Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
+| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md)   |
+| Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                                     |
+| Product Manager     | [Project Status](architecture/framework-overview.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/01-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)           |
+| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md) |
+| Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/gitlab-release-guide.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
 
 ---
@@ -33,7 +33,7 @@ Purpose: formal, binding, versioned design decisions and specifications.
 - Usage: foundation for code implementation and architecture review
 - Entry points:
   - [Core Design](architecture/README.md) - runtime architecture
-  - [ADRs](adr/ADR_INDEX.md) - architecture decision records
+  - [ADRs](adr/adr-index.md) - architecture decision records
   - [Guides](guides/README.md) - developer guides
   - [Planning](planning/README.md) - roadmap and execution
 
@@ -69,7 +69,7 @@ flowchart LR
 | Section          | Purpose                             | Entry Point                                                    |
 | ---------------- | ----------------------------------- | -------------------------------------------------------------- |
 | Core Design      | Architecture, types, implementation | [core/README.md](architecture/README.md)                          |
-| ADRs             | Architecture decisions              | [ADR_INDEX.md](adr/ADR_INDEX.md)                          |
+| ADRs             | Architecture decisions              | [adr-index.md](adr/adr-index.md)                          |
 | Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](guides/reference/README.md)         |
 | Usage Guides     | Code examples, migration            | [usage/README.md](guides/usage/README.md)                 |
 | Data Platform    | Data engineering patterns           | [data-platform/README.md](guides/data-platform/README.md) |
@@ -89,22 +89,22 @@ flowchart LR
 
 ### Add a New Feature
 
-1. Review related ADRs: [ADR Index](adr/ADR_INDEX.md)
-1. Check core types: [Core Types Spec](architecture/02_TYPE_SYSTEM.md)
-1. Follow implementation guide: [Implementation Guide](architecture/05_IMPLEMENTATION_ROADMAP.md)
-1. Write tests: [Testing Strategy](guides/reference/04_TESTING_STRATEGY.md)
+1. Review related ADRs: [ADR Index](adr/adr-index.md)
+1. Check core types: [Core Types Spec](architecture/type-system.md)
+1. Follow implementation guide: [Implementation Guide](architecture/implementation-roadmap.md)
+1. Write tests: [Testing Strategy](guides/reference/testing-strategy.md)
 
 ### Debug Performance Issues
 
-1. Check resource limits: [Resource Limits Tuning](guides/perf/02_RESOURCE_LIMITS_TUNING.md)
-1. Use diagnostics: [Lifecycle Diagnostics](architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md)
-1. Troubleshoot: [Troubleshooting Guide](guides/perf/06_TROUBLESHOOTING.md)
+1. Check resource limits: [Resource Limits Tuning](guides/perf/resource-limits-tuning.md)
+1. Use diagnostics: [Lifecycle Diagnostics](architecture/lifecycle-and-diagnostics.md)
+1. Troubleshoot: [Troubleshooting Guide](guides/perf/troubleshooting.md)
 
 ### Write a New ADR
 
-1. Use template: [ADR Template](adr/templates/ADR_TEMPLATE.md)
-1. Check dependencies: [ADR Dependency Map](adr/ADR_DEPENDENCY_MAP.md)
-1. Follow style guide: [Design Style Guide](guides/design/01_DESIGN_STYLE_GUIDE.md)
+1. Use template: [ADR Template](adr/templates/adr-template.md)
+1. Check dependencies: [ADR Dependency Map](adr/adr-dependency-map.md)
+1. Follow style guide: [Design Style Guide](guides/design/design-style-guide.md)
 1. Register document: [REGISTRY.md](operations/registry-guide.md)
 
 ### Evaluate a New Technology
@@ -117,9 +117,9 @@ flowchart LR
 ### Set Up Development Environment
 
 1. One-page onboarding: [onboarding/getting-started.md](onboarding/getting-started.md)
-1. Repo layout: [Repo Layout](guides/reference/06_REPO_LAYOUT.md)
-1. Run checks: [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)
-1. IDE setup: [IDE Tooling](guides/reference/10_IDE_TOOLING.md)
+1. Repo layout: [Repo Layout](guides/reference/repo-layout.md)
+1. Run checks: [Runbook Registry](guides/reference/runbook-registry.md)
+1. IDE setup: [IDE Tooling](guides/reference/ide-tooling.md)
 
 ---
 
@@ -169,7 +169,7 @@ python -m scripts.run.run_policy
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
 - Document Registry: [REGISTRY.md](operations/registry-guide.md)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
-- Runbook Registry: [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)
+- Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [release/README.md](release/README.md)
 
 ---
@@ -188,9 +188,9 @@ avoid manual drift:
 
 Documentation guidelines:
 
-- SSOT: follow [Design Style Guide](guides/design/01_DESIGN_STYLE_GUIDE.md)
+- SSOT: follow [Design Style Guide](guides/design/design-style-guide.md)
 - Research: see existing [research documents](research/README.md) for structure reference
-- ADRs: use [ADR Template](adr/templates/ADR_TEMPLATE.md)
+- ADRs: use [ADR Template](adr/templates/adr-template.md)
 - All docs: register in [REGISTRY.md](operations/registry-guide.md)
 
 Contribution workflow:

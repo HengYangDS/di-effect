@@ -43,7 +43,7 @@ ssot_refs: []
 - `.github/CODEOWNERS`
 - `.github/pull_request_template.md`
 - `.gitlab/merge_request_templates/Default.md`
-- `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+- `docs/ssot/guides/reference/autonomous-execution.md`
 
 ---
 

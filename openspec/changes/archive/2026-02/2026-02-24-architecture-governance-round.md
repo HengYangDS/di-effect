@@ -49,7 +49,7 @@ ssot_refs: []
 - `scripts/checks/check_diff_coverage.py`
 - `scripts/checks/check_doc_size.py`
 - `scripts/checks/check_spec_deltas.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
 
 ---
 

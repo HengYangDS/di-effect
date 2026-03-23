@@ -245,5 +245,5 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
         steps.append('Move under allowed prefixes or convert to TOML.')
     else:
         steps.append('Follow the format selection guide for new artifacts.')
-    steps.append('Reference: docs/guides/reference/13_FORMAT_SELECTION_GUIDE.md')
+    steps.append('Reference: docs/guides/reference/format-selection-guide.md')
     return steps

@@ -32,8 +32,8 @@ ssot_refs: []
 - `scripts/checks/check_markdown_line_breaks.py`
 - `scripts/checks/check_markdown_format.py`
 - `scripts/checks/check_markdown_structure.py`
-- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-- `docs/ssot/guides/reference/11_DOCUMENTATION_STYLE_GUIDE.md`
+- `docs/ssot/guides/reference/runbook-registry.md`
+- `docs/ssot/guides/reference/documentation-style-guide.md`
 - `.config/tooling/docs/lychee.toml`
 
 ---

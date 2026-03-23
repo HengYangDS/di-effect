@@ -9,7 +9,7 @@
 - **Latest Version**: 1.3
 - **Scope**: di-effect-core / Core
 - **Constraints**: See [Constraints](#constraints)
-- **Reference map**: [ADR Index](../ADR_INDEX.md)
+- **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR addresses core type abstractions; Result and Effect are the only
 > FP abstractions in core; user-defined HKT simulations remain out of scope; it applies to
@@ -86,7 +86,7 @@ preserving toolchain compatibility?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/01_BENCHMARKS.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
 This ADR defines which budgets apply.
 
 ---

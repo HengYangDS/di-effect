@@ -138,7 +138,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
 
-See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
+See `docs/planning/00/01-ecosystem-plan.md` for planned extension packages.
 
 ---
 
@@ -148,7 +148,7 @@ See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
 - tests/: Test suites (unit, integration, e2e, property).
-- scripts/: Repo tooling and automation (see docs/guides/reference/05_RUNBOOK_REGISTRY.md).
+- scripts/: Repo tooling and automation (see docs/guides/reference/runbook-registry.md).
 - skills/: Local Codex skills/agents (`SKILL.md`-based reusable workflows).
 - examples/: Minimal end-to-end examples (notebooks under examples/notebooks/).
 - rules/: Policy guardrails and guidelines.
@@ -156,7 +156,7 @@ See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
 - sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/`.
 
-See `docs/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
+See `docs/guides/reference/repo-layout.md` for the full layout and artifact policy.
 
 ---
 
@@ -221,7 +221,7 @@ See `docs/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact p
 - Check hosted CI drift vs templates:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
-- Command registry: `docs/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
+- Command registry: `docs/guides/reference/runbook-registry.md` (ENV/RUN/SSOT IDs +
   canonical CLI).
 - IDE sync (PyCharm): `just ide-sync` updates `.config/ide/pycharm`; apply locally with
   `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
@@ -250,4 +250,4 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
 
-See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for the ecosystem plan.
+See `docs/planning/00/01-ecosystem-plan.md` for the ecosystem plan.
