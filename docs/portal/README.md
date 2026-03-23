@@ -1,45 +1,66 @@
-# Documentation Portal
+# di-effect Documentation Portal
 
-This guide captures the portal setup work that complements the SSOT roadmap. It focuses on the
-Sphinx/Read the Docs pipeline, versioning conventions, search, and API reference generation.
-
----
-
-## Scope
-
-- Sphinx site configuration and build commands.
-- Versioning conventions for tagged releases.
-- Search configuration and optional integrations.
-- API reference generation from docstrings.
+> **Start here.** This page is the single entry point for all project documentation.
 
 ---
 
-## Versioning
+## By Role
 
-- Release versions come from Git tags (for example, `v0.3.0`).
-- Read the Docs builds versions per tag; the repo does not store versioned copies under `docs/`.
-- For local previews, build the docs from the tag you want to validate.
+| I am a … | Start with |
+|----------|-----------|
+| **New user / integrator** | [Getting Started](../onboarding/getting-started.md) · [Contributing](../onboarding/contributing.md) |
+| **Developer / contributor** | [Architecture](../ssot/core/README.md) · [Repo Layout](../ssot/guides/reference/06_REPO_LAYOUT.md) |
+| **Operator / CI admin** | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md) |
+| **AI Agent** | [Agent Guide](../../rules/agents/AGENTS.md) · [Coordination](../../rules/agents/COORDINATION.md) |
+| **Researcher** | [Research Index](../research/README.md) |
 
 ---
 
-## Search
+## By Topic
 
-- Sphinx builds a local search index for the HTML site by default.
-- Optional: wire Algolia DocSearch for hosted search (external configuration).
-- Keep anchors stable by using consistent headings and avoiding renames.
+### Core Architecture
+- [Framework Overview](../ssot/core/00_FRAMEWORK_OVERVIEW.md)
+- [Architecture Layers](../ssot/core/01_ARCHITECTURE_LAYERS.md)
+- [Type System](../ssot/core/02_TYPE_SYSTEM.md)
+- [Implementation Reference](../ssot/core/03_IMPLEMENTATION_REFERENCE.md)
+- [Lifecycle & Diagnostics](../ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md)
+
+### Guides
+- [Data Platform](../ssot/guides/data-platform/README.md)
+- [Reference](../ssot/guides/reference/README.md)
+- [Usage](../ssot/guides/usage/README.md)
+
+### Decisions
+- [ADR Index](../ssot/adr/README.md)
+- [DEC Index](../ssot/dec/README.md)
+
+### Operations
+- [Blueprint](../operations/blueprint/README.md)
+- [Agentic Workspace](../operations/agentic-workspace.md)
+
+### Specifications (OpenSpec)
+- [Spec Workflow](../ssot/guides/reference/12_SPEC_WORKFLOW.md)
+- [Domain Specs](../../openspec/specs/README.md)
+- [Active Changes](../../openspec/changes/README.md)
 
 ---
 
 ## API Reference
 
-- Autodoc is enabled in `docs/conf.py`.
-- API entry point: `docs/api/index.rst`.
-- Run `python -m scripts.run.run_docs` to build the API reference locally.
+- [API Index](../api/index.rst) — Auto-generated from package docstrings
 
 ---
 
-## CI Integration
+## Documentation System
 
-- CI workflows are currently disabled; run doc checks locally (`run_doc_checks`,
-  `check_doc_metrics`, or RUN-01).
-- Linkcheck remains a scheduled-only job when CI is re-enabled.
+- [Documentation Operating Model](../ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md)
+- [Adoption Contract](../ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md)
+- [Agent Operating Model](../ssot/guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL.md)
+
+---
+
+## Build & Search
+
+- **Build**: `python -m sphinx docs docs/_build -b html`
+- **Search**: Built-in Sphinx search index; optional Algolia DocSearch for hosted deployments
+- **Versioning**: Release versions from Git tags; ReadTheDocs builds per tag
