@@ -1,10 +1,10 @@
-# Data Platform - Spec/Plan/Runner Architecture
+﻿# Data Platform - Spec/Plan/Runner Architecture
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -25,7 +25,7 @@
 
 Reference map:
 
-- Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](00_INTRO/02_OVERVIEW.md).
+- Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](README.md#data-platform---overview).
 - Full-picture SSOT in
   [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
 
@@ -134,6 +134,7 @@ Canonical references:
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
 - Add compiler determinism tests for edge normalization and metadata precedence.
-- Keep reference scenario framing aligned with 00_04 and 00_INTRO/02_OVERVIEW.md.
+- Keep reference scenario framing aligned with 00_04 and README.md#data-platform---overview.
 - Keep policy registry and Policy DSL - Metadata Keys aligned; validate with SSOT-11 in
   [Runbook Registry](../reference/05_RUNBOOK_REGISTRY.md).
+

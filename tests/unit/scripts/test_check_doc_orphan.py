@@ -49,8 +49,10 @@ def test_load_registry_paths_basic(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     paths = load_registry_paths(reg)
-    assert "docs/ssot/core/README.md" in paths
-    assert "docs/onboarding/getting-started.md" in paths
+    # load_registry_paths resolves paths relative to the registry's parent dir
+    root = reg.parent
+    assert (root / "docs/ssot/core/README.md").as_posix() in paths
+    assert (root / "docs/onboarding/getting-started.md").as_posix() in paths
 
 
 # ---------------------------------------------------------------------------

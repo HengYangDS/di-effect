@@ -83,7 +83,7 @@ def test_replace_placeholders_recursively():
             'UNKNOWN': '${UNMAPPED_PLACEHOLDER}',
             'YOUTRACK_MCP_AUTH_HEADER': '${YOUTRACK_MCP_AUTH_HEADER}',
         },
-        'args': ['${MYSQL_CONNECTION_STRING}', '${YOUTRACK_MCP_URL}', 'raw'],
+        'args': ['${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}', '${YOUTRACK_MCP_URL}', 'raw'],
     }
     rendered = sync_mcp_examples._replace_placeholders(  # noqa: SLF001
         payload,
@@ -92,7 +92,7 @@ def test_replace_placeholders_recursively():
     assert rendered['env']['CONTEXT7_API_KEY'] == 'replace_with_context7_api_key'
     assert rendered['env']['UNKNOWN'] == '${UNMAPPED_PLACEHOLDER}'
     assert rendered['env']['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer replace_with_youtrack_token'
-    assert rendered['args'][0] == 'localhost:3306/analytics'
+    assert rendered['args'][0] == 'mysql:3306/app_db'
     assert rendered['args'][1] == 'http://localhost:8081/mcp'
 
 
@@ -236,10 +236,37 @@ def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
     assert updated is None
 
 
-def test_build_placeholder_sample_values_reads_tools_env_example(tmp_path: Path):
+def test_build_placeholder_sample_values_reads_tools_env_example(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'http://runtime-env:9999/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer runtime-secret')
     env_path = tmp_path / sync_mcp_examples.TOOLS_ENV_EXAMPLE_REL_PATH
     env_path.parent.mkdir(parents=True, exist_ok=True)
-    env_path.write_text('YOUTRACK_MCP_URL=http://localhost:9099/mcp\n', encoding='utf-8')
+    env_path.write_text(
+        '\n'.join(
+            (
+                'SKILLS_DIR=skills',
+                'MEMORY_DB_PATH=var/tools/mcp/memory/custom.db',
+                'YOUTRACK_MCP_URL=http://localhost:9099/mcp',
+                'DI_EFFECT_IT_MYSQL_HOST=mysql',
+                'DI_EFFECT_IT_MYSQL_PORT=3307',
+                'DI_EFFECT_IT_MYSQL_DATABASE=warehouse',
+                'DI_EFFECT_IT_MYSQL_USER=reader',
+                'DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=sqlhost,1433;Database=warehouse;UID=reader;PWD=__SET_ME__',
+                'DI_EFFECT_IT_DUCKDB_PATH=./var/data/duckdb/warehouse.duckdb',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
 
     values = sync_mcp_examples._build_placeholder_sample_values(tmp_path)  # noqa: SLF001
+    assert values['SKILLS_DIR'] == '<REPO_ROOT>/skills'
+    assert values['MEMORY_DB_PATH'] == '<REPO_ROOT>/var/tools/mcp/memory/custom.db'
     assert values['YOUTRACK_MCP_URL'] == 'http://localhost:9099/mcp'
+    assert values['DI_EFFECT_IT_MYSQL_CONNECTION_STRING'] == 'mysql:3307/warehouse'
+    assert values['DI_EFFECT_IT_MYSQL_USER'] == 'reader'
+    assert values['DI_EFFECT_IT_MSSQL_SERVER_NAME'] == 'sqlhost,1433'
+    assert values['DI_EFFECT_IT_MSSQL_DATABASE_NAME'] == 'warehouse'
+    assert values['DI_EFFECT_IT_MSSQL_USERNAME'] == 'reader'
+    assert values['DI_EFFECT_IT_DUCKDB_PATH'] == '<REPO_ROOT>/var/data/duckdb/warehouse.duckdb'

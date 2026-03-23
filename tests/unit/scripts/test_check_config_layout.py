@@ -1275,6 +1275,119 @@ def test_check_tools_env_section_order_accepts_canonical_layout(tmp_path):
     assert issues == []
 
 
+def test_check_tools_env_mcp_template_contract_reports_missing_direct_key(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db\n',
+        encoding='utf-8',
+    )
+
+    mcp_dir = (
+        tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'pkgdata' / 'mcp'
+    )
+    mcp_dir.mkdir(parents=True, exist_ok=True)
+    (mcp_dir / 'mcp.docs.shared.json').write_text(
+        '{"mcpServers":{"context7":{"env":{"CONTEXT7_API_KEY":"${CONTEXT7_API_KEY}"}}}}\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_mcp_template_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'MCP template env contract missing key' in issue and 'CONTEXT7_API_KEY' in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        '\n'.join(
+            (
+                'CONTEXT7_API_KEY=__SET_ME__',
+                'GITHUB_PERSONAL_ACCESS_TOKEN=__SET_ME__',
+                'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
+                'REDIS_URL=redis://127.0.0.1:6379/0',
+                'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
+                'SKILLS_DIR=skills',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer __SET_ME__',
+                'MOTHERDUCK_TOKEN=__SET_ME__',
+                'DI_EFFECT_IT_MYSQL_USER=user',
+                'DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__',
+                'DI_EFFECT_IT_DUCKDB_PATH=./var/data/duckdb/warehouse.duckdb',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mcp_dir = (
+        tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'pkgdata' / 'mcp'
+    )
+    mcp_dir.mkdir(parents=True, exist_ok=True)
+    (mcp_dir / 'mcp.contract.json').write_text(
+        '\n'.join(
+            (
+                '{',
+                '  "mcpServers": {',
+                '    "docs": {"env": {"CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"}},',
+                '    "memory": {"env": {"DATABASE_URL": "${DATABASE_URL}", "REDIS_URL": "${REDIS_URL}", "MEMORY_DB_PATH": "${MEMORY_DB_PATH}"}},',
+                '    "skills": {"env": {"SKILLS_DIR": "${SKILLS_DIR}"}},',
+                '    "github": {"env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"}},',
+                '    "youtrack": {"env": {"YOUTRACK_MCP_URL": "${YOUTRACK_MCP_URL}", "YOUTRACK_MCP_AUTH_HEADER": "${YOUTRACK_MCP_AUTH_HEADER}"}},',
+                '    "duckdb": {"args": ["${DI_EFFECT_IT_DUCKDB_PATH}"], "env": {"MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"}},',
+                '    "mysql": {"args": ["${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"], "env": {"MYSQL_USER": "${DI_EFFECT_IT_MYSQL_USER}", "MYSQL_PASSWORD": "${DI_EFFECT_IT_MYSQL_PASSWORD}"}},',
+                '    "mssql": {"env": {"SERVER_NAME": "${DI_EFFECT_IT_MSSQL_SERVER_NAME}"}}',
+                '  }',
+                '}',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_mcp_template_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_mcp_memory_contract_reports_sqlite_drift(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        '\n'.join(
+            (
+                'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
+                'DATABASE_URL=sqlite:///var/tools/mcp/memory/other.db',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_mcp_memory_contract(tmp_path)  # noqa: SLF001
+    assert any('Tools env MCP memory contract mismatch' in issue for issue in issues)
+
+
+def test_check_tools_env_mcp_memory_contract_accepts_canonical_sqlite_alignment(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        '\n'.join(
+            (
+                'MEMORY_DB_PATH=./var/tools/mcp/memory/memory.db',
+                'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_mcp_memory_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_check_integration_env_contract_reports_missing_compose_key(tmp_path):
     env_dir = tmp_path / '.config' / 'env' / 'integration'
     env_dir.mkdir(parents=True, exist_ok=True)

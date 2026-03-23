@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Update design-doc line counts in docs/ssot README and core status."""
+"""Update design-doc line counts in docs/ssot README and core overview."""
 
 # ============================================================================
 # Imports
@@ -46,7 +46,7 @@ MIN_TABLE_ROWS = 2
 # ============================================================================
 
 app = typer.Typer(
-    help='Update design-doc line counts in docs/ssot README and core status.',
+    help='Update design-doc line counts in docs/ssot README and core overview.',
     add_completion=False,
 )
 
@@ -316,43 +316,47 @@ def _update_readme(
     return changed
 
 
-def _update_project_status(
-    status_path: Path, counts: Dict[str, Dict[str, int]], write: bool
+def _update_framework_overview(
+    overview_path: Path, counts: Dict[str, Dict[str, int]], write: bool
 ) -> bool:
-    """Update the core status table counts."""
-    if not status_path.exists():
+    """Update aggregate core document counts in the framework overview."""
+    if not overview_path.exists():
         return False
-    content = read_text(status_path, encoding='utf-8-sig')
+    content = read_text(overview_path, encoding='utf-8-sig')
     lines = content.splitlines()
 
     core_counts = counts['core']
-    core_counts_by_name = {Path(name).name: count for name, count in core_counts.items()}
     totals = counts['totals']
 
     row_counts: Dict[str, Optional[int]] = {
-        '01_QUICK_START.md': core_counts_by_name.get('01_QUICK_START.md'),
-        '02_EXAMPLES_FAQ.md': core_counts_by_name.get('02_EXAMPLES_FAQ.md'),
-        '01_01+01_02': totals['series_01'],
-        '02_01+02_02': totals['series_02'],
-        '03_01+03_02+03_03': totals['series_03_abc'],
-        '03_04+03_05': totals['series_03_de'],
-        '04_01+04_02': totals['series_04'],
-        '01_IMPLEMENTATION_GUIDE.md': core_counts_by_name.get('01_IMPLEMENTATION_GUIDE.md'),
+        '00_FRAMEWORK_OVERVIEW.md': core_counts.get('00_FRAMEWORK_OVERVIEW.md'),
+        '01_ARCHITECTURE_LAYERS.md': core_counts.get('01_ARCHITECTURE_LAYERS.md'),
+        '02_TYPE_SYSTEM.md': core_counts.get('02_TYPE_SYSTEM.md'),
+        '03_IMPLEMENTATION_REFERENCE.md': core_counts.get('03_IMPLEMENTATION_REFERENCE.md'),
+        '04_LIFECYCLE_AND_DIAGNOSTICS.md': core_counts.get('04_LIFECYCLE_AND_DIAGNOSTICS.md'),
+        '05_IMPLEMENTATION_ROADMAP.md': core_counts.get('05_IMPLEMENTATION_ROADMAP.md'),
         'adr/README.md': totals['adr_readme_lines'],
         'planning/README.md': totals['planning_readme_lines'],
     }
 
     patterns = [
-        (('| [../00/01_QUICK_START.md]',), '01_QUICK_START.md'),
-        (('| [../00/02_EXAMPLES_FAQ.md]',), '02_EXAMPLES_FAQ.md'),
-        (('[01_LAYERS_DSL.md', '[02_CONCURRENCY_GRAPH.md'), '01_01+01_02'),
-        (('[01_CORE_TYPES_SPEC.md', '[02_ADVANCED_TYPES.md'), '02_01+02_02'),
-        (('[01_CORE_TYPES_IMPLEMENTATION.md', '[02_DI_SYSTEM.md'), '03_01+03_02+03_03'),
-        (('[04_HOOKS_PLUGINS.md', '[05_TESTING.md'), '03_04+03_05'),
-        (('[01_COMPILATION_CACHE.md', '[02_LIFECYCLE_DIAGNOSTICS.md'), '04_01+04_02'),
-        (('| [../05/01_IMPLEMENTATION_GUIDE.md]',), '01_IMPLEMENTATION_GUIDE.md'),
-        (('| [adr/README.md]',), 'adr/README.md'),
-        (('| [../../planning/README.md]',), 'planning/README.md'),
+        (('| [Framework Overview](00_FRAMEWORK_OVERVIEW.md)',), '00_FRAMEWORK_OVERVIEW.md'),
+        (('| [Architecture Layers](01_ARCHITECTURE_LAYERS.md)',), '01_ARCHITECTURE_LAYERS.md'),
+        (('| [Type System](02_TYPE_SYSTEM.md)',), '02_TYPE_SYSTEM.md'),
+        (
+            ('| [Implementation Reference](03_IMPLEMENTATION_REFERENCE.md)',),
+            '03_IMPLEMENTATION_REFERENCE.md',
+        ),
+        (
+            ('| [Lifecycle and Diagnostics](04_LIFECYCLE_AND_DIAGNOSTICS.md)',),
+            '04_LIFECYCLE_AND_DIAGNOSTICS.md',
+        ),
+        (
+            ('| [Implementation Roadmap](05_IMPLEMENTATION_ROADMAP.md)',),
+            '05_IMPLEMENTATION_ROADMAP.md',
+        ),
+        (('| [Architecture Decision Records (ADR)](../adr/README.md)',), 'adr/README.md'),
+        (('| [Planning Directory](../planning/README.md)',), 'planning/README.md'),
     ]
 
     for idx, line in enumerate(lines):
@@ -368,7 +372,7 @@ def _update_project_status(
         updated += '\n'
     changed = updated != content
     if changed and write:
-        write_text(status_path, updated, encoding='utf-8', newline='\n')
+        write_text(overview_path, updated, encoding='utf-8', newline='\n')
     return changed
 
 
@@ -402,7 +406,6 @@ def _run(args: SimpleNamespace) -> int:
 
     core_files = _iter_markdown_files(root, core_dir)
     core_counts = {path.relative_to(core_dir).as_posix(): _line_count(path) for path in core_files}
-    core_counts_by_name = {Path(name).name: count for name, count in core_counts.items()}
     guide_files = _iter_markdown_files(root, guides_dir)
     guide_counts = {
         path.relative_to(guides_dir).as_posix(): _line_count(path) for path in guide_files
@@ -431,31 +434,6 @@ def _run(args: SimpleNamespace) -> int:
     core_avg = round(core_lines / float(len(core_files))) if core_files else 0
     core_max = max(core_counts.values()) if core_counts else 0
 
-    series_00 = core_counts_by_name['01_QUICK_START.md'] + core_counts_by_name['02_EXAMPLES_FAQ.md']
-    series_01 = (
-        core_counts_by_name['01_LAYERS_DSL.md'] + core_counts_by_name['02_CONCURRENCY_GRAPH.md']
-    )
-    series_02 = (
-        core_counts_by_name['01_CORE_TYPES_SPEC.md'] + core_counts_by_name['02_ADVANCED_TYPES.md']
-    )
-    series_03 = (
-        core_counts_by_name['01_CORE_TYPES_IMPLEMENTATION.md']
-        + core_counts_by_name['02_DI_SYSTEM.md']
-        + core_counts_by_name['03_UTILITIES.md']
-        + core_counts_by_name['04_HOOKS_PLUGINS.md']
-        + core_counts_by_name['05_TESTING.md']
-    )
-    series_03_abc = (
-        core_counts_by_name['01_CORE_TYPES_IMPLEMENTATION.md']
-        + core_counts_by_name['02_DI_SYSTEM.md']
-        + core_counts_by_name['03_UTILITIES.md']
-    )
-    series_03_de = core_counts_by_name['04_HOOKS_PLUGINS.md'] + core_counts_by_name['05_TESTING.md']
-    series_04 = (
-        core_counts_by_name['01_COMPILATION_CACHE.md']
-        + core_counts_by_name['02_LIFECYCLE_DIAGNOSTICS.md']
-    )
-
     adr_readme = adr_dir / 'README.md'
     adr_readme_lines = _line_count(adr_readme) if adr_readme.exists() else 0
 
@@ -478,20 +456,13 @@ def _run(args: SimpleNamespace) -> int:
             'active_files': active_files,
             'core_avg': core_avg,
             'core_max': core_max,
-            'series_00': series_00,
-            'series_01': series_01,
-            'series_02': series_02,
-            'series_03': series_03,
-            'series_03_abc': series_03_abc,
-            'series_03_de': series_03_de,
-            'series_04': series_04,
             'adr_readme_lines': adr_readme_lines,
         },
     }
 
     readme_changed = _update_readme(final_dir / 'README.md', counts, write=not args.check)
-    status_changed = _update_project_status(
-        core_dir / '00' / '00_STATUS.md', counts, write=not args.check
+    overview_changed = _update_framework_overview(
+        core_dir / '00_FRAMEWORK_OVERVIEW.md', counts, write=not args.check
     )
 
     emit_line('Updated counts:')
@@ -502,7 +473,7 @@ def _run(args: SimpleNamespace) -> int:
     emit_line(f'  archives lines: {archives_lines}')
     emit_line(f'  active lines: {active_lines}')
 
-    if args.check and (readme_changed or status_changed):
+    if args.check and (readme_changed or overview_changed):
         emit_line('Design doc counts are out of date. Run scripts/sync/update_design_doc_counts.py')
         return 1
     return 0

@@ -7,8 +7,8 @@
 
 ## Structure and Scope
 
-- Each domain has a single entry point (README.md index; use 00_INTRO/02_OVERVIEW.md only when the
-  domain needs a formal overview).
+- Each domain has a single entry point (README.md index; use in-document overview anchors only when
+  the domain needs a formal overview).
 - ADRs are the SSOT for design decisions; guides explain usage and operations.
 - Glossary is the SSOT for terminology.
 - Code samples live in 01_CODE_EXAMPLES.md or a domain-specific examples/ folder.

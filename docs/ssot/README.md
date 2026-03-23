@@ -33,10 +33,10 @@ Conflict rule:
 | Document                                                  | Purpose                  | Read Time |
 | --------------------------------------------------------- | ------------------------ | --------- |
 | [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) | 5-minute overview        | 5 min     |
-| [Project Status](core/00/00_STATUS.md)                    | Project status overview  | 15 min    |
-| [Quick Start Guide](core/00/01_QUICK_START.md)            | API reference + examples | 30 min    |
+| [Project Status](core/00_FRAMEWORK_OVERVIEW.md)                    | Project status overview  | 15 min    |
+| [Quick Start Guide](core/00_FRAMEWORK_OVERVIEW.md#00-quick-start)            | API reference + examples | 30 min    |
 
-**Recommended path**: Quick Reference -> Status -> Quick Start Guide -> Explore by section
+**Recommended path**: Quick Reference -> Framework Overview -> Explore by section
 
 ---
 
@@ -131,30 +131,30 @@ Key ADRs:
 ### New Developer
 
 1. [Quick Reference](guides/reference/01_QUICK_REFERENCE.md) (5 min)
-1. [Quick Start](core/00/01_QUICK_START.md) (30 min)
+1. [Quick Start](core/00_FRAMEWORK_OVERVIEW.md#00-quick-start) (30 min)
 1. [Code Examples](guides/usage/01_CODE_EXAMPLES.md) (browse)
 1. [Developer Cheatsheet](guides/reference/02_DEVELOPER_CHEATSHEET.md) (reference)
 
 ### Technical Architect
 
-1. [Project Status](core/00/00_STATUS.md) (15 min)
-1. [Layers & DSL](core/01/01_LAYERS_DSL.md) (40 min)
+1. [Project Status](core/00_FRAMEWORK_OVERVIEW.md) (15 min)
+1. [Layers & DSL](core/01_ARCHITECTURE_LAYERS.md) (40 min)
 1. [ADR Index](adr/README.md) (browse)
-1. [Data Platform Overview](guides/data-platform/00_INTRO/02_OVERVIEW.md) (30 min)
+1. [Data Platform Overview](guides/data-platform/README.md#data-platform---overview) (30 min)
 
 ### Data Engineer
 
-1. [Data Platform Fast Read](guides/data-platform/00_INTRO/01_FAST_READ.md) (10 min)
+1. [Data Platform Fast Read](guides/data-platform/README.md#data-platform---fast-read) (10 min)
 1. [DSL Contract](guides/data-platform/01_DSL.md) (20 min)
-1. [Connectors Guide](guides/data-platform/04_CONNECTORS/README.md) (browse)
-1. [Operations Runbook](guides/data-platform/07_OPERATIONS/README.md) (reference)
+1. [Connectors Guide](guides/data-platform/04_CONNECTORS.md) (browse)
+1. [Operations Runbook](guides/data-platform/07_OPERATIONS.md) (reference)
 
 ### SRE / DevOps
 
 1. [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) (reference)
-1. [Operations Guide](guides/data-platform/07_OPERATIONS/README.md) (browse)
+1. [Operations Guide](guides/data-platform/07_OPERATIONS.md) (browse)
 1. [Performance Tuning](guides/perf/README.md) (browse)
-1. [Lifecycle Diagnostics](core/04/02_LIFECYCLE_DIAGNOSTICS.md) (reference)
+1. [Lifecycle Diagnostics](core/04_LIFECYCLE_AND_DIAGNOSTICS.md) (reference)
 
 ---
 
@@ -198,8 +198,8 @@ linking elsewhere. See
 - **Documentation Hub**: See [DI+Effect Documentation](../README.md) for overall documentation hub
 - **Research Documentation**: See [Research Documentation](../research/README.md) for exploratory
   findings
-- **QUICKSTART**: See [Quick Start](../QUICKSTART.md) for environment setup
-- **ARCHITECTURE**: See [Architecture](../ARCHITECTURE.md) for system overview
+- **QUICKSTART**: See [Quick Start](../README.md) for environment setup
+- **ARCHITECTURE**: See [Architecture](core/01_ARCHITECTURE_LAYERS.md) for system overview
 
 ---
 

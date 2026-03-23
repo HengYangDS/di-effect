@@ -10,8 +10,8 @@ Compilation optimization and caching, constructor injection, Lazy[T], lifecycle 
 # 04 Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [Testing and Acceptance Standards](../03/05_TESTING.md)
-- **Next**: [Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md)
+- **Previous**: [Testing and Acceptance Standards](03_IMPLEMENTATION_REFERENCE.md#03-testing-and-acceptance-standards)
+- **Next**: [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics)
 - **Reading Time**: 20 minutes
 
 ## This Document Covers
@@ -26,7 +26,7 @@ strategies.
 
 ## Prerequisites
 
-- Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
+- Read [Core Type System Specification](02_TYPE_SYSTEM.md)
 
 - Understand DI injector basics
 
@@ -452,7 +452,7 @@ descriptive only.
 
 ## Next Steps
 
-Read [Lifecycle and Diagnostics](02_LIFECYCLE_DIAGNOSTICS.md) for:
+Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 
 - Constructor injection
 
@@ -1195,8 +1195,8 @@ class HealthCheck:
 ## 04 Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
-- **Previous**: [Compilation Optimization and Caching](01_COMPILATION_CACHE.md)
-- **Next**: [Implementation Guide](../05/01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Compilation Optimization and Caching](#04-compilation-optimization-and-caching)
+- **Next**: [Implementation Guide](05_IMPLEMENTATION_ROADMAP.md)
 - **Reading Time**: 25 minutes
 
 ### Section Index

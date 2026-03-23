@@ -22,7 +22,7 @@
 ### Progressive Compilation
 
 - **Example ID**: `PERF-COMPILE-001`
-- **Document references**: core/04/01_COMPILATION_CACHE.md Section 1, ADR-013
+- **Document references**: core/04_LIFECYCLE_AND_DIAGNOSTICS.md, ADR-013
 
 ```python
 from typing import Any
@@ -67,7 +67,7 @@ stats = injector.plan_cache_stats()
 ### Signature Cache
 
 - **Example ID**: `PERF-CACHE-001`
-- **Document references**: core/04/01_COMPILATION_CACHE.md Section 1.2
+- **Document references**: core/04_LIFECYCLE_AND_DIAGNOSTICS.md
 
 ```python
 from typing import Any
@@ -112,7 +112,7 @@ sig3 = _cached_signature(expensive_signature_function)
 ### Dependency Not Found
 
 - **Example ID**: `ERROR-DEP-001`
-- **Document references**: core/00/02_EXAMPLES_FAQ.md Section 8
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Examples and FAQ")
 
 ```python
 from typing import Any
@@ -155,7 +155,7 @@ except DependencyNotFoundError as e:
 ### Circular Dependency Error
 
 - **Example ID**: `ERROR-CYCLE-001`
-- **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 4
+- **Document references**: core/04_LIFECYCLE_AND_DIAGNOSTICS.md
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -206,7 +206,8 @@ except DependencyCycleError as e:
 ### Dependency Graph Export
 
 - **Example ID**: `VIZ-GRAPH-001`
-- **Document references**: core/03/02_DI_SYSTEM.md Section 2, ADR-018
+- **Document references**: core/03_IMPLEMENTATION_REFERENCE.md ("03 Dependency Injection System
+  Implementation"), ADR-018
 
 ```python
 from typing import Any

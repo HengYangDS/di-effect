@@ -1,4 +1,4 @@
-# Documentation governance policy (config-driven)
+﻿# Documentation governance policy (config-driven)
 
 [governance]
 version = 1
@@ -9,10 +9,10 @@ high_impact = [
   "docs/INSTALL.md",
   "docs/README.md",
   "docs/ssot/README.md",
-  "docs/ssot/_meta/registry.toml",
-  "docs/ssot/_meta/taxonomy.toml",
-  "docs/ssot/_meta/contracts.toml",
-  "docs/ssot/_meta/redirects.toml",
+  "docs/_meta/registry.toml",
+  "docs/_meta/taxonomy.toml",
+  "docs/_meta/contracts.toml",
+  "docs/_meta/redirects.toml",
   "docs/ssot/adr/ADR_INDEX.md",
   "docs/ssot/core/00_FRAMEWORK_OVERVIEW.md",
   "docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md",

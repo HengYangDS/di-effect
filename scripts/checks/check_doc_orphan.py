@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Check for orphan markdown files not registered in the DocOS registry.
 
 Scans all ``.md`` files under specified documentation zones and verifies that
@@ -33,13 +33,14 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import iter_registry_documents
 
 # ============================================================================
 # Config
 # ============================================================================
 
-DEFAULT_REGISTRY = 'docs/ssot/_meta/registry.toml'
-DEFAULT_ZONES: Tuple[str, ...] = ('docs',)
+DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
+DEFAULT_ZONES: Tuple[str, ...] = ('docs/ssot',)
 
 # Paths that are always exempt (relative to repo root).
 EXEMPT_PREFIXES: Tuple[str, ...] = (
@@ -99,11 +100,12 @@ def load_registry_paths(registry_path: Path) -> Set[str]:
         return set()
     with open(registry_path, 'rb') as fh:
         data = tomllib.load(fh)
+    docs_root = _registry_docs_root(registry_path)
     paths: Set[str] = set()
-    for entry in data.get('docs', []):
+    for entry in iter_registry_documents(data):
         p = entry.get('path', '')
         if p:
-            paths.add(p.replace('\\', '/'))
+            paths.add((docs_root / str(p).replace('\\', '/')).as_posix())
     return paths
 
 
@@ -156,6 +158,14 @@ def _run(args: SimpleNamespace) -> int:
     if len(orphans) > 50:
         emit_line(f'  ... and {len(orphans) - 50} more')
     return 1
+
+
+def _registry_docs_root(registry_path: Path) -> Path:
+    """Return the documentation root for a registry payload path."""
+    parent = registry_path.parent
+    if parent.name == '_meta':
+        return parent.parent
+    return parent
 
 
 def main(argv: Optional[List[str]] = None) -> int:

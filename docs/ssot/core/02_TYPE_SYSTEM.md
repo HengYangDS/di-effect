@@ -21,7 +21,7 @@ Core type system specification, layer-by-layer type definitions, advanced types,
 
 ## 02 Prerequisites
 
-- Read [Architecture Layers and DSL](../../01/01_LAYERS_DSL.md)
+- Read [Architecture Layers and DSL](01_ARCHITECTURE_LAYERS.md)
 
 - Understand basic monad concepts
 
@@ -994,8 +994,8 @@ class PlanDependency:
 ## 02 Core Type System Specification
 
 - **Document Series**: 02 Type System (Part 1/2)
-- **Previous**: [Module Dependencies and Extensions](../01/02_CONCURRENCY_GRAPH.md)
-- **Next**: [Type Constraints and Generics](02_ADVANCED_TYPES.md)
+- **Previous**: [Module Dependencies and Extensions](01_ARCHITECTURE_LAYERS.md#01-module-dependencies-and-extensions)
+- **Next**: [Type Constraints and Generics](#02-type-constraints-and-generics)
 - **Reading Time**: 25 minutes
 
 ### Section Index
@@ -1020,8 +1020,8 @@ For cross-links and navigation, use the section index above.
 ## 02 Type Constraints and Generics
 
 - **Document Series**: 02 Type System (Part 2/2)
-- **Previous**: [Core Type System Specification](01_CORE_TYPES_SPEC.md)
-- **Next**: [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md)
+- **Previous**: [Core Type System Specification](#02-core-type-system-specification)
+- **Next**: [Core Type Implementation](03_IMPLEMENTATION_REFERENCE.md#03-core-type-implementation)
 - **Reading Time**: 15 minutes
 
 ### This Document Covers
@@ -1035,7 +1035,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 ### Prerequisites
 
-- Read [Core Type System Specification](01_CORE_TYPES_SPEC.md)
+- Read [Core Type System Specification](#02-core-type-system-specification)
 - Understand the Python type system
 - Familiar with covariance and contravariance
 
@@ -1345,7 +1345,7 @@ flowchart LR
 
 ### Next Steps
 
-Read [Core Type Implementation](../03/01_CORE_TYPES_IMPLEMENTATION.md) for
+Read [Core Type Implementation](03_IMPLEMENTATION_REFERENCE.md#03-core-type-implementation) for
 implementation details.
 
 - **Copyright**: (c) 2026 di-effect Project

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Validate markdown documents against DocOS contract rules."""
 
 # ============================================================================
@@ -34,7 +34,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ROOT = '.'
-DEFAULT_CONTRACTS = 'docs/ssot/_meta/contracts.toml'
+DEFAULT_CONTRACTS = 'docs/_meta/contracts.toml'
 FIELD_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*\s*:', re.IGNORECASE)
 HEADING_RE = re.compile(r'^(#{1,6})\s+')
 FENCE_RE = re.compile(r'^\s*(`{3,}|~{3,})')

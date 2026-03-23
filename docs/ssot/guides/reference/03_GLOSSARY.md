@@ -19,34 +19,35 @@
 
 This document is split into focused sections:
 
-- [Usage Notes](03_GLOSSARY/01_USAGE_NOTES.md)
-- [Quick Index](03_GLOSSARY/02_QUICK_INDEX.md)
-- [Core Concepts](03_GLOSSARY/03_1_CORE_CONCEPTS.md)
-- [Effect System](03_GLOSSARY/04_2_EFFECT_SYSTEM.md)
-- [Architecture Concepts](03_GLOSSARY/05_3_ARCHITECTURE_CONCEPTS.md)
-- [Concurrency Model](03_GLOSSARY/06_4_CONCURRENCY_MODEL.md)
-- [Error Handling](03_GLOSSARY/07_5_ERROR_HANDLING.md)
-- [ADR Terminology](03_GLOSSARY/08_6_ADR_TERMINOLOGY.md)
+- [Usage Notes](#usage-notes)
+- [Quick Index](#quick-index)
+- [Core Concepts](#core-concepts)
+- [Effect System](#effect-system)
+- [Architecture Concepts](#architecture-concepts)
+- [Concurrency Model](#concurrency-model)
+- [Error Handling](#error-handling)
+- [ADR Terminology](#adr-terminology)
 - [ADR-007: Exceptions Implementation
-  Strategy](03_GLOSSARY/09_ADR_007_EXCEPTIONS_IMPLEMENTATION_STRATEGY.md)
-- [Architecture Decision 030 # use ADR](03_GLOSSARY/10_ARCHITECTURE_DECISION_030_USE_ADR.md)
-- [Performance Terminology](03_GLOSSARY/11_7_PERFORMANCE_TERMINOLOGY.md)
-- [Type System](03_GLOSSARY/12_8_TYPE_SYSTEM.md)
-- [Testing Terminology](03_GLOSSARY/13_9_TESTING_TERMINOLOGY.md)
-- [Documentation Terminology](03_GLOSSARY/14_DOCUMENTATION_TERMINOLOGY.md)
-- [Forbidden Abbreviations](03_GLOSSARY/15_FORBIDDEN_ABBREVIATIONS.md)
-- [Terminology Quick Map - EN Gloss](03_GLOSSARY/16_TERMINOLOGY_QUICK_MAP_EN_GLOSS.md)
-- [FAQ](03_GLOSSARY/17_FAQ.md)
-- [Version History](03_GLOSSARY/18_VERSION_HISTORY.md)
-- [Terminology Review Process](03_GLOSSARY/19_TERMINOLOGY_REVIEW_PROCESS.md)
+  Strategy](#adr-007-exceptions-implementation-strategy)
+- [Architecture Decision 030 # use ADR](#architecture-decision-030--use-adr)
+- [Performance Terminology](#performance-terminology)
+- [Type System](#type-system)
+- [Testing Terminology](#testing-terminology)
+- [Documentation Terminology](#documentation-terminology)
+- [Forbidden Abbreviations](#forbidden-abbreviations)
+- [Terminology Quick Map - EN Gloss](#terminology-quick-map---en-gloss)
+- [FAQ](#faq)
+- [Version History](#version-history)
+- [Terminology Review Process](#terminology-review-process)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Usage Notes
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 This document defines the standard terminology used across all design docs and code, following
 **enterprise framework design principles**:
@@ -56,6 +57,7 @@ This document defines the standard terminology used across all design docs and c
 - **Long-term maintenance over short-term convenience**: 10+ year lifecycle
 - **Extensibility over purity**: reserve all extension points for the future
 
+---
 ## Naming Principles
 
 Follow the classic translation triad:
@@ -70,15 +72,17 @@ Follow the classic translation triad:
 1. **Must not use** terms in the "Forbidden terms" column
 1. Prefer English terms in code; keep comments in English for consistency
 
+---
 ## Quick Index
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 > **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common
 > confusions
 
+---
 ## Core Terms - learn first
 
 | Term                | Gloss (EN)  | Section  | Notes                                          |
@@ -120,14 +124,16 @@ Follow the classic translation triad:
 | **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | Section 2.2 FAQ Q3 |
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
 
+---
 ## Core Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 > **Section goal**: define standard terms for DI, lifecycle, and lazy evaluation
 
+---
 ## Dependency Injection
 
 > **Core**: standardize Injector/Registry/injectable; avoid IoC/Container/bean
@@ -275,12 +281,14 @@ class ConsumerPrior:
         pass
 ```
 
+---
 ## Effect System
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Effect Monad
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms          | Notes                   |
@@ -487,12 +495,14 @@ value. **See** Section 8.1, FAQ Q2
 
 **Reference**: ADR-002, ADR-004
 
+---
 ## Architecture Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Dependency Graph
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms  | Notes                       |
@@ -564,12 +574,14 @@ registry.add(UserService, factory)  # unclear semantics
 registry.get(UserService)  # confused with dict
 ```
 
+---
 ## Concurrency Model
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Thread Safety
 
 | Standard term (EN) | Gloss (EN)   | Forbidden terms             | Notes          |
@@ -645,12 +657,14 @@ async def run_flow() -> Any:
 ## await async_injector.run_async(fetch_data)
 ```
 
+---
 ## Error Handling
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Exception Types
 
 | Standard term (EN)      | Gloss (EN)                 | Forbidden terms                                | Notes           |
@@ -682,12 +696,14 @@ raise DependencyCycleError(f"Cycle: {cycle}")
 raise MissingDependencyError("Database")  # less precise semantics
 ```
 
+---
 ## ADR Terminology
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Architectural Decision Records
 
 | Standard term (EN) | Gloss (EN)                    | Forbidden terms       | Notes                 |
@@ -707,28 +723,33 @@ raise MissingDependencyError("Database")  # less precise semantics
 ## Correct
 ```
 
+---
 ## ADR-007: Exceptions Implementation Strategy
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 All framework errors inherit from Error; tests verify context and fingerprint.
 
+---
 ## Incorrect
 
+---
 ## Architecture Decision 030 # use ADR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Performance Terminology
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Optimization
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                        |
@@ -759,12 +780,14 @@ performance_result = run_performance_check()
 build_time = 10  # compilation is not build
 ```
 
+---
 ## Type System
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Generic Types - single-letter scheme
 
 > **Core**: R = Requirement, E = Error, T = Type (initial-letter convention)
@@ -826,12 +849,14 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 **Reference**: ADR-002
 
+---
 ## Testing Terminology
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Testing Tools
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms | Notes              |
@@ -875,12 +900,14 @@ test_injector = Injector()
 | Strict validation             | strict validation             | hard validation                              | CI mode: invalid metadata -> error; runtime warns                      |
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
 
+---
 ## Documentation Terminology
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Document Types
 
 | Standard term (EN)   | Gloss (EN)             | Forbidden terms        | Notes                  |
@@ -896,12 +923,14 @@ test_injector = Injector()
 | ------------------ | ---------------- | -------------------- | -------------------------------------------- |
 | Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
 
+---
 ## Forbidden Abbreviations
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Variable Naming
 
 | Full name       | Forbidden abbreviation | Notes           |
@@ -965,12 +994,14 @@ for i in range(10):
     _ = i
 ```
 
+---
 ## Terminology Quick Map - EN Gloss
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Core Concepts
 
 | Term                 | Gloss (EN)                      | Category                                 |
@@ -1008,14 +1039,16 @@ for i in range(10):
 | with_tracing | add tracing   | Result operation (enterprise feature)   |
 | with_audit   | add audit     | Result operation (enterprise extension) |
 
+---
 ## FAQ
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 > **Section goal**: answer 10 key questions (dep/R/ctx/Success naming decisions)
 
+---
 ## Why use `dep` instead of `dependencies`?
 
 **A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See**
@@ -1069,11 +1102,12 @@ scheme. **See** Section 8.1, ADR-002
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast
 navigation.
 
+---
 ## Version History
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
 | Version | Date       | Key changes                                                                    |
 | ------- | ---------- | ------------------------------------------------------------------------------ |
@@ -1083,12 +1117,14 @@ navigation.
 | 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)                  |
 | 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                             |
 
+---
 ## Terminology Review Process
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Glossary](../03_GLOSSARY.md)
+- **Reference map**: [Glossary](03_GLOSSARY.md)
 
+---
 ## Adding a term
 
 1. Submit a term proposal (English term, gloss, rationale)

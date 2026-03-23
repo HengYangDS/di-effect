@@ -1,4 +1,4 @@
-"""Coverage tests for repo-wide DocOS contract patterns."""
+﻿"""Coverage tests for repo-wide DocOS contract patterns."""
 
 # ============================================================================
 # Imports
@@ -18,7 +18,7 @@ from scripts.checks import check_doc_contracts as module
 
 
 def _load_contracts() -> List[Dict]:
-    path = Path('docs/ssot/_meta/contracts.toml')
+    path = Path('docs/_meta/contracts.toml')
     payload = tomllib.loads(read_text(path, encoding='utf-8'))
     return [item for item in payload.get('contracts', []) if isinstance(item, dict)]
 

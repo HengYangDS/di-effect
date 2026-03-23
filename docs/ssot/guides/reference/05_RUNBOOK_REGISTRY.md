@@ -1,4 +1,4 @@
-# Runbook Registry
+﻿# Runbook Registry
 
 - **Status**: Active
 - **Last Updated**: 2026-03-05
@@ -254,36 +254,37 @@ and assumption schema.
 
 Use these focused runbooks for exact commands by workflow.
 
-- [Runbooks - Reference](runbooks/README.md): runbook index and navigation.
-- [Runbook: Environment Setup](runbooks/01_ENVIRONMENT_SETUP.md): Environment bootstrap,
+- [Runbook: Environment Setup](#runbook-environment-setup): Environment bootstrap,
   dependency installs, and key flags.
-- [Runbook: Policy + SSOT Gates](runbooks/02_POLICY_GATES.md): Policy gates and direct SSOT checks.
-- [Runbook: Tests + Docs + Quality](runbooks/03_TESTS_AND_DOCS.md): Tests, documentation publishing,
+- [Runbook: Policy + SSOT Gates](#runbook-policy--ssot-gates): Policy gates and direct SSOT checks.
+- [Runbook: Tests + Docs + Quality](#runbook-tests--docs--quality): Tests, documentation publishing,
   and local code-quality gates.
-- [Runbook: Architecture + Analysis](runbooks/04_ANALYSIS_AND_ARCH.md): Architecture graphs,
+- [Runbook: Architecture + Analysis](#runbook-architecture--analysis): Architecture graphs,
   dependency analysis, and security scans.
-- [Runbook: Scenarios + IR](runbooks/05_SCENARIOS_AND_IR.md): Examples, scenarios, and
+- [Runbook: Scenarios + IR](#runbook-scenarios--ir): Examples, scenarios, and
   IR/governance flows.
-- [Runbook: Ops + Diagnostics](runbooks/06_OPS_AND_DIAGNOSTICS.md): Smoke checks, tooling
+- [Runbook: Ops + Diagnostics](#runbook-ops--diagnostics): Smoke checks, tooling
   ops, and integration stack management.
-- [Runbook: Benchmarks](runbooks/07_BENCHMARKS.md): Benchmark execution and baseline
+- [Runbook: Benchmarks](#runbook-benchmarks): Benchmark execution and baseline
   management.
-- [Runbook: Maintenance + Sync](runbooks/08_MAINTENANCE_AND_SYNC.md): Maintenance routines
+- [Runbook: Maintenance + Sync](#runbook-maintenance--sync): Maintenance routines
   and dependency/tooling sync tasks.
-- [Runbook: justfile + CI](runbooks/09_JUSTFILE_AND_CI.md): justfile shortcuts, packaging,
+- [Runbook: justfile + CI](#runbook-justfile--ci): justfile shortcuts, packaging,
   and CI Docker equivalents.
-- [Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md): phased
+- [Runbook: Governance Rollout + Closure](#runbook-governance-rollout--closure): phased
   rollout execution, evidence requirements, and hard no-residual closure gate.
 
+---
 ## Runbook: Environment Setup
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Environment Setup
 
 | ID      | Command                                                                                           | Purpose                                   | Outputs               | Notes                                                                                                                           |
@@ -315,6 +316,7 @@ Use these focused runbooks for exact commands by workflow.
 | ENV-21  | `winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements` | Install Node.js LTS                       | system PATH           | macOS: `brew install node`. Linux: install Node from your distro or NodeSource; pin to `.node-version` (24) with nvm/fnm/volta. |
 
 
+---
 ## Environment Flags (Selected)
 
 - `DI_EFFECT_DEFAULT_HOST`: default host for client connections in examples/tools when
@@ -351,15 +353,17 @@ Use these focused runbooks for exact commands by workflow.
 - `DI_EFFECT_IR_CAS_ROOT`: override CAS root for IR artifacts (default `var/artifacts/ir-cas`).
 - IR emission is always on for compile/export paths; there is no mode toggle.
 
+---
 ## Runbook: Policy + SSOT Gates
 
 - **Status**: Active
 - **Last Updated**: 2026-03-20
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Policy + Quality Gates
 
 | ID      | Command                                                          | Purpose                                                        | Outputs                                                                                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -377,6 +381,7 @@ Use these focused runbooks for exact commands by workflow.
 | RUN-09  | `python -m scripts.run.run_daily_snapshots --evidence-tag <tag>` | Daily evidence snapshot (policy + work-tracking + golden path) | `var/evidence/<tag>/` + `var/artifacts/golden_path/` + `var/artifacts/work_tracking/ops_cycle/` | Add `--include-work-tracking-ops-cycle` to run one `run_work_tracking_ops_cycle` batch in the same schedule chain (optional `--work-tracking-source-provider` / `--work-tracking-target-provider`); add `--work-tracking-run-master-switch-snapshot` only when drill snapshots are intended. Add `--include-examples` for data-platform PoCs; `--include-e2e` requires integration env; use `--snapshot-id` to align artifacts.                                                               |
 
 
+---
 ## SSOT Checks (Direct)
 
 RUN-01 executes the full gate set; use the commands below for targeted checks and maintenance.
@@ -426,15 +431,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-26  | `python -m scripts.checks.check_ssot_metadata`                                              | SSOT metadata lint               | stdout                                                                    | Requires metadata block after H1 with Status, Last Updated/Date, and Reference map.                                                                          |
 | SSOT-27  | `python -m scripts.checks.check_var_layout`                                                 | var layout lint                  | stdout                                                                    | Fails if non-canonical entries exist under `var/`.                                                                                                           |
 
+---
 ## Runbook: Tests + Docs + Quality
 
 - **Status**: Active
 - **Last Updated**: 2026-03-06
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Tests
 
 | ID      | Command                                                             | Purpose                                 | Outputs                            | Notes                                                                                                                                                                                                                                                                            |
@@ -449,6 +456,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-15  | `python -m scripts.run.run_tests --allure --allure-single-file`     | Tests + Allure report                   | `var/reports/tests/allure-report/` | Writes single-file `index.html`.                                                                                                                                                                                                                                                 |
 
 
+---
 ## Docs + Publishing
 
 | ID     | Command                                                                                        | Purpose         | Outputs                         | Notes                                                                                            |
@@ -457,6 +465,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-17 | `python -m scripts.run.run_docs --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir.                                                        |
 
 
+---
 ## Code Quality (Local)
 
 | ID      | Command                                                                                                                                      | Purpose                                                           | Outputs                                        | Notes                                                                                                                                                                                                                         |
@@ -473,15 +482,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-100 | `python -m scripts.run.run_vale --include-ssot --refresh-baseline`                                                                           | Refresh Vale baseline                                             | `rules/lint/baselines/vale-baseline.json`      | Cadence: monthly or after large doc edits; shrink baseline each cycle.                                                                                                                                                        |
 | RUN-101 | `python -m pydoclint.main --config pyproject.toml --baseline rules/lint/baselines/pydoclint-baseline.json --generate-baseline true packages` | Refresh pydoclint baseline                                        | `rules/lint/baselines/pydoclint-baseline.json` | Cadence: monthly or after docstring refactors; reduce baseline steadily.                                                                                                                                                      |
 
+---
 ## Runbook: Architecture + Analysis
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Architecture + Analysis
 
 | ID      | Command                                                           | Purpose                               | Outputs                                       | Notes                                                                                                                                                                             |
@@ -497,15 +508,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-50  | `python -m scripts.run.run_architecture_graphs`                   | Architecture graph pack               | `var/artifacts/diagrams/` + summary JSON      | Runs LikeC4, Import Linter, Grimp, Pydeps, Pyan, Pyreverse; add `--continue-on-error` to keep going; add `--changed-only` + `--base/--head` to skip when no relevant changes.     |
 | RUN-50A | `python -m scripts.run.run_public_api_inventory`                  | Public API inventory                  | `var/reports/architecture/api-inventory.json` | Defaults to core/compat/stdlib; add `--targets` to extend; add `--changed-only` + `--base/--head` to skip when no relevant changes.                                               |
 
+---
 ## Runbook: Scenarios + IR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Examples + Scenarios
 
 | ID      | Command                                                             | Purpose                                     | Outputs                           | Notes                                                                                                                                                              |
@@ -518,6 +531,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-80  | `python -m <module>`                                                | Run a single module entrypoint              | stdout                            | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`.                                                            |
 
 
+---
 ## IR + Governance
 
 | ID     | Command                                                                                | Purpose                         | Outputs                           | Notes                                                                                            |
@@ -526,15 +540,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-85 | `python -m scripts.run.run_data_platform_golden_path --run-id <id>`                    | Emit IR artifacts (golden path) | `var/artifacts/golden_path/<id>/` | Add `--evidence-tag <tag>` to capture logs; use `DI_EFFECT_IR_CAS_ROOT` to redirect CAS storage. |
 | RUN-86 | `python -m scripts.run.run_tests --pytest-args "tests/unit/di_effect_data/test_ir.py"` | IR unit tests                   | `var/reports/tests/`              | Uses the standard test runner; add `--evidence-tag <tag>` to capture logs.                       |
 
+---
 ## Runbook: Ops + Diagnostics
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Smoke + Diagnostics
 
 | ID     | Command                                          | Purpose                | Outputs | Notes                                                                           |
@@ -544,6 +560,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-34 | `python -m scripts.smoke.smoke_artifact_hygiene` | Artifact hygiene smoke | stdout  | Fails if non-canonical root artifacts exist.                                    |
 
 
+---
 ## Ops + Tooling
 
 | ID     | Command                                                            | Purpose                                | Outputs                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -558,6 +575,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-37 | `python -m scripts.generate.generate_completions`                  | Generate shell completions for CLIs    | `var/artifacts/completions/` | Use `--shell bash`/`--shell zsh` (repeatable) and `--check` for validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 
+---
 ## Integration Stack
 
 | ID     | Command                                                                                                                                                                         | Purpose                    | Outputs              | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -566,15 +584,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.config/env/integration/.env.integration.local` when present (see `.config/env/integration/.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                                         |
 | RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users       | stdout               | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + bootstrap users exist. Override `MYSQL_*` and `MYSQL_BOOTSTRAP_USERS` if you use custom credentials.                                                                                                                                                                                                                                                                   |
 
+---
 ## Runbook: Benchmarks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Benchmarks
 
 | ID      | Command                                           | Purpose                                   | Outputs                      | Notes                                                                            |
@@ -583,15 +603,17 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-39  | `python -m scripts.benchmarks.baseline save <id>` | Save benchmark baseline snapshot.         | `var/benchmarks/.baseline/`  | Requires `latest.json`; updates `current.json` to point at the saved baseline.   |
 | RUN-39A | `python -m scripts.benchmarks.compare --fail`     | Compare benchmarks against baseline.      | stdout                       | Requires `var/benchmarks/.baseline/current.json`; exits non-zero on regressions. |
 
+---
 ## Runbook: Maintenance + Sync
 
 - **Status**: Active
 - **Last Updated**: 2026-03-18
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Maintenance
 
 | ID      | Command                                                                             | Purpose                                        | Outputs                                                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -635,6 +657,7 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 ```
 
 
+---
 ## Dependency + Tooling Sync
 
 | ID     | Command                                                           | Purpose                                      | Outputs                                                                                                                                                                                                                                                                                                                                                                                                    | Notes                                                                                                                                                                                                                                                                                                 |
@@ -649,15 +672,17 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 | RUN-68 | `python -m scripts.generate.generate_package_requirements`        | Generate package requirements.txt files      | `packages/*/requirements.txt`                                                                                                                                                                                                                                                                                                                                                                              | SSOT: packages/\*/pyproject.toml (project.dependencies). Add `--package <name>` to scope; add `--check` for verification only.                                                                                                                                                                        |
 | RUN-69 | `python -m scripts.generate.generate_pyproject_layout`            | Generate canonical package pyproject layouts | `packages/*/pyproject.toml`                                                                                                                                                                                                                                                                                                                                                                                | Add `--package <name>` to scope; add `--check` for verification only.                                                                                                                                                                                                                                 |
 
-﻿# Runbook: justfile + CI
+---
+## Runbook: justfile + CI
 
 - **Status**: Active
 - **Last Updated**: 2026-03-23
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## justfile Shortcuts
 
 `just` targets are convenience aliases. For gate/test/CI commands, Docker gate execution is the
@@ -698,6 +723,7 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 | RUN-83  | `just ide-apply`                   | Apply IDE template locally             | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Preferred cross-platform: `python -m scripts.run.run_ide_apply` (wraps `sync_ide_settings.py`; supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
 
+---
 ## Packaging + CI
 
 | ID      | Command                                                                            | Purpose                          | Outputs                 | Notes                                                                                                                                                                  |
@@ -710,6 +736,7 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 | RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced.                                                                                                     |
 
 
+---
 ## Hosted CI Templates (Optional)
 
 - Source templates live under `.config/ci/`.
@@ -725,6 +752,7 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 - Execution checklist: `docs/operations/ci-checklist.md`.
 
 
+---
 ## CI Local Gate Commands
 
 Hosted CI templates run validation gates in remote pipelines; use these local commands to reproduce
@@ -749,6 +777,7 @@ Break-glass host execution (`DI_EFFECT_ALLOW_HOST_GATES=1`) is emergency-only an
 temporary.
 
 
+---
 ## Mermaid Fast Gate (Agentic)
 
 Fast gate command:
@@ -809,15 +838,17 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
   agentic Mermaid pipeline when Mermaid blocks exist, then executes post-checks and writes
   `var/artifacts/docs/auto-optimize/report.json`.
 
+---
 ## Runbook: Governance Rollout + Closure
 
 - **Status**: Active
 - **Last Updated**: 2026-03-06
-- **Reference map**: [Runbooks Index](../README.md)
-- **Back**: [Runbook Registry](../05_RUNBOOK_REGISTRY.md)
-- **Up**: [Runbooks Index](README.md)
+- **Reference map**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Back**: [Runbook Registry](05_RUNBOOK_REGISTRY.md)
+- **Up**: [Runbook Index](#runbook-index)
 
 
+---
 ## Purpose
 
 Execute the repository governance program as an operational system with explicit stage gates,
@@ -827,6 +858,7 @@ This runbook is the implementation surface for the 12-week governance plan and d
 finish with zero unresolved governance residuals.
 
 
+---
 ## Runtime Prerequisites
 
 1. Docker engine is running for Docker-first gate steps (`just ci-fast`, `just ci-strict`).
@@ -834,6 +866,7 @@ finish with zero unresolved governance residuals.
 1. Break-glass host execution requires explicit approval and recorded evidence.
 
 
+---
 ## Zero-Residual Contract
 
 1. A stage is open until every listed command succeeds and every exit criterion is satisfied.
@@ -842,6 +875,7 @@ finish with zero unresolved governance residuals.
 1. Release readiness is blocked when unresolved governance findings exist.
 
 
+---
 ## Program Timeline
 
 | Stage                | Window     | Objective                                 | Hard Exit Gate                                             |
@@ -852,6 +886,7 @@ finish with zero unresolved governance residuals.
 | `release_governance` | Weeks 9-12 | release governance contract               | release checklist passes with auditable evidence package   |
 
 
+---
 ## Accelerated Closure Program (Current Execution Authority)
 
 Use this section when rapid convergence is required. It supersedes passive timeline pacing and
@@ -910,6 +945,7 @@ Accelerated program closure is valid only when:
 1. No open assumption with `revisit=true` remains in evidence.
 
 
+---
 ## Global Preflight
 
 Run once at the beginning of each stage:
@@ -922,6 +958,7 @@ Run once at the beginning of each stage:
 | PF-04 | `python -m scripts.docs.generate_ssot_views --check` | control-plane registry is in sync        |
 
 
+---
 ## Stage `baseline_integrity` (Weeks 1-2)
 
 | Step  | Command                                                                                     | Required Evidence                               |
@@ -930,7 +967,7 @@ Run once at the beginning of each stage:
 | BI-02 | `python -m scripts.run.run_compliance_report`                                               | `var/reports/compliance/format-compliance.json` |
 | BI-03 | `python -m scripts.checks.check_doc_naming --root docs/ssot`                                | successful stdout log                           |
 | BI-04 | `python -m scripts.checks.check_doc_registry`                                               | successful stdout log                           |
-| BI-05 | `python -m scripts.docs.generate_ssot_views`                                                | updated `docs/ssot/_meta/registry.toml`         |
+| BI-05 | `python -m scripts.docs.generate_ssot_views`                                                | updated `docs/_meta/registry.toml`         |
 | BI-06 | `python -m scripts.docs.generate_ssot_views --check`                                        | no sync delta reported                          |
 
 Exit criteria:
@@ -940,6 +977,7 @@ Exit criteria:
 1. Evidence directory and compliance report are present and reviewable.
 
 
+---
 ## Stage `boundary_hardening` (Weeks 3-5)
 
 | Step  | Command                                                                                     | Required Evidence                    |
@@ -956,6 +994,7 @@ Exit criteria:
 1. No open assumption requiring revisit remains.
 
 
+---
 ## Stage `drift_automation` (Weeks 6-8)
 
 | Step  | Command                                                           | Required Evidence                                                 |
@@ -973,6 +1012,7 @@ Exit criteria:
 1. Compliance and registry checks remain stable under repeated runs.
 
 
+---
 ## Stage `release_governance` (Weeks 9-12)
 
 | Step  | Command                                                                                     | Required Evidence                           |
@@ -991,6 +1031,7 @@ Exit criteria:
 1. Evidence package is complete and auditable.
 
 
+---
 ## Hard Closure Gate (No Residuals)
 
 Run this sequence before declaring completion:
@@ -1010,6 +1051,7 @@ Closure is valid only when:
 1. Required artifacts exist in canonical report/evidence paths.
 
 
+---
 ## Required Handoff Package
 
 At closure, retain these artifacts:
@@ -1020,9 +1062,10 @@ At closure, retain these artifacts:
 1. `var/reports/governance/section-governance-weekly.md`
 1. `var/reports/compliance/format-compliance.json`
 1. `docs/ssot/REGISTRY.md`
-1. `docs/ssot/_meta/registry.toml`
+1. `docs/_meta/registry.toml`
 
 
+---
 ## Escalation and Re-open Rules
 
 1. Any hard gate failure reopens the current stage immediately.

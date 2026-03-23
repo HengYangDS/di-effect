@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Sync SSOT control-plane registry from markdown/filesystem sources."""
 
 # ============================================================================
@@ -39,8 +39,8 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SSOT_ROOT = 'docs/ssot'
-DEFAULT_TAXONOMY = 'docs/ssot/_meta/taxonomy.toml'
-DEFAULT_REGISTRY = 'docs/ssot/_meta/registry.toml'
+DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
+DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
 DEFAULT_REGISTRY_MD = 'docs/ssot/REGISTRY.md'
 DOC_ID_RE = re.compile(r'^DOC-([A-Z]+)-(\d+)$')
 
@@ -122,9 +122,11 @@ def _run(args: SimpleNamespace) -> int:
 
     current_paths = _collect_paths(ssot_root)
     documents = _sync_documents(existing, current_paths, domains, prune=args.prune)
-    output = _render_registry_toml(documents, domains)
-    changed = _write_or_check(registry_path, output, check=args.check)
-    if args.check and changed:
+    toml_output = _render_registry_toml(documents, domains)
+    md_output = _render_registry_md(documents, domains)
+    registry_changed = _write_or_check(registry_path, toml_output, check=args.check)
+    registry_md_changed = _write_or_check(registry_md_path, md_output, check=args.check)
+    if args.check and (registry_changed or registry_md_changed):
         return 1
     emit_line('DocOS registry sync complete: {0} entries'.format(len(documents)))
     return 0
@@ -372,6 +374,133 @@ def _render_registry_toml(documents: Sequence[dict], domains: Sequence[dict]) ->
     return '\n'.join(lines).rstrip() + '\n'
 
 
+def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> str:
+    """Render a human-readable registry markdown view from canonical TOML data."""
+    lines: List[str] = [
+        '# REGISTRY - Document Registry (SSOT)',
+        '',
+        '- **Last Updated**: {0}'.format(utc_today_iso()),
+        '- **Status**: Active',
+        '- **Role**: SSOT registry view',
+        '- **Owner**: Architecture Committee',
+        '- **Reference map**: [SSOT Index](README.md)',
+        '',
+        '## Purpose',
+        '',
+        '> **Section Goal**: Provide a single human-readable registry view for SSOT docs.',
+        '',
+        'The canonical machine-readable source of truth is `docs/_meta/registry.toml`.',
+        '`REGISTRY.md` is a derived view generated from that registry and must not be edited by hand.',
+        '',
+        '---',
+        '',
+        '## Doc ID Scheme',
+        '',
+        '> **Section Goal**: Define stable identifiers that do not change on rename.',
+        '',
+        '| Code | Domain | Example | Notes |',
+        '| ---- | ------ | ------- | ----- |',
+    ]
+    for item in domains:
+        code = str(item.get('code', 'ROOT'))
+        name = str(item.get('name', code))
+        lines.append(
+            '| {0} | {1} | `DOC-{0}-001` | Path/domain mapping from taxonomy |'.format(code, name)
+        )
+    lines.extend(
+        [
+            '',
+            'Rules:',
+            '',
+            '- Doc IDs are stable; never reuse or renumber them.',
+            '- File names may change, but Doc IDs remain fixed.',
+            '- Update the TOML registry and regenerate this view instead of editing tables manually.',
+            '',
+            '---',
+            '',
+            '## Domain Map (Path Prefixes)',
+            '',
+            '> **Section Goal**: Provide a single SSOT map from path prefixes to domains.',
+            '',
+            '| Code | Path Prefix | Example |',
+            '| ---- | ----------- | ------- |',
+        ]
+    )
+    for item in domains:
+        code = str(item.get('code', 'ROOT'))
+        prefixes = item.get('prefixes', [])
+        if not isinstance(prefixes, list) or not prefixes:
+            prefixes = ['']
+        example = _domain_example(prefixes[0], documents)
+        for prefix in prefixes:
+            display_prefix = str(prefix or '').strip() or '(root)'
+            lines.append('| {0} | {1} | {2} |'.format(code, display_prefix, example))
+    lines.extend(
+        [
+            '',
+            'Rules:',
+            '',
+            '- Longest prefix wins when multiple prefixes match.',
+            '- Domain ownership and prefixes are defined in `docs/_meta/taxonomy.toml`.',
+            '',
+            '---',
+            '',
+            '## Governance',
+            '',
+            '> **Section Goal**: Enforce SSOT, MECE, and deterministic updates.',
+            '',
+            '- Every document under `docs/ssot` must appear in the TOML registry.',
+            '- Index files are views; they must not introduce new sources of truth.',
+            '- Prefer linking to canonical files; use `docs/_meta/redirects.toml` for migration compatibility.',
+            '- Status values in this view are derived from the canonical registry records.',
+            '',
+            '---',
+            '',
+            '## Registry',
+            '',
+        ]
+    )
+    grouped = _group_documents_by_domain(documents)
+    for item in domains:
+        code = str(item.get('code', 'ROOT'))
+        docs = grouped.get(code, [])
+        if not docs:
+            continue
+        lines.extend(
+            [
+                '### {0}'.format(str(item.get('name', code))),
+                '',
+                '| Doc ID | Path | Role | Status | Notes |',
+                '| ------ | ---- | ---- | ------ | ----- |',
+            ]
+        )
+        for doc in docs:
+            lines.append(
+                '| {0} | {1} | {2} | {3} | {4} |'.format(
+                    _escape_md_cell(str(doc.get('doc_id', ''))),
+                    _escape_md_cell(str(doc.get('path', ''))),
+                    _escape_md_cell(_display_role(str(doc.get('type', 'reference')))),
+                    _escape_md_cell(_display_status(str(doc.get('status', 'active')))),
+                    _escape_md_cell(str(doc.get('notes', ''))),
+                )
+            )
+        lines.append('')
+    lines.extend(
+        [
+            '---',
+            '',
+            '## Version History',
+            '',
+            '| Version | Date | Summary |',
+            '| ------- | ---- | ------- |',
+            '| 1.0 | {0} | Regenerated from `docs/_meta/registry.toml` and `taxonomy.toml`. |'.format(
+                utc_today_iso()
+            ),
+        ]
+    )
+    return '\n'.join(lines).rstrip() + '\n'
+
+
 def _render_list(values: Sequence[str]) -> str:
     """Render a TOML array of escaped string values."""
     items = ['"{0}"'.format(_escape(str(value))) for value in values]
@@ -381,6 +510,56 @@ def _render_list(values: Sequence[str]) -> str:
 def _escape(value: str) -> str:
     """Escape TOML string content for quotes and backslashes."""
     return value.replace('\\', '\\\\').replace('"', '\\"')
+
+
+def _display_role(value: str) -> str:
+    """Return display label for registry type/role."""
+    mapping = {
+        'appendix': 'Appendix',
+        'checklist': 'Checklist',
+        'decision': 'ADR',
+        'guide': 'Guide',
+        'index': 'Index',
+        'plan': 'Planning',
+        'reference': 'Reference',
+        'report': 'Audit',
+        'spec': 'Spec',
+        'template': 'Template',
+    }
+    raw = str(value).strip().lower()
+    return mapping.get(raw, raw.title() if raw else 'Reference')
+
+
+def _display_status(value: str) -> str:
+    """Return title-cased registry status label."""
+    raw = str(value).strip()
+    return raw[:1].upper() + raw[1:] if raw else 'Active'
+
+
+def _domain_example(prefix: str, documents: Sequence[dict]) -> str:
+    """Return a representative example path for one domain prefix."""
+    normalized = str(prefix or '').strip()
+    for doc in documents:
+        path = str(doc.get('path', '')).strip()
+        if normalized and path.startswith(normalized):
+            return path
+        if not normalized and '/' not in path:
+            return path
+    return ''
+
+
+def _group_documents_by_domain(documents: Sequence[dict]) -> Dict[str, List[dict]]:
+    """Group registry documents by domain code."""
+    grouped: Dict[str, List[dict]] = {}
+    for item in documents:
+        domain = str(item.get('domain', 'ROOT')).strip() or 'ROOT'
+        grouped.setdefault(domain, []).append(item)
+    return grouped
+
+
+def _escape_md_cell(value: str) -> str:
+    """Escape markdown table cell content."""
+    return value.replace('|', '\\|').replace('\n', ' ')
 
 
 def _write_or_check(path: Path, content: str, *, check: bool) -> bool:

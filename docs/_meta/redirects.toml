@@ -1,0 +1,191 @@
+[meta]
+version = 1
+status = "active"
+owner = "architecture-committee"
+updated = "2026-03-23"
+compatibility_window_releases = 1
+
+[[redirects]]
+from = "core/00/"
+to = "core/00_FRAMEWORK_OVERVIEW.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core onboarding aggregation"
+
+[[redirects]]
+from = "core/01/"
+to = "core/01_ARCHITECTURE_LAYERS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core architecture aggregation"
+
+[[redirects]]
+from = "core/02/"
+to = "core/02_TYPE_SYSTEM.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core type-system aggregation"
+
+[[redirects]]
+from = "core/03/"
+to = "core/03_IMPLEMENTATION_REFERENCE.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core implementation aggregation"
+
+[[redirects]]
+from = "core/04/"
+to = "core/04_LIFECYCLE_AND_DIAGNOSTICS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core lifecycle aggregation"
+
+[[redirects]]
+from = "core/05/"
+to = "core/05_IMPLEMENTATION_ROADMAP.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "core roadmap aggregation"
+
+[[redirects]]
+from = "core/06/"
+to = "core/05_IMPLEMENTATION_ROADMAP.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "optimization and policy sections moved into roadmap aggregation"
+
+[[redirects]]
+from = "guides/data-platform/00_INTRO/"
+to = "guides/data-platform/README.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform intro merged into guide index"
+
+[[redirects]]
+from = "guides/data-platform/03_ADAPTERS/"
+to = "guides/data-platform/03_ADAPTERS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform adapters aggregation"
+
+[[redirects]]
+from = "guides/data-platform/04_CONNECTORS/"
+to = "guides/data-platform/04_CONNECTORS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform connectors aggregation"
+
+[[redirects]]
+from = "guides/data-platform/05_PIT_CDC/"
+to = "guides/data-platform/05_PIT_CDC.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform pit/cdc aggregation"
+
+[[redirects]]
+from = "guides/data-platform/06_GOVERNANCE_OBSERVABILITY/"
+to = "guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform governance aggregation"
+
+[[redirects]]
+from = "guides/data-platform/07_OPERATIONS/"
+to = "guides/data-platform/07_OPERATIONS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform operations aggregation"
+
+[[redirects]]
+from = "guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT/"
+to = "guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "data-platform quant blueprint aggregation"
+
+[[redirects]]
+from = "guides/design/01_DESIGN_STYLE_GUIDE/"
+to = "guides/design/01_DESIGN_STYLE_GUIDE.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "design style guide aggregation"
+
+[[redirects]]
+from = "guides/perf/03_METRICS_AGGREGATION/"
+to = "guides/perf/03_METRICS_AGGREGATION.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "perf metrics aggregation merge"
+
+[[redirects]]
+from = "guides/perf/06_TROUBLESHOOTING/"
+to = "guides/perf/06_TROUBLESHOOTING.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "perf troubleshooting aggregation merge"
+
+[[redirects]]
+from = "guides/reference/01_QUICK_REFERENCE/"
+to = "guides/reference/01_QUICK_REFERENCE.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "reference quick-reference aggregation"
+
+[[redirects]]
+from = "guides/reference/02_DEVELOPER_CHEATSHEET/"
+to = "guides/reference/02_DEVELOPER_CHEATSHEET.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "reference cheat-sheet aggregation"
+
+[[redirects]]
+from = "guides/reference/03_GLOSSARY/"
+to = "guides/reference/03_GLOSSARY.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "reference glossary aggregation"
+
+[[redirects]]
+from = "guides/reference/runbooks/"
+to = "guides/reference/05_RUNBOOK_REGISTRY.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "runbooks merged into runbook registry"
+
+[[redirects]]
+from = "guides/usage/02_MIGRATION_GUIDE/"
+to = "guides/usage/02_MIGRATION_GUIDE.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "usage migration guide aggregation"
+
+[[redirects]]
+from = "guides/usage/08_APPLICATION_PATTERNS/"
+to = "guides/usage/08_APPLICATION_PATTERNS.md"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "usage application patterns aggregation"
+
+[[redirects]]
+from = "guides/02_DEVELOPER_CHEATSHEET.md"
+to = "guides/reference/02_DEVELOPER_CHEATSHEET.md"
+remove_after_release = "vNext"
+reason = "fix merged cheat-sheet self-links with incorrect parent traversal"
+
+[[redirects]]
+from = "guides/03_GLOSSARY.md"
+to = "guides/reference/03_GLOSSARY.md"
+remove_after_release = "vNext"
+reason = "fix merged glossary self-links with incorrect parent traversal"
+
+[[redirects]]
+from = "guides/05_RUNBOOK_REGISTRY.md"
+to = "guides/reference/05_RUNBOOK_REGISTRY.md"
+remove_after_release = "vNext"
+reason = "fix merged runbook registry self-links with incorrect parent traversal"
+
+[[redirects]]
+from = "guides/08_CLI_CONFIG_PRECEDENCE.md"
+to = "guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
+remove_after_release = "vNext"
+reason = "fix merged reference links with incorrect parent traversal"

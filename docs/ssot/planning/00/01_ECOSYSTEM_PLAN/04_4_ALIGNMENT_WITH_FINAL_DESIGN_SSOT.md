@@ -6,13 +6,12 @@
 
 Core stays aligned with the SSOT design set:
 
-- [DI + Effect Framework - Project Status Report](../../../core/00/00_STATUS.md)
-- [Architecture Layers and DSL](../../../core/01/01_LAYERS_DSL.md)
-- [Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)
-- [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
-- [Dependency Injection System Implementation](../../../core/03/02_DI_SYSTEM.md)
-- [Utility Implementations](../../../core/03/03_UTILITIES.md)
-- [Hooks and Plugin System](../../../core/03/04_HOOKS_PLUGINS.md)
+- [Framework Overview](../../../core/00_FRAMEWORK_OVERVIEW.md)
+- [Architecture Layers](../../../core/01_ARCHITECTURE_LAYERS.md)
+- [Type System](../../../core/02_TYPE_SYSTEM.md)
+- [Implementation Reference](../../../core/03_IMPLEMENTATION_REFERENCE.md)
+- [Lifecycle and Diagnostics](../../../core/04_LIFECYCLE_AND_DIAGNOSTICS.md)
+- [Implementation Roadmap](../../../core/05_IMPLEMENTATION_ROADMAP.md)
 - [ADR Index (di-effect-core)](../../../adr/ADR_INDEX.md) and [Architecture Decision Records
   (ADR)](../../../adr/README.md)
 

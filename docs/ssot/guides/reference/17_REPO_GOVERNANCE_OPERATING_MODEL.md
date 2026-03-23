@@ -178,7 +178,7 @@ When changing governance behavior, apply this sequence:
 ## Execution Rollout and Closure
 
 The governance program is operationalized through
-[Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md).
+[Runbook: Governance Rollout + Closure](05_RUNBOOK_REGISTRY.md#runbook-governance-rollout--closure).
 
 Use that runbook as the execution authority for stage-by-stage rollout, evidence requirements, and
 hard closure criteria.

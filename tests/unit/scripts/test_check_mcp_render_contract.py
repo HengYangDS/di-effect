@@ -89,3 +89,22 @@ def test_validate_payload_requires_memory_backend_placeholders_to_be_resolved():
     issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
     assert any('DATABASE_URL' in issue for issue in issues)
     assert any('REDIS_URL' in issue for issue in issues)
+
+
+def test_validate_payload_requires_data_platform_placeholders_to_be_resolved():
+    payload = {
+        'mcpServers': {
+            'mysql': {
+                'command': 'npx',
+                'args': ['${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}'],
+                'env': {
+                    'MYSQL_USER': '${DI_EFFECT_IT_MYSQL_USER}',
+                    'MYSQL_PASSWORD': '${DI_EFFECT_IT_MYSQL_PASSWORD}',
+                },
+            }
+        }
+    }
+    issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
+    assert any('DI_EFFECT_IT_MYSQL_CONNECTION_STRING' in issue for issue in issues)
+    assert any('DI_EFFECT_IT_MYSQL_USER' in issue for issue in issues)
+    assert any('DI_EFFECT_IT_MYSQL_PASSWORD' in issue for issue in issues)

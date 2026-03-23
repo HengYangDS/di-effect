@@ -1,11 +1,11 @@
-# Data Platform - DSL Core
+﻿# Data Platform - DSL Core
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -26,7 +26,7 @@
   deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy
   Conflict
-  Resolution) in [Policy Conflict Resolution](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md).
+  Resolution) in [Policy Conflict Resolution](90_APPENDIX.md#policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
@@ -131,7 +131,7 @@ Notes:
   are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
 - Policy DSL - Metadata Keys in [Policy DSL - Metadata
-  Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Keys](90_APPENDIX.md#policy-dsl---metadata-keys)
   is the documentation mirror; optional exports are derived from the policy registry
   (`di_effect_data/pkgdata/policy/registry.toml`).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
@@ -150,7 +150,7 @@ Key takeaways:
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
 - Canonical DSL examples live in Canonical Examples (see
-  [Canonical Examples](90_APPENDIX/13_CANONICAL_EXAMPLES.md)); snippets here are
+  [Canonical Examples](90_APPENDIX.md#canonical-examples)); snippets here are
   illustrative.
 
 ```python
@@ -227,7 +227,7 @@ Notes:
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
 - Source resilience patterns: see
-  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS.md#data-platform---source-resilience-cheatsheet).
 
 Minimal IO runner shortcut:
 
@@ -245,13 +245,13 @@ spec = (
     .steps(
         extract_step(
             name="extract",
-            source=file_source(path="/tmp/orders.csv", fmt="csv"),
+            source=file_source(path="var/data/examples/orders.csv", fmt="csv"),
             outputs=("raw",),
         ),
         load_step(
             name="load",
             inputs=("raw",),
-            sink=file_sink(path="/tmp/orders_out.csv", fmt="csv"),
+            sink=file_sink(path="var/data/examples/orders_out.csv", fmt="csv"),
         ),
     )
     .build()
@@ -274,7 +274,7 @@ from di_effect_data.pipeline.steps import extract_step
 extract_step(
     name="extract",
     source=file_source(
-        path="/tmp/orders.csv",
+        path="var/data/examples/orders.csv",
         fmt="csv",
         params={"csv.quoting": "none", "csv.escapechar": "\\"},
     ),
@@ -426,3 +426,7 @@ Notes:
 - Keep `unwrap_result` in a shared helper (for example `di_effect_data.runtime`).
 - Adapters should call the helper before returning to the orchestrator.
 - Use the wrapper when the orchestrator expects exceptions for failure.
+
+
+
+

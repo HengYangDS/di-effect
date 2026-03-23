@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -13,47 +13,48 @@
 
 This document is split into focused sections:
 
-- [Contents](16_QUANT_PLATFORM_BLUEPRINT/01_CONTENTS.md)
-- [Scope and Inputs](16_QUANT_PLATFORM_BLUEPRINT/02_SCOPE_AND_INPUTS.md)
-- [Architecture Assessment](16_QUANT_PLATFORM_BLUEPRINT/03_ARCHITECTURE_ASSESSMENT.md)
+- [Contents](#contents)
+- [Scope and Inputs](#scope-and-inputs)
+- [Architecture Assessment](#architecture-assessment)
 - [Core Value and Design
-  Highlights](16_QUANT_PLATFORM_BLUEPRINT/04_CORE_VALUE_AND_DESIGN_HIGHLIGHTS.md)
-- [Enterprise Value](16_QUANT_PLATFORM_BLUEPRINT/05_ENTERPRISE_VALUE.md)
+  Highlights](#core-value-and-design-highlights)
+- [Enterprise Value](#enterprise-value)
 - [Quant Scenario Fit (Pros and
-  Cons)](16_QUANT_PLATFORM_BLUEPRINT/06_QUANT_SCENARIO_FIT_PROS_AND_CONS.md)
-- [Target Architecture](16_QUANT_PLATFORM_BLUEPRINT/07_TARGET_ARCHITECTURE.md)
-- [Data Flow and Storage](16_QUANT_PLATFORM_BLUEPRINT/08_DATA_FLOW_AND_STORAGE.md)
+  Cons)](#quant-scenario-fit-pros-and-cons)
+- [Target Architecture](#target-architecture)
+- [Data Flow and Storage](#data-flow-and-storage)
 - [Serving Strategy and Consumer
-  SLAs](16_QUANT_PLATFORM_BLUEPRINT/09_SERVING_STRATEGY_AND_CONSUMER_SLAS.md)
-- [Data Tiering and Retention](16_QUANT_PLATFORM_BLUEPRINT/10_DATA_TIERING_AND_RETENTION.md)
-- [Dataset Scale Plan (200 -> 1000)](16_QUANT_PLATFORM_BLUEPRINT/11_DATASET_SCALE_PLAN_200_1000.md)
-- [Retention and Cost Envelope](16_QUANT_PLATFORM_BLUEPRINT/12_RETENTION_AND_COST_ENVELOPE.md)
+  SLAs](#serving-strategy-and-consumer-slas)
+- [Data Tiering and Retention](#data-tiering-and-retention)
+- [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
+- [Retention and Cost Envelope](#retention-and-cost-envelope)
 - [Hot Path (5s) and Patch
-  Semantics](16_QUANT_PLATFORM_BLUEPRINT/13_HOT_PATH_5S_AND_PATCH_SEMANTICS.md)
-- [Hot Path Metadata Template](16_QUANT_PLATFORM_BLUEPRINT/14_HOT_PATH_METADATA_TEMPLATE.md)
-- [Layer 2 and 3 Metadata Templates](16_QUANT_PLATFORM_BLUEPRINT/15_L2_L3_METADATA_TEMPLATES.md)
-- [PIT Backfill Run Template](16_QUANT_PLATFORM_BLUEPRINT/16_PIT_BACKFILL_RUN_TEMPLATE.md)
-- [PIT Backfill Acceptance Gates](16_QUANT_PLATFORM_BLUEPRINT/17_PIT_BACKFILL_ACCEPTANCE_GATES.md)
-- [DolphinDB DDL (Hot Path)](16_QUANT_PLATFORM_BLUEPRINT/18_DOLPHINDB_DDL_HOT_PATH.md)
+  Semantics](#hot-path-5s-and-patch-semantics)
+- [Hot Path Metadata Template](#hot-path-metadata-template)
+- [Layer 2 and 3 Metadata Templates](#layer-2-and-3-metadata-templates)
+- [PIT Backfill Run Template](#pit-backfill-run-template)
+- [PIT Backfill Acceptance Gates](#pit-backfill-acceptance-gates)
+- [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 - [Orchestration Skeletons (Hot and
-  Cold)](16_QUANT_PLATFORM_BLUEPRINT/19_ORCHESTRATION_SKELETONS_HOT_AND_COLD.md)
+  Cold)](#orchestration-skeletons-hot-and-cold)
 - [Governance, Lineage, Data Map
-  (Definitions)](16_QUANT_PLATFORM_BLUEPRINT/20_GOVERNANCE_LINEAGE_DATA_MAP_DEFINITIONS.md)
+  (Definitions)](#governance-lineage-data-map-definitions)
 - [Multi-Tenancy and Access
-  Control](16_QUANT_PLATFORM_BLUEPRINT/21_MULTI_TENANCY_AND_ACCESS_CONTROL.md)
-- [Field-Level Redaction Matrix](16_QUANT_PLATFORM_BLUEPRINT/22_FIELD_LEVEL_REDACTION_MATRIX.md)
-- [SLA Runbook and Degradation](16_QUANT_PLATFORM_BLUEPRINT/23_SLA_RUNBOOK_AND_DEGRADATION.md)
+  Control](#multi-tenancy-and-access-control)
+- [Field-Level Redaction Matrix](#field-level-redaction-matrix)
+- [SLA Runbook and Degradation](#sla-runbook-and-degradation)
 - [Concrete Examples (Framework in
-  Action)](16_QUANT_PLATFORM_BLUEPRINT/24_CONCRETE_EXAMPLES_FRAMEWORK_IN_ACTION.md)
-- [Team Plan (12 to 15, No Leader)](16_QUANT_PLATFORM_BLUEPRINT/25_TEAM_PLAN_12_TO_15_NO_LEADER.md)
+  Action)](#concrete-examples-framework-in-action)
+- [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
 - [Team With Agents and Frontier
-  Tech](16_QUANT_PLATFORM_BLUEPRINT/26_TEAM_WITH_AGENTS_AND_FRONTIER_TECH.md)
+  Tech](#team-with-agents-and-frontier-tech)
 - [Cost Model (First-Tier, Top
-  Quant)](16_QUANT_PLATFORM_BLUEPRINT/27_COST_MODEL_FIRST_TIER_TOP_QUANT.md)
-- [Next Steps](16_QUANT_PLATFORM_BLUEPRINT/28_NEXT_STEPS.md)
+  Quant)](#cost-model-first-tier-top-quant)
+- [Next Steps](#next-steps)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Contents
 
 - **Status**: Active
@@ -61,68 +62,69 @@ For cross-links and navigation, use the section index above.
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
-- [Scope and Inputs](02_SCOPE_AND_INPUTS.md)
+- [Scope and Inputs](#scope-and-inputs)
 
-- [Architecture Assessment](03_ARCHITECTURE_ASSESSMENT.md)
+- [Architecture Assessment](#architecture-assessment)
 
-- [Core Value and Design Highlights](04_CORE_VALUE_AND_DESIGN_HIGHLIGHTS.md)
+- [Core Value and Design Highlights](#core-value-and-design-highlights)
 
-- [Enterprise Value](05_ENTERPRISE_VALUE.md)
+- [Enterprise Value](#enterprise-value)
 
-- [Quant Scenario Fit (Pros and Cons)](06_QUANT_SCENARIO_FIT_PROS_AND_CONS.md)
+- [Quant Scenario Fit (Pros and Cons)](#quant-scenario-fit-pros-and-cons)
 
-- [Target Architecture](07_TARGET_ARCHITECTURE.md)
+- [Target Architecture](#target-architecture)
 
-- [Data Flow and Storage](08_DATA_FLOW_AND_STORAGE.md)
+- [Data Flow and Storage](#data-flow-and-storage)
 
-- [Serving Strategy and Consumer SLAs](09_SERVING_STRATEGY_AND_CONSUMER_SLAS.md)
+- [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
 
-- [Data Tiering and Retention](10_DATA_TIERING_AND_RETENTION.md)
+- [Data Tiering and Retention](#data-tiering-and-retention)
 
-- [Dataset Scale Plan (200 -> 1000)](11_DATASET_SCALE_PLAN_200_1000.md)
+- [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
 
-- [Retention and Cost Envelope](12_RETENTION_AND_COST_ENVELOPE.md)
+- [Retention and Cost Envelope](#retention-and-cost-envelope)
 
-- [Hot Path (5s) and Patch Semantics](13_HOT_PATH_5S_AND_PATCH_SEMANTICS.md)
+- [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
 
-- [Hot Path Metadata Template](14_HOT_PATH_METADATA_TEMPLATE.md)
+- [Hot Path Metadata Template](#hot-path-metadata-template)
 
-- [Layer 2 and 3 Metadata Templates](15_L2_L3_METADATA_TEMPLATES.md)
+- [Layer 2 and 3 Metadata Templates](#layer-2-and-3-metadata-templates)
 
-- [PIT Backfill Run Template](16_PIT_BACKFILL_RUN_TEMPLATE.md)
+- [PIT Backfill Run Template](#pit-backfill-run-template)
 
-- [PIT Backfill Acceptance Gates](17_PIT_BACKFILL_ACCEPTANCE_GATES.md)
+- [PIT Backfill Acceptance Gates](#pit-backfill-acceptance-gates)
 
-- [DolphinDB DDL (Hot Path)](18_DOLPHINDB_DDL_HOT_PATH.md)
+- [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
 
-- [Orchestration Skeletons (Hot and Cold)](19_ORCHESTRATION_SKELETONS_HOT_AND_COLD.md)
+- [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
 
-- [Governance, Lineage, Data Map (Definitions)](20_GOVERNANCE_LINEAGE_DATA_MAP_DEFINITIONS.md)
+- [Governance, Lineage, Data Map (Definitions)](#governance-lineage-data-map-definitions)
 
-- [Multi-Tenancy and Access Control](21_MULTI_TENANCY_AND_ACCESS_CONTROL.md)
+- [Multi-Tenancy and Access Control](#multi-tenancy-and-access-control)
 
-- [Field-Level Redaction Matrix](22_FIELD_LEVEL_REDACTION_MATRIX.md)
+- [Field-Level Redaction Matrix](#field-level-redaction-matrix)
 
-- [SLA Runbook and Degradation](23_SLA_RUNBOOK_AND_DEGRADATION.md)
+- [SLA Runbook and Degradation](#sla-runbook-and-degradation)
 
-- [Concrete Examples (Framework in Action)](24_CONCRETE_EXAMPLES_FRAMEWORK_IN_ACTION.md)
+- [Concrete Examples (Framework in Action)](#concrete-examples-framework-in-action)
 
-- [Team Plan (12 to 15, No Leader)](25_TEAM_PLAN_12_TO_15_NO_LEADER.md)
+- [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
 
-- [Team With Agents and Frontier Tech](26_TEAM_WITH_AGENTS_AND_FRONTIER_TECH.md)
+- [Team With Agents and Frontier Tech](#team-with-agents-and-frontier-tech)
 
-- [Cost Model (First-Tier, Top Quant)](27_COST_MODEL_FIRST_TIER_TOP_QUANT.md)
+- [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
 
-- [Next Steps](28_NEXT_STEPS.md)
+- [Next Steps](#next-steps)
 
+---
 ## Scope and Inputs
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Capture the centralized (non-colo) quant data platform assumptions and constraints.
 
@@ -145,12 +147,13 @@ Inputs (confirmed):
 This blueprint focuses on the centralized layer. L0 colo ultra-low latency is outside the scope and
 feeds the centralized hot path.
 
+---
 ## Architecture Assessment
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Evaluate the architecture and the extension package layout.
 
@@ -179,12 +182,13 @@ Risks to watch:
 - Governance and observability need strong versioning discipline because they cut across services.
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
 
+---
 ## Core Value and Design Highlights
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Summarize why this architecture is valuable.
 
@@ -203,12 +207,13 @@ Design highlights:
 - Multi-scenario reuse (data platform as reference scenario).
 - Structured event envelopes enable lineage and audit without ad hoc logging.
 
+---
 ## Enterprise Value
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Explain the real value in enterprise use.
 
@@ -220,12 +225,13 @@ Enterprise outcomes:
 - Lower incident cost: PIT + backfill make recovery deterministic.
 - Multi-tenant governance: access and redaction are policy-driven.
 
+---
 ## Quant Scenario Fit (Pros and Cons)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Evaluate fit for the stated quant platform constraints.
 
@@ -245,12 +251,13 @@ Cons and mitigations:
 | Multi-tenant in shared DB  | row/column policy complexity          | tenant_id + dataset_id + view-level filters   |
 | Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
 
+---
 ## Target Architecture
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a concrete target for the centralized platform.
 
@@ -275,12 +282,13 @@ flowchart LR
 
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
+---
 ## Data Flow and Storage
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Align storage tiers and data flow with PIT and SLA.
 
@@ -298,12 +306,13 @@ Data flow:
 1. Build curated views and derived datasets.
 1. Export to consumers (API, memmap, BI, risk).
 
+---
 ## Serving Strategy and Consumer SLAs
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Align serving surfaces with consumer needs and SLA tiers.
 
@@ -340,12 +349,13 @@ Serving rules:
 - Exports (memmap/files) are versioned and tied to `release.version`.
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
+---
 ## Data Tiering and Retention
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide baseline retention and storage classes for quant datasets.
 
@@ -372,12 +382,13 @@ Notes:
 - Hot retention is tuned for SLA and query latency, not for compliance.
 - Cold storage is the audit anchor for long history and replays.
 
+---
 ## Dataset Scale Plan (200 -> 1000)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Expand dataset count with automation and guardrails.
 
@@ -416,12 +427,13 @@ Notes:
 - Use `catalog.tier` (gold/silver/bronze) to set SLO and retention by default.
 - Storage shares are directional; actuals depend on coverage and column counts.
 
+---
 ## Retention and Cost Envelope
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a domain-level retention and cost control baseline.
 
@@ -453,12 +465,13 @@ Notes:
 - Always measure actual dataset size before extending hot retention.
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
 
+---
 ## Hot Path (5s) and Patch Semantics
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep L1 under 5s without sacrificing correctness.
 
@@ -479,12 +492,13 @@ Rules:
 - Consumers read base + latest patch; L3 finalizes PIT correctness.
 - Watermarks are externalized and controlled by SLA policy.
 
+---
 ## Hot Path Metadata Template
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a minimal, policy-aligned metadata starter for L1.
 
@@ -539,12 +553,13 @@ Notes:
 - Keep `catalog.tier` and `dataset.tier` aligned for policy defaults.
 - Use `governance.classification` to trigger redaction and approval gates.
 
+---
 ## Layer 2 and 3 Metadata Templates
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide metadata defaults for intraday enrich (L2) and PIT finalize (L3).
 
@@ -617,12 +632,13 @@ Notes:
 - L2 schedules are typically 1-5 minutes; L3 is nightly.
 - Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
+---
 ## PIT Backfill Run Template
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
 
@@ -678,12 +694,13 @@ Notes:
 - Keep backfill windows small; avoid overlapping runs.
 - Always include `release.version` and `ownership.team` in audit payloads.
 
+---
 ## PIT Backfill Acceptance Gates
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Define minimal pass/fail checks for PIT backfills.
 
@@ -709,12 +726,13 @@ Notes:
 - Thresholds follow `catalog.tier` defaults unless overridden.
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
 
+---
 ## DolphinDB DDL (Hot Path)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a consistent hot path schema baseline.
 
@@ -769,12 +787,13 @@ Notes:
 - Keep tick data retention shorter; archive to object storage after PIT reconcile.
 - Patch tables are append-only; do not rewrite hot data.
 
+---
 ## Orchestration Skeletons (Hot and Cold)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Show minimal orchestration layouts for L1 and L3.
 
@@ -846,12 +865,13 @@ Notes:
 - [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   \- L3 reconcile + PIT finalize DAG.
 
+---
 ## Governance, Lineage, Data Map (Definitions)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Clarify the three platform governance surfaces.
 
@@ -873,12 +893,13 @@ Data map:
 - Searchable metadata, not only schema.
 - Used by analysts, risk, and data services.
 
+---
 ## Multi-Tenancy and Access Control
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Ensure tenant isolation without over-fragmenting storage.
 
@@ -915,7 +936,7 @@ Access matrix (quant example):
 Notes:
 
 - Align with RBAC/ABAC guidance in
-  [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md).
+  [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md).
 - Use `catalog.tier`, `governance.classification`, and `governance.region` as ABAC conditions.
 
 Field-level redaction (example):
@@ -927,12 +948,13 @@ from snapshot_ods
 where tenant_id = $tenant_id
 ```
 
+---
 ## Field-Level Redaction Matrix
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Standardize column visibility by classification.
 
@@ -981,12 +1003,13 @@ Implementation notes:
 - Keep masking deterministic for audit; avoid reversible encryption for public views.
 - Store raw PII only in restricted zones; downstream views should never expose it.
 
+---
 ## SLA Runbook and Degradation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Keep the 5s SLA stable under load.
 
@@ -1014,14 +1037,15 @@ Degradation ladder (ordered):
 
 Operational detail:
 [Data Platform - Operations Runbook - Hot Path SLA
-(5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+(5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s).
 
+---
 ## Concrete Examples (Framework in Action)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Show how the framework executes real pipelines.
 
@@ -1042,12 +1066,13 @@ Example C: intraday news and analyst notes (L2 patch)
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
 
+---
 ## Team Plan (12 to 15, No Leader)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide a phased organization plan that scales to 15.
 
@@ -1081,12 +1106,13 @@ Ops responsibility:
 - Platform and data engineering own data incidents and backfills.
 - A shared on-call rotation is required for trading hours.
 
+---
 ## Team With Agents and Frontier Tech
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Estimate staffing impact when using strong automation.
 
@@ -1101,12 +1127,13 @@ Suggested range:
 - 12 to 13 people (no leader) with mature automation.
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
 
+---
 ## Cost Model (First-Tier, Top Quant)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Provide an all-in cost estimate (cash + bonus + benefits).
 
@@ -1137,12 +1164,13 @@ Leader compensation (top quant, first-tier):
 - Total comp: 13.0M to 18.0M RMB.
 - Typical target: 15M to 16M RMB with balanced seniority.
 
+---
 ## Next Steps
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](../16_QUANT_PLATFORM_BLUEPRINT.md)
+  Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md)
 
 > **Goal**: Turn the blueprint into an execution plan.
 

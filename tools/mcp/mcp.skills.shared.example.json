@@ -8,7 +8,7 @@
         "local-skills-mcp@0.4.4"
       ],
       "env": {
-        "SKILLS_DIR": "<SKILLS_DIR>"
+        "SKILLS_DIR": "<REPO_ROOT>/skills"
       },
       "_meta": {
         "description": "Load and hot-reload local SKILL.md assets with low context overhead.",

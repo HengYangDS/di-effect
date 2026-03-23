@@ -9,17 +9,17 @@ Monorepo for the di-effect ecosystem packages.
 
 ## Docs and Entry Points
 
-- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) - One-page onboarding for new contributors
-- [docs/INSTALL.md](docs/INSTALL.md) - Installation guide
-- [docs/QUICKSTART.md](docs/QUICKSTART.md) - Quick start guide
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Architecture overview
-- [docs/AGENTIC_TEAM_WORKSPACE.md](docs/AGENTIC_TEAM_WORKSPACE.md) - Local
-  multi-agent workspace best practices
-- [docs/CI_CONTRACT.md](docs/CI_CONTRACT.md) - Local/hosted CI behavior contract
-- [docs/CI_EXECUTION_CHECKLIST.md](docs/CI_EXECUTION_CHECKLIST.md) - CI execution and pass checklist
-- [docs/README.md](docs/README.md) - Documentation index
+- [docs/README.md](docs/README.md) - Documentation hub and role-based navigation
+- [docs/onboarding/getting-started.md](docs/onboarding/getting-started.md) - One-page onboarding
+  for new contributors
+- [docs/onboarding/contributing.md](docs/onboarding/contributing.md) - Contribution workflow and
+  local guardrails
+- [docs/operations/ci-contract.md](docs/operations/ci-contract.md) - Local/hosted CI behavior
+  contract
+- [docs/operations/ci-checklist.md](docs/operations/ci-checklist.md) - CI execution steps and pass
+  checklist
 - [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
-- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) - Contributing guide
+- [docs/research/README.md](docs/research/README.md) - Research and exploratory documentation
 
 ---
 

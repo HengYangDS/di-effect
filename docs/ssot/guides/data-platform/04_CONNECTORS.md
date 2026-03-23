@@ -1,7 +1,10 @@
-# Connectors
+﻿# Connectors
 
-Status: Active
-Last Updated: 2026-03-23
+- **Status**: Active
+- **Last Updated**: 2026-03-23
+- **Reference map**: [Data Platform Guide](README.md)
+
+---
 
 
 ## Contents
@@ -11,26 +14,26 @@ Last Updated: 2026-03-23
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
-- [Compute and DataFrame Integrations](02_COMPUTE_AND_DATAFRAME_INTEGRATIONS.md)
+- [Compute and DataFrame Integrations](#compute-and-dataframe-integrations)
 
-- [Distributed Result Boundaries](03_DISTRIBUTED_RESULT_BOUNDARIES.md)
+- [Distributed Result Boundaries](#distributed-result-boundaries)
 
-- [Data Flow Mapping - Dask/Ray/Polars/Arrow](04_DATA_FLOW_MAPPING_DASK_RAY_POLARS_ARROW.md)
+- [Data Flow Mapping - Dask/Ray/Polars/Arrow](#data-flow-mapping---daskraypolarsarrow)
 
-- [Data Carrier Patterns - Quick](05_DATA_CARRIER_PATTERNS_QUICK.md)
+- [Data Carrier Patterns - Quick](#data-carrier-patterns---quick)
 
-- [Distributed Retry and Idempotency](06_DISTRIBUTED_RETRY_AND_IDEMPOTENCY.md)
+- [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
 
-- [Distributed Execution Cheatsheet](07_DISTRIBUTED_EXECUTION_CHEATSHEET.md)
+- [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
 ## Compute and DataFrame Integrations
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Make Dask, Ray, Polars, and Arrow first-class extensions without changing core.
 
@@ -173,7 +176,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Preserve Result semantics under distributed execution.
 
@@ -199,7 +202,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Show how compute and IO map to DSL metadata.
 
@@ -227,7 +230,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Choose the safest data passing mode per runtime boundary.
 
@@ -350,7 +353,7 @@ class B decision
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Avoid duplicate side effects in distributed runs.
 
@@ -523,7 +526,7 @@ graph LR
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](../01_DISTRIBUTED_COMPUTE.md)
+  Compute](#data-platform---connectors-and-io---distributed-compute)
 
 > **Goal**: Quick lookup for runtime defaults and boundaries.
 
@@ -578,26 +581,26 @@ class PipelineSpec:
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](01_DISTRIBUTED_COMPUTE/01_CONTENTS.md)
+- [Contents](#contents)
 - [Compute and DataFrame
-  Integrations](01_DISTRIBUTED_COMPUTE/02_COMPUTE_AND_DATAFRAME_INTEGRATIONS.md)
-- [Distributed Result Boundaries](01_DISTRIBUTED_COMPUTE/03_DISTRIBUTED_RESULT_BOUNDARIES.md)
+  Integrations](#compute-and-dataframe-integrations)
+- [Distributed Result Boundaries](#distributed-result-boundaries)
 - [Data Flow Mapping -
-  Dask/Ray/Polars/Arrow](01_DISTRIBUTED_COMPUTE/04_DATA_FLOW_MAPPING_DASK_RAY_POLARS_ARROW.md)
-- [Data Carrier Patterns - Quick](01_DISTRIBUTED_COMPUTE/05_DATA_CARRIER_PATTERNS_QUICK.md)
+  Dask/Ray/Polars/Arrow](#data-flow-mapping---daskraypolarsarrow)
+- [Data Carrier Patterns - Quick](#data-carrier-patterns---quick)
 - [Distributed Retry and
-  Idempotency](01_DISTRIBUTED_COMPUTE/06_DISTRIBUTED_RETRY_AND_IDEMPOTENCY.md)
-- [Distributed Execution Cheatsheet](01_DISTRIBUTED_COMPUTE/07_DISTRIBUTED_EXECUTION_CHEATSHEET.md)
+  Idempotency](#distributed-retry-and-idempotency)
+- [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
 For cross-links and navigation, use the section index above.
 
@@ -606,10 +609,10 @@ For cross-links and navigation, use the section index above.
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -803,7 +806,7 @@ Notes:
 
 - If schema differs, use a normalization step before merge.
 - Fail the merge if key or watermark alignment cannot be guaranteed.
-- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](05_FUSION_ACCEPTANCE_CASES.md) for
+- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](#data-platform---fusion-acceptance-use-cases-minimal) for
   example evidence bundles.
 
 
@@ -830,11 +833,11 @@ Notes:
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](../03_SQL_DOLPHINDB.md)
+- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](#data-platform---connectors-and-io---sql-and-dolphindb)
 
-- [SQL-First Extraction and Loading](02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
-- [DolphinDB In-Database Transform](03_DOLPHINDB_IN_DATABASE_TRANSFORM.md)
+- [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
 ## Resource Resolution Behavior (Summary)
 
@@ -842,7 +845,7 @@ Notes:
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 - Preferred: `res://` URIs resolved via the registry or pack layout.
 
@@ -854,7 +857,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 | Concern          | Owner    | Artifact     | Notes                      |
 | ---------------- | -------- | ------------ | -------------------------- |
@@ -867,7 +870,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
 from di_effect_compat.attrs import frozen
@@ -931,12 +934,12 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
 DATASETS = {
     "orders_snapshot": {"uri": "s3://warehouse/orders_snapshot", "format": "parquet"},
-    "orders_raw": {"uri": "/data/orders_raw.csv", "format": "csv"},
+    "orders_raw": {"uri": "var/data/examples/orders_raw.csv", "format": "csv"},
 }
 ```
 
@@ -951,12 +954,12 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 | Dataset           | Sink           | Format  | Example                          |
 | ----------------- | -------------- | ------- | -------------------------------- |
 | `orders_snapshot` | object storage | parquet | `s3://warehouse/orders_snapshot` |
-| `orders_raw`      | local fs       | csv     | `/data/orders_raw.csv`           |
+| `orders_raw`      | local fs       | csv     | `var/data/examples/orders_raw.csv`           |
 
 ```python
 from di_effect_data.io_spec.duckdb import duckdb_sink
@@ -976,7 +979,7 @@ SRC.update(
 )
 SINK = duckdb_sink(
     table="orders",
-    database="/data/warehouse.duckdb",
+    database="var/data/examples/warehouse.duckdb",
     mode="append",
 )
 
@@ -1002,7 +1005,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
 from typing import Mapping
@@ -1032,7 +1035,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 | Type        | Role   | Required Keys                      | Optional Keys                | Notes               |
 | ----------- | ------ | ---------------------------------- | ---------------------------- | ------------------- |
@@ -1060,7 +1063,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 > **Goal**: Express DolphinDB table intent (TSDB/OLAP/stream/text/vector/plugin) as metadata.
 
@@ -1099,7 +1102,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 > **Goal**: Keep connectors and plugins aligned with server baselines.
 
@@ -1118,7 +1121,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 | Recipe                | Source                           | Sink                      | Required Keys                                                  |
 | --------------------- | -------------------------------- | ------------------------- | -------------------------------------------------------------- |
@@ -1140,7 +1143,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 > **Goal**: Provide deterministic, bounded retries for API ingestion.
 
@@ -1178,7 +1181,7 @@ extract_step(
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
@@ -1212,7 +1215,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
 from typing import Mapping
@@ -1234,7 +1237,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 > **Goal**: Combine primary/backup sources with deterministic merge and explicit degradation.
 
@@ -1395,7 +1398,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SQL-First Extraction and Loading](../02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
+- **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 > **Goal**: Merge multiple sources deterministically with minimal app logic.
 
@@ -1498,7 +1501,7 @@ Merge observability (minimal):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](../03_SQL_DOLPHINDB.md)
+- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](#data-platform---connectors-and-io---sql-and-dolphindb)
 
 > **Goal**: Let analysts own `.sql` while pipelines stay declarative and minimal.
 
@@ -1576,32 +1579,32 @@ Notes:
 This document is split into focused sections:
 
 - [Resource Resolution Behavior
-  (Summary)](02_SQL_FIRST_EXTRACTION_AND_LOADING/01_RESOURCE_RESOLUTION_BEHAVIOR_SUMMARY.md)
+  (Summary)](#resource-resolution-behavior-summary)
 - [Separation of Concerns -
-  SQL-First](02_SQL_FIRST_EXTRACTION_AND_LOADING/02_SEPARATION_OF_CONCERNS_SQL_FIRST.md)
+  SQL-First](#separation-of-concerns---sql-first)
 - [Adapter Execution and Parameter
-  Binding](02_SQL_FIRST_EXTRACTION_AND_LOADING/03_ADAPTER_EXECUTION_AND_PARAMETER_BINDING.md)
-- [Provider Wiring - Framework](02_SQL_FIRST_EXTRACTION_AND_LOADING/04_PROVIDER_WIRING_FRAMEWORK.md)
+  Binding](#adapter-execution-and-parameter-binding)
+- [Provider Wiring - Framework](#provider-wiring---framework)
 - [SQL Output Mapping - IO
-  Managers](02_SQL_FIRST_EXTRACTION_AND_LOADING/05_SQL_OUTPUT_MAPPING_IO_MANAGERS.md)
+  Managers](#sql-output-mapping---io-managers)
 - [Extract and Load Skeleton -
-  Code-as-Config](02_SQL_FIRST_EXTRACTION_AND_LOADING/06_EXTRACT_AND_LOAD_SKELETON_CODE_AS_CONFIG.md)
-- [Connector Type Matrix](02_SQL_FIRST_EXTRACTION_AND_LOADING/07_CONNECTOR_TYPE_MATRIX.md)
+  Code-as-Config](#extract-and-load-skeleton---code-as-config)
+- [Connector Type Matrix](#connector-type-matrix)
 - [DolphinDB Warehouse Metadata
-  (SSOT)](02_SQL_FIRST_EXTRACTION_AND_LOADING/08_DOLPHINDB_WAREHOUSE_METADATA_SSOT.md)
+  (SSOT)](#dolphindb-warehouse-metadata-ssot)
 - [DolphinDB Ecosystem Constraints
-  (SSOT)](02_SQL_FIRST_EXTRACTION_AND_LOADING/09_DOLPHINDB_ECOSYSTEM_CONSTRAINTS_SSOT.md)
-- [ETL Recipes - Minimal DSL](02_SQL_FIRST_EXTRACTION_AND_LOADING/10_ETL_RECIPES_MINIMAL_DSL.md)
+  (SSOT)](#dolphindb-ecosystem-constraints-ssot)
+- [ETL Recipes - Minimal DSL](#etl-recipes---minimal-dsl)
 - [API Reliability (HTTP
-  Source)](02_SQL_FIRST_EXTRACTION_AND_LOADING/11_API_RELIABILITY_HTTP_SOURCE.md)
+  Source)](#api-reliability-http-source)
 - [Connector Contract -
-  Minimal](02_SQL_FIRST_EXTRACTION_AND_LOADING/12_CONNECTOR_CONTRACT_MINIMAL.md)
+  Minimal](#connector-contract---minimal)
 - [SQL-to-DolphinDB - ELT
-  Pattern](02_SQL_FIRST_EXTRACTION_AND_LOADING/13_SQL_TO_DOLPHINDB_ELT_PATTERN.md)
+  Pattern](#sql-to-dolphindb---elt-pattern)
 - [Multi-source Fusion - Minimal
-  DSL](02_SQL_FIRST_EXTRACTION_AND_LOADING/14_MULTI_SOURCE_FUSION_MINIMAL_DSL.md)
+  DSL](#multi-source-fusion---minimal-dsl)
 - [Multi-Source Merge and Conflict
-  Policy](02_SQL_FIRST_EXTRACTION_AND_LOADING/15_MULTI_SOURCE_MERGE_AND_CONFLICT_POLICY.md)
+  Policy](#multi-source-merge-and-conflict-policy)
 
 For cross-links and navigation, use the section index above.
 
@@ -1609,7 +1612,7 @@ For cross-links and navigation, use the section index above.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](../03_SQL_DOLPHINDB.md)
+- **Reference map**: [Data Platform - Connectors and IO - SQL and DolphinDB](#data-platform---connectors-and-io---sql-and-dolphindb)
 
 > **Goal**: Keep computation inside DolphinDB without dataframe extraction.
 
@@ -1802,19 +1805,19 @@ Notes:
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](03_SQL_DOLPHINDB/01_CONTENTS.md)
-- [SQL-First Extraction and Loading](03_SQL_DOLPHINDB/02_SQL_FIRST_EXTRACTION_AND_LOADING.md)
-- [DolphinDB In-Database Transform](03_SQL_DOLPHINDB/03_DOLPHINDB_IN_DATABASE_TRANSFORM.md)
+- [Contents](#contents)
+- [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
+- [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
 For cross-links and navigation, use the section index above.
 
@@ -1823,10 +1826,10 @@ For cross-links and navigation, use the section index above.
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1862,7 +1865,7 @@ Notes:
 
 - Key names are defined by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT).
   Policy DSL - Metadata Keys in [Policy DSL - Metadata
-  Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+  Keys](90_APPENDIX.md#policy-dsl---metadata-keys)
   mirrors the registry for documentation.
 
 
@@ -1894,26 +1897,26 @@ Do not:
 
 - Full failover spec:
   [Data Platform - Connectors and IO - Schema and
-  Checkpoint](02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal)
+  Checkpoint](#multi-source-failover-and-degradation-minimal)
 - Ops runbook:
   [Source Failover and Degradation
-  (Minimal)](../07_OPERATIONS/04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
+  (Minimal)](07_OPERATIONS.md#source-failover-and-degradation-minimal)
 - Acceptance evidence:
   [Integration Acceptance Checklist
-  (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
+  (Minimum)](90_APPENDIX.md#integration-acceptance-checklist-minimum)
 - Incident template:
   [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](../07_OPERATIONS/06_INCIDENT_TEMPLATE.md)
+  (Minimal)](07_OPERATIONS.md#data-platform---operations-runbook---incident-template-minimal)
 
 ## Data Platform - Fusion Acceptance Use Cases (Minimal)
 
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2031,10 +2034,10 @@ Notes:
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2074,9 +2077,9 @@ File: `examples/data_fusion/multi_sink.py`
 from di_effect_data.io_spec.files import file_sink, file_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
 
-source = file_source(path="/data/raw/orders.csv", fmt="csv")
-sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
-sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
+source = file_source(path="var/data/examples/raw/orders.csv", fmt="csv")
+sink_csv = file_sink(path="var/data/examples/curated/orders.csv", fmt="csv")
+sink_json = file_sink(path="var/data/examples/curated/orders.json", fmt="json")
 
 
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
@@ -2136,9 +2139,9 @@ from di_effect_dataeng.io_connectors.registry import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
-source = file_source(path="/data/raw/orders.csv", fmt="csv")
-sink_csv = file_sink(path="/data/curated/orders.csv", fmt="csv")
-sink_json = file_sink(path="/data/curated/orders.json", fmt="json")
+source = file_source(path="var/data/examples/raw/orders.csv", fmt="csv")
+sink_csv = file_sink(path="var/data/examples/curated/orders.csv", fmt="csv")
+sink_json = file_sink(path="var/data/examples/curated/orders.json", fmt="json")
 spec = (
     pipeline("orders_multi_sink")
     .steps(
@@ -2172,10 +2175,10 @@ run_pipeline_with_io(spec, io_manager)
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2218,7 +2221,7 @@ from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, ste
 source = s3_source(uri="s3://demo-bucket/orders_raw.csv", fmt="csv")
 sink = rdbms_sink(
     table="orders_curated",
-    database="/tmp/warehouse.db",
+    database="var/data/examples/warehouse.db",
     mode="overwrite",
 )
 
@@ -2250,7 +2253,7 @@ spec = (
 from di_effect_data.io_spec.rdbms import rdbms_source
 from di_effect_data.io_spec.object_store import s3_sink
 
-source = rdbms_source(table="orders_curated", database="/tmp/warehouse.db")
+source = rdbms_source(table="orders_curated", database="var/data/examples/warehouse.db")
 sink = s3_sink(uri="s3://demo-bucket/orders_curated.json", fmt="json")
 
 
@@ -2347,10 +2350,10 @@ run_pipeline_with_io(spec, io_manager)
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2390,7 +2393,7 @@ from di_effect_data.io_spec.redis import redis_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
 
 source = redis_source("redis://host:6379/0", match="orders:*", decode=True)
-sink = file_sink(path="/data/redis_snapshot.json", fmt="json")
+sink = file_sink(path="var/data/examples/redis_snapshot.json", fmt="json")
 
 spec = (
     pipeline("orders_redis_snapshot")
@@ -2458,10 +2461,10 @@ run_pipeline_with_io(spec, io_manager)
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2508,7 +2511,7 @@ def transform_orders(rows): ...
 
 extract = extract_step(
     name="extract_rdbms",
-    source=rdbms_source(table="orders", database="/tmp/orders.db"),
+    source=rdbms_source(table="orders", database="var/data/examples/orders.db"),
     outputs=("orders_raw",),
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders_extract@v1",
@@ -2525,7 +2528,7 @@ load_ddb = load_step(
 load_csv = load_step(
     name="load_csv",
     inputs=("orders_curated",),
-    sink=file_sink(path="/tmp/orders.csv", fmt="csv"),
+    sink=file_sink(path="var/data/examples/orders.csv", fmt="csv"),
 )
 
 spec = (
@@ -2587,10 +2590,10 @@ run_pipeline_with_io(spec, io_manager)
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -2640,7 +2643,7 @@ def merge_bars(rdbms_rows, csv_rows): ...
 
 extract_rdbms = extract_step(
     name="extract_rdbms",
-    source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
+    source=rdbms_source(table="daily_bars", database="var/data/examples/a_share_daily_bars.db"),
     outputs=("bars_rdbms",),
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
@@ -2651,7 +2654,7 @@ extract_rdbms = extract_step(
 extract_csv = extract_step(
     name="extract_csv",
     source=file_source(
-        path="/tmp/a_share_daily_bars.csv",
+        path="var/data/examples/a_share_daily_bars.csv",
         fmt="csv",
         params={"infer_types": True},
     ),
@@ -2667,7 +2670,7 @@ load_ddb = load_step(
 load_csv = load_step(
     name="load_csv",
     inputs=("bars_fused",),
-    sink=file_sink(path="/tmp/a_share_daily_bars_fused.csv", fmt="csv"),
+    sink=file_sink(path="var/data/examples/a_share_daily_bars_fused.csv", fmt="csv"),
 )
 
 spec = (
@@ -2724,33 +2727,33 @@ run_pipeline_with_io(spec, io_manager)
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
-- [Purpose](02_PURPOSE.md)
+- [Purpose](#purpose)
 
-- [Scenario Snapshot](03_SCENARIO_SNAPSHOT.md)
+- [Scenario Snapshot](#scenario-snapshot)
 
-- [End-to-End Flow](04_END_TO_END_FLOW.md)
+- [End-to-End Flow](#end-to-end-flow)
 
-- [Data Model (PIT + Factor)](05_DATA_MODEL_PIT_FACTOR.md)
+- [Data Model (PIT + Factor)](#data-model-pit--factor)
 
-- [Pipeline DSL (Python)](06_PIPELINE_DSL_PYTHON.md)
+- [Pipeline DSL (Python)](#pipeline-dsl-python)
 
-- [DolphinDB Script](07_DOLPHINDB_SCRIPT.md)
+- [DolphinDB Script](#dolphindb-script)
 
-- [Execution (Docker + Env + Run)](08_EXECUTION_DOCKER_ENV_RUN.md)
+- [Execution (Docker + Env + Run)](#execution-docker--env--run)
 
-- [Validation Checklist](10_VALIDATION_CHECKLIST.md)
+- [Validation Checklist](#validation-checklist)
 
-- [Orchestration and Researcher Flow](11_ORCHESTRATION_AND_RESEARCHER_FLOW.md)
+- [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
 
-- [Evidence Bundle](12_EVIDENCE_BUNDLE.md)
+- [Evidence Bundle](#evidence-bundle)
 
 ## Purpose
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Goal**: Validate a full quant daily ETL path with overwrite writes, CDC + PIT zipper merge,
 > DolphinDB factor computation, and CSV export.
@@ -2764,7 +2767,7 @@ PIT zipper table, calculates a cross-sectional factor in DolphinDB, and exports 
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 - Source: MySQL daily snapshots with overwrite writes (`REPLACE INTO`).
 
@@ -2786,7 +2789,7 @@ PIT zipper table, calculates a cross-sectional factor in DolphinDB, and exports 
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Make the batch flow explicit from snapshot to PIT to factor export.
 
@@ -2811,7 +2814,7 @@ flowchart LR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Keep PIT zipper and factor schema aligned with the pipeline outputs.
 
@@ -2834,7 +2837,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
@@ -2870,7 +2873,7 @@ spec = (
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Capture the in-db factor logic and script submission entry point.
 
@@ -2918,7 +2921,7 @@ createFunctionView('calc_daily_factor_asof')
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Provide a reproducible runbook for local E2E validation.
 
@@ -2993,7 +2996,7 @@ RUN-80 examples.quant_scenarios.daily_factor_pipeline
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Capture an actual run with inputs and outputs.
 
@@ -3092,7 +3095,7 @@ dolphindb: {'enabled': True, 'error': None}
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 - `rows_in` = 6 daily rows after overwrite + insert.
 
@@ -3114,7 +3117,7 @@ dolphindb: {'enabled': True, 'error': None}
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Show Airflow scheduling export and `.dos` script submission.
 
@@ -3223,7 +3226,7 @@ _register_scripts(base_dir)
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 - Example: `examples/quant_scenarios/daily_factor_pipeline.py`
 
@@ -3241,7 +3244,7 @@ _register_scripts(base_dir)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Daily E2E](../11_QUANT_DAILY_E2E.md)
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
 > **Section Goal**: Capture a concrete run with artifacts and counts.
 
@@ -3292,30 +3295,30 @@ ret,symbol,zscore,trade_date
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](11_QUANT_DAILY_E2E/01_CONTENTS.md)
-- [Purpose](11_QUANT_DAILY_E2E/02_PURPOSE.md)
-- [Scenario Snapshot](11_QUANT_DAILY_E2E/03_SCENARIO_SNAPSHOT.md)
-- [End-to-End Flow](11_QUANT_DAILY_E2E/04_END_TO_END_FLOW.md)
-- [Data Model (PIT + Factor)](11_QUANT_DAILY_E2E/05_DATA_MODEL_PIT_FACTOR.md)
-- [Pipeline DSL (Python)](11_QUANT_DAILY_E2E/06_PIPELINE_DSL_PYTHON.md)
-- [DolphinDB Script](11_QUANT_DAILY_E2E/07_DOLPHINDB_SCRIPT.md)
-- [Execution (Docker + Env + Run)](11_QUANT_DAILY_E2E/08_EXECUTION_DOCKER_ENV_RUN.md)
-- [Execution Record (Local)](11_QUANT_DAILY_E2E/09_EXECUTION_RECORD_LOCAL.md)
-- [Validation Checklist](11_QUANT_DAILY_E2E/10_VALIDATION_CHECKLIST.md)
-- [Orchestration and Researcher Flow](11_QUANT_DAILY_E2E/11_ORCHESTRATION_AND_RESEARCHER_FLOW.md)
-- [Evidence Bundle](11_QUANT_DAILY_E2E/12_EVIDENCE_BUNDLE.md)
+- [Contents](#contents)
+- [Purpose](#purpose)
+- [Scenario Snapshot](#scenario-snapshot)
+- [End-to-End Flow](#end-to-end-flow)
+- [Data Model (PIT + Factor)](#data-model-pit--factor)
+- [Pipeline DSL (Python)](#pipeline-dsl-python)
+- [DolphinDB Script](#dolphindb-script)
+- [Execution (Docker + Env + Run)](#execution-docker--env--run)
+- [Execution Record (Local)](#execution-record-local)
+- [Validation Checklist](#validation-checklist)
+- [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
+- [Evidence Bundle](#evidence-bundle)
 - [Run Evidence (Local Airflow 3,
-  2026-02-09)](11_QUANT_DAILY_E2E/13_RUN_EVIDENCE_LOCAL_AIRFLOW_3_2026_02_09.md)
+  2026-02-09)](#run-evidence-local-airflow-3-2026-02-09)
 
 For cross-links and navigation, use the section index above.
 
@@ -3324,10 +3327,10 @@ For cross-links and navigation, use the section index above.
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -3376,14 +3379,14 @@ def scale_array(data):
 
 extract = memmap_source_step(
     name="extract_memmap",
-    path="/tmp/input.dat",
+    path="var/data/examples/input.dat",
     dtype="float32",
     shape=(4, 3),
     outputs=("raw",),
 )
 load = memmap_sink_step(
     name="load_memmap",
-    path="/tmp/output.dat",
+    path="var/data/examples/output.dat",
     dtype="float32",
     shape=(4, 3),
     inputs=("scaled",),
@@ -3427,7 +3430,7 @@ extract = dolphindb_source(
 
 load = memmap_sink_step(
     name="load_memmap_dir",
-    path="/tmp/factor_memmap",
+    path="var/data/examples/factor_memmap",
     dtype="float32",
     shape=(2, 3),
     inputs=("factors_scaled",),
@@ -3443,7 +3446,7 @@ spec = pipeline("a_share_ddb_to_memmap_dir").steps(extract, scale_factors, load)
 Memmap dir layout (concept):
 
 ```text
-/tmp/factor_memmap/
+var/data/examples/factor_memmap/
   part-0000.dat
   part-0001.dat
   part-0002.dat
@@ -3513,10 +3516,10 @@ The PoC uses:
 - **Index**: [Data Platform Guide](../README.md)
 - **Section Index**: [Data Platform - Connectors and IO](README.md)
 - **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -3579,7 +3582,7 @@ The smoke test `tests/integration/data_platform/test_data_platform_examples.py` 
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 > **Section Goal**: Define a single SSOT for CSV read/write parameters across engines.
 
@@ -3659,7 +3662,7 @@ from di_effect_data.pipeline.steps import extract_step
 extract_step(
     name="extract_daily",
     source=file_source(
-        path="/data/daily.csv",
+        path="var/data/examples/daily.csv",
         fmt="csv",
         params={
             "csv.quoting": "none",
@@ -3677,3 +3680,5 @@ extract_step(
 | Version | Date       | Notes                            |
 | ------- | ---------- | -------------------------------- |
 | 0.1     | 2026-02-05 | Initial CSVOptions SSOT baseline |
+
+

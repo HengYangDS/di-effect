@@ -6,11 +6,11 @@
       "args": [
         "-y",
         "@marcelo-ochoa/server-mysql@1.0.5",
-        "${MYSQL_CONNECTION_STRING}"
+        "${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"
       ],
       "env": {
-        "MYSQL_USER": "${MYSQL_USER}",
-        "MYSQL_PASSWORD": "${MYSQL_PASSWORD}"
+        "MYSQL_USER": "${DI_EFFECT_IT_MYSQL_USER}",
+        "MYSQL_PASSWORD": "${DI_EFFECT_IT_MYSQL_PASSWORD}"
       },
       "_meta": {
         "description": "Read-only MySQL schema/query access for connector verification.",
@@ -24,11 +24,11 @@
         "@connorbritain/mssql-mcp-reader@0.3.1"
       ],
       "env": {
-        "SERVER_NAME": "${MSSQL_SERVER_NAME}",
-        "DATABASE_NAME": "${MSSQL_DATABASE_NAME}",
-        "SQL_AUTH_MODE": "${MSSQL_AUTH_MODE}",
-        "SQL_USERNAME": "${MSSQL_USERNAME}",
-        "SQL_PASSWORD": "${MSSQL_PASSWORD}"
+        "SERVER_NAME": "${DI_EFFECT_IT_MSSQL_SERVER_NAME}",
+        "DATABASE_NAME": "${DI_EFFECT_IT_MSSQL_DATABASE_NAME}",
+        "SQL_AUTH_MODE": "${DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE}",
+        "SQL_USERNAME": "${DI_EFFECT_IT_MSSQL_USERNAME}",
+        "SQL_PASSWORD": "${DI_EFFECT_IT_MSSQL_PASSWORD}"
       },
       "_meta": {
         "description": "Read-only SQL Server schema/query access for regression validation.",
@@ -40,7 +40,7 @@
       "args": [
         "mcp-server-motherduck==1.0.2",
         "--db-path",
-        "${DUCKDB_PATH}"
+        "${DI_EFFECT_IT_DUCKDB_PATH}"
       ],
       "env": {
         "MOTHERDUCK_TOKEN": "${MOTHERDUCK_TOKEN}"

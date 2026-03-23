@@ -79,18 +79,20 @@ Part 2 includes appendices H-K (tests, runtime policy modules, runbooks, rules).
 - `packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py`
 
-### Appendix J: Governance Runbooks (`docs/ssot/guides/reference/runbooks`, 10)
+### Appendix J: Governance Runbook Sections (`docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`, 10)
 
-- `docs/ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP.md`
-- `docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md`
-- `docs/ssot/guides/reference/runbooks/03_TESTS_AND_DOCS.md`
-- `docs/ssot/guides/reference/runbooks/04_ANALYSIS_AND_ARCH.md`
-- `docs/ssot/guides/reference/runbooks/05_SCENARIOS_AND_IR.md`
-- `docs/ssot/guides/reference/runbooks/06_OPS_AND_DIAGNOSTICS.md`
-- `docs/ssot/guides/reference/runbooks/07_BENCHMARKS.md`
-- `docs/ssot/guides/reference/runbooks/08_MAINTENANCE_AND_SYNC.md`
-- `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
-- `docs/ssot/guides/reference/runbooks/README.md`
+Runbooks are aggregated as section anchors under the canonical runbook registry.
+
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-environment-setup`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-policy--ssot-gates`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-tests--docs--quality`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-architecture--analysis`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-scenarios--ir`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-ops--diagnostics`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-benchmarks`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-maintenance--sync`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-justfile--ci`
+- `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-governance-rollout--closure`
 
 ### Appendix K: Rules Inventory (`rules`, 30)
 

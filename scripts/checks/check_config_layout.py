@@ -101,6 +101,21 @@ TOOLS_ENV_JINJA_ENV_VAR_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"
 TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
     r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,'
 )
+MCP_TEMPLATE_DIR = Path('packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp')
+MCP_TEMPLATE_GLOB = 'mcp*.json'
+MCP_TEMPLATE_STRUCTURAL_KEYS = frozenset(
+    ('REPO_ROOT', 'MCP_PYTHON', 'PATHSEP', 'REPO_PYTHONPATH')
+)
+MCP_TEMPLATE_DERIVED_KEYS = frozenset(
+    (
+        'DI_EFFECT_IT_MYSQL_CONNECTION_STRING',
+        'DI_EFFECT_IT_MSSQL_SERVER_NAME',
+        'DI_EFFECT_IT_MSSQL_DATABASE_NAME',
+        'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE',
+        'DI_EFFECT_IT_MSSQL_USERNAME',
+        'DI_EFFECT_IT_MSSQL_PASSWORD',
+    )
+)
 COMPOSE_NUMERIC_HOST_PORT_PATTERN = re.compile(r'^-\s*[\'"]?(\d+):(\d+)[\'"]?\s*$')
 HOST_PORT_VALUE_PATTERN = re.compile(r'^([^:]+):(\d+)$')
 MSSQL_DSN_SERVER_PATTERN = re.compile(r'(?:^|;)Server=([^;,]+)(?:,(\d+))?(?:;|$)', re.IGNORECASE)
@@ -782,6 +797,74 @@ def _check_tools_env_section_order(root: Path) -> list:
                 )
             )
     return issues
+
+
+def _check_tools_env_mcp_template_contract(root: Path) -> list:
+    """Ensure MCP template env placeholders map back to tools env SSOT or approved derivations."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append('Missing tools env example: {0}'.format(TOOLS_ENV_EXAMPLE_PATH.as_posix()))
+        return issues
+
+    env_keys = _parse_env_keys(env_example)
+    template_dir = root / MCP_TEMPLATE_DIR
+    if not template_dir.is_dir():
+        issues.append('Missing MCP template directory: {0}'.format(MCP_TEMPLATE_DIR.as_posix()))
+        return issues
+
+    allowed_keys = set(MCP_TEMPLATE_STRUCTURAL_KEYS)
+    allowed_keys.update(MCP_TEMPLATE_DERIVED_KEYS)
+    for path in sorted(template_dir.glob(MCP_TEMPLATE_GLOB)):
+        for key, locations in _collect_env_refs_from_file(root, path).items():
+            if key in env_keys or key in allowed_keys:
+                continue
+            issues.append(
+                'MCP template env contract missing key in {0}: {1} (referenced by {2})'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    key,
+                    locations[0],
+                )
+            )
+    return issues
+
+
+def _check_tools_env_mcp_memory_contract(root: Path) -> list:
+    """Ensure SQLite-backed MCP memory defaults stay on one canonical path."""
+    issues = []
+    env_example = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_example.is_file():
+        issues.append('Missing tools env example: {0}'.format(TOOLS_ENV_EXAMPLE_PATH.as_posix()))
+        return issues
+
+    env_map = _parse_env_key_values(env_example)
+    memory_db_path = str(env_map.get('MEMORY_DB_PATH') or '').strip()
+    database_url = str(env_map.get('DATABASE_URL') or '').strip()
+    if not memory_db_path or not database_url:
+        return issues
+    if not database_url.startswith('sqlite:///'):
+        return issues
+    expected_path = _normalize_tools_env_path_value(memory_db_path)
+    actual_path = _normalize_tools_env_path_value(database_url[len('sqlite:///') :])
+    if expected_path == actual_path:
+        return issues
+    issues.append(
+        'Tools env MCP memory contract mismatch in {0}: DATABASE_URL={1!r} must point to '
+        'the same sqlite path as MEMORY_DB_PATH={2!r}'.format(
+            TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+            database_url,
+            memory_db_path,
+        )
+    )
+    return issues
+
+
+def _normalize_tools_env_path_value(value: str) -> str:
+    """Normalize one repo-relative path-like env token for contract comparisons."""
+    normalized = str(value or '').strip().replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized
 
 
 def _collect_tools_env_refs(root: Path) -> dict:
@@ -2549,6 +2632,7 @@ def main() -> int:
         issues.extend(_check_all_artifact_path_literals(root))
     if tools_env_scope:
         issues.extend(_check_tools_env_contract(root))
+        issues.extend(_check_tools_env_mcp_template_contract(root))
         issues.extend(_check_tools_env_inline_defaults(root))
         issues.extend(_check_tools_shell_env_defaults(root))
         issues.extend(_check_tools_python_env_defaults(root))
@@ -2556,6 +2640,7 @@ def main() -> int:
         issues.extend(_check_lineage_runtime_env_contract(root))
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
+        issues.extend(_check_tools_env_mcp_memory_contract(root))
         issues.extend(_check_tools_env_endpoint_port_alignment(root))
         issues.extend(_check_tools_env_datahub_kafka_contract(root))
     if integration_env_scope:

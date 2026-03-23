@@ -66,7 +66,7 @@
 
 1. `python -m scripts.run.run_docos_rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
 1. `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
-1. `docs/ssot/_meta/registry.toml` 已同步到 `updated = "2026-03-20"`。
+1. `docs/_meta/registry.toml` 已同步到 `updated = "2026-03-20"`。
 
 ---
 

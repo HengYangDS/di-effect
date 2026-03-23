@@ -98,6 +98,71 @@ def test_build_template_vars_loads_memory_backend_urls_from_tools_env_file(
     assert mapping['REDIS_URL'] == 'redis://127.0.0.1:6379/0'
 
 
+def test_build_template_vars_resolves_repo_relative_mcp_paths_from_tools_env_file(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv('SKILLS_DIR', raising=False)
+    monkeypatch.delenv('MEMORY_DB_PATH', raising=False)
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'SKILLS_DIR=skills',
+                'MEMORY_DB_PATH=var/tools/mcp/memory/custom.db',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mapping = _build_template_vars(str(tmp_path), 'python')
+    assert mapping['SKILLS_DIR'].endswith('/skills')
+    assert mapping['MEMORY_DB_PATH'].endswith('/var/tools/mcp/memory/custom.db')
+
+
+def test_build_template_vars_loads_data_platform_values_from_tools_env_file(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_HOST', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_PORT', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_DATABASE', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_USER', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_PASSWORD', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MSSQL_DSN', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_DUCKDB_PATH', raising=False)
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_IT_MYSQL_HOST=mysql',
+                'DI_EFFECT_IT_MYSQL_PORT=3306',
+                'DI_EFFECT_IT_MYSQL_DATABASE=warehouse',
+                'DI_EFFECT_IT_MYSQL_USER=reader',
+                'DI_EFFECT_IT_MYSQL_PASSWORD=secret',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=sqlhost,1433;Database=warehouse;UID=reader;PWD=secret',
+                'DI_EFFECT_IT_DUCKDB_PATH=./var/data/duckdb/warehouse.duckdb',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mapping = _build_template_vars(str(tmp_path), 'python')
+    assert mapping['DI_EFFECT_IT_MYSQL_CONNECTION_STRING'] == 'mysql:3306/warehouse'
+    assert mapping['DI_EFFECT_IT_MYSQL_USER'] == 'reader'
+    assert mapping['DI_EFFECT_IT_MYSQL_PASSWORD'] == 'secret'
+    assert mapping['DI_EFFECT_IT_MSSQL_SERVER_NAME'] == 'sqlhost,1433'
+    assert mapping['DI_EFFECT_IT_MSSQL_DATABASE_NAME'] == 'warehouse'
+    assert mapping['DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE'] == 'sql'
+    assert mapping['DI_EFFECT_IT_MSSQL_USERNAME'] == 'reader'
+    assert mapping['DI_EFFECT_IT_MSSQL_PASSWORD'] == 'secret'
+    assert mapping['DI_EFFECT_IT_DUCKDB_PATH'].endswith('/var/data/duckdb/warehouse.duckdb')
+
+
 def test_merge_mcp_config_requires_overlay_mcpservers():
     with pytest.raises(TypeError, match='must define object field "mcpServers"'):
         merge_mcp_config({}, {}, overwrite=True)

@@ -49,9 +49,7 @@ effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 ### Centralized TypeVar Management
 
 - **Example ID**: `TYPEVAR-001`
-- **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1,
-  core/05/05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md (Type System
-  Implementation Guide)
+- **Document references**: core/02_TYPE_SYSTEM.md, core/05_IMPLEMENTATION_ROADMAP.md
 
 ```python
 # Correct: import centralized TypeVars from types.py
@@ -96,7 +94,7 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 ### Variance Decision Rules
 
 - **Example ID**: `VARIANCE-001`
-- **Document references**: core/02/02_ADVANCED_TYPES.md Section 5.1.1
+- **Document references**: core/02_TYPE_SYSTEM.md
 
 ```python
 from di_effect_core.types import T, E_contra

@@ -47,7 +47,7 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _ADDOPTS_ENV = 'DI_EFFECT_TEST_ADDOPTS'
-_REPORT_DIR_FALLBACK = Path('/tmp/di-effect/reports/tests')
+_REPORT_DIR_FALLBACK_REL = Path('var') / 'tmp' / 'reports' / 'tests'
 
 _DEFAULTS = SimpleNamespace(
     pytest_args=None,
@@ -402,7 +402,10 @@ def _write_allure_environment(results_dir: Path, root: Path) -> None:
 def _write_allure_executor(results_dir: Path) -> None:
     """Write allure executor."""
     payload = {
-        'name': os.environ.get('CI_JOB_NAME') or os.environ.get('USERNAME') or 'local',
+        'name': os.environ.get('CI_JOB_NAME')
+        or os.environ.get('USERNAME')
+        or os.environ.get('USER')
+        or 'local',
         'type': 'local' if not os.environ.get('CI') else 'ci',
         'buildName': os.environ.get('BUILD_NAME') or os.environ.get('GIT_BRANCH') or 'local',
         'buildOrder': os.environ.get('BUILD_NUMBER') or os.environ.get('GITHUB_RUN_NUMBER'),
@@ -646,15 +649,16 @@ def _configure_test_report(args: SimpleNamespace, env: dict, root: Path) -> Opti
     if args.no_report:
         return None
     report_dir = Path(args.report_dir) if args.report_dir else root / 'var' / 'reports' / 'tests'
+    fallback_dir = root / _REPORT_DIR_FALLBACK_REL
     if not report_dir.is_absolute():
         report_dir = root / report_dir
     if not _is_writable_dir(report_dir):
-        if not _is_writable_dir(_REPORT_DIR_FALLBACK):
+        if not _is_writable_dir(fallback_dir):
             raise OSError(
                 'Unable to write test reports to either '
-                f'{report_dir.as_posix()} or {_REPORT_DIR_FALLBACK.as_posix()}'
+                f'{report_dir.as_posix()} or {fallback_dir.as_posix()}'
             )
-        report_dir = _REPORT_DIR_FALLBACK
+        report_dir = fallback_dir
     env['DI_EFFECT_TEST_REPORT'] = '1'
     env['DI_EFFECT_TEST_REPORT_DIR'] = str(report_dir)
     if args.report_name:

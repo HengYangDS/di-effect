@@ -15,7 +15,7 @@ research archive, and provides role-based entry points.
 | New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](ssot/core/00_FRAMEWORK_OVERVIEW.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
 | Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01_ARCHITECTURE_LAYERS.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
 | Product Manager     | [Project Status](ssot/core/00_FRAMEWORK_OVERVIEW.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
-| SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
+| SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
 | Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
 

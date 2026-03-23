@@ -1,4 +1,4 @@
-# Implementation Roadmap and Optimization
+﻿# Implementation Roadmap and Optimization
 
 - **Last Updated**: 2026-03-23
 - **Status**: Active
@@ -7,9 +7,11 @@ Phased implementation plan (MVP through production), optimization strategy, and 
 
 ---
 
-# 05 Implementation Guide
+## 05 Implementation Guide
 
 - **Version**: 7.0 (Refactored for clarity)
+
+---
 
 ## Overview
 
@@ -22,6 +24,7 @@ This guide provides a **phased implementation roadmap** for the DI+Effect framew
 - Documentation work: 27-33 days
 - **Total**: 65-71 days
 
+---
 ## Implementation Principles
 
 ### Progressive Delivery
@@ -44,38 +47,40 @@ flowchart LR
 
 **Risk Mitigation**: Phased approach enables early validation and course correction.
 
+---
 ## Phase Roadmap
 
 | Phase       | Duration | Focus                     | Document                                                                      |
 | ----------- | -------- | ------------------------- | ----------------------------------------------------------------------------- |
-| **Phase 1** | 10 days  | MVP - Basic DI            | [Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)                     |
-| **Phase 2** | 15 days  | Core Features - DI+Effect | [Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md) |
-| **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)   |
-| **Phase 4** | 5 days   | Production Ready          | [Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)  |
+| **Phase 1** | 10 days  | MVP - Basic DI            | [Phase 1: MVP Implementation - 10 Days](#05-phase-1-mvp-implementation---10-days)                     |
+| **Phase 2** | 15 days  | Core Features - DI+Effect | [Phase 2: Core Features Implementation - 15 Days](#05-phase-2-core-features-implementation---15-days) |
+| **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](#05-phase-3-advanced-features-implementation---8-days)   |
+| **Phase 4** | 5 days   | Production Ready          | [Phase 4: Production Ready Implementation - 5 Days](#05-phase-4-production-ready-implementation---5-days)  |
 
 **Total**: 38 days code implementation
 
 **Navigation**:
 
-- [Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
-- [Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
-- [Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
-- [Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
+- [Phase 1: MVP Implementation - 10 Days](#05-phase-1-mvp-implementation---10-days)
+- [Phase 2: Core Features Implementation - 15 Days](#05-phase-2-core-features-implementation---15-days)
+- [Phase 3: Advanced Features Implementation - 8 Days](#05-phase-3-advanced-features-implementation---8-days)
+- [Phase 4: Production Ready Implementation - 5 Days](#05-phase-4-production-ready-implementation---5-days)
 
+---
 ## Quick Navigation
 
 ### By Goal
 
-**"I want to start implementation"**: → Begin with [Phase 1: MVP](02_PHASE1_MVP.md) (Basic DI
+**"I want to start implementation"**: → Begin with [Phase 1: MVP](#05-phase-1-mvp-implementation---10-days) (Basic DI
 container)
 
 **"I need to understand the architecture"**: → Read
-[Phase 2: Core Features](03_PHASE2_CORE_FEATURES.md) (Five-Layer Architecture)
+[Phase 2: Core Features](#05-phase-2-core-features-implementation---15-days) (Five-Layer Architecture)
 
-**"I need optimization guidance"**: → See [Phase 3: Advanced Features](04_PHASE3_ADVANCED.md)
+**"I need optimization guidance"**: → See [Phase 3: Advanced Features](#05-phase-3-advanced-features-implementation---8-days)
 (Compilation cache, diagnostics)
 
-**"I need production checklist"**: → Check [Phase 4: Production Ready](05_PHASE4_PRODUCTION.md)
+**"I need production checklist"**: → Check [Phase 4: Production Ready](#05-phase-4-production-ready-implementation---5-days)
 (Observability, resilience)
 
 ### By Role
@@ -95,6 +100,7 @@ container)
 - Focus: Phase 2 (architecture) + Phase 3 (optimization)
 - Time: 3 hours deep dive
 
+---
 ## Coverage Standards
 
 All phases must meet these quality gates
@@ -110,6 +116,7 @@ Mirror)](../../../rules/guidelines/context_rationale.md#quality)):
 
 **Validation**: Run `RUN-10` (test gate) after each phase.
 
+---
 ## Milestone Checkpoints
 
 ### Phase 1 Complete (Day 10)
@@ -142,38 +149,42 @@ Mirror)](../../../rules/guidelines/context_rationale.md#quality)):
 
 **Final Validation**: All 24 SSOT policy checks passing (`RUN-01`).
 
+---
 ## Related Documents
 
 ### Core Design
 
-- [Layers & DSL](../01/01_LAYERS_DSL.md) - Five-layer architecture overview
-- [Core Types](../02/01_CORE_TYPES_SPEC.md) - Type system specification
-- [DI System](../03/02_DI_SYSTEM.md) - Dependency injection deep dive
+- [Layers & DSL](01_ARCHITECTURE_LAYERS.md) - Five-layer architecture overview
+- [Core Types](02_TYPE_SYSTEM.md) - Type system specification
+- [DI System](03_IMPLEMENTATION_REFERENCE.md#03-dependency-injection-system-implementation) - Dependency injection deep dive
 
 ### ADRs
 
-- [ADR-001: Immutability](../../adr/current/ADR-001-IMMUTABILITY.md)
-- [ADR-002: Five-Layer Architecture](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md)
-- [ADR-013: Compilation & Caching](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md)
+- [ADR-001: Immutability](../adr/current/ADR-001-IMMUTABILITY.md)
+- [ADR-002: Five-Layer Architecture](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md)
+- [ADR-013: Compilation & Caching](../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md)
 
 ### Guides
 
-- [Developer Cheatsheet](../../guides/reference/02_DEVELOPER_CHEATSHEET.md)
-- [Testing Strategy](../03/05_TESTING.md)
-- [Code Examples](../../guides/usage/01_CODE_EXAMPLES.md)
+- [Developer Cheatsheet](../guides/reference/02_DEVELOPER_CHEATSHEET.md)
+- [Testing Strategy](03_IMPLEMENTATION_REFERENCE.md#03-testing-and-acceptance-standards)
+- [Code Examples](../guides/usage/01_CODE_EXAMPLES.md)
 
+---
 ## Document History
 
 - **v7.0** (2026-02-20): Refactored into modular phase documents for clarity
 - **v6.3** (2026-02-20): Consolidated from 35 ADR decisions
 - **v6.0** (2026-02-18): Added extension contracts and Phase 4 details
 
+---
 ## 05 Document Purpose
 
 This document details the **Phase 1 MVP implementation**, covering the foundational 5 core modules
 that establish the basic dependency injection framework. This phase takes 10 days and produces a
 demonstrable minimum viable product.
 
+---
 ## 05 Section Goal
 
 > Implement minimum viable DI framework with 5 core modules and complete test suite
@@ -203,6 +214,7 @@ flowchart LR
 
 **Key insight**: MVP establishes the framework foundation
 
+---
 ## 05 Scope
 
 | Module               | Functionality                      | Effort   |
@@ -216,6 +228,7 @@ flowchart LR
 
 **Total**: 10 days
 
+---
 ## 05 Implementation Tasks
 
 ### Day 1: exceptions/base.py - ADR-007
@@ -285,7 +298,7 @@ def test_error_inheritance() -> Any:
 **Tasks**:
 
 ```python
-## Implement Success/Failure (Phase 1 simplified example, full implementation in ../03/01_CORE_TYPES_IMPLEMENTATION.md)
+## Implement Success/Failure (Phase 1 simplified example, full implementation in ../03_IMPLEMENTATION_REFERENCE.md, section "03 Core Type Implementation Appendix")
 from typing import Generic, TypeVar, Any
 from di_effect_compat.attrs import frozen
 
@@ -565,6 +578,7 @@ def test_circular_dependency_detection() -> Any:
 - [OK] Coverage >=95%
 - [OK] MVP demonstrable
 
+---
 ## 05 Phase 1 Deliverables
 
 | Deliverable   | Description                 |
@@ -603,6 +617,7 @@ user_row = service.get_user(123)
 _ = user_row
 ```
 
+---
 ## 05 Summary
 
 Phase 1 establishes the foundational MVP with:
@@ -621,38 +636,39 @@ This phase produces a working, demonstrable DI framework in 10 days.
 ## 05 Phase 1: MVP Implementation - 10 Days
 
 - **Version**: 6.3 Final
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 
 ### Section Index
 
 This document is split into focused sections:
 
-- [Navigation](02_PHASE1_MVP/01_NAVIGATION.md)
-- [Document Purpose](02_PHASE1_MVP/02_DOCUMENT_PURPOSE.md)
-- [Section Goal](02_PHASE1_MVP/03_SECTION_GOAL.md)
-- [Scope](02_PHASE1_MVP/04_1_SCOPE.md)
-- [Implementation Tasks](02_PHASE1_MVP/05_2_IMPLEMENTATION_TASKS.md)
-- [Phase 1 Deliverables](02_PHASE1_MVP/06_3_PHASE_1_DELIVERABLES.md)
-- [Summary](02_PHASE1_MVP/07_SUMMARY.md)
+- [Navigation](#navigation)
+- [Document Purpose](#document-purpose)
+- [Section Goal](#section-goal)
+- [Scope](#scope)
+- [Implementation Tasks](#05-implementation-tasks)
+- [Phase 1 Deliverables](#05-phase-1-deliverables)
+- [Summary](#summary)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## 05 Phase 2: Core Features Implementation - 15 Days
 
 - **Version**: 6.3 Final
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 
 ### Navigation
 
-- **Previous**: [Phase 1: MVP Implementation - 10 Days](02_PHASE1_MVP.md)
-- **Next**: [Phase 3: Advanced Features Implementation - 8 Days](04_PHASE3_ADVANCED.md)
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Phase 1: MVP Implementation - 10 Days](#05-phase-1-mvp-implementation---10-days)
+- **Next**: [Phase 3: Advanced Features Implementation - 8 Days](#05-phase-3-advanced-features-implementation---8-days)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 - **Related**:
-  - [ADR-003](../../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
-  - [ADR-002](../../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
-  - [ADR-010](../../adr/current/ADR-010-ASYNC_PROCESSING.md) - Async support
-  - [ADR-012](../../adr/current/ADR-012-THREAD_SAFETY.md) - Thread safety
-  - [ADR-005](../../adr/current/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
+  - [ADR-003](../adr/current/ADR-003-EFFECT_STANDARDIZATION.md) - Effect system decisions
+  - [ADR-002](../adr/current/ADR-002-EFFECT_FIVE_LAYER.md) - Computation layer
+  - [ADR-010](../adr/current/ADR-010-ASYNC_PROCESSING.md) - Async support
+  - [ADR-012](../adr/current/ADR-012-THREAD_SAFETY.md) - Thread safety
+  - [ADR-005](../adr/current/ADR-005-SCOPE_ABSTRACTION.md) - Scope management
 
 ### Document Purpose
 
@@ -1095,19 +1111,19 @@ This phase produces a production-ready core framework in 15 days.
 ## 05 Phase 3: Advanced Features Implementation - 8 Days
 
 - **Version**: 6.3 Final
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 
 ### Navigation
 
-- **Previous**: [Phase 2: Core Features Implementation - 15 Days](03_PHASE2_CORE_FEATURES.md)
-- **Next**: [Phase 4: Production Ready Implementation - 5 Days](05_PHASE4_PRODUCTION.md)
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Previous**: [Phase 2: Core Features Implementation - 15 Days](#05-phase-2-core-features-implementation---15-days)
+- **Next**: [Phase 4: Production Ready Implementation - 5 Days](#05-phase-4-production-ready-implementation---5-days)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 - **Related**:
-  - [ADR-013](../../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
-  - [ADR-016](../../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache
-  - [ADR-006](../../adr/current/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
-  - [ADR-033](../../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
-  - [Benchmark Guide](../../guides/perf/01_BENCHMARKS.md) - Performance targets
+  - [ADR-013](../adr/current/ADR-013-PROGRESSIVE_COMPILATION.md) - Progressive compilation
+  - [ADR-016](../adr/current/ADR-016-GLOBAL_CACHE.md) - Global cache
+  - [ADR-006](../adr/current/ADR-006-CONSTRUCTOR_INJECTION.md) - Constructor injection
+  - [ADR-033](../adr/current/ADR-033-DEPENDENCY_CYCLE_POLICY.md) - Lazy resolution
+  - [Benchmark Guide](../guides/perf/01_BENCHMARKS.md) - Performance targets
 
 ### Document Purpose
 
@@ -1544,12 +1560,14 @@ framework in 8 days.
 
 #### End of Phase 3 Implementation Guide
 
+---
 ## 05 Document Purpose
 
 This document details the **Phase 4 Production Ready implementation**, covering monitoring
 integration, complete documentation, performance tuning, and milestone checkpoints. This phase takes
 5 days and prepares the framework for production deployment.
 
+---
 ## 05 Section Goal
 
 > Complete monitoring integration, documentation, and performance tuning to production-grade
@@ -1574,6 +1592,7 @@ flowchart LR
 
 **Key insight**: Monitoring, documentation, and performance are three pillars
 
+---
 ## 05 Tasks
 
 | Task                           | Effort | Content                  |
@@ -1582,6 +1601,7 @@ flowchart LR
 | Complete documentation         | 2 days | API + examples + guides  |
 | Performance tuning             | 1 day  | Profiling + optimization |
 
+---
 ## 05 Implementation Details
 
 ### Day 1-2: OpenTelemetry Integration (ADR-015, extension-only)
@@ -1795,6 +1815,7 @@ def sorted_nodes(self):
 - [OK] Memory usage stable under load
 - [OK] No performance regressions vs Phase 3
 
+---
 ## 05 Milestone Checkpoints
 
 ### Phase Checklists
@@ -1866,6 +1887,7 @@ RUN-94  # Coverage report
 | ADR decision changes                | Low         | Version management, quick rollback      |
 | Dependency package breaking upgrade | Medium      | Lock versions, periodic testing         |
 
+---
 ## 05 Implementation Summary
 
 ### Timeline Overview
@@ -1916,6 +1938,7 @@ flowchart LR
 1. **Documentation**: API reference, examples, guides complete
 1. **Production**: Monitoring integrated, release ready
 
+---
 ## 05 Observability Implementation Guide - ADR-011
 
 ### Core Principles
@@ -2087,6 +2110,7 @@ def test_no_stdout_pollution() -> Any:
     assert stats.node_count >= 0
 ```
 
+---
 ## 05 Type System Implementation Guide
 
 ### Overview
@@ -2204,6 +2228,7 @@ types (e.g., from typing_extensions) are imported as-is.
 **Q: Can I add new TypeVars?** A: Yes, add them to `types.py` with documentation. Follow the naming
 convention and update `__all__`.
 
+---
 ## 05 Summary
 
 Phase 4 completes the production readiness with:
@@ -2218,29 +2243,31 @@ This phase ensures the framework meets production-grade standards in 5 days.
 
 ### End of Phase 4 Implementation Guide
 
+---
 ## 05 Phase 4: Production Ready Implementation - 5 Days
 
 - **Version**: 6.3 Final
-- **Parent**: [Implementation Guide](01_IMPLEMENTATION_GUIDE.md)
+- **Parent**: [Implementation Guide](#05-implementation-guide)
 
 ### Section Index
 
 This document is split into focused sections:
 
-- [Navigation](05_PHASE4_PRODUCTION/01_NAVIGATION.md)
-- [Document Purpose](05_PHASE4_PRODUCTION/02_DOCUMENT_PURPOSE.md)
-- [Section Goal](05_PHASE4_PRODUCTION/03_SECTION_GOAL.md)
-- [Tasks](05_PHASE4_PRODUCTION/04_1_TASKS.md)
-- [Implementation Details](05_PHASE4_PRODUCTION/05_2_IMPLEMENTATION_DETAILS.md)
-- [Milestone Checkpoints](05_PHASE4_PRODUCTION/06_3_MILESTONE_CHECKPOINTS.md)
-- [Implementation Summary](05_PHASE4_PRODUCTION/07_4_IMPLEMENTATION_SUMMARY.md)
+- [Navigation](#navigation)
+- [Document Purpose](#document-purpose)
+- [Section Goal](#section-goal)
+- [Tasks](#05-tasks)
+- [Implementation Details](#05-implementation-details)
+- [Milestone Checkpoints](#milestone-checkpoints)
+- [Implementation Summary](#05-implementation-summary)
 - [Observability Implementation Guide -
-  ADR-011](05_PHASE4_PRODUCTION/08_OBSERVABILITY_IMPLEMENTATION_GUIDE_ADR_011.md)
-- [Type System Implementation Guide](05_PHASE4_PRODUCTION/09_TYPE_SYSTEM_IMPLEMENTATION_GUIDE.md)
-- [Summary](05_PHASE4_PRODUCTION/10_SUMMARY.md)
+  ADR-011](#05-observability-implementation-guide---adr-011)
+- [Type System Implementation Guide](#05-type-system-implementation-guide)
+- [Summary](#summary)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## 06 Unified Optimization Strategy
 
 - **Version**: 1.0
@@ -2368,11 +2395,12 @@ flowchart LR
 - Observability uses a single event envelope.
 - Perf guard chain replaces ad-hoc wrappers.
 
+---
 ## 06 Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
-- **Previous**: [Unified Optimization Strategy](01_OPTIMIZATION_STRATEGY.md)
-- **Next**: [Core Documents Index](../README.md)
+- **Previous**: [Unified Optimization Strategy](#06-unified-optimization-strategy)
+- **Next**: [Core Documents Index](README.md)
 - **Reading Time**: 15 minutes
 
 ### Document Notes

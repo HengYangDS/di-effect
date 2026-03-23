@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
-**5-minute overview** | [Full document](../../core/00/00_STATUS.md)
+**5-minute overview** | [Full document](../../core/00_FRAMEWORK_OVERVIEW.md)
 
 ---
 
@@ -12,18 +12,18 @@
 
 This document is split into focused sections:
 
-- [CLI Config](01_QUICK_REFERENCE/01_CLI_CONFIG.md)
-- [CLI Completions](01_QUICK_REFERENCE/02_CLI_COMPLETIONS.md)
-- [Core Concepts](01_QUICK_REFERENCE/03_CORE_CONCEPTS.md)
-- [Example Scripts](01_QUICK_REFERENCE/04_EXAMPLE_SCRIPTS.md)
-- [ADR At-a-Glance](01_QUICK_REFERENCE/05_ADR_AT_A_GLANCE.md)
-- [Code Quick Lookup](01_QUICK_REFERENCE/06_CODE_QUICK_LOOKUP.md)
-- [Concurrency Model](01_QUICK_REFERENCE/07_CONCURRENCY_MODEL.md)
-- [Performance Notes](01_QUICK_REFERENCE/08_PERFORMANCE_NOTES.md)
-- [Policy Gates (SSOT)](01_QUICK_REFERENCE/09_POLICY_GATES_SSOT.md)
-- [Format Selection](01_QUICK_REFERENCE/10_FORMAT_SELECTION.md)
-- [Implementation Timeline](01_QUICK_REFERENCE/11_IMPLEMENTATION_TIMELINE.md)
-- [Quick Navigation](01_QUICK_REFERENCE/12_QUICK_NAVIGATION.md)
+- [CLI Config](#cli-config)
+- [CLI Completions](#cli-completions)
+- [Core Concepts](#core-concepts)
+- [Example Scripts](#example-scripts)
+- [ADR At-a-Glance](#adr-at-a-glance)
+- [Code Quick Lookup](#code-quick-lookup)
+- [Concurrency Model](#concurrency-model)
+- [Performance Notes](#performance-notes)
+- [Policy Gates (SSOT)](#policy-gates-ssot)
+- [Format Selection](#format-selection)
+- [Implementation Timeline](#implementation-timeline)
+- [Quick Navigation](#quick-navigation)
 
 For cross-links and navigation, use the section index above.
 
@@ -33,14 +33,14 @@ For cross-links and navigation, use the section index above.
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 - Precedence: CLI options > env vars > config file > defaults.
 
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
-  [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
-- Details: [CLI Config Precedence](../08_CLI_CONFIG_PRECEDENCE.md).
+- Details: [CLI Config Precedence](08_CLI_CONFIG_PRECEDENCE.md).
 
 - Template:
 
@@ -66,11 +66,11 @@ For cross-links and navigation, use the section index above.
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
-- Generate: see RUN-37 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+- Generate: see RUN-37 in [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
-- Check: see SSOT-10D in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+- Check: see SSOT-10D in [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
 - Scaffold: `di-effect init --completions --shell powershell`.
 
@@ -80,7 +80,7 @@ For cross-links and navigation, use the section index above.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 ## Five-Layer Effect Architecture
 
@@ -251,7 +251,7 @@ first with `di = di.use(Injector())`.
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 - `examples/core/basic_di.py` (run: RUN-80 `examples.core.basic_di`)
 
@@ -265,10 +265,10 @@ first with `di = di.use(Injector())`.
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
-  [Architecture Decision Records (ADR)](../../../adr/README.md)
+  [Architecture Decision Records (ADR)](../../adr/README.md)
 
 - Key decisions:
 
@@ -289,7 +289,7 @@ first with `di = di.use(Injector())`.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 ## Exception Handling
 
@@ -493,7 +493,7 @@ get_global_hooks().register(plugin)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 ## Single-threaded - default
 
@@ -557,7 +557,7 @@ async def run_async() -> Any:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 | Optimization            | Notes                                         |
 | ----------------------- | --------------------------------------------- |
@@ -572,9 +572,9 @@ async def run_async() -> Any:
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
-- Full policy gate: RUN-01 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+- Full policy gate: RUN-01 in [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
 - Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output).
 
@@ -587,7 +587,7 @@ async def run_async() -> Any:
 - Format selection guard: `python -m scripts.checks.check_format_selection`.
 
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in
-  [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
 ## Format Selection
 
@@ -595,7 +595,7 @@ async def run_async() -> Any:
 
 - **Last Updated**: 2026-03-05
 
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 - Compliance report: `python -m scripts.run.run_compliance_report`.
 
@@ -632,7 +632,7 @@ di-effect doctor format --path .config/lint/markdown/mermaid.json --json --stric
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 ```text
 Week 1-2: Phase 1 (MVP) 10 days ################
@@ -647,19 +647,19 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework - Quick Reference](../01_QUICK_REFERENCE.md)
+- **Reference map**: [DI+Effect Framework - Quick Reference](01_QUICK_REFERENCE.md)
 
 | Need                | Document                                                                         |
 | ------------------- | -------------------------------------------------------------------------------- |
-| Quick start         | [Quick Start Guide](../../../core/00/01_QUICK_START.md)                          |
-| Architecture        | [Architecture Layers and DSL](../../../core/01/01_LAYERS_DSL.md)                 |
-| Type system         | [Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)         |
-| Implementation      | [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)     |
-| Advanced features   | [Compilation Optimization and Caching](../../../core/04/01_COMPILATION_CACHE.md) |
-| Implementation plan | [Implementation Guide](../../../core/05/01_IMPLEMENTATION_GUIDE.md)              |
-| Package metadata    | [Package Metadata Policy (pyproject.toml)](../07_PACKAGE_METADATA_POLICY.md)     |
-| ADR decisions       | [Architecture Decision Records (ADR)](../../../adr/README.md)                    |
-| Project status      | [DI + Effect Framework - Project Status Report](../../../core/00/00_STATUS.md)   |
+| Quick start         | [Quick Start Guide](../../core/00_FRAMEWORK_OVERVIEW.md#00-quick-start)                          |
+| Architecture        | [Architecture Layers and DSL](../../core/01_ARCHITECTURE_LAYERS.md)                 |
+| Type system         | [Core Type System Specification](../../core/02_TYPE_SYSTEM.md)         |
+| Implementation      | [Core Type Implementation](../../core/03_IMPLEMENTATION_REFERENCE.md)     |
+| Advanced features   | [Compilation Optimization and Caching](../../core/04_LIFECYCLE_AND_DIAGNOSTICS.md) |
+| Implementation plan | [Implementation Guide](../../core/05_IMPLEMENTATION_ROADMAP.md)              |
+| Package metadata    | [Package Metadata Policy (pyproject.toml)](07_PACKAGE_METADATA_POLICY.md)     |
+| ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                    |
+| Project status      | [DI + Effect Framework - Project Status Report](../../core/00_FRAMEWORK_OVERVIEW.md)   |
 
 - **App-layer minimization**: see guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
   guides/usage/01_CODE_EXAMPLES.md Section 11.
@@ -669,4 +669,4 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md
   Section 11).
-- **Next step**: Read [Quick Start Guide](../../../core/00/01_QUICK_START.md) to go deeper.
+- **Next step**: Read [Quick Start Guide](../../core/00_FRAMEWORK_OVERVIEW.md#00-quick-start) to go deeper.

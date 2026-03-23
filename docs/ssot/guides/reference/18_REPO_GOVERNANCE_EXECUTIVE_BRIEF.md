@@ -1,4 +1,4 @@
-﻿# Repository Governance Executive Brief
+# Repository Governance Executive Brief
 
 - **Status**: Active
 - **Last Updated**: 2026-03-05
@@ -94,7 +94,7 @@ Approve a governance change only if all checks are satisfied:
 | `release_governance` | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
 
 Execution authority:
-[Runbook: Governance Rollout + Closure](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)
+[Runbook: Governance Rollout + Closure](05_RUNBOOK_REGISTRY.md#runbook-governance-rollout--closure)
 
 ### Immediate convergence plan (operational now)
 
@@ -157,4 +157,4 @@ Use this before merge/release sign-off:
 - CI execution checklist:
   [../../../operations/ci-checklist.md](../../../operations/ci-checklist.md)
 - Execution runbook:
-  [runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)
+  [Runbook: Governance Rollout + Closure](05_RUNBOOK_REGISTRY.md#runbook-governance-rollout--closure)

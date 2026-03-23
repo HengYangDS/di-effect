@@ -115,6 +115,7 @@ _TOOLS_ENV_RUNTIME_FOUNDATION_SECTION_ORDER = (
     'Global Defaults (Optional)',
     'Autonomy Runtime (Docker-first)',
     'Agentic Toolchain Runtime (OpenSpec)',
+    'MCP Shared Runtime (Optional)',
     'Temporal Runtime',
 )
 _TOOLS_ENV_SHARED_INTEGRATION_SECTION_ORDER = ('Shared Integration Connections',)

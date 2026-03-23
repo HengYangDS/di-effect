@@ -22,8 +22,8 @@
 ### Basic Dependency Injection
 
 - **Example ID**: `BASIC-DI-001`
-- **Document references**: core/00/01_QUICK_START.md Section 3, core/02/01_CORE_TYPES_SPEC.md
-  Section 1
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Quick Start Guide"),
+  core/02_TYPE_SYSTEM.md
 
 ```python
 from typing import Dict, List
@@ -79,7 +79,8 @@ result = injector.run(notify_user, user_id=123)
 ### Scope Management
 
 - **Example ID**: `SCOPE-001`
-- **Document references**: core/00/01_QUICK_START.md Section 3, core/01/01_LAYERS_DSL.md Section 2
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Quick Start Guide"),
+  core/01_ARCHITECTURE_LAYERS.md
 
 ```python
 from typing import List, Any
@@ -147,8 +148,8 @@ result2 = injector.run(process_request)
 ### Circular Dependency Handling - Lazy
 
 - **Example ID**: `LAZY-001`
-- **Document references**: core/03/03_UTILITIES.md Section 2, core/04/02_LIFECYCLE_DIAGNOSTICS.md
-  Section 4
+- **Document references**: core/03_IMPLEMENTATION_REFERENCE.md ("03 Utility Implementations"),
+  core/04_LIFECYCLE_AND_DIAGNOSTICS.md
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -202,8 +203,7 @@ result = injector.run(use_services)
 ### Effect Basics
 
 - **Example ID**: `EFFECT-001`
-- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1, core/01/01_LAYERS_DSL.md Section
-  2
+- **Document references**: core/02_TYPE_SYSTEM.md, core/01_ARCHITECTURE_LAYERS.md
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -241,7 +241,7 @@ result_error = safe_divide_and_double(10, 0).run({})
 ### Result Monad Operations
 
 - **Example ID**: `RESULT-001`
-- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 0
+- **Document references**: core/02_TYPE_SYSTEM.md
 
 ```python
 from di_effect_core.result.base import Result

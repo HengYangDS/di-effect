@@ -19,6 +19,10 @@ Runtime env templates for tool stacks.
   `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml` must be declared in
   `.env.tools.example` (enforced by `python -m scripts.checks.check_config_layout`).
+- MCP template contract: every direct env placeholder referenced by
+  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.json` must also be declared in
+  `.env.tools.example`. Derived placeholders are limited to the documented MySQL/MSSQL render
+  outputs owned by `di_effect_tooling.mcp.runtime.config`.
 - Shared integration alignment: overlapping connection/auth defaults that also exist in
   `.config/env/integration/.env.integration.example` must stay identical, except documented
   network-address variants where tools run inside the compose network
@@ -62,7 +66,8 @@ that are no longer part of the canonical template.
 
 Template keys are grouped in this sequence for review/readability:
 
-1. Runtime foundations (`Global Defaults`, `Autonomy`, `Agentic`, `Temporal`)
+1. Runtime foundations (`Global Defaults`, `Autonomy`, `Agentic`, `MCP Shared Runtime`,
+   `Temporal`)
 1. Shared integration connections
 1. DAG/scheduler tools (`Airflow`, `Dagster`, `Prefect`, `DolphinScheduler`)
 1. Data/metadata tools (`DBT`, `DataHub`, `Data Map`, `Lineage`)
@@ -93,6 +98,16 @@ Optional globals:
 - `DI_EFFECT_DEFAULT_PORT`
 - `AUTONOMY_*` for docker-first autonomy scheduler runtime tuning
   (`AUTONOMY_PROFILE`, `AUTONOMY_CYCLE_STAGE`, `AUTONOMY_VERIFY_MODE`, etc.).
+
+MCP shared runtime defaults:
+
+- `SKILLS_DIR`
+- `MEMORY_DB_PATH`
+- `DATABASE_URL`
+- `REDIS_URL`
+- `CONTEXT7_API_KEY`
+- `GITHUB_PERSONAL_ACCESS_TOKEN`
+- `MOTHERDUCK_TOKEN`
 
 Required for GitLab-first work-tracking readiness gates:
 

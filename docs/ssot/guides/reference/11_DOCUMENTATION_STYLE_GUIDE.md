@@ -1,4 +1,4 @@
-# Documentation Style Guide
+﻿# Documentation Style Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-02
@@ -26,7 +26,7 @@
 - Reference map points to the domain map (index) for the document.
 - Split section files link to their parent document.
 - If the document is the domain map, use "This document".
-- Data-platform domain map: `guides/data-platform/00_INTRO/02_OVERVIEW.md`.
+- Data-platform domain map: `guides/data-platform/README.md#data-platform---overview`.
 - ADR domain map: `adr/ADR_INDEX.md`.
 - Use a single-line Reference map entry (avoid wrapped link lines).
 
@@ -270,3 +270,4 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 1. Run `python -m scripts.run.run_doc_checks`.
 1. Fix any SSOT-specific warnings from `check_doc_format`.
 1. Keep links relative and avoid directory links.
+

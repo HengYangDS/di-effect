@@ -6,11 +6,11 @@
       "args": [
         "-y",
         "@marcelo-ochoa/server-mysql@1.0.5",
-        "localhost:3306/analytics"
+        "mysql:3306/app_db"
       ],
       "env": {
-        "MYSQL_USER": "readonly_user",
-        "MYSQL_PASSWORD": "readonly_password"
+        "MYSQL_USER": "user",
+        "MYSQL_PASSWORD": "__SET_ME__"
       },
       "_meta": {
         "description": "Read-only MySQL schema/query access for connector verification.",
@@ -24,11 +24,11 @@
         "@connorbritain/mssql-mcp-reader@0.3.1"
       ],
       "env": {
-        "SERVER_NAME": "localhost",
-        "DATABASE_NAME": "analytics",
+        "SERVER_NAME": "mssql,1433",
+        "DATABASE_NAME": "db",
         "SQL_AUTH_MODE": "sql",
-        "SQL_USERNAME": "readonly_user",
-        "SQL_PASSWORD": "readonly_password"
+        "SQL_USERNAME": "user",
+        "SQL_PASSWORD": "__SET_ME__"
       },
       "_meta": {
         "description": "Read-only SQL Server schema/query access for regression validation.",
@@ -40,10 +40,10 @@
       "args": [
         "mcp-server-motherduck==1.0.2",
         "--db-path",
-        "<DUCKDB_PATH>"
+        "<REPO_ROOT>/var/data/duckdb/warehouse.duckdb"
       ],
       "env": {
-        "MOTHERDUCK_TOKEN": "replace_with_motherduck_token"
+        "MOTHERDUCK_TOKEN": "__SET_ME__"
       },
       "_meta": {
         "description": "DuckDB/MotherDuck local analytics validation for data workflows.",

@@ -9,7 +9,7 @@
   - `rules/agents/AUTONOMY.md`
   - `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
   - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-  - `docs/ssot/guides/reference/runbooks/02_POLICY_GATES.md`
+  - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-policy--ssot-gates`
 
 ---
 

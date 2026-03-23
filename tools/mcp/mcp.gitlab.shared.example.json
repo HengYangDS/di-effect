@@ -24,7 +24,7 @@
         "ghcr.io/github/github-mcp-server"
       ],
       "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "replace_with_github_pat"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "__SET_ME__"
       },
       "_meta": {
         "description": "Official GitHub MCP server (optional, for external GitHub workflows).",

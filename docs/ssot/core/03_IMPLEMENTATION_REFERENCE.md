@@ -10,8 +10,8 @@ Core type implementation, dependency injection system, utilities, hooks and plug
 # 03 Core Type Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
-- **Previous**: [Type Constraints and Generics](../02/02_ADVANCED_TYPES.md)
-- **Next**: [Dependency Injection System Implementation](02_DI_SYSTEM.md)
+- **Previous**: [Type Constraints and Generics](02_TYPE_SYSTEM.md#02-type-constraints-and-generics)
+- **Next**: [Dependency Injection System Implementation](#03-dependency-injection-system-implementation)
 - **Reading Time**: 25 minutes
 
 ## Document Notes
@@ -27,9 +27,9 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [Dependency Injection System Implementation](02_DI_SYSTEM.md) - dependency injection system
+- [Dependency Injection System Implementation](#03-dependency-injection-system-implementation) - dependency injection system
   implementation
-- [Utility Implementations](03_UTILITIES.md) - utilities and testing standards
+- [Utility Implementations](#03-utility-implementations) - utilities and testing standards
 
 **Key ADRs applied**:
 
@@ -166,7 +166,7 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 ## result/base.py
 
-Moved to [Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [Core Type Implementation Appendix](#03-core-type-implementation-appendix).
 
 ## runtime/effect.py
 
@@ -220,7 +220,7 @@ class Effect(Generic[R, E, T]):
 
 ## computation/core.py
 
-Moved to [Core Type Implementation Appendix](06_CORE_TYPES_IMPLEMENTATION_APPENDIX.md).
+Moved to [Core Type Implementation Appendix](#03-core-type-implementation-appendix).
 
 ## diagnostics/core.py
 
@@ -286,7 +286,7 @@ Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md) Critical paths: 100
 
 ## Next Steps
 
-Read [Dependency Injection System Implementation](02_DI_SYSTEM.md) for:
+Read [Dependency Injection System Implementation](#03-dependency-injection-system-implementation) for:
 
 - DependencyGraph construction
 - Injector core implementation
@@ -296,8 +296,8 @@ Read [Dependency Injection System Implementation](02_DI_SYSTEM.md) for:
 ## 03 Dependency Injection System Implementation
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
-- **Previous**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
-- **Next**: [Utility Implementations](03_UTILITIES.md)
+- **Previous**: [Core Type Implementation](#03-core-type-implementation)
+- **Next**: [Utility Implementations](#03-utility-implementations)
 - **Reading Time**: 35 minutes
 
 ### Document Notes
@@ -315,7 +315,7 @@ implementation:
 
 **Related document**:
 
-- [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md) - core type definitions
+- [Core Type Implementation](#03-core-type-implementation) - core type definitions
   (Effect, Result, Computation)
 
 **Key ADRs applied**:
@@ -556,7 +556,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ### Next Steps
 
-Read [Utility Implementations](03_UTILITIES.md) for:
+Read [Utility Implementations](#03-utility-implementations) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms
@@ -566,8 +566,8 @@ Read [Utility Implementations](03_UTILITIES.md) for:
 ## 03 Utility Implementations
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-- **Previous**: [Dependency Injection System Implementation](02_DI_SYSTEM.md)
-- **Next**: [Hooks and Plugin System](04_HOOKS_PLUGINS.md)
+- **Previous**: [Dependency Injection System Implementation](#03-dependency-injection-system-implementation)
+- **Next**: [Hooks and Plugin System](#03-hooks-and-plugin-system)
 - **Reading Time**: 20 minutes
 
 ### Document Notes
@@ -761,7 +761,7 @@ Coverage target: Line >=95%, Branch >=90%
 
 ### Next Steps
 
-Read [Hooks and Plugin System](04_HOOKS_PLUGINS.md) for:
+Read [Hooks and Plugin System](#03-hooks-and-plugin-system) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)
@@ -769,8 +769,8 @@ Read [Hooks and Plugin System](04_HOOKS_PLUGINS.md) for:
 ## 03 Hooks and Plugin System
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
-- **Previous**: [Utility Implementations](03_UTILITIES.md)
-- **Next**: [Testing and Acceptance Standards](05_TESTING.md)
+- **Previous**: [Utility Implementations](#03-utility-implementations)
+- **Next**: [Testing and Acceptance Standards](#03-testing-and-acceptance-standards)
 - **Reading Time**: 25 minutes
 
 ### Document Notes
@@ -1089,7 +1089,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ### Next Steps
 
-Read [Testing and Acceptance Standards](05_TESTING.md) for:
+Read [Testing and Acceptance Standards](#03-testing-and-acceptance-standards) for:
 
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)
@@ -1098,8 +1098,8 @@ Read [Testing and Acceptance Standards](05_TESTING.md) for:
 ## 03 Testing and Acceptance Standards
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
-- **Previous**: [Hooks and Plugin System](04_HOOKS_PLUGINS.md)
-- **Next**: [Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md)
+- **Previous**: [Hooks and Plugin System](#03-hooks-and-plugin-system)
+- **Next**: [Compilation Optimization and Caching](04_LIFECYCLE_AND_DIAGNOSTICS.md#04-compilation-optimization-and-caching)
 - **Reading Time**: 30 minutes
 
 ### Document Notes
@@ -1456,7 +1456,7 @@ RUN-90
 
 ### Next Steps
 
-Read [Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) for:
+Read [Compilation Optimization and Caching](04_LIFECYCLE_AND_DIAGNOSTICS.md#04-compilation-optimization-and-caching) for:
 
 - Progressive compilation (ADR-013)
 - Global cache (ADR-016)
@@ -1468,7 +1468,7 @@ Read [Compilation Optimization and Caching](../04/01_COMPILATION_CACHE.md) for:
 ## 03 Core Type Implementation Appendix
 
 - **Document Series**: 03 Implementation Guide (Appendix)
-- **Parent**: [Core Type Implementation](01_CORE_TYPES_IMPLEMENTATION.md)
+- **Parent**: [Core Type Implementation](#03-core-type-implementation)
 
 ### result/base.py
 

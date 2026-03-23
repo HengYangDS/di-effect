@@ -1,4 +1,4 @@
-# Full Picture and Progress Control
+﻿# Full Picture and Progress Control
 
 - **Document Series**: 00 Planning (Part 4/4)
 - **Previous**: [Closed-Loop Checklist (Ecosystem Completion)](03_CLOSED_LOOP_CHECKLIST.md)
@@ -128,7 +128,7 @@ SSOT rules:
 Data platform execution protocol detail:
 [Data Platform - Spec/Plan/Runner Architecture](../../guides/data-platform/13_SPEC_PLAN_RUNNER.md).
 Reference map for Dao -> Fa -> Shu -> Yong:
-[Data Platform - Overview](../../guides/data-platform/00_INTRO/02_OVERVIEW.md).
+[Data Platform - Overview](../../guides/data-platform/README.md#data-platform---overview).
 
 ---
 
@@ -325,3 +325,4 @@ Path (single runtime truth throughout):
 | 0.4     | 2026-02-06 | Add policy gate evidence after doc count refresh                                                  |
 | 0.3     | 2026-02-06 | Add integration + data platform example evidence                                                  |
 | 0.1     | 2026-02-03 | Add full-picture map + progress ledger                                                            |
+

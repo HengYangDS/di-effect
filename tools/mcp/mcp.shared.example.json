@@ -30,7 +30,7 @@
         "@modelcontextprotocol/server-github@2025.4.8"
       ],
       "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "replace_with_github_pat"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "__SET_ME__"
       },
       "_meta": {
         "description": "GitHub API integration.",

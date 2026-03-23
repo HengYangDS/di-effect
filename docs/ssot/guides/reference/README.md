@@ -1,4 +1,4 @@
-﻿# Guides - Reference
+# Guides - Reference
 
 - **Status**: Active
 - **Last Updated**: 2026-03-22
@@ -27,7 +27,6 @@ the parent file as the entry point.
 - [Glossary](03_GLOSSARY.md): terminology SSOT.
 - [Testing Strategy](04_TESTING_STRATEGY.md): testing best practices.
 - [Runbook Registry](05_RUNBOOK_REGISTRY.md): run/test command registry index.
-- [Runbooks - Reference](runbooks/README.md): focused runbook collection.
 - [Repo Layout and Artifact Policy](06_REPO_LAYOUT.md): repo layout and artifact policy.
 - [Package Metadata Policy (pyproject.toml)](07_PACKAGE_METADATA_POLICY.md): package metadata
   policy.

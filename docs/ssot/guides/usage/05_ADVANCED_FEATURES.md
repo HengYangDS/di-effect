@@ -22,7 +22,8 @@
 ### Multi-Threading Concurrency
 
 - **Example ID**: `CONCURRENT-001`
-- **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Examples and FAQ"),
+  core/01_ARCHITECTURE_LAYERS.md
 
 ```python
 from di_effect_core.injector.threading import ThreadSafeInjector
@@ -76,7 +77,8 @@ values = sorted(result.value for result in results if result.is_success())
 ### Async Execution
 
 - **Example ID**: `ASYNC-001`
-- **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6, core/01/01_LAYERS_DSL.md Section 3
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Examples and FAQ"),
+  core/01_ARCHITECTURE_LAYERS.md
 
 ```python
 from typing import List, Any
@@ -124,7 +126,7 @@ async def run_async() -> Any:
 ### Constructor Injection
 
 - **Example ID**: `CONSTRUCTOR-001`
-- **Document references**: core/04/02_LIFECYCLE_DIAGNOSTICS.md Section 3, ADR-006
+- **Document references**: core/04_LIFECYCLE_AND_DIAGNOSTICS.md, ADR-006
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -174,7 +176,7 @@ result = injector.run(use_database)
 ### Computation Type
 
 - **Example ID**: `COMPUTATION-001`
-- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 2
+- **Document references**: core/02_TYPE_SYSTEM.md
 
 ```python
 from di_effect_core.computation.core import Computation
@@ -234,7 +236,7 @@ outcome = result.fold(
 ### Custom Effect Type
 
 - **Example ID**: `CUSTOM-EFFECT-001`
-- **Document references**: core/02/02_ADVANCED_TYPES.md Section 6
+- **Document references**: core/02_TYPE_SYSTEM.md
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -287,7 +289,7 @@ result_error = validate_age(-5).run({})
 ### DI Testing
 
 - **Example ID**: `TEST-DI-001`
-- **Document references**: core/00/02_EXAMPLES_FAQ.md Section 6
+- **Document references**: core/00_FRAMEWORK_OVERVIEW.md ("00 Examples and FAQ")
 
 ```python
 from typing import Any
@@ -335,7 +337,7 @@ def test_notify_with_mock() -> Any:
 ### Effect Testing
 
 - **Example ID**: `TEST-EFFECT-001`
-- **Document references**: core/02/01_CORE_TYPES_SPEC.md Section 1.3
+- **Document references**: core/02_TYPE_SYSTEM.md
 
 ```python
 from typing import Any

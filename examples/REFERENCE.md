@@ -1,4 +1,4 @@
-# di-effect Examples - Quick Reference Card
+﻿# di-effect Examples - Quick Reference Card
 
 ## Fast lookup for common patterns and concepts
 
@@ -168,7 +168,7 @@ def retry_with_backoff(func, max_attempts=3, base_delay=1.0):
 ```python
 from di_effect_data.checkpoints import FileCheckpointStore
 
-store = FileCheckpointStore("/tmp/checkpoints")
+store = FileCheckpointStore("var/data/examples/checkpoints")
 
 # Save progress
 store.save("my_pipeline", {"processed": 100, "last_id": "abc123"})
@@ -401,3 +401,5 @@ result = effect.run(context)
 - **Last Updated**: 2026-02-21
 - **Version**: 1.0
 - **Coverage**: 39 examples, 4 notebooks, ~9400+ lines
+
+

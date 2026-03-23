@@ -1,11 +1,11 @@
-# Data Platform - Appendix
+﻿# Data Platform - Appendix
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -13,97 +13,99 @@
 
 This document is split into focused sections:
 
-- [Contents](90_APPENDIX/01_CONTENTS.md)
-- [Policy DSL - Metadata Keys](90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
-- [Policy Validation - Metadata Lint](90_APPENDIX/03_POLICY_VALIDATION_METADATA_LINT.md)
-- [Policy Compatibility Matrix](90_APPENDIX/04_POLICY_COMPATIBILITY_MATRIX.md)
-- [Adapter Policy Implementation](90_APPENDIX/05_ADAPTER_POLICY_IMPLEMENTATION.md)
-- [Metadata Example - Full ETL](90_APPENDIX/06_METADATA_EXAMPLE_FULL_ETL.md)
-- [Policy Enforcement Flow](90_APPENDIX/07_POLICY_ENFORCEMENT_FLOW.md)
-- [Adapter Policy Snippets](90_APPENDIX/08_ADAPTER_POLICY_SNIPPETS.md)
-- [End-to-End Metadata Threading](90_APPENDIX/09_END_TO_END_METADATA_THREADING.md)
-- [Policy Conflict Resolution](90_APPENDIX/10_POLICY_CONFLICT_RESOLUTION.md)
-- [Policy Validation Workflow](90_APPENDIX/11_POLICY_VALIDATION_WORKFLOW.md)
-- [Policy Compliance Checklist](90_APPENDIX/12_POLICY_COMPLIANCE_CHECKLIST.md)
-- [Canonical Examples](90_APPENDIX/13_CANONICAL_EXAMPLES.md)
-- [Data Map Exports and Examples](90_APPENDIX/14_DATA_MAP_EXPORTS_AND_EXAMPLES.md)
-- [Impact Analysis Report Template](90_APPENDIX/15_IMPACT_ANALYSIS_REPORT_TEMPLATE.md)
-- [Data Map Health Extension (Optional)](90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md)
-- [Access Review Template (Minimal)](90_APPENDIX/17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md)
-- [Ops Report Template (Minimal)](90_APPENDIX/18_OPS_REPORT_TEMPLATE_MINIMAL.md)
+- [Contents](#contents)
+- [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys)
+- [Policy Validation - Metadata Lint](#policy-validation---metadata-lint)
+- [Policy Compatibility Matrix](#policy-compatibility-matrix)
+- [Adapter Policy Implementation](#adapter-policy-implementation)
+- [Metadata Example - Full ETL](#metadata-example---full-etl)
+- [Policy Enforcement Flow](#policy-enforcement-flow)
+- [Adapter Policy Snippets](#adapter-policy-snippets)
+- [End-to-End Metadata Threading](#end-to-end-metadata-threading)
+- [Policy Conflict Resolution](#policy-conflict-resolution)
+- [Policy Validation Workflow](#policy-validation-workflow)
+- [Policy Compliance Checklist](#policy-compliance-checklist)
+- [Canonical Examples](#canonical-examples)
+- [Data Map Exports and Examples](#data-map-exports-and-examples)
+- [Impact Analysis Report Template](#impact-analysis-report-template)
+- [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
+- [Access Review Template (Minimal)](#access-review-template-minimal)
+- [Ops Report Template (Minimal)](#ops-report-template-minimal)
 - [Integration Acceptance Checklist
-  (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
-- [Signal Dictionary (Minimal)](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)
-- [Default Thresholds (Minimal)](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)
-- [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)
+  (Minimum)](#integration-acceptance-checklist-minimum)
+- [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
+- [Default Thresholds (Minimal)](#default-thresholds-minimal)
+- [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
 - [Template-to-Acceptance Mapping
-  (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)
-- [Canary and Rollback Template (Minimal)](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)
-- [Source Failover Audit Payload (Minimal)](90_APPENDIX/25_SOURCE_FAILOVER_AUDIT_PAYLOAD_MINIMAL.md)
-- [CSV Params (File/Object Store)](90_APPENDIX/26_CSV_PARAMS_FILE_OBJECT_STORE.md)
-- [Unified Substrate Matrix](90_APPENDIX/27_UNIFIED_SUBSTRATE_MATRIX.md)
-- [Evolution Path Matrix](90_APPENDIX/28_EVOLUTION_PATH_MATRIX.md)
+  (Minimal)](#template-to-acceptance-mapping-minimal)
+- [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal)
+- [Source Failover Audit Payload (Minimal)](#source-failover-audit-payload-minimal)
+- [CSV Params (File/Object Store)](#csv-params-fileobject-store)
+- [Unified Substrate Matrix](#unified-substrate-matrix)
+- [Evolution Path Matrix](#evolution-path-matrix)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Contents
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
-- [Policy DSL - Metadata Keys](02_POLICY_DSL_METADATA_KEYS.md)
+- [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys)
 
-- [Policy Validation - Metadata Lint](03_POLICY_VALIDATION_METADATA_LINT.md)
+- [Policy Validation - Metadata Lint](#policy-validation---metadata-lint)
 
-- [Policy Compatibility Matrix](04_POLICY_COMPATIBILITY_MATRIX.md)
+- [Policy Compatibility Matrix](#policy-compatibility-matrix)
 
-- [Adapter Policy Implementation](05_ADAPTER_POLICY_IMPLEMENTATION.md)
+- [Adapter Policy Implementation](#adapter-policy-implementation)
 
-- [Metadata Example - Full ETL](06_METADATA_EXAMPLE_FULL_ETL.md)
+- [Metadata Example - Full ETL](#metadata-example---full-etl)
 
-- [Policy Enforcement Flow](07_POLICY_ENFORCEMENT_FLOW.md)
+- [Policy Enforcement Flow](#policy-enforcement-flow)
 
-- [Adapter Policy Snippets](08_ADAPTER_POLICY_SNIPPETS.md)
+- [Adapter Policy Snippets](#adapter-policy-snippets)
 
 **Continued**:
 
-- [End-to-End Metadata Threading](09_END_TO_END_METADATA_THREADING.md)
-- [Policy Conflict Resolution](10_POLICY_CONFLICT_RESOLUTION.md)
-- [Policy Validation Workflow](11_POLICY_VALIDATION_WORKFLOW.md)
-- [Policy Compliance Checklist](12_POLICY_COMPLIANCE_CHECKLIST.md)
-- [Canonical Examples](13_CANONICAL_EXAMPLES.md)
-- [Data Map Exports and Examples](14_DATA_MAP_EXPORTS_AND_EXAMPLES.md)
-- [Impact Analysis Report Template](15_IMPACT_ANALYSIS_REPORT_TEMPLATE.md)
+- [End-to-End Metadata Threading](#end-to-end-metadata-threading)
+- [Policy Conflict Resolution](#policy-conflict-resolution)
+- [Policy Validation Workflow](#policy-validation-workflow)
+- [Policy Compliance Checklist](#policy-compliance-checklist)
+- [Canonical Examples](#canonical-examples)
+- [Data Map Exports and Examples](#data-map-exports-and-examples)
+- [Impact Analysis Report Template](#impact-analysis-report-template)
 
 **Continued**:
 
 - [Data Map Snapshot Schema
-  (Minimal)](15_IMPACT_ANALYSIS_REPORT_TEMPLATE.md#data-map-snapshot-schema-minimal)
-- [Data Map Health Extension (Optional)](16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md)
-- [Access Review Template (Minimal)](17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md)
-- [Ops Report Template (Minimal)](18_OPS_REPORT_TEMPLATE_MINIMAL.md)
-- [Integration Acceptance Checklist (Minimum)](19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)
-- [Signal Dictionary (Minimal)](20_SIGNAL_DICTIONARY_MINIMAL.md)
-- [Default Thresholds (Minimal)](21_DEFAULT_THRESHOLDS_MINIMAL.md)
-- [Tier-to-Threshold Matrix (Minimal)](22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)
+  (Minimal)](#data-map-snapshot-schema-minimal)
+- [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
+- [Access Review Template (Minimal)](#access-review-template-minimal)
+- [Ops Report Template (Minimal)](#ops-report-template-minimal)
+- [Integration Acceptance Checklist (Minimum)](#integration-acceptance-checklist-minimum)
+- [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
+- [Default Thresholds (Minimal)](#default-thresholds-minimal)
+- [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
 
 **Continued**:
 
-- [Template-to-Acceptance Mapping (Minimal)](23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)
-- [Canary and Rollback Template (Minimal)](24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)
-- [Source Failover Audit Payload (Minimal)](25_SOURCE_FAILOVER_AUDIT_PAYLOAD_MINIMAL.md)
-- [CSV Params (File/Object Store)](26_CSV_PARAMS_FILE_OBJECT_STORE.md)
-- [Unified Substrate Matrix](27_UNIFIED_SUBSTRATE_MATRIX.md)
-- [Evolution Path Matrix](28_EVOLUTION_PATH_MATRIX.md)
+- [Template-to-Acceptance Mapping (Minimal)](#template-to-acceptance-mapping-minimal)
+- [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal)
+- [Source Failover Audit Payload (Minimal)](#source-failover-audit-payload-minimal)
+- [CSV Params (File/Object Store)](#csv-params-fileobject-store)
+- [Unified Substrate Matrix](#unified-substrate-matrix)
+- [Evolution Path Matrix](#evolution-path-matrix)
 
+---
 ## Policy DSL - Metadata Keys
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
@@ -118,6 +120,7 @@ Key takeaways:
 - Unknown keys are preserved but not enforced by default.
 - Registry parsing is fail-fast: wrong shapes raise TypeError; content issues raise ValueError.
 
+---
 ## Naming Conventions - Events vs Metrics vs Metadata
 
 > **Goal**: Keep names unambiguous across policies, signals, and logs.
@@ -200,7 +203,7 @@ exports.
 | Step     | `cache.store`                               | str       | Cache store identifier.                                     | `redis`                                                                         |
 | Step     | `cache.ttl_s`                               | int       | Cache TTL in seconds.                                       | `3600`                                                                          |
 | Step     | `source.type`                               | enum      | Source type.                                                | `rdbms`                                                                         |
-| Step     | `source.path`                               | str       | Source path.                                                | `/data/orders.csv`                                                              |
+| Step     | `source.path`                               | str       | Source path.                                                | `var/data/examples/orders.csv`                                                              |
 | Step     | `source.uri`                                | str       | Source URI.                                                 | `s3://raw/orders`                                                               |
 | Step     | `source.table`                              | str       | Source table.                                               | `orders`                                                                        |
 | Step     | `source.url`                                | str       | Source URL.                                                 | `https://api.example.com/orders`                                                |
@@ -230,7 +233,7 @@ exports.
 | Step     | `resource.pack`                             | str       | Resolved resource pack name.                                | `examples`                                                                      |
 | Step     | `resource.cid`                              | str       | Resolved resource content id (sha256).                      | `sha256:...`                                                                    |
 | Step     | `sink.type`                                 | enum      | Sink type.                                                  | `file`                                                                          |
-| Step     | `sink.path`                                 | str       | Sink path.                                                  | `/data/orders_snapshot.parquet`                                                 |
+| Step     | `sink.path`                                 | str       | Sink path.                                                  | `var/data/examples/orders_snapshot.parquet`                                                 |
 | Step     | `sink.uri`                                  | str       | Sink URI.                                                   | `s3://curated/orders_snapshot.parquet`                                          |
 | Step     | `sink.format`                               | enum      | Sink format.                                                | `parquet`                                                                       |
 | Step     | `sink.table`                                | str       | Sink table.                                                 | `orders_detail`                                                                 |
@@ -357,11 +360,12 @@ Notes:
 - `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly); keep
   `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
+---
 ## Policy Validation - Metadata Lint
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Validate metadata keys and types without blocking evolution.
 
@@ -370,6 +374,7 @@ Key takeaways:
 - Type/key validation is strict in CI; runtime warns and preserves unknown keys.
 - Semantic rules prevent invalid combinations.
 
+---
 ## Type/Key Validation and Workflow - SSOT
 
 The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Policy DSL -
@@ -390,10 +395,10 @@ Notes:
 - `validate_policy_semantics` follows Semantic Validation Rules - Summary.
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry (SSOT-11 in
-  [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md)).
+  [Runbook Registry](../reference/05_RUNBOOK_REGISTRY.md)).
 - Verify Policy DSL - Metadata Keys mirror alignment. Optional JSON export generation uses SSOT-12
   in
-  [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](../reference/05_RUNBOOK_REGISTRY.md).
 
 ### Semantic Validation Rules - Summary
 
@@ -478,11 +483,12 @@ Notes:
 - `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.
 
+---
 ## Policy Compatibility Matrix
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Show which policies are native, mapped, or external per orchestrator.
 
@@ -494,6 +500,7 @@ Key takeaways:
 Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter mapping; **External** =
 via extension services.
 
+---
 ## Orchestrator Policies
 
 | Policy            | Airflow  | Dagster  | Prefect  | DolphinScheduler |
@@ -517,11 +524,12 @@ Notes:
 - External policies are handled by adapters or integration services.
 - Mapped policies translate to native constructs where available.
 
+---
 ## Adapter Policy Implementation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Show how policy keys map to each orchestrator.
 
@@ -561,11 +569,12 @@ Notes:
 - External policies can be implemented via separate tasks or hooks.
 - `backfill.dedup_key` and `backfill.late_policy` are enforced in adapter logic.
 
+---
 ## Metadata Example - Full ETL
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a complete metadata example for enterprise ETL.
 
@@ -630,11 +639,12 @@ Notes:
 - Adapters map fields into native constructs or external services.
 - DolphinDB fields can live in the same step metadata or a separate `ddb_step_meta`.
 
+---
 ## Policy Enforcement Flow
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Show where quality, schema, and governance checks run.
 
@@ -671,11 +681,12 @@ Notes:
 - Governance runs before step execution to avoid PII exposure.
 - Quality checks may run after execution and write audit artifacts.
 
+---
 ## Adapter Policy Snippets
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Demonstrate how adapters apply metadata keys.
 
@@ -696,11 +707,12 @@ Notes:
 - The mapping logic belongs in adapter packages.
 - Keep core and PipelineSpec immutable.
 
+---
 ## End-to-End Metadata Threading
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Show how metadata is passed from DSL to adapters.
 
@@ -761,11 +773,12 @@ Notes:
 - `pipeline_meta` and `step_meta` follow Metadata Example - Full ETL.
 - Adapters map policies during build or export.
 
+---
 ## Policy Conflict Resolution
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Define deterministic precedence when policies collide.
 
@@ -817,20 +830,22 @@ Notes:
 - Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a
   heuristic fallback when it is not installed.
 
+---
 ## Policy Validation Workflow
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 See Type/Key Validation and Workflow - SSOT for the combined type/key + semantic validation flow
 and `policy_mode` example.
 
+---
 ## Policy Compliance Checklist
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a minimal production readiness checklist.
 
@@ -849,17 +864,19 @@ Checklist:
 - `obs.*` is set for tier-1 datasets.
 - `source.*` + `sink.*` are set for external IO; `governance.*` is set when PII is processed.
 
+---
 ## Canonical Examples
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a single-source set of DSL and adapter examples.
 
 Reader guide: Use these as the canonical reference for contract examples; other snippets are
 illustrative only.
 
+---
 ## PipelineSpec + StepSpec - Minimal
 
 ```python
@@ -918,11 +935,12 @@ Notes:
 - Precedence and conflict examples live in Policy Conflict Resolution.
 - Runtime context normalization rules live in the Adapter contract (ADR-035).
 
+---
 ## Data Map Exports and Examples
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide minimal, portable export formats for data map and lineage.
 
@@ -990,11 +1008,12 @@ Notes:
   map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
 
+---
 ## Impact Analysis Report Template
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a minimal, auditable template for change impact reviews.
 
@@ -1063,6 +1082,7 @@ Notes:
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
   reproducibility.
 
+---
 ## Data Map Snapshot Schema (Minimal)
 
 > **Goal**: Provide a minimal JSON schema for data map snapshots.
@@ -1135,11 +1155,12 @@ Notes:
 - Missing required fields in production should block promotion.
 - `health.*` fields are computed and should not be manually edited.
 
+---
 ## Data Map Health Extension (Optional)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide an optional health extension for hot path datasets.
 
@@ -1181,13 +1202,14 @@ Notes:
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
 - For hot path guidance, see
   [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  (5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s).
 
+---
 ## Access Review Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a compact, repeatable access review record.
 
@@ -1227,11 +1249,12 @@ Notes:
 - Store review records in the audit sink.
 - Keep the review scope dataset-centric; no script content required.
 
+---
 ## Ops Report Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a lightweight weekly ops summary without deep detail.
 
@@ -1253,6 +1276,7 @@ Notes:
 - Use signals and audit logs as the data source.
 - Keep report access scoped by role.
 
+---
 ## Data Map Health Panel (Minimal)
 
 > **Goal**: Summarize health status in the weekly ops report.
@@ -1297,11 +1321,12 @@ Notes:
 - KPIs should be derived from audit + data map snapshots.
 - Leadership views stay aggregated; ops views retain drill-down.
 
+---
 ## Integration Acceptance Checklist (Minimum)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a single acceptance checklist across platform integrations.
 
@@ -1322,11 +1347,12 @@ Notes:
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
 
+---
 ## Signal Dictionary (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Standardize canary and acceptance signals with minimal scope.
 
@@ -1347,11 +1373,12 @@ Notes:
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
 
+---
 ## Default Thresholds (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a minimal default threshold map for common signals.
 
@@ -1372,6 +1399,7 @@ Notes:
 - Use `catalog.tier` to override thresholds by tier.
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
 
+---
 ## Data-Type Quality Thresholds (Minimal)
 
 > **Goal**: Provide starting thresholds by data type.
@@ -1390,11 +1418,12 @@ Notes:
 - Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
 - Tighten thresholds for gold datasets; relax only with approval.
 
+---
 ## Tier-to-Threshold Matrix (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a single view from tier to signals and evidence.
 
@@ -1411,11 +1440,12 @@ Notes:
 - This matrix ties tier to acceptance gates; adjust per org policy.
 - Template checklist mapping is in Template-to-Acceptance Mapping (Minimal).
 
+---
 ## Template-to-Acceptance Mapping (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Map template checklist items to Integration Acceptance Checklist (Minimum) acceptance
 > items.
@@ -1435,6 +1465,7 @@ Notes:
 - This mapping is minimal; expand per org policy.
 - Use Signal Dictionary (Minimal) signals as the verification mechanism.
 
+---
 ## Operational Evidence Mapping (Minimal)
 
 > **Goal**: Tie acceptance artifacts to Integration Acceptance Checklist (Minimum) checks.
@@ -1453,11 +1484,12 @@ Notes:
 - Store artifacts in the audit sink or CI evidence bucket.
 - Keep dataset ids and `release.version` in filenames where possible.
 
+---
 ## Canary and Rollback Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a simple, consistent release pattern for integrations.
 
@@ -1492,11 +1524,12 @@ Notes:
 - Keep canary aligned with `obs.freshness_sla_s` and `sla.*`.
 - Store canary decisions in the audit sink.
 
+---
 ## Source Failover Audit Payload (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Provide a consistent audit payload for source failover and degradation.
 
@@ -1542,13 +1575,14 @@ Notes:
 - Store payloads in append-only audit sinks.
 - Source resilience overview: see
   [Data Platform - Source Resilience
-  Cheatsheet](../04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md).
+  Cheatsheet](04_CONNECTORS.md#data-platform---source-resilience-cheatsheet).
 
+---
 ## CSV Params (File/Object Store)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Make CSV read/write behavior explicit and consistent across file and object store
 > connectors.
@@ -1582,11 +1616,12 @@ Notes:
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit
   `csv.escapechar` unless required.
 
+---
 ## Unified Substrate Matrix
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Show the shared contracts across data, ML, research, BI, and AI.
 
@@ -1608,18 +1643,21 @@ Notes:
 - Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and
   `rag.*`/`prompt.*` for AI.
 
+---
 ## Evolution Path Matrix
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Appendix](../90_APPENDIX.md)
+- **Reference map**: [Data Platform - Appendix](90_APPENDIX.md)
 
 > **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
 
 | Phase | Focus                                                               | Anchor                                                                  |
 | ----- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | 1     | Kernel stabilization (core + policy registry)                       | core docs + ADR-034/035                                                 |
-| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | 00_INTRO/02_OVERVIEW.md + 05_PIT_CDC/                                   |
+| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | README.md#data-platform---overview + 05_PIT_CDC.md                                   |
 | 3     | Governance hardening (lineage + catalog + audit sinks)              | 06_GOVERNANCE_OBSERVABILITY.md                                          |
 | 4     | Scenario expansion (ML/BI/AI/research overlays)                     | 10_FEATURE_STORE_ML.md + 08_BI_CONSUMPTION.md + 11_DATA_APIS_SHARING.md |
 | 5     | Fabric convergence (cross-domain workflows)                         | 12_INTEGRATION_RECOMMENDATIONS.md + 13_SPEC_PLAN_RUNNER.md              |
+
+

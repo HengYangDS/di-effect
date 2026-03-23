@@ -1,11 +1,11 @@
-# Data Platform - Data APIs and Sharing
+﻿# Data Platform - Data APIs and Sharing
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -210,3 +210,4 @@ Notes:
 
 - API gateway implementations or service meshes.
 - Vendor-specific sharing mechanisms.
+

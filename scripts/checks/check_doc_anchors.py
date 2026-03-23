@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Check internal markdown anchor links in docs.
 
 Exit codes:
@@ -11,6 +11,7 @@ Exit codes:
 # Imports
 # ============================================================================
 
+import os
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,6 +32,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import load_redirect_entries
+from di_effect_tooling.docs.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_docs_root
@@ -62,6 +65,7 @@ _DEFAULTS = SimpleNamespace(
     include_translation_backup=DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP,
     exclude_dirs=','.join(DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS),
     only_readmes=DOC_ANCHORS_DEFAULT_ONLY_READMES,
+    redirects='docs/_meta/redirects.toml',
 )
 
 # ============================================================================
@@ -104,6 +108,11 @@ def run(
         '--only-readmes',
         help='Scan only README.md files under root.',
     ),
+    redirects: str = typer.Option(
+        _DEFAULTS.redirects,
+        '--redirects',
+        help='Redirect map TOML path for migrated docs.',
+    ),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -116,6 +125,7 @@ def run(
         include_translation_backup=include_translation_backup,
         exclude_dirs=exclude_dirs,
         only_readmes=only_readmes,
+        redirects=redirects,
         paths=paths,
     )
     apply_cli_options(
@@ -292,6 +302,7 @@ def _check_link_target(
     exclude_dirs: Set[str],
     include_archives: bool,
     include_translation_backup: bool,
+    redirects: List[Dict[str, str]],
 ) -> Optional[Tuple[Path, str, str]]:
     """Validate a link target and return a broken-link record."""
     if not target or _is_external(target):
@@ -300,6 +311,17 @@ def _check_link_target(
     if _should_skip_file_target(file_part):
         return None
     target_path = _resolve_target_path(path, file_part)
+    if not target_path.exists():
+        redirected = _resolve_redirected_target(
+            path=path,
+            file_part=file_part,
+            anchor=anchor,
+            root=root,
+            redirects=redirects,
+        )
+        if redirected is not None:
+            file_part, anchor = _split_target(redirected)
+            target_path = (root / file_part).resolve()
     if not target_path.exists():
         return (path, target, 'missing file')
     if not anchor:
@@ -335,6 +357,7 @@ def _find_broken_links(
     exclude_dirs: Set[str],
     include_archives: bool,
     include_translation_backup: bool,
+    redirects: List[Dict[str, str]],
 ) -> List[Tuple[Path, str, str]]:
     """Return all broken anchor link records for the scan."""
     broken: List[Tuple[Path, str, str]] = []
@@ -351,10 +374,39 @@ def _find_broken_links(
                 exclude_dirs=exclude_dirs,
                 include_archives=include_archives,
                 include_translation_backup=include_translation_backup,
+                redirects=redirects,
             )
             if result:
                 broken.append(result)
     return broken
+
+
+def _resolve_redirected_target(
+    *,
+    path: Path,
+    file_part: str,
+    anchor: str,
+    root: Path,
+    redirects: List[Dict[str, str]],
+) -> Optional[str]:
+    """Resolve a missing file target through redirect metadata."""
+    if not redirects or not file_part:
+        return None
+    candidate = _resolve_target_path(path, file_part)
+    try:
+        rel_target = candidate.relative_to(root).as_posix()
+    except ValueError:
+        return None
+    target = rel_target + ('#{0}'.format(anchor) if anchor else '')
+    redirected = resolve_redirect_target(target, redirects)
+    if redirected == target:
+        return None
+    redirected_file, redirected_anchor = _split_target(redirected)
+    redirected_path = (root / redirected_file).resolve()
+    if not redirected_path.exists():
+        return None
+    rel_from_source = Path(os.path.relpath(str(redirected_path), str(path.parent))).as_posix()
+    return rel_from_source + ('#{0}'.format(redirected_anchor) if redirected_anchor else '')
 
 
 def _run(args) -> int:
@@ -372,6 +424,8 @@ def _run(args) -> int:
 
     exclude_dirs = _normalize_exclude_dirs(args.exclude_dirs)
     repo = repo_root()
+    redirects_path = resolve_docs_root(args.redirects, repo_root=repo)
+    redirects = load_redirect_entries(redirects_path)
 
     if args.only_readmes:
         candidates = resolve_doc_paths(root, paths=args.paths, repo_root=repo)
@@ -405,6 +459,7 @@ def _run(args) -> int:
         exclude_dirs=exclude_dirs,
         include_archives=args.include_archives,
         include_translation_backup=args.include_translation_backup,
+        redirects=redirects,
     )
 
     if not broken:

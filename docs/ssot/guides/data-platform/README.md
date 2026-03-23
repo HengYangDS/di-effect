@@ -2,29 +2,30 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
-This directory contains the split Data Platform guide.
+This directory is the canonical, ordered Data Platform guide.
 
-Large documents are split into section folders that share the parent file name (without `.md`). Use
-the parent file as the entry point.
+Each numbered document is the current SSOT entry point for one capability domain. Keep related
+domains adjacent in numeric order so the reader can move from contracts -> connectors -> PIT/CDC ->
+governance -> operations without cross-jumping through the tree.
 
 ## Index
 
-- [Data Platform - Fast Read](00_INTRO/01_FAST_READ.md) - one-page orientation
-- [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) - positioning, architecture, principles
+- [Data Platform - Fast Read](#data-platform---fast-read) - one-page orientation
+- [Data Platform - Overview](#data-platform---overview) - positioning, architecture, principles
 - [Data Platform - DSL Core](01_DSL.md) - DSL contracts and minimal execution
 - [Data Platform - Metadata Policy](02_METADATA_POLICY.md) - metadata rules and validation order
 - [Data Platform - Orchestration Adapters](03_ADAPTERS.md) - adapter contracts, parity, mapping
-- [Data Platform - Connectors and IO](04_CONNECTORS/README.md) - connectors and IO (index)
-- [Data Platform - PIT and CDC](05_PIT_CDC/README.md) - PIT/CDC (index)
+- [Data Platform - Connectors and IO](04_CONNECTORS.md) - connectors and IO (index)
+- [Data Platform - PIT and CDC](05_PIT_CDC.md) - PIT/CDC (index)
 
 **Continued**:
 
 - [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md) - governance,
   audit, lineage,
   quality
-- [Data Platform - Operations Runbook](07_OPERATIONS/README.md) - operations runbook (index)
+- [Data Platform - Operations Runbook](07_OPERATIONS.md) - operations runbook (index)
 - [Data Platform - BI and Consumption](08_BI_CONSUMPTION.md) - BI/semantic layer and consumption
 - [Data Platform - Streaming and Real-time](09_STREAMING_REALTIME.md) - streaming and real-time
 - [Data Platform - Feature Store and ML](10_FEATURE_STORE_ML.md) - feature store and ML
@@ -56,7 +57,7 @@ the parent file as the entry point.
 
 Data platform is the reference scenario for the di-effect architecture. It exercises every layer
 (spec -> compile -> plan -> run) and anchors the Dao -> Fa -> Shu -> Yong narrative in a concrete,
-auditable workflow. See [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) for the map and
+auditable workflow. See [Data Platform - Overview](#data-platform---overview) for the map and
 [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md) for the execution protocol.
 The overview also
 captures cross-scenario convergence and the evolution path from data platform baseline to ML/BI/AI
@@ -68,59 +69,69 @@ surfaces.
 
 - Use a single numeric prefix for ordering (`01_`, `02_`, ...); avoid double prefixes.
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
-- Use subdirectories for deep topics (intro, connectors, PIT/CDC, operations).
-- Split a document if it grows beyond a single focused concern.
+- Keep neighboring numbers reserved for neighboring capability domains; do not separate tightly
+  coupled topics across distant files.
+- Prefer one aggregate document per capability domain; split only when a child artifact has an
+  independent lifecycle and a clear canonical parent.
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
 
 ---
 
+## Example Path Convention
+
+- Use repo-relative local example paths under `var/data/examples/`.
+- Do not use `/tmp`, drive-letter paths, or user-home absolute paths in active examples.
+- Keep tool runtime state under `var/tools/`; reserve `var/tmp/` for non-canonical scratch only.
+
+---
+
 ## Reader Paths
 
-- **Fast read**: [Data Platform - Fast Read](00_INTRO/01_FAST_READ.md) ->
-  [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) (reference map)
-- **DSL author**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) -> [Data Platform - DSL
+- **Fast read**: [Data Platform - Fast Read](#data-platform---fast-read) ->
+  [Data Platform - Overview](#data-platform---overview) (reference map)
+- **DSL author**: [Data Platform - Overview](#data-platform---overview) -> [Data Platform - DSL
   Core](01_DSL.md) ->
   [Data Platform - Metadata Policy](02_METADATA_POLICY.md) ->
-  [Data Platform - Connectors and IO - SQL and DolphinDB](04_CONNECTORS/03_SQL_DOLPHINDB.md)
-- **Adapter implementer**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) ->
+  [Data Platform - Connectors and IO - SQL and DolphinDB](04_CONNECTORS.md#data-platform---connectors-and-io---sql-and-dolphindb)
+- **Adapter implementer**: [Data Platform - Overview](#data-platform---overview) ->
   [Data Platform - Orchestration Adapters](03_ADAPTERS.md) ->
-  [Data Platform - Connectors and IO - Distributed Compute](04_CONNECTORS/01_DISTRIBUTED_COMPUTE.md)
-- **IR architect**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) ->
+  [Data Platform - Connectors and IO - Distributed Compute](04_CONNECTORS.md#data-platform---connectors-and-io---distributed-compute)
+- **IR architect**: [Data Platform - Overview](#data-platform---overview) ->
   [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md) ->
   [Data Platform - IR Execution Architecture](17_IR_EXECUTION_ARCHITECTURE.md)
-- **Platform owner**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) ->
+- **Platform owner**: [Data Platform - Overview](#data-platform---overview) ->
   [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md) ->
-  [Data Platform - Operations Runbook - Platform Baseline](07_OPERATIONS/01_PLATFORM_BASELINE.md) ->
+  [Data Platform - Operations Runbook - Platform Baseline](07_OPERATIONS.md#data-platform---operations-runbook---platform-baseline) ->
   [Data Platform - Operations Runbook - Reliability and
-  Integration](07_OPERATIONS/04_RELIABILITY_INTEGRATION.md)
-- **Quant research (A-share mid/low freq)**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) ->
+  Integration](07_OPERATIONS.md#data-platform---operations-runbook---reliability-and-integration)
+- **Quant research (A-share mid/low freq)**: [Data Platform - Overview](#data-platform---overview) ->
   [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
-  Scenario](04_CONNECTORS/13_A_SHARE_MIDLOW_FREQ_POC.md) ->
+  Scenario](04_CONNECTORS.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario) ->
   [Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three
-  Statements)](05_PIT_CDC/08_FUNDAMENTAL_PIT_A_SHARE.md)
+  Statements)](05_PIT_CDC.md#data-platform---pit-and-cdc---pit-for-a-share-fundamentals-three-statements)
 - **Ops/on-call**: [Data Platform - PIT and CDC - Operations and
-  Recovery](05_PIT_CDC/02_OPERATIONS_RECOVERY.md) ->
+  Recovery](05_PIT_CDC.md#data-platform---pit-and-cdc---operations-and-recovery) ->
   [Data Platform - Operations Runbook - Performance and
-  Backfill](07_OPERATIONS/02_PERFORMANCE_BACKFILL.md) ->
+  Backfill](07_OPERATIONS.md#data-platform---operations-runbook---performance-and-backfill) ->
   [Data Platform - Operations Runbook - Operational
-  Checklist](07_OPERATIONS/05_OPERATIONAL_CHECKLIST.md)
-- **BI/analytics**: [Data Platform - Overview](00_INTRO/02_OVERVIEW.md) ->
+  Checklist](07_OPERATIONS.md#data-platform---operations-runbook---operational-checklist)
+- **BI/analytics**: [Data Platform - Overview](#data-platform---overview) ->
   [Data Platform - BI and Consumption](08_BI_CONSUMPTION.md) ->
   [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md)
 - **Integrations**: [Data Platform - Integration Recommendations](12_INTEGRATION_RECOMMENDATIONS.md)
   ->
   [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md)
 - **Source resilience**:
-  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS/04_SOURCE_RESILIENCE_CHEATSHEET.md)
+  [Data Platform - Source Resilience Cheatsheet](04_CONNECTORS.md#data-platform---source-resilience-cheatsheet)
   -> [Data Platform - Operations Runbook - Reliability and
-  Integration](07_OPERATIONS/04_RELIABILITY_INTEGRATION.md)
+  Integration](07_OPERATIONS.md#data-platform---operations-runbook---reliability-and-integration)
 - **Incident response**:
   [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](07_OPERATIONS/06_INCIDENT_TEMPLATE.md)
+  (Minimal)](07_OPERATIONS.md#data-platform---operations-runbook---incident-template-minimal)
 - **Domain modeling**: [Data Domain and Business Domain Modeling](14_DOMAIN_MODELING.md) ->
-  [Data Platform - PIT and CDC - Foundations](05_PIT_CDC/01_FOUNDATIONS.md)
-- **CSV options**: [CSV Options and Dialect Model](04_CONNECTORS/14_CSV_OPTIONS.md) ->
+  [Data Platform - PIT and CDC - Foundations](05_PIT_CDC.md#data-platform---pit-and-cdc---foundations)
+- **CSV options**: [CSV Options and Dialect Model](04_CONNECTORS.md#csv-options-and-dialect-model) ->
   [Data Platform - DSL Core](01_DSL.md)
 - **Reference services**: [Reference Services (Calendar, Symbology,
   Universe)](15_REFERENCE_SERVICES.md) ->
@@ -128,16 +139,18 @@ surfaces.
 
 Back: [Guides Index](../README.md)
 
+---
 ## Data Platform - Fast Read
 
-- **Index**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Data Platform Guide](README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 
+---
 ## Contents
 
 - [What this guide is](#what-this-guide-is)
@@ -148,6 +161,7 @@ Back: [Guides Index](../README.md)
 - [Where to go next](#where-to-go-next)
 
 
+---
 ## What this guide is
 
 > **Goal**: Provide a one-page orientation without adding new rules.
@@ -160,6 +174,7 @@ Key takeaways:
 - Data platform is the reference scenario for the full di-effect substrate.
 
 
+---
 ## Core idea in 6 lines
 
 1. Define pipeline structure in code (DSL).
@@ -170,6 +185,7 @@ Key takeaways:
 1. Governance + observability are metadata-driven and adapter-emitted.
 
 
+---
 ## Minimal flow
 
 ```mermaid
@@ -191,11 +207,12 @@ Minimum contracts:
 Notes:
 
 - Policy keys follow the policy registry SSOT; see [Data Platform - Metadata
-  Policy](../02_METADATA_POLICY.md)
+  Policy](02_METADATA_POLICY.md)
   and Policy DSL - Metadata Keys.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 
+---
 ## Cross-scenario substrate
 
 > **Goal**: Show the shared core for data, ML, research, BI, and AI.
@@ -206,9 +223,10 @@ Key takeaways:
 - One policy plane: metadata keys and validation rules are shared.
 - One adapter contract: exports preserve determinism and Result boundaries.
 
-See [Data Platform - Overview](02_OVERVIEW.md) for the full convergence map.
+See [Data Platform - Overview](#data-platform---overview) for the full convergence map.
 
 
+---
 ## Priority roadmap (batch-first, PIT required)
 
 1. **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary,
@@ -229,6 +247,7 @@ Notes:
 - Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
 
 
+---
 ## Stage evidence (examples)
 
 | Stage | Example(s)                                                                                                                                                                                                                                                           | Notes                                                               |
@@ -241,9 +260,10 @@ Notes:
 | 5     | `examples/advanced_production/feature_store.py`                                                                                                                                                                                                                      | Training snapshot -> features -> online publish -> training dataset |
 
 
+---
 ## Evidence bundle (execution)
 
-- Batch runner: RUN-21 in [Runbook Registry](../../reference/05_RUNBOOK_REGISTRY.md)
+- Batch runner: RUN-21 in [Runbook Registry](../reference/05_RUNBOOK_REGISTRY.md)
 - Smoke tests: `tests/integration/data_platform/test_data_platform_examples.py` (stage0-5 + CDC/PIT
   \+ binlog)
 - Optional E2E: `examples/quant_scenarios/daily_factor_pipeline.py` +
@@ -254,95 +274,99 @@ Notes:
   `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 
 
+---
 ## Where to go next
 
-- Start with [Data Platform - Overview](02_OVERVIEW.md) for principles and architecture.
-- Go to [Data Platform - DSL Core](../01_DSL.md) for the DSL contract.
-- Use [Data Platform - Orchestration Adapters](../03_ADAPTERS.md) for adapter parity.
-- See [Data Platform - Metadata Policy](../02_METADATA_POLICY.md) for registry/lint order.
-- Refer to [Data Platform - Governance and Observability](../06_GOVERNANCE_OBSERVABILITY.md) for
+- Start with [Data Platform - Overview](#data-platform---overview) for principles and architecture.
+- Go to [Data Platform - DSL Core](01_DSL.md) for the DSL contract.
+- Use [Data Platform - Orchestration Adapters](03_ADAPTERS.md) for adapter parity.
+- See [Data Platform - Metadata Policy](02_METADATA_POLICY.md) for registry/lint order.
+- Refer to [Data Platform - Governance and Observability](06_GOVERNANCE_OBSERVABILITY.md) for
   governance and
   lineage.
 - Use [Data Platform - PIT and CDC - Operations and
-  Recovery](../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) for PIT
+  Recovery](05_PIT_CDC.md#data-platform---pit-and-cdc---operations-and-recovery) for PIT
   recovery.
 - For BI consumption and semantic models, use [Data Platform - BI and
-  Consumption](../08_BI_CONSUMPTION.md).
+  Consumption](08_BI_CONSUMPTION.md).
 
 **Continued**:
 
 - For streaming, ML features, APIs, and integration choices, see
-  [Data Platform - Streaming and Real-time](../09_STREAMING_REALTIME.md),
-  [Data Platform - Feature Store and ML](../10_FEATURE_STORE_ML.md),
-  [Data Platform - Data APIs and Sharing](../11_DATA_APIS_SHARING.md), and
-  [Data Platform - Integration Recommendations](../12_INTEGRATION_RECOMMENDATIONS.md).
+  [Data Platform - Streaming and Real-time](09_STREAMING_REALTIME.md),
+  [Data Platform - Feature Store and ML](10_FEATURE_STORE_ML.md),
+  [Data Platform - Data APIs and Sharing](11_DATA_APIS_SHARING.md), and
+  [Data Platform - Integration Recommendations](12_INTEGRATION_RECOMMENDATIONS.md).
 
+---
 ## Contents
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
-- [Goals and Non-Goals](02_GOALS_AND_NON_GOALS.md)
+- [Goals and Non-Goals](#goals-and-non-goals)
 
-- [Reader Paths - Fast Track](03_READER_PATHS_FAST_TRACK.md)
+- [Reader Paths - Fast Track](#reader-paths---fast-track)
 
-- [Terminology Alignment](04_TERMINOLOGY_ALIGNMENT.md)
+- [Terminology Alignment](#terminology-alignment)
 
-- [Runtime Semantics Alignment](05_RUNTIME_SEMANTICS_ALIGNMENT.md)
+- [Runtime Semantics Alignment](#runtime-semantics-alignment)
 
-- [First Principles](06_FIRST_PRINCIPLES.md)
+- [First Principles](#first-principles)
 
-- [Dao -> Fa -> Shu -> Yong Map](07_DAO_FA_SHU_YONG_MAP.md)
+- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
 
-- [Foundations and Constraints](08_FOUNDATIONS_AND_CONSTRAINTS.md)
+- [Foundations and Constraints](#foundations-and-constraints)
 
-- [Optimal Balance - Under Constraints](09_OPTIMAL_BALANCE_UNDER_CONSTRAINTS.md)
+- [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
 **Continued**:
 
-- [Integration Strategy](10_INTEGRATION_STRATEGY.md)
-- [Data Platform Positioning](11_DATA_PLATFORM_POSITIONING.md)
-- [Platform Essentials (MECE)](11_DATA_PLATFORM_POSITIONING.md#platform-essentials-mece)
+- [Integration Strategy](#integration-strategy)
+- [Data Platform Positioning](#data-platform-positioning)
+- [Platform Essentials (MECE)](#platform-essentials-mece)
 - [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
-  Yong)](12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
-- [Unified Substrate (Shared Contracts)](13_UNIFIED_SUBSTRATE_SHARED_CONTRACTS.md)
-- [Ultimate Form - End-State Architecture](14_ULTIMATE_FORM_END_STATE_ARCHITECTURE.md)
+  Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
+- [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
+- [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
 - [Evolution Path - From Data Platform to Multi-Scenario
-  Fabric](15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
+  Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
 - [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
-- [BI and Consumption](17_BI_AND_CONSUMPTION.md)
-- [Capability Coverage (Minimum)](18_CAPABILITY_COVERAGE_MINIMUM.md)
-- [Capability Map (Full)](19_CAPABILITY_MAP_FULL.md)
-- [Platform Architecture - Overview](20_PLATFORM_ARCHITECTURE_OVERVIEW.md)
+  Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
+- [BI and Consumption](#bi-and-consumption)
+- [Capability Coverage (Minimum)](#capability-coverage-minimum)
+- [Capability Map (Full)](#capability-map-full)
+- [Platform Architecture - Overview](#platform-architecture---overview)
 
 **Continued**:
 
-- [Architecture Overview](21_ARCHITECTURE_OVERVIEW.md)
-- [Extensibility Contract](22_EXTENSIBILITY_CONTRACT.md)
-- [Resolved Questions - Logic](23_RESOLVED_QUESTIONS_LOGIC.md)
+- [Architecture Overview](#architecture-overview)
+- [Extensibility Contract](#extensibility-contract)
+- [Resolved Questions - Logic](#resolved-questions---logic)
 
+---
 ## Goals and Non-Goals
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 | Type      | Items                                                                                                                                                                                                                                     |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages |
 | Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines  |
 
+---
 ## Reader Paths - Fast Track
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
 
@@ -390,11 +414,12 @@ end
  R4 --> D3["Runtime Alignment"]
 ```
 
+---
 ## Terminology Alignment
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 | Term                          | Meaning                                                                | Used in                        |
 | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------ |
@@ -407,13 +432,14 @@ end
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
+---
 ## Runtime Semantics Alignment
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 - Result carries business failures; exceptions carry platform failures (ADR-023/ADR-028).
 
@@ -427,11 +453,12 @@ end
 
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
+---
 ## First Principles
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 1. The core is small, stable, and deterministic. Everything else is an extension.
 1. Boundaries are explicit. Business errors live in Result; platform errors are exceptions.
@@ -440,11 +467,12 @@ end
 1. Integrations are adapters. Optional dependencies never pollute the core.
 1. Observability and governance are first-class, not afterthoughts.
 
+---
 ## Dao -> Fa -> Shu -> Yong Map
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Bind first principles to the data platform reference scenario.
 
@@ -480,15 +508,16 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [Full Picture and Progress Control](../../../../planning/00/04_FULL_PICTURE_PROGRESS.md) for
+- See [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) for
   the
   full map.
 
+---
 ## Foundations and Constraints
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 Principles:
 
@@ -512,11 +541,12 @@ Constraints:
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
 
+---
 ## Optimal Balance - Under Constraints
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 | Tension                         | Decision                                          | Rationale                              |
 | ------------------------------- | ------------------------------------------------- | -------------------------------------- |
@@ -527,11 +557,12 @@ Constraints:
 | Integration breadth vs coupling | Adapter per domain                                | Decoupled upgrades and minimal lock-in |
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
 
+---
 ## Integration Strategy
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 Goal: integrate broadly without coupling core to vendor runtimes.
 
@@ -542,6 +573,7 @@ Key takeaways:
 - Metadata is the contract that keeps integrations coherent.
 - Data platform remains the reference scenario for the shared substrate.
 
+---
 ## Integration Surface Matrix
 
 | Domain              | Examples                                                                                           | Integration Surface             | Notes                       |
@@ -574,11 +606,12 @@ Patterns:
 - Schema adapters for versioning and compatibility.
 - Governance adapters for access control and redaction.
 
+---
 ## Data Platform Positioning
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Define the platform boundary, services, and operating model.
 
@@ -595,6 +628,7 @@ Platform scope and boundary:
 - Adapters provide orchestration, governance, observability, and compute integration.
 - Scheduling, storage, and compute remain delegated to existing systems.
 
+---
 ## Platform Service Map
 
 | Layer         | Service        | Responsibility                    | Extension                                          |
@@ -648,11 +682,12 @@ Key takeaways:
 | Developer experience    | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion   | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
+---
 ## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
 
@@ -663,6 +698,7 @@ Key takeaways:
   orchestration).
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
+---
 ## Scenario Map (Condensed)
 
 **Data platform (reference)**:
@@ -700,11 +736,12 @@ Key takeaways:
 - Shu: vector store adapters, LLM clients, MCP integrations.
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
 
+---
 ## Unified Substrate (Shared Contracts)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Re-state the common base after scenario expansion.
 
@@ -717,11 +754,12 @@ Shared contracts (SSOT):
 - **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
 - **Adapter parity**: local run semantics match orchestration exports.
 
+---
 ## Ultimate Form - End-State Architecture
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Describe the target architecture in a single, unified statement.
 
@@ -741,11 +779,12 @@ Operational characteristics:
 - Observability is data-first (events, lineage, quality signals).
 - Release and promotion gates are policy-driven and automated.
 
+---
 ## Evolution Path - From Data Platform to Multi-Scenario Fabric
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Show how the platform evolves without rewriting the kernel.
 
@@ -763,11 +802,12 @@ Notes:
 - This is additive: each phase builds on the previous without changing core semantics.
 - The quant platform roadmap below is the concrete instantiation of phase 2+.
 
+---
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Provide a strict priority plan for minute-frequency quant workloads with PIT as a hard
 > constraint.
@@ -790,6 +830,7 @@ flowchart LR
 
 Legend: Sources = RDBMS/Redis/Kafka/FTP/S3/OSS/files. Downstream = BI/API/files.
 
+---
 ## Stage Priorities
 
 | Stage | Focus                             | Scope (what must exist)                                                                                                                                                                                                                                                                     | Exit Criteria                                                                                                     |
@@ -822,7 +863,7 @@ Notes:
 
 | Stage | Evidence anchor (examples)                                                                                                                                                                                                                                           | Verification                                                                                        |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../../../reference/05_RUNBOOK_REGISTRY.md)                                                 |
+| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../reference/05_RUNBOOK_REGISTRY.md)                                                 |
 | 1     | `examples/cdc_and_pit/cdc_to_pit.py`, `examples/cdc_and_pit/binlog_realtime.py`, `examples/data_fusion/multi_source_pit.py`, `examples/advanced_production/monitoring.py`                                                                                            | `tests/integration/data_platform/test_data_platform_examples.py` (stage1 + CDC/PIT)                 |
 | 2     | `examples/advanced_production/governance.py`                                                                                                                                                                                                                         | `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`    |
 | 3     | `examples/advanced_production/streaming.py`                                                                                                                                                                                                                          | `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`     |
@@ -832,11 +873,12 @@ Notes:
 Local evidence artifact:
 `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
+---
 ## BI and Consumption
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Make BI a first-class consumer without coupling the core to BI vendors.
 
@@ -846,14 +888,15 @@ Key takeaways:
 - Semantic models live in external services and are integrated via adapters.
 - Lineage, quality, and governance remain dataset-centric.
 
-See [Data Platform - BI and Consumption](../../08_BI_CONSUMPTION.md) for the full BI/semantic layer
+See [Data Platform - BI and Consumption](08_BI_CONSUMPTION.md) for the full BI/semantic layer
 contract.
 
+---
 ## Capability Coverage (Minimum)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Confirm platform completeness without over-designing details.
 
@@ -869,11 +912,12 @@ contract.
 | Feature store + ML pipelines | 10_FEATURE_STORE_ML.md                          | adapters |
 | Data APIs + sharing          | 11_DATA_APIS_SHARING.md                         | adapters |
 
+---
 ## Capability Map (Full)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Show complete platform capabilities without over-designing internals.
 
@@ -901,10 +945,11 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [Data Platform - Integration Recommendations](../../12_INTEGRATION_RECOMMENDATIONS.md) for
+- See [Data Platform - Integration Recommendations](12_INTEGRATION_RECOMMENDATIONS.md) for
   practical
   integration options.
 
+---
 ## Operating Model
 
 | Mode             | Owner       | Delivery            |
@@ -918,11 +963,12 @@ Notes:
 - The platform owns runtime policy and secrets.
 - Users own scripts and metadata within policy bounds.
 
+---
 ## Platform Architecture - Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Show the platform boundary and runtime dependencies.
 
@@ -989,11 +1035,12 @@ Notes:
 - Runtime systems execute and store data.
 - Adapters bridge both.
 
+---
 ## Architecture Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 Key takeaways:
 
@@ -1048,11 +1095,12 @@ graph LR
  class Comp,Inj layer1
 ```
 
+---
 ## Extensibility Contract
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Enable infinite integrations without changing core semantics.
 
@@ -1069,11 +1117,12 @@ Rules:
 - Metadata schemas evolve with backward-compatible defaults.
 - Optional dependencies load at extension boundaries.
 
+---
 ## Resolved Questions - Logic
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](#data-platform---overview)
 
 > **Goal**: Provide clear decisions based on constraints and first principles.
 
@@ -1100,6 +1149,7 @@ Notes:
 - `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines (for example, Dragonfly)
   are valid drop-in options.
 
+---
 ## Data Platform - Overview
 
 - **Last Updated**: 2026-03-01
@@ -1126,7 +1176,7 @@ Notes:
 >
 > - SSOT: `di_effect_data/pkgdata/policy/registry.toml` (policy registry).
 > - Policy DSL - Metadata Keys in
->   [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)
+>   [Policy DSL - Metadata Keys](90_APPENDIX.md#policy-dsl---metadata-keys)
 >   is the documentation mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team`
@@ -1136,42 +1186,43 @@ Notes:
 > **Execution protocol**:
 >
 > - Spec/Plan/Runner architecture and 00_04 coverage live in
->   [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md).
+>   [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md).
 
-- **Index**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Data Platform Guide](README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 
 
+---
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](02_OVERVIEW/01_CONTENTS.md)
-- [Goals and Non-Goals](02_OVERVIEW/02_GOALS_AND_NON_GOALS.md)
-- [Reader Paths - Fast Track](02_OVERVIEW/03_READER_PATHS_FAST_TRACK.md)
-- [Terminology Alignment](02_OVERVIEW/04_TERMINOLOGY_ALIGNMENT.md)
-- [Runtime Semantics Alignment](02_OVERVIEW/05_RUNTIME_SEMANTICS_ALIGNMENT.md)
-- [First Principles](02_OVERVIEW/06_FIRST_PRINCIPLES.md)
-- [Dao -> Fa -> Shu -> Yong Map](02_OVERVIEW/07_DAO_FA_SHU_YONG_MAP.md)
-- [Foundations and Constraints](02_OVERVIEW/08_FOUNDATIONS_AND_CONSTRAINTS.md)
-- [Optimal Balance - Under Constraints](02_OVERVIEW/09_OPTIMAL_BALANCE_UNDER_CONSTRAINTS.md)
-- [Integration Strategy](02_OVERVIEW/10_INTEGRATION_STRATEGY.md)
-- [Data Platform Positioning](02_OVERVIEW/11_DATA_PLATFORM_POSITIONING.md)
+- [Contents](#contents-1)
+- [Goals and Non-Goals](#goals-and-non-goals)
+- [Reader Paths - Fast Track](#reader-paths---fast-track)
+- [Terminology Alignment](#terminology-alignment)
+- [Runtime Semantics Alignment](#runtime-semantics-alignment)
+- [First Principles](#first-principles)
+- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
+- [Foundations and Constraints](#foundations-and-constraints)
+- [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
+- [Integration Strategy](#integration-strategy)
+- [Data Platform Positioning](#data-platform-positioning)
 - [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
-  Yong)](02_OVERVIEW/12_CROSS_SCENARIO_CONVERGENCE_DAO_FA_SHU_YONG.md)
-- [Unified Substrate (Shared Contracts)](02_OVERVIEW/13_UNIFIED_SUBSTRATE_SHARED_CONTRACTS.md)
-- [Ultimate Form - End-State Architecture](02_OVERVIEW/14_ULTIMATE_FORM_END_STATE_ARCHITECTURE.md)
+  Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
+- [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
+- [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
 - [Evolution Path - From Data Platform to Multi-Scenario
-  Fabric](02_OVERVIEW/15_EVOLUTION_PATH_FROM_DATA_PLATFORM_TO_MULTI_SCENARIO_FABRIC.md)
+  Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
 - [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)
-- [BI and Consumption](02_OVERVIEW/17_BI_AND_CONSUMPTION.md)
-- [Capability Coverage (Minimum)](02_OVERVIEW/18_CAPABILITY_COVERAGE_MINIMUM.md)
-- [Capability Map (Full)](02_OVERVIEW/19_CAPABILITY_MAP_FULL.md)
-- [Platform Architecture - Overview](02_OVERVIEW/20_PLATFORM_ARCHITECTURE_OVERVIEW.md)
-- [Architecture Overview](02_OVERVIEW/21_ARCHITECTURE_OVERVIEW.md)
-- [Extensibility Contract](02_OVERVIEW/22_EXTENSIBILITY_CONTRACT.md)
-- [Resolved Questions - Logic](02_OVERVIEW/23_RESOLVED_QUESTIONS_LOGIC.md)
+  Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
+- [BI and Consumption](#bi-and-consumption)
+- [Capability Coverage (Minimum)](#capability-coverage-minimum)
+- [Capability Map (Full)](#capability-map-full)
+- [Platform Architecture - Overview](#platform-architecture---overview)
+- [Architecture Overview](#architecture-overview)
+- [Extensibility Contract](#extensibility-contract)
+- [Resolved Questions - Logic](#resolved-questions---logic)
 
 For cross-links and navigation, use the section index above.

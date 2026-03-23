@@ -11,30 +11,31 @@
 
 ## Section Index
 
-This document is split into focused sections:
+Use the section index below; this guide is maintained as a single aggregate document.
 
-- [Overview](02_MIGRATION_GUIDE/01_OVERVIEW.md)
-- [Core migration deltas (0.3+)](02_MIGRATION_GUIDE/02_CORE_MIGRATION_DELTAS_0_3.md)
-- [Migrating from dependency-injector](02_MIGRATION_GUIDE/03_MIGRATING_FROM_DEPENDENCY_INJECTOR.md)
-- [Migrating from injector](02_MIGRATION_GUIDE/04_MIGRATING_FROM_INJECTOR.md)
-- [Migrating from pinject](02_MIGRATION_GUIDE/05_MIGRATING_FROM_PINJECT.md)
-- [Feature Comparison](02_MIGRATION_GUIDE/06_FEATURE_COMPARISON.md)
-- [Advanced Migration](02_MIGRATION_GUIDE/07_ADVANCED_MIGRATION.md)
-- [FAQ](02_MIGRATION_GUIDE/08_FAQ.md)
-- [Migration Strategy](02_MIGRATION_GUIDE/09_MIGRATION_STRATEGY.md)
-- [Enterprise Rollout Template](02_MIGRATION_GUIDE/10_ENTERPRISE_ROLLOUT_TEMPLATE.md)
-- [Best Practices](02_MIGRATION_GUIDE/11_BEST_PRACTICES.md)
-- [Troubleshooting](02_MIGRATION_GUIDE/12_TROUBLESHOOTING.md)
-- [Next Steps](02_MIGRATION_GUIDE/13_NEXT_STEPS.md)
-- [Get Help](02_MIGRATION_GUIDE/14_GET_HELP.md)
+- [Overview](#overview)
+- [Core migration deltas (0.3+)](#core-migration-deltas-03)
+- [Migrating from dependency-injector](#migrating-from-dependency-injector)
+- [Migrating from injector](#migrating-from-injector)
+- [Migrating from pinject](#migrating-from-pinject)
+- [Feature Comparison](#feature-comparison)
+- [Advanced Migration](#advanced-migration)
+- [FAQ](#faq)
+- [Migration Strategy](#migration-strategy)
+- [Enterprise Rollout Template](#enterprise-rollout-template)
+- [Best Practices](#best-practices)
+- [Troubleshooting](#troubleshooting)
+- [Next Steps](#next-steps)
+- [Get Help](#get-help)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
 This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three
 popular frameworks:
@@ -43,6 +44,7 @@ popular frameworks:
 1. **injector** - Google-style DI
 1. **pinject** - Pinterest's lightweight DI framework
 
+---
 ## Why di-effect-core?
 
 - **Type safety**: Full RUN-90 support
@@ -55,13 +57,14 @@ popular frameworks:
 registration explicit. See guides/usage/03_ENTERPRISE_POSITIONING.md Section 9 and
 guides/usage/01_CODE_EXAMPLES.md Section 11.
 
+---
 ## Core migration deltas (0.3+)
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
 
@@ -82,12 +85,14 @@ guides/usage/01_CODE_EXAMPLES.md Section 11.
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
   them to `load_config_file()`/`load_config()`.
 
+---
 ## Migrating from dependency-injector
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Basic registration
 
 **dependency-injector**:
@@ -331,12 +336,14 @@ with open("config.yml") as f:
 - [ ] Move configuration management to a separate module
 - [ ] Update tests
 
+---
 ## Migrating from injector
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Basic registration (continued)
 
 **injector**:
@@ -531,12 +538,14 @@ di.register(
 - [ ] Update get() calls to resolve()
 - [ ] Test DI behavior
 
+---
 ## Migrating from pinject
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Basic binding
 
 **pinject**:
@@ -626,11 +635,12 @@ service = di.resolve(UserService)
 - [ ] Replace provide() with resolve()
 - [ ] Add type annotations (required by di-effect-core)
 
+---
 ## Feature Comparison
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
 | Feature                  | dependency-injector | injector    | pinject | **di-effect-core**                            |
 | ------------------------ | ------------------- | ----------- | ------- | --------------------------------------------- |
@@ -643,12 +653,14 @@ service = di.resolve(UserService)
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
 | Community support        | Large               | Medium      | Small   | New framework                                 |
 
+---
 ## Advanced Migration
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Async Support
 
 **Existing frameworks**: typically no async DI support
@@ -792,12 +804,14 @@ for t in threads:
     t.join()
 ```
 
+---
 ## FAQ
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Q: Do I have to use Effect?
 
 **A**: No. Effect is optional. You can use only Injector, similar to other DI frameworks:
@@ -896,12 +910,14 @@ Recommended staged migration:
 1. Migrate prior modules gradually
 1. Run both frameworks in parallel for a while
 
+---
 ## Migration Strategy
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Progressive Migration - recommended
 
 ```python
@@ -934,14 +950,16 @@ Only for:
 - Meets SSOT coverage targets (line >=95%, branch >=90%, critical paths 100%)
 - Can tolerate short interruptions
 
+---
 ## Enterprise Rollout Template
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
 Use this template for production migrations. Maintain one copy per service or program.
 
+---
 ## Template Fields
 
 | Field          | Description                          | Example                           |
@@ -969,12 +987,14 @@ Notes:
 - Use RUN-70 and RUN-71 as the minimum proof gates for cutover.
 - Capture a rollback script and validated restore steps before Phase 2.
 
+---
 ## Best Practices
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Use type annotations
 
 ```python
@@ -1147,12 +1167,14 @@ def test_user_service() -> Any:
     # Then migrate production code
 ```
 
+---
 ## Troubleshooting
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
+---
 ## Issue: DependencyNotFoundError
 
 ```python
@@ -1222,11 +1244,12 @@ def get_user_typed(user_id: int, service: UserService) -> User:
     return service.get_user(user_id)
 ```
 
+---
 ## Next Steps
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
 After migration, explore advanced features:
 
@@ -1238,24 +1261,25 @@ After migration, explore advanced features:
 
 See:
 
-- [Compilation Optimization and Caching](../../../core/04/01_COMPILATION_CACHE.md)
-- [Implementation Guide](../../../core/05/01_IMPLEMENTATION_GUIDE.md)
+- [Lifecycle and Diagnostics](../../core/04_LIFECYCLE_AND_DIAGNOSTICS.md)
+- [Implementation Roadmap](../../core/05_IMPLEMENTATION_ROADMAP.md)
 
+---
 ## Get Help
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [DI+Effect Framework Migration Guide](../02_MIGRATION_GUIDE.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](02_MIGRATION_GUIDE.md)
 
-- **Docs**: [Quick Start Guide](../../../core/00/01_QUICK_START.md)
+- **Docs**: [Framework Overview](../../core/00_FRAMEWORK_OVERVIEW.md)
 
-- **API reference**: [Core Type System Specification](../../../core/02/01_CORE_TYPES_SPEC.md)
+- **API reference**: [Type System](../../core/02_TYPE_SYSTEM.md)
 
 - **Implementation details**:
 
-  [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+  [Implementation Reference](../../core/03_IMPLEMENTATION_REFERENCE.md)
 
 - **Issue tracking**: GitHub Issues (to be created)
 

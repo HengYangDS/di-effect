@@ -1,7 +1,7 @@
 # Getting Started
 
 - **Last Updated**: 2026-03-03
-- **Reference map**: [Docs Index](README.md)
+- **Reference map**: [Docs Index](../README.md)
 
 One-page setup for a new contributor cloning the repository on a clean machine.
 
@@ -12,7 +12,7 @@ One-page setup for a new contributor cloning the repository on a clean machine.
 - Git (for clone/pull/push)
 - Python 3.12 (recommended default dev version)
 - `uv` (recommended) or `pip + venv`
-- Node.js major version from [`.node-version`](../.node-version) when running doc/schema checks
+- Node.js major version from [`.node-version`](../../.node-version) when running doc/schema checks
 
 ---
 
@@ -134,11 +134,11 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 ## 9) Cross-Environment Reproducibility Notes
 
 - Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
-- Keep Node major aligned with [`.node-version`](../.node-version) for Mermaid/Spectral checks.
+- Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
 - Keep local overrides in untracked file `.config/env/integration/.env.integration.local`.
 - Keep local overrides in untracked file `.config/env/tools/.env.tools.local`.
 
 For full command catalog and advanced workflows, see:
 
-- [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
-- [Environment Setup Runbook](ssot/guides/reference/runbooks/01_ENVIRONMENT_SETUP.md)
+- [Runbook Registry](../ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+- [Environment Setup Runbook](../ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-environment-setup)

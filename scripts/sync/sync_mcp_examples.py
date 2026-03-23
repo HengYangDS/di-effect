@@ -22,9 +22,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
-from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -45,26 +45,25 @@ PLACEHOLDER_SAMPLE_VALUES = {
     'MCP_PYTHON': '<MCP_PYTHON_EXECUTABLE>',
     'PATHSEP': ';',
     'REPO_PYTHONPATH': '<REPO_PYTHONPATH>',
+    'SKILLS_DIR': '<REPO_ROOT>/skills',
+    'MEMORY_DB_PATH': '<REPO_ROOT>/var/tools/mcp/memory/memory.db',
     'CONTEXT7_API_KEY': 'replace_with_context7_api_key',
     'GITHUB_PERSONAL_ACCESS_TOKEN': 'replace_with_github_pat',
     'DATABASE_URL': 'postgresql://localhost:5432/ai_memory',
     'REDIS_URL': 'redis://localhost:6379/0',
-    'MEMORY_DB_PATH': '<MEMORY_DB_PATH>',
-    'SKILLS_DIR': '<SKILLS_DIR>',
-    'MYSQL_CONNECTION_STRING': 'localhost:3306/analytics',
-    'MYSQL_USER': 'readonly_user',
-    'MYSQL_PASSWORD': 'readonly_password',
-    'MSSQL_SERVER_NAME': 'localhost',
-    'MSSQL_DATABASE_NAME': 'analytics',
-    'MSSQL_AUTH_MODE': 'sql',
-    'MSSQL_USERNAME': 'readonly_user',
-    'MSSQL_PASSWORD': 'readonly_password',
-    'DUCKDB_PATH': '<DUCKDB_PATH>',
+    'DI_EFFECT_IT_MYSQL_CONNECTION_STRING': 'mysql:3306/app_db',
+    'DI_EFFECT_IT_MYSQL_USER': 'user',
+    'DI_EFFECT_IT_MYSQL_PASSWORD': '__SET_ME__',
+    'DI_EFFECT_IT_MSSQL_SERVER_NAME': 'mssql,1433',
+    'DI_EFFECT_IT_MSSQL_DATABASE_NAME': 'db',
+    'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE': 'sql',
+    'DI_EFFECT_IT_MSSQL_USERNAME': 'user',
+    'DI_EFFECT_IT_MSSQL_PASSWORD': '__SET_ME__',
+    'DI_EFFECT_IT_DUCKDB_PATH': '<REPO_ROOT>/var/data/duckdb/warehouse.duckdb',
     'MOTHERDUCK_TOKEN': 'replace_with_motherduck_token',
     'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
     'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
 }
-TOOLS_ENV_DRIVEN_SAMPLE_KEYS = ('YOUTRACK_MCP_URL',)
 
 # ============================================================================
 # CLI
@@ -325,18 +324,25 @@ def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str
 def _build_placeholder_sample_values(root: Path) -> Dict[str, str]:
     """Build stable placeholder sample values with env-template-derived overrides."""
     values = dict(PLACEHOLDER_SAMPLE_VALUES)
-    env_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
-    if not env_path.is_file():
-        return values
     try:
-        env_values = load_env_file(env_path)
+        env_values = load_repo_example_template_env_values(root)
     except Exception:  # noqa: BLE001 - sample rendering fallback only
         return values
-    for key in TOOLS_ENV_DRIVEN_SAMPLE_KEYS:
-        value = str(env_values.get(key) or '').strip()
-        if value:
-            values[key] = value
+    for key, value in env_values.items():
+        values[key] = _normalize_example_value(value, root=root)
     return values
+
+
+def _normalize_example_value(value: str, *, root: Path) -> str:
+    """Normalize one env-derived example value and rewrite repo-absolute paths."""
+    normalized = str(value).replace('\\', '/')
+    root_prefix = str(root.resolve()).replace('\\', '/').rstrip('/')
+    if normalized == root_prefix:
+        return '<REPO_ROOT>'
+    prefix = root_prefix + '/'
+    if normalized.startswith(prefix):
+        return '<REPO_ROOT>/' + normalized[len(prefix) :]
+    return normalized
 
 
 def _read_optional_text(path: Path) -> str:

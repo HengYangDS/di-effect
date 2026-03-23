@@ -1,0 +1,87 @@
+[metadata]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-23"
+description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
+
+[[collection]]
+id = "getting-started"
+label = "Getting Started"
+description = "New user onboarding path"
+entries = [
+  "docs/onboarding/getting-started.md",
+  "docs/onboarding/contributing.md",
+  "docs/ssot/core/README.md",
+]
+
+[[collection]]
+id = "architecture"
+label = "Architecture"
+description = "Core architecture and design documents"
+entries = [
+  "docs/ssot/core/00_FRAMEWORK_OVERVIEW.md",
+  "docs/ssot/core/01_ARCHITECTURE_LAYERS.md",
+  "docs/ssot/core/02_TYPE_SYSTEM.md",
+  "docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md",
+  "docs/ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md",
+]
+
+[[collection]]
+id = "data-platform"
+label = "Data Platform"
+description = "Data platform guides and operations"
+entries = [
+  "docs/ssot/guides/data-platform/README.md",
+]
+
+[[collection]]
+id = "operations"
+label = "Operations"
+description = "CI, deployment, control plane, and runtime operations"
+entries = [
+  "docs/operations/ci-contract.md",
+  "docs/operations/ci-checklist.md",
+  "docs/operations/agentic-workspace.md",
+]
+
+[[collection]]
+id = "decisions"
+label = "Decisions"
+description = "Architecture Decision Records and project decisions"
+entries = [
+  "docs/ssot/adr/README.md",
+  "docs/ssot/dec/README.md",
+]
+
+[[collection]]
+id = "agent"
+label = "Agent Operating Model"
+description = "Agent protocols, coordination, and team model"
+entries = [
+  "rules/agents/AGENTS.md",
+  "rules/agents/COORDINATION.md",
+  "rules/agents/AUTONOMY.md",
+  "docs/ssot/guides/reference/23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL.md",
+]
+
+[[collection]]
+id = "openspec"
+label = "OpenSpec"
+description = "Spec-driven development workflow and artifacts"
+entries = [
+  "docs/ssot/guides/reference/12_SPEC_WORKFLOW.md",
+  "openspec/specs/governance/spec.md",
+  "openspec/specs/architecture/spec.md",
+  "openspec/specs/quality/spec.md",
+  "openspec/specs/agentic/spec.md",
+]
+
+[[collection]]
+id = "docos"
+label = "Documentation System"
+description = "DocOS design, operating model, and adoption"
+entries = [
+  "docs/ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md",
+  "docs/ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md",
+  "docs/operations/blueprint/03_DOCOS_DESIGN.md",
+]

@@ -12,34 +12,35 @@
 
 This document is split into focused sections:
 
-- [Core Concepts - 30-Second Version](02_DEVELOPER_CHEATSHEET/01_CORE_CONCEPTS_30_SECOND_VERSION.md)
-- [Module Imports](02_DEVELOPER_CHEATSHEET/02_MODULE_IMPORTS.md)
-- [Module Layout Quick Rules](02_DEVELOPER_CHEATSHEET/03_MODULE_LAYOUT_QUICK_RULES.md)
-- [Common Patterns](02_DEVELOPER_CHEATSHEET/04_COMMON_PATTERNS.md)
-- [CLI Troubleshooting](02_DEVELOPER_CHEATSHEET/05_CLI_TROUBLESHOOTING.md)
+- [Core Concepts - 30-Second Version](#core-concepts---30-second-version)
+- [Module Imports](#module-imports)
+- [Module Layout Quick Rules](#module-layout-quick-rules)
+- [Common Patterns](#common-patterns)
+- [CLI Troubleshooting](#cli-troubleshooting)
 - [App-Layer Minimization - Quick
-  Picks](02_DEVELOPER_CHEATSHEET/06_APP_LAYER_MINIMIZATION_QUICK_PICKS.md)
-- [Testing Patterns](02_DEVELOPER_CHEATSHEET/07_TESTING_PATTERNS.md)
-- [Integration Test Environment](02_DEVELOPER_CHEATSHEET/08_INTEGRATION_TEST_ENVIRONMENT.md)
-- [Debugging Tips](02_DEVELOPER_CHEATSHEET/09_DEBUGGING_TIPS.md)
-- [Performance Tuning](02_DEVELOPER_CHEATSHEET/10_PERFORMANCE_TUNING.md)
-- [Concurrency Safety](02_DEVELOPER_CHEATSHEET/11_CONCURRENCY_SAFETY.md)
-- [ADR Quick Index](02_DEVELOPER_CHEATSHEET/12_ADR_QUICK_INDEX.md)
+  Picks](#app-layer-minimization---quick-picks)
+- [Testing Patterns](#testing-patterns)
+- [Integration Test Environment](#integration-test-environment)
+- [Debugging Tips](#debugging-tips)
+- [Performance Tuning](#performance-tuning)
+- [Concurrency Safety](#concurrency-safety)
+- [ADR Quick Index](#adr-quick-index)
 - [Documentation Consistency Checks - when updating ADR/core
-  docs](02_DEVELOPER_CHEATSHEET/13_DOCUMENTATION_CONSISTENCY_CHECKS_WHEN_UPDATING_ADR_CORE_DOCS.md)
+  docs](#documentation-consistency-checks---when-updating-adrcore-docs)
 - [Package Metadata Checks - when updating
-  pyproject.toml](02_DEVELOPER_CHEATSHEET/14_PACKAGE_METADATA_CHECKS_WHEN_UPDATING_PYPROJECT_TOML.md)
-- [Common Pitfalls](02_DEVELOPER_CHEATSHEET/15_COMMON_PITFALLS.md)
-- [Coding Conventions](02_DEVELOPER_CHEATSHEET/16_CODING_CONVENTIONS.md)
-- [Quick Links](02_DEVELOPER_CHEATSHEET/17_QUICK_LINKS.md)
+  pyproject.toml](#package-metadata-checks---when-updating-pyprojecttoml)
+- [Common Pitfalls](#common-pitfalls)
+- [Coding Conventions](#coding-conventions)
+- [Quick Links](#quick-links)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Core Concepts - 30-Second Version
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 ```python
 from di_effect_core.result.base import Result
@@ -74,11 +75,12 @@ injector.register(Databasee, lambda: Databasee())
 db = injector.resolve(Databasee)
 ```
 
+---
 ## Module Imports
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 ```python
 ## Exceptions
@@ -122,13 +124,14 @@ _imports = (
 )
 ```
 
+---
 ## Module Layout Quick Rules
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-02
 
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
   `rules/lint/module_layout.schema.json`.
@@ -195,6 +198,7 @@ _imports = (
 
 - Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
 
+---
 ## Script/Example Skeleton
 
 ```python
@@ -229,12 +233,14 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
+---
 ## Common Patterns
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Register Dependencies
 
 ```python
@@ -343,20 +349,21 @@ class B:
         self.a = a
 ```
 
+---
 ## CLI Troubleshooting
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 - Config precedence: CLI options > env vars > config file > defaults.
 
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
-  [Runbook Registry](../05_RUNBOOK_REGISTRY.md).
+  [Runbook Registry](05_RUNBOOK_REGISTRY.md).
 
-- Reference: [CLI Config Precedence](../08_CLI_CONFIG_PRECEDENCE.md).
+- Reference: [CLI Config Precedence](08_CLI_CONFIG_PRECEDENCE.md).
 
 - Template:
   `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
@@ -386,11 +393,12 @@ class B:
 
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
+---
 ## App-Layer Minimization - Quick Picks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 **SSOT**: guides/usage/03_ENTERPRISE_POSITIONING.md Section 9
 
@@ -419,12 +427,14 @@ class B:
 - **Spec order**: merge base -> env -> test explicitly; use override=True for conflicts.
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
 
+---
 ## Testing Patterns
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Unit Test
 
 ```python
@@ -498,11 +508,12 @@ def test_not_found() -> Any:
     assert "suggestions" in exc.value.context
 ```
 
+---
 ## Integration Test Environment
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 Integration tests and smoke scripts always run. By default they use deterministic stubs; set
 `DI_EFFECT_IT_REAL=1` and provide env vars to enable real connectors.
@@ -532,17 +543,19 @@ Notes:
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
 - See `.config/env/integration/.env.integration.example` for a template; RUN-41 in
-  [Runbook Registry](../05_RUNBOOK_REGISTRY.md) reads
+  [Runbook Registry](05_RUNBOOK_REGISTRY.md) reads
   `.config/env/integration/.env.integration.local` when present.
-- Use RUN-40 in [Runbook Registry](../05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to
+- Use RUN-40 in [Runbook Registry](05_RUNBOOK_REGISTRY.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
+---
 ## Debugging Tips
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Inspect Dependency Graph
 
 ```python
@@ -600,12 +613,14 @@ except DependencyNotFoundError as e:
     # Output: Did you mean: ['Databasee']
 ```
 
+---
 ## Performance Tuning
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Use Caches
 
 ```python
@@ -690,12 +705,14 @@ async def run_request() -> Any:
     result.fold(lambda error: None, lambda value: None)
 ```
 
+---
 ## Concurrency Safety
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Single-threaded - default
 
 ```python
@@ -743,11 +760,12 @@ async_injector = AsyncInjector()
 result = await async_injector.run(handler)
 ```
 
+---
 ## ADR Quick Index
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 | ADR | Decision                    | Code Surface                         |
 | --- | --------------------------- | ------------------------------------ |
@@ -761,13 +779,14 @@ result = await async_injector.run(handler)
 | 013 | Progressive compilation     | `registry._version`                  |
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
+---
 ## Documentation Consistency Checks - when updating ADR/core docs
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 - Result type order is always `Result[E, T]`
 
@@ -777,13 +796,14 @@ result = await async_injector.run(handler)
 
 - SSOT metadata block is required after H1 (SSOT-26 in `05_RUNBOOK_REGISTRY.md`)
 
+---
 ## Package Metadata Checks - when updating pyproject.toml
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 - SSOT policy: `07_PACKAGE_METADATA_POLICY.md`
 
@@ -791,12 +811,14 @@ result = await async_injector.run(handler)
 
 - Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `05_RUNBOOK_REGISTRY.md`)
 
+---
 ## Common Pitfalls
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Incorrect flat_map Return Type
 
 ```python
@@ -877,12 +899,14 @@ async def run_request_flow() -> Any:
         await service.do_something()
 ```
 
+---
 ## Coding Conventions
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
+---
 ## Naming
 
 ```python
@@ -942,22 +966,23 @@ Rules of thumb:
 - Signature-level docstring lint (pydoclint) targets `packages/` only; scripts/tools/examples use
   module layout enforcement for presence and private multi-line reasons.
 
+---
 ## Quick Links
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Developer Cheat Sheet](../02_DEVELOPER_CHEATSHEET.md)
+- **Reference map**: [Developer Cheat Sheet](02_DEVELOPER_CHEATSHEET.md)
 
 - **Docs**: [Guides Index](../../README.md)
 
-- **API reference**: [Quick Start Guide](../../../core/00/01_QUICK_START.md)
+- **API reference**: [Quick Start Guide](../../core/00_FRAMEWORK_OVERVIEW.md#00-quick-start)
 
 - **Implementation**:
 
-  [Core Type Implementation](../../../core/03/01_CORE_TYPES_IMPLEMENTATION.md)
+  [Core Type Implementation](../../core/03_IMPLEMENTATION_REFERENCE.md)
 
-- **ADR decisions**: [Architecture Decision Records (ADR)](../../../adr/README.md)
+- **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
 
 **Tip**: Print this page and keep it near your monitor.

@@ -133,6 +133,8 @@ def test_tools_env_contract_constants_are_defined():
 
 def test_tools_env_section_order_keeps_capability_domains_adjacent():
     positions = {title: index for index, title in enumerate(TOOLS_ENV_SECTION_ORDER)}
+    assert positions['Agentic Toolchain Runtime (OpenSpec)'] < positions['MCP Shared Runtime (Optional)']
+    assert positions['MCP Shared Runtime (Optional)'] < positions['Temporal Runtime']
     assert positions['Shared Integration Connections'] < positions['Airflow']
     assert positions['DolphinScheduler'] < positions['DBT']
     assert positions['Lineage (Marquez)'] < positions['Metabase']

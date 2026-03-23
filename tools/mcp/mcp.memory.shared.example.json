@@ -8,8 +8,8 @@
         "mcp-ai-memory@2.0.1"
       ],
       "env": {
-        "DATABASE_URL": "postgresql://localhost:5432/ai_memory",
-        "REDIS_URL": "redis://localhost:6379/0",
+        "DATABASE_URL": "sqlite:///var/tools/mcp/memory/memory.db",
+        "REDIS_URL": "redis://127.0.0.1:6379/0",
         "DEFAULT_SEARCH_LIMIT": "10"
       },
       "_meta": {
@@ -24,7 +24,7 @@
         "@j0hanz/memory-mcp@1.7.0"
       ],
       "env": {
-        "MEMORY_DB_PATH": "<MEMORY_DB_PATH>"
+        "MEMORY_DB_PATH": "<REPO_ROOT>/var/tools/mcp/memory/memory.db"
       },
       "_meta": {
         "description": "Local SQLite persistent memory for offline and low-latency workflows.",

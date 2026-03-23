@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -259,7 +259,8 @@ Degradation strategy:
 - Defer full quality checks to cold path.
 
 Operational detail:
-[Data Platform - Operations Runbook - Hot Path SLA (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+[Data Platform - Operations Runbook - Hot Path SLA
+(5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s).
 
 ---
 
@@ -314,9 +315,9 @@ Notes:
 - `backlog_limit_rows` is a catalog/data map config value, not a policy key.
 - Health scoring rules live in the runbook; see
   [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  (5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s).
 - For snapshot fields, see
-  [Data Map Health Extension (Optional)](90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+  [Data Map Health Extension (Optional)](90_APPENDIX.md#data-map-health-extension-optional).
 
 ---
 
@@ -374,6 +375,7 @@ Helper APIs:
 - [Data Platform - Quant Blueprint (Centralized, Non-Colo)](16_QUANT_PLATFORM_BLUEPRINT.md) - quant
   platform blueprint
   (centralized, non-colo)
-- [Data Platform - Operations Runbook - Hot Path SLA (5s)](07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md)
+- [Data Platform - Operations Runbook - Hot Path SLA
+  (5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s)
   - hot path
     SLA runbook

@@ -46,6 +46,15 @@ Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordinati
 - Runtime state belongs under `var/tools/mcp/`.
 - `memory-local` defaults `MEMORY_DB_PATH` to
   `var/tools/mcp/memory/memory.db` when no environment override is provided.
+- Direct MCP env knobs (`SKILLS_DIR`, `MEMORY_DB_PATH`, `DATABASE_URL`, `REDIS_URL`,
+  `CONTEXT7_API_KEY`, `GITHUB_PERSONAL_ACCESS_TOKEN`, `MOTHERDUCK_TOKEN`,
+  `YOUTRACK_MCP_URL`, `YOUTRACK_MCP_AUTH_HEADER`) belong in the tracked tools env SSOT
+  (`.config/env/tools/.env.tools.example`) and local override
+  (`.config/env/tools/.env.tools.local`), not in hand-edited example JSON.
+- `data-platform` overlay resolves MySQL/MSSQL/DuckDB values from the tracked tools env SSOT
+  (`.config/env/tools/.env.tools.example`) and local override
+  (`.config/env/tools/.env.tools.local`); do not maintain a parallel `MYSQL_*` / `MSSQL_*`
+  variable set in git.
 - Any resolved profile that includes `mcp.memory.shared.json` requires both
   `DATABASE_URL` and `REDIS_URL` to be set before `install`, `render`, `smoke`,
   and `check_mcp_render_contract`.
@@ -167,6 +176,7 @@ For repos hosted on GitLab, prefer a GitLab MCP overlay instead of relying on Gi
 - Example overlay file:
   `tools/mcp/mcp.gitlab.shared.example.json`
 - The example uses `mcp-remote` for broad client compatibility.
+- `GITHUB_PERSONAL_ACCESS_TOKEN` is sourced from `.config/env/tools/.env.tools.local`.
 - Replace the GitLab URL with your instance endpoint when needed:
   `https://<your-gitlab-host>/api/v4/mcp`
 
@@ -229,9 +239,10 @@ For agentic coding workflows that require semantic memory plus skills discovery/
   `local-skills` (`local-skills-mcp@0.4.4`),
   `skills-search` (`skills-search-mcp@0.2.0`).
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
-  Set environment variable `SKILLS_DIR` to override.
+  Set `SKILLS_DIR` in `.config/env/tools/.env.tools.local` to override.
 - `memory` (`mcp-ai-memory`) requires:
   `DATABASE_URL` and `REDIS_URL`.
+- `memory-local` uses `MEMORY_DB_PATH`.
 
 ---
 
@@ -262,6 +273,8 @@ overlay.
   `mysql` (read-only schema/query tools),
   `mssql-reader` (read-only SQL Server tools),
   `duckdb` (DuckDB/MotherDuck local analytics tools).
+- `duckdb` resolves `DI_EFFECT_IT_DUCKDB_PATH` from env SSOT and uses `MOTHERDUCK_TOKEN` only when
+  the MotherDuck backend is enabled.
 
 Use the built-in data-platform profile:
 

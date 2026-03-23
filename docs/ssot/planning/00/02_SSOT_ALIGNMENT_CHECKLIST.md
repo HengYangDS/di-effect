@@ -23,7 +23,7 @@
 
 | Area                      | SSOT Doc                                                                  | Code                                       | Status | Notes                                          |
 | ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------ | ------ | ---------------------------------------------- |
-| Result/Effect/Computation | docs/ssot/core/02_TYPE_SYSTEM.md + 01_CORE_TYPES_IMPLEMENTATION.md | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
+| Result/Effect/Computation | docs/ssot/core/02_TYPE_SYSTEM.md                                   | packages/di-effect-core/src/di_effect_core | ✅     | Implemented in code; tests present             |
 | DI + Graph + Registry     | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Graph export + registry + injector implemented |
 | Scope + Lazy              | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                         | packages/di-effect-core/src/di_effect_core | ✅     | Request + Session scopes implemented           |
 | Hooks + Plugins           | docs/ssot/core/03_IMPLEMENTATION_REFERENCE.md                                     | core + di-effect-observability             | ✅     | Hook manager in core, OTel in extension        |

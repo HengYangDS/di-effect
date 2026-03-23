@@ -204,7 +204,7 @@ repos:
     entry: python -m scripts.checks.check_tool_stack_drift --changed-only
     language: system
     pass_filenames: true
-    files: ^(\.githooks/|justfile|scripts/|packages/|\.config/ci/README\.md|docs/CI_CONTRACT\.md|docs/CI_EXECUTION_CHECKLIST\.md|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md|docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI\.md|tools/README\.md|tools/autonomy/README\.md)$
+    files: ^(\.githooks/|justfile|scripts/|packages/|\.config/ci/README\.md|docs/operations/ci-contract\.md|docs/operations/ci-checklist\.md|docs/ssot/guides/reference/05_RUNBOOK_REGISTRY\.md|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md|tools/README\.md|tools/autonomy/README\.md)$
   - id: check-cross-platform-compat
     name: Check cross-platform compatibility
     entry: python -m scripts.checks.check_cross_platform_compat --changed-only

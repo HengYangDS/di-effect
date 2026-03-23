@@ -4,7 +4,7 @@
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 > **Section Goal**: Define the canonical domain model for a multi-market quant data platform with
 > PIT semantics.

@@ -1,18 +1,21 @@
-# Pit Cdc
+﻿# PIT and CDC
 
-Status: Active
-Last Updated: 2026-03-23
+- **Status**: Active
+- **Last Updated**: 2026-03-23
+- **Reference map**: [Data Platform Guide](README.md)
+
+---
 
 
 ## Data Platform - PIT and CDC - Foundations
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -169,11 +172,11 @@ Key takeaways:
 
 | Table              | Purpose             | Partition key | Notes                                                                                                                   |
 | ------------------ | ------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-checkpoint---minimal)    |
-| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_CDC_MERGE_CHECKPOINT.md#cdc-merge-and-checkpointing) |
-| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](04_PIT_QUERY_FAILURES.md#gap-registry-table-dolphindb)   |
+| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](#cdc-checkpoint---minimal)    |
+| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](#cdc-merge-and-checkpointing) |
+| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](#cdc-merge-and-checkpointing) |
+| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](#cdc-merge-and-checkpointing) |
+| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](#gap-registry-table-dolphindb)   |
 
 Notes:
 
@@ -418,19 +421,19 @@ Notes:
 
 - Policy keys live in the policy registry (`di_effect_data/pkgdata/policy/registry.toml`) (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
-  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)); metrics are
+  [Policy DSL - Metadata Keys](90_APPENDIX.md#policy-dsl---metadata-keys)); metrics are
   emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.
 
 ## Data Platform - PIT and CDC - Operations and Recovery
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -792,13 +795,13 @@ Notes:
 
 ## Data Platform - PIT and CDC - CDC Merge and Checkpointing
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1014,7 +1017,7 @@ Notes:
 ### Advanced CDC Scenarios (Appendix)
 
 Moved to [Data Platform - PIT and CDC - CDC Merge and Checkpointing
-Appendix](09_CDC_MERGE_CHECKPOINT_APPENDIX.md) for:
+Appendix](#data-platform---pit-and-cdc---cdc-merge-and-checkpointing-appendix) for:
 
 - Stream/table checkpoint consistency and idempotency patterns.
 - Retry/replay, watermark, rollback, and repair runbooks.
@@ -1022,13 +1025,13 @@ Appendix](09_CDC_MERGE_CHECKPOINT_APPENDIX.md) for:
 
 ## Data Platform - PIT and CDC - Query and Failure Handling
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1324,13 +1327,13 @@ Notes:
 
 ## Data Platform - RDBMS CDC to PIT PoC
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1361,7 +1364,7 @@ alongside the PIT sink.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - CDC + PIT are Stage 1 deliverables (see
   [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](../00_INTRO/02_OVERVIEW/16_EXECUTION_ROADMAP_QUANT_PLATFORM_BATCH_FIRST_PIT_REQUIRED.md)).
+  Required)](README.md#data-platform---overview)).
 
 
 ## PoC DSL (RDBMS CDC to PIT)
@@ -1376,7 +1379,7 @@ from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, ste
 
 extract = extract_step(
     name="extract_cdc",
-    source=rdbms_source(table="cdc_events", database="/tmp/cdc.db"),
+    source=rdbms_source(table="cdc_events", database="var/data/examples/cdc.db"),
     outputs=("bars_cdc",),
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/market/cdc_events@v1",
@@ -1387,7 +1390,7 @@ extract = extract_step(
         },
         "checkpoint.key": "a_share_daily_bars:cdc",
         "checkpoint.store.type": "file",
-        "checkpoint.store.uri": "/tmp/cdc_checkpoint.json",
+        "checkpoint.store.uri": "var/data/examples/cdc_checkpoint.json",
     },
 )
 
@@ -1424,13 +1427,13 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 
 ## Data Platform - Multi-source PIT PoC
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1474,7 +1477,7 @@ from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, ste
 
 extract_rdbms = extract_step(
     name="extract_rdbms",
-    source=rdbms_source(table="daily_bars", database="/tmp/a_share_daily_bars.db"),
+    source=rdbms_source(table="daily_bars", database="var/data/examples/a_share_daily_bars.db"),
     outputs=("bars_rdbms",),
     metadata={
         "resource.uri": "res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1",
@@ -1484,7 +1487,7 @@ extract_rdbms = extract_step(
 
 extract_csv = extract_step(
     name="extract_csv",
-    source=file_source(path="/tmp/a_share_daily_bars.csv", fmt="csv"),
+    source=file_source(path="var/data/examples/a_share_daily_bars.csv", fmt="csv"),
     outputs=("bars_csv",),
 )
 
@@ -1529,13 +1532,13 @@ RUN-80 examples.data_fusion.multi_source_pit
 
 ## Data Platform - Binlog CDC to PIT PoC
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1587,7 +1590,7 @@ extract = extract_step(
     name="extract_binlog",
     source={
         "source.type": "binlog",
-        "source.path": "/tmp/binlog.jsonl",
+        "source.path": "var/data/examples/binlog.jsonl",
         "source.format": "binlog-jsonl",
         "source.pk": {"daily_bars": "bar_id", "fundamentals": "report_id"},
     },
@@ -1595,7 +1598,7 @@ extract = extract_step(
     metadata={
         "checkpoint.key": "a_share_daily_bars:binlog",
         "checkpoint.store.type": "file",
-        "checkpoint.store.uri": "/tmp/cdc_checkpoint.json",
+        "checkpoint.store.uri": "var/data/examples/cdc_checkpoint.json",
     },
 )
 
@@ -1656,13 +1659,13 @@ RUN-80 examples.cdc_and_pit.binlog_realtime
 
 ## Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -1744,13 +1747,13 @@ For overwrite-style snapshots (daily bars, positions, holdings), PIT is built by
 
 ## Data Platform - PIT and CDC - CDC Merge and Checkpointing Appendix
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - PIT and CDC](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Stream vs Table Checkpoint Consistency
@@ -2140,3 +2143,5 @@ Notes:
 
 - Bound the window to `min_ts..max_ts` to avoid full rewrites.
 - If deletes are present, ensure tombstones are rebuilt correctly.
+
+

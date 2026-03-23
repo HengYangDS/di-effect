@@ -32,6 +32,8 @@ from di_effect_tooling.repo.env import resolve_env_file
 # ============================================================================
 
 __all__ = [
+    'load_repo_example_template_env_values',
+    'load_repo_template_env_values',
     'merge_mcp_config',
     'merge_mcp_config_file',
     'read_json',
@@ -199,16 +201,22 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     Returns:
         Dict[str, str]: Template substitution mapping.
     """
+    root_path = Path(repo_root)
     root = normalize_slash_path(repo_root)
-    repo_env = _load_repo_env_vars(Path(repo_root))
-    pythonpath = build_repo_pythonpath(Path(repo_root))
+    repo_env = _load_repo_env_vars(root_path)
+    repo_template_env = load_repo_template_env_values(root_path)
+    pythonpath = build_repo_pythonpath(root_path)
     pythonpath = normalize_pythonpath(pythonpath)
-    skills_dir = _resolve_env_value('SKILLS_DIR', fallback=repo_env) or str(
-        Path(repo_root) / 'skills'
-    )
-    memory_db_path = _resolve_env_value('MEMORY_DB_PATH', fallback=repo_env) or str(
-        Path(repo_root) / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
-    )
+    skills_dir = _resolve_repo_relative_env_path(
+        'SKILLS_DIR',
+        root=root_path,
+        fallback=repo_env,
+    ) or str(root_path / 'skills')
+    memory_db_path = _resolve_repo_relative_env_path(
+        'MEMORY_DB_PATH',
+        root=root_path,
+        fallback=repo_env,
+    ) or str(root_path / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db')
     template_vars = {
         'REPO_ROOT': root,
         'MCP_PYTHON': normalize_slash_path(mcp_python),
@@ -217,6 +225,63 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
         'SKILLS_DIR': normalize_slash_path(skills_dir),
         'MEMORY_DB_PATH': normalize_slash_path(memory_db_path),
     }
+    template_vars.update(repo_template_env)
+    return template_vars
+
+
+def load_repo_template_env_values(root: Path) -> Dict[str, str]:
+    """Load MCP template variables derived from repo env SSOT.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: Template variables resolved from tracked/local repo env files.
+    """
+    repo_env = _load_repo_env_vars(root)
+    return _build_repo_template_env_values(root, repo_env, prefer_process_env=True)
+
+
+def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
+    """Load MCP example template values from tracked env SSOT only.
+
+    This intentionally ignores process/local overrides so generated example files
+    never serialize machine-local credentials or URLs.
+    """
+    example_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
+    if not example_path.is_file():
+        return {}
+    try:
+        repo_env = load_env_file(example_path)
+    except Exception:  # noqa: BLE001 - callers treat missing example values as optional
+        return {}
+    return _build_repo_template_env_values(root, repo_env, prefer_process_env=False)
+
+
+def _build_repo_template_env_values(
+    root: Path,
+    repo_env: Dict[str, str],
+    *,
+    prefer_process_env: bool,
+) -> Dict[str, str]:
+    """Build env-derived MCP template values from one env mapping."""
+    values: Dict[str, str] = {}
+    skills_dir = _resolve_repo_relative_env_path(
+        'SKILLS_DIR',
+        root=root,
+        fallback=repo_env,
+        prefer_process_env=prefer_process_env,
+    )
+    if skills_dir is not None:
+        values['SKILLS_DIR'] = skills_dir
+    memory_db_path = _resolve_repo_relative_env_path(
+        'MEMORY_DB_PATH',
+        root=root,
+        fallback=repo_env,
+        prefer_process_env=prefer_process_env,
+    )
+    if memory_db_path is not None:
+        values['MEMORY_DB_PATH'] = memory_db_path
     for name in (
         'DATABASE_URL',
         'REDIS_URL',
@@ -224,16 +289,32 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
         'GITHUB_PERSONAL_ACCESS_TOKEN',
         'YOUTRACK_MCP_URL',
         'YOUTRACK_MCP_AUTH_HEADER',
+        'MOTHERDUCK_TOKEN',
     ):
-        value = _resolve_env_value(name, fallback=repo_env)
+        value = _resolve_env_value(name, fallback=repo_env, prefer_process_env=prefer_process_env)
         if value is not None:
-            template_vars[name] = value
-    return template_vars
+            values[name] = value
+    values.update(_build_mysql_template_env_values(repo_env, prefer_process_env=prefer_process_env))
+    values.update(_build_mssql_template_env_values(repo_env, prefer_process_env=prefer_process_env))
+    duckdb_path = _resolve_repo_relative_env_path(
+        'DI_EFFECT_IT_DUCKDB_PATH',
+        root=root,
+        fallback=repo_env,
+        prefer_process_env=prefer_process_env,
+    )
+    if duckdb_path is not None:
+        values['DI_EFFECT_IT_DUCKDB_PATH'] = duckdb_path
+    return values
 
 
-def _resolve_env_value(name: str, *, fallback: Optional[Dict[str, str]] = None) -> Optional[str]:
+def _resolve_env_value(
+    name: str,
+    *,
+    fallback: Optional[Dict[str, str]] = None,
+    prefer_process_env: bool = True,
+) -> Optional[str]:
     """Return a stripped environment value when set and non-empty."""
-    raw = os.environ.get(name)
+    raw = os.environ.get(name) if prefer_process_env else None
     if raw is None and fallback is not None:
         raw = fallback.get(name)
     if raw is None:
@@ -242,6 +323,107 @@ def _resolve_env_value(name: str, *, fallback: Optional[Dict[str, str]] = None) 
     if not value:
         return None
     return value
+
+
+def _resolve_repo_relative_env_path(
+    name: str,
+    *,
+    root: Path,
+    fallback: Optional[Dict[str, str]] = None,
+    prefer_process_env: bool = True,
+) -> Optional[str]:
+    """Resolve a repo env path as an absolute normalized path when possible."""
+    value = _resolve_env_value(name, fallback=fallback, prefer_process_env=prefer_process_env)
+    if value is None:
+        return None
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = (root / path).resolve()
+    return normalize_slash_path(str(path))
+
+
+def _build_mysql_template_env_values(
+    fallback: Dict[str, str],
+    *,
+    prefer_process_env: bool,
+) -> Dict[str, str]:
+    """Return MySQL MCP template vars derived from integration env SSOT."""
+    values: Dict[str, str] = {}
+    host = _resolve_env_value(
+        'DI_EFFECT_IT_MYSQL_HOST',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    port = _resolve_env_value(
+        'DI_EFFECT_IT_MYSQL_PORT',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    database = _resolve_env_value(
+        'DI_EFFECT_IT_MYSQL_DATABASE',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    user = _resolve_env_value(
+        'DI_EFFECT_IT_MYSQL_USER',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    password = _resolve_env_value(
+        'DI_EFFECT_IT_MYSQL_PASSWORD',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    if host and port and database:
+        values['DI_EFFECT_IT_MYSQL_CONNECTION_STRING'] = f'{host}:{port}/{database}'
+    if user is not None:
+        values['DI_EFFECT_IT_MYSQL_USER'] = user
+    if password is not None:
+        values['DI_EFFECT_IT_MYSQL_PASSWORD'] = password
+    return values
+
+
+def _build_mssql_template_env_values(
+    fallback: Dict[str, str],
+    *,
+    prefer_process_env: bool,
+) -> Dict[str, str]:
+    """Return MSSQL MCP template vars derived from the canonical DSN."""
+    dsn = _resolve_env_value(
+        'DI_EFFECT_IT_MSSQL_DSN',
+        fallback=fallback,
+        prefer_process_env=prefer_process_env,
+    )
+    if dsn is None:
+        return {}
+    fields = _parse_semicolon_mapping(dsn)
+    values: Dict[str, str] = {}
+    server_name = fields.get('server')
+    database_name = fields.get('database')
+    username = fields.get('uid') or fields.get('user id')
+    password = fields.get('pwd') or fields.get('password')
+    if server_name:
+        values['DI_EFFECT_IT_MSSQL_SERVER_NAME'] = server_name
+    if database_name:
+        values['DI_EFFECT_IT_MSSQL_DATABASE_NAME'] = database_name
+    if username:
+        values['DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE'] = 'sql'
+        values['DI_EFFECT_IT_MSSQL_USERNAME'] = username
+    if password:
+        values['DI_EFFECT_IT_MSSQL_PASSWORD'] = password
+    return values
+
+
+def _parse_semicolon_mapping(value: str) -> Dict[str, str]:
+    """Parse ``key=value`` segments separated by semicolons into one mapping."""
+    fields: Dict[str, str] = {}
+    for segment in value.split(';'):
+        token = segment.strip()
+        if not token or '=' not in token:
+            continue
+        key, raw_value = token.split('=', 1)
+        fields[key.strip().lower()] = raw_value.strip()
+    return fields
 
 
 def _load_repo_env_vars(root: Path) -> Dict[str, str]:

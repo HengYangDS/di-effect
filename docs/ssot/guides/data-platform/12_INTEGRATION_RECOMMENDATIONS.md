@@ -1,11 +1,11 @@
-# Data Platform - Integration Recommendations
+﻿# Data Platform - Integration Recommendations
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -234,15 +234,15 @@ Notes:
 - Use the same dataset ids across catalog, lineage, and BI.
 - The canonical acceptance list is Integration Acceptance Checklist (Minimum) (see
   [Integration Acceptance Checklist
-  (Minimum)](90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  (Minimum)](90_APPENDIX.md#integration-acceptance-checklist-minimum)).
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [Canary and Rollback Template (Minimal)](90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  [Canary and Rollback Template (Minimal)](90_APPENDIX.md#canary-and-rollback-template-minimal)).
 - Use Signal Dictionary (Minimal) for minimal signal names (see
-  [Signal Dictionary (Minimal)](90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
+  [Signal Dictionary (Minimal)](90_APPENDIX.md#signal-dictionary-minimal)).
 - Use Default Thresholds (Minimal) for default threshold hints (see
-  [Default Thresholds (Minimal)](90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
+  [Default Thresholds (Minimal)](90_APPENDIX.md#default-thresholds-minimal)).
 - Use Tier-to-Threshold Matrix (Minimal) for tier-to-threshold mapping (see
-  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX.md#tier-to-threshold-matrix-minimal)).
 
 **Continued**:
 
@@ -380,7 +380,7 @@ Notes:
   gate guidance.
 - Use Template-to-Acceptance Mapping (Minimal) for template-to-acceptance mapping (see
   [Template-to-Acceptance Mapping
-  (Minimal)](90_APPENDIX/23_TEMPLATE_TO_ACCEPTANCE_MAPPING_MINIMAL.md)).
+  (Minimal)](90_APPENDIX.md#template-to-acceptance-mapping-minimal)).
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
@@ -399,3 +399,5 @@ Notes:
 
 - Vendor-specific deployment architectures.
 - Proprietary UI/BI workflow conventions.
+
+

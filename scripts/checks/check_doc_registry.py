@@ -29,6 +29,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import iter_registry_documents
+from di_effect_tooling.docs.control_plane import load_toml_payload
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_docs_root
@@ -53,6 +55,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DOC_ID_RE = DOC_REGISTRY_DOC_ID_RE
 ALLOWED_STATUS = set(DOC_REGISTRY_ALLOWED_STATUS)
+ALLOWED_STATUS_LOWER = {value.lower() for value in ALLOWED_STATUS}
 DOMAIN_MAP_COLS = DOC_REGISTRY_DOMAIN_MAP_COLS
 REGISTRY_COLS = DOC_REGISTRY_REGISTRY_COLS
 COVERAGE_EXCLUDE_DIRS = set(DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS)
@@ -176,6 +179,23 @@ def _parse_domain_map(registry_path: Path) -> List[Tuple[str, str]]:
     return entries
 
 
+def _parse_domain_map_toml(payload: dict) -> List[Tuple[str, str]]:
+    """Parse domain prefixes from a registry TOML payload."""
+    entries: List[Tuple[str, str]] = []
+    for item in payload.get('domains', []):
+        if not isinstance(item, dict):
+            continue
+        code = str(item.get('code', '')).strip()
+        if not code:
+            continue
+        prefixes = item.get('prefixes', [])
+        if not isinstance(prefixes, list):
+            prefixes = []
+        for prefix in prefixes:
+            entries.append((str(prefix or '').strip().replace('\\', '/'), code))
+    return entries or list(DOC_REGISTRY_DEFAULT_DOMAIN_MAP)
+
+
 def _domain_from_path(rel_path: str, domain_map: List[Tuple[str, str]]) -> str:
     """Resolve the expected domain code from a relative path."""
     if '/' not in rel_path:
@@ -213,6 +233,26 @@ def _parse_registry(path: Path) -> List[_RegistryEntry]:
     return entries
 
 
+def _parse_registry_toml(path: Path) -> Tuple[List[_RegistryEntry], List[Tuple[str, str]]]:
+    """Parse registry entries and domain map from a registry TOML payload."""
+    payload = load_toml_payload(path)
+    entries: List[_RegistryEntry] = []
+    for item in iter_registry_documents(payload):
+        rel_path = str(item.get('path', '')).strip().replace('\\', '/')
+        if not rel_path:
+            continue
+        entries.append(
+            _RegistryEntry(
+                doc_id=str(item.get('doc_id', '')).strip(),
+                path=rel_path,
+                role=str(item.get('type', '')).strip(),
+                status=str(item.get('status', '')).strip(),
+                notes=str(item.get('notes', '')).strip(),
+            )
+        )
+    return entries, _parse_domain_map_toml(payload)
+
+
 def _validate_registry(
     entries: List[_RegistryEntry], domain_map: List[Tuple[str, str]]
 ) -> List[str]:
@@ -230,7 +270,7 @@ def _validate_registry(
                 f'Doc ID domain mismatch: {entry.doc_id} -> {entry.path} '
                 f'(expected {expected_domain})'
             )
-        if entry.status not in ALLOWED_STATUS:
+        if entry.status.lower() not in ALLOWED_STATUS_LOWER:
             errors.append(
                 f'Invalid status for {entry.doc_id}: {entry.status} '
                 f'(allowed: {", ".join(sorted(ALLOWED_STATUS))})'
@@ -285,8 +325,11 @@ def _run(args) -> int:
         emit_line(f'Registry not found: {registry}', file=sys.stderr)
         return 2
 
-    entries = _parse_registry(registry)
-    domain_map = _parse_domain_map(registry)
+    if registry.suffix.lower() == '.toml':
+        entries, domain_map = _parse_registry_toml(registry)
+    else:
+        entries = _parse_registry(registry)
+        domain_map = _parse_domain_map(registry)
     if not entries:
         emit_line('Registry contains no entries.', file=sys.stderr)
         return 1

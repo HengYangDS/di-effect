@@ -1,11 +1,11 @@
-# Data Platform - Orchestration Adapters
+﻿# Data Platform - Orchestration Adapters
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -13,15 +13,15 @@
 
 This document is split into focused sections:
 
-- [Contents](03_ADAPTERS/01_CONTENTS.md)
-- [Triggers and Events](03_ADAPTERS/02_TRIGGERS_AND_EVENTS.md)
-- [Adapter Contract and Mapping](03_ADAPTERS/03_ADAPTER_CONTRACT_AND_MAPPING.md)
-- [Local Run Parity](03_ADAPTERS/04_LOCAL_RUN_PARITY.md)
+- [Contents](#contents)
+- [Triggers and Events](#triggers-and-events)
+- [Adapter Contract and Mapping](#adapter-contract-and-mapping)
+- [Local Run Parity](#local-run-parity)
 - [Optional Adapter Hooks -
-  Airflow/Dagster/Prefect/DolphinScheduler](03_ADAPTERS/05_OPTIONAL_ADAPTER_HOOKS_AIRFLOW_DAGSTER_PREFECT_DOLPHINSCHEDU.md)
-- [Pipeline Validation - Optional](03_ADAPTERS/06_PIPELINE_VALIDATION_OPTIONAL.md)
-- [Extension Packaging - Proposed](03_ADAPTERS/07_EXTENSION_PACKAGING_PROPOSED.md)
-- [Adapter Test Matrix - Minimal](03_ADAPTERS/08_ADAPTER_TEST_MATRIX_MINIMAL.md)
+  Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
+- [Pipeline Validation - Optional](#pipeline-validation---optional)
+- [Extension Packaging - Proposed](#extension-packaging---proposed)
+- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
 For cross-links and navigation, use the section index above.
 
@@ -31,28 +31,28 @@ For cross-links and navigation, use the section index above.
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
-- [Triggers and Events](02_TRIGGERS_AND_EVENTS.md)
+- [Triggers and Events](#triggers-and-events)
 
-- [Adapter Contract and Mapping](03_ADAPTER_CONTRACT_AND_MAPPING.md)
+- [Adapter Contract and Mapping](#adapter-contract-and-mapping)
 
-- [Local Run Parity](04_LOCAL_RUN_PARITY.md)
+- [Local Run Parity](#local-run-parity)
 
 - [Optional Adapter Hooks -
-  Airflow/Dagster/Prefect/DolphinScheduler](05_OPTIONAL_ADAPTER_HOOKS_AIRFLOW_DAGSTER_PREFECT_DOLPHINSCHEDU.md)
+  Airflow/Dagster/Prefect/DolphinScheduler](#optional-adapter-hooks---airflowdagsterprefectdolphinscheduler)
 
-- [Pipeline Validation - Optional](06_PIPELINE_VALIDATION_OPTIONAL.md)
+- [Pipeline Validation - Optional](#pipeline-validation---optional)
 
-- [Extension Packaging - Proposed](07_EXTENSION_PACKAGING_PROPOSED.md)
+- [Extension Packaging - Proposed](#extension-packaging---proposed)
 
-- [Adapter Test Matrix - Minimal](08_ADAPTER_TEST_MATRIX_MINIMAL.md)
+- [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
 ## Triggers and Events
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 > **Goal**: Unify time-based schedules and event-driven triggers without changing core semantics.
 
@@ -173,7 +173,7 @@ Parity rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 Adapters compile PipelineSpec into orchestrator-native artifacts and enforce policy mappings without
 altering core semantics.
@@ -241,7 +241,7 @@ compare outputs, and rollback remains available until governance gates pass.
 
 Reference:
 
-- [Data Platform - IR Execution Architecture](../17_IR_EXECUTION_ARCHITECTURE.md)
+- [Data Platform - IR Execution Architecture](17_IR_EXECUTION_ARCHITECTURE.md)
 
 ### Orchestrator Mapping - Graph + Runtime + Policy
 
@@ -313,7 +313,7 @@ Recommended keys by adapter:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 > **Goal**: Execute the same PipelineSpec locally with deterministic semantics.
 
@@ -323,7 +323,7 @@ Key takeaways:
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
 - Canonical PipelineSpec and AdapterContext examples live in Canonical Examples (see
-  [Canonical Examples](../90_APPENDIX/13_CANONICAL_EXAMPLES.md)).
+  [Canonical Examples](90_APPENDIX.md#canonical-examples)).
 
 
 ## Acceptance Gates - Executable Checklist
@@ -332,7 +332,7 @@ Notes:
 
 - Test names below are illustrative; keep one canonical name per gate in extension CI.
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).
-- Use [RUN-10](../../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the
+- Use [RUN-10](../reference/05_RUNBOOK_REGISTRY.md) with `--pytest-args -k <check>` for the
   examples below.
 
 | Gate                          | Evidence                                       | Minimal check (keyword)                           |
@@ -342,7 +342,7 @@ Notes:
 | Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                                  |
 | Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                   |
 | Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                      |
-| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../../reference/05_RUNBOOK_REGISTRY.md) |
+| Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
 
 
 ## Integration Acceptance (Minimum)
@@ -362,9 +362,9 @@ Notes:
 
 - Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
   [Integration Acceptance Checklist
-  (Minimum)](../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  (Minimum)](90_APPENDIX.md#integration-acceptance-checklist-minimum)).
 - Integration landing guidance is in
-  [Data Platform - Integration Recommendations](../12_INTEGRATION_RECOMMENDATIONS.md).
+  [Data Platform - Integration Recommendations](12_INTEGRATION_RECOMMENDATIONS.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 
@@ -449,7 +449,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 > **Goal**: Show minimal optional hooks without coupling core.
 
@@ -484,7 +484,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 > **Goal**: Validate DAG integrity before export.
 
@@ -546,7 +546,7 @@ step_meta = {
     "source.type": "rdbms",
     "source.table": "orders",
     "sink.type": "file",
-    "sink.path": "/data/orders_snapshot.parquet",
+    "sink.path": "var/data/examples/orders_snapshot.parquet",
     "sink.format": "parquet",
     "cache.enabled": True,
     "cache.key": "orders:transform:2024-01-01",
@@ -590,7 +590,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 Key takeaways:
 
@@ -633,13 +633,13 @@ Notes:
   verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
   `di-effect-governance`, or `di-effect-orchestration` (see
-  [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md)).
+  [Ecosystem Plan (Monorepo + Extensions)](../../planning/00/01_ECOSYSTEM_PLAN.md)).
 
 ## Adapter Test Matrix - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Orchestration Adapters](../03_ADAPTERS.md)
+- **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 Key takeaways:
 
@@ -673,4 +673,8 @@ Notes:
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX.md#tier-to-threshold-matrix-minimal)).
+
+
+
+

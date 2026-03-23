@@ -5,7 +5,7 @@
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -13,49 +13,50 @@
 
 This document is split into focused sections:
 
-- [Contents](06_GOVERNANCE_OBSERVABILITY/01_CONTENTS.md)
+- [Contents](#contents)
 - [Observability Metric Names -
-  Minimal](06_GOVERNANCE_OBSERVABILITY/02_OBSERVABILITY_METRIC_NAMES_MINIMAL.md)
+  Minimal](#observability-metric-names---minimal)
 - [Signals Registry and Naming -
-  Minimal](06_GOVERNANCE_OBSERVABILITY/03_SIGNALS_REGISTRY_AND_NAMING_MINIMAL.md)
-- [Hot Path Signal Names - Minimal](06_GOVERNANCE_OBSERVABILITY/04_HOT_PATH_SIGNAL_NAMES_MINIMAL.md)
+  Minimal](#signals-registry-and-naming---minimal)
+- [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
 - [Data Quality Profiling and Drift Monitoring -
-  Minimal](06_GOVERNANCE_OBSERVABILITY/05_DATA_QUALITY_PROFILING_AND_DRIFT_MONITORING_MINIMAL.md)
+  Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
 - [Multi-Tenant Isolation -
-  Minimal](06_GOVERNANCE_OBSERVABILITY/06_MULTI_TENANT_ISOLATION_MINIMAL.md)
+  Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and
-  Reporting](06_GOVERNANCE_OBSERVABILITY/07_CROSS_TENANT_AUDIT_AND_REPORTING.md)
+  Reporting](#cross-tenant-audit-and-reporting)
 - [Access Control and Visibility -
-  RBAC](06_GOVERNANCE_OBSERVABILITY/08_ACCESS_CONTROL_AND_VISIBILITY_RBAC.md)
-- [Data Map Access Control Matrix](06_GOVERNANCE_OBSERVABILITY/09_DATA_MAP_ACCESS_CONTROL_MATRIX.md)
+  RBAC](#access-control-and-visibility---rbac)
+- [Data Map Access Control Matrix](#data-map-access-control-matrix)
 - [Access Control Model - RBAC +
-  ABAC](06_GOVERNANCE_OBSERVABILITY/10_ACCESS_CONTROL_MODEL_RBAC_ABAC.md)
+  ABAC](#access-control-model---rbac--abac)
 - [Audit and Compliance - Events, Schema,
-  Retention](06_GOVERNANCE_OBSERVABILITY/11_AUDIT_AND_COMPLIANCE_EVENTS_SCHEMA_RETENTION.md)
+  Retention](#audit-and-compliance---events-schema-retention)
 - [Data Access Control -
-  Dataset-Level](06_GOVERNANCE_OBSERVABILITY/12_DATA_ACCESS_CONTROL_DATASET_LEVEL.md)
+  Dataset-Level](#data-access-control---dataset-level)
 - [Field-Level Masking Template
-  (Minimal)](06_GOVERNANCE_OBSERVABILITY/13_FIELD_LEVEL_MASKING_TEMPLATE_MINIMAL.md)
+  (Minimal)](#field-level-masking-template-minimal)
 - [Access Request and Policy Lifecycle
-  (Minimal)](06_GOVERNANCE_OBSERVABILITY/14_ACCESS_REQUEST_AND_POLICY_LIFECYCLE_MINIMAL.md)
-- [Audit Failure Handling](06_GOVERNANCE_OBSERVABILITY/15_AUDIT_FAILURE_HANDLING.md)
+  (Minimal)](#access-request-and-policy-lifecycle-minimal)
+- [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal
-  Indexes](06_GOVERNANCE_OBSERVABILITY/16_AUDIT_QUERY_KEYS_MINIMAL_INDEXES.md)
+  Indexes](#audit-query-keys---minimal-indexes)
 - [Data Quality, Observability, Catalog,
-  Lineage](06_GOVERNANCE_OBSERVABILITY/17_DATA_QUALITY_OBSERVABILITY_CATALOG_LINEAGE.md)
+  Lineage](#data-quality-observability-catalog-lineage)
 - [Data Map and Lineage
-  Visualization](06_GOVERNANCE_OBSERVABILITY/18_DATA_MAP_AND_LINEAGE_VISUALIZATION.md)
-- [Reference Services (Local)](06_GOVERNANCE_OBSERVABILITY/19_REFERENCE_SERVICES_LOCAL.md)
+  Visualization](#data-map-and-lineage-visualization)
+- [Reference Services (Local)](#reference-services-local)
 - [Data Map Quality Checks -
-  Minimal](06_GOVERNANCE_OBSERVABILITY/20_DATA_MAP_QUALITY_CHECKS_MINIMAL.md)
+  Minimal](#data-map-quality-checks---minimal)
 - [Data Map Health Extensions - Hot
-  Path](06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md)
+  Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast
-  Radius](06_GOVERNANCE_OBSERVABILITY/22_IMPACT_ANALYSIS_AND_CHANGE_BLAST_RADIUS.md)
-- [Evidence Bundle](06_GOVERNANCE_OBSERVABILITY/23_EVIDENCE_BUNDLE.md)
+  Radius](#impact-analysis-and-change-blast-radius)
+- [Evidence Bundle](#evidence-bundle)
 
 For cross-links and navigation, use the section index above.
 
+---
 ## Contents
 
 - **Status**: Active
@@ -63,47 +64,48 @@ For cross-links and navigation, use the section index above.
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
-- [Observability Metric Names - Minimal](02_OBSERVABILITY_METRIC_NAMES_MINIMAL.md)
+- [Observability Metric Names - Minimal](#observability-metric-names---minimal)
 
-- [Signals Registry and Naming - Minimal](03_SIGNALS_REGISTRY_AND_NAMING_MINIMAL.md)
+- [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
 
-- [Hot Path Signal Names - Minimal](04_HOT_PATH_SIGNAL_NAMES_MINIMAL.md)
+- [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
 
 - [Data Quality Profiling and Drift Monitoring -
-  Minimal](05_DATA_QUALITY_PROFILING_AND_DRIFT_MONITORING_MINIMAL.md)
+  Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
 
-- [Multi-Tenant Isolation - Minimal](06_MULTI_TENANT_ISOLATION_MINIMAL.md)
+- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 
-- [Cross-Tenant Audit and Reporting](07_CROSS_TENANT_AUDIT_AND_REPORTING.md)
+- [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
 
-- [Access Control and Visibility - RBAC](08_ACCESS_CONTROL_AND_VISIBILITY_RBAC.md)
+- [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
 
-- [Access Control Model - RBAC + ABAC](10_ACCESS_CONTROL_MODEL_RBAC_ABAC.md)
+- [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
 
 - [Audit and Compliance - Events, Schema,
-  Retention](11_AUDIT_AND_COMPLIANCE_EVENTS_SCHEMA_RETENTION.md)
+  Retention](#audit-and-compliance---events-schema-retention)
 
 **Continued**:
 
-- [Data Access Control - Dataset-Level](12_DATA_ACCESS_CONTROL_DATASET_LEVEL.md)
-- [Field-Level Masking Template (Minimal)](13_FIELD_LEVEL_MASKING_TEMPLATE_MINIMAL.md)
-- [Access Request and Policy Lifecycle (Minimal)](14_ACCESS_REQUEST_AND_POLICY_LIFECYCLE_MINIMAL.md)
-- [Audit Failure Handling](15_AUDIT_FAILURE_HANDLING.md)
-- [Audit Query Keys - Minimal Indexes](16_AUDIT_QUERY_KEYS_MINIMAL_INDEXES.md)
-- [Data Quality, Observability, Catalog, Lineage](17_DATA_QUALITY_OBSERVABILITY_CATALOG_LINEAGE.md)
-- [Data Map and Lineage Visualization](18_DATA_MAP_AND_LINEAGE_VISUALIZATION.md)
-- [Data Map Quality Checks - Minimal](20_DATA_MAP_QUALITY_CHECKS_MINIMAL.md)
-- [Data Map Health Extensions - Hot Path](21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md)
-- [Impact Analysis and Change Blast Radius](22_IMPACT_ANALYSIS_AND_CHANGE_BLAST_RADIUS.md)
+- [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
+- [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
+- [Access Request and Policy Lifecycle (Minimal)](#access-request-and-policy-lifecycle-minimal)
+- [Audit Failure Handling](#audit-failure-handling)
+- [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
+- [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
+- [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
+- [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
+- [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
+- [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
+---
 ## Observability Metric Names - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep cross-system metrics queryable with stable names.
 
@@ -132,12 +134,13 @@ Notes:
 - Avoid high-cardinality tags beyond `run_id` and `step.name`.
 - Metric names are emitted signals (not metadata keys) and do not require registry entries.
 
+---
 ## Signals Registry and Naming - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep signals discoverable without mixing them with metadata keys.
 
@@ -145,7 +148,7 @@ Key takeaways:
 
 - Metadata keys are validated by the policy registry (`di_effect_data/pkgdata/policy/registry.toml`);
   signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
-  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
+  [Policy DSL - Metadata Keys](90_APPENDIX.md#policy-dsl---metadata-keys) is the documentation
   mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
@@ -167,12 +170,13 @@ Rules:
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
+---
 ## Hot Path Signal Names - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep hot path signals aligned with the SLA runbook.
 
@@ -195,14 +199,15 @@ Notes:
 - Signals are emitted, not metadata keys.
 - Keep thresholds consistent with
   [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md).
+  (5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s).
 
+---
 ## Data Quality Profiling and Drift Monitoring - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Track distribution changes beyond rule-based checks.
 
@@ -231,12 +236,13 @@ Notes:
 - Compute drift by trading day or session.
 - Gold datasets route drift breaches into the hot path runbook.
 
+---
 ## Multi-Tenant Isolation - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide safe defaults for multi-team environments.
 
@@ -258,12 +264,13 @@ Notes:
 - Use `resource.queue` and `catalog.tier` as primary fences.
 - Deny cross-namespace access by default.
 
+---
 ## Cross-Tenant Audit and Reporting
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide governance reporting without exposing business logic.
 
@@ -284,12 +291,13 @@ Notes:
 - Reports use audit logs only.
 - No script content access required.
 
+---
 ## Access Control and Visibility - RBAC
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Separate business logic from orchestration and limit visibility by role.
 
@@ -326,12 +334,13 @@ Notes:
   (`di_effect_data/pkgdata/policy/registry.toml`).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
+---
 ## Data Map Access Control Matrix
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Define who can see what in the data map UI.
 
@@ -352,12 +361,13 @@ Notes:
 - Access is gated by `catalog.tier` and `governance.classification`.
 - All data map access is logged and auditable.
 
+---
 ## Access Control Model - RBAC + ABAC
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Enforce least-privilege for scripts, pipelines, data, and secrets.
 
@@ -396,12 +406,13 @@ Notes:
   `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
 
+---
 ## Audit and Compliance - Events, Schema, Retention
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Standardize event emission and make logs tamper-evident and queryable.
 
@@ -451,12 +462,13 @@ Notes:
 - Payloads use safe encoding (ADR-026).
 - Redact PII and keep audit exports separate from business data storage.
 
+---
 ## Data Access Control - Dataset-Level
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Restrict dataset access by environment, tier, and classification.
 
@@ -479,12 +491,13 @@ Notes:
 - Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
 
+---
 ## Field-Level Masking Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Define field-level redaction without exposing raw tables.
 
@@ -516,12 +529,13 @@ Notes:
 - Masking policies are stored in governance services, not in pipeline metadata.
 - Audit must record `principal`, `dataset_id`, `fields`, and policy version.
 
+---
 ## Access Request and Policy Lifecycle (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make permission changes explicit and auditable.
 
@@ -545,12 +559,13 @@ Notes:
 - Avoid writing field-level policies into raw tables.
 - Use the same audit sink as other governance events.
 
+---
 ## Audit Failure Handling
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Ensure audit events never block critical runs without visibility.
 
@@ -571,12 +586,13 @@ Notes:
 - Buffer size and retry policy are adapter settings.
 - Emit `audit.degraded` signal (metric + event) on fallback.
 
+---
 ## Audit Query Keys - Minimal Indexes
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make audit search fast and reliable across systems.
 
@@ -601,12 +617,13 @@ Notes:
 - Index keys are storage-specific.
 - Keep canonical names in logs for portability.
 
+---
 ## Data Quality, Observability, Catalog, Lineage
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make quality/SLIs/metadata first-class without coupling core.
 
@@ -670,12 +687,13 @@ Catalog + lineage surface:
 | Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |
 | OpenLineage     | emit events                                                                       | cross-platform lineage                              |
 
+---
 ## Data Map and Lineage Visualization
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide a human-facing data map without exposing business logic.
 
@@ -706,12 +724,13 @@ from di_effect_data.data_map import build_data_map_snapshot
 snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
 
+---
 ## Reference Services (Local)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Provide runnable stacks for lineage, data map, and monitoring.
 
@@ -740,12 +759,13 @@ Notes:
   registries.
 - UI credentials are sourced from `tools/datahub/user.props`.
 
+---
 ## Data Map Quality Checks - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.
 
@@ -768,12 +788,13 @@ Notes:
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
 
+---
 ## Data Map Health Extensions - Hot Path
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Add hot path SLA health signals to the data map without changing policy keys.
 
@@ -830,6 +851,7 @@ Update rules (minimum):
 - Store raw time-series in monitoring; keep only the latest snapshot in the data map.
 
 
+---
 ## Catalog/Data Map Config Example (Minimal)
 
 > **Goal**: Show where `backlog_limit_rows` and optional health weight overrides live.
@@ -867,16 +889,17 @@ Notes:
 
 Operational anchor:
 [Data Platform - Operations Runbook - Hot Path SLA
-(5s)](../07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md). Schema
+(5s)](07_OPERATIONS.md#data-platform---operations-runbook---hot-path-sla-5s). Schema
 reference: [Data Map Health Extension
-(Optional)](../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+(Optional)](90_APPENDIX.md#data-map-health-extension-optional).
 
+---
 ## Impact Analysis and Change Blast Radius
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 > **Goal**: Make change risk explicit and block unsafe promotions.
 
@@ -923,6 +946,7 @@ Notes:
 - Impact analysis does not require script content access.
 - Store impact reports in the audit sink for traceability.
 
+---
 ## Evidence Bundle
 
 - **Status**: Active
@@ -930,7 +954,7 @@ Notes:
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Governance and
-  Observability](../06_GOVERNANCE_OBSERVABILITY.md)
+  Observability](06_GOVERNANCE_OBSERVABILITY.md)
 
 - Example file: `examples/advanced_production/monitoring.py`
 

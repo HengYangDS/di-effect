@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 """Create and register a new SSOT document via control-plane scaffolding."""
 
 # ============================================================================
@@ -34,8 +34,8 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SSOT_ROOT = 'docs/ssot'
-DEFAULT_TAXONOMY = 'docs/ssot/_meta/taxonomy.toml'
-DEFAULT_REGISTRY = 'docs/ssot/_meta/registry.toml'
+DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
+DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
 
 # ============================================================================
 # CLI

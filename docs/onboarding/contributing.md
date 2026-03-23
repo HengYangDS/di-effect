@@ -1,6 +1,6 @@
 # Contributing
 
-- **Reference map**: [Docs Index](README.md)
+- **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
 
@@ -16,9 +16,9 @@ Close dev -> master MRs once master is fast-forwarded to avoid stale open reques
 
 ## Development Setup
 
-For direct copy/paste setup commands, start with `docs/GETTING_STARTED.md`.
+For direct copy/paste setup commands, start with [Getting Started](getting-started.md).
 
-Use ENV-00 in `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` to print uv/conda/poetry setup
+Use ENV-00 in [Runbook Registry](../ssot/guides/reference/05_RUNBOOK_REGISTRY.md) to print uv/conda/poetry setup
 commands.
 
 ### pip + venv
@@ -63,7 +63,7 @@ ENV-09 to install dev deps.
 
 ## IDE Alignment
 
-- See `ssot/guides/reference/10_IDE_TOOLING.md` for PyCharm + Ruff + Mypy alignment.
+- See [IDE Tooling](../ssot/guides/reference/10_IDE_TOOLING.md) for PyCharm + Ruff + Mypy alignment.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
 - MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
 - Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
@@ -76,7 +76,7 @@ ENV-09 to install dev deps.
 
 Run these before opening a merge request:
 
-See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
+See [Runbook Registry](../ssot/guides/reference/05_RUNBOOK_REGISTRY.md) for exact commands.
 
 - Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
   (optional alias: `just ci`)
@@ -129,14 +129,14 @@ See `ssot/guides/reference/05_RUNBOOK_REGISTRY.md` for exact commands.
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Enforce generated hosted file presence:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
-- Operational checklist: `docs/CI_EXECUTION_CHECKLIST.md`.
+- Operational checklist: [CI Execution Checklist](../operations/ci-checklist.md).
 
 ---
 
 ## Documentation
 
 - SSOT lives in docs/ssot. Update the registry and counts as required.
-- Follow the design style guide: ssot/guides/design/01_DESIGN_STYLE_GUIDE.md
+- Follow the design style guide: [01_DESIGN_STYLE_GUIDE.md](../ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
 - Format Markdown with `python -m scripts.run.run_markdown_format`.
 - Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof` and
   `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.

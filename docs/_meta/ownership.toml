@@ -1,0 +1,41 @@
+[metadata]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-23"
+description = "Document ownership and review cadence by zone and domain."
+
+[defaults]
+owner = "architecture-committee"
+review_cadence_days = 90
+
+[zone.docs]
+owner = "architecture-committee"
+review_cadence_days = 90
+
+[zone.rules]
+owner = "architecture-committee"
+review_cadence_days = 60
+
+[zone.skills]
+owner = "architecture-committee"
+review_cadence_days = 90
+
+[zone.openspec]
+owner = "architecture-committee"
+review_cadence_days = 30
+
+[zone.packages]
+owner = "architecture-committee"
+review_cadence_days = 90
+
+[zone.examples]
+owner = "architecture-committee"
+review_cadence_days = 180
+
+[zone.tools]
+owner = "architecture-committee"
+review_cadence_days = 90
+
+[zone.research]
+owner = "architecture-committee"
+review_cadence_days = 180

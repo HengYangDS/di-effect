@@ -1,10 +1,10 @@
-# Data Platform - IR Execution Architecture
+﻿# Data Platform - IR Execution Architecture
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ---
 
@@ -372,3 +372,4 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 - [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../../planning/01/01_IR_EXECUTION_PLAN.md)
 - [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
+

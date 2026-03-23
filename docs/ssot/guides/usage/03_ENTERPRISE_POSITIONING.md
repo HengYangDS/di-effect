@@ -228,7 +228,7 @@ Non-negotiables:
 - Reuse: centralized performance gains; no app-level micro-optimizations.
 - Constraints: GlobalCache optional; HybridCache lives in extensions.
 - ADR links: ADR-013, ADR-016.
-- Example: core/04/01_COMPILATION_CACHE.md (no app code required).
+- Example: core/04_LIFECYCLE_AND_DIAGNOSTICS.md (compilation/cache; no app code required).
 
 ### Extension Adapters - Optional Integrations
 

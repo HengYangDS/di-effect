@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-23
-- **Reference map**: [Docs Index](README.md)
+- **Reference map**: [Docs Index](../README.md)
 
 ---
 
@@ -16,7 +16,7 @@ Keep one CI behavior contract that works in three modes:
 
 The contract requires the same quality gates and outputs in all modes.
 
-Execution steps and pass criteria are captured in `CI_EXECUTION_CHECKLIST.md`.
+Execution steps and pass criteria are captured in [CI Execution Checklist](ci-checklist.md).
 
 ---
 

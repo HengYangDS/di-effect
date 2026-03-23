@@ -1,10 +1,10 @@
-# Reference Services (Calendar, Symbology, Universe)
+﻿# Reference Services (Calendar, Symbology, Universe)
 
 - **Doc ID**: DOC-DATA-047
 - **Status**: Active
 - **Owner**: Architecture Committee
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 > **Section Goal**: Define canonical reference services for multi-market, multi-asset quant
 > workflows.
@@ -163,3 +163,4 @@ Automation targets:
 | ------- | ---------- | ----------------------------------------- |
 | 0.2     | 2026-02-05 | Add market registry and FX/crypto regimes |
 | 0.1     | 2026-02-05 | Initial reference services baseline       |
+

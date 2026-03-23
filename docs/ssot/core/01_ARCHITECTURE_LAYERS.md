@@ -21,8 +21,8 @@ Five-layer architecture, DSL design, concurrency model, core components, data fl
 
 ## 01 Prerequisites
 
-- Read [Quick Start Guide](../../00/01_QUICK_START.md) and
-  [Examples and FAQ](../../00/02_EXAMPLES_FAQ.md)
+- Read [Quick Start Guide](00_FRAMEWORK_OVERVIEW.md#00-quick-start) and
+  [Examples and FAQ](00_FRAMEWORK_OVERVIEW.md#00-examples-and-faq)
 
 - Understand basic Monad and DI concepts
 
@@ -1014,8 +1014,8 @@ you stay within core Redis commands.
 ## 01 Architecture Layers and DSL
 
 - **Document Series**: 01 Architecture (Part 1/2)
-- **Previous**: [Examples and FAQ](../00/02_EXAMPLES_FAQ.md)
-- **Next**: [Module Dependencies and Extensions](02_CONCURRENCY_GRAPH.md)
+- **Previous**: [Examples and FAQ](00_FRAMEWORK_OVERVIEW.md#00-examples-and-faq)
+- **Next**: [Module Dependencies and Extensions](#01-module-dependencies-and-extensions)
 - **Reading Time**: 25 minutes
 
 ### Section Index
@@ -1039,8 +1039,8 @@ For cross-links and navigation, use the section index above.
 ## 01 Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
-- **Previous**: [Architecture Layers and DSL](01_LAYERS_DSL.md)
-- **Next**: [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md)
+- **Previous**: [Architecture Layers and DSL](#01-architecture-overview)
+- **Next**: [Core Type System Specification](02_TYPE_SYSTEM.md)
 - **Reading Time**: 20 minutes
 
 ### This Document Covers
@@ -1055,7 +1055,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### Prerequisites
 
-- Read [Architecture Layers and DSL](01_LAYERS_DSL.md)
+- Read [Architecture Layers and DSL](#01-architecture-overview)
 - Understand the five-layer architecture and concurrency model
 
 ### Module Dependencies
@@ -1338,7 +1338,7 @@ This architecture fully implements the ADR decisions:
 
 ### Next Steps
 
-Read [Core Type System Specification](../02/01_CORE_TYPES_SPEC.md) for full type definitions and
+Read [Core Type System Specification](02_TYPE_SYSTEM.md) for full type definitions and
 monad
 laws.
 

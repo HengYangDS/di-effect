@@ -1,7 +1,10 @@
 # Operations
 
-Status: Active
-Last Updated: 2026-03-23
+- **Status**: Active
+- **Last Updated**: 2026-03-23
+- **Reference map**: [Data Platform Guide](README.md)
+
+---
 
 
 ## Contents
@@ -11,41 +14,41 @@ Last Updated: 2026-03-23
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
-- [Platform KPIs and SLOs](02_PLATFORM_KPIS_AND_SLOS.md)
+- [Platform KPIs and SLOs](#platform-kpis-and-slos)
 
-- [SLI/SLA Dashboard Template (Minimal)](03_SLI_SLA_DASHBOARD_TEMPLATE_MINIMAL.md)
+- [SLI/SLA Dashboard Template (Minimal)](#slisla-dashboard-template-minimal)
 
-- [Tier-Based Overrides (Minimal)](04_TIER_BASED_OVERRIDES_MINIMAL.md)
+- [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
 
 - [Data Map SLA and Refresh
-  Cadence](04_TIER_BASED_OVERRIDES_MINIMAL.md#data-map-sla-and-refresh-cadence)
+  Cadence](#data-map-sla-and-refresh-cadence)
 
-- [Data Map SLA Exceptions](04_TIER_BASED_OVERRIDES_MINIMAL.md#data-map-sla-exceptions)
+- [Data Map SLA Exceptions](#data-map-sla-exceptions)
 
-- [Unified Resource Policy - Compute + IO](05_UNIFIED_RESOURCE_POLICY_COMPUTE_IO.md)
+- [Unified Resource Policy - Compute + IO](#unified-resource-policy---compute--io)
 
 - [Workload Classification and Scheduling
-  (Minimal)](06_WORKLOAD_CLASSIFICATION_AND_SCHEDULING_MINIMAL.md)
+  (Minimal)](#workload-classification-and-scheduling-minimal)
 
-- [Tenant Migration and Merge](07_TENANT_MIGRATION_AND_MERGE.md)
+- [Tenant Migration and Merge](#tenant-migration-and-merge)
 
-- [Script Registry and Promotion](08_SCRIPT_REGISTRY_AND_PROMOTION.md)
+- [Script Registry and Promotion](#script-registry-and-promotion)
 
 **Continued**:
 
-- [Script Hash Pinning and Rollback](09_SCRIPT_HASH_PINNING_AND_ROLLBACK.md)
-- [Script Registry Contract - Minimal](10_SCRIPT_REGISTRY_CONTRACT_MINIMAL.md)
-- [Integration Rollout Runbook (Minimal)](11_INTEGRATION_ROLLOUT_RUNBOOK_MINIMAL.md)
-- [RACI - Registry, Orchestration, Runtime](12_RACI_REGISTRY_ORCHESTRATION_RUNTIME.md)
+- [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
+- [Script Registry Contract - Minimal](#script-registry-contract---minimal)
+- [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
+- [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
 ## Platform KPIs and SLOs
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Tie platform health to observable contracts.
 
@@ -71,14 +74,14 @@ Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
 - Tier-based expectations are defined in Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX.md#tier-to-threshold-matrix-minimal)).
 
 ## SLI/SLA Dashboard Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
 
@@ -95,7 +98,7 @@ Panels (minimum):
 
 Notes:
 
-- Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](../07_HOT_PATH_SLA_RUNBOOK.md) for L1
+- Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](#data-platform---operations-runbook---hot-path-sla-5s) for L1
   latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
@@ -104,7 +107,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Provide tier-specific defaults without expanding policy surface.
 
@@ -118,9 +121,9 @@ Notes:
 
 - Apply overrides by `catalog.tier`.
 - Defaults align with Default Thresholds (Minimal) (see
-  [Default Thresholds (Minimal)](../../90_APPENDIX/21_DEFAULT_THRESHOLDS_MINIMAL.md)).
+  [Default Thresholds (Minimal)](90_APPENDIX.md#default-thresholds-minimal)).
 - Tier-to-signal mapping lives in Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](../../90_APPENDIX/22_TIER_TO_THRESHOLD_MATRIX_MINIMAL.md)).
+  [Tier-to-Threshold Matrix (Minimal)](90_APPENDIX.md#tier-to-threshold-matrix-minimal)).
 
 
 ## SLO Exceptions and Escalation
@@ -273,7 +276,7 @@ Completion requires a clean policy lint and visible audit logs.
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Use one resource model across orchestrators, distributed compute, and IO.
 
@@ -302,7 +305,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Separate batch, interactive, and hot-path workloads with stable policies.
 
@@ -328,7 +331,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Allow tenant restructuring with minimal risk.
 
@@ -354,7 +357,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
 > centralized.
@@ -505,7 +508,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Ensure reproducible runs and safe rollback without code drift.
 
@@ -555,7 +558,7 @@ Rules:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Define a minimal API and event surface for script artifacts.
 
@@ -587,7 +590,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 
@@ -605,20 +608,20 @@ Notes:
 
 - Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
   [Integration Acceptance Checklist
-  (Minimum)](../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
-- Reference [Data Platform - Integration Recommendations](../../12_INTEGRATION_RECOMMENDATIONS.md)
+  (Minimum)](90_APPENDIX.md#integration-acceptance-checklist-minimum)).
+- Reference [Data Platform - Integration Recommendations](12_INTEGRATION_RECOMMENDATIONS.md)
   for landing
   templates.
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
   [Canary and Rollback Template
-  (Minimal)](../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  (Minimal)](90_APPENDIX.md#canary-and-rollback-template-minimal)).
 
 ## RACI - Registry, Orchestration, Runtime
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](../01_PLATFORM_BASELINE.md)
+  Baseline](#data-platform---operations-runbook---platform-baseline)
 
 > **Goal**: Clarify ownership across submission, promotion, and execution.
 
@@ -645,48 +648,48 @@ Notes:
 
 ## Data Platform - Operations Runbook - Platform Baseline
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](01_PLATFORM_BASELINE/01_CONTENTS.md)
-- [Platform KPIs and SLOs](01_PLATFORM_BASELINE/02_PLATFORM_KPIS_AND_SLOS.md)
+- [Contents](#contents)
+- [Platform KPIs and SLOs](#platform-kpis-and-slos)
 - [SLI/SLA Dashboard Template
-  (Minimal)](01_PLATFORM_BASELINE/03_SLI_SLA_DASHBOARD_TEMPLATE_MINIMAL.md)
-- [Tier-Based Overrides (Minimal)](01_PLATFORM_BASELINE/04_TIER_BASED_OVERRIDES_MINIMAL.md)
+  (Minimal)](#slisla-dashboard-template-minimal)
+- [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
 - [Unified Resource Policy - Compute +
-  IO](01_PLATFORM_BASELINE/05_UNIFIED_RESOURCE_POLICY_COMPUTE_IO.md)
+  IO](#unified-resource-policy---compute--io)
 - [Workload Classification and Scheduling
-  (Minimal)](01_PLATFORM_BASELINE/06_WORKLOAD_CLASSIFICATION_AND_SCHEDULING_MINIMAL.md)
-- [Tenant Migration and Merge](01_PLATFORM_BASELINE/07_TENANT_MIGRATION_AND_MERGE.md)
-- [Script Registry and Promotion](01_PLATFORM_BASELINE/08_SCRIPT_REGISTRY_AND_PROMOTION.md)
-- [Script Hash Pinning and Rollback](01_PLATFORM_BASELINE/09_SCRIPT_HASH_PINNING_AND_ROLLBACK.md)
-- [Script Registry Contract - Minimal](01_PLATFORM_BASELINE/10_SCRIPT_REGISTRY_CONTRACT_MINIMAL.md)
+  (Minimal)](#workload-classification-and-scheduling-minimal)
+- [Tenant Migration and Merge](#tenant-migration-and-merge)
+- [Script Registry and Promotion](#script-registry-and-promotion)
+- [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
+- [Script Registry Contract - Minimal](#script-registry-contract---minimal)
 - [Integration Rollout Runbook
-  (Minimal)](01_PLATFORM_BASELINE/11_INTEGRATION_ROLLOUT_RUNBOOK_MINIMAL.md)
+  (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration,
-  Runtime](01_PLATFORM_BASELINE/12_RACI_REGISTRY_ORCHESTRATION_RUNTIME.md)
+  Runtime](#raci---registry-orchestration-runtime)
 
 For cross-links and navigation, use the section index above.
 
 ## Data Platform - Operations Runbook - Performance and Backfill
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -919,16 +922,16 @@ Notes:
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Operations Runbook - Governance and
-  Compliance](../03_GOVERNANCE_COMPLIANCE.md)
+  Compliance](#data-platform---operations-runbook---governance-and-compliance)
 
-- [Other Focus Areas - Governance and Compliance](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+- [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
 
 ## Data Contract and Change Governance
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 
@@ -985,7 +988,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Provide a safe path for schema evolution.
 
@@ -1035,7 +1038,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Validate schema, quality, and SLA before promotion.
 
@@ -1062,7 +1065,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Confirm data correctness after changes or recovery.
 
@@ -1098,7 +1101,7 @@ Tolerance policy:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Standardize quality checks before promotion.
 
@@ -1121,7 +1124,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Validate consistency across raw, clean, feature, and serving layers.
 
@@ -1161,7 +1164,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Provide minimum viable security posture.
 
@@ -1197,7 +1200,7 @@ Policy hooks:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Control external data exports with a consistent audit trail.
 
@@ -1232,7 +1235,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
 
@@ -1263,7 +1266,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 
@@ -1284,7 +1287,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Rotate credentials, enforce least privilege, and keep audit trails.
 
@@ -1312,7 +1315,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Allow emergency access without losing auditability.
 
@@ -1333,7 +1336,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Provide a minimum evidence set for audits.
 
@@ -1354,7 +1357,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Provide a lightweight, repeatable access review format.
 
@@ -1368,14 +1371,14 @@ Required fields (minimal):
 - decision + follow-up actions
 
 Template: see Access Review Template (Minimal) (Access Review Template) in
-[Access Review Template (Minimal)](../../../90_APPENDIX/17_ACCESS_REVIEW_TEMPLATE_MINIMAL.md).
+[Access Review Template (Minimal)](90_APPENDIX.md#access-review-template-minimal).
 
 ## Governance Access Flow
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Ensure access, redaction, and audit are applied consistently.
 
@@ -1540,7 +1543,7 @@ class D decision
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Governance and
-  Compliance](../02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 > **Goal**: Define shared responsibility and support expectations.
 
@@ -1564,65 +1567,65 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Governance and
-  Compliance](../03_GOVERNANCE_COMPLIANCE.md)
+  Compliance](#data-platform---operations-runbook---governance-and-compliance)
 
 ## Section Index
 
 This document is split into focused sections:
 
 - [Data Contract and Change
-  Governance](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/01_1_DATA_CONTRACT_AND_CHANGE_GOVERNANCE.md)
+  Governance](#data-contract-and-change-governance)
 - [Contract Change Flow - Approval -> Canary ->
-  Rollback](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/02_2_CONTRACT_CHANGE_FLOW_APPROVAL_CANARY_ROLLBACK.md)
+  Rollback](#contract-change-flow---approval---canary---rollback)
 - [Contract Test Suite and CI Gate
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/03_2_1_CONTRACT_TEST_SUITE_AND_CI_GATE_MINIMAL.md)
+  (Minimal)](#contract-test-suite-and-ci-gate-minimal)
 - [End-to-End Reconciliation and
-  Acceptance](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/04_3_END_TO_END_RECONCILIATION_AND_ACCEPTANCE.md)
+  Acceptance](#end-to-end-reconciliation-and-acceptance)
 - [Quality Gate Checklist
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/05_3_1_QUALITY_GATE_CHECKLIST_MINIMAL.md)
+  (Minimal)](#quality-gate-checklist-minimal)
 - [Reconciliation Pipeline
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/06_3_2_RECONCILIATION_PIPELINE_MINIMAL.md)
+  (Minimal)](#reconciliation-pipeline-minimal)
 - [Security and Compliance
-  Baseline](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/07_4_SECURITY_AND_COMPLIANCE_BASELINE.md)
+  Baseline](#security-and-compliance-baseline)
 - [Data Export Compliance Gate
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/08_4_1_DATA_EXPORT_COMPLIANCE_GATE_MINIMAL.md)
+  (Minimal)](#data-export-compliance-gate-minimal)
 - [Data Retention, Deletion, and Legal Hold
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/09_4_2_DATA_RETENTION_DELETION_AND_LEGAL_HOLD_MINIMAL.md)
+  (Minimal)](#data-retention-deletion-and-legal-hold-minimal)
 - [Data Leak and Compliance Incident Response
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/10_4_3_DATA_LEAK_AND_COMPLIANCE_INCIDENT_RESPONSE_MINIMAL.md)
+  (Minimal)](#data-leak-and-compliance-incident-response-minimal)
 - [Credential Lifecycle Management
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/11_4_4_CREDENTIAL_LIFECYCLE_MANAGEMENT_MINIMAL.md)
+  (Minimal)](#credential-lifecycle-management-minimal)
 - [Break-Glass Access
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/12_4_5_BREAK_GLASS_ACCESS_MINIMAL.md)
+  (Minimal)](#break-glass-access-minimal)
 - [Compliance Evidence
-  Checklist](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/13_5_COMPLIANCE_EVIDENCE_CHECKLIST.md)
+  Checklist](#compliance-evidence-checklist)
 - [Access Review - Minimal
-  Template](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/14_5_1_ACCESS_REVIEW_MINIMAL_TEMPLATE.md)
+  Template](#access-review---minimal-template)
 - [Governance Access
-  Flow](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/15_6_GOVERNANCE_ACCESS_FLOW.md)
+  Flow](#governance-access-flow)
 - [Cross-Team Sharing Agreement
-  (Minimal)](02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE/16_6_1_CROSS_TEAM_SHARING_AGREEMENT_MINIMAL.md)
+  (Minimal)](#cross-team-sharing-agreement-minimal)
 
 For cross-links and navigation, use the section index above.
 
 ## Data Platform - Operations Runbook - Governance and Compliance
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](03_GOVERNANCE_COMPLIANCE/01_CONTENTS.md)
+- [Contents](#contents)
 - [Other Focus Areas - Governance and
-  Compliance](03_GOVERNANCE_COMPLIANCE/02_OTHER_FOCUS_AREAS_GOVERNANCE_AND_COMPLIANCE.md)
+  Compliance](#other-focus-areas---governance-and-compliance)
 
 For cross-links and navigation, use the section index above.
 
@@ -1633,20 +1636,20 @@ For cross-links and navigation, use the section index above.
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Operations Runbook - Reliability and
-  Integration](../04_RELIABILITY_INTEGRATION.md)
+  Integration](#data-platform---operations-runbook---reliability-and-integration)
 
 - [Other Focus Areas - Reliability and
-  Integration](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 - [Data Map Operations - Refresh, Gap Detection, Ownership
-  Sync](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/35_DATA_MAP_OPERATIONS_REFRESH_GAP_DETECTION_OWNERSHIP_SYNC.md)
+  Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
 ## Automated Regression and Replay Testing
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Catch regressions before production runs.
 
@@ -1672,7 +1675,7 @@ Notes:
 
 - Replay configs use policy registry (`di_effect_data/pkgdata/policy/registry.toml`) keys (SSOT); Policy
   DSL - Metadata Keys is the documentation mirror (see
-  [Policy DSL - Metadata Keys](../../../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md)).
+  [Policy DSL - Metadata Keys](90_APPENDIX.md#policy-dsl---metadata-keys)).
 
 Required artifacts:
 
@@ -1690,7 +1693,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Reduce noise while keeping incidents actionable.
 
@@ -1733,7 +1736,7 @@ Data map alert thresholds:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a minimal, repeatable go-live path for integrations.
 
@@ -1750,20 +1753,20 @@ Notes:
 
 - Use Integration Acceptance Checklist (Minimum) for minimum acceptance evidence (see
   [Integration Acceptance Checklist
-  (Minimum)](../../../90_APPENDIX/19_INTEGRATION_ACCEPTANCE_CHECKLIST_MINIMUM.md)).
+  (Minimum)](90_APPENDIX.md#integration-acceptance-checklist-minimum)).
 - Use Signal Dictionary (Minimal) for signal dictionary (see
-  [Signal Dictionary (Minimal)](../../../90_APPENDIX/20_SIGNAL_DICTIONARY_MINIMAL.md)).
+  [Signal Dictionary (Minimal)](90_APPENDIX.md#signal-dictionary-minimal)).
 - Keep a rollback plan and a single owner (`ownership.team`).
 - Use Canary and Rollback Template (Minimal) for canary/rollback template (see
   [Canary and Rollback Template
-  (Minimal)](../../../90_APPENDIX/24_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)).
+  (Minimal)](90_APPENDIX.md#canary-and-rollback-template-minimal)).
 
 ## Canary and Rollback Template (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a safe release pattern without heavyweight machinery.
 
@@ -1785,7 +1788,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a unified gate template for production changes.
 
@@ -1847,7 +1850,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make L1/L2/L3 release expectations explicit.
 
@@ -1876,7 +1879,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Clarify ownership for L1/L2/L3 operations.
 
@@ -1897,7 +1900,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Reduce release risk by running old and new paths in parallel.
 
@@ -1923,7 +1926,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Ensure downstream consumers acknowledge high-impact changes.
 
@@ -1944,7 +1947,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Standardize signals, actions, owners, and acceptance criteria.
 
@@ -1961,7 +1964,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make cost visible and controllable.
 
@@ -2007,7 +2010,7 @@ Optimization levers:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Protect L1 hot path from shared-resource contention.
 
@@ -2028,7 +2031,7 @@ Minimum rules:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Detect unexpected cost spikes before they impact budgets.
 
@@ -2048,7 +2051,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Define minimal performance gates for production.
 
@@ -2079,7 +2082,7 @@ Trigger actions (when breached):
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a baseline platform dashboard layout.
 
@@ -2094,7 +2097,7 @@ Trigger actions (when breached):
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Track product health and adoption.
 
@@ -2225,7 +2228,7 @@ graph LR
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Let users discover and operate data safely.
 
@@ -2298,7 +2301,7 @@ Portal principles:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Keep connectors behaviorally consistent.
 
@@ -2313,7 +2316,7 @@ Portal principles:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Keep pipelines available without hiding data risk.
 
@@ -2342,14 +2345,14 @@ Notes:
 - Degraded runs should lower `quality.severity` to warn unless explicitly approved.
 - The failover flow is defined in
   [Data Platform - Connectors and IO - Schema and
-  Checkpoint](../../../04_CONNECTORS/02_SCHEMA_CHECKPOINT.md#multi-source-failover-and-degradation-minimal).
+  Checkpoint](04_CONNECTORS.md#multi-source-failover-and-degradation-minimal).
 
 ## Failover/Degrade Runbook (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a short, repeatable response when primary sources fail.
 
@@ -2380,7 +2383,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Validate failover behavior before an incident.
 
@@ -2404,7 +2407,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Keep failover noise low while preserving safety.
 
@@ -2426,7 +2429,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make failover/degradation visible at a glance.
 
@@ -2445,7 +2448,7 @@ Notes:
 - Filter by `catalog.tier`, `ownership.team`, and `release.version`.
 - Annotate with audit events (`source.failover`, `source.degraded`) for context.
 - Incident template: [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](../../06_INCIDENT_TEMPLATE.md).
+  (Minimal)](#data-platform---operations-runbook---incident-template-minimal).
 
 Minimal Grafana panel snippet (illustrative):
 
@@ -2484,7 +2487,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Align RPO/RTO targets with dataset tier.
 
@@ -2506,7 +2509,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Recover streaming subscriptions without breaking L1 SLAs.
 
@@ -2527,7 +2530,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make external vendor SLAs explicit and auditable.
 
@@ -2547,7 +2550,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Meet data sovereignty and HA needs without violating compliance.
 
@@ -2567,7 +2570,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Validate RTO/RPO and alerting under controlled failures.
 
@@ -2587,7 +2590,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Map connector rules to orchestration behavior.
 
@@ -2608,7 +2611,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 | Orchestrator     | Limitation                | Impact            | Workaround               |
 | ---------------- | ------------------------- | ----------------- | ------------------------ |
@@ -2728,7 +2731,7 @@ Connector test checklist:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Keep migrations predictable and reversible.
 
@@ -2766,7 +2769,7 @@ Migration modes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make cutover reversible with explicit gates.
 
@@ -2827,7 +2830,7 @@ Data residency rules:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Provide a clear release path with rollback guards.
 
@@ -2849,7 +2852,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Make release lifecycle auditable with minimal, stable events.
 
@@ -2955,7 +2958,7 @@ graph LR
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Other Focus Areas - Reliability and
-  Integration](../02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 > **Goal**: Keep the data map accurate and reliable with explicit operational runbooks.
 
@@ -3048,115 +3051,115 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Reliability and
-  Integration](../04_RELIABILITY_INTEGRATION.md)
+  Integration](#data-platform---operations-runbook---reliability-and-integration)
 
 ## Section Index
 
 This document is split into focused sections:
 
 - [Automated Regression and Replay
-  Testing](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/01_1_AUTOMATED_REGRESSION_AND_REPLAY_TESTING.md)
+  Testing](#automated-regression-and-replay-testing)
 - [Alerting Strategy and
-  Tiering](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/02_2_ALERTING_STRATEGY_AND_TIERING.md)
+  Tiering](#alerting-strategy-and-tiering)
 - [Integration Go-Live Checklist
-  (Minimum)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/03_3_INTEGRATION_GO_LIVE_CHECKLIST_MINIMUM.md)
+  (Minimum)](#integration-go-live-checklist-minimum)
 - [Canary and Rollback Template
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/04_3_1_CANARY_AND_ROLLBACK_TEMPLATE_MINIMAL.md)
+  (Minimal)](#canary-and-rollback-template-minimal)
 - [Production Change Gate
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/05_3_2_PRODUCTION_CHANGE_GATE_MINIMAL.md)
+  (Minimal)](#production-change-gate-minimal)
 - [Data Product Release Flow
-  (L1/L2/L3)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/06_3_3_DATA_PRODUCT_RELEASE_FLOW_L1_L2_L3.md)
+  (L1/L2/L3)](#data-product-release-flow-l1l2l3)
 - [Responsibility Matrix
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/07_3_4_RESPONSIBILITY_MATRIX_MINIMAL.md)
+  (Minimal)](#responsibility-matrix-minimal)
 - [Gray Release and Dual-Write Strategy
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/08_3_5_GRAY_RELEASE_AND_DUAL_WRITE_STRATEGY_MINIMAL.md)
+  (Minimal)](#gray-release-and-dual-write-strategy-minimal)
 - [Change Announcement and Subscriber Confirmation
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/09_3_6_CHANGE_ANNOUNCEMENT_AND_SUBSCRIBER_CONFIRMATION_MINIMAL.md)
+  (Minimal)](#change-announcement-and-subscriber-confirmation-minimal)
 - [Unified Response
-  Matrix](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/10_4_UNIFIED_RESPONSE_MATRIX.md)
+  Matrix](#unified-response-matrix)
 - [Cost Controls and
-  FinOps](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/11_4_COST_CONTROLS_AND_FINOPS.md)
+  FinOps](#cost-controls-and-finops)
 - [Resource Isolation and Quotas
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/12_4_1_RESOURCE_ISOLATION_AND_QUOTAS_MINIMAL.md)
+  (Minimal)](#resource-isolation-and-quotas-minimal)
 - [Cost Anomaly Detection and Budget Alerts
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/13_4_2_COST_ANOMALY_DETECTION_AND_BUDGET_ALERTS_MINIMAL.md)
+  (Minimal)](#cost-anomaly-detection-and-budget-alerts-minimal)
 - [Performance and Capacity
-  Baseline](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/14_5_PERFORMANCE_AND_CAPACITY_BASELINE.md)
+  Baseline](#performance-and-capacity-baseline)
 - [Monitoring Dashboard Layout
-  (Minimum)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/15_5_1_MONITORING_DASHBOARD_LAYOUT_MINIMUM.md)
+  (Minimum)](#monitoring-dashboard-layout-minimum)
 - [Data Product
-  Metrics](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/16_6_DATA_PRODUCT_METRICS.md)
+  Metrics](#data-product-metrics)
 - [Self-Serve Portal and
-  UX](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/17_7_SELF_SERVE_PORTAL_AND_UX.md)
+  UX](#self-serve-portal-and-ux)
 - [Connector Consistency
-  Standard](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/18_8_CONNECTOR_CONSISTENCY_STANDARD.md)
+  Standard](#connector-consistency-standard)
 - [Source Failover and Degradation
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/19_8_1_SOURCE_FAILOVER_AND_DEGRADATION_MINIMAL.md)
+  (Minimal)](#source-failover-and-degradation-minimal)
 - [Failover/Degrade Runbook
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/20_8_2_FAILOVER_DEGRADE_RUNBOOK_MINIMAL.md)
+  (Minimal)](#failoverdegrade-runbook-minimal)
 - [Failover Drill Plan (Quarterly,
-  Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/21_8_3_FAILOVER_DRILL_PLAN_QUARTERLY_MINIMAL.md)
+  Minimal)](#failover-drill-plan-quarterly-minimal)
 - [Failover Alerting Policy (Env + Tier,
-  Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/22_8_4_FAILOVER_ALERTING_POLICY_ENV_TIER_MINIMAL.md)
+  Minimal)](#failover-alerting-policy-env--tier-minimal)
 - [Source Failover Dashboard
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/23_8_5_SOURCE_FAILOVER_DASHBOARD_MINIMAL.md)
+  (Minimal)](#source-failover-dashboard-minimal)
 - [Backup, Snapshot, and Restore
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/24_8_6_BACKUP_SNAPSHOT_AND_RESTORE_MINIMAL.md)
+  (Minimal)](#backup-snapshot-and-restore-minimal)
 - [Streaming HA and Subscription Failover
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/25_8_7_STREAMING_HA_AND_SUBSCRIPTION_FAILOVER_MINIMAL.md)
+  (Minimal)](#streaming-ha-and-subscription-failover-minimal)
 - [Vendor SLA and Backup Mapping
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/26_8_8_VENDOR_SLA_AND_BACKUP_MAPPING_MINIMAL.md)
+  (Minimal)](#vendor-sla-and-backup-mapping-minimal)
 - [Cross-Region and Data Sovereignty
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/27_8_9_CROSS_REGION_AND_DATA_SOVEREIGNTY_MINIMAL.md)
+  (Minimal)](#cross-region-and-data-sovereignty-minimal)
 - [Chaos Drills and Fault Injection
-  (Minimal)](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/28_8_10_CHAOS_DRILLS_AND_FAULT_INJECTION_MINIMAL.md)
+  (Minimal)](#chaos-drills-and-fault-injection-minimal)
 - [Orchestrator Implementation
-  Checklist](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/29_9_ORCHESTRATOR_IMPLEMENTATION_CHECKLIST.md)
+  Checklist](#orchestrator-implementation-checklist)
 - [Orchestrator Differences -
-  Quick](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/30_ORCHESTRATOR_DIFFERENCES_QUICK.md)
+  Quick](#orchestrator-differences---quick)
 - [Multi-Cloud and Multi-Env
-  Migration](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/31_MULTI_CLOUD_AND_MULTI_ENV_MIGRATION.md)
+  Migration](#multi-cloud-and-multi-env-migration)
 - [Migration Runbook Flow -
-  Cutover/Rollback](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/32_MIGRATION_RUNBOOK_FLOW_CUTOVER_ROLLBACK.md)
+  Cutover/Rollback](#migration-runbook-flow---cutoverrollback)
 - [Dev/Test/Prod Promotion
-  Gates](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/33_DEV_TEST_PROD_PROMOTION_GATES.md)
+  Gates](#devtestprod-promotion-gates)
 - [Release Event Stream - Publish and
-  Rollback](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/34_RELEASE_EVENT_STREAM_PUBLISH_AND_ROLLBACK.md)
+  Rollback](#release-event-stream---publish-and-rollback)
 - [Data Map Operations - Refresh, Gap Detection, Ownership
-  Sync](02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION/35_DATA_MAP_OPERATIONS_REFRESH_GAP_DETECTION_OWNERSHIP_SYNC.md)
+  Sync](#data-map-operations---refresh-gap-detection-ownership-sync)
 
 For cross-links and navigation, use the section index above.
 
 ## Data Platform - Operations Runbook - Reliability and Integration
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](04_RELIABILITY_INTEGRATION/01_CONTENTS.md)
+- [Contents](#contents)
 - [Other Focus Areas - Reliability and
-  Integration](04_RELIABILITY_INTEGRATION/02_OTHER_FOCUS_AREAS_RELIABILITY_AND_INTEGRATION.md)
+  Integration](#other-focus-areas---reliability-and-integration)
 
 For cross-links and navigation, use the section index above.
 
 ## Data Platform - Operations Runbook - Operational Checklist
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -3182,10 +3185,10 @@ Key takeaways:
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry
   (`di_effect_data/pkgdata/policy/registry.toml`); Policy DSL - Metadata Keys in
-  [Policy DSL - Metadata Keys](../90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md) is the documentation
+  [Policy DSL - Metadata Keys](90_APPENDIX.md#policy-dsl---metadata-keys) is the documentation
   mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](07_HOT_PATH_SLA_RUNBOOK.md).
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s).
 
 Summary:
 
@@ -3335,7 +3338,7 @@ Required report (weekly):
 - top cost drivers by `ownership.team`
 
 Template: see Ops Report Template (Minimal) (Ops Report Template) in
-[Ops Report Template (Minimal)](../90_APPENDIX/18_OPS_REPORT_TEMPLATE_MINIMAL.md).
+[Ops Report Template (Minimal)](90_APPENDIX.md#ops-report-template-minimal).
 
 
 ## Troubleshooting - Airflow MySQL Auth
@@ -3395,13 +3398,13 @@ Checklist:
 
 ## Data Platform - Operations Runbook - Incident Template (Minimal)
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Contents
@@ -3476,56 +3479,56 @@ Notes:
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
-- [Scope](02_SCOPE.md)
+- [Scope](#scope)
 
-- [SLOs and Budget](03_SLOS_AND_BUDGET.md)
+- [SLOs and Budget](#slos-and-budget)
 
-- [Error Budget and Go-No-Go (Minimal)](04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
+- [Error Budget and Go-No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
 
-- [Signals and Dashboards](05_SIGNALS_AND_DASHBOARDS.md)
+- [Signals and Dashboards](#signals-and-dashboards)
 
-- [Alert Tiering](06_ALERT_TIERING.md)
+- [Alert Tiering](#alert-tiering)
 
-- [Consumer SLO Mapping](07_CONSUMER_SLO_MAPPING.md)
+- [Consumer SLO Mapping](#consumer-slo-mapping)
 
-- [Dataset Overrides](08_DATASET_OVERRIDES.md)
+- [Dataset Overrides](#dataset-overrides)
 
-- [Audit Payload Template](09_AUDIT_PAYLOAD_TEMPLATE.md)
+- [Audit Payload Template](#audit-payload-template)
 
-- [Data Map Status Template](10_DATA_MAP_STATUS_TEMPLATE.md)
+- [Data Map Status Template](#data-map-status-template)
 
-- [Dataset Health Score](11_DATASET_HEALTH_SCORE.md)
+- [Dataset Health Score](#dataset-health-score)
 
-- [Health Alert Routing (Minimal)](12_HEALTH_ALERT_ROUTING_MINIMAL.md)
+- [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
 
-- [Backlog Limit Baselines](13_BACKLOG_LIMIT_BASELINES.md)
+- [Backlog Limit Baselines](#backlog-limit-baselines)
 
-- [Override Approval Checklist](14_OVERRIDE_APPROVAL_CHECKLIST.md)
+- [Override Approval Checklist](#override-approval-checklist)
 
-- [Escalation Playbook](15_ESCALATION_PLAYBOOK.md)
+- [Escalation Playbook](#escalation-playbook)
 
-- [Incident Communications](16_INCIDENT_COMMUNICATIONS.md)
+- [Incident Communications](#incident-communications)
 
-- [Degradation Ladder](17_DEGRADATION_LADDER.md)
+- [Degradation Ladder](#degradation-ladder)
 
-- [Backfill and Reconcile](18_BACKFILL_AND_RECONCILE.md)
+- [Backfill and Reconcile](#backfill-and-reconcile)
 
-- [Failover and Resilience](19_FAILOVER_AND_RESILIENCE.md)
+- [Failover and Resilience](#failover-and-resilience)
 
-- [Daily Checklist](20_DAILY_CHECKLIST.md)
+- [Daily Checklist](#daily-checklist)
 
-- [Ownership and On-Call](21_OWNERSHIP_AND_ON_CALL.md)
+- [Ownership and On-Call](#ownership-and-on-call)
 
-- [Related References](22_RELATED_REFERENCES.md)
+- [Related References](#related-references)
 
 ## Scope
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Define the centralized hot path SLA runbook for quant workloads.
 
@@ -3545,7 +3548,7 @@ Does not cover:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Fix the SLA and enforce a strict latency budget.
 
@@ -3577,7 +3580,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Tie hot path changes to SLA compliance and prevent slow drift.
 
@@ -3617,7 +3620,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Monitor the hot path with a minimal, actionable signal set.
 
@@ -3652,7 +3655,7 @@ Dashboards:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Keep paging aligned to business impact.
 
@@ -3674,7 +3677,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Tie consumer expectations to tiered alert thresholds.
 
@@ -3706,7 +3709,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Allow per-dataset SLO adjustments without breaking policy.
 
@@ -3746,7 +3749,7 @@ Audit expectations:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Standardize audit events for SLO overrides and incident actions.
 
@@ -3782,7 +3785,7 @@ Checklist (minimum fields):
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Keep the data map aligned with hot path health.
 
@@ -3819,7 +3822,7 @@ Cadence:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Provide a single numeric health signal for dashboards and policy gating.
 
@@ -3899,17 +3902,17 @@ Workflow (minimal):
 - Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`
 
 Schema reference:
-[Data Map Health Extension (Optional)](../../90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md).
+[Data Map Health Extension (Optional)](90_APPENDIX.md#data-map-health-extension-optional).
 Governance anchor:
 [Data Map Health Extensions - Hot
-Path](../../06_GOVERNANCE_OBSERVABILITY/21_DATA_MAP_HEALTH_EXTENSIONS_HOT_PATH.md).
+Path](06_GOVERNANCE_OBSERVABILITY.md#data-map-health-extensions---hot-path).
 
 ## Health Alert Routing (Minimal)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Route alerts based on health status without changing runbook logic.
 
@@ -3931,7 +3934,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.
 
@@ -4002,7 +4005,7 @@ Guardrails:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Ensure overrides are safe, time-bound, and reversible.
 
@@ -4026,7 +4029,7 @@ Rollback gates:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Standardize response for hot path incidents.
 
@@ -4059,7 +4062,7 @@ Closure criteria:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Keep stakeholders informed without slowing response.
 
@@ -4079,14 +4082,14 @@ Closure notice:
 
 - Include incident window, root cause summary, and follow-up actions.
 - Link to [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](../06_INCIDENT_TEMPLATE.md) for the postmortem.
+  (Minimal)](#data-platform---operations-runbook---incident-template-minimal) for the postmortem.
 
 ## Degradation Ladder
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Preserve the 5s SLA by reducing hot path work.
 
@@ -4108,7 +4111,7 @@ Rules:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Recover correctness without breaking L1 SLA.
 
@@ -4136,7 +4139,7 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Avoid single points of failure on the hot path.
 
@@ -4160,7 +4163,7 @@ Orchestration:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Keep operations predictable across trading days.
 
@@ -4187,7 +4190,7 @@ Post-market:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
 > **Goal**: Make responsibilities explicit.
 
@@ -4210,16 +4213,16 @@ On-call:
 - **Last Updated**: 2026-03-01
 
 - **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../07_HOT_PATH_SLA_RUNBOOK.md)
+  (5s)](#data-platform---operations-runbook---hot-path-sla-5s)
 
-- [Data Platform - Streaming and Real-time](../../09_STREAMING_REALTIME.md) - streaming and
+- [Data Platform - Streaming and Real-time](09_STREAMING_REALTIME.md) - streaming and
   real-time
 
 - [Data Platform - PIT and CDC - Operations and
-  Recovery](../../05_PIT_CDC/02_OPERATIONS_RECOVERY.md) - PIT recovery
+  Recovery](05_PIT_CDC.md#data-platform---pit-and-cdc---operations-and-recovery) - PIT recovery
 
 - [Data Platform - Operations Runbook - Reliability and
-  Integration](../04_RELIABILITY_INTEGRATION.md) - reliability integration
+  Integration](#data-platform---operations-runbook---reliability-and-integration) - reliability integration
 
 - [tools/dagster/flows/repo.py](../../../../../../tools/dagster/flows/repo.py) - hot path L1
   skeleton job
@@ -4229,41 +4232,41 @@ On-call:
 
 ## Data Platform - Operations Runbook - Hot Path SLA (5s)
 
-- **Index**: [Data Platform Guide](../README.md)
+- **Index**: [Data Platform Guide](README.md)
 - **Section Index**: [Data Platform - Operations Runbook](README.md)
-- **Back**: [Guides Index](../../README.md)
-- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](../13_SPEC_PLAN_RUNNER.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](13_SPEC_PLAN_RUNNER.md)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform Overview](../00_INTRO/02_OVERVIEW.md)
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](07_HOT_PATH_SLA_RUNBOOK/01_CONTENTS.md)
-- [Scope](07_HOT_PATH_SLA_RUNBOOK/02_SCOPE.md)
-- [SLOs and Budget](07_HOT_PATH_SLA_RUNBOOK/03_SLOS_AND_BUDGET.md)
+- [Contents](#contents)
+- [Scope](#scope)
+- [SLOs and Budget](#slos-and-budget)
 - [Error Budget and Go-No-Go
-  (Minimal)](07_HOT_PATH_SLA_RUNBOOK/04_ERROR_BUDGET_AND_GO_NO_GO_MINIMAL.md)
-- [Signals and Dashboards](07_HOT_PATH_SLA_RUNBOOK/05_SIGNALS_AND_DASHBOARDS.md)
-- [Alert Tiering](07_HOT_PATH_SLA_RUNBOOK/06_ALERT_TIERING.md)
-- [Consumer SLO Mapping](07_HOT_PATH_SLA_RUNBOOK/07_CONSUMER_SLO_MAPPING.md)
-- [Dataset Overrides](07_HOT_PATH_SLA_RUNBOOK/08_DATASET_OVERRIDES.md)
-- [Audit Payload Template](07_HOT_PATH_SLA_RUNBOOK/09_AUDIT_PAYLOAD_TEMPLATE.md)
-- [Data Map Status Template](07_HOT_PATH_SLA_RUNBOOK/10_DATA_MAP_STATUS_TEMPLATE.md)
-- [Dataset Health Score](07_HOT_PATH_SLA_RUNBOOK/11_DATASET_HEALTH_SCORE.md)
-- [Health Alert Routing (Minimal)](07_HOT_PATH_SLA_RUNBOOK/12_HEALTH_ALERT_ROUTING_MINIMAL.md)
-- [Backlog Limit Baselines](07_HOT_PATH_SLA_RUNBOOK/13_BACKLOG_LIMIT_BASELINES.md)
-- [Override Approval Checklist](07_HOT_PATH_SLA_RUNBOOK/14_OVERRIDE_APPROVAL_CHECKLIST.md)
-- [Escalation Playbook](07_HOT_PATH_SLA_RUNBOOK/15_ESCALATION_PLAYBOOK.md)
-- [Incident Communications](07_HOT_PATH_SLA_RUNBOOK/16_INCIDENT_COMMUNICATIONS.md)
-- [Degradation Ladder](07_HOT_PATH_SLA_RUNBOOK/17_DEGRADATION_LADDER.md)
-- [Backfill and Reconcile](07_HOT_PATH_SLA_RUNBOOK/18_BACKFILL_AND_RECONCILE.md)
-- [Failover and Resilience](07_HOT_PATH_SLA_RUNBOOK/19_FAILOVER_AND_RESILIENCE.md)
-- [Daily Checklist](07_HOT_PATH_SLA_RUNBOOK/20_DAILY_CHECKLIST.md)
-- [Ownership and On-Call](07_HOT_PATH_SLA_RUNBOOK/21_OWNERSHIP_AND_ON_CALL.md)
-- [Related References](07_HOT_PATH_SLA_RUNBOOK/22_RELATED_REFERENCES.md)
+  (Minimal)](#error-budget-and-go-no-go-minimal)
+- [Signals and Dashboards](#signals-and-dashboards)
+- [Alert Tiering](#alert-tiering)
+- [Consumer SLO Mapping](#consumer-slo-mapping)
+- [Dataset Overrides](#dataset-overrides)
+- [Audit Payload Template](#audit-payload-template)
+- [Data Map Status Template](#data-map-status-template)
+- [Dataset Health Score](#dataset-health-score)
+- [Health Alert Routing (Minimal)](#health-alert-routing-minimal)
+- [Backlog Limit Baselines](#backlog-limit-baselines)
+- [Override Approval Checklist](#override-approval-checklist)
+- [Escalation Playbook](#escalation-playbook)
+- [Incident Communications](#incident-communications)
+- [Degradation Ladder](#degradation-ladder)
+- [Backfill and Reconcile](#backfill-and-reconcile)
+- [Failover and Resilience](#failover-and-resilience)
+- [Daily Checklist](#daily-checklist)
+- [Ownership and On-Call](#ownership-and-on-call)
+- [Related References](#related-references)
 
 For cross-links and navigation, use the section index above.
