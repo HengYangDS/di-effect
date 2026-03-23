@@ -850,7 +850,7 @@ def _capture_stage_checkpoints(
             '--evidence-ref',
             report_ref,
             '--spec-ref',
-            'docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
+            'docs/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
             '--spec-ref',
             'docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md',
             '--work-item',

@@ -29,6 +29,10 @@ from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_ALLOWED_PR
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PROVIDER
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_ENV
 from di_effect_tooling.work_tracking.provider import resolve_control_plane_lock_status
 
 # ============================================================================
@@ -50,6 +54,16 @@ DISALLOWED_PROVIDER_TOKENS = (
 REQUIRED_CONTRACT_PROFILE_SELECTION = {
     'agentic-team': ('youtrack',),
     'agentic-team-gitlab': ('gitlab',),
+}
+EXPECTED_ENV_EXAMPLE_SUPPLEMENTS = {
+    'gitlab': (
+        GITLAB_TIMEOUT_ENV,
+    ),
+    'youtrack': (
+        YOUTRACK_TIMEOUT_ENV,
+        YOUTRACK_PORT_ENV,
+        *YOUTRACK_MCP_ENV,
+    ),
 }
 
 # ============================================================================
@@ -230,7 +244,9 @@ def _validate_env_example_keys(*, root: Path, allowed: Tuple[str, ...], issues: 
         return
     keys = _parse_env_keys(env_path)
     for provider in allowed:
-        for env_name in required_env_for_provider(provider):
+        declared_keys = list(required_env_for_provider(provider))
+        declared_keys.extend(EXPECTED_ENV_EXAMPLE_SUPPLEMENTS.get(provider, ()))
+        for env_name in declared_keys:
             if env_name not in keys:
                 issues.append(
                     'env tools example missing required key for provider {0}: {1}'.format(

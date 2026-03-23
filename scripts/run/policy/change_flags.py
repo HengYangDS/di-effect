@@ -71,8 +71,8 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         ),
         'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
         'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
-        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/']),
-        'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/ssot/planning/']),
+        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/architecture/', f'{DOCS_DIRNAME}/guides/', f'{DOCS_DIRNAME}/adr/', f'{DOCS_DIRNAME}/dec/', f'{DOCS_DIRNAME}/planning/']),
+        'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/planning/']),
         'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
         'ide_config': _has_prefix(normalized, ['.config/ide/'])
         or _has_suffix(normalized, ['.iml'])
@@ -88,10 +88,10 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'markdown': _has_suffix(normalized, ['.md']),
         'resources': _has_prefix(normalized, ['resources/']),
         'docs_ssot_md': any(
-            path.startswith(f'{DOCS_DIRNAME}/ssot/') and path.endswith('.md') for path in normalized
+            path.startswith(f'{DOCS_DIRNAME}/') and path.endswith('.md') and not path.startswith(f'{DOCS_DIRNAME}/research/') for path in normalized
         ),
         'docs_ssot_adr': any(
-            path.startswith(f'{DOCS_DIRNAME}/ssot/adr/') and path.endswith('.md')
+            path.startswith(f'{DOCS_DIRNAME}/adr/') and path.endswith('.md')
             for path in normalized
         ),
         'toml': _has_suffix(normalized, ['.toml']),
@@ -134,7 +134,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'governance_reporting': any(
             path.startswith(
                 (
-                    'docs/ssot/',
+                    'docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/',
                     'scripts/checks/check_section_governance.py',
                     'scripts/generate/generate_governance_mapping.py',
                     'scripts/maintenance/generate_governance_scorecard.py',

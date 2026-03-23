@@ -64,7 +64,8 @@ def collect_changed_markdown_targets(
         rel_norm = normalize_slash_path(rel)
         if not rel_norm.lower().endswith('.md'):
             continue
-        if not include_ssot and rel_norm.startswith('docs/ssot/'):
+        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
+        if not include_ssot and rel_norm.startswith(_SSOT_DOMAIN_PREFIXES):
             continue
         path = (root / rel_norm).resolve()
         if not path.is_file():

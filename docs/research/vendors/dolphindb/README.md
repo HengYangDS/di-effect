@@ -104,11 +104,11 @@ Start here for a 5-minute overview:
 
 | SSOT Document            | Path                                                                      |
 | ------------------------ | ------------------------------------------------------------------------- |
-| SQL DolphinDB Connector  | `docs/ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`        |
-| DolphinDB POC            | `docs/ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md`  |
-| Quant Daily E2E          | `docs/ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`      |
-| Governance Observability | `docs/ssot/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`           |
-| Hot Path SLA Runbook     | `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
+| SQL DolphinDB Connector  | `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`        |
+| DolphinDB POC            | `docs/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md`  |
+| Quant Daily E2E          | `docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`      |
+| Governance Observability | `docs/guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md`           |
+| Hot Path SLA Runbook     | `docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
 
 ### Governance Integration
 
@@ -178,4 +178,4 @@ See **[platform/governance](../../platform/governance/README.md)** for:
 
 - [← Back to Research](../../README.md)
 - [→ Platform Governance](../../platform/governance/README.md)
-- [→ SSOT Documentation](../../../ssot/README.md)
+- [→ Documentation Hub](../../../README.md)

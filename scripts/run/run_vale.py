@@ -224,7 +224,7 @@ def _normalize_path(path: Path, root: Path) -> Path:
 def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:
     """Return True when a file should be linted by Vale."""
     rel = path.relative_to(root).as_posix()
-    if not include_ssot and rel.startswith('docs/ssot/'):
+    if not include_ssot and rel.startswith('docs/'):
         return False
     return not any(rel.startswith(prefix) for prefix in EXCLUDE_PREFIXES)
 

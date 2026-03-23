@@ -25,7 +25,7 @@ Checklist:
 Notes:
 
 - Thresholds are defined in SSOT:
-  `../../../../ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
+  `../../../../guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
 - Results write to `quality_report.json` and data map snapshots (per GOV-04.07 in
   `../04_release/release_acceptance.md`).
 - Failures go to quarantine and trigger replay.

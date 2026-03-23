@@ -15,7 +15,7 @@ lint policy.
 ## Workflow
 
 1. Classify document type before editing.
-1. Treat `docs/ssot/` as normative SSOT.
+1. Treat `docs/` as normative SSOT.
 1. Treat `rules/` as guidance entrypoints linked to SSOT.
 1. Treat `docs/research/` as exploratory and non-normative.
 1. Apply metadata and structure rules.

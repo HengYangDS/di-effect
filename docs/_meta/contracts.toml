@@ -12,7 +12,7 @@ max_heading_level = 4
 [[contracts]]
 name = "ssot-strict"
 level = "L1"
-patterns = ["docs/ssot/**/*.md"]
+patterns = ["docs/**/*.md"]
 required_fields = ["Status", "Last Updated", "Reference map"]
 h1_required = true
 max_heading_level = 4

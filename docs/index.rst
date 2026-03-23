@@ -8,7 +8,7 @@ Two Document Types
 ------------------
 
 **SSOT (Single Source of Truth)** - Normative design documentation with formal, binding, versioned design decisions.
-Location: ``docs/ssot/``
+Location: ``docs/``
 
 **Research** - Exploratory investigation documentation with informal, evaluative, evolving research notes.
 Location: ``docs/research/``
@@ -19,7 +19,7 @@ Quick Start Paths
 -----------------
 
 - **New Developer**: :doc:`onboarding/getting-started`
-- **Technical Architect**: :doc:`ssot/core/01_ARCHITECTURE_LAYERS`
+- **Technical Architect**: :doc:`architecture/01_ARCHITECTURE_LAYERS`
 - **Researcher**: :doc:`research/README` → Explore findings
 
 .. toctree::
@@ -50,18 +50,6 @@ Quick Start Paths
 
    portal/README
 
-.. toctree::
-   :maxdepth: 1
-   :caption: Guidelines
-
-   rules/README
-   rules/guidelines/index
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Release
-
-   release/README
 
 .. toctree::
    :maxdepth: 2
@@ -73,7 +61,11 @@ Quick Start Paths
    :maxdepth: 2
    :caption: SSOT (Normative)
 
-   ssot/index
+   architecture/README
+   guides/README
+   adr/README
+   dec/README
+   planning/README
 
 .. toctree::
    :maxdepth: 1

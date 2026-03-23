@@ -172,6 +172,6 @@ python -m pytest tests/benchmarks/ --benchmark-skip -v
 
 ## See Also
 
-- [Performance Guide](../../docs/ssot/guides/perf/README.md)
-- [Benchmark Documentation](../../docs/ssot/guides/perf/01_BENCHMARKS.md)
-- [CI Integration](../../docs/ssot/guides/perf/04_CI_INTEGRATION.md)
+- [Performance Guide](../../docs/guides/perf/README.md)
+- [Benchmark Documentation](../../docs/guides/perf/01_BENCHMARKS.md)
+- [CI Integration](../../docs/guides/perf/04_CI_INTEGRATION.md)

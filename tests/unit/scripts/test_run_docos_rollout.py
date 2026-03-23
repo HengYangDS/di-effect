@@ -66,7 +66,7 @@ def test_batch_04_quality_runs_strict_contract_precheck(monkeypatch, tmp_path: P
         'contracts_warn_only': True,
         'uniqueness_warn_only': True,
         'uniqueness_threshold': 0.95,
-        'contracts_strict_paths': ['docs/ssot/planning/02'],
+        'contracts_strict_paths': ['docs/planning/02'],
     }
     code = run_docos_rollout._batch_04_quality(context)  # noqa: SLF001
     assert code == 0
@@ -77,7 +77,7 @@ def test_batch_04_quality_runs_strict_contract_precheck(monkeypatch, tmp_path: P
     assert captured[0][1] == tmp_path
     assert 'scripts.checks.check_doc_contracts' in ' '.join(strict_contracts)
     assert strict_contracts[strict_contracts.index('--root') + 1] == '.'
-    assert 'docs/ssot/planning/02' in strict_contracts
+    assert 'docs/planning/02' in strict_contracts
     assert '--warn-only' not in strict_contracts
     assert 'scripts.checks.check_doc_contracts' in ' '.join(global_contracts)
     assert global_contracts[global_contracts.index('--root') + 1] == '.'
@@ -104,7 +104,7 @@ def test_batch_04_quality_skips_strict_precheck_when_contracts_fail_mode(
         'contracts_warn_only': False,
         'uniqueness_warn_only': True,
         'uniqueness_threshold': 0.95,
-        'contracts_strict_paths': ['docs/ssot/planning/02'],
+        'contracts_strict_paths': ['docs/planning/02'],
     }
     code = run_docos_rollout._batch_04_quality(context)  # noqa: SLF001
     assert code == 0

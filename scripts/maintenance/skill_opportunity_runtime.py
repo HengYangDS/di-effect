@@ -51,7 +51,7 @@ DOMAIN_SKILL_MAP = {
 }
 
 PATH_DOMAIN_RULES = [
-    (('docs/ssot/', 'docs/', 'rules/'), 'docs-governance'),
+    (('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/', 'docs/', 'rules/'), 'docs-governance'),
     (('tools/mcp/',), 'mcp-profile'),
     (('var/tools/agents/', '.config/tooling/agents/'), 'coordination'),
     (

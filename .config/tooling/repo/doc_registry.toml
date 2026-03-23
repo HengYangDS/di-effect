@@ -8,7 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [defaults]
-root = "docs/ssot"
+root = "docs"
 registry = "docs/_meta/registry.toml"
 
 [validation]

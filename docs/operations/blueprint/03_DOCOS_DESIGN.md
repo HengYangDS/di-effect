@@ -48,8 +48,8 @@ Owner: architecture-committee
 
 更一般、可跨项目复用的机制定义见：
 
-- [`docs/ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md`](../ssot/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md)
-- [`docs/ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md`](../ssot/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md)
+- [`docs/guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md`](../guides/reference/21_DOCUMENTATION_OPERATING_MODEL.md)
+- [`docs/guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md`](../guides/reference/22_DOCUMENTATION_SYSTEM_ADOPTION.md)
 
 两者关系如下：
 
@@ -261,11 +261,11 @@ Reusable Package Layer（可复用实现层）
 | logical domain | 主要内容 | 典型物理来源 |
 | --- | --- | --- |
 | `onboarding` | 新人入门、安装、快速开始、贡献 | `docs/`, 根 README |
-| `architecture` | 核心架构、DSL、类型系统、生命周期 | `docs/ssot/core/` |
-| `guides` | 使用/运维/how-to | `docs/ssot/guides/`, `tools/` |
+| `architecture` | 核心架构、DSL、类型系统、生命周期 | `docs/architecture/` |
+| `guides` | 使用/运维/how-to | `docs/guides/`, `tools/` |
 | `reference` | 术语、命令、API、runbook 索引 | `docs/`, `packages/`, `tools/` |
-| `decisions` | ADR、DEC | `docs/ssot/adr/`, `docs/ssot/dec/` |
-| `planning` | roadmap、program、迁移计划 | `docs/ssot/planning/` |
+| `decisions` | ADR、DEC | `docs/adr/`, `docs/dec/` |
+| `planning` | roadmap、program、迁移计划 | `docs/planning/` |
 | `operations` | CI、control plane、runtime、蓝图 | `docs/`, `docs/operations/blueprint/` |
 | `research` | 外部研究与评估 | `docs/research/` |
 | `agentic` | Agent 协议、MCP、协同、workspace | `rules/`, `tools/mcp/`, `docs/` |
@@ -280,7 +280,7 @@ Reusable Package Layer（可复用实现层）
 
 | knowledge class | 含义 | 典型例子 |
 | --- | --- | --- |
-| `canonical` | 项目级权威说明 | `docs/ssot/**`、核心架构文档 |
+| `canonical` | 项目级权威说明 | `docs/**`、核心架构文档 |
 | `co_located` | 必须贴近消费者的说明 | `rules/`, `skills/`, `packages/*/README.md` |
 | `machine` | 机器直接消费的规范/配置 | `skills/*/agents/openai.yaml`, MCP config |
 | `generated` | 自动生成、不可手工编辑 | API docs、catalog.json |
@@ -300,7 +300,7 @@ Reusable Package Layer（可复用实现层）
 
 ### 6.1 Registry：单一文档目录
 
-`docs/_meta/registry.toml` 不再只记录 `docs/ssot/`，而记录**整个仓库的文档资产**。
+`docs/_meta/registry.toml` 不再只记录 `docs/`，而记录**整个仓库的文档资产**。
 
 建议字段：
 
@@ -359,7 +359,7 @@ last_updated = "2026-03-22"
 - `rules/agents/AUTONOMY.md`
 - `rules/agents/COORDINATION.md`
 - `rules/guidelines.md`
-- `docs/ssot/README.md`（若未来迁移，必须保留兼容入口）
+- `docs/README.md`（若未来迁移，必须保留兼容入口）
 - 关键 runbook / repo layout / autonomous execution 文档
 - `openspec/specs/*/spec.md`
 - `openspec/changes/template.md`
@@ -526,8 +526,8 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 ### Phase 3 — 内容重构（2~4 周）
 
-- [ ] 合并 `docs/ssot/core/` 碎片
-- [ ] 合并 `docs/ssot/guides/` 碎片
+- [ ] 合并 `docs/architecture/` 碎片
+- [ ] 合并 `docs/guides/` 碎片
 - [ ] 顶层 stub 文件归位或删除
 - [ ] blueprint / planning / research 重新分类
 - [ ] 仅在不破坏 stable paths 的前提下调整物理路径

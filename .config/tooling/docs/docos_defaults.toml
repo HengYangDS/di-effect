@@ -9,7 +9,7 @@ fail_fast = true
 [checks]
 quality_root = "."
 contracts_warn_only = true
-contracts_strict_paths = ["docs/ssot/planning/02"]
+contracts_strict_paths = ["docs/planning/02"]
 uniqueness_warn_only = true
 uniqueness_threshold = 0.95
 

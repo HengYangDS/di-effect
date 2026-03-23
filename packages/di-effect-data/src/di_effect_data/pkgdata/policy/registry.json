@@ -1176,7 +1176,7 @@
     },
     {
       "enum": [],
-      "example": "/data/orders_snapshot.parquet",
+      "example": "var/data/examples/orders_snapshot.parquet",
       "key": "sink.path",
       "purpose": "Sink path.",
       "scope": "step",
@@ -1258,7 +1258,7 @@
     },
     {
       "enum": [],
-      "example": "/data/orders.csv",
+      "example": "var/data/examples/orders.csv",
       "key": "source.path",
       "purpose": "Source path.",
       "scope": "step",

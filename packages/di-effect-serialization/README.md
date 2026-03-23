@@ -30,5 +30,5 @@ See pyproject.toml for exact requirements.
 
 ## Docs
 
-- `docs/ssot/README.md`
-- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
+- `docs/README.md`
+- `docs/guides/reference/01_QUICK_REFERENCE.md`

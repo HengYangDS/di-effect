@@ -770,12 +770,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if docs_targets:
         mermaid_command.extend(docs_targets)
     ssot_targets = [
-        path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/ssot/')
+        path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/')
     ]
     if ssot_targets and not _should_inline_doc_targets(ssot_targets):
         emit_line('SSOT targets too long for inline args; scanning full tree.')
         ssot_targets = []
-    adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/ssot/adr/')]
+    adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
     cli_targets = _collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]

@@ -5,7 +5,7 @@
 ## GOV-03.01 Data Map Health Score Template
 
 Health score definition is canonical in SSOT:
-`../../../../ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` (Dataset Health
+`../../../../guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` (Dataset Health
 Score).
 
 Inputs (minimum):

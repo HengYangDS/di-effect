@@ -50,7 +50,7 @@ _SENSITIVE_RULES = (
             'openspec/',
             'scripts/run/run_spec_toolchain_probe.py',
             'packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py',
-            'docs/ssot/guides/reference/12_SPEC_WORKFLOW.md',
+            'docs/guides/reference/12_SPEC_WORKFLOW.md',
         ),
     },
     {

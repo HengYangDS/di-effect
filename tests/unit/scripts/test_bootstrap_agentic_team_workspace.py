@@ -10,6 +10,7 @@ import pytest
 
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from scripts.ops import bootstrap_agentic_team_workspace as module
 
 # ============================================================================
@@ -33,7 +34,7 @@ def test_resolve_work_tracking_port_falls_back_on_invalid_value():
             'youtrack',
             {'DI_EFFECT_YOUTRACK_PORT': 'invalid'},
         )
-        == 8081
+        == YOUTRACK_PORT_DEFAULT
     )
 
 

@@ -39,12 +39,12 @@ Every document under `docs/` MUST have a `Status` field and a `Last Updated` dat
 
 ### Requirement: ADR Traceability
 
-Architecture Decision Records MUST reside in `docs/ssot/adr/` with a sequential
+Architecture Decision Records MUST reside in `docs/adr/` with a sequential
 numeric prefix and a descriptive slug.
 
 #### Scenario: New decision record
 
 - GIVEN an architectural decision that affects cross-cutting concerns
 - WHEN the decision is documented
-- THEN a file `DEC-NNNN-<slug>.md` is created in `docs/ssot/adr/`
+- THEN a file `DEC-NNNN-<slug>.md` is created in `docs/adr/`
 - AND the decision references impacted specs and changes

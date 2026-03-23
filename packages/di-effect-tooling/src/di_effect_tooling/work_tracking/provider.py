@@ -22,6 +22,7 @@ from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_PR
 from di_effect_tooling.repo.work_tracking_policy import is_adapter_only_provider
 from di_effect_tooling.repo.work_tracking_policy import required_env_for_provider
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
+from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value
 
 # ============================================================================
 # Exports
@@ -33,18 +34,6 @@ __all__ = [
     'resolve_work_provider_status',
     'resolve_work_provider_summary',
 ]
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_PLACEHOLDER_ENV_TOKENS: Tuple[str, ...] = (
-    '__SET_ME__',
-    'CHANGE_ME',
-    'CHANGEME',
-    'REPLACE_ME',
-    'YOUR_TOKEN_HERE',
-)
 
 # ============================================================================
 # Public API
@@ -220,10 +209,4 @@ def _is_missing_env_value(raw: Optional[str]) -> bool:
     Returns:
         bool: True when the value is empty or a placeholder token.
     """
-    if raw is None:
-        return True
-    value = raw.strip()
-    if not value:
-        return True
-    upper = value.upper()
-    return any(token in upper for token in _PLACEHOLDER_ENV_TOKENS)
+    return is_generic_placeholder_value(str(raw or ''))

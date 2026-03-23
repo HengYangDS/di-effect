@@ -12,14 +12,14 @@ the architecture itself. For engineering principles and system contracts, use SS
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
   unless an ADR explicitly moves them into core.
 - Repo hygiene and layout: follow
-  [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md).
+  [docs/guides/reference/06_REPO_LAYOUT.md](../../docs/guides/reference/06_REPO_LAYOUT.md).
 
 ---
 
 ## Authority Order
 
 1. SSOT: [docs/ssot/](../../docs/ssot/)
-1. ADRs: [docs/ssot/adr/](../../docs/ssot/adr/)
+1. ADRs: [docs/adr/](../../docs/adr/)
 1. Rules: [rules/](../) (this file is the agent entrypoint)
 1. Local conventions
 
@@ -34,11 +34,11 @@ If conflicts exist, obey the highest authority.
 1. [rules/agents/AUTONOMY.md](./AUTONOMY.md)
 1. [rules/agents/COORDINATION.md](./COORDINATION.md)
 1. [rules/guidelines.md](../guidelines.md)
-1. [docs/ssot/README.md](../../docs/ssot/README.md)
-1. [docs/ssot/adr/ADR_INDEX.md](../../docs/ssot/adr/ADR_INDEX.md)
-1. [docs/ssot/guides/reference/06_REPO_LAYOUT.md](../../docs/ssot/guides/reference/06_REPO_LAYOUT.md)
-1. [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
-1. [docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+1. [docs/README.md](../../docs/README.md)
+1. [docs/adr/ADR_INDEX.md](../../docs/adr/ADR_INDEX.md)
+1. [docs/guides/reference/06_REPO_LAYOUT.md](../../docs/guides/reference/06_REPO_LAYOUT.md)
+1. [docs/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+1. [docs/guides/reference/05_RUNBOOK_REGISTRY.md](../../docs/guides/reference/05_RUNBOOK_REGISTRY.md)
 
 ---
 
@@ -55,7 +55,7 @@ If conflicts exist, obey the highest authority.
 
 - Follow defaults and output requirements in [rules/agents/AUTONOMY.md](./AUTONOMY.md).
 - Use
-  [docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md)
+  [docs/guides/reference/09_AUTONOMOUS_EXECUTION.md](../../docs/guides/reference/09_AUTONOMOUS_EXECUTION.md)
   for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps, present a complete multi-phase plan for the

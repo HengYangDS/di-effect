@@ -62,7 +62,7 @@ _CODEOWNERS_CANDIDATES = (
     'CODEOWNERS',
     '.github/CODEOWNERS',
     'docs/CODEOWNERS',
-    'docs/ssot/CODEOWNERS',
+    'docs/CODEOWNERS',
 )
 _OWNERS_REGISTRY_PATH = Path('.config/tooling/repo/owners.toml')
 _MIN_CODEOWNERS_COLUMNS = 2

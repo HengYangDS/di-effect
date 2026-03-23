@@ -740,7 +740,7 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
     ssot_doc = tmp_path / 'docs' / 'ssot' / 'guide.md'
     ssot_doc.parent.mkdir(parents=True, exist_ok=True)
     ssot_doc.write_text('# guide\n', encoding='utf-8')
-    changed_files = ['docs/ssot/guide.md']
+    changed_files = ['docs/guides/guide.md']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001

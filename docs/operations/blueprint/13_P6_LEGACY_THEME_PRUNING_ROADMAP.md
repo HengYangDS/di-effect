@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-1. 把 `docs/ssot/planning/02` 从“混合历史与现行叙事”收敛到“可执行入口 + 历史归档边界”。
+1. 把 `docs/planning/02` 从“混合历史与现行叙事”收敛到“可执行入口 + 历史归档边界”。
 1. 保留迁移追溯价值，但避免历史术语被误读为当前控制面真相。
 
 ---
@@ -51,14 +51,14 @@
 
 1. `planning/02` 的 `04/07/10/13` 四份文档均已补齐 `Current Authority` 顶部指针。
 1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
-1. `docs/ssot/planning/02/README.md` 已新增 Wave-2 映射表并更新为四份 `Archived (Finalized)` 口径。
+1. `docs/planning/02/README.md` 已新增 Wave-2 映射表并更新为四份 `Archived (Finalized)` 口径。
 1. 已新增归档候选执行清单：
    `14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md`，用于批次化执行与回滚。
 1. 已完成首轮 archive apply：
-   `04/10/13` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
+   `04/10/13` 正文下沉到 `docs/planning/00/02_ARCHIVE/`，
    `planning/02` 在该批次曾短暂保留 pointer 文档用于过渡。
 1. 已完成第二轮 archive apply：
-   `07` 正文下沉到 `docs/ssot/planning/00/02_ARCHIVE/`，
+   `07` 正文下沉到 `docs/planning/00/02_ARCHIVE/`，
    `planning/02` 在该批次同步改为 pointer 文档用于过渡。
 1. 已完成第三轮 cleanup：
    `planning/02` 的 `04/07/10/13` pointer 文档已直接移除，

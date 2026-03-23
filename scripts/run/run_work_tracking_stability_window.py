@@ -45,6 +45,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from scripts.run import run_work_tracking_daily_reconcile as daily
 
 # ============================================================================
@@ -137,7 +138,7 @@ def run(  # noqa: PLR0913
     use_mcp_auth_token_fallback: bool = typer.Option(
         True,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER Bearer token.',
+        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     run_id: Optional[str] = typer.Option(
         None,

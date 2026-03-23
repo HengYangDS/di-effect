@@ -15,7 +15,7 @@ from scripts.sync import sync_cli_inventory
 
 
 def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
-    runbook = Path('docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md')
+    runbook = Path('docs/guides/reference/05_RUNBOOK_REGISTRY.md')
     content = (
         '# Runbook Registry\n\n'
         '<!-- CLI-INVENTORY:START -->\n'
@@ -47,7 +47,7 @@ def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
 
 
 def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
-    runbook = Path('docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md')
+    runbook = Path('docs/guides/reference/05_RUNBOOK_REGISTRY.md')
     content = (
         '# Runbook Registry\n\n'
         '<!-- CLI-INVENTORY:START -->\n\n'

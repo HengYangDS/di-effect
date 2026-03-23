@@ -38,10 +38,10 @@ def test_collect_changed_markdown_targets_filters_by_extension_and_existence(tmp
 
 def test_collect_changed_markdown_targets_excludes_ssot_when_disabled(tmp_path):
     root = tmp_path
-    _touch(root / 'docs' / 'ssot' / 'guide.md')
+    _touch(root / 'docs' / 'guides' / 'guide.md')
     _touch(root / 'docs' / 'guide.md')
     selected = collect_changed_markdown_targets(
-        ['docs/ssot/guide.md', 'docs/guide.md'],
+        ['docs/guides/guide.md', 'docs/guide.md'],
         root=root,
         include_ssot=False,
     )

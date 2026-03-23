@@ -76,8 +76,8 @@ including capability analysis, compatibility risks, and version baselines.
 
 ## SSOT References
 
-- [SQL DolphinDB Connector](../../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
-- [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+- [SQL DolphinDB Connector](../../../../guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
+- [DolphinDB POC](../../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
 
 **Navigation**:
 

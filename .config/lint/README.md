@@ -34,7 +34,7 @@ Lint configs are organized by domain-specific subdirectories.
 - `README.md`: Entry point for prose lint configs.
 - `codespell.ini`: codespell config (pre-commit codespell hook).
 - `vale.ini`: Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
-  `rules/` and `docs/ssot/guides/reference/`).
+  `rules/` and `docs/guides/reference/`).
 
 ### YAML (`.config/lint/yaml/`)
 

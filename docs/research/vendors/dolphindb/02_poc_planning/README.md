@@ -139,8 +139,8 @@ pack templates for systematic DolphinDB evaluation.
 
 ## SSOT References
 
-- [DolphinDB POC](../../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
-- [Quant Daily E2E](../../../../ssot/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
+- [DolphinDB POC](../../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+- [Quant Daily E2E](../../../../guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
 
 **Navigation**:
 

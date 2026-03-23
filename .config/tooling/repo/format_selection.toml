@@ -60,7 +60,7 @@ jsonl_prefixes = [
 # Plain-text is intentionally constrained; keep this list narrow.
 prefixes = [
   ".config/requirements/",
-  "docs/ssot/",
+  "docs/",
   "packages/",
   "tests/snapshots/",
   "tools/",
@@ -68,7 +68,7 @@ prefixes = [
 ]
 # File-level plain-text exceptions beyond prefix-based rules.
 allowed_files = [
-  "docs/ssot/.size_exemptions.txt",
+  "docs/.size_exemptions.txt",
 ]
 
 [json]
@@ -130,7 +130,7 @@ allowed_prefixes = [
 ".xml" = [".config/"]
 ".ini" = [".config/"]
 ".cfg" = [".config/"]
-".txt" = [".config/requirements/", "docs/ssot/", "packages/", "tests/snapshots/", "tools/", "var/"]
+".txt" = [".config/requirements/", "docs/", "packages/", "tests/snapshots/", "tools/", "var/"]
 ".log" = ["var/"]
 ".jsonl" = ["var/"]
 ".json5" = [".ai/", ".config/", ".github/", "tools/"]

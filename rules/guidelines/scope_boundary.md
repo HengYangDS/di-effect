@@ -41,4 +41,4 @@
 - Agent execution: `rules/agents/AGENTS.md` (entrypoint), `rules/agents/AUTONOMY.md`, and
   `rules/agents/COORDINATION.md`.
 - Lint policy: `rules/lint/README.md`.
-- Canonical operations: `docs/ssot/` (runbooks and enforcement).
+- Canonical operations: `docs/` (runbooks and enforcement).

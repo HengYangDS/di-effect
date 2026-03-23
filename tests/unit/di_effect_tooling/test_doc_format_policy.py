@@ -16,7 +16,7 @@ from di_effect_tooling.repo import doc_format_policy
 
 def test_defaults_are_loaded():
     assert doc_format_policy.DOC_FORMAT_MAX_ISSUES_PER_FILE == 10
-    assert Path('docs/ssot/.format_baseline.txt') == doc_format_policy.DOC_FORMAT_BASELINE_PATH
+    assert Path('docs/.format_baseline.txt') == doc_format_policy.DOC_FORMAT_BASELINE_PATH
     assert 'bash' in doc_format_policy.DOC_FORMAT_ALLOWED_FENCE_LANGS
 
 

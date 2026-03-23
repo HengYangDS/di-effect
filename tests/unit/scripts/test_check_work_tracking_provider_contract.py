@@ -107,9 +107,14 @@ def test_collect_issues_passes_when_contract_is_consistent(tmp_path, monkeypatch
                 'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
                 'DI_EFFECT_GITLAB_TOKEN=token',
                 'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_GITLAB_TIMEOUT_SECONDS=20',
                 'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
                 'DI_EFFECT_YOUTRACK_TOKEN=token',
                 'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+                'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_PORT=8081',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
             )
         )
         + '\n',
@@ -134,6 +139,7 @@ def test_collect_issues_reports_missing_env_key(tmp_path, monkeypatch):
                 'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
                 'DI_EFFECT_GITLAB_TOKEN=token',
                 'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_GITLAB_TIMEOUT_SECONDS=20',
                 'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
                 'DI_EFFECT_YOUTRACK_TOKEN=token',
             )
@@ -186,9 +192,14 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
                 'DI_EFFECT_GITLAB_URL=https://gitlab.example.com',
                 'DI_EFFECT_GITLAB_TOKEN=token',
                 'DI_EFFECT_GITLAB_PROJECT_ID=1',
+                'DI_EFFECT_GITLAB_TIMEOUT_SECONDS=20',
                 'DI_EFFECT_YOUTRACK_URL=https://youtrack.example.com',
                 'DI_EFFECT_YOUTRACK_TOKEN=token',
                 'DI_EFFECT_YOUTRACK_PROJECT=PRJ',
+                'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS=20',
+                'DI_EFFECT_YOUTRACK_PORT=8081',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_AUTH_HEADER=Bearer token',
             )
         )
         + '\n',

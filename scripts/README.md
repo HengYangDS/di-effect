@@ -2,9 +2,9 @@
 
 Repository automation and validation scripts.
 
-- **Reference map**: [Runbook Registry](../docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+- **Reference map**: [Runbook Registry](../docs/guides/reference/05_RUNBOOK_REGISTRY.md)
 
-Canonical invocation forms live in docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md. Items without
+Canonical invocation forms live in docs/guides/reference/05_RUNBOOK_REGISTRY.md. Items without
 IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 Migration note (2026-03-17):

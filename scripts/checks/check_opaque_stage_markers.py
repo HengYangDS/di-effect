@@ -23,16 +23,16 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
-    'docs/ssot/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
-    'docs/ssot/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md',
-    'docs/ssot/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',
-    'docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md',
-    'docs/ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md',
-    'docs/ssot/guides/data-platform/13_SPEC_PLAN_RUNNER.md',
-    'docs/ssot/planning/00/04_FULL_PICTURE_PROGRESS.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN.md',
-    'docs/ssot/planning/01/01_IR_EXECUTION_PLAN',
-    'docs/ssot/planning/02',
+    'docs/guides/reference/17_REPO_GOVERNANCE_OPERATING_MODEL.md',
+    'docs/guides/reference/18_REPO_GOVERNANCE_EXECUTIVE_BRIEF.md',
+    'docs/guides/reference/19_DOCKER_FIRST_RUNTIME_GOVERNANCE_ROADMAP.md',
+    'docs/guides/reference/05_RUNBOOK_REGISTRY.md',
+    'docs/architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md',
+    'docs/guides/data-platform/13_SPEC_PLAN_RUNNER.md',
+    'docs/planning/00/04_FULL_PICTURE_PROGRESS.md',
+    'docs/planning/01/01_IR_EXECUTION_PLAN.md',
+    'docs/planning/01/01_IR_EXECUTION_PLAN',
+    'docs/planning/02',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
     (

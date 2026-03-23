@@ -628,7 +628,7 @@ def test_select_top_with_principle_coverage_keeps_core_principles():
 
 
 def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
-    ssot = tmp_path / 'docs' / 'ssot' / 'core' / 'ARCH_DECISION_LEDGER.md'
+    ssot = tmp_path / 'docs' / 'architecture' / 'ARCH_DECISION_LEDGER.md'
     other_a = tmp_path / 'docs' / 'guides' / 'ARCH_DECISION_LEDGER.md'
     other_b = tmp_path / 'docs' / 'research' / 'ARCH_DECISION_LEDGER.md'
     for path in [ssot, other_a, other_b]:
@@ -648,8 +648,8 @@ def test_collect_ssot_shadow_signals_flags_duplicate_authority(tmp_path: Path):
 
 
 def test_collect_ssot_shadow_signals_flags_heading_overlap_without_name_overlap(tmp_path: Path):
-    ssot = tmp_path / 'docs' / 'ssot' / 'core' / 'a.md'
-    other = tmp_path / 'docs' / 'guides' / 'b.md'
+    ssot = tmp_path / 'docs' / 'architecture' / 'a.md'
+    other = tmp_path / 'docs' / 'research' / 'b.md'
     for path in [ssot, other]:
         path.parent.mkdir(parents=True, exist_ok=True)
     ssot.write_text(
@@ -680,8 +680,8 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'ts': (now - timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'payload': {
                 'files': [
-                    'docs/ssot/core/00_FRAMEWORK_OVERVIEW.md',
-                    'docs/guides/reference/overview.md',
+                    'docs/architecture/00_FRAMEWORK_OVERVIEW.md',
+                    'docs/research/overview.md',
                 ]
             },
         },
@@ -689,8 +689,8 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'ts': (now - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'),
             'payload': {
                 'files': [
-                    'docs/ssot/core/00_FRAMEWORK_OVERVIEW.md',
-                    'docs/guides/reference/overview.md',
+                    'docs/architecture/00_FRAMEWORK_OVERVIEW.md',
+                    'docs/research/overview.md',
                 ]
             },
         },
@@ -705,6 +705,6 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
     )
     assert len(signals) == 1
     item = signals[0]
-    assert item['path'] == 'docs/guides/reference/overview.md'
+    assert item['path'] == 'docs/research/overview.md'
     assert item['signal'] == 'ssot_shadow_surface'
     assert item['action'] == 'consolidate-ssot-authority'

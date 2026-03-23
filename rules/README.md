@@ -13,8 +13,8 @@ Purpose: define the repo rules surface, authority, placement, and entrypoints.
 
 ## Authority Order
 
-1. SSOT: [docs/ssot/](../docs/ssot/)
-1. ADRs: [docs/ssot/adr/](../docs/ssot/adr/)
+1. SSOT: [docs/](../docs/)
+1. ADRs: [docs/adr/](../docs/adr/)
 1. Rules: [rules/](./)
 1. Local conventions: package or team docs
 
@@ -28,7 +28,7 @@ If conflicts exist, obey the highest authority.
 - Engineering guidance: [rules/guidelines.md](./guidelines.md) (content under
   [rules/guidelines/](./guidelines/))
 - Lint baselines and schemas: [rules/lint/](./lint/)
-- Operational commands and registries: [docs/ssot/](../docs/ssot/) (runbooks)
+- Operational commands and registries: [docs/](../docs/) (runbooks)
 
 Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in
 [rules/agents/AGENTS.md](./agents/AGENTS.md).

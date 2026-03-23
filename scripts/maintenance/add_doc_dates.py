@@ -49,7 +49,7 @@ CHECK_OPTION = typer.Option(False, '--check', help='Check only, do not modify fi
 FILE_OPTION = typer.Option(None, '--file', help='Process specific file instead of all SSOT docs.')
 
 INCLUDE_ARCHIVE_OPTION = typer.Option(
-    False, '--include-archive', help='Include docs/ssot/.archive in the scan.'
+    False, '--include-archive', help='Include docs/.archive in the scan.'
 )
 
 VERBOSE_OPTION = typer.Option(False, '--verbose', '-v', help='Verbose output.')

@@ -106,7 +106,7 @@
 补充观察：
 
 1. legacy control-plane 分布最重的目录是 `packages/`（核心实现层），其次 `scripts/` 与 `skills/`。
-1. legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 主要集中在 `tools/agentic`、`docs/ssot/planning`、部分检查脚本。
+1. legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 主要集中在 `tools/agentic`、`docs/planning`、部分检查脚本。
 1. DocOS 已进入运行层（脚本+配置），不是“只在文档里提”。
 
 ---

@@ -12,7 +12,7 @@
 
 [[exceptions]]
 # Repo-relative file path under exception.
-path = "docs/ssot/.size_exemptions.txt"
+path = "docs/.size_exemptions.txt"
 # Non-default format type being granted.
 format = "txt"
 # Accountable owner for periodic review.

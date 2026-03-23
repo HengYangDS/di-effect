@@ -22,4 +22,4 @@ Notes:
 - High-impact changes include lineage diff and impact scope.
 - Gate rules align with runbook to avoid double standards.
 - Metadata keys in the gate table are registered in SSOT (Policy DSL - Metadata Keys in
-  `docs/ssot/guides/data-platform/90_APPENDIX.md`).
+  `docs/guides/data-platform/90_APPENDIX.md`).

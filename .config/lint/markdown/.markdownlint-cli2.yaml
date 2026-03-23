@@ -59,7 +59,7 @@ config:
 # Section fragments start at H3 in split SSOT docs.
 overrides:
   - files:
-      - docs/ssot/**/[0-9][0-9]_*.md
+      - docs/**/[0-9][0-9]_*.md
     config:
       MD001: false
 

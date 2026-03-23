@@ -44,14 +44,14 @@ def test_load_registry_paths_empty(tmp_path: Path) -> None:
 def test_load_registry_paths_basic(tmp_path: Path) -> None:
     reg = tmp_path / "registry.toml"
     reg.write_text(
-        '[[docs]]\npath = "docs/ssot/core/README.md"\n\n'
+        '[[docs]]\npath = "docs/architecture/README.md"\n\n'
         '[[docs]]\npath = "docs/onboarding/getting-started.md"\n',
         encoding="utf-8",
     )
     paths = load_registry_paths(reg)
     # load_registry_paths resolves paths relative to the registry's parent dir
     root = reg.parent
-    assert (root / "docs/ssot/core/README.md").as_posix() in paths
+    assert (root / "docs/architecture/README.md").as_posix() in paths
     assert (root / "docs/onboarding/getting-started.md").as_posix() in paths
 
 

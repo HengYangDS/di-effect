@@ -12,10 +12,10 @@ research archive, and provides role-based entry points.
 
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](ssot/core/00_FRAMEWORK_OVERVIEW.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
-| Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01_ARCHITECTURE_LAYERS.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
-| Product Manager     | [Project Status](ssot/core/00_FRAMEWORK_OVERVIEW.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
-| SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
+| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](architecture/00_FRAMEWORK_OVERVIEW.md) -> [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)   |
+| Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/01_ARCHITECTURE_LAYERS.md) -> [ADR Index](adr/ADR_INDEX.md)                                     |
+| Product Manager     | [Project Status](architecture/00_FRAMEWORK_OVERVIEW.md)                      | 15 min | [Ecosystem Plan](planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](guides/data-platform/README.md)           |
+| SRE / DevOps        | [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](guides/data-platform/07_OPERATIONS.md) -> [Performance Tuning](guides/perf/README.md) |
 | Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
 
@@ -27,15 +27,15 @@ research archive, and provides role-based entry points.
 
 Purpose: formal, binding, versioned design decisions and specifications.
 
-- Location: [`ssot/`](ssot/README.md)
+- Location: [`architecture/`, `guides/`, `adr/`, `dec/`, `planning/`](architecture/README.md)
 - Authors: Architecture Committee
 - Status: Draft / Accepted / Superseded
 - Usage: foundation for code implementation and architecture review
 - Entry points:
-  - [Core Design](ssot/core/README.md) - runtime architecture
-  - [ADRs](ssot/adr/ADR_INDEX.md) - architecture decision records
-  - [Guides](ssot/guides/README.md) - developer guides
-  - [Planning](ssot/planning/README.md) - roadmap and execution
+  - [Core Design](architecture/README.md) - runtime architecture
+  - [ADRs](adr/ADR_INDEX.md) - architecture decision records
+  - [Guides](guides/README.md) - developer guides
+  - [Planning](planning/README.md) - roadmap and execution
 
 ### Research
 
@@ -68,13 +68,13 @@ flowchart LR
 
 | Section          | Purpose                             | Entry Point                                                    |
 | ---------------- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design      | Architecture, types, implementation | [core/README.md](ssot/core/README.md)                          |
-| ADRs             | Architecture decisions              | [ADR_INDEX.md](ssot/adr/ADR_INDEX.md)                          |
-| Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](ssot/guides/reference/README.md)         |
-| Usage Guides     | Code examples, migration            | [usage/README.md](ssot/guides/usage/README.md)                 |
-| Data Platform    | Data engineering patterns           | [data-platform/README.md](ssot/guides/data-platform/README.md) |
-| Performance      | Benchmarks, tuning, monitoring      | [perf/README.md](ssot/guides/perf/README.md)                   |
-| Design           | Style guides, organization          | [design/README.md](ssot/guides/design/README.md)               |
+| Core Design      | Architecture, types, implementation | [core/README.md](architecture/README.md)                          |
+| ADRs             | Architecture decisions              | [ADR_INDEX.md](adr/ADR_INDEX.md)                          |
+| Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](guides/reference/README.md)         |
+| Usage Guides     | Code examples, migration            | [usage/README.md](guides/usage/README.md)                 |
+| Data Platform    | Data engineering patterns           | [data-platform/README.md](guides/data-platform/README.md) |
+| Performance      | Benchmarks, tuning, monitoring      | [perf/README.md](guides/perf/README.md)                   |
+| Design           | Style guides, organization          | [design/README.md](guides/design/README.md)               |
 
 ### Research Documentation (Exploratory)
 
@@ -89,23 +89,23 @@ flowchart LR
 
 ### Add a New Feature
 
-1. Review related ADRs: [ADR Index](ssot/adr/ADR_INDEX.md)
-1. Check core types: [Core Types Spec](ssot/core/02_TYPE_SYSTEM.md)
-1. Follow implementation guide: [Implementation Guide](ssot/core/05_IMPLEMENTATION_ROADMAP.md)
-1. Write tests: [Testing Strategy](ssot/guides/reference/04_TESTING_STRATEGY.md)
+1. Review related ADRs: [ADR Index](adr/ADR_INDEX.md)
+1. Check core types: [Core Types Spec](architecture/02_TYPE_SYSTEM.md)
+1. Follow implementation guide: [Implementation Guide](architecture/05_IMPLEMENTATION_ROADMAP.md)
+1. Write tests: [Testing Strategy](guides/reference/04_TESTING_STRATEGY.md)
 
 ### Debug Performance Issues
 
-1. Check resource limits: [Resource Limits Tuning](ssot/guides/perf/02_RESOURCE_LIMITS_TUNING.md)
-1. Use diagnostics: [Lifecycle Diagnostics](ssot/core/04_LIFECYCLE_AND_DIAGNOSTICS.md)
-1. Troubleshoot: [Troubleshooting Guide](ssot/guides/perf/06_TROUBLESHOOTING.md)
+1. Check resource limits: [Resource Limits Tuning](guides/perf/02_RESOURCE_LIMITS_TUNING.md)
+1. Use diagnostics: [Lifecycle Diagnostics](architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md)
+1. Troubleshoot: [Troubleshooting Guide](guides/perf/06_TROUBLESHOOTING.md)
 
 ### Write a New ADR
 
-1. Use template: [ADR Template](ssot/adr/templates/ADR_TEMPLATE.md)
-1. Check dependencies: [ADR Dependency Map](ssot/adr/ADR_DEPENDENCY_MAP.md)
-1. Follow style guide: [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
-1. Register document: [REGISTRY.md](ssot/REGISTRY.md)
+1. Use template: [ADR Template](adr/templates/ADR_TEMPLATE.md)
+1. Check dependencies: [ADR Dependency Map](adr/ADR_DEPENDENCY_MAP.md)
+1. Follow style guide: [Design Style Guide](guides/design/01_DESIGN_STYLE_GUIDE.md)
+1. Register document: [REGISTRY.md](operations/registry-guide.md)
 
 ### Evaluate a New Technology
 
@@ -117,9 +117,9 @@ flowchart LR
 ### Set Up Development Environment
 
 1. One-page onboarding: [onboarding/getting-started.md](onboarding/getting-started.md)
-1. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
-1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
-1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
+1. Repo layout: [Repo Layout](guides/reference/06_REPO_LAYOUT.md)
+1. Run checks: [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)
+1. IDE setup: [IDE Tooling](guides/reference/10_IDE_TOOLING.md)
 
 ---
 
@@ -144,11 +144,11 @@ Entry points:
 - Main index: `docs/index.rst`
 - API reference: `docs/api/index.rst`
 - Portal guide: `docs/portal/README.md`
-- SSOT index: `docs/ssot/index.rst`
+- SSOT index: `docs/index.rst`
 
 ### Documentation Checks
 
-Run SSOT validation gates (see [NOTICE.md](ssot/NOTICE.md)):
+Run SSOT validation gates (see [NOTICE.md](operations/notice.md)):
 
 ```bash
 # Full policy gate (RUN-01)
@@ -158,7 +158,7 @@ python -m scripts.run.run_policy
 # SSOT-01: doc anchors
 # SSOT-02: doc naming
 # SSOT-03: doc registry
-# ... see ssot/NOTICE.md for full list
+# ... see operations/notice.md for full list
 ```
 
 ---
@@ -167,9 +167,9 @@ python -m scripts.run.run_policy
 
 - CI contract: [operations/ci-contract.md](operations/ci-contract.md)
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
-- Document Registry: [REGISTRY.md](ssot/REGISTRY.md)
-- SSOT Notice: [NOTICE.md](ssot/NOTICE.md)
-- Runbook Registry: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
+- Document Registry: [REGISTRY.md](operations/registry-guide.md)
+- SSOT Notice: [NOTICE.md](operations/notice.md)
+- Runbook Registry: [Runbook Registry](guides/reference/05_RUNBOOK_REGISTRY.md)
 - Release Hub: [release/README.md](release/README.md)
 
 ---
@@ -179,7 +179,7 @@ python -m scripts.run.run_policy
 Counts and size metrics are generated from the registry and metrics artifacts. Use these sources to
 avoid manual drift:
 
-- SSOT registry: [ssot/REGISTRY.md](ssot/REGISTRY.md)
+- SSOT registry: [operations/registry-guide.md](operations/registry-guide.md)
 - Size and link metrics: `var/artifacts/docs/metrics.json`
 
 ---
@@ -188,17 +188,17 @@ avoid manual drift:
 
 Documentation guidelines:
 
-- SSOT: follow [Design Style Guide](ssot/guides/design/01_DESIGN_STYLE_GUIDE.md)
+- SSOT: follow [Design Style Guide](guides/design/01_DESIGN_STYLE_GUIDE.md)
 - Research: see existing [research documents](research/README.md) for structure reference
-- ADRs: use [ADR Template](ssot/adr/templates/ADR_TEMPLATE.md)
-- All docs: register in [REGISTRY.md](ssot/REGISTRY.md)
+- ADRs: use [ADR Template](adr/templates/ADR_TEMPLATE.md)
+- All docs: register in [REGISTRY.md](operations/registry-guide.md)
 
 Contribution workflow:
 
-1. Check existing docs in [REGISTRY](ssot/REGISTRY.md)
+1. Check existing docs in [REGISTRY](operations/registry-guide.md)
 1. Create or update documentation
 1. Run validation: `python -m scripts.run.run_policy`
-1. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
+1. Register new docs in [REGISTRY.md](operations/registry-guide.md)
 1. Update relevant indexes
 
 See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.

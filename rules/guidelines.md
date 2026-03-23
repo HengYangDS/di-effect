@@ -48,4 +48,4 @@ agents can load only the pieces they need.
 - Agent execution protocol: [rules/agents/AGENTS.md](agents/AGENTS.md),
   [rules/agents/AUTONOMY.md](agents/AUTONOMY.md)
 - Lint policy: [rules/lint/README.md](lint/README.md)
-- SSOT root: [docs/ssot/](../docs/ssot/)
+- SSOT root: [docs/](../docs/)

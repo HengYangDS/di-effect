@@ -37,23 +37,23 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT = DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_JSON
 QUEUE_DOC = 'docs/operations/blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md'
-PLANNING_INDEX_PATH = 'docs/ssot/planning/02/README.md'
+PLANNING_INDEX_PATH = 'docs/planning/02/README.md'
 
 TOPIC_FILES = [
     {
-        'path': 'docs/ssot/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
+        'path': 'docs/planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
+        'path': 'docs/planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
+        'path': 'docs/planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md',
         'archive_expected': 'Yes',
     },
     {
-        'path': 'docs/ssot/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
+        'path': 'docs/planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md',
         'archive_expected': 'Yes',
     },
 ]

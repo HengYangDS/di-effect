@@ -15,7 +15,7 @@ required_tokens = [
   "apply_cli_options",
 ]
 script_path_token = "script_path=Path(__file__)"
-doc_path = "docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
+doc_path = "docs/guides/reference/08_CLI_CONFIG_PRECEDENCE.md"
 
 [cache]
 enable_env = "DI_EFFECT_CLI_CONFIG_CACHE"

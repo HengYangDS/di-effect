@@ -275,9 +275,9 @@ planning.
 
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
 - SSOT integration:
-  [SSOT SQL/DolphinDB](../../../ssot/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
+  [SSOT SQL/DolphinDB](../../../guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
 - SSOT POC:
-  [SSOT DolphinDB POC](../../../ssot/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+  [SSOT DolphinDB POC](../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
 
 ### External Resources
 

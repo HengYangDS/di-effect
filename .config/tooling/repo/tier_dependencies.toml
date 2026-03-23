@@ -9,8 +9,8 @@ updated = "2026-03-07"
 
 [plan]
 candidates = [
-  "docs/ssot/planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md",
-  "docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md",
+  "docs/planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md",
+  "docs/planning/00/01_ECOSYSTEM_PLAN.md",
 ]
 
 [rules]

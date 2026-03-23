@@ -25,6 +25,7 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.lint.paths import LINT_DIR
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_SSOT_EXEMPT_KEYS
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.config_layout_policy import AGENT_AUTOMATION_ALLOWED_SUFFIXES
 from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_DIRS
@@ -103,19 +104,6 @@ TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
 )
 MCP_TEMPLATE_DIR = Path('packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp')
 MCP_TEMPLATE_GLOB = 'mcp*.json'
-MCP_TEMPLATE_STRUCTURAL_KEYS = frozenset(
-    ('REPO_ROOT', 'MCP_PYTHON', 'PATHSEP', 'REPO_PYTHONPATH')
-)
-MCP_TEMPLATE_DERIVED_KEYS = frozenset(
-    (
-        'DI_EFFECT_IT_MYSQL_CONNECTION_STRING',
-        'DI_EFFECT_IT_MSSQL_SERVER_NAME',
-        'DI_EFFECT_IT_MSSQL_DATABASE_NAME',
-        'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE',
-        'DI_EFFECT_IT_MSSQL_USERNAME',
-        'DI_EFFECT_IT_MSSQL_PASSWORD',
-    )
-)
 COMPOSE_NUMERIC_HOST_PORT_PATTERN = re.compile(r'^-\s*[\'"]?(\d+):(\d+)[\'"]?\s*$')
 HOST_PORT_VALUE_PATTERN = re.compile(r'^([^:]+):(\d+)$')
 MSSQL_DSN_SERVER_PATTERN = re.compile(r'(?:^|;)Server=([^;,]+)(?:,(\d+))?(?:;|$)', re.IGNORECASE)
@@ -813,8 +801,7 @@ def _check_tools_env_mcp_template_contract(root: Path) -> list:
         issues.append('Missing MCP template directory: {0}'.format(MCP_TEMPLATE_DIR.as_posix()))
         return issues
 
-    allowed_keys = set(MCP_TEMPLATE_STRUCTURAL_KEYS)
-    allowed_keys.update(MCP_TEMPLATE_DERIVED_KEYS)
+    allowed_keys = set(MCP_TEMPLATE_SSOT_EXEMPT_KEYS)
     for path in sorted(template_dir.glob(MCP_TEMPLATE_GLOB)):
         for key, locations in _collect_env_refs_from_file(root, path).items():
             if key in env_keys or key in allowed_keys:

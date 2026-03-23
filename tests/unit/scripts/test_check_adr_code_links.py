@@ -84,7 +84,7 @@ def test_validate_registry_reports_missing_reverse_mapping(tmp_path):
 
 def test_scope_relevant_matches_registry_adr_and_mapped_code():
     changed = [
-        'docs/ssot/adr/DEC-0001-open-spec-governance.md',
+        'docs/adr/DEC-0001-open-spec-governance.md',
         'packages/di-effect-core/src/di_effect_core/injector/service.py',
     ]
     assert (

@@ -286,11 +286,11 @@ def _check_ssot_title(rel_path: Path, title: str) -> list:
 
 def _check_ssot_special_files(rel_path: Path, title: str) -> list:
     """Return check ssot special files."""
-    if rel_path == Path('docs/ssot/README.md') and not title.startswith('DI+Effect'):
+    if rel_path == Path('docs/README.md') and not title.startswith('DI+Effect'):
         return [f"{rel_path}: H1 title must start with 'DI+Effect'"]
-    if rel_path == Path('docs/ssot/REGISTRY.md') and not title.startswith('REGISTRY'):
+    if rel_path == Path('docs/operations/registry-guide.md') and not title.startswith('REGISTRY'):
         return [f"{rel_path}: H1 title must start with 'REGISTRY'"]
-    if rel_path == Path('docs/ssot/NOTICE.md') and not title.startswith('SSOT'):
+    if rel_path == Path('docs/operations/notice.md') and not title.startswith('SSOT'):
         return [f"{rel_path}: H1 title must start with 'SSOT'"]
     return []
 

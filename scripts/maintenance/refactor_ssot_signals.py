@@ -95,7 +95,8 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
         if name in SSOT_SHADOW_DOC_EXCLUDE:
             continue
         title_key = _markdown_primary_heading_key(path)
-        if rel.startswith('docs/ssot/'):
+        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
+        if rel.startswith(_SSOT_DOMAIN_PREFIXES):
             ssot[name].append(rel)
             if title_key:
                 ssot_titles[title_key].append(rel)

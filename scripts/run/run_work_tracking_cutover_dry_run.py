@@ -42,6 +42,9 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 )
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
+from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
+from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
 from scripts.checks import check_work_tracking_control_plane_lock as lock_check
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
 from scripts.run import run_work_tracking_provider as provider_check
@@ -147,7 +150,7 @@ def run(
     use_mcp_auth_token_fallback: bool = typer.Option(
         True,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER.',
+        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -196,15 +199,13 @@ def _run(args: SimpleNamespace) -> int:
     resolved_profile = str(args.profile or mcp_profile_for_provider(source_provider))
     if source_provider == target_provider:
         raise typer.BadParameter('source-provider and target-provider must be different')
-    overlay, _ = reconcile._resolve_env_overlay(  # noqa: SLF001
+    overlay, _ = load_work_tracking_env_overlay(
         root=root,
-        args=SimpleNamespace(
-            env_file=str(args.env_file),
-            no_env_file=bool(args.no_env_file),
-            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
-        ),
+        env_file=str(args.env_file),
+        no_env_file=bool(args.no_env_file),
+        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
     )
-    with reconcile._temporary_env_overlay(overlay):  # noqa: SLF001
+    with temporary_env_overlay(overlay):
         lock_output = WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_CUTOVER_JSON
         lock_exit = lock_check._run(  # noqa: SLF001
             strict_readiness=bool(args.strict_readiness),

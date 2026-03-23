@@ -277,7 +277,7 @@ governance gates documented in [Release Acceptance](04_release/release_acceptanc
 
 - **[Research Main](../../README.md)** - Complete research documentation
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
-- **[SSOT Documentation](../../../ssot/README.md)** - Normative standards
+- **[Documentation Hub](../../../README.md)** - Normative standards
 
 **Need Help?** Start with the [Executive Summary](executive_summary.md) or use the
 [Quick Navigation](#-quick-navigation-by-need) above.

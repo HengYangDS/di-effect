@@ -7,9 +7,9 @@
 - Related:
   - `rules/agents/COORDINATION.md`
   - `rules/agents/AUTONOMY.md`
-  - `docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md`
-  - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
-  - `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-policy--ssot-gates`
+  - `docs/guides/reference/09_AUTONOMOUS_EXECUTION.md`
+  - `docs/guides/reference/05_RUNBOOK_REGISTRY.md`
+  - `docs/guides/reference/05_RUNBOOK_REGISTRY.md#runbook-policy--ssot-gates`
 
 ---
 

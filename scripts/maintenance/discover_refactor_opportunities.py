@@ -637,11 +637,12 @@ def _collect_ssot_churn_overlap_signals(
         files = list(_iter_event_files(row))
         if not files:
             continue
-        touched_ssot = any(path.startswith('docs/ssot/') for path in files)
+        touched_ssot = any(path.startswith('docs/') for path in files)
         if not touched_ssot:
             continue
+        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
         non_ssot_docs = [
-            path for path in files if path.startswith('docs/') and not path.startswith('docs/ssot/')
+            path for path in files if path.startswith('docs/') and not path.startswith(_SSOT_DOMAIN_PREFIXES)
         ]
         for path in non_ssot_docs:
             overlap_hits[path] = overlap_hits.get(path, 0) + 1

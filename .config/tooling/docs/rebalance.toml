@@ -1,5 +1,5 @@
 [rebalance]
-root = "docs/ssot"
+root = "docs"
 min_lines = 20
 min_chars = 1200
 max_merge_headings = 2

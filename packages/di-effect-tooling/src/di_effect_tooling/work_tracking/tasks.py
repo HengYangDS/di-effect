@@ -29,6 +29,17 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.work_tracking.env_contract import GITLAB_PROJECT_ID_ENV as _GITLAB_PROJECT_ID_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_DEFAULT as _GITLAB_TIMEOUT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV as _GITLAB_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_TOKEN_ENV as _GITLAB_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import GITLAB_URL_ENV as _GITLAB_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PROJECT_ENV as _YOUTRACK_PROJECT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_DEFAULT as _YOUTRACK_TIMEOUT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_ENV as _YOUTRACK_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV as _YOUTRACK_TOKEN_ENV
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV as _YOUTRACK_URL_ENV
+from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value as _is_generic_placeholder_value
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 
 # ============================================================================
@@ -54,11 +65,6 @@ _TASK_OPERATION_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
 _TASK_STATE_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
 _TASK_PROVIDER_FALLBACK = 'gitlab'
 
-_GITLAB_URL_ENV = 'DI_EFFECT_GITLAB_URL'
-_GITLAB_TOKEN_ENV = 'DI_EFFECT_GITLAB_TOKEN'  # noqa: S105
-_GITLAB_PROJECT_ID_ENV = 'DI_EFFECT_GITLAB_PROJECT_ID'
-_GITLAB_TIMEOUT_ENV = 'DI_EFFECT_GITLAB_TIMEOUT_SECONDS'
-_GITLAB_TIMEOUT_DEFAULT = 20
 _GITLAB_PAGE_SIZE = 100
 _GITLAB_MAX_PAGES = 10
 
@@ -73,11 +79,6 @@ _GITLAB_PRIORITY_PREFIX = 'priority::'
 _GITLAB_DONE_STATUSES = {'done', 'closed', 'resolved'}
 _GITLAB_MARKER_RE = re.compile(r'di-effect-work-item:([A-Za-z0-9._:-]{1,128})')
 
-_YOUTRACK_URL_ENV = 'DI_EFFECT_YOUTRACK_URL'
-_YOUTRACK_TOKEN_ENV = 'DI_EFFECT_YOUTRACK_TOKEN'  # noqa: S105
-_YOUTRACK_PROJECT_ENV = 'DI_EFFECT_YOUTRACK_PROJECT'
-_YOUTRACK_TIMEOUT_ENV = 'DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS'
-_YOUTRACK_TIMEOUT_DEFAULT = 20
 _YOUTRACK_PAGE_SIZE = 100
 _YOUTRACK_MAX_PAGES = 10
 
@@ -97,14 +98,6 @@ _HTTP_STATUS_FORBIDDEN = 403
 _HTTP_STATUS_NOT_FOUND = 404
 _HTTP_STATUS_SERVER_MIN = 500
 _HTTP_STATUS_SERVER_MAX = 600
-
-_PLACEHOLDER_ENV_TOKENS = (
-    '__SET_ME__',
-    'CHANGE_ME',
-    'CHANGEME',
-    'REPLACE_ME',
-    'YOUR_TOKEN_HERE',
-)
 
 TaskState = Tuple[Dict[str, Dict], Dict[str, object]]
 
@@ -1371,10 +1364,7 @@ def _required_env_value(name: str, *, provider: str) -> str:
 
 def _looks_like_placeholder(raw: str) -> bool:
     """Return whether an env value looks like placeholder text."""
-    token = str(raw or '').strip().upper()
-    if not token:
-        return True
-    return any(marker in token for marker in _PLACEHOLDER_ENV_TOKENS)
+    return _is_generic_placeholder_value(raw)
 
 
 def _state_error_metadata(exc: Exception, *, provider: str) -> Dict[str, object]:

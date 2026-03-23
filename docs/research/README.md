@@ -2,7 +2,7 @@
 
 **Status**: Active & Organized (Updated 2026-02-20) **Purpose**: Independent research, vendor
 evaluations, and platform exploration **Scope**: Exploratory analysis - not normative (see
-[SSOT](../ssot/README.md) for binding specs)
+[Docs Hub](../README.md) for binding specs)
 
 ## 🚀 Fast Track (< 5 minutes)
 
@@ -321,7 +321,7 @@ graph LR
 ```
 
 - **Research** (this directory): Exploratory, draft status - evaluates options
-- **SSOT** ([docs/ssot](../ssot/README.md)): Normative, binding - defines standards
+- **SSOT** ([docs](../README.md)): Normative, binding - defines standards
 - **Promotion Path**: Research → POC validation → SSOT (with evidence pack)
 
 **See also**: [SSOT Promotion Map](vendors/dolphindb/90_references/ssot_promotion.md)
@@ -352,7 +352,7 @@ graph LR
 
 ## 🔗 Quick Links
 
-- **[SSOT Documentation](../ssot/README.md)** - Normative standards and specifications
+- **[Documentation Hub](../README.md)** - Normative standards and specifications
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 

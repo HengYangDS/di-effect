@@ -41,7 +41,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SSOT_ROOT = 'docs/ssot'
 DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
-DEFAULT_REGISTRY_MD = 'docs/ssot/REGISTRY.md'
+DEFAULT_REGISTRY_MD = 'docs/operations/registry-guide.md'
 DOC_ID_RE = re.compile(r'^DOC-([A-Z]+)-(\d+)$')
 
 # ============================================================================

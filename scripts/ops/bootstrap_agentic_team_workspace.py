@@ -35,6 +35,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 
 # ============================================================================
@@ -56,7 +58,6 @@ DEFAULT_CURATED_SKILLS = (
     'security-best-practices',
 )
 DEFAULT_WORK_TRACKING_HOST = '127.0.0.1'
-DEFAULT_YOUTRACK_PORT = 8081
 DEFAULT_WORK_TRACKING_WAIT_SECONDS = 180
 
 _WORK_TRACKING_TOKEN_SET = {'work-tracking', 'youtrack', 'gitlab'}
@@ -1050,12 +1051,12 @@ def _resolve_work_tracking_port(provider: str, env_values: Dict[str, str]) -> in
     """Resolve work-tracking host port from env values with safe fallback."""
     if provider.strip().lower() != 'youtrack':
         return 0
-    raw = env_values.get('DI_EFFECT_YOUTRACK_PORT', str(DEFAULT_YOUTRACK_PORT))
+    raw = env_values.get(YOUTRACK_PORT_ENV, str(YOUTRACK_PORT_DEFAULT))
     try:
         value = int(raw)
     except ValueError:
-        return DEFAULT_YOUTRACK_PORT
-    return value if value > 0 else DEFAULT_YOUTRACK_PORT
+        return YOUTRACK_PORT_DEFAULT
+    return value if value > 0 else YOUTRACK_PORT_DEFAULT
 
 
 def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:

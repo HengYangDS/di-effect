@@ -14,7 +14,7 @@ from di_effect_tooling.repo import doc_registry_policy
 
 
 def test_defaults_are_loaded():
-    assert doc_registry_policy.DOC_REGISTRY_DEFAULT_ROOT == 'docs/ssot'
+    assert doc_registry_policy.DOC_REGISTRY_DEFAULT_ROOT == 'docs'
     assert 'Active' in doc_registry_policy.DOC_REGISTRY_ALLOWED_STATUS
     assert doc_registry_policy.DOC_REGISTRY_DEFAULT_DOMAIN_MAP
 

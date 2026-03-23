@@ -1,0 +1,179 @@
+﻿# Repo Layout and Artifact Policy
+
+- **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
+- **Scope**: Applies to the whole repo, including tools, tests, and examples.
+- **Status**: Active
+- **Last Updated**: 2026-03-03
+- **Reference map**: [Reference Guides Index](README.md)
+
+---
+
+## Top-Level Layout
+
+| Path                      | Purpose            | Notes                                                                                                                                                                                                             |
+| ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`. |
+| `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                   |
+| `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                       |
+| `.github/`                | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                 |
+| `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
+| `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
+| `docs/`                   | Documentation      | SSOT lives in `docs/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
+| `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                     |
+| `openspec/specs/`         | Specs              | Domain-organized behavior specs (`<domain>/spec.md`), source of truth for system behavior.                                                                                                                        |
+| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs).                                                                                               |
+| `docs/adr/`          | ADR                | Architecture Decision Records (`current/ADR-NNN-TITLE.md`).                                                                                                                                                       |
+| `docs/dec/`          | DEC                | Tooling and process decisions (`DEC-NN-slug.md`). Separate from ADR.                                                                                                                                              |
+| `examples/`               | Examples           | Runtime artifacts go to `var/`.                                                                                                                                                                                   |
+| `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
+| `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
+| `scripts/`                | Automation         | See RUN/ENV registry.                                                                                                                                                                                             |
+| `skills/`                 | Local AI skills    | Project-local Codex skills/agents (`SKILL.md` bundles) for reusable workflow execution.                                                                                                                           |
+| `tests/`                  | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                               |
+| `tools/`                  | Tool configs       | Compose files, templates; no state.                                                                                                                                                                               |
+| `var/`                    | Runtime artifacts  | Canonical location below.                                                                                                                                                                                         |
+| `sitecustomize.py`        | Runtime hook       | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                                                                        |
+
+---
+
+## Naming and Casing Conventions (Repo-wide)
+
+### Directories
+
+- Default: `snake_case` for internal directories and examples.
+- Research series directories: `NN_topic` (ordered sequences, lowercase) under `docs/research/`.
+- Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
+  `docs/guides/data-platform`).
+- SSOT series folders: `NN_NAME` (uppercase words with underscores).
+- ADR files: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
+- DEC files: `DEC-NN-slug.md` under `docs/dec/`.
+- `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<domain>/spec.md`.
+
+### Markdown Files
+
+- Index files: always `README.md`.
+- Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
+  `QUICKSTART.md`, `TESTING.md`, `onboarding/contributing.md`, `EXAMPLES.md`).
+- Versioned release notes: `RELEASE_NOTES_vX.Y.Z.md` under `docs/release/`.
+- Internal docs outside SSOT (for example `docs/research/`, `rules/guidelines/`): `snake_case.md`
+  (lowercase), except `README.md`.
+- SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
+  `NOTICE.md`, `REGISTRY.md`, `ADR_INDEX.md`, `ADR_TEMPLATE.md`.
+- ADR docs: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
+- DEC docs: `DEC-NN-slug.md` under `docs/dec/`.
+- `openspec/changes/`: folder-per-change with `.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`.
+- `openspec/specs/`: `<domain>/spec.md` using Requirements/Scenarios format.
+- `openspec/config.yaml`: project-level configuration (schema, context, rules).
+- Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.
+
+### Naming Rules
+
+- Do not mix casing styles within the same directory; `README.md` is exempt as the index file.
+- When adding new files, match the local convention and update links if you rename.
+- Avoid partial renames; casing changes must be accompanied by link updates and path checks.
+
+---
+
+## Config Governance
+
+- `.config/` is a curated surface: only approved directories + README.
+- Source templates live under `.config/{ci,env,ide,lint,tooling}`.
+- Generated manifests live under `.config/requirements` and are refreshed by
+  RUN-61/RUN-63/RUN-72/RUN-73.
+- Runtime artifacts belong under `var/`, never under `.config/`.
+
+---
+
+## `var/` Canonical Layout
+
+| Path              | Purpose                                           |
+| ----------------- | ------------------------------------------------- |
+| `var/artifacts/`  | Generated assets (docs, e2e artifacts).           |
+| `var/benchmarks/` | Benchmark data and baselines.                     |
+| `var/cache/`      | Caches (pytest, ruff, mypy, hypothesis, pycache). |
+| `var/data/`       | Local data files (DuckDB, snapshots).             |
+| `var/evidence/`   | Evidence logs and run outputs.                    |
+| `var/reports/`    | Test and coverage reports.                        |
+| `var/tools/`      | Runtime state for external tools.                 |
+| `var/tmp/`        | Scratch space and non-canonical moves.            |
+| `var/venvs/`      | Local virtualenvs (uv/pip/dev/poetry).            |
+
+**Test outputs** live under `var/reports/tests/`:
+
+- JUnit: `var/reports/tests/junit.xml`
+- Coverage: `var/reports/tests/coverage.xml`
+- Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
+
+---
+
+## Artifact Taxonomy (SSOT)
+
+Use MECE buckets; keep each output in exactly one place:
+
+- **Evidence**: `var/evidence/` (auditable runs, logs, snapshots).
+- **Artifacts**: `var/artifacts/` (generated assets and deliverables; docs builds under
+  `var/artifacts/docs/`).
+- **Benchmarks**: `var/benchmarks/` (pytest-benchmark outputs and baselines).
+- **Reports**: `var/reports/` (test, coverage, quality reports).
+- **Caches**: `var/cache/` (disposable caches only).
+- **Data**: `var/data/` (local DBs and snapshots).
+- **Tool state**: `var/tools/` (external service state).
+- **Tmp**: `var/tmp/` (scratch space and non-canonical migrations).
+- **Venvs**: `var/venvs/` (local environments).
+
+The `var/` top level must contain only canonical directories. SSOT-27 enforces this; use RUN-50 to
+normalize and move strays into the canonical tree.
+
+Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
+regenerate with RUN-16 or `just docs`.
+
+---
+
+## Tools Layout (Config vs State)
+
+- `tools/` stores config and compose definitions only.
+- See `tools/README.md` for the config-to-state mapping.
+- Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
+- Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
+  `var/tools/integration/`.
+- Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+- dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
+- Use RUN-52 to normalize tool state when it lands under `tools/`.
+
+---
+
+## Artifact Rules
+
+- All generated output must go under `var/`.
+- Dependency manifests and lockfiles (`.config/requirements/requirements-*.txt`,
+  `.config/requirements/requirements-*.lock`) are versioned inputs, not runtime artifacts.
+- Runtime env templates live in `.config/env/`; tooling env manifests (conda/venv) live in
+  `.config/tooling/`.
+- Lint configs live under `.config/lint/{python,markdown,prose}/` with tool-specific files inside
+  each domain; baselines and Vale styles live under `rules/lint/`.
+- Do not write cache or report artifacts at repo root (e.g., `__pycache__`, `.pytest_cache`,
+  `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
+  `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
+- Tool state must not live under `tools/` (guarded by SSOT-24).
+- Tool caches (for example, `tools/**/__pycache__`) must be removed; use RUN-51.
+- Rely on `sitecustomize.py` to route pycache/Hypothesis storage into `var/cache/`.
+- Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
+  `tools/`.
+
+---
+
+## Maintenance
+
+- Normalize layout: RUN-50.
+- Clean root artifacts: RUN-51.
+
+---
+
+## Retention and Quarantine Exceptions
+
+- `scripts.maintenance.normalize_var_layout` moves known non-canonical roots (for example airflow,
+  e2e artifacts, test reports) into canonical subtrees (such as `var/tools/integration/`,
+  `var/artifacts/e2e/`, and `var/reports/tests/`) instead of deleting them.
+- Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
+- `scripts.maintenance.clean_artifacts` leaves `var/` untouched unless `--include-var` is set; use
+  that flag only when intentional cleanup is required.

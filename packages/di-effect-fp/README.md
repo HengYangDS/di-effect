@@ -29,5 +29,5 @@ Import explicit submodules; the package root exports no public API.
 
 ## Docs
 
-- `docs/ssot/README.md`
-- `docs/ssot/guides/reference/01_QUICK_REFERENCE.md`
+- `docs/README.md`
+- `docs/guides/reference/01_QUICK_REFERENCE.md`

@@ -38,4 +38,4 @@
 
 1. 继续收缩活跃文件中的 legacy 术语上下文面，逐步把“允许历史描述”窗口缩到更小范围。
 1. 在 `run_policy` 增加可选 `active-scope legacy term` gate，统一日常门禁与 cutover 门禁口径。
-1. 对 `docs/ssot/planning/02/*` 做主题化裁剪，把历史叙述进一步下沉到 archive 面。
+1. 对 `docs/planning/02/*` 做主题化裁剪，把历史叙述进一步下沉到 archive 面。

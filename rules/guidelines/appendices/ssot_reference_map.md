@@ -9,16 +9,16 @@ points to the domain map (or the parent document for split sections).
 
 ## Reference Map
 
-- SSOT root: `docs/ssot/`
-- ADR-032 Compatibility Base Boundary: `docs/ssot/adr/current/\1.md`
-- Package Metadata Policy: `docs/ssot/guides/reference/07_PACKAGE_METADATA_POLICY.md`
-- CLI Config Precedence: `docs/ssot/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
-- Runbook Registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md`
+- SSOT root: `docs/`
+- ADR-032 Compatibility Base Boundary: `docs/adr/current/\1.md`
+- Package Metadata Policy: `docs/guides/reference/07_PACKAGE_METADATA_POLICY.md`
+- CLI Config Precedence: `docs/guides/reference/08_CLI_CONFIG_PRECEDENCE.md`
+- Runbook Registry: `docs/guides/reference/05_RUNBOOK_REGISTRY.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
 - Autonomy defaults registry: `rules/agents/AUTONOMY.md`
-- Ecosystem Plan (tier boundaries): `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md`
-- REGISTRY: `docs/ssot/REGISTRY.md`
-- Design Style Guide: `docs/ssot/guides/design/01_DESIGN_STYLE_GUIDE.md`
+- Ecosystem Plan (tier boundaries): `docs/planning/00/01_ECOSYSTEM_PLAN.md`
+- REGISTRY: `docs/operations/registry-guide.md`
+- Design Style Guide: `docs/guides/design/01_DESIGN_STYLE_GUIDE.md`
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`
 
 ### Key Policy Details (Project-Specific)

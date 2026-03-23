@@ -22,6 +22,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
@@ -282,15 +283,7 @@ def _build_repo_template_env_values(
     )
     if memory_db_path is not None:
         values['MEMORY_DB_PATH'] = memory_db_path
-    for name in (
-        'DATABASE_URL',
-        'REDIS_URL',
-        'CONTEXT7_API_KEY',
-        'GITHUB_PERSONAL_ACCESS_TOKEN',
-        'YOUTRACK_MCP_URL',
-        'YOUTRACK_MCP_AUTH_HEADER',
-        'MOTHERDUCK_TOKEN',
-    ):
+    for name in MCP_TEMPLATE_DIRECT_ENV_KEYS:
         value = _resolve_env_value(name, fallback=repo_env, prefer_process_env=prefer_process_env)
         if value is not None:
             values[name] = value

@@ -109,11 +109,22 @@ MCP shared runtime defaults:
 - `GITHUB_PERSONAL_ACCESS_TOKEN`
 - `MOTHERDUCK_TOKEN`
 
-Required for GitLab-first work-tracking readiness gates:
+Required for current single-master work-tracking readiness (`youtrack`):
+
+- `DI_EFFECT_YOUTRACK_URL`
+- `DI_EFFECT_YOUTRACK_TOKEN`
+- `DI_EFFECT_YOUTRACK_PROJECT`
+
+Required for adapter/mirror work-tracking readiness (`gitlab`):
 
 - `DI_EFFECT_GITLAB_URL`
 - `DI_EFFECT_GITLAB_TOKEN`
 - `DI_EFFECT_GITLAB_PROJECT_ID`
+
+Optional work-tracking runtime tuning:
+
+- `DI_EFFECT_YOUTRACK_TIMEOUT_SECONDS`
+- `DI_EFFECT_GITLAB_TIMEOUT_SECONDS`
 
 Work-tracking ops cycle keys use the policy-prefixed namespace only:
 

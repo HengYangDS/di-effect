@@ -27,7 +27,7 @@ def test_collect_issues_accepts_clean_paths():
     issues = module._collect_issues(  # noqa: SLF001
         [
             'scripts/run/run_policy.py',
-            'docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
+            'docs/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
         ]
     )
     assert issues == []

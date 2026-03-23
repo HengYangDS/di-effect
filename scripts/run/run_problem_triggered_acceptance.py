@@ -39,6 +39,9 @@ from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
+from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
+from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
+from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_file_cli_args
 
 # ============================================================================
 # Config
@@ -109,7 +112,7 @@ def run(  # noqa: PLR0913
     use_mcp_auth_token_fallback: bool = typer.Option(
         True,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER.',
+        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     run_id: Optional[str] = typer.Option(
         None,
@@ -269,7 +272,7 @@ def _build_steps(
     python = sys.executable
     source_provider = str(args.source_provider)
     target_provider = str(args.target_provider)
-    env_args = _env_args(
+    env_args = build_work_tracking_env_cli_args(
         env_file=str(args.env_file),
         no_env_file=bool(args.no_env_file),
         use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
@@ -430,34 +433,14 @@ def _build_steps(
                 '--capture-checkpoints',
                 '--report-path',
                 (step_root / 'cutover_stage_rollout.json').as_posix(),
-                *_env_file_args(env_file=str(args.env_file), no_env_file=bool(args.no_env_file)),
+                *build_work_tracking_env_file_cli_args(
+                    env_file=str(args.env_file),
+                    no_env_file=bool(args.no_env_file),
+                ),
             ],
             'expected_exit_codes': [0],
         },
     ]
-
-
-def _env_args(
-    *,
-    env_file: str,
-    no_env_file: bool,
-    use_mcp_auth_token_fallback: bool,
-) -> List[str]:
-    """Build common env-related flags for work-tracking scripts."""
-    args = _env_file_args(env_file=env_file, no_env_file=no_env_file)
-    args.append(
-        '--use-mcp-auth-token-fallback'
-        if use_mcp_auth_token_fallback
-        else '--no-mcp-auth-token-fallback'
-    )
-    return args
-
-
-def _env_file_args(*, env_file: str, no_env_file: bool) -> List[str]:
-    """Build env-file flags accepted by work-tracking scripts."""
-    if no_env_file:
-        return ['--no-env-file']
-    return ['--env-file', str(env_file)]
 
 
 def _next_actions(failed_rows: Sequence[Dict[str, object]]) -> List[str]:

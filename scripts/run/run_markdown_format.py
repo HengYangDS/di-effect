@@ -243,7 +243,7 @@ def _collect_repo_markdown(root: Path, *, include_ssot: bool) -> List[Path]:
 def _is_excluded(path: Path, root: Path, *, include_ssot: bool) -> bool:
     """Return True when a path should be excluded from formatting."""
     rel = path.relative_to(root).as_posix()
-    if not include_ssot and rel.startswith('docs/ssot/'):
+    if not include_ssot and rel.startswith('docs/'):
         return True
     return any(fnmatch.fnmatch(rel, pattern) for pattern in EXCLUDE_PATTERNS)
 

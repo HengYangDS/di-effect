@@ -17,7 +17,7 @@
 Notes:
 
 - Baselines follow the hot path SLA runbook
-  (`docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`) and
+  (`docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`) and
   `policy.sla.l1.baseline_s`.
 - Backlog and watermark limits also follow the hot path SLA runbook.
 
@@ -40,9 +40,9 @@ Notes:
 
 Notes:
 
-- Quality gate defaults live in `docs/ssot/guides/data-platform/90_APPENDIX.md`.
+- Quality gate defaults live in `docs/guides/data-platform/90_APPENDIX.md`.
 - Reconciliation and lineage thresholds live in
-  `docs/ssot/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
+  `docs/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
 
 ### DDB-07.05.04 Availability and recovery
 
@@ -54,8 +54,8 @@ Notes:
 
 Notes:
 
-- Incident targets follow `docs/ssot/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` and
-  `docs/ssot/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`.
+- Incident targets follow `docs/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` and
+  `docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`.
 
 ### DDB-07.05.05 Deliverables
 

@@ -18,7 +18,7 @@ Monorepo for the di-effect ecosystem packages.
   contract
 - [docs/operations/ci-checklist.md](docs/operations/ci-checklist.md) - CI execution steps and pass
   checklist
-- [docs/ssot/README.md](docs/ssot/README.md) - Design SSOT index
+- [docs/README.md](docs/README.md) - Design SSOT index
 - [docs/research/README.md](docs/research/README.md) - Research and exploratory documentation
 
 ---
@@ -138,7 +138,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
 
-See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
+See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 
 ---
 
@@ -148,7 +148,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - docs/: Architecture and design documents.
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
 - tests/: Test suites (unit, integration, e2e, property).
-- scripts/: Repo tooling and automation (see docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md).
+- scripts/: Repo tooling and automation (see docs/guides/reference/05_RUNBOOK_REGISTRY.md).
 - skills/: Local Codex skills/agents (`SKILL.md`-based reusable workflows).
 - examples/: Minimal end-to-end examples (notebooks under examples/notebooks/).
 - rules/: Policy guardrails and guidelines.
@@ -156,7 +156,7 @@ See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for planned extension packages.
 - var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
 - sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/`.
 
-See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
+See `docs/guides/reference/06_REPO_LAYOUT.md` for the full layout and artifact policy.
 
 ---
 
@@ -221,7 +221,7 @@ See `docs/ssot/guides/reference/06_REPO_LAYOUT.md` for the full layout and artif
 - Check hosted CI drift vs templates:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
 - Optional tooling configs: `.config/` (lint/CI/env/tooling) and `.pre-commit-config.yaml`.
-- Command registry: `docs/ssot/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
+- Command registry: `docs/guides/reference/05_RUNBOOK_REGISTRY.md` (ENV/RUN/SSOT IDs +
   canonical CLI).
 - IDE sync (PyCharm): `just ide-sync` updates `.config/ide/pycharm`; apply locally with
   `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
@@ -250,4 +250,4 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
 
-See `docs/ssot/planning/00/01_ECOSYSTEM_PLAN.md` for the ecosystem plan.
+See `docs/planning/00/01_ECOSYSTEM_PLAN.md` for the ecosystem plan.
