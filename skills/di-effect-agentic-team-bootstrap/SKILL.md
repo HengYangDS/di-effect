@@ -3,9 +3,9 @@ name: di-effect-agentic-team-bootstrap
 description: >-
   Bootstrap and operate a local multi-role agent workspace for di-effect using YouTrack + MCP +
   local skills with minimal manual setup. Use when setting up or refreshing team-style workflows
-  with a 10-seat model (1 human PM + 9 agents: ARCH/DEV/QA/OPS/SECURITY/DOC/DATA/ANALYST/ML),
-  installing MCP profile agentic-team, starting local YouTrack Docker stack, and generating role
-  matrices/evidence discipline.
+  with a 1 human + 1 coordinator + 6 core + 2 expansion seat model, installing MCP profile
+  agentic-team, starting local YouTrack Docker stack, and generating role matrices/evidence
+  discipline.
 ---
 
 # di-effect Agentic Team Bootstrap
@@ -27,17 +27,17 @@ Use this skill to initialize or refresh a role-based local agent team workflow i
 1. Confirm `agentic-team` install and gate pass for `plan/edit/validate/release`.
 1. Materialize role matrix and evidence rules.
 1. Confirm `var/tools/agents/team/role-matrix.json` is generated from template.
-1. Operate by role contracts.
-1. Human PM (`yheng`) owns scope, priority, and acceptance.
-1. Agent ARCH owns architecture decisions and dependency sequencing.
-1. Agent DEV owns implementation and test/lint evidence.
-1. Agent QA owns final verification and release readiness.
-1. Agent OPS owns runtime/deploy reliability.
-1. Agent SECURITY owns risk/vulnerability controls.
-1. Agent DOC owns SSOT/doc knowledge capture.
-1. Agent DATA owns data contracts/pipelines.
-1. Agent ANALYST owns KPI/decision analysis.
-1. Agent ML owns model pipeline and model risk controls.
+1. Operate by seat contracts (see `rules/agents/COORDINATION.md`).
+1. Human (`yheng`) owns goals, constraints, and final trade-off decisions via IDE chat.
+1. Coordinator Agent owns orchestration: intake, clarify, model, project, dispatch, gate, close.
+1. `spec` seat owns proposal, delta spec, acceptance semantics.
+1. `design` seat owns design.md, ADR/DEC impact, boundary decisions.
+1. `build` seat owns code/config implementation.
+1. `verify` seat owns test evidence and acceptance verdict.
+1. `ship` seat owns MR, pipeline, merge, release linkage.
+1. `knowledge` seat owns DocOS diff, canonical docs, registry/catalog updates.
+1. `guard` seat (expansion) owns policy/risk/compliance verdict when activated.
+1. `run` seat (expansion) owns runtime evidence/smoke when activated.
 
 ---
 

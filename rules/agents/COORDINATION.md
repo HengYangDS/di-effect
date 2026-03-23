@@ -24,6 +24,141 @@ IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable t
 
 ---
 
+## Control-plane ordering
+
+1. Human intent enters through IDE chat.
+1. `coordinator` translates intent into `OpenSpec` change artifacts.
+1. Only after `OpenSpec` is executable-ready may work be projected into `YouTrack`.
+1. Worker seats claim role-scoped `YouTrack` tasks.
+1. Local `var/tools/agents/*` state exists only to support runtime automation, lease handling,
+   telemetry, and convenience views.
+
+---
+
+## Seat model: 1 Human + 1 Coordinator + 6 Core + 2 Expansion
+
+### Coordinator Agent
+
+The coordinator is the **sole orchestration center**. It handles:
+
+- **Intake**: receive Human intent from IDE chat.
+- **Clarify**: disambiguate scope, priority, acceptance criteria.
+- **Model**: create or update `OpenSpec` change (proposal + tasks + spec delta + conditional design).
+- **Project**: translate `OpenSpec` change into `YouTrack` parent issue + role-scoped subtasks.
+- **Dispatch**: assign subtasks to appropriate seats via `YouTrack`.
+- **Gate**: verify each seat's closure artifact before proceeding.
+- **Synthesize**: aggregate evidence, update `OpenSpec verify`, push `OpenSpec archive`.
+- **Close**: mark `YouTrack` parent done, report result to Human in IDE.
+
+The coordinator does **not** own any professional closure artifact. It owns orchestration only.
+
+### 6 Core Worker Seats (always available)
+
+| Seat | Closure Artifact | Primary System | Not Responsible For |
+|------|-----------------|----------------|---------------------|
+| `spec` | `proposal.md` + delta spec + acceptance semantics | OpenSpec | Architecture design, code |
+| `design` | `design.md` + ADR/DEC impact + boundary decisions | OpenSpec | Priority, implementation |
+| `build` | Code / config patch set | GitLab (branch) | Spec authority, test authority |
+| `verify` | Test evidence + acceptance verdict | CI / runtime | Code changes, release ops |
+| `ship` | MR + pipeline + merge + release linkage | GitLab | Runtime verification, docs |
+| `knowledge` | DocOS diff + canonical docs + registry/catalog | DocOS | Spec authority, execution |
+
+### 2 Expansion Seats (activated by risk/complexity)
+
+| Seat | Closure Artifact | Activation Condition |
+|------|-----------------|---------------------|
+| `guard` | Policy / risk / compliance verdict | Cross-boundary, security, compliance, risk |
+| `run` | Runtime evidence / smoke / operational report | Production-facing, runtime-sensitive changes |
+
+### Activation rules
+
+- **Small change** (single-package, no architecture impact): `spec + build + verify + ship + knowledge` (5 seats).
+- **Standard change**: all 6 core seats.
+- **High-risk / cross-boundary**: 6 core + `guard` and/or `run` as needed.
+- Not every change requires all 8 seats. Coordinator decides activation based on scope.
+
+---
+
+## OpenSpec → YouTrack projection
+
+When `OpenSpec` change reaches executable-ready state (proposal + tasks + at least one delta spec):
+
+1. Coordinator creates a **YouTrack parent issue** linked to the `OpenSpec` change:
+   - Title: `[OpenSpec] <change-name>`
+   - Custom field `openspec_change_id`: folder name from `openspec/changes/`
+   - Description links to the `proposal.md`
+
+2. Coordinator creates **role-scoped subtasks** under the parent for each activated seat:
+   - Each subtask carries: `role`, `seat`, `artifact_type`, `depends_on`, `done_evidence_required`
+   - Dependency graph follows natural ordering:
+     - `spec` → unblocked (first)
+     - `design` → depends on `spec` (when activated)
+     - `build` → depends on `spec` (and `design` when present)
+     - `verify` → depends on `build`
+     - `guard` → depends on `build` (when activated)
+     - `ship` → depends on `verify` (and `guard` when activated)
+     - `run` → depends on `ship` (when activated)
+     - `knowledge` → depends on `spec` (can run in parallel with build)
+
+3. Each subtask is only claimable by the matching seat role.
+
+---
+
+## Seat claim contract
+
+Each worker seat follows a uniform claim lifecycle:
+
+### Claim conditions
+
+- Task must be in `YouTrack` with matching `role` field.
+- All `depends_on` tasks must be completed or explicitly waived by coordinator.
+- Worker must hold at most `max_claims` concurrent tasks (default: 1).
+
+### Delivery conditions
+
+- Worker produces the closure artifact defined for its seat.
+- Worker updates the `YouTrack` subtask with artifact references (file paths, MR links, evidence).
+- Worker marks the subtask as done.
+
+### Escalation
+
+- If a worker cannot complete, it must notify coordinator with reason.
+- Coordinator may reassign, split, or escalate to Human.
+
+### WIP limits
+
+- Default `max_claims = 1` per seat per active change.
+- Coordinator may raise to 2 for parallel independent changes.
+
+---
+
+## End-to-end closure flow
+
+```
+Human (IDE) ──► Coordinator
+  │
+  ├─► OpenSpec: create change (proposal + tasks + spec delta)
+  │     └─► spec seat: refine proposal, write acceptance criteria
+  │     └─► design seat: write design.md (if needed)
+  │
+  ├─► YouTrack: project change into parent + subtasks
+  │     └─► build seat: implement code
+  │     └─► verify seat: test + acceptance verdict
+  │     └─► guard seat: risk/compliance verdict (if activated)
+  │     └─► ship seat: MR → pipeline → merge
+  │     └─► run seat: runtime evidence (if activated)
+  │     └─► knowledge seat: update docs/catalog/stable paths
+  │
+  ├─► Coordinator: aggregate all closure artifacts
+  │     └─► OpenSpec verify: confirm all evidence
+  │     └─► OpenSpec archive: archive completed change
+  │     └─► YouTrack: close parent issue
+  │
+  └─► IDE: report result to Human
+```
+
+---
+
 ## Data layout (gitignored)
 
 - `var/tools/agents/events.log` (local append-only runtime ledger, JSONL)
@@ -40,15 +175,6 @@ IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable t
   `unattended`) and are recommended for mode-specific `--git-config` selection.
 - Priority contributes via `priority_weight` in the score config.
 - Override the coordination root with `AGENTS_DIR` (environment variable) for shared storage.
-
-### Control-plane ordering
-
-1. Human intent enters through IDE chat.
-1. `coordinator` translates intent into `OpenSpec` change artifacts.
-1. Only after `OpenSpec` is executable-ready may work be projected into `YouTrack`.
-1. Worker seats claim role-scoped `YouTrack` tasks.
-1. Local `var/tools/agents/*` state exists only to support runtime automation, lease handling,
-   telemetry, and convenience views.
 
 ---
 

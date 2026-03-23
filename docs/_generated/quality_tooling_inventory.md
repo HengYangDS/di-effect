@@ -1,16 +1,16 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-23T04:19:46Z
-- Policy steps: 128
-- Policy tools: 118
+- Generated at (UTC): 2026-03-23T04:21:36Z
+- Policy steps: 129
+- Policy tools: 119
 - Pre-commit hooks: 53
 - Pre-commit tools: 51
 - just recipes (quality): 96
 - just commands (quality): 206
 - lint config files: 23
-- direct-referenced scripts: 151
-- transitively covered scripts: 264
-- uncovered check scripts: 2
+- direct-referenced scripts: 152
+- transitively covered scripts: 265
+- uncovered check scripts: 1
 - uncovered run scripts: 0
 
 ---
@@ -19,9 +19,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          113 |              8 |
-| full      |          118 |            110 |
-| scheduled |          120 |            119 |
+| local     |          114 |              9 |
+| full      |          119 |            111 |
+| scheduled |          121 |            120 |
 
 ---
 
@@ -51,6 +51,7 @@
 | Check Mermaid label length                 | `scripts/checks/check_mermaid_label_len.py`                 | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_mermaid_label_len.py --root docs/ssot`                                                                                                                                           |
 | Check Mermaid render                       | `scripts/checks/check_mermaid_render.py`                    | `full,scheduled`       | `docs,lint_config`                             | `python scripts/checks/check_mermaid_render.py --root docs`                                                                                                                                                   |
 | Check OpenSpec artifact path contract      | `scripts/checks/check_openspec_artifact_paths.py`           | `full,scheduled`       | `ci_templates,markdown`                        | `python scripts/checks/check_openspec_artifact_paths.py`                                                                                                                                                      |
+| Check OpenSpec change completeness         | `scripts/checks/check_openspec_change_completeness.py`      | `full,local,scheduled` | \`\`                                           | `python scripts/checks/check_openspec_change_completeness.py`                                                                                                                                                 |
 | Check Python 3.6 compatibility             | `scripts/checks/check_py36_compat.py`                       | `full,scheduled`       | `python`                                       | `python scripts/checks/check_py36_compat.py`                                                                                                                                                                  |
 | Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py`                                                                                                                                                                |
 | Check Temporal domain boundaries           | `scripts/checks/check_temporal_domain_boundaries.py`        | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_domain_boundaries.py`                                                                                                                                                   |
@@ -466,7 +467,6 @@
 
 ### checks/
 
-- `scripts/checks/check_openspec_change_completeness.py`
 - `scripts/checks/check_section_headers.py`
 
 ### run/

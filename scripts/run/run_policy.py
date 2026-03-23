@@ -1725,6 +1725,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_spec_deltas.py'],
         ),
         _make_step(
+            'Check OpenSpec change completeness',
+            [sys.executable, 'scripts/checks/check_openspec_change_completeness.py'],
+        ),
+        _make_step(
             'Check work-tracking control-plane lock',
             work_tracking_control_plane_lock_command,
         ),

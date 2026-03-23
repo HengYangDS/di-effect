@@ -17,7 +17,7 @@
     }
   },
   "first_principles_design": {
-    "objective": "Maximize delivery speed and decision quality under 10 seats with minimum role overlap.",
+    "objective": "Maximize delivery speed and decision quality with 1 human + 1 coordinator + 6 core + 2 expansion seats, minimum role overlap.",
     "constraints": [
       "Human interacts with Agents through IDE surfaces; Human is not the default YouTrack front door.",
       "OpenSpec change modeling happens before YouTrack execution modeling.",
