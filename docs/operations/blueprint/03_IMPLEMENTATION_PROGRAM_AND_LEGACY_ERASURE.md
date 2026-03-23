@@ -1,4 +1,4 @@
-# 03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）
+﻿# 03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）
 
 最后更新：2026-03-20
 
@@ -238,7 +238,7 @@
 执行状态：
 
 1. 已完成。终局验收证据见
-   `docs/local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`。
+   `docs/operations/blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md`。
 
 ---
 

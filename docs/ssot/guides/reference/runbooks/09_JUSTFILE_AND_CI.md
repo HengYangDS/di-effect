@@ -1,4 +1,4 @@
-# Runbook: justfile + CI
+﻿# Runbook: justfile + CI
 
 - **Status**: Active
 - **Last Updated**: 2026-03-23
@@ -74,7 +74,7 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 - Enforce generated hosted file presence while checking:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
 - Keep Docker gate lanes as the baseline even when hosted CI is not enabled.
-- Execution checklist: `docs/CI_EXECUTION_CHECKLIST.md`.
+- Execution checklist: `docs/operations/ci-checklist.md`.
 
 ---
 

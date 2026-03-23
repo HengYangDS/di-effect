@@ -1,4 +1,4 @@
-"""Fail when canonical tool-stack identifiers drift into executable repo surfaces."""
+﻿"""Fail when canonical tool-stack identifiers drift into executable repo surfaces."""
 
 # ============================================================================
 # Imports
@@ -47,8 +47,8 @@ SCAN_PREFIXES: Sequence[str] = ('.githooks/', 'scripts/', 'packages/')
 ROOT_SCAN_GLOBS: Sequence[str] = ('justfile', '.githooks/*')
 SPECIAL_SCAN_PATHS: Sequence[str] = (
     '.config/ci/README.md',
-    'docs/CI_CONTRACT.md',
-    'docs/CI_EXECUTION_CHECKLIST.md',
+    'docs/operations/ci-contract.md',
+    'docs/operations/ci-checklist.md',
     'docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md',
     'docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md',
     'tools/README.md',

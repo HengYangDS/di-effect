@@ -1,4 +1,4 @@
-# OpenSpec Inventory and Cutover Matrix
+﻿# OpenSpec Inventory and Cutover Matrix
 
 - **Status**: Complete
 - **Last Updated**: 2026-03-22
@@ -22,15 +22,15 @@ This document is the authoritative execution log for structure migration batches
 This inventory matrix remains valid as baseline evidence, but target-state decisions and execution
 contracts are governed by:
 
-- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
 
 Tool-boundary clarification:
 
 1. This document records repo-local canonicalization for `openspec/specs` and `openspec/changes`.
 1. Decisions have been migrated out of OpenSpec to `docs/ssot/adr/` (see Batch 3).
 1. Official-tool invocation and boundary rules are defined in:
-   `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`.
+   `docs/operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`.
 
 ---
 

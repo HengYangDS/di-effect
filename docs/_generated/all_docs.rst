@@ -1,4 +1,4 @@
-All Docs
+﻿All Docs
 ========
 
 .. toctree::
@@ -19,28 +19,28 @@ All Docs
    ../api/di_effect_core
    ../api/index
    ../examples
-   ../local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
-   ../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
-   ../local-first-decoupling-blueprint/03_DOCOS_DESIGN
-   ../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE
-   ../local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE
-   ../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC
-   ../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
-   ../local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
-   ../local-first-decoupling-blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
-   ../local-first-decoupling-blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION
-   ../local-first-decoupling-blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK
-   ../local-first-decoupling-blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION
-   ../local-first-decoupling-blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING
-   ../local-first-decoupling-blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP
-   ../local-first-decoupling-blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE
-   ../local-first-decoupling-blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE
-   ../local-first-decoupling-blueprint/17_RUN_MODE_OPERATIONS_AND_SLO
-   ../local-first-decoupling-blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE
-   ../local-first-decoupling-blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03
-   ../local-first-decoupling-blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP
-   ../local-first-decoupling-blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN
-   ../local-first-decoupling-blueprint/README
+   ../operations/blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE
+   ../operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN
+   ../operations/blueprint/03_DOCOS_DESIGN
+   ../operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE
+   ../operations/blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE
+   ../operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC
+   ../operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX
+   ../operations/blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH
+   ../operations/blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK
+   ../operations/blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION
+   ../operations/blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK
+   ../operations/blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION
+   ../operations/blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING
+   ../operations/blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP
+   ../operations/blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE
+   ../operations/blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE
+   ../operations/blueprint/17_RUN_MODE_OPERATIONS_AND_SLO
+   ../operations/blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE
+   ../operations/blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03
+   ../operations/blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP
+   ../operations/blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN
+   ../operations/blueprint/README
    ../portal/README
    ../release/CHANGELOG
    ../release/GITLAB_RELEASE_GUIDE

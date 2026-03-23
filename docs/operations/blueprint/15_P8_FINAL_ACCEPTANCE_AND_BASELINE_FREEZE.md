@@ -1,4 +1,4 @@
-# 15 P8 终局验收与基线冻结
+﻿# 15 P8 终局验收与基线冻结
 
 最后更新：2026-03-20
 
@@ -20,7 +20,7 @@
 ## 2. 验收范围与标准映射
 
 本次终局验收按
-`docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+`docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
 中 `3.10 P8` 与 `9. 终局判定（硬性）` 执行。
 
 | 验收项     | 标准                                 | 结果 |

@@ -1,4 +1,4 @@
-"""Block legacy runtime brand terms in active-scope control-plane surfaces."""
+﻿"""Block legacy runtime brand terms in active-scope control-plane surfaces."""
 
 # ============================================================================
 # Imports
@@ -25,8 +25,8 @@ TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
     'docs/ssot/planning/README.md',
     'docs/ssot/planning/02/README.md',
-    'docs/local-first-decoupling-blueprint/README.md',
-    'docs/local-first-decoupling-blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md',
+    'docs/operations/blueprint/README.md',
+    'docs/operations/blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md',
     'scripts/checks/check_work_tracking_provider_contract.py',
     'scripts/maintenance/run_cutover_stage_rollout.py',
 )

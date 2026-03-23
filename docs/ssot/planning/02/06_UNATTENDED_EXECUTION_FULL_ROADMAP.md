@@ -1,4 +1,4 @@
-# Unattended Execution Full Roadmap
+﻿# Unattended Execution Full Roadmap
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -19,9 +19,9 @@ evidence at each stage boundary.
 
 This file is retained as migration guidance. Current authority is:
 
-- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+- `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 

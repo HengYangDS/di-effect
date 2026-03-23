@@ -1,4 +1,4 @@
-# Provider Readiness Boundary Productionization Plan
+﻿# Provider Readiness Boundary Productionization Plan
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -20,9 +20,9 @@ design into productionized, testable, and recoverable repository behavior.
 This file is retained for migration execution context. For current target-state policy and adapter
 contracts, use:
 
-- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-- `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
+- `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
 
 ---
 

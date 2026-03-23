@@ -1,4 +1,4 @@
-# Cutover Stage Orchestration Protocol
+﻿# Cutover Stage Orchestration Protocol
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -20,8 +20,8 @@ evidence and per-stage recovery checkpoints.
 This protocol remains as migration orchestration context. For current canonical program and cleanup
 sequence, use:
 
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 

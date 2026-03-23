@@ -1,4 +1,4 @@
-# Legacy Control-Plane Unified Operating Baseline
+﻿# Legacy Control-Plane Unified Operating Baseline
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
@@ -16,10 +16,10 @@ the authoritative target-state design.
 
 Authoritative replacement set:
 
-1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
-1. [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
-1. [Implementation Program And Legacy Erasure](../../../local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
-1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
+1. [Local-First Decoupling Blueprint README](../../../operations/blueprint/README.md)
+1. [Target End State Perfect Design](../../../operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+1. [Implementation Program And Legacy Erasure](../../../operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md)
+1. [Tool Capability Contract](../../../operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
 
 Interpretation rule:
 

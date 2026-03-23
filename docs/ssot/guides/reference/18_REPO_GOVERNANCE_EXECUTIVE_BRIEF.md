@@ -1,4 +1,4 @@
-# Repository Governance Executive Brief
+﻿# Repository Governance Executive Brief
 
 - **Status**: Active
 - **Last Updated**: 2026-03-05
@@ -153,8 +153,8 @@ Use this before merge/release sign-off:
 - Command registry:
   [05_RUNBOOK_REGISTRY.md](05_RUNBOOK_REGISTRY.md)
 - CI contract:
-  [../../../CI_CONTRACT.md](../../../CI_CONTRACT.md)
+  [../../../operations/ci-contract.md](../../../operations/ci-contract.md)
 - CI execution checklist:
-  [../../../CI_EXECUTION_CHECKLIST.md](../../../CI_EXECUTION_CHECKLIST.md)
+  [../../../operations/ci-checklist.md](../../../operations/ci-checklist.md)
 - Execution runbook:
   [runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md](runbooks/10_GOVERNANCE_ROLLOUT_AND_CLOSURE.md)

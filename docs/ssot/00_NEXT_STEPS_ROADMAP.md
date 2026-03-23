@@ -1,4 +1,4 @@
-# Documentation System Next Steps Roadmap
+﻿# Documentation System Next Steps Roadmap
 
 - **Status**: Planning
 - **Last Updated**: 2026-03-01
@@ -59,7 +59,7 @@ git add docs/research/
 git commit -m "docs: Update research docs with cross-reference fixes"
 
 # Commit 4: Root documentation updates
-git add README.md CONTRIBUTING.md docs/CONTRIBUTING.md
+git add README.md onboarding/contributing.md docs/onboarding/contributing.md
 git commit -m "docs: Update root documentation and contributing guides"
 
 # Commit 5: Source code documentation

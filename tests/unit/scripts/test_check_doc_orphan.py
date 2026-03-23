@@ -1,4 +1,4 @@
-"""Tests for scripts.checks.check_doc_orphan."""
+﻿"""Tests for scripts.checks.check_doc_orphan."""
 
 from __future__ import annotations
 
@@ -45,12 +45,12 @@ def test_load_registry_paths_basic(tmp_path: Path) -> None:
     reg = tmp_path / "registry.toml"
     reg.write_text(
         '[[docs]]\npath = "docs/ssot/core/README.md"\n\n'
-        '[[docs]]\npath = "docs/GETTING_STARTED.md"\n',
+        '[[docs]]\npath = "docs/onboarding/getting-started.md"\n',
         encoding="utf-8",
     )
     paths = load_registry_paths(reg)
     assert "docs/ssot/core/README.md" in paths
-    assert "docs/GETTING_STARTED.md" in paths
+    assert "docs/onboarding/getting-started.md" in paths
 
 
 # ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-# Documentation System Adoption Contract
+﻿# Documentation System Adoption Contract
 
 - **Status**: Active
 - **Last Updated**: 2026-03-22
@@ -30,7 +30,7 @@ The canonical documentation-system set for this repository is:
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | General mechanism            | [`21_DOCUMENTATION_OPERATING_MODEL.md`](21_DOCUMENTATION_OPERATING_MODEL.md)                                                   | reusable documentation operating model that can be adopted by other repositories |
 | Repository adoption contract | `22_DOCUMENTATION_SYSTEM_ADOPTION.md`                                                                                          | defines how the reusable model is instantiated here                              |
-| Repository rollout blueprint | [`../../../local-first-decoupling-blueprint/03_DOCOS_DESIGN.md`](../../../local-first-decoupling-blueprint/03_DOCOS_DESIGN.md) | records the repository-specific restructuring blueprint and migration logic      |
+| Repository rollout blueprint | [`../../../operations/blueprint/03_DOCOS_DESIGN.md`](../../../operations/blueprint/03_DOCOS_DESIGN.md) | records the repository-specific restructuring blueprint and migration logic      |
 | OpenSpec workflow contract   | [`12_SPEC_WORKFLOW.md`](12_SPEC_WORKFLOW.md)                                                                                   | defines how spec/change lifecycle integrates with repository governance          |
 | Agent authority entry        | `rules/agents/AGENTS.md`                                                                                                       | gives Agents stable authority order and required reading                         |
 

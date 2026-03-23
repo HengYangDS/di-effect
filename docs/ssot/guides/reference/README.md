@@ -1,4 +1,4 @@
-# Guides - Reference
+﻿# Guides - Reference
 
 - **Status**: Active
 - **Last Updated**: 2026-03-22
@@ -10,8 +10,8 @@
 Some reference guides are transitional and still legacy control-plane centric. For local-first
 decoupling and tool-boundary authority, use:
 
-1. [Local-First Decoupling Blueprint README](../../../local-first-decoupling-blueprint/README.md)
-1. [Tool Capability Contract](../../../local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
+1. [Local-First Decoupling Blueprint README](../../../operations/blueprint/README.md)
+1. [Tool Capability Contract](../../../operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md)
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 

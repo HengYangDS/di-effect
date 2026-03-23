@@ -1,4 +1,4 @@
-# Repo Layout and Artifact Policy
+﻿# Repo Layout and Artifact Policy
 
 - **Goal**: Keep source clean and predictable. All generated output belongs under `var/`.
 - **Scope**: Applies to the whole repo, including tools, tests, and examples.
@@ -53,7 +53,7 @@
 
 - Index files: always `README.md`.
 - Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
-  `QUICKSTART.md`, `TESTING.md`, `CONTRIBUTING.md`, `EXAMPLES.md`).
+  `QUICKSTART.md`, `TESTING.md`, `onboarding/contributing.md`, `EXAMPLES.md`).
 - Versioned release notes: `RELEASE_NOTES_vX.Y.Z.md` under `docs/release/`.
 - Internal docs outside SSOT (for example `docs/research/`, `rules/guidelines/`): `snake_case.md`
   (lowercase), except `README.md`.

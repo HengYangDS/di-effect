@@ -1,4 +1,4 @@
-# Layer 3: Context and Rationale
+﻿# Layer 3: Context and Rationale
 
 ---
 
@@ -331,7 +331,7 @@ Header tie-breakers (if multiple could apply):
   - `scripts/` + `tools/` (operational): all top-level functions/classes require docstrings,
     including private helpers (default one-line unless non-obvious).
   - `examples/` (teaching): all top-level functions/classes require docstrings; follow
-    `examples/CONTRIBUTING.md` module template + Google style.
+    `examples/onboarding/contributing.md` module template + Google style.
 - **Style**: Google docstring format (Summary + sections). Use Google section labels and keep
   sections minimal and relevant.
 - **Public API rule**: Public APIs default to the standard multi-line docstring. A one-line

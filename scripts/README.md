@@ -1,4 +1,4 @@
-# Scripts
+﻿# Scripts
 
 Repository automation and validation scripts.
 
@@ -14,8 +14,8 @@ Migration note (2026-03-17):
 1. During migration, prefer provider-neutral wording and route new automation through adapter ports
    rather than direct legacy task APIs.
 1. Authority references:
-   `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
-   `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.
+   `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md` and
+   `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`.
 
 ## Environment + maintenance
 

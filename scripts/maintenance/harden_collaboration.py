@@ -1,4 +1,4 @@
-"""Discover and apply collaboration hardening opportunities."""
+﻿"""Discover and apply collaboration hardening opportunities."""
 
 # ============================================================================
 # Imports
@@ -282,7 +282,7 @@ def _run_checks(*, root: Path, apply: bool, refresh_cli_metadata: bool) -> List[
         _check_text_contains(
             rule_id='getting_started_present',
             title='One-page onboarding exists and uses lockfiles',
-            path=root / 'docs' / 'GETTING_STARTED.md',
+            path=root / 'docs' / 'onboarding/getting-started.md',
             required=['requirements-dev.lock', 'requirements-optional-pydantic1.lock'],
         )
     )

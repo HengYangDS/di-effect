@@ -1,4 +1,4 @@
-# Toolchain Integration and Replacement Matrix
+﻿# Toolchain Integration and Replacement Matrix
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -19,8 +19,8 @@ without creating project-local wheel reinvention.
 
 This file is a migration snapshot. Current target-state authority is:
 
-- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
+- `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
 
 ---
 

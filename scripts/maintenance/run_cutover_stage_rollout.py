@@ -1,4 +1,4 @@
-"""Execute semantic cutover stage lanes and emit a consolidated report."""
+﻿"""Execute semantic cutover stage lanes and emit a consolidated report."""
 
 # ============================================================================
 # Imports
@@ -852,7 +852,7 @@ def _capture_stage_checkpoints(
             '--spec-ref',
             'docs/ssot/planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md',
             '--spec-ref',
-            'docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md',
+            'docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md',
             '--work-item',
             'cutover:{0}'.format(stage),
             '--output-root',

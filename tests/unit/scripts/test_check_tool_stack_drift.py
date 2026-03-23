@@ -1,4 +1,4 @@
-"""Tests for scripts.checks.check_tool_stack_drift."""
+﻿"""Tests for scripts.checks.check_tool_stack_drift."""
 
 # ============================================================================
 # Imports
@@ -84,7 +84,7 @@ def test_collect_path_issues_flags_project_name_but_ignores_user_agent_suffix(tm
 
 
 def test_collect_path_issues_flags_raw_docker_gate_doc_copy(tmp_path: Path):
-    doc_path = tmp_path / 'docs' / 'CI_EXECUTION_CHECKLIST.md'
+    doc_path = tmp_path / 'docs' / 'operations/ci-checklist.md'
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text(
         '\n'.join(
@@ -102,7 +102,7 @@ def test_collect_path_issues_flags_raw_docker_gate_doc_copy(tmp_path: Path):
 
     issues = check_tool_stack_drift._collect_path_issues(doc_path, tmp_path)  # noqa: SLF001
 
-    assert issues == ['docs/CI_EXECUTION_CHECKLIST.md:2 contains raw autonomy docker-gate command copy']
+    assert issues == ['docs/operations/ci-checklist.md:2 contains raw autonomy docker-gate command copy']
 
 
 def test_allowed_path_can_hold_canonical_literals(tmp_path: Path):

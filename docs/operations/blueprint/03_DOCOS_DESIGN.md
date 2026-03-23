@@ -1,4 +1,4 @@
-# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
+﻿# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
 
 Status: proposed
 Last Updated: 2026-03-22
@@ -266,7 +266,7 @@ Reusable Package Layer（可复用实现层）
 | `reference` | 术语、命令、API、runbook 索引 | `docs/`, `packages/`, `tools/` |
 | `decisions` | ADR、DEC | `docs/ssot/adr/`, `docs/ssot/dec/` |
 | `planning` | roadmap、program、迁移计划 | `docs/ssot/planning/` |
-| `operations` | CI、control plane、runtime、蓝图 | `docs/`, `docs/local-first-decoupling-blueprint/` |
+| `operations` | CI、control plane、runtime、蓝图 | `docs/`, `docs/operations/blueprint/` |
 | `research` | 外部研究与评估 | `docs/research/` |
 | `agentic` | Agent 协议、MCP、协同、workspace | `rules/`, `tools/mcp/`, `docs/` |
 | `governance` | 规范、模板、policy、贡献边界 | `rules/`, `.github/`, `.gitlab/`, `.config/` |

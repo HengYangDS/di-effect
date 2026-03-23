@@ -1,4 +1,4 @@
-# Enterprise Cutover Planning
+﻿# Enterprise Cutover Planning
 
 - **Last Updated**: 2026-03-19
 - **Status**: Transitional (legacy batch under cleanup)
@@ -18,7 +18,7 @@ This section defines the documentation-first cutover contract for enterprise hum
 This directory contains earlier-stage planning documents and currently includes partially historical tool naming.
 For current execution contracts, use these authoritative sources first:
 
-- `docs/local-first-decoupling-blueprint/`
+- `docs/operations/blueprint/`
 - `docs/ssot/guides/reference/12_SPEC_WORKFLOW.md`
 - `docs/ssot/guides/reference/15_LEGACY_CONTROL_PLANE_UNIFIED_BASELINE.md` (deprecation boundary and migration constraints)
 
@@ -36,10 +36,10 @@ This table is the active mapping baseline for the current pruning wave.
 
 | Legacy File Name                                       | Final Location in This Section                                          | Current Authority                                      | Final Status         |
 | ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------ | -------------------- |
-| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `../00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `docs/local-first-decoupling-blueprint/02`, `03`, `05` | Archived (Finalized) |
-| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `../00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `docs/local-first-decoupling-blueprint/02`, `03`, `07` | Archived (Finalized) |
-| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `docs/local-first-decoupling-blueprint/02`, `03`, `12` | Archived (Finalized) |
-| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `docs/local-first-decoupling-blueprint/01`, `02`, `08` | Archived (Finalized) |
+| `04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `../00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md`      | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
+| `07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `../00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md`       | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
+| `10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `../00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md`       | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
+| `13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `../00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md` | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
 The migration-window pointer files have been removed from `planning/02`; only archive copies remain.
 
@@ -48,7 +48,7 @@ The migration-window pointer files have been removed from `planning/02`; only ar
 ## Documents
 
 - Canonical single-entry master plan:
-  - [Target End State Perfect Design](../../../local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
+  - [Target End State Perfect Design](../../../operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md)
 - Required execution companions:
   - [Unattended Execution Full Roadmap](06_UNATTENDED_EXECUTION_FULL_ROADMAP.md)
   - [Cutover Stage Orchestration Protocol](12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md)

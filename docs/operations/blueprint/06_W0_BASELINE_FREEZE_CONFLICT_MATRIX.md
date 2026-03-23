@@ -1,4 +1,4 @@
-# 06 W0 基线冻结与冲突矩阵（快速落地版）
+﻿# 06 W0 基线冻结与冲突矩阵（快速落地版）
 
 最后更新：2026-03-17
 
@@ -12,12 +12,12 @@
 
 以下文档在本轮迁移中具有最高解释优先级：
 
-1. `docs/local-first-decoupling-blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`
-1. `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-1. `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-1. `docs/local-first-decoupling-blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md`
-1. `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
-1. `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`（本文）
+1. `docs/operations/blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md`
+1. `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+1. `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+1. `docs/operations/blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md`
+1. `docs/operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md`
+1. `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`（本文）
 
 冲突裁决规则：
 

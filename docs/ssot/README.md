@@ -1,4 +1,4 @@
-# DI+Effect Framework - SSOT Design Documentation
+﻿# DI+Effect Framework - SSOT Design Documentation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-17
@@ -18,8 +18,8 @@ This SSOT hub includes both:
 
 For local-first decoupling migration authority, use:
 
-1. [Local-First Decoupling Blueprint README](../local-first-decoupling-blueprint/README.md)
-1. [W0 Baseline Freeze And Conflict Matrix](../local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md)
+1. [Local-First Decoupling Blueprint README](../operations/blueprint/README.md)
+1. [W0 Baseline Freeze And Conflict Matrix](../operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md)
 
 Conflict rule:
 

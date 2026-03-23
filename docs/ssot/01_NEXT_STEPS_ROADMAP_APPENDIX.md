@@ -1,4 +1,4 @@
-# Next Steps Roadmap Appendix
+﻿# Next Steps Roadmap Appendix
 
 - **Parent**: [Documentation System Next Steps Roadmap](00_NEXT_STEPS_ROADMAP.md)
 - **Status**: Planning
@@ -165,7 +165,7 @@ pytest --doctest-modules docs/
 
 **Setup**:
 
-1. CONTRIBUTING.md (✅ already exists)
+1. onboarding/contributing.md (✅ already exists)
 1. Documentation templates
 1. PR review checklist
 1. Automated quality checks

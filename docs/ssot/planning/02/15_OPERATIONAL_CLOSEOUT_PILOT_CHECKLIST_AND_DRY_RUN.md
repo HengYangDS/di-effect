@@ -1,4 +1,4 @@
-# Operational Closeout Pilot Checklist And Dry-Run
+﻿# Operational Closeout Pilot Checklist And Dry-Run
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -19,8 +19,8 @@ required dry-run commands, expected evidence outputs, and rollback actions.
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:
 
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
-- `docs/local-first-decoupling-blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md`
 
 ---
 

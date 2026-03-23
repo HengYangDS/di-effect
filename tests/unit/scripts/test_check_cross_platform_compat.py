@@ -1,4 +1,4 @@
-"""Tests for scripts.checks.check_cross_platform_compat."""
+﻿"""Tests for scripts.checks.check_cross_platform_compat."""
 
 # ============================================================================
 # Imports
@@ -57,7 +57,7 @@ def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_pa
 
 def test_collect_issues_ignores_generated_prefixes(tmp_path: Path):
     path = (
-        tmp_path / 'docs' / '_build' / '_sources' / 'local-first-decoupling-blueprint' / 'note.md.txt'
+        tmp_path / 'docs' / '_build' / '_sources' / 'operations/blueprint' / 'note.md.txt'
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     windows_path = 'C:/' + 'Users/alice/projects/di-effect'

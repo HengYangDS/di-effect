@@ -1,4 +1,4 @@
-# Agentic Toolchain Runtime Stack
+﻿# Agentic Toolchain Runtime Stack
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-17
@@ -19,8 +19,8 @@ infrastructure, not only tool-selection narrative.
 
 This file includes migration-era runtime entries. For current target state, use:
 
-- `docs/local-first-decoupling-blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
-- `docs/local-first-decoupling-blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
+- `docs/operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md`
+- `docs/operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md`
 
 ---
 

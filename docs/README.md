@@ -1,4 +1,4 @@
-# DI+Effect Documentation
+﻿# DI+Effect Documentation
 
 This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
 research archive, and provides role-based entry points.
@@ -12,7 +12,7 @@ research archive, and provides role-based entry points.
 
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](GETTING_STARTED.md)                            | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
+| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
 | Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
 | Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
@@ -116,7 +116,7 @@ flowchart LR
 
 ### Set Up Development Environment
 
-1. One-page onboarding: [GETTING_STARTED.md](GETTING_STARTED.md)
+1. One-page onboarding: [onboarding/getting-started.md](onboarding/getting-started.md)
 1. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
 1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)
@@ -165,8 +165,8 @@ python -m scripts.run.run_policy
 
 ## Key References
 
-- CI contract: [CI_CONTRACT.md](CI_CONTRACT.md)
-- CI execution checklist: [CI_EXECUTION_CHECKLIST.md](CI_EXECUTION_CHECKLIST.md)
+- CI contract: [operations/ci-contract.md](operations/ci-contract.md)
+- CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
 - Document Registry: [REGISTRY.md](ssot/REGISTRY.md)
 - SSOT Notice: [NOTICE.md](ssot/NOTICE.md)
 - Runbook Registry: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
@@ -201,7 +201,7 @@ Contribution workflow:
 1. Register new docs in [REGISTRY.md](ssot/REGISTRY.md)
 1. Update relevant indexes
 
-See main [CONTRIBUTING.md](CONTRIBUTING.md) for full guidelines.
+See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.
 
 ---
 
