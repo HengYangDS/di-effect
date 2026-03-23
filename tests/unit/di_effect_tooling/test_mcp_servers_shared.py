@@ -18,12 +18,13 @@ from di_effect_tooling.mcp.servers import shared as mod
 def test_repo_paths_attributes():
     rp = mod.RepoPaths(
         root=Path('/r'),
-        ssot_root=Path('/r/docs/ssot'),
+        docs_root=Path('/r/docs'),
         rules_root=Path('/r/rules'),
         runbook_registry=Path('/r/docs/guides/reference/05_RUNBOOK_REGISTRY.md'),
     )
     assert rp.root == Path('/r')
-    assert rp.ssot_root == Path('/r/docs/ssot')
+    assert rp.docs_root == Path('/r/docs')
+    assert rp.ssot_root == Path('/r/docs')  # backward compat alias
 
 
 # ============================================================================
@@ -58,7 +59,7 @@ def test_build_repo_paths_returns_repo_paths():
     rp = mod.build_repo_paths()
     assert isinstance(rp, mod.RepoPaths)
     assert rp.root.exists()
-    assert rp.ssot_root.exists()
+    assert rp.docs_root.exists()
 
 
 # ============================================================================

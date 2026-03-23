@@ -103,26 +103,16 @@ def test_build_task_payload_close_stale_forces_done():
     assert payload.status == 'done'
     assert payload.priority == 4
 
-
-def test_extract_bearer_token():
-    token = run_work_tracking_state_mirror._extract_bearer_token('Bearer abc123')  # noqa: SLF001
-    assert token == 'abc123'
-
-
-def test_derive_youtrack_base_url_from_mcp_url():
-    base_url = run_work_tracking_state_mirror._derive_youtrack_base_url_from_mcp_url(  # noqa: SLF001
-        'http://127.0.0.1:8089/api/mcp'
-    )
-    assert base_url == 'http://127.0.0.1:8089'
-
-
 def test_run_apply_uses_env_overlay_for_operations(tmp_path, monkeypatch):
     monkeypatch.setattr(run_work_tracking_state_mirror, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_work_tracking_state_mirror, 'resolve_work_provider_name', str)
     monkeypatch.setattr(
         run_work_tracking_state_mirror,
-        '_resolve_env_overlay',
-        lambda **_kwargs: {'DI_EFFECT_GITLAB_TOKEN': 'token-from-overlay'},
+        'load_work_tracking_env_overlay',
+        lambda **_kwargs: (
+            {'DI_EFFECT_GITLAB_TOKEN': 'token-from-overlay'},
+            {'token_fallback_applied': False, 'url_fallback_applied': False},
+        ),
     )
 
     def _fake_load_state(provider):  # noqa: ANN001
@@ -177,7 +167,9 @@ def test_run_fails_when_source_or_target_state_loading_has_errors(tmp_path, monk
     monkeypatch.setattr(run_work_tracking_state_mirror, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_work_tracking_state_mirror, 'resolve_work_provider_name', str)
     monkeypatch.setattr(
-        run_work_tracking_state_mirror, '_resolve_env_overlay', lambda **_kwargs: {}
+        run_work_tracking_state_mirror,
+        'load_work_tracking_env_overlay',
+        lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
 
     def _fake_load_state(provider):  # noqa: ANN001

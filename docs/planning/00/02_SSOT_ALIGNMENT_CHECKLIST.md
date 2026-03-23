@@ -8,13 +8,13 @@
 - **Status**: Active
 - **Status Notes**: Aligned + metadata audit
 - **Version**: 0.6
-- **Source SSOT**: docs/ssot (this repo)
-- **Destination**: docs/ssot (this repo)
+- **Source**: docs/ (this repo)
+- **Destination**: docs/ (this repo)
 - **Reference map**: [Planning Index](../README.md)
 
 ## SSOT Baseline
 
-- Canonical source: docs/ssot (this repo).
+- Canonical source: docs/ (this repo).
 - Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
 
 ---

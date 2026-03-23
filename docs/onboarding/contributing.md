@@ -135,7 +135,7 @@ See [Runbook Registry](../guides/reference/05_RUNBOOK_REGISTRY.md) for exact com
 
 ## Documentation
 
-- SSOT lives in docs/ssot. Update the registry and counts as required.
+- Canonical docs live in docs/ (architecture/, guides/, adr/, dec/, planning/). Update the registry and counts as required.
 - Follow the design style guide: [01_DESIGN_STYLE_GUIDE.md](../guides/design/01_DESIGN_STYLE_GUIDE.md)
 - Format Markdown with `python -m scripts.run.run_markdown_format`.
 - Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof` and

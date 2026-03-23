@@ -519,4 +519,3 @@ All Docs
    ../research/vendors/dolphindb/90_references/ssot_promotion
    ../research/vendors/dolphindb/executive_summary
    ../research/vendors/dolphindb/README
-   ../ssot/README

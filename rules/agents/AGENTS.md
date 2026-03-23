@@ -18,7 +18,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 ## Authority Order
 
-1. SSOT: [docs/ssot/](../../docs/ssot/)
+1. Architecture & Guides: [docs/](../../docs/)
 1. ADRs: [docs/adr/](../../docs/adr/)
 1. Rules: [rules/](../) (this file is the agent entrypoint)
 1. Local conventions

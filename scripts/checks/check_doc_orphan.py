@@ -40,7 +40,7 @@ from di_effect_tooling.docs.control_plane import iter_registry_documents
 # ============================================================================
 
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
-DEFAULT_ZONES: Tuple[str, ...] = ('docs/ssot',)
+DEFAULT_ZONES: Tuple[str, ...] = ('docs',)
 
 # Paths that are always exempt (relative to repo root).
 EXEMPT_PREFIXES: Tuple[str, ...] = (

@@ -1,3 +1,3 @@
 # Temporary size exemptions (option 1: no split)
-# Paths are relative to docs/ssot.
+# Paths are relative to docs/.
 REGISTRY.md

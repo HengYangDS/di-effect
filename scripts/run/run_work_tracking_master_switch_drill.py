@@ -30,6 +30,9 @@ from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provid
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
+from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
+from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
+from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
 from scripts.run import run_work_tracking_cutover_dry_run as cutover_dry_run
 from scripts.run import run_work_tracking_dual_track_reconcile as reconcile
 from scripts.run import run_work_tracking_provider as provider_check
@@ -141,7 +144,7 @@ def run(  # noqa: PLR0913
     use_mcp_auth_token_fallback: bool = typer.Option(
         True,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Fill missing DI_EFFECT_YOUTRACK_TOKEN from YOUTRACK_MCP_AUTH_HEADER.',
+        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     output_json: str = typer.Option(
         DEFAULT_OUTPUT_JSON,
@@ -208,17 +211,15 @@ def _run(args: SimpleNamespace) -> int:
         args.cutover_profile or mcp_profile_for_provider(primary_provider)
     )
 
-    overlay, overlay_meta = reconcile._resolve_env_overlay(  # noqa: SLF001
+    overlay, overlay_meta = load_work_tracking_env_overlay(
         root=root,
-        args=SimpleNamespace(
-            env_file=str(args.env_file),
-            no_env_file=bool(args.no_env_file),
-            use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
-        ),
+        env_file=str(args.env_file),
+        no_env_file=bool(args.no_env_file),
+        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
     )
 
     steps: List[Dict[str, object]] = []
-    with reconcile._temporary_env_overlay(overlay):  # noqa: SLF001
+    with temporary_env_overlay(overlay):
         if bool(args.run_cutover_dry_run):
             _run_cutover_step(
                 root=root,

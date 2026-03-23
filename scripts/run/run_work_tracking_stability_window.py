@@ -193,7 +193,7 @@ def run(  # noqa: PLR0913
         max_diffs (int): Max mismatch rows emitted by reconcile.
         env_file (str): Dotenv file path.
         no_env_file (bool): Skip dotenv overlay.
-        use_mcp_auth_token_fallback (bool): Enable MCP auth fallback.
+        use_mcp_auth_token_fallback (bool): Enable MCP token/URL fallback.
         run_id (Optional[str]): Optional run-id.
         daily_index_file (str): Reconcile NDJSON index path.
         daily_archive_dir (str): Reconcile archive directory.

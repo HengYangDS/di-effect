@@ -135,7 +135,7 @@ def run(
         exit_on_drift (bool): Whether to fail process on drift.
         env_file (str): Dotenv file path.
         no_env_file (bool): Skip dotenv overlay.
-        use_mcp_auth_token_fallback (bool): Enable MCP auth header fallback.
+        use_mcp_auth_token_fallback (bool): Enable MCP token/URL fallback.
         run_id (Optional[str]): Optional run id override.
         archive_dir (str): Archive directory for run snapshots.
         latest_output_json (str): Stable latest report path.

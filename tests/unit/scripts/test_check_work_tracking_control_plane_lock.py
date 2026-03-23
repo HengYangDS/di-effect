@@ -101,28 +101,51 @@ def test_main_writes_json_report(tmp_path, monkeypatch):
     assert '"strict_readiness": false' in content
 
 
-def test_resolve_env_overlay_applies_youtrack_token_and_url_fallback(tmp_path, monkeypatch):
-    env_file = tmp_path / '.env.test'
-    env_file.write_text(
-        '\n'.join(
-            [
-                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
-                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-    monkeypatch.delenv('DI_EFFECT_YOUTRACK_TOKEN', raising=False)
-    monkeypatch.delenv('DI_EFFECT_YOUTRACK_URL', raising=False)
+def test_run_strict_readiness_uses_shared_env_loader(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    captured = {}
 
-    env = module._resolve_env_overlay(  # noqa: SLF001
-        root=tmp_path,
+    def _fake_load_env(  # noqa: ANN001
+        *, root, env_file, no_env_file, use_mcp_auth_token_fallback, source_env=None
+    ):
+        _ = source_env
+        captured['loader'] = {
+            'root': root,
+            'env_file': env_file,
+            'no_env_file': no_env_file,
+            'use_mcp_auth_token_fallback': use_mcp_auth_token_fallback,
+        }
+        return (
+            {
+                'DI_EFFECT_YOUTRACK_TOKEN': 'token-from-header',
+                'DI_EFFECT_YOUTRACK_URL': 'http://localhost:8081',
+            },
+            {'token_fallback_applied': True, 'url_fallback_applied': True},
+        )
+
+    def _fake_collect_issues(*, environ=None, strict_readiness=False):  # noqa: ANN001
+        captured['environ'] = dict(environ or {})
+        captured['strict_readiness'] = strict_readiness
+        return [], {'gitlab': {}, 'youtrack': {}}
+
+    monkeypatch.setattr(module, 'load_work_tracking_env', _fake_load_env)
+    monkeypatch.setattr(module, '_collect_issues', _fake_collect_issues)
+
+    exit_code = module._run(  # noqa: SLF001
+        strict_readiness=True,
         env_file='.env.test',
         no_env_file=False,
+        output_json='',
         use_mcp_auth_token_fallback=True,
     )
 
-    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+    assert exit_code == 0
+    assert captured['loader'] == {
+        'root': tmp_path,
+        'env_file': '.env.test',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': True,
+    }
+    assert captured['strict_readiness'] is True
+    assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
+    assert captured['environ']['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'

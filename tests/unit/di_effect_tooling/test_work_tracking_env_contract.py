@@ -22,6 +22,20 @@ def test_youtrack_placeholder_detection_marks_example_hosts():
     assert env_contract.is_placeholder_value('https://youtrack.internal') is False
 
 
+def test_extract_bearer_token_requires_bearer_prefix():
+    assert env_contract.extract_bearer_token('Bearer abc123') == 'abc123'
+    assert env_contract.extract_bearer_token('Basic xyz') == ''
+    assert env_contract.extract_bearer_token('raw-token') == ''
+
+
+def test_derive_youtrack_base_url_from_mcp_url_returns_origin_only():
+    assert (
+        env_contract.derive_youtrack_base_url_from_mcp_url('http://127.0.0.1:8089/api/mcp')
+        == 'http://127.0.0.1:8089'
+    )
+    assert env_contract.derive_youtrack_base_url_from_mcp_url('not-a-url') == ''
+
+
 def test_work_tracking_env_groups_are_explicit():
     assert env_contract.GITLAB_REQUIRED_ENV == (
         env_contract.GITLAB_URL_ENV,

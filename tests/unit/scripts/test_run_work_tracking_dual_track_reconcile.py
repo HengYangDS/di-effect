@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -138,30 +139,45 @@ def test_run_returns_one_when_provider_state_has_error(tmp_path, monkeypatch):
     assert payload['summary']['errors']
 
 
-def test_resolve_env_overlay_uses_mcp_header_token_fallback(tmp_path):
-    env_file = tmp_path / '.env.local'
-    env_file.write_text(
-        '\n'.join(
-            (
-                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
-                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
-            )
+def test_run_uses_shared_env_overlay_helper(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
+    captured = {'helper': {}, 'seen_tokens': []}
+
+    def _fake_overlay(  # noqa: ANN001
+        *, root, env_file, no_env_file, use_mcp_auth_token_fallback, source_env=None
+    ):
+        _ = source_env
+        captured['helper'] = {
+            'root': root,
+            'env_file': env_file,
+            'no_env_file': no_env_file,
+            'use_mcp_auth_token_fallback': use_mcp_auth_token_fallback,
+        }
+        return (
+            {'DI_EFFECT_GITLAB_TOKEN': 'token-from-overlay'},
+            {'token_fallback_applied': False, 'url_fallback_applied': False},
         )
-        + '\n',
-        encoding='utf-8',
-    )
-    overlay, meta = module._resolve_env_overlay(  # noqa: SLF001
-        root=tmp_path,
-        args=_args(env_file='.env.local', no_env_file=False, use_mcp_auth_token_fallback=True),
-    )
-    assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
-    assert meta['token_fallback_applied'] is True
-    assert meta['url_fallback_applied'] is True
 
+    def _fake_load(provider):  # noqa: ANN001
+        captured['seen_tokens'].append(os.environ.get('DI_EFFECT_GITLAB_TOKEN'))
+        return ({}, {'provider': provider})
 
-def test_extract_bearer_token_handles_invalid_header():
-    assert module._extract_bearer_token('Bearer abc') == 'abc'  # noqa: SLF001
-    assert module._extract_bearer_token('Basic xyz') == ''  # noqa: SLF001
-    assert module._extract_bearer_token('') == ''  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_work_tracking_env_overlay', _fake_overlay)
+    monkeypatch.setattr(module, 'load_work_item_state', _fake_load)
+
+    args = _args(
+        env_file='.config/env/tools/.env.test',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=False,
+    )
+    exit_code = module._run(args)  # noqa: SLF001
+
+    assert exit_code == 0
+    assert captured['helper'] == {
+        'root': tmp_path,
+        'env_file': '.config/env/tools/.env.test',
+        'no_env_file': False,
+        'use_mcp_auth_token_fallback': False,
+    }
+    assert captured['seen_tokens'] == ['token-from-overlay', 'token-from-overlay']

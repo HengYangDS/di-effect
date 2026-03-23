@@ -35,7 +35,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-DEFAULT_ROOT = 'docs/ssot'
+DEFAULT_ROOT = 'docs'
 DEFAULT_ALLOW_ROOTS = (Path('docs/adr/templates'),)
 DEFAULT_EXTENSIONS = ('.md',)
 PLACEHOLDER_TOKENS = ('TODO', 'TBD', 'XXX', 'FIXME')
@@ -49,7 +49,7 @@ app = typer.Typer(help='Scan docs for placeholder tokens.', add_completion=False
 
 PATHS_ARGUMENT = typer.Argument(
     None,
-    help='Markdown files or directories to scan (defaults to docs/ssot).',
+    help='Markdown files or directories to scan (defaults to docs).',
 )
 ALLOW_PATHS_OPTION = typer.Option(
     None,

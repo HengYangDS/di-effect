@@ -55,8 +55,8 @@ def test_run_master_switch_drill_passes_with_forward_and_rollback(tmp_path, monk
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     monkeypatch.setattr(
-        module.reconcile,
-        '_resolve_env_overlay',
+        module,
+        'load_work_tracking_env_overlay',
         lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
 
@@ -140,8 +140,8 @@ def test_run_master_switch_drill_fail_fast_stops_on_first_failure(tmp_path, monk
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     monkeypatch.setattr(
-        module.reconcile,
-        '_resolve_env_overlay',
+        module,
+        'load_work_tracking_env_overlay',
         lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
     monkeypatch.setattr(module.provider_check, '_run', lambda _args: 1)
@@ -167,8 +167,8 @@ def test_run_master_switch_drill_continue_on_failure_collects_all_steps(tmp_path
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     monkeypatch.setattr(
-        module.reconcile,
-        '_resolve_env_overlay',
+        module,
+        'load_work_tracking_env_overlay',
         lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
 
@@ -219,8 +219,8 @@ def test_run_master_switch_drill_allow_drift_records_pass_with_drift(tmp_path, m
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     monkeypatch.setattr(
-        module.reconcile,
-        '_resolve_env_overlay',
+        module,
+        'load_work_tracking_env_overlay',
         lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
     monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
@@ -266,16 +266,18 @@ def test_run_master_switch_drill_passes_env_flags_to_substeps(tmp_path, monkeypa
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     captured = {'overlay': {}, 'reconcile': [], 'mirror': [], 'cutover': []}
 
-    def _resolve_overlay(*, root, args):  # noqa: ANN001
-        _ = root
+    def _resolve_overlay(  # noqa: ANN001
+        *, root, env_file, no_env_file, use_mcp_auth_token_fallback, source_env=None
+    ):
+        _ = (root, source_env)
         captured['overlay'] = {
-            'env_file': args.env_file,
-            'no_env_file': args.no_env_file,
-            'use_mcp_auth_token_fallback': args.use_mcp_auth_token_fallback,
+            'env_file': env_file,
+            'no_env_file': no_env_file,
+            'use_mcp_auth_token_fallback': use_mcp_auth_token_fallback,
         }
         return ({}, {'token_fallback_applied': False, 'url_fallback_applied': False})
 
-    monkeypatch.setattr(module.reconcile, '_resolve_env_overlay', _resolve_overlay)
+    monkeypatch.setattr(module, 'load_work_tracking_env_overlay', _resolve_overlay)
     monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)
     monkeypatch.setattr(
         module.provider_check,
@@ -366,8 +368,8 @@ def test_run_master_switch_drill_defaults_cutover_profile_from_primary_provider(
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_work_provider_name', lambda value: str(value).lower())
     monkeypatch.setattr(
-        module.reconcile,
-        '_resolve_env_overlay',
+        module,
+        'load_work_tracking_env_overlay',
         lambda **_kwargs: ({}, {'token_fallback_applied': False, 'url_fallback_applied': False}),
     )
     monkeypatch.setattr(module.provider_check, '_run', lambda _args: 0)

@@ -1,6 +1,6 @@
 ---
 name: di-effect-ssot-doc-governance
-description: Govern SSOT, docs, and rules updates in di-effect with canonical metadata, registration, naming, and gate discipline. Use when tasks modify docs/ssot, docs/*.md, rules/, or runbook-linked documentation and need correct checks such as SSOT-01, SSOT-02, SSOT-03, SSOT-09, RUN-01, and RUN-16.
+description: Govern SSOT, docs, and rules updates in di-effect with canonical metadata, registration, naming, and gate discipline. Use when tasks modify docs/, docs/*.md, rules/, or runbook-linked documentation and need correct checks such as SSOT-01, SSOT-02, SSOT-03, SSOT-09, RUN-01, and RUN-16.
 ---
 
 # di-effect SSOT Doc Governance

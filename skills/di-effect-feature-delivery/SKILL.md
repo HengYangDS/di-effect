@@ -41,7 +41,7 @@ repo quality policy.
 - If architecture contract or public API changes, update SSOT/ADR first, then code.
 - Prefer changed-scope loops (`run_changed_tests`, `run_policy --changed-only`) before full-suite
   closure to reduce noisy reruns.
-- If only docs/SSOT are changed, use `$di-effect-ssot-doc-governance` instead.
+- If only docs/ are changed, use `$di-effect-ssot-doc-governance` instead.
 - If task board claiming/releasing is the core need, use `$di-effect-control-plane-coordination`.
 
 ---

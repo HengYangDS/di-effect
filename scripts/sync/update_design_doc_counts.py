@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Update design-doc line counts in docs/ssot README and core overview."""
+"""Update design-doc line counts in docs README and core overview."""
 
 # ============================================================================
 # Imports
@@ -46,7 +46,7 @@ MIN_TABLE_ROWS = 2
 # ============================================================================
 
 app = typer.Typer(
-    help='Update design-doc line counts in docs/ssot README and core overview.',
+    help='Update design-doc line counts in docs README and core overview.',
     add_completion=False,
 )
 

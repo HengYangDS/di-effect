@@ -233,7 +233,7 @@ These are already wired into the repo and are the default path:
 
 Notes:
 
-- mdformat includes `docs/ssot` by default; use `--exclude-ssot` to skip SSOT.
+- mdformat includes `docs/` by default; use `--exclude-ssot` to skip canonical docs.
 - Pre-commit hooks are configured in `.pre-commit-config.yaml`.
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
   `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name (stable; do not

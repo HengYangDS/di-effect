@@ -35,7 +35,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_ROOT = 'docs/ssot'
+DEFAULT_ROOT = 'docs'
 DEFAULT_OUTPUT_JSON = 'var/reports/docos/rebalance.json'
 DEFAULT_OUTPUT_MD = 'var/reports/docos/rebalance.md'
 NUMERIC_STEM_RE = re.compile(r'^\d{2}[_-]')

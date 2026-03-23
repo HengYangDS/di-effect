@@ -60,7 +60,7 @@ class RepoPaths(object):
     def __init__(
         self,
         root: Path,
-        ssot_root: Path,
+        docs_root: Path,
         rules_root: Path,
         runbook_registry: Path,
     ) -> None:
@@ -68,12 +68,14 @@ class RepoPaths(object):
 
         Args:
             root (Path): Repository root path.
-            ssot_root (Path): SSOT root path.
+            docs_root (Path): Docs root path.
             rules_root (Path): Rules root path.
             runbook_registry (Path): Runbook registry path.
         """
         self.root = root
-        self.ssot_root = ssot_root
+        self.docs_root = docs_root
+        # Keep ssot_root as alias for backward compatibility.
+        self.ssot_root = docs_root
         self.rules_root = rules_root
         self.runbook_registry = runbook_registry
 
@@ -135,11 +137,10 @@ def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
     root_path = (root or _repo_root()).resolve()
     return RepoPaths(
         root=root_path,
-        ssot_root=root_path / 'docs' / 'ssot',
+        docs_root=root_path / 'docs',
         rules_root=root_path / 'rules',
         runbook_registry=root_path
         / 'docs'
-        / 'ssot'
         / 'guides'
         / 'reference'
         / '05_RUNBOOK_REGISTRY.md',

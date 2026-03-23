@@ -33,7 +33,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_SSOT_ROOT = 'docs/ssot'
+DEFAULT_SSOT_ROOT = 'docs'
 DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
 

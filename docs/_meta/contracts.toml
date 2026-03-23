@@ -1,27 +1,84 @@
 [meta]
-version = 1
+version = 2
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-03"
+updated = "2026-03-23"
 
 [defaults]
-required_fields = ["Status", "Last Updated", "Reference map"]
+required_fields = ["Status", "Last Updated"]
 h1_required = true
 max_heading_level = 4
 
+# ── L1: Strict — Architecture, ADR, DEC (core canonical docs) ───────
 [[contracts]]
-name = "ssot-strict"
+name = "architecture-strict"
 level = "L1"
-patterns = ["docs/**/*.md"]
-required_fields = ["Status", "Last Updated", "Reference map"]
+patterns = ["docs/architecture/**/*.md"]
+required_fields = ["Status", "Last Updated"]
 h1_required = true
 max_heading_level = 4
 warn_only = false
 
 [[contracts]]
-name = "rules-strict"
+name = "adr-strict"
 level = "L1"
-patterns = ["docs/rules/**/*.md", "rules/**/*.md"]
+patterns = ["docs/adr/**/*.md"]
+required_fields = ["Status", "Last Updated"]
+h1_required = true
+max_heading_level = 4
+warn_only = false
+
+[[contracts]]
+name = "dec-strict"
+level = "L1"
+patterns = ["docs/dec/**/*.md"]
+required_fields = ["Status", "Last Updated"]
+h1_required = true
+max_heading_level = 4
+warn_only = false
+
+# ── L2: Standard — Guides, Planning, Operations, Onboarding ─────────
+[[contracts]]
+name = "guides-standard"
+level = "L2"
+patterns = ["docs/guides/**/*.md"]
+required_fields = ["Status", "Last Updated"]
+h1_required = true
+max_heading_level = 5
+warn_only = false
+
+[[contracts]]
+name = "planning-standard"
+level = "L2"
+patterns = ["docs/planning/**/*.md"]
+required_fields = ["Status", "Last Updated"]
+h1_required = true
+max_heading_level = 5
+warn_only = false
+
+[[contracts]]
+name = "operations-standard"
+level = "L2"
+patterns = ["docs/operations/**/*.md"]
+required_fields = []
+h1_required = true
+max_heading_level = 5
+warn_only = false
+
+[[contracts]]
+name = "onboarding-standard"
+level = "L2"
+patterns = ["docs/onboarding/**/*.md"]
+required_fields = []
+h1_required = true
+max_heading_level = 5
+warn_only = false
+
+# ── L2: Co-located docs (rules, skills, openspec, packages, etc.) ───
+[[contracts]]
+name = "rules-strict"
+level = "L2"
+patterns = ["rules/**/*.md"]
 required_fields = []
 h1_required = true
 max_heading_level = 4
@@ -49,13 +106,23 @@ h1_required = true
 max_heading_level = 6
 warn_only = false
 
+# ── L3: Light — Research, Portal, README files ───────────────────────
 [[contracts]]
-name = "docs-standard"
-level = "L2"
-patterns = ["docs/**/*.md"]
+name = "research-light"
+level = "L3"
+patterns = ["docs/research/**/*.md"]
 required_fields = []
 h1_required = true
-max_heading_level = 5
+max_heading_level = 6
+warn_only = false
+
+[[contracts]]
+name = "portal-light"
+level = "L3"
+patterns = ["docs/portal/**/*.md"]
+required_fields = []
+h1_required = true
+max_heading_level = 6
 warn_only = false
 
 [[contracts]]
@@ -67,10 +134,11 @@ h1_required = true
 max_heading_level = 6
 warn_only = false
 
+# ── L4: Exempt — Generated, var, backups ─────────────────────────────
 [[contracts]]
 name = "generated-exempt"
 level = "L4"
-patterns = ["var/**/*.md", "**/translation-backup-*/**/*.md"]
+patterns = ["var/**/*.md", "**/translation-backup-*/**/*.md", "docs/_generated/**/*"]
 required_fields = []
 h1_required = false
 max_heading_level = 6

@@ -31,7 +31,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-ROOT = Path('docs/ssot')
+ROOT = Path('docs')
 CJK_RE = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff]')
 
 # ============================================================================
