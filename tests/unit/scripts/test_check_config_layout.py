@@ -445,6 +445,22 @@ def test_check_runtime_env_accepts_platform_neutral_example(tmp_path):
     assert issues == []
 
 
+def test_check_runtime_env_reports_demo_password_literal_in_connection_string(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text(
+        'AIRFLOW_DB_URL=postgresql+psycopg2://user:password@postgres:5432/db\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert any(
+        'Runtime env connection string must not embed demo password literals' in issue
+        and 'AIRFLOW_DB_URL' in issue
+        for issue in issues
+    )
+
+
 def test_check_runtime_env_path_literals_reports_hardcoded_source_literal(tmp_path):
     script_path = tmp_path / 'scripts' / 'sample.py'
     script_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1314,6 +1330,150 @@ def test_check_integration_env_contract_accepts_declared_compose_keys(tmp_path):
     assert issues == []
 
 
+def test_check_compose_published_host_ports_reports_numeric_literal(tmp_path):
+    compose_path = tmp_path / 'tools' / 'bi' / 'docker-compose.metabase.yml'
+    compose_path.parent.mkdir(parents=True, exist_ok=True)
+    compose_path.write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  metabase:',
+                '    ports:',
+                '    - 3002:3000',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_compose_published_host_ports(tmp_path)  # noqa: SLF001
+    joined = '\n'.join(issues)
+    assert 'Compose published host port must be env-governed via .config/env/tools/.env.tools.example' in joined
+    assert 'tools/bi/docker-compose.metabase.yml:4' in joined
+
+
+def test_check_compose_published_host_ports_accepts_env_reference(tmp_path):
+    compose_path = tmp_path / 'tools' / 'bi' / 'docker-compose.metabase.yml'
+    compose_path.parent.mkdir(parents=True, exist_ok=True)
+    compose_path.write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  metabase:',
+                '    ports:',
+                '    - ${METABASE_HOST_PORT}:3000',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_compose_published_host_ports(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'AIRFLOW_API_BASE_URL=http://host:8080',
+                'AIRFLOW_HOST_PORT=8084',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_endpoint_port_alignment(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env endpoint contract mismatch in .config/env/tools/.env.tools.example: '
+        'AIRFLOW_API_BASE_URL -> host:8080' in issue
+        and 'expected host:8084 from AIRFLOW_HOST_PORT' in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'AIRFLOW_API_BASE_URL=http://host:8084',
+                'AIRFLOW_HOST_PORT=8084',
+                'PREFECT_UI_URL=http://host:4200',
+                'PREFECT_SERVER_PORT=4200',
+                'MARQUEZ_API_HOST_PORT=5000',
+                'DI_EFFECT_OPENLINEAGE_URL=http://host:5000/api/v1/lineage',
+                'DI_EFFECT_YOUTRACK_PORT=8081',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_endpoint_port_alignment(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_integration_env_endpoint_port_alignment_reports_drift(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_IT_REDIS_PORT=6380',
+                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_integration_env_endpoint_port_alignment(  # noqa: SLF001
+        tmp_path
+    )
+    assert any(
+        'Integration env endpoint contract mismatch in .config/env/integration/.env.integration.example: '
+        'DI_EFFECT_IT_REDIS_URL -> host:6379/0' in issue
+        and 'expected host:6380/0 from DI_EFFECT_IT_REDIS_PORT' in issue
+        for issue in issues
+    )
+
+
+def test_check_integration_env_endpoint_port_alignment_accepts_canonical_values(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'DI_EFFECT_IT_POSTGRES_PORT=5432',
+                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@host:5432/db',
+                'DI_EFFECT_IT_MSSQL_PORT=1433',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=host,1433;Database=db;UID=user;PWD=__SET_ME__',
+                'DI_EFFECT_IT_REDIS_PORT=6379',
+                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
+                'DI_EFFECT_IT_KAFKA_PORT=9092',
+                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=host:9092',
+                'DI_EFFECT_IT_RABBITMQ_PORT=5672',
+                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@host:5672',
+                'DI_EFFECT_IT_DOLPHINDB_PORT=8848',
+                'DI_EFFECT_IT_DOLPHINDB_URL=host:8848',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_integration_env_endpoint_port_alignment(  # noqa: SLF001
+        tmp_path
+    )
+    assert issues == []
+
+
 def test_check_shared_integration_env_alignment_reports_unexpected_mismatch(tmp_path):
     tools_env = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
     integration_env = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
@@ -1338,7 +1498,12 @@ def test_check_shared_integration_env_alignment_accepts_documented_network_varia
     tools_env.write_text(
         '\n'.join(
             [
+                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@postgres:5432/db',
                 'DI_EFFECT_IT_MYSQL_HOST=mysql',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=mssql,1433;Database=db;UID=user;PWD=__SET_ME__',
+                'DI_EFFECT_IT_REDIS_URL=redis://redis:6379/0',
+                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=kafka:9092',
+                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@rabbitmq:5672',
                 'DI_EFFECT_IT_DOLPHINDB_URL=dolphindb:8848',
                 'DI_EFFECT_IT_MYSQL_PORT=3306',
             ]
@@ -1349,7 +1514,12 @@ def test_check_shared_integration_env_alignment_accepts_documented_network_varia
     integration_env.write_text(
         '\n'.join(
             [
+                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@host:5432/db',
                 'DI_EFFECT_IT_MYSQL_HOST=host',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=host,1433;Database=db;UID=user;PWD=__SET_ME__',
+                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
+                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=host:9092',
+                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@host:5672',
                 'DI_EFFECT_IT_DOLPHINDB_URL=host:8848',
                 'DI_EFFECT_IT_MYSQL_PORT=3306',
             ]

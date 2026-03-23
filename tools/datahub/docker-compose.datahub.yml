@@ -30,7 +30,7 @@ services:
     hostname: broker
     image: ${DATAHUB_CONFLUENT_KAFKA_IMAGE}:${DATAHUB_CONFLUENT_VERSION}
     ports:
-    - 9093:9092
+    - ${DATAHUB_KAFKA_BROKER_HOST_PORT}:9092
     volumes:
     - ../../var/tools/datahub/broker:/var/lib/kafka/data
   datahub-actions:
@@ -72,7 +72,7 @@ services:
     hostname: datahub-frontend-react
     image: ${DATAHUB_FRONTEND_IMAGE}:${DATAHUB_VERSION}
     ports:
-    - 9002:9002
+    - ${DATAHUB_FRONTEND_HOST_PORT}:9002
     volumes:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
     - ./user.props:/datahub-frontend/conf/user.props
@@ -119,7 +119,7 @@ services:
     hostname: datahub-gms
     image: ${DATAHUB_GMS_IMAGE}:${DATAHUB_VERSION}
     ports:
-    - 8086:8080
+    - ${DATAHUB_GMS_HOST_PORT}:8080
     volumes:
     - ../../var/tools/datahub/plugins:/etc/datahub/plugins
   datahub-upgrade:
@@ -178,7 +178,7 @@ services:
     hostname: elasticsearch
     image: ${DATAHUB_SEARCH_IMAGE}:${DATAHUB_SEARCH_TAG}
     ports:
-    - 9201:9200
+    - ${DATAHUB_ELASTIC_HOST_PORT}:9200
     volumes:
     - ../../var/tools/datahub/elasticsearch:/usr/share/elasticsearch/data
   elasticsearch-setup:
@@ -227,7 +227,7 @@ services:
     hostname: mysql
     image: ${DATAHUB_MYSQL_IMAGE}:${DATAHUB_MYSQL_VERSION}
     ports:
-    - 3307:3306
+    - ${DATAHUB_DB_HOST_PORT}:3306
     restart: on-failure
     volumes:
     - ../../var/tools/datahub/mysql:/var/lib/mysql
@@ -268,7 +268,7 @@ services:
     hostname: schema-registry
     image: ${DATAHUB_CONFLUENT_SCHEMA_REGISTRY_IMAGE}:${DATAHUB_CONFLUENT_VERSION}
     ports:
-    - 8082:8081
+    - ${DATAHUB_SCHEMA_REGISTRY_HOST_PORT}:8081
   zookeeper:
     container_name: di-effect-datahub-zookeeper
     environment:
@@ -283,7 +283,7 @@ services:
     hostname: zookeeper
     image: ${DATAHUB_CONFLUENT_ZOOKEEPER_IMAGE}:${DATAHUB_CONFLUENT_ZOOKEEPER_VERSION}
     ports:
-    - 2182:2181
+    - ${DATAHUB_ZK_HOST_PORT}:2181
     volumes:
     - ../../var/tools/datahub/zookeeper/data:/var/lib/zookeeper/data
     - ../../var/tools/datahub/zookeeper/log:/var/lib/zookeeper/log

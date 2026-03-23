@@ -22,12 +22,17 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   `tools/**/docker-compose*.yml|yaml` variable references and direct env consumers such as
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml`.
 - Shared integration keys that appear in both templates should keep the same defaults/placeholders.
-  The only documented value variants are host-vs-container addresses such as
-  `DI_EFFECT_IT_MYSQL_HOST` and `DI_EFFECT_IT_DOLPHINDB_URL`.
+  The only documented value variants are host-vs-container address-bearing keys such as
+  `DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
+  `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`, and
+  `DI_EFFECT_IT_DOLPHINDB_URL`.
 - Runtime configs that consume container-only aliases (for example `tools/lineage/marquez.yml`)
   must receive those aliases from their companion compose service instead of embedding defaults.
 - Python source files must reference runtime env paths via `di_effect_tooling.repo.env`
   constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
+- Compose-published host ports must be env-governed. If a service keeps a fixed in-container port,
+  track the published port separately (for example `*_HOST_PORT`) instead of hard-coding `1234:1234`
+  in compose.
 
 ---
 

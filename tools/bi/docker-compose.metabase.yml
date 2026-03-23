@@ -9,7 +9,7 @@ services:
     volumes:
     - ../../var/tools/bi/metabase:/metabase-data
     ports:
-    - 3002:3000
+    - ${METABASE_HOST_PORT}:3000
     networks:
     - tools_default
 

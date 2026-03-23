@@ -7,7 +7,7 @@ services:
     environment:
       TZ: Asia/Shanghai
     ports:
-    - 12345:12345
+    - ${DOLPHINSCHEDULER_HOST_PORT}:12345
     networks:
     - tools_default
   dolphinscheduler-bootstrap:

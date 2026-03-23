@@ -80,15 +80,28 @@ def test_validate_delta_spec_passes_with_added():
 def test_validate_change_folder_reports_missing_proposal(tmp_path):
     folder = tmp_path / 'openspec' / 'changes' / 'demo'
     folder.mkdir(parents=True)
-    (folder / 'design.md').write_text('# Design\n', encoding='utf-8')
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    (folder / 'tasks.md').write_text('# Tasks\n', encoding='utf-8')
     issues = module._validate_change_folder(folder)  # noqa: SLF001
     assert any('missing required proposal.md' in i for i in issues)
 
 
-def test_validate_change_folder_passes_with_proposal(tmp_path):
+def test_validate_change_folder_reports_missing_all_required(tmp_path):
     folder = tmp_path / 'openspec' / 'changes' / 'demo'
     folder.mkdir(parents=True)
+    issues = module._validate_change_folder(folder)  # noqa: SLF001
+    assert len(issues) == 3
+    assert any('.openspec.yaml' in i for i in issues)
+    assert any('proposal.md' in i for i in issues)
+    assert any('tasks.md' in i for i in issues)
+
+
+def test_validate_change_folder_passes_with_all_required(tmp_path):
+    folder = tmp_path / 'openspec' / 'changes' / 'demo'
+    folder.mkdir(parents=True)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
     (folder / 'proposal.md').write_text('# Proposal\n', encoding='utf-8')
+    (folder / 'tasks.md').write_text('# Tasks\n', encoding='utf-8')
     issues = module._validate_change_folder(folder)  # noqa: SLF001
     assert issues == []
 
@@ -156,7 +169,9 @@ def test_main_fails_with_invalid_domain_spec(monkeypatch, tmp_path):
 def test_main_passes_with_valid_change_folder(monkeypatch, tmp_path):
     change_dir = tmp_path / 'openspec' / 'changes' / 'add-feature'
     change_dir.mkdir(parents=True)
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
     _write(change_dir / 'proposal.md', '# Proposal: Add Feature\n\n## Intent\nDemo.\n')
+    _write(change_dir / 'tasks.md', '# Tasks\n\n- [ ] Implement feature\n')
     captured: List[str] = []
     _patch_common(
         monkeypatch, tmp_path, captured,

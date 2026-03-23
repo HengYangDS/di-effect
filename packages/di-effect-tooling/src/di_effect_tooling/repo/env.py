@@ -23,12 +23,14 @@ __all__ = [
     'CONFIG_ENV_DIR_REL_PATH',
     'INTEGRATION_ENV_EXAMPLE_REL',
     'INTEGRATION_ENV_EXAMPLE_REL_PATH',
+    'INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS',
     'INTEGRATION_ENV_LOCAL_REL',
     'INTEGRATION_ENV_LOCAL_REL_PATH',
     'INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS',
     'INTEGRATION_ENV_REL_DIR_PATH',
     'TOOLS_ENV_EXAMPLE_REL',
     'TOOLS_ENV_EXAMPLE_REL_PATH',
+    'TOOLS_ENV_ENDPOINT_PORT_CONTRACTS',
     'TOOLS_ENV_LOCAL_POINTER_KEYS',
     'TOOLS_ENV_LOCAL_REL',
     'TOOLS_ENV_LOCAL_REL_PATH',
@@ -60,8 +62,51 @@ TOOLS_ENV_EXAMPLE_REL = TOOLS_ENV_EXAMPLE_REL_PATH.as_posix()
 INTEGRATION_ENV_LOCAL_REL = INTEGRATION_ENV_LOCAL_REL_PATH.as_posix()
 INTEGRATION_ENV_EXAMPLE_REL = INTEGRATION_ENV_EXAMPLE_REL_PATH.as_posix()
 INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS = (
+    'DI_EFFECT_IT_POSTGRES_DSN',
     'DI_EFFECT_IT_MYSQL_HOST',
+    'DI_EFFECT_IT_MSSQL_DSN',
+    'DI_EFFECT_IT_REDIS_URL',
+    'DI_EFFECT_IT_KAFKA_BOOTSTRAP',
+    'DI_EFFECT_IT_RABBITMQ_URL',
     'DI_EFFECT_IT_DOLPHINDB_URL',
+)
+INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS = (
+    {
+        'value_key': 'DI_EFFECT_IT_POSTGRES_DSN',
+        'port_key': 'DI_EFFECT_IT_POSTGRES_PORT',
+        'type': 'url',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_IT_MSSQL_DSN',
+        'port_key': 'DI_EFFECT_IT_MSSQL_PORT',
+        'type': 'mssql_dsn',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_IT_REDIS_URL',
+        'port_key': 'DI_EFFECT_IT_REDIS_PORT',
+        'type': 'url',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_IT_KAFKA_BOOTSTRAP',
+        'port_key': 'DI_EFFECT_IT_KAFKA_PORT',
+        'type': 'host_port',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_IT_RABBITMQ_URL',
+        'port_key': 'DI_EFFECT_IT_RABBITMQ_PORT',
+        'type': 'url',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_IT_DOLPHINDB_URL',
+        'port_key': 'DI_EFFECT_IT_DOLPHINDB_PORT',
+        'type': 'host_port',
+        'host': 'host',
+    },
 )
 
 # .env.tools.example section ordering is the review/navigation SSOT.
@@ -85,8 +130,37 @@ _TOOLS_ENV_DATA_METADATA_SECTION_ORDER = (
     'Lineage (Marquez)',
 )
 _TOOLS_ENV_ANALYTICS_SECTION_ORDER = (
+    'Metabase',
     'Superset',
     'Monitoring (Grafana)',
+)
+TOOLS_ENV_ENDPOINT_PORT_CONTRACTS = (
+    {
+        'value_key': 'AIRFLOW_API_BASE_URL',
+        'port_key': 'AIRFLOW_HOST_PORT',
+        'type': 'url',
+        'host': 'host',
+    },
+    {
+        'value_key': 'PREFECT_UI_URL',
+        'port_key': 'PREFECT_SERVER_PORT',
+        'type': 'url',
+        'host': 'host',
+    },
+    {
+        'value_key': 'DI_EFFECT_OPENLINEAGE_URL',
+        'port_key': 'MARQUEZ_API_HOST_PORT',
+        'type': 'url',
+        'host': 'host',
+        'path': '/api/v1/lineage',
+    },
+    {
+        'value_key': 'YOUTRACK_MCP_URL',
+        'port_key': 'DI_EFFECT_YOUTRACK_PORT',
+        'type': 'url',
+        'host': 'localhost',
+        'path': '/mcp',
+    },
 )
 _TOOLS_ENV_WORK_TRACKING_SECTION_ORDER = (
     'GitLab (Work-Tracking Single Master)',

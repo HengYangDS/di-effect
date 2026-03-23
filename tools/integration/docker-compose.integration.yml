@@ -74,7 +74,7 @@ services:
       MSSQL_PID: Developer
       MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB}
     ports:
-    - 1433:1433
+    - ${DI_EFFECT_IT_MSSQL_PORT}:1433
     healthcheck:
       test:
       - CMD-SHELL
@@ -95,7 +95,7 @@ services:
     container_name: di-effect-integration-redis
     image: mirror.gcr.io/library/redis:7
     ports:
-    - 6379:6379
+    - ${DI_EFFECT_IT_REDIS_PORT}:6379
     healthcheck:
       test: [CMD, redis-cli, ping]
       interval: 5s
@@ -113,8 +113,8 @@ services:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${DI_EFFECT_IT_RABBITMQ_PASSWORD}
     ports:
-    - 5672:5672
-    - 15672:15672
+    - ${DI_EFFECT_IT_RABBITMQ_PORT}:5672
+    - ${DI_EFFECT_IT_RABBITMQ_MANAGEMENT_PORT}:15672
     healthcheck:
       test: [CMD, rabbitmq-diagnostics, -q, ping]
       interval: 10s
@@ -145,7 +145,7 @@ services:
     - --advertise-kafka-addr
     - ${DI_EFFECT_IT_KAFKA_ADVERTISE_ADDR}
     ports:
-    - 9092:9092
+    - ${DI_EFFECT_IT_KAFKA_PORT}:9092
     healthcheck:
       test: [CMD-SHELL, rpk cluster health || exit 1]
       interval: 10s
@@ -162,7 +162,7 @@ services:
     profiles:
     - heavy
     ports:
-    - 8848:8848
+    - ${DI_EFFECT_IT_DOLPHINDB_PORT}:8848
     volumes:
     - ../../var/tools/integration/dolphindb:/data/ddb/server/data
     networks:

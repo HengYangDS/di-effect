@@ -47,9 +47,11 @@ from di_effect_tooling.repo.docs_artifact_defaults import DOCS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
+from di_effect_tooling.repo.env import INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
+from di_effect_tooling.repo.env import TOOLS_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
@@ -98,6 +100,11 @@ TOOLS_ENV_JINJA_ENV_VAR_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"
 TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
     r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,'
 )
+COMPOSE_NUMERIC_HOST_PORT_PATTERN = re.compile(r'^-\s*[\'"]?(\d+):(\d+)[\'"]?\s*$')
+HOST_PORT_VALUE_PATTERN = re.compile(r'^([^:]+):(\d+)$')
+MSSQL_DSN_SERVER_PATTERN = re.compile(r'(?:^|;)Server=([^;,]+)(?:,(\d+))?(?:;|$)', re.IGNORECASE)
+ENV_DEMO_PASSWORD_URL_PATTERN = re.compile(r'://[^:@/\s]+:password@', re.IGNORECASE)
+ENV_DEMO_PASSWORD_DSN_PATTERN = re.compile(r'(?:^|[;])PWD=password(?:[;]|$)', re.IGNORECASE)
 TOOLS_PYTHON_ENV_DEFAULT_PATTERNS = (
     re.compile(r'get_env\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,\s*default\s*=\s*[\'"][^\'"]+[\'"]'),
     re.compile(r'get_env\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,\s*default\s*=\s*(?:True|False)'),
@@ -379,7 +386,9 @@ def _check_runtime_env(root: Path) -> list:
                 stripped = line.strip()
                 if not stripped or stripped.startswith('#') or '=' not in stripped:
                     continue
-                key = stripped.split('=', 1)[0].strip()
+                key, value = stripped.split('=', 1)
+                key = key.strip()
+                value = value.strip()
                 for prefix in DEPRECATED_RUNTIME_ENV_KEY_PREFIXES:
                     if key.startswith(prefix):
                         issues.append(
@@ -389,6 +398,13 @@ def _check_runtime_env(root: Path) -> list:
                                 line_no,
                             )
                         )
+                if ENV_DEMO_PASSWORD_URL_PATTERN.search(value) or ENV_DEMO_PASSWORD_DSN_PATTERN.search(
+                    value
+                ):
+                    issues.append(
+                        'Runtime env connection string must not embed demo password literals: '
+                        '{0}:{1} ({2})'.format(rel_path.as_posix(), line_no, key)
+                    )
     return issues
 
 
@@ -912,6 +928,69 @@ def _check_shared_integration_env_alignment(root: Path) -> list:
     return issues
 
 
+def _check_compose_published_host_ports(root: Path) -> list:
+    """Ensure compose-published host ports are env-governed instead of numeric literals."""
+    issues = []
+    for path in _iter_tools_compose_paths(root):
+        rel_path = path.relative_to(root)
+        rel = rel_path.as_posix()
+        env_path = (
+            INTEGRATION_ENV_EXAMPLE_PATH
+            if rel_path == INTEGRATION_COMPOSE_PATH
+            else TOOLS_ENV_EXAMPLE_PATH
+        )
+        lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+        in_ports_block = False
+        ports_indent = 0
+        for line_no, line in enumerate(lines, 1):
+            stripped = line.lstrip()
+            indent = len(line) - len(stripped)
+            if stripped == 'ports:':
+                in_ports_block = True
+                ports_indent = indent
+                continue
+            if in_ports_block and stripped and not stripped.startswith('-') and indent <= ports_indent:
+                in_ports_block = False
+            if not in_ports_block:
+                continue
+            match = COMPOSE_NUMERIC_HOST_PORT_PATTERN.match(stripped)
+            if match is None:
+                continue
+            issues.append(
+                'Compose published host port must be env-governed via {0}, not a numeric literal in '
+                '{1}:{2}: {3}:{4}'.format(
+                    env_path.as_posix(),
+                    rel,
+                    line_no,
+                    match.group(1),
+                    match.group(2),
+                )
+            )
+    return issues
+
+
+def _check_tools_env_endpoint_port_alignment(root: Path) -> list:
+    """Ensure host-facing tool URLs stay aligned with their canonical port keys."""
+    env_path = root / TOOLS_ENV_EXAMPLE_PATH
+    return _check_env_endpoint_port_alignment(
+        env_path=env_path,
+        contracts=TOOLS_ENV_ENDPOINT_PORT_CONTRACTS,
+        label=TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+        issue_prefix='Tools env endpoint contract mismatch',
+    )
+
+
+def _check_integration_env_endpoint_port_alignment(root: Path) -> list:
+    """Ensure integration connection endpoints stay aligned with their canonical port keys."""
+    env_path = root / INTEGRATION_ENV_EXAMPLE_PATH
+    return _check_env_endpoint_port_alignment(
+        env_path=env_path,
+        contracts=INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS,
+        label=INTEGRATION_ENV_EXAMPLE_PATH.as_posix(),
+        issue_prefix='Integration env endpoint contract mismatch',
+    )
+
+
 def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
     """Return env references from one file with repo-relative locations."""
     refs = {}
@@ -1000,6 +1079,125 @@ def _parse_env_key_values(path: Path) -> dict:
             continue
         values[name] = value.strip()
     return values
+
+
+def _check_env_endpoint_port_alignment(
+    *,
+    env_path: Path,
+    contracts: tuple,
+    label: str,
+    issue_prefix: str,
+) -> list:
+    """Ensure tracked endpoint values keep host/port/path aligned with canonical env keys."""
+    issues = []
+    if not env_path.is_file():
+        return issues
+    values = _parse_env_key_values(env_path)
+    for contract in contracts:
+        value_key = str(contract.get('value_key') or '').strip()
+        port_key = str(contract.get('port_key') or '').strip()
+        endpoint_type = str(contract.get('type') or '').strip()
+        expected_host = str(contract.get('host') or '').strip()
+        expected_path = contract.get('path')
+        raw_value = str(values.get(value_key) or '').strip()
+        raw_port = str(values.get(port_key) or '').strip()
+        if not value_key or not port_key or not endpoint_type or not raw_value or not raw_port:
+            continue
+        try:
+            expected_port = int(raw_port)
+        except ValueError:
+            issues.append(
+                '{0} in {1}: {2} must be an integer-like port, got {3!r}'.format(
+                    issue_prefix,
+                    label,
+                    port_key,
+                    raw_port,
+                )
+            )
+            continue
+        endpoint = _extract_endpoint_host_port(raw_value, endpoint_type=endpoint_type)
+        if endpoint is None:
+            issues.append(
+                '{0} in {1}: could not parse {2}={3!r}'.format(
+                    issue_prefix,
+                    label,
+                    value_key,
+                    raw_value,
+                )
+            )
+            continue
+        actual_host, actual_port, actual_path = endpoint
+        expected_display = _format_expected_endpoint(
+            host=expected_host or actual_host,
+            port=expected_port,
+            path=expected_path if isinstance(expected_path, str) else actual_path,
+        )
+        actual_display = _format_expected_endpoint(
+            host=actual_host,
+            port=actual_port,
+            path=actual_path,
+        )
+        if expected_host and actual_host != expected_host:
+            issues.append(
+                '{0} in {1}: {2} -> {3} (expected host {4!r} from {5})'.format(
+                    issue_prefix,
+                    label,
+                    value_key,
+                    actual_display,
+                    expected_host,
+                    port_key,
+                )
+            )
+            continue
+        if actual_port != expected_port:
+            issues.append(
+                '{0} in {1}: {2} -> {3} (expected {4} from {5})'.format(
+                    issue_prefix,
+                    label,
+                    value_key,
+                    actual_display,
+                    expected_display,
+                    port_key,
+                )
+            )
+            continue
+        if isinstance(expected_path, str) and actual_path != expected_path:
+            issues.append(
+                '{0} in {1}: {2} -> {3} (expected path {4!r})'.format(
+                    issue_prefix,
+                    label,
+                    value_key,
+                    actual_display,
+                    expected_path,
+                )
+            )
+    return issues
+
+
+def _extract_endpoint_host_port(value: str, *, endpoint_type: str) -> Optional[Tuple[str, int, str]]:
+    """Extract host/port/path from one governed endpoint string."""
+    if endpoint_type == 'url':
+        parsed = urlparse(value)
+        if parsed.hostname is None or parsed.port is None:
+            return None
+        return (parsed.hostname, parsed.port, parsed.path or '')
+    if endpoint_type == 'host_port':
+        match = HOST_PORT_VALUE_PATTERN.fullmatch(value)
+        if match is None:
+            return None
+        return (match.group(1), int(match.group(2)), '')
+    if endpoint_type == 'mssql_dsn':
+        match = MSSQL_DSN_SERVER_PATTERN.search(value)
+        if match is None or match.group(2) is None:
+            return None
+        return (match.group(1), int(match.group(2)), '')
+    return None
+
+
+def _format_expected_endpoint(*, host: str, port: int, path: str) -> str:
+    """Return a compact host/port/path string for endpoint contract messages."""
+    suffix = path if path else ''
+    return '{0}:{1}{2}'.format(host, port, suffix)
 
 
 def _parse_env_section_titles(path: Path) -> list:
@@ -2255,11 +2453,14 @@ def main() -> int:
         issues.extend(_check_tools_env_inline_defaults(root))
         issues.extend(_check_tools_shell_env_defaults(root))
         issues.extend(_check_tools_python_env_defaults(root))
+        issues.extend(_check_compose_published_host_ports(root))
         issues.extend(_check_lineage_runtime_env_contract(root))
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
+        issues.extend(_check_tools_env_endpoint_port_alignment(root))
     if integration_env_scope:
         issues.extend(_check_integration_env_contract(root))
+        issues.extend(_check_integration_env_endpoint_port_alignment(root))
     if shared_integration_env_scope:
         issues.extend(_check_shared_integration_env_alignment(root))
     if learning_scope:
@@ -2283,7 +2484,8 @@ def main() -> int:
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
             ' tools env section order and local-env pointer keys preserved, shared integration env keys'
             ' aligned between tools/integration templates except documented network-address variants, tool env defaults defined only'
-            ' in the tracked tools env example (including tool shell launchers), and lineage runtime env aliases mapped through'
+            ' in the tracked tools env example (including tool shell launchers), compose-published host ports env-governed,'
+            ' host-facing endpoint URLs/DSNs aligned with their canonical port keys, and lineage runtime env aliases mapped through'
             ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
             ' artifact/tool-stack paths instead of hard-coded literals.'
         )

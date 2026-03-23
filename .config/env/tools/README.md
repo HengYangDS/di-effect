@@ -22,7 +22,9 @@ Runtime env templates for tool stacks.
 - Shared integration alignment: overlapping connection/auth defaults that also exist in
   `.config/env/integration/.env.integration.example` must stay identical, except documented
   network-address variants where tools run inside the compose network
-  (`DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_DOLPHINDB_URL`).
+  (`DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
+  `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`,
+  `DI_EFFECT_IT_DOLPHINDB_URL`).
 - Launcher contract: shell launchers under `tools/**/scripts/*.sh` may read tracked env keys
   directly, but they must not reintroduce `${VAR:-default}` for keys already declared in
   `.env.tools.example`.
@@ -48,6 +50,11 @@ that are no longer part of the canonical template.
 - Default-value rule: do not use `${VAR:-default}` or `env_var('VAR', 'default')` in governed
   tool configs. Track defaults once in `.env.tools.example`; use compose-only alias overrides when
   container runtime paths differ from host paths (for example dbt/lineage runtime internals).
+- Published-port rule: if a compose service keeps a fixed container port, publish it via an env key
+  (for example `*_HOST_PORT`) instead of a numeric literal in `ports:`.
+- Endpoint rule: host-facing URLs in `.env.tools.example` must stay aligned with the canonical
+  published-port keys they depend on (for example `AIRFLOW_API_BASE_URL`, `DI_EFFECT_OPENLINEAGE_URL`,
+  `YOUTRACK_MCP_URL`).
 
 ---
 
@@ -59,7 +66,7 @@ Template keys are grouped in this sequence for review/readability:
 1. Shared integration connections
 1. DAG/scheduler tools (`Airflow`, `Dagster`, `Prefect`, `DolphinScheduler`)
 1. Data/metadata tools (`DBT`, `DataHub`, `Data Map`, `Lineage`)
-1. Analytics/observability (`Superset`, `Monitoring`)
+1. Analytics/observability (`Metabase`, `Superset`, `Monitoring`)
 1. Work-tracking and cutover gates (`GitLab`, `YouTrack`, stability/cutover gates)
 
 Section order (including DAG adjacency) is enforced by

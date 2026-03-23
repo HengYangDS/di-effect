@@ -77,12 +77,12 @@ def _validate_domain_spec(path: str, text: str) -> List[str]:
 
 
 def _validate_change_folder(folder: Path) -> List[str]:
-    """Validate a change folder has the required proposal.md artifact."""
+    """Validate a change folder has the required artifacts."""
     issues: List[str] = []
-    proposal = folder / 'proposal.md'
-    if not proposal.exists():
-        rel = normalize_slash_path(str(folder))
-        issues.append(f'{rel}: missing required proposal.md artifact.')
+    rel = normalize_slash_path(str(folder))
+    for artifact in ('.openspec.yaml', 'proposal.md', 'tasks.md'):
+        if not (folder / artifact).exists():
+            issues.append(f'{rel}: missing required {artifact} artifact.')
     return issues
 
 

@@ -96,7 +96,12 @@ def test_runtime_env_path_constants_are_canonical():
 
 def test_integration_tools_env_allowed_differences_are_explicit():
     assert INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS == (
+        'DI_EFFECT_IT_POSTGRES_DSN',
         'DI_EFFECT_IT_MYSQL_HOST',
+        'DI_EFFECT_IT_MSSQL_DSN',
+        'DI_EFFECT_IT_REDIS_URL',
+        'DI_EFFECT_IT_KAFKA_BOOTSTRAP',
+        'DI_EFFECT_IT_RABBITMQ_URL',
         'DI_EFFECT_IT_DOLPHINDB_URL',
     )
 
@@ -120,7 +125,8 @@ def test_tools_env_section_order_keeps_capability_domains_adjacent():
     positions = {title: index for index, title in enumerate(TOOLS_ENV_SECTION_ORDER)}
     assert positions['Shared Integration Connections'] < positions['Airflow']
     assert positions['DolphinScheduler'] < positions['DBT']
-    assert positions['Lineage (Marquez)'] < positions['Superset']
+    assert positions['Lineage (Marquez)'] < positions['Metabase']
+    assert positions['Metabase'] < positions['Superset']
     assert positions['YouTrack (Agentic Team Coordination)'] < positions[
         'Work-Tracking Stability Gates (Optional)'
     ]
