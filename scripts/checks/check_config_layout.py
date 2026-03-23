@@ -16,6 +16,7 @@ from typing import Set
 from typing import Tuple
 from urllib.parse import urlparse
 
+from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
@@ -36,7 +37,14 @@ from di_effect_tooling.repo.config_layout_policy import LINT_FORBIDDEN_PATHS
 from di_effect_tooling.repo.config_layout_policy import LINT_REQUIRED_FILES
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
+from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import COMPLIANCE_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import MAINTENANCE_ARTIFACTS_ROOT
+from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.diagrams_artifact_defaults import DIAGRAMS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import DOCS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
@@ -46,8 +54,18 @@ from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
+from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
+from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_ARTIFACTS_ROOT
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_ARTIFACTS_ROOT
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_COMPOSE_REL_PATH
+from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_MARQUEZ_CONFIG_REL_PATH
+from di_effect_tooling.repo.tool_stack_defaults import LINEAGE_MARQUEZ_RUNTIME_SERVICE
+from di_effect_tooling.repo.tool_stack_defaults import TOOLS_COMPOSE_GLOBS
+from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS
+from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS
+from di_effect_tooling.repo.tool_stack_defaults import TOOLS_ROOT_REL_PATH
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_ARTIFACTS_ROOT
 
 # ============================================================================
@@ -72,12 +90,16 @@ RUNTIME_ENV_MACHINE_PATH_PATTERNS = (
     ),
     re.compile(r'(?<![A-Za-z0-9_:/])/(?:Users|home)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._~/-]+)?'),
 )
-TOOLS_COMPOSE_ROOT = Path('tools')
-TOOLS_COMPOSE_GLOBS = ('docker-compose*.yml', 'docker-compose*.yaml')
+TOOLS_COMPOSE_ROOT = TOOLS_ROOT_REL_PATH
 TOOLS_COMPOSE_ENV_REF_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+)(?::-[^}]*)?\}')
+TOOLS_ENV_INLINE_DEFAULT_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+):-([^}]*)\}')
+TOOLS_ENV_JINJA_ENV_VAR_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*\)')
+TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
+    r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,'
+)
 TOOLS_ENV_EXAMPLE_PATH = TOOLS_ENV_EXAMPLE_REL_PATH
 INTEGRATION_ENV_EXAMPLE_PATH = INTEGRATION_ENV_EXAMPLE_REL_PATH
-INTEGRATION_COMPOSE_PATH = Path('tools/integration/docker-compose.integration.yml')
+INTEGRATION_COMPOSE_PATH = INTEGRATION_COMPOSE_REL_PATH
 ENV_SECTION_SEPARATOR_RE = re.compile(r'^#\s*=+\s*$')
 ENV_SECTION_TITLE_RE = re.compile(r'^#\s+(.+?)\s*$')
 DEPRECATED_RUNTIME_ENV_KEY_PREFIXES = ('DI_EFFECT_WORK_TRACKING_OPS_',)
@@ -97,38 +119,123 @@ RUNTIME_ENV_PATH_LITERALS = (
     INTEGRATION_ENV_LOCAL_REL,
     INTEGRATION_ENV_EXAMPLE_REL,
 )
-WORK_TRACKING_ARTIFACT_LITERAL = WORK_TRACKING_ARTIFACTS_ROOT + '/'
-WORK_TRACKING_LITERAL_SCAN_DIRS = (
+ARTIFACT_LITERAL_SCAN_DIRS = (
     Path('scripts'),
     Path('packages'),
     Path('examples'),
 )
-WORK_TRACKING_LITERAL_ALLOWED_FILES = frozenset(
-    {
-        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py'),
-    }
+WORK_TRACKING_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py'
 )
-DOCS_ARTIFACT_LITERAL = DOCS_ARTIFACTS_ROOT + '/'
-DOCS_LITERAL_SCAN_DIRS = (
-    Path('scripts'),
-    Path('packages'),
-    Path('examples'),
+DOCS_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/docs_artifact_defaults.py'
 )
-DOCS_LITERAL_ALLOWED_FILES = frozenset(
-    {
-        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/docs_artifact_defaults.py'),
-    }
+OPENSPEC_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py'
 )
-OPENSPEC_ARTIFACT_LITERAL = OPENSPEC_ARTIFACTS_ROOT + '/'
-OPENSPEC_LITERAL_SCAN_DIRS = (
-    Path('scripts'),
-    Path('packages'),
-    Path('examples'),
+COLLABORATION_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py'
 )
-OPENSPEC_LITERAL_ALLOWED_FILES = frozenset(
-    {
-        Path('packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py'),
-    }
+LEARNING_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/learning_artifact_defaults.py'
+)
+COMPLETIONS_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/completions_artifact_defaults.py'
+)
+DIAGRAMS_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/diagrams_artifact_defaults.py'
+)
+GOLDEN_PATH_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/golden_path_artifact_defaults.py'
+)
+E2E_ARTIFACT_DEFAULTS_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/e2e_artifact_defaults.py'
+)
+IR_CAS_ARTIFACT_DEFAULTS_PATH = Path('packages/di-effect-data/src/di_effect_data/ir/constants.py')
+_ARTIFACT_LITERAL_POLICIES = {
+    'work_tracking': {
+        'label': 'Work-tracking',
+        'literal': WORK_TRACKING_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.work_tracking_defaults',
+        'allowed_files': frozenset({WORK_TRACKING_DEFAULTS_PATH}),
+    },
+    'docs': {
+        'label': 'Docs',
+        'literal': DOCS_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.docs_artifact_defaults',
+        'allowed_files': frozenset({DOCS_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'openspec': {
+        'label': 'OpenSpec',
+        'literal': OPENSPEC_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.openspec_artifact_defaults',
+        'allowed_files': frozenset({OPENSPEC_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'handoffs': {
+        'label': 'Handoff',
+        'literal': HANDOFFS_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.collaboration_artifact_defaults',
+        'allowed_files': frozenset({COLLABORATION_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'agentic': {
+        'label': 'Agentic',
+        'literal': AGENTIC_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.collaboration_artifact_defaults',
+        'allowed_files': frozenset({COLLABORATION_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'compliance': {
+        'label': 'Compliance',
+        'literal': COMPLIANCE_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.collaboration_artifact_defaults',
+        'allowed_files': frozenset({COLLABORATION_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'maintenance': {
+        'label': 'Maintenance',
+        'literal': MAINTENANCE_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.collaboration_artifact_defaults',
+        'allowed_files': frozenset({COLLABORATION_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'learning': {
+        'label': 'Learning',
+        'literal': LEARNING_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.learning_artifact_defaults',
+        'allowed_files': frozenset({LEARNING_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'completions': {
+        'label': 'Completions',
+        'literal': COMPLETIONS_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.completions_artifact_defaults',
+        'allowed_files': frozenset({COMPLETIONS_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'diagrams': {
+        'label': 'Diagrams',
+        'literal': DIAGRAMS_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.diagrams_artifact_defaults',
+        'allowed_files': frozenset({DIAGRAMS_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'golden_path': {
+        'label': 'Golden-path',
+        'literal': GOLDEN_PATH_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.golden_path_artifact_defaults',
+        'allowed_files': frozenset({GOLDEN_PATH_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'e2e': {
+        'label': 'E2E',
+        'literal': E2E_ARTIFACTS_ROOT + '/',
+        'module': 'di_effect_tooling.repo.e2e_artifact_defaults',
+        'allowed_files': frozenset({E2E_ARTIFACT_DEFAULTS_PATH}),
+    },
+    'ir_cas': {
+        'label': 'IR CAS',
+        'literal': DEFAULT_IR_CAS_ROOT + '/',
+        'module': 'di_effect_data.ir.constants',
+        'allowed_files': frozenset({IR_CAS_ARTIFACT_DEFAULTS_PATH}),
+    },
+}
+ARTIFACT_LITERAL_ALLOWED_FILES = frozenset(
+    path
+    for policy in _ARTIFACT_LITERAL_POLICIES.values()
+    for path in policy['allowed_files']
 )
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
@@ -337,53 +444,105 @@ def _scan_python_literal_issues(
     return issues
 
 
-def _check_work_tracking_artifact_path_literals(root: Path) -> list:
-    """Check that source code references work-tracking artifact paths via shared constants."""
+def _artifact_literal_policy(key: str) -> dict:
+    """Return one artifact literal policy by key."""
+    return _ARTIFACT_LITERAL_POLICIES[key]
+
+
+def _check_artifact_path_literals_from_policy(root: Path, *, key: str) -> list:
+    """Check that source code references one artifact domain via shared constants."""
+    policy = _artifact_literal_policy(key)
+    literal_root = str(policy['literal']).rstrip('/')
     return _scan_python_literal_issues(
         root,
-        scan_dirs=WORK_TRACKING_LITERAL_SCAN_DIRS,
-        allowed_files=WORK_TRACKING_LITERAL_ALLOWED_FILES,
-        literals=(WORK_TRACKING_ARTIFACT_LITERAL,),
+        scan_dirs=ARTIFACT_LITERAL_SCAN_DIRS,
+        allowed_files=policy['allowed_files'],
+        literals=(literal_root, literal_root + '/'),
         issue_builder=lambda rel_path, line_no, _literal: (
-            'Work-tracking artifact path literal should use '
-            'di_effect_tooling.repo.work_tracking_defaults constants: '
+            '{0} artifact path literal should use {1} constants: '.format(
+                policy['label'],
+                policy['module'],
+            )
             + '{0}:{1}'.format(rel_path.as_posix(), line_no)
         ),
     )
+
+
+def _check_all_artifact_path_literals(root: Path) -> list:
+    """Check all governed artifact domains for hard-coded source literals."""
+    issues = []
+    for key in _ARTIFACT_LITERAL_POLICIES:
+        issues.extend(_check_artifact_path_literals_from_policy(root, key=key))
+    return issues
+
+
+def _check_work_tracking_artifact_path_literals(root: Path) -> list:
+    """Check that source code references work-tracking artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='work_tracking')
 
 
 def _check_docs_artifact_path_literals(root: Path) -> list:
     """Check that source code references docs artifact paths via shared constants."""
-    return _scan_python_literal_issues(
-        root,
-        scan_dirs=DOCS_LITERAL_SCAN_DIRS,
-        allowed_files=DOCS_LITERAL_ALLOWED_FILES,
-        literals=(DOCS_ARTIFACT_LITERAL,),
-        issue_builder=lambda rel_path, line_no, _literal: (
-            'Docs artifact path literal should use '
-            'di_effect_tooling.repo.docs_artifact_defaults constants: '
-            + '{0}:{1}'.format(rel_path.as_posix(), line_no)
-        ),
-    )
+    return _check_artifact_path_literals_from_policy(root, key='docs')
 
 
 def _check_openspec_artifact_path_literals(root: Path) -> list:
     """Check that source code references OpenSpec artifact paths via shared constants."""
-    return _scan_python_literal_issues(
-        root,
-        scan_dirs=OPENSPEC_LITERAL_SCAN_DIRS,
-        allowed_files=OPENSPEC_LITERAL_ALLOWED_FILES,
-        literals=(OPENSPEC_ARTIFACT_LITERAL,),
-        issue_builder=lambda rel_path, line_no, _literal: (
-            'OpenSpec artifact path literal should use '
-            'di_effect_tooling.repo.openspec_artifact_defaults constants: '
-            + '{0}:{1}'.format(rel_path.as_posix(), line_no)
-        ),
-    )
+    return _check_artifact_path_literals_from_policy(root, key='openspec')
+
+
+def _check_handoff_artifact_path_literals(root: Path) -> list:
+    """Check that source code references handoff artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='handoffs')
+
+
+def _check_agentic_artifact_path_literals(root: Path) -> list:
+    """Check that source code references agentic artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='agentic')
+
+
+def _check_compliance_artifact_path_literals(root: Path) -> list:
+    """Check that source code references compliance artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='compliance')
+
+
+def _check_maintenance_artifact_path_literals(root: Path) -> list:
+    """Check that source code references maintenance artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='maintenance')
+
+
+def _check_learning_artifact_path_literals(root: Path) -> list:
+    """Check that source code references learning artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='learning')
+
+
+def _check_completions_artifact_path_literals(root: Path) -> list:
+    """Check that source code references completion artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='completions')
+
+
+def _check_diagrams_artifact_path_literals(root: Path) -> list:
+    """Check that source code references diagram artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='diagrams')
+
+
+def _check_golden_path_artifact_path_literals(root: Path) -> list:
+    """Check that source code references golden-path artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='golden_path')
+
+
+def _check_e2e_artifact_path_literals(root: Path) -> list:
+    """Check that source code references e2e artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='e2e')
+
+
+def _check_ir_cas_artifact_path_literals(root: Path) -> list:
+    """Check that source code references IR CAS artifact paths via shared constants."""
+    return _check_artifact_path_literals_from_policy(root, key='ir_cas')
 
 
 def _check_tools_env_contract(root: Path) -> list:
-    """Ensure tools compose env references are declared in tools env template."""
+    """Ensure tools env references are declared in tools env template."""
     issues = []
     env_example = root / TOOLS_ENV_EXAMPLE_PATH
     if not env_example.is_file():
@@ -391,14 +550,63 @@ def _check_tools_env_contract(root: Path) -> list:
         return issues
 
     env_keys = _parse_env_keys(env_example)
-    compose_refs = _collect_tools_compose_env_refs(root)
-    for key in sorted(compose_refs):
+    env_refs = _collect_tools_env_refs(root)
+    for key in sorted(env_refs):
         if key in env_keys:
             continue
-        first_ref = compose_refs[key][0]
+        first_ref = env_refs[key][0]
         issues.append(
             'Tools env contract missing key in {0}: '.format(TOOLS_ENV_EXAMPLE_PATH.as_posix())
             + '{0} (referenced by {1})'.format(key, first_ref)
+        )
+    return issues
+
+
+def _check_tools_env_inline_defaults(root: Path) -> list:
+    """Ensure tools configs do not duplicate defaults inline."""
+    issues = []
+    for path in _iter_tools_env_inline_default_paths(root):
+        issues.extend(_collect_tools_env_inline_default_issues(root, path))
+    return issues
+
+
+def _check_lineage_runtime_env_contract(root: Path) -> list:
+    """Ensure Marquez runtime env aliases are mapped through the lineage compose service."""
+    issues = []
+    compose_path = root / LINEAGE_COMPOSE_REL_PATH
+    config_path = root / LINEAGE_MARQUEZ_CONFIG_REL_PATH
+    if not compose_path.is_file():
+        issues.append(
+            'Missing lineage compose file for runtime env contract: {0}'.format(
+                LINEAGE_COMPOSE_REL_PATH.as_posix()
+            )
+        )
+        return issues
+    if not config_path.is_file():
+        issues.append(
+            'Missing lineage runtime config for env contract: {0}'.format(
+                LINEAGE_MARQUEZ_CONFIG_REL_PATH.as_posix()
+            )
+        )
+        return issues
+
+    runtime_refs = _collect_env_refs_from_file(root, config_path)
+    aliases = _collect_compose_service_env_aliases(
+        root,
+        compose_path,
+        service_name=LINEAGE_MARQUEZ_RUNTIME_SERVICE,
+        issues=issues,
+    )
+    for key in sorted(runtime_refs):
+        if key in aliases:
+            continue
+        first_ref = runtime_refs[key][0]
+        issues.append(
+            'Lineage runtime env alias missing in {0}: {1} (referenced by {2})'.format(
+                LINEAGE_COMPOSE_REL_PATH.as_posix(),
+                key,
+                first_ref,
+            )
         )
     return issues
 
@@ -496,19 +704,75 @@ def _check_tools_env_section_order(root: Path) -> list:
     return issues
 
 
-def _collect_tools_compose_env_refs(root: Path) -> dict:
-    """Return compose env placeholders used by tools compose files with locations."""
+def _collect_tools_env_refs(root: Path) -> dict:
+    """Return tools env placeholders used by governed tool configs with locations."""
     refs = {}
+    for path in _iter_tools_env_contract_paths(root):
+        for key, locations in _collect_env_refs_from_file(root, path).items():
+            refs.setdefault(key, []).extend(locations)
+    return refs
+
+
+def _iter_tools_env_contract_paths(root: Path) -> list:
+    """Return governed tool config files whose env keys must exist in tools env example."""
+    paths = {path for path in _iter_tools_compose_paths(root)}
+    for rel_path in TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS:
+        path = root / rel_path
+        if path.is_file():
+            paths.add(path)
+    return sorted(paths)
+
+
+def _iter_tools_env_inline_default_paths(root: Path) -> list:
+    """Return governed tool config files that must not inline env defaults."""
+    paths = {path for path in _iter_tools_compose_paths(root)}
+    for rel_path in TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS + TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS:
+        path = root / rel_path
+        if path.is_file():
+            paths.add(path)
+    return sorted(paths)
+
+
+def _iter_tools_compose_paths(root: Path) -> list:
+    """Return tools docker compose files governed by the tools env contract."""
     compose_root = root / TOOLS_COMPOSE_ROOT
     if not compose_root.is_dir():
-        return refs
+        return []
+    paths = []
     for glob in TOOLS_COMPOSE_GLOBS:
         for path in sorted(compose_root.rglob(glob)):
-            if not path.is_file():
-                continue
-            for key, locations in _collect_env_refs_from_file(root, path).items():
-                refs.setdefault(key, []).extend(locations)
-    return refs
+            if path.is_file():
+                paths.append(path)
+    return paths
+
+
+def _collect_tools_env_inline_default_issues(root: Path, path: Path) -> list:
+    """Return inline default duplication issues for one governed tool config file."""
+    issues = []
+    rel = path.relative_to(root).as_posix()
+    text = read_text(path, encoding='utf-8-sig', errors='replace')
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for match in TOOLS_ENV_INLINE_DEFAULT_PATTERN.finditer(line):
+            key = match.group(1)
+            issues.append(
+                'Tools env default must live in {0}, not inline in {1}:{2}: {3}'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    rel,
+                    line_no,
+                    key,
+                )
+            )
+        for match in TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN.finditer(line):
+            key = match.group(1)
+            issues.append(
+                'Tools env default must live in {0}, not inline in {1}:{2}: {3}'.format(
+                    TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                    rel,
+                    line_no,
+                    key,
+                )
+            )
+    return issues
 
 
 def _check_integration_env_contract(root: Path) -> list:
@@ -546,7 +810,7 @@ def _check_integration_env_contract(root: Path) -> list:
 
 
 def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
-    """Return ${VAR} references from one file with repo-relative locations."""
+    """Return env references from one file with repo-relative locations."""
     refs = {}
     rel = path.relative_to(root).as_posix()
     text = read_text(path, encoding='utf-8-sig', errors='replace')
@@ -554,7 +818,64 @@ def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
         for match in TOOLS_COMPOSE_ENV_REF_PATTERN.finditer(line):
             key = match.group(1)
             refs.setdefault(key, []).append('{0}:{1}'.format(rel, line_no))
+        for match in TOOLS_ENV_JINJA_ENV_VAR_PATTERN.finditer(line):
+            key = match.group(1)
+            refs.setdefault(key, []).append('{0}:{1}'.format(rel, line_no))
     return refs
+
+
+def _collect_compose_service_env_aliases(
+    root: Path,
+    path: Path,
+    *,
+    service_name: str,
+    issues: List[str],
+) -> dict:
+    """Return runtime env alias mappings for one compose service."""
+    rel = path.relative_to(root).as_posix()
+    try:
+        import yaml  # type: ignore[import-untyped]
+
+        payload = yaml.safe_load(read_text(path, encoding='utf-8-sig', errors='replace'))
+    except Exception as exc:  # noqa: BLE001 - validation path
+        issues.append('Failed to parse compose env aliases {0}: {1}'.format(rel, exc))
+        return {}
+
+    if not isinstance(payload, dict):
+        issues.append('Invalid compose env aliases payload: {0}'.format(rel))
+        return {}
+    services = payload.get('services')
+    if not isinstance(services, dict):
+        issues.append('Compose services block missing for env alias contract: {0}'.format(rel))
+        return {}
+    service = services.get(service_name)
+    if not isinstance(service, dict):
+        issues.append(
+            'Compose service missing for env alias contract in {0}: {1}'.format(rel, service_name)
+        )
+        return {}
+    environment = service.get('environment')
+    aliases = {}
+    if isinstance(environment, dict):
+        for runtime_key, raw_value in environment.items():
+            if not isinstance(runtime_key, str) or not isinstance(raw_value, str):
+                continue
+            match = TOOLS_COMPOSE_ENV_REF_PATTERN.fullmatch(raw_value.strip())
+            if match is not None:
+                aliases[runtime_key] = match.group(1)
+        return aliases
+    if isinstance(environment, list):
+        for raw_value in environment:
+            if not isinstance(raw_value, str) or '=' not in raw_value:
+                continue
+            runtime_key, value = raw_value.split('=', 1)
+            match = TOOLS_COMPOSE_ENV_REF_PATTERN.fullmatch(value.strip())
+            if match is not None:
+                aliases[runtime_key.strip()] = match.group(1)
+        return aliases
+
+    issues.append('Compose environment block missing for env alias contract: {0}'.format(rel))
+    return aliases
 
 
 def _parse_env_keys(path: Path) -> set:
@@ -1809,20 +2130,10 @@ def main() -> int:
         scan_dirs=RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS,
         allowed_files=RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES,
     )
-    work_tracking_literal_scope = _scope_has_python_targets(
+    artifact_literal_scope = _scope_has_python_targets(
         changed_paths,
-        scan_dirs=WORK_TRACKING_LITERAL_SCAN_DIRS,
-        allowed_files=WORK_TRACKING_LITERAL_ALLOWED_FILES,
-    )
-    docs_literal_scope = _scope_has_python_targets(
-        changed_paths,
-        scan_dirs=DOCS_LITERAL_SCAN_DIRS,
-        allowed_files=DOCS_LITERAL_ALLOWED_FILES,
-    )
-    openspec_literal_scope = _scope_has_python_targets(
-        changed_paths,
-        scan_dirs=OPENSPEC_LITERAL_SCAN_DIRS,
-        allowed_files=OPENSPEC_LITERAL_ALLOWED_FILES,
+        scan_dirs=ARTIFACT_LITERAL_SCAN_DIRS,
+        allowed_files=ARTIFACT_LITERAL_ALLOWED_FILES,
     )
     issues = []
     if config_scope:
@@ -1833,14 +2144,12 @@ def main() -> int:
         issues.extend(_check_runtime_env(root))
     if runtime_literal_scope:
         issues.extend(_check_runtime_env_path_literals(root))
-    if work_tracking_literal_scope:
-        issues.extend(_check_work_tracking_artifact_path_literals(root))
-    if docs_literal_scope:
-        issues.extend(_check_docs_artifact_path_literals(root))
-    if openspec_literal_scope:
-        issues.extend(_check_openspec_artifact_path_literals(root))
+    if artifact_literal_scope:
+        issues.extend(_check_all_artifact_path_literals(root))
     if tools_env_scope:
         issues.extend(_check_tools_env_contract(root))
+        issues.extend(_check_tools_env_inline_defaults(root))
+        issues.extend(_check_lineage_runtime_env_contract(root))
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
     if integration_env_scope:
@@ -1864,8 +2173,10 @@ def main() -> int:
             ' .config/lint/{python,markdown,prose} with the approved filenames; learning automation config'
             ' must stay in .config/tooling/automation, agent automation config must avoid .txt, and'
             ' tools/integration compose variables must map to their .config/env templates, with canonical'
-            ' tools env section order and local-env pointer keys preserved. Use shared defaults modules'
-            ' for work-tracking/docs/openspec artifact paths.'
+            ' tools env section order and local-env pointer keys preserved, tool env defaults defined only'
+            ' in the tracked tools env example, and lineage runtime env aliases mapped through'
+            ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
+            ' artifact/tool-stack paths instead of hard-coded literals.'
         )
         return 1
 

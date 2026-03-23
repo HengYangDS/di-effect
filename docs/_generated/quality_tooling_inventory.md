@@ -1,15 +1,17 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-22T12:41:43Z
-- Policy steps: 125
-- Policy tools: 116
-- Pre-commit hooks: 52
-- Pre-commit tools: 50
-- just recipes (quality): 94
-- just commands (quality): 204
+- Generated at (UTC): 2026-03-23T03:07:24Z
+- Policy steps: 128
+- Policy tools: 118
+- Pre-commit hooks: 53
+- Pre-commit tools: 51
+- just recipes (quality): 96
+- just commands (quality): 206
 - lint config files: 23
-- uncovered check scripts: 19
-- uncovered run scripts: 34
+- direct-referenced scripts: 151
+- transitively covered scripts: 264
+- uncovered check scripts: 1
+- uncovered run scripts: 0
 
 ---
 
@@ -17,9 +19,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          111 |              8 |
-| full      |          116 |            108 |
-| scheduled |          118 |            117 |
+| local     |          113 |              8 |
+| full      |          118 |            110 |
+| scheduled |          120 |            119 |
 
 ---
 
@@ -51,6 +53,7 @@
 | Check OpenSpec artifact path contract      | `scripts/checks/check_openspec_artifact_paths.py`           | `full,scheduled`       | `ci_templates,markdown`                        | `python scripts/checks/check_openspec_artifact_paths.py`                                                                                                                                                      |
 | Check Python 3.6 compatibility             | `scripts/checks/check_py36_compat.py`                       | `full,scheduled`       | `python`                                       | `python scripts/checks/check_py36_compat.py`                                                                                                                                                                  |
 | Check SSOT metadata                        | `scripts/checks/check_ssot_metadata.py`                     | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_ssot_metadata.py`                                                                                                                                                                |
+| Check Temporal domain boundaries           | `scripts/checks/check_temporal_domain_boundaries.py`        | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_domain_boundaries.py`                                                                                                                                                   |
 | Check Temporal runtime governance          | `scripts/checks/check_temporal_runtime_governance.py`       | `full,scheduled`       | `text`                                         | `python scripts/checks/check_temporal_runtime_governance.py`                                                                                                                                                  |
 | Check TypeVar imports                      | `scripts/checks/check_typevar_imports.py`                   | `full,scheduled`       | `core`                                         | `python scripts/checks/check_typevar_imports.py packages/di-effect-core/src/di_effect_core`                                                                                                                   |
 | Check active-scope legacy terms            | `scripts.checks.check_active_legacy_terms`                  | `scheduled`            | \`\`                                           | `python -m scripts.checks.check_active_legacy_terms`                                                                                                                                                          |
@@ -134,6 +137,8 @@
 | Check superseded ADR references            | `scripts/checks/check_superseded_adr_refs.py`               | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_superseded_adr_refs.py`                                                                                                                                                          |
 | Check test layout                          | `scripts/checks/check_test_layout.py`                       | `full,scheduled`       | `tests`                                        | `python scripts/checks/check_test_layout.py`                                                                                                                                                                  |
 | Check tier dependencies                    | `scripts/checks/check_tier_dependencies.py`                 | `full,scheduled`       | `packages,planning`                            | `python scripts/checks/check_tier_dependencies.py`                                                                                                                                                            |
+| Check tool-stack drift                     | `scripts/checks/check_tool_stack_drift.py`                  | `full,scheduled`       | `text`                                         | `python scripts/checks/check_tool_stack_drift.py`                                                                                                                                                             |
+| Check tool-stack drift                     | `scripts/checks/check_tool_stack_drift.py`                  | \`\`                   | `text`                                         | `python scripts/checks/check_tool_stack_drift.py --changed-only --base HEAD --head HEAD`                                                                                                                      |
 | Check tooling lists                        | `scripts/sync/sync_tooling_lists.py`                        | `full,scheduled`       | `packages,pyproject`                           | `python scripts/sync/sync_tooling_lists.py --check`                                                                                                                                                           |
 | Check tools state                          | `scripts/checks/check_tools_state.py`                       | `full,scheduled`       | `config,tools`                                 | `python scripts/checks/check_tools_state.py`                                                                                                                                                                  |
 | Check tracked backup/residual artifacts    | `scripts/checks/check_no_backup_artifacts.py`               | `full,scheduled`       | `text`                                         | `python scripts/checks/check_no_backup_artifacts.py`                                                                                                                                                          |
@@ -195,6 +200,7 @@
 | local                                                               | `check-script-literals`              | `scripts.checks.check_script_literals`                   | \`\`     | `python -m scripts.checks.check_script_literals --changed-only`                  |
 | local                                                               | `check-section-governance`           | `scripts.checks.check_section_governance`                | \`\`     | `python -m scripts.checks.check_section_governance --check --changed-only`       |
 | local                                                               | `check-spec-deltas`                  | `scripts.checks.check_spec_deltas`                       | \`\`     | `python -m scripts.checks.check_spec_deltas`                                     |
+| local                                                               | `check-tool-stack-drift`             | `scripts.checks.check_tool_stack_drift`                  | \`\`     | `python -m scripts.checks.check_tool_stack_drift --changed-only`                 |
 | local                                                               | `check-typevar-imports`              | `scripts.checks.check_typevar_imports`                   | \`\`     | `python -m scripts.checks.check_typevar_imports`                                 |
 | local                                                               | `check-visibility-paths`             | `scripts.checks.check_visibility_paths`                  | \`\`     | `python -m scripts.checks.check_visibility_paths --changed-only`                 |
 | local                                                               | `codespell`                          | `codespell_lib`                                          | \`\`     | `python -m codespell_lib --config .config/lint/prose/codespell.ini`              |
@@ -272,13 +278,15 @@
 | `data-platform`                           | `just docker-gate-exec gate-docs args="python -m scripts.run.run_data_platform_examples"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `scripts.run.run_data_platform_examples`                 |
 | `doc-checks-fast`                         | `just docker-gate-up gate-docs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `just`                                                   |
 | `doc-checks-fast`                         | `just docker-gate-exec gate-docs args="python -m scripts.run.run_doc_checks_fast"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `scripts.run.run_doc_checks_fast`                        |
-| `docker-ci-emulators`                     | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `docker`                                                 |
-| `docker-ci-emulators-check`               | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `docker`                                                 |
-| `docker-ci-emulators-github-matrix`       | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                                                                                                 | `docker`                                                 |
-| `docker-ci-emulators-gitlab-matrix`       | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                                                                                   | `docker`                                                 |
-| `docker-ci-emulators-matrix`              | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                                      | `docker`                                                 |
-| `docker-ci-fast`                          | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `docker`                                                 |
-| `docker-ci-full`                          | `docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `docker`                                                 |
+| `docker-ci-emulators`                     | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `docker`                                                 |
+| `docker-ci-emulators-check`               | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators check`                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `docker`                                                 |
+| `docker-ci-emulators-github-dry-run`      | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-dry-run`                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `docker`                                                 |
+| `docker-ci-emulators-github-matrix`       | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                                                                                       | `docker`                                                 |
+| `docker-ci-emulators-gitlab-list-jobs`    | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-list-jobs`                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `docker`                                                 |
+| `docker-ci-emulators-gitlab-matrix`       | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                                                                         | `docker`                                                 |
+| `docker-ci-emulators-matrix`              | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`                                                                                                                                                                                                                                                                                                                                                            | `docker`                                                 |
+| `docker-ci-fast`                          | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity fast`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `docker`                                                 |
+| `docker-ci-full`                          | `docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity full`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `docker`                                                 |
 | `docker-gate-exec`                        | `python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"` | `python`                                                 |
 | `docker-gate-images`                      | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode list --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `scripts.maintenance.prune_autonomy_dangling_images`     |
 | `docker-gate-prune`                       | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `scripts.maintenance.prune_autonomy_dangling_images`     |
@@ -458,59 +466,6 @@
 
 ### checks/
 
-- `scripts/checks/check_agentic_toolchain_runtime.py`
-- `scripts/checks/check_commit_messages.py`
-- `scripts/checks/check_diff_coverage.py`
-- `scripts/checks/check_doc_contracts.py`
-- `scripts/checks/check_doc_format.py`
-- `scripts/checks/check_doc_freshness.py`
-- `scripts/checks/check_doc_modules.py`
-- `scripts/checks/check_doc_native_markdown.py`
-- `scripts/checks/check_doc_size.py`
-- `scripts/checks/check_doc_uniqueness.py`
-- `scripts/checks/check_legacy_selector_residue.py`
-- `scripts/checks/check_markdown_format_idempotence.py`
-- `scripts/checks/check_opaque_stage_markers.py`
 - `scripts/checks/check_section_headers.py`
-- `scripts/checks/check_temporal_domain_boundaries.py`
-- `scripts/checks/check_work_tracking_provider_contract.py`
-- `scripts/checks/section_governance_exceptions.py`
-- `scripts/checks/section_governance_policy.py`
-- `scripts/checks/section_governance_reporting.py`
 
 ### run/
-
-- `scripts/run/run_agentic_mermaid_ci_gate.py`
-- `scripts/run/run_agentic_mermaid_pipeline.py`
-- `scripts/run/run_architecture_graphs.py`
-- `scripts/run/run_benchmarks.py`
-- `scripts/run/run_daily_snapshots.py`
-- `scripts/run/run_data_platform_golden_path.py`
-- `scripts/run/run_diagram_design_workflow.py`
-- `scripts/run/run_docos_rollout.py`
-- `scripts/run/run_grimp.py`
-- `scripts/run/run_ide_apply.py`
-- `scripts/run/run_integration_stack.py`
-- `scripts/run/run_integration_suite.py`
-- `scripts/run/run_mcp_inspector.py`
-- `scripts/run/run_mermaid_layout_compare.py`
-- `scripts/run/run_mermaid_render.py`
-- `scripts/run/run_mutation_tests.py`
-- `scripts/run/run_planning_archive_candidate_queue_dry_run.py`
-- `scripts/run/run_problem_triggered_acceptance.py`
-- `scripts/run/run_public_api_inventory.py`
-- `scripts/run/run_pyan.py`
-- `scripts/run/run_pydeps.py`
-- `scripts/run/run_pyreverse.py`
-- `scripts/run/run_spec_toolchain_probe.py`
-- `scripts/run/run_work_tracking_cutover_dry_run.py`
-- `scripts/run/run_work_tracking_daily_reconcile.py`
-- `scripts/run/run_work_tracking_dual_track_reconcile.py`
-- `scripts/run/run_work_tracking_master_switch_drill.py`
-- `scripts/run/run_work_tracking_master_switch_snapshot.py`
-- `scripts/run/run_work_tracking_ops_cycle.py`
-- `scripts/run/run_work_tracking_provider.py`
-- `scripts/run/run_work_tracking_stability_window.py`
-- `scripts/run/run_work_tracking_state_mirror.py`
-- `scripts/run/run_wsgi_service.py`
-- `scripts/run/run_youtrack_channel_poc.py`

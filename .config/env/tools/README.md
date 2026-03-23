@@ -16,8 +16,12 @@ Runtime env templates for tool stacks.
 - Source of keys/order/comments: `.env.tools.example`
 - Local realization: `.env.tools.local`
 - Compose contract source of truth: every `${VAR}` referenced by
-  `tools/**/docker-compose*.yml|yaml` must be declared in `.env.tools.example`
-  (enforced by `python -m scripts.checks.check_config_layout`).
+  `tools/**/docker-compose*.yml|yaml` and every direct env consumer key used by
+  `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml` must be declared in
+  `.env.tools.example` (enforced by `python -m scripts.checks.check_config_layout`).
+- Runtime alias contract: configs such as `tools/lineage/marquez.yml` may consume
+  container-only env names, but those aliases must be injected by the companion compose
+  service instead of relying on inline defaults.
 - Env-file pointer contract: work-tracking and cutover `*_ENV_FILE` keys in
   `.env.tools.example` must point to `.config/env/tools/.env.tools.local` so
   scripts and local overrides stay aligned.
@@ -34,21 +38,26 @@ python -m scripts.maintenance.sync_tools_env_local --apply
 The sync command preserves local values, rewrites ordering to template order, and drops extra keys
 that are no longer part of the canonical template.
 
+- Default-value rule: do not use `${VAR:-default}` or `env_var('VAR', 'default')` in governed
+  tool configs. Track defaults once in `.env.tools.example`; use compose-only alias overrides when
+  container runtime paths differ from host paths (for example dbt/lineage runtime internals).
+
 ---
 
 ## Ordering
 
 Template keys are grouped in this sequence for review/readability:
 
-1. Runtime foundations
-1. Shared integrations
-1. DAG/scheduler tools (Airflow, Dagster, Prefect, DolphinScheduler)
-1. Data/metadata tools
-1. Analytics/observability
-1. Work-tracking and cutover gates
+1. Runtime foundations (`Global Defaults`, `Autonomy`, `Agentic`, `Temporal`)
+1. Shared integration connections
+1. DAG/scheduler tools (`Airflow`, `Dagster`, `Prefect`, `DolphinScheduler`)
+1. Data/metadata tools (`DBT`, `DataHub`, `Data Map`, `Lineage`)
+1. Analytics/observability (`Superset`, `Monitoring`)
+1. Work-tracking and cutover gates (`GitLab`, `YouTrack`, stability/cutover gates)
 
 Section order (including DAG adjacency) is enforced by
-`python -m scripts.checks.check_config_layout`.
+`python -m scripts.checks.check_config_layout` and defined in
+`di_effect_tooling.repo.env.TOOLS_ENV_SECTION_ORDER`.
 
 ---
 

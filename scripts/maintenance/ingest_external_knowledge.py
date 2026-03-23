@@ -30,6 +30,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_INGEST_EVENTS_JSONL
+from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_INGEST_REPORT_JSON
+from di_effect_tooling.repo.learning_artifact_defaults import LEARNING_SNAPSHOTS_DIR
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -41,9 +44,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     sources_path='.config/tooling/automation/learning.toml',
     allowlist_path='.config/tooling/automation/learning.toml',
-    output_dir='var/artifacts/learning/snapshots',
-    report_path='var/artifacts/learning/ingest_report.json',
-    events_path='var/artifacts/learning/ingest_events.jsonl',
+    output_dir=LEARNING_SNAPSHOTS_DIR,
+    report_path=LEARNING_INGEST_REPORT_JSON,
+    events_path=LEARNING_INGEST_EVENTS_JSONL,
     memory_db_path='var/tools/autonomy/memory/learning_memory.sqlite',
     max_sources=20,
     timeout_seconds=15,

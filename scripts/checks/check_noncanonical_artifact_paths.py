@@ -12,6 +12,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
 from di_effect_tooling.repo.noncanonical_artifact_paths_policy import (
     NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV,
 )
@@ -146,7 +147,7 @@ def main() -> int:  # noqa: C901
         emit_line('Non-canonical artifact paths detected:')
         for item in offenders:
             emit_line(f'- {item}')
-        emit_line('Use var/evidence and var/artifacts/e2e/* instead.')
+        emit_line('Use var/evidence and {0}/* instead.'.format(E2E_ARTIFACTS_ROOT))
         return 1
 
     if cache_entries is not None and cache_path is not None and fingerprint:

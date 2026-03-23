@@ -56,3 +56,12 @@ def test_main_fails_for_legacy_marker_in_ci_surface(monkeypatch, tmp_path: Path)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     assert module.main() == 1
+
+
+def test_scan_paths_includes_scripts_markdown(tmp_path: Path):
+    readme_path = tmp_path / 'scripts' / 'README.md'
+    readme_path.parent.mkdir(parents=True, exist_ok=True)
+    readme_path.write_text('canonical path\n', encoding='utf-8')
+
+    paths = module._scan_paths(tmp_path)  # noqa: SLF001
+    assert readme_path in paths

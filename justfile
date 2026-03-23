@@ -9,9 +9,10 @@ python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
 run_id := env_var_or_default('RUN_ID', '')
 states := env_var_or_default('STATES', 'failed,queued')
-docker_gate_compose_file := 'tools/autonomy/docker-compose.autonomy-dev.yml'
-docker_gate_project_name := 'di-effect-autonomy'
-docker_gate_runtime_image := 'di-effect-autonomy-gate:local'
+docker_gate_compose_file := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.compose_rel`
+docker_gate_project_name := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.project_name`
+docker_gate_runtime_image := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.gate_image`
+docker_gate_runtime_service := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.runtime_service`
 
 _default:
     @just --list --unsorted
@@ -546,26 +547,36 @@ temporal-recover:
 # ==============================================================================
 # Container CI Parity
 # ==============================================================================
+autonomy-tmux:
+    just docker-gate-up
+    just docker-gate-exec service="{{ docker_gate_runtime_service }}" args="autonomy-tmux"
+
 docker-ci-fast:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity fast
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity fast
 
 docker-ci-full:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-parity full
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity full
 
 docker-ci-emulators-check:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators check
 
 docker-ci-emulators:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both
 
 docker-ci-emulators-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 docker-ci-emulators-github-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml
+
+docker-ci-emulators-github-dry-run:
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-dry-run
 
 docker-ci-emulators-gitlab-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+
+docker-ci-emulators-gitlab-list-jobs:
+    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-list-jobs
 
 # ==============================================================================
 # Temporal Governance Shortest Path

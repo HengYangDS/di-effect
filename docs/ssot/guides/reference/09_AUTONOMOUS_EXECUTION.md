@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-11
+- **Last Updated**: 2026-03-23
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -170,6 +170,9 @@ Docker runtime substrate:
 - Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
 - Image: `tools/autonomy/Dockerfile`
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
+- Operator-facing entrypoints should prefer `just` recipes; `justfile` resolves Docker gate
+  compose/project defaults from
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`.
 - Additional gate services for strict workload partitioning:
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
   - `gate-docs`: docs build/lint lanes and example/doc-platform lanes.
@@ -188,19 +191,13 @@ Docker runtime substrate:
 - Local tox compatibility matrix lanes are pinned to:
   `.config/ci/act.local.matrix.yml` and `.config/ci/gitlab-ci.local.matrix.yml`.
 - Optional tmux dashboard (after runtime start):
-  `docker compose --project-name di-effect-autonomy`
-  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-tmux`.
+  `just autonomy-tmux`.
 - CI emulator readiness check (after runtime start):
-  `docker compose --project-name di-effect-autonomy`
-  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators check`.
+  `just docker-ci-emulators-check`.
 - Execute both emulator lanes (after runtime start):
-  `docker compose --project-name di-effect-autonomy`
-  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`.
+  `just docker-ci-emulators`.
 - Execute both tox compatibility matrix lanes (after runtime start):
-  `docker compose --project-name di-effect-autonomy`
-  `-f tools/autonomy/docker-compose.autonomy-dev.yml exec runtime autonomy-ci-emulators both`
-  `--act-workflow .config/ci/act.local.matrix.yml`
-  `--gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
+  `just docker-ci-emulators-matrix`.
 
 Unified governance baseline (explicit service semantics):
 

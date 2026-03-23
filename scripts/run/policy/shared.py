@@ -116,6 +116,7 @@ def _classify_step_group(step: dict) -> str:
             'visibility',
             'artifact',
             'module',
+            'tool-stack',
             'var ',
             'cross-platform',
             'config',

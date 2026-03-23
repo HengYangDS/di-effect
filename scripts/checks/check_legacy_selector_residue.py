@@ -14,6 +14,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Config
@@ -28,7 +29,7 @@ TARGET_FILES = (
     'scripts/maintenance/manage_temporal_schedules.py',
     'scripts/maintenance/manage_autonomy_service.py',
     'scripts/maintenance/manage_autonomy_runtime.py',
-    'tools/autonomy/docker-compose.autonomy-dev.yml',
+    AUTONOMY_COMPOSE_REL,
     'tools/autonomy/scripts/run_scheduler.sh',
     TOOLS_ENV_EXAMPLE_REL,
     '.config/env/tools/README.md',

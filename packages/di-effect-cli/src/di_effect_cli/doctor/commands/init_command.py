@@ -25,6 +25,7 @@ from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_prefix_from_path
+from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.paths.artifacts import resolve_artifacts_subdir
 from di_effect_tooling.repo.paths.directories import resolve_config_dir
 from di_effect_tooling.repo.paths.directories import resolve_plugins_dir
@@ -102,7 +103,9 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
     completions_output_option = typer.Option(
         None,
         '--completions-output',
-        help='Completions output directory (defaults to var/artifacts/completions).',
+        help='Completions output directory (defaults to {0}).'.format(
+            COMPLETIONS_ARTIFACTS_ROOT
+        ),
     )
     shells_option = typer.Option(
         None,

@@ -34,6 +34,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.pythonpath import apply_sys_path
@@ -66,7 +67,9 @@ get_command = get_typer_command
 app = typer.Typer(help='Generate shell completions for CLI apps.', add_completion=False)
 
 OUTPUT_DIR_OPTION = typer.Option(
-    'var/artifacts/completions', '--output-dir', help='Output directory.'
+    COMPLETIONS_ARTIFACTS_ROOT,
+    '--output-dir',
+    help='Output directory.',
 )
 
 SHELLS_OPTION = typer.Option(

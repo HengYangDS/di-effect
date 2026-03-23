@@ -1205,6 +1205,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--check',
     ]
     script_literals_command = [sys.executable, 'scripts/checks/check_script_literals.py']
+    tool_stack_drift_command = [sys.executable, 'scripts/checks/check_tool_stack_drift.py']
     cross_platform_compat_command = [
         sys.executable,
         'scripts/checks/check_cross_platform_compat.py',
@@ -1215,17 +1216,20 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(non_semantic_naming_command, base=base, head=head)
         _append_changed_scope(package_metadata_policy_command, base=base, head=head)
         _append_changed_scope(script_literals_command, base=base, head=head)
+        _append_changed_scope(tool_stack_drift_command, base=base, head=head)
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)
         if changed_files:
             inline_targets = list(dict.fromkeys(changed_files))
             if _should_inline_bom_targets(inline_targets):
                 package_metadata_policy_command.extend(inline_targets)
                 script_literals_command.extend(inline_targets)
+                tool_stack_drift_command.extend(inline_targets)
                 cross_platform_compat_command.extend(inline_targets)
             else:
                 emit_line(
                     'Changed target list too long for inline scope args; '
-                    'script literals/cross-platform/package-metadata checks will resolve git scope.'
+                    'script literals/tool-stack drift/cross-platform/package-metadata checks '
+                    'will resolve git scope.'
                 )
     if section_governance_stage == _SECTION_GOVERNANCE_STAGE_WARN:
         section_governance_command.append('--warn-only')
@@ -1586,6 +1590,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
+        _make_step('Check tool-stack drift', tool_stack_drift_command, requires=['text']),
         _make_step('Check section governance', section_governance_command),
         _make_step(
             'Check governance mapping',
@@ -1703,6 +1708,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _make_step(
             'Check Temporal runtime governance',
             [sys.executable, 'scripts/checks/check_temporal_runtime_governance.py'],
+            requires=['text'],
+        ),
+        _make_step(
+            'Check Temporal domain boundaries',
+            [sys.executable, 'scripts/checks/check_temporal_domain_boundaries.py'],
             requires=['text'],
         ),
         _make_step(

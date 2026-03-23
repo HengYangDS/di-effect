@@ -23,6 +23,9 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from scripts.run import run_act
 from scripts.run import run_gitlab_ci_local
 
@@ -34,9 +37,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = frozenset({'check', 'github', 'gitlab', 'both'})
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
-DOCKER_GATE_SERVICE = 'gate-ci'
-DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
-DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+DOCKER_GATE_SERVICE = AUTONOMY_CI_GATE_SERVICE
+DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+DOCKER_GATE_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
 _DEFAULTS = SimpleNamespace(
     mode='check',
     act_event='push',

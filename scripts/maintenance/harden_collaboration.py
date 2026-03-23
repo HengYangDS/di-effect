@@ -30,6 +30,12 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.collaboration_artifact_defaults import (
+    COMPLIANCE_COLLABORATION_HARDENING_JSON,
+)
+from di_effect_tooling.repo.collaboration_artifact_defaults import (
+    COMPLIANCE_COLLABORATION_HARDENING_MARKDOWN,
+)
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 
@@ -49,8 +55,8 @@ HOSTED_CI_IGNORE_HEADER = [
     '# ==============================================================================',
 ]
 
-DEFAULT_OUTPUT_JSON = 'var/artifacts/compliance/collaboration-hardening.json'
-DEFAULT_OUTPUT_MARKDOWN = 'var/artifacts/compliance/collaboration-hardening.md'
+DEFAULT_OUTPUT_JSON = COMPLIANCE_COLLABORATION_HARDENING_JSON
+DEFAULT_OUTPUT_MARKDOWN = COMPLIANCE_COLLABORATION_HARDENING_MARKDOWN
 OPPORTUNITY_ENGINE_TARGETS = (
     'scripts/maintenance/opportunity_engine.py',
     'scripts/maintenance/auto_optimize_docs.py',

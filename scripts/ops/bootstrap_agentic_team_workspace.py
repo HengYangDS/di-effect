@@ -34,6 +34,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
 
 # ============================================================================
@@ -42,7 +43,7 @@ from di_effect_tooling.work_tracking.provider import resolve_work_provider_statu
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_ENV_FILE = Path(TOOLS_ENV_LOCAL_REL)
-DEFAULT_COMPOSE_FILE = Path('tools/youtrack/docker-compose.youtrack.yml')
+DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL_PATH
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
 DEFAULT_SKILL_LIST_FILE = Path('.config/requirements/skills.curated.txt')
@@ -70,16 +71,16 @@ DEFAULT_ROLE_MATRIX = {
         'seat_plan': {
             'free_seats_total': 10,
             'human_seat_count': 1,
-            'agent_seat_count': 9,
+            'coordinator_seat_count': 1,
+            'worker_seat_capacity': 8,
+            'core_worker_seats': 6,
+            'optional_expansion_seats': 2,
             'human_login': 'yheng',
-            'human_roles': [
-                'pm',
-            ],
         },
         'notes': [
-            'PM is intentionally allocated to the human owner seat.',
-            'Nine agent seats are mutually exclusive by primary scope ownership.',
-            'Role profile here is the SSOT and should be reused by bootstrap/automation.',
+            'Human interacts through IDE Agent surfaces; Human is not the default YouTrack front door.',
+            'Coordinator is the only orchestration seat; there is no separate PM control loop.',
+            'Stable closure seats are reused across Tech, Data, Research, ML, and Trade scenarios.',
         ],
     },
     'defaults': {
@@ -140,25 +141,25 @@ DEFAULT_ROLE_MATRIX = {
         },
     },
     'roles': {
-        'pm': {
-            'seat_type': 'human',
-            'login': 'yheng',
-            'persona': 'Product owner and delivery controller',
-            'primary_scope': 'Scope, priority, milestones, acceptance',
+        'coordinator': {
+            'seat_type': 'agent',
+            'login': 'agent-coordinator',
+            'persona': 'Single orchestration owner',
+            'primary_scope': 'Intent intake, sequencing, dispatch, escalation, and closeout',
             'scope_in': [
-                'Define roadmap and release goals',
-                'Prioritize backlog and approve scope changes',
-                'Decide final business acceptance',
+                'Translate Human intent into OpenSpec-first executable work',
+                'Project executable work into YouTrack role-scoped tasks',
+                'Own dispatch, escalation, and final closeout',
             ],
             'scope_out': [
-                'No direct code implementation',
-                'No direct test execution ownership',
+                'No direct feature implementation ownership',
+                'No direct verification or release closure ownership',
             ],
             'handoff_to': [
-                'arch',
-                'dev',
-                'qa',
-                'doc',
+                'design',
+                'build',
+                'verify',
+                'knowledge',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -173,15 +174,15 @@ DEFAULT_ROLE_MATRIX = {
                 'scope_statement',
                 'evidence_link',
                 'review_status',
-                'acceptance_criteria',
-                'priority_decision',
+                'dispatch_summary',
+                'closeout_verdict',
             ],
         },
-        'arch': {
+        'design': {
             'seat_type': 'agent',
-            'login': 'agent-arch',
-            'persona': 'System architect and boundary guardian',
-            'primary_scope': 'Architecture decisions and dependency boundaries',
+            'login': 'agent-design',
+            'persona': 'System and strategy design owner',
+            'primary_scope': 'Boundary design, architecture decisions, and integration constraints',
             'scope_in': [
                 'Design module boundaries and integration contracts',
                 'Maintain ADRs and technical decision records',
@@ -192,9 +193,9 @@ DEFAULT_ROLE_MATRIX = {
                 'No final QA release sign-off',
             ],
             'handoff_to': [
-                'dev',
-                'qa',
-                'doc',
+                'build',
+                'verify',
+                'knowledge',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -216,24 +217,24 @@ DEFAULT_ROLE_MATRIX = {
                 'boundary_check',
             ],
         },
-        'dev': {
+        'build': {
             'seat_type': 'agent',
-            'login': 'agent-dev',
-            'persona': 'Implementation engineer',
-            'primary_scope': 'Code changes and unit/integration execution',
+            'login': 'agent-build',
+            'persona': 'Implementation owner',
+            'primary_scope': 'Code, config, data pipeline, and execution implementation',
             'scope_in': [
                 'Implement approved design changes',
                 'Attach test evidence and failure analysis',
-                'Resolve defects assigned by QA/security',
+                'Resolve defects assigned by verify/guard',
             ],
             'scope_out': [
                 'No architecture authority beyond approved design',
                 'No production release approval',
             ],
             'handoff_to': [
-                'qa',
-                'doc',
-                'ops',
+                'verify',
+                'knowledge',
+                'run',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -254,11 +255,11 @@ DEFAULT_ROLE_MATRIX = {
                 'validation_result',
             ],
         },
-        'qa': {
+        'verify': {
             'seat_type': 'agent',
-            'login': 'agent-qa',
-            'persona': 'Quality gate owner',
-            'primary_scope': 'Verification, regression, release readiness',
+            'login': 'agent-verify',
+            'persona': 'Verification owner',
+            'primary_scope': 'Acceptance validation, regression, and quality verdicts',
             'scope_in': [
                 'Validate acceptance criteria against artifacts',
                 'Own regression matrix and reopen policy',
@@ -269,9 +270,9 @@ DEFAULT_ROLE_MATRIX = {
                 'No long-term architecture design ownership',
             ],
             'handoff_to': [
-                'pm',
-                'ops',
-                'doc',
+                'coordinator',
+                'run',
+                'knowledge',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -291,11 +292,11 @@ DEFAULT_ROLE_MATRIX = {
                 'release_readiness',
             ],
         },
-        'ops': {
+        'run': {
             'seat_type': 'agent',
-            'login': 'agent-ops',
-            'persona': 'Runtime and delivery reliability owner',
-            'primary_scope': 'Environments, deploy flow, operational runbooks',
+            'login': 'agent-run',
+            'persona': 'Runtime evidence owner',
+            'primary_scope': 'Runtime execution, operational evidence, and environment health',
             'scope_in': [
                 'Maintain local and CI runtime health',
                 'Own deploy/recover runbooks and SLO checks',
@@ -306,9 +307,9 @@ DEFAULT_ROLE_MATRIX = {
                 'No feature correctness sign-off',
             ],
             'handoff_to': [
-                'qa',
-                'security',
-                'pm',
+                'verify',
+                'guard',
+                'coordinator',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -328,11 +329,11 @@ DEFAULT_ROLE_MATRIX = {
                 'runtime_health_report',
             ],
         },
-        'security': {
+        'guard': {
             'seat_type': 'agent',
-            'login': 'agent-security',
-            'persona': 'Security and compliance gatekeeper',
-            'primary_scope': 'Threat, vuln, and least-privilege controls',
+            'login': 'agent-guard',
+            'persona': 'Risk, security, and compliance gatekeeper',
+            'primary_scope': 'Risk controls, compliance checks, and policy acceptance',
             'scope_in': [
                 'Own threat modeling and security risk triage',
                 'Review dependency and supply-chain exposure',
@@ -344,8 +345,8 @@ DEFAULT_ROLE_MATRIX = {
             ],
             'handoff_to': [
                 'dev',
-                'ops',
-                'pm',
+                'run',
+                'coordinator',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -365,11 +366,11 @@ DEFAULT_ROLE_MATRIX = {
                 'mitigation_status',
             ],
         },
-        'doc': {
+        'knowledge': {
             'seat_type': 'agent',
-            'login': 'agent-doc',
+            'login': 'agent-knowledge',
             'persona': 'Documentation and knowledge curator',
-            'primary_scope': 'Knowledge capture, SSOT sync, onboarding clarity',
+            'primary_scope': 'Knowledge capture, canonical doc sync, onboarding clarity',
             'scope_in': [
                 'Capture decisions and process updates to docs',
                 'Maintain SSOT links and cross-reference integrity',
@@ -380,9 +381,9 @@ DEFAULT_ROLE_MATRIX = {
                 'No security risk approval authority',
             ],
             'handoff_to': [
-                'pm',
-                'dev',
-                'qa',
+                'coordinator',
+                'build',
+                'verify',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -403,11 +404,11 @@ DEFAULT_ROLE_MATRIX = {
                 'ssot_reference_check',
             ],
         },
-        'data': {
+        'data_overlay': {
             'seat_type': 'agent',
-            'login': 'agent-data',
-            'persona': 'Data platform and pipeline specialist',
-            'primary_scope': 'Schemas, pipelines, and data quality contracts',
+            'login': 'agent-data-overlay',
+            'persona': 'Data domain overlay specialist',
+            'primary_scope': 'Data-domain constraints, schemas, and data quality contracts',
             'scope_in': [
                 'Design and evolve data models and contracts',
                 'Own ETL/ELT pipeline integrity and lineage checks',
@@ -418,9 +419,9 @@ DEFAULT_ROLE_MATRIX = {
                 'No product scope prioritization',
             ],
             'handoff_to': [
-                'analyst',
-                'ml',
-                'qa',
+                'spec',
+                'build',
+                'verify',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -441,24 +442,24 @@ DEFAULT_ROLE_MATRIX = {
                 'data_quality_report',
             ],
         },
-        'analyst': {
+        'spec': {
             'seat_type': 'agent',
-            'login': 'agent-analyst',
-            'persona': 'Metrics and decision intelligence analyst',
-            'primary_scope': 'KPI definition, experiment analysis, decision insights',
+            'login': 'agent-spec',
+            'persona': 'Specification and acceptance analyst',
+            'primary_scope': 'Acceptance metrics, scope semantics, and decision support',
             'scope_in': [
                 'Define measurable KPIs and acceptance metrics',
                 'Analyze experiment outcomes and usage signals',
-                'Produce decision briefs for PM and ARCH',
+                'Produce decision briefs for coordinator and design',
             ],
             'scope_out': [
                 'No raw pipeline implementation ownership',
                 'No ML model training ownership',
             ],
             'handoff_to': [
-                'pm',
-                'arch',
-                'ml',
+                'coordinator',
+                'design',
+                'build',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -479,24 +480,24 @@ DEFAULT_ROLE_MATRIX = {
                 'analysis_brief',
             ],
         },
-        'ml': {
+        'ml_overlay': {
             'seat_type': 'agent',
-            'login': 'agent-ml',
-            'persona': 'Modeling and AI capability engineer',
-            'primary_scope': 'Model pipeline, evaluation, and serving strategy',
+            'login': 'agent-ml-overlay',
+            'persona': 'ML domain overlay specialist',
+            'primary_scope': 'Model-domain constraints, evaluation, and serving strategy',
             'scope_in': [
                 'Own model selection, training, and evaluation protocol',
                 'Define model quality and drift monitoring thresholds',
-                'Coordinate deployment constraints with OPS and SECURITY',
+                'Coordinate deployment constraints with RUN and GUARD',
             ],
             'scope_out': [
                 'No product prioritization authority',
                 'No source data contract ownership',
             ],
             'handoff_to': [
-                'ops',
-                'security',
-                'qa',
+                'run',
+                'guard',
+                'verify',
             ],
             'required_mcp_servers': [
                 'youtrack',
@@ -1075,6 +1076,14 @@ def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:
 def _load_role_matrix_template(path: Path) -> Dict[str, object]:
     """Load role matrix template from JSON file or fall back to defaults."""
     if not path.exists():
+        fallback_template = repo_root() / DEFAULT_ROLE_MATRIX_TEMPLATE
+        if fallback_template.exists():
+            payload = json.loads(read_text(fallback_template, encoding='utf-8-sig'))
+            if not isinstance(payload, dict):
+                raise TypeError(
+                    f'Role matrix template must be a JSON object: {fallback_template}'
+                )
+            return payload
         return dict(DEFAULT_ROLE_MATRIX)
     payload = json.loads(read_text(path, encoding='utf-8-sig'))
     if not isinstance(payload, dict):

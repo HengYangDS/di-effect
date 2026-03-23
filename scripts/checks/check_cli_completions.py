@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.root import repo_root
@@ -50,7 +51,7 @@ CLI_COMPLETIONS_CACHE_DEFAULT = Path('var/cache/cli_completions.json')
 app = typer.Typer(help='Check CLI completion scripts.', add_completion=False)
 
 OUTPUT_DIR_OPT = typer.Option(
-    'var/artifacts/completions',
+    COMPLETIONS_ARTIFACTS_ROOT,
     '--output-dir',
     help='Completion output directory.',
 )

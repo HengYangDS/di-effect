@@ -1,7 +1,7 @@
 # CI Execution Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-03-06
+- **Last Updated**: 2026-03-23
 - **Reference map**: [CI Contract](CI_CONTRACT.md)
 
 ---
@@ -11,6 +11,11 @@
 This checklist is the day-to-day execution companion for `CI_CONTRACT.md`.
 
 Use this document when you need concrete commands and pass criteria.
+
+Primary commands below use `just` aliases. They resolve Docker gate compose/project defaults from
+`justfile` and `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`.
+Use `just docker-gate-exec ...` only when you need custom gate arguments that do not already have a
+named recipe.
 
 ---
 
@@ -22,18 +27,15 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 
 1. Sync environment dependencies.
 1. Ensure Docker gate is running:
-   `docker compose --project-name di-effect-autonomy`
-   `-f tools/autonomy/docker-compose.autonomy-dev.yml up -d gate-ci`
+   `just docker-gate-up gate-ci`
 1. Optional image observability before CI:
    `just docker-gate-images`
 1. Run full CI gate in Docker:
-   `docker compose --project-name di-effect-autonomy`
-   `-f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
-   `python -m scripts.run.run_ci_pipeline --mode full`
+   `just ci`
 1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
-   `docker compose --project-name di-effect-autonomy`
-   `-f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
-   `python -m scripts.run.run_ci_pipeline --mode fast`
+   `just ci-fast`
+1. Optional custom gate route when a named recipe is not enough:
+   `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"`
 1. Review outputs under `var/reports/`.
 
 ### Pass Criteria
@@ -57,10 +59,7 @@ Use when one hosted platform is active and generated CI files are part of review
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose --project-name di-effect-autonomy`
-   `-f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
-   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
-   `--hosted-templates-require-present`
+   `just ci-strict`
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
@@ -82,10 +81,7 @@ Use when both platforms run in parallel.
 1. Run strict template check:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `docker compose --project-name di-effect-autonomy`
-   `-f tools/autonomy/docker-compose.autonomy-dev.yml exec -T gate-ci`
-   `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates`
-   `--hosted-templates-require-present`
+   `just ci-strict`
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
 1. Resolve any parity drift before merging.
 

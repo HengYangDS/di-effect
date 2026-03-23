@@ -19,7 +19,10 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 - For integration stack, `.config/env/integration/.env.integration.example` is the env SSOT for
   `tools/integration/docker-compose.integration.yml` variable references.
 - For tools stack, `.config/env/tools/.env.tools.example` is the env SSOT for
-  `tools/**/docker-compose*.yml|yaml` variable references.
+  `tools/**/docker-compose*.yml|yaml` variable references and direct env consumers such as
+  `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml`.
+- Runtime configs that consume container-only aliases (for example `tools/lineage/marquez.yml`)
+  must receive those aliases from their companion compose service instead of embedding defaults.
 - Python source files must reference runtime env paths via `di_effect_tooling.repo.env`
   constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
 

@@ -27,14 +27,16 @@ from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_R
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-_AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
-_AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+_AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+_AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
 _DEFAULTS = SimpleNamespace(
     profile='unattended',
     fail_fast=True,

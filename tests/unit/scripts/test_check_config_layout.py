@@ -592,6 +592,299 @@ def test_check_openspec_artifact_path_literals_allows_ssot_module(tmp_path):
     assert issues == []
 
 
+def test_check_handoff_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'checks' / 'check_handoff_recovery_contract.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/handoffs/recovery_contract.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_handoff_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Handoff artifact path literal should use di_effect_tooling.repo.collaboration_artifact_defaults constants'
+        in issue
+        and 'scripts/checks/check_handoff_recovery_contract.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_agentic_compliance_maintenance_artifact_path_literals_report_literals(tmp_path):
+    script_path = tmp_path / 'scripts' / 'maintenance' / 'sample.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        '\n'.join(
+            [
+                "A = 'var/artifacts/agentic/visualizer/dashboard.json'",
+                "B = 'var/artifacts/compliance/collaboration-hardening.json'",
+                "C = 'var/artifacts/maintenance/style_opportunities.json'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    agentic_issues = check_config_layout._check_agentic_artifact_path_literals(tmp_path)  # noqa: SLF001
+    compliance_issues = check_config_layout._check_compliance_artifact_path_literals(  # noqa: SLF001
+        tmp_path
+    )
+    maintenance_issues = check_config_layout._check_maintenance_artifact_path_literals(  # noqa: SLF001
+        tmp_path
+    )
+
+    assert any('Agentic artifact path literal should use' in issue for issue in agentic_issues)
+    assert any('Compliance artifact path literal should use' in issue for issue in compliance_issues)
+    assert any(
+        'Maintenance artifact path literal should use' in issue
+        for issue in maintenance_issues
+    )
+
+
+def test_check_collaboration_artifact_path_literals_allow_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'collaboration_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        '\n'.join(
+            [
+                "HANDOFFS_ARTIFACTS_ROOT = 'var/artifacts/handoffs'",
+                "AGENTIC_ARTIFACTS_ROOT = 'var/artifacts/agentic'",
+                "COMPLIANCE_ARTIFACTS_ROOT = 'var/artifacts/compliance'",
+                "MAINTENANCE_ARTIFACTS_ROOT = 'var/artifacts/maintenance'",
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    assert check_config_layout._check_handoff_artifact_path_literals(tmp_path) == []  # noqa: SLF001
+    assert check_config_layout._check_agentic_artifact_path_literals(tmp_path) == []  # noqa: SLF001
+    assert check_config_layout._check_compliance_artifact_path_literals(tmp_path) == []  # noqa: SLF001
+    assert check_config_layout._check_maintenance_artifact_path_literals(tmp_path) == []  # noqa: SLF001
+
+
+def test_check_learning_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'maintenance' / 'ingest_external_knowledge.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/learning/ingest_report.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_learning_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Learning artifact path literal should use di_effect_tooling.repo.learning_artifact_defaults constants'
+        in issue
+        and 'scripts/maintenance/ingest_external_knowledge.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_learning_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'learning_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "LEARNING_ARTIFACTS_ROOT = 'var/artifacts/learning'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_learning_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_completions_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'generate' / 'generate_completions.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/completions'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_completions_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Completions artifact path literal should use di_effect_tooling.repo.completions_artifact_defaults constants'
+        in issue
+        and 'scripts/generate/generate_completions.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_completions_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'completions_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "COMPLETIONS_ARTIFACTS_ROOT = 'var/artifacts/completions'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_completions_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_diagrams_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'run' / 'run_grimp.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/diagrams/grimp/import-graph.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_diagrams_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Diagrams artifact path literal should use di_effect_tooling.repo.diagrams_artifact_defaults constants'
+        in issue
+        and 'scripts/run/run_grimp.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_diagrams_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'diagrams_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "DIAGRAMS_ARTIFACTS_ROOT = 'var/artifacts/diagrams'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_diagrams_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_golden_path_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'run' / 'run_data_platform_golden_path.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/golden_path/demo.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_golden_path_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'Golden-path artifact path literal should use di_effect_tooling.repo.golden_path_artifact_defaults constants'
+        in issue
+        and 'scripts/run/run_data_platform_golden_path.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_golden_path_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'golden_path_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "GOLDEN_PATH_ARTIFACTS_ROOT = 'var/artifacts/golden_path'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_golden_path_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_e2e_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'ops' / 'airflow_ops.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/e2e/airflow'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_e2e_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'E2E artifact path literal should use di_effect_tooling.repo.e2e_artifact_defaults constants'
+        in issue
+        and 'scripts/ops/airflow_ops.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_e2e_artifact_path_literals_allows_ssot_module(tmp_path):
+    defaults_module = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'e2e_artifact_defaults.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "E2E_ARTIFACTS_ROOT = 'var/artifacts/e2e'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_e2e_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_ir_cas_artifact_path_literals_reports_hardcoded_literal(tmp_path):
+    script_path = tmp_path / 'scripts' / 'sample.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "OUTPUT = 'var/artifacts/ir-cas/pipeline-ir/demo.json'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_ir_cas_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert any(
+        'IR CAS artifact path literal should use di_effect_data.ir.constants constants' in issue
+        and 'scripts/sample.py:1' in issue
+        for issue in issues
+    )
+
+
+def test_check_ir_cas_artifact_path_literals_allows_package_constant_module(tmp_path):
+    defaults_module = (
+        tmp_path / 'packages' / 'di-effect-data' / 'src' / 'di_effect_data' / 'ir' / 'constants.py'
+    )
+    defaults_module.parent.mkdir(parents=True, exist_ok=True)
+    defaults_module.write_text(
+        "DEFAULT_IR_CAS_ROOT = 'var/artifacts/ir-cas'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_ir_cas_artifact_path_literals(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_check_tools_env_contract_reports_missing_compose_key(tmp_path):
     env_dir = tmp_path / '.config' / 'env' / 'tools'
     env_dir.mkdir(parents=True, exist_ok=True)
@@ -646,6 +939,27 @@ def test_check_tools_env_contract_accepts_declared_compose_keys(tmp_path):
     assert issues == []
 
 
+def test_check_tools_env_contract_reports_missing_dbt_project_key(tmp_path):
+    env_dir = tmp_path / '.config' / 'env' / 'tools'
+    env_dir.mkdir(parents=True, exist_ok=True)
+    (env_dir / '.env.tools.example').write_text('A=1\n', encoding='utf-8')
+
+    dbt_dir = tmp_path / 'tools' / 'dbt'
+    dbt_dir.mkdir(parents=True, exist_ok=True)
+    (dbt_dir / 'dbt_project.yml').write_text(
+        'target-path: "{{ env_var(\'DI_EFFECT_DBT_VAR\') }}/target"\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env contract missing key in .config/env/tools/.env.tools.example: DI_EFFECT_DBT_VAR'
+        in issue
+        and 'tools/dbt/dbt_project.yml:1' in issue
+        for issue in issues
+    )
+
+
 def test_check_tools_env_contract_ignores_escaped_compose_vars(tmp_path):
     env_dir = tmp_path / '.config' / 'env' / 'tools'
     env_dir.mkdir(parents=True, exist_ok=True)
@@ -668,6 +982,107 @@ def test_check_tools_env_contract_ignores_escaped_compose_vars(tmp_path):
     )
 
     issues = check_config_layout._check_tools_env_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tools_env_inline_defaults_reports_compose_default(tmp_path):
+    compose_dir = tmp_path / 'tools' / 'sample'
+    compose_dir.mkdir(parents=True, exist_ok=True)
+    (compose_dir / 'docker-compose.sample.yml').write_text(
+        'services:\n  app:\n    environment:\n      A: ${A:-1}\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_inline_defaults(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env default must live in .config/env/tools/.env.tools.example, not inline in'
+        in issue
+        and 'tools/sample/docker-compose.sample.yml:4' in issue
+        and issue.endswith(': A')
+        for issue in issues
+    )
+
+
+def test_check_tools_env_inline_defaults_reports_jinja_default(tmp_path):
+    dbt_dir = tmp_path / 'tools' / 'dbt'
+    dbt_dir.mkdir(parents=True, exist_ok=True)
+    (dbt_dir / 'dbt_project.yml').write_text(
+        'target-path: "{{ env_var(\'DI_EFFECT_DBT_VAR\', \'../../var/tools/dbt\') }}/target"\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_inline_defaults(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env default must live in .config/env/tools/.env.tools.example, not inline in'
+        in issue
+        and 'tools/dbt/dbt_project.yml:1' in issue
+        and issue.endswith(': DI_EFFECT_DBT_VAR')
+        for issue in issues
+    )
+
+
+def test_check_lineage_runtime_env_contract_reports_missing_alias(tmp_path):
+    lineage_dir = tmp_path / 'tools' / 'lineage'
+    lineage_dir.mkdir(parents=True, exist_ok=True)
+    (lineage_dir / 'marquez.yml').write_text(
+        'server:\n  adminConnectors:\n  - type: http\n    port: ${MARQUEZ_ADMIN_PORT}\n',
+        encoding='utf-8',
+    )
+    (lineage_dir / 'docker-compose.marquez.yml').write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  marquez:',
+                '    environment:',
+                '      MARQUEZ_PORT: ${MARQUEZ_PORT}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_lineage_runtime_env_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Lineage runtime env alias missing in tools/lineage/docker-compose.marquez.yml:'
+        in issue
+        and 'MARQUEZ_ADMIN_PORT' in issue
+        and 'tools/lineage/marquez.yml:4' in issue
+        for issue in issues
+    )
+
+
+def test_check_lineage_runtime_env_contract_accepts_alias_mapping(tmp_path):
+    lineage_dir = tmp_path / 'tools' / 'lineage'
+    lineage_dir.mkdir(parents=True, exist_ok=True)
+    (lineage_dir / 'marquez.yml').write_text(
+        '\n'.join(
+            [
+                'server:',
+                '  applicationConnectors:',
+                '  - type: http',
+                '    port: ${MARQUEZ_PORT}',
+                'search:',
+                '  enabled: ${SEARCH_ENABLED}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    (lineage_dir / 'docker-compose.marquez.yml').write_text(
+        '\n'.join(
+            [
+                'services:',
+                '  marquez:',
+                '    environment:',
+                '      MARQUEZ_PORT: ${MARQUEZ_PORT}',
+                '      SEARCH_ENABLED: ${SEARCH_ENABLED}',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_lineage_runtime_env_contract(tmp_path)  # noqa: SLF001
     assert issues == []
 
 

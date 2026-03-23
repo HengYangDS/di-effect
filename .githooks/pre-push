@@ -28,14 +28,16 @@ from _hook_steps import build_hook_step as _build_hook_step
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 PRE_PUSH_STRICT_ENV = 'DI_EFFECT_PRE_PUSH_STRICT'
 PRE_PUSH_HARDENING_ENV = 'DI_EFFECT_PRE_PUSH_HARDENING'
-DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
+DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 DOCKER_GATE_SERVICE = 'gate-dev'
-DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
+DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
 GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0

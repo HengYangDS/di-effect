@@ -24,6 +24,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
@@ -55,7 +56,7 @@ _DEFAULTS = SimpleNamespace(
     include_examples=False,
     include_e2e=False,
     env_file=None,
-    artifacts_dir='var/artifacts/golden_path',
+    artifacts_dir=GOLDEN_PATH_ARTIFACTS_ROOT,
     continue_on_failure=False,
     verbose_output=False,
     evidence_dir=None,

@@ -9,6 +9,7 @@ Boundary: Read repository metadata and command plans; does not execute quality g
 # Imports
 # ============================================================================
 
+import ast
 import json
 import re
 import subprocess
@@ -16,9 +17,11 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -32,6 +35,8 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
+from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -46,8 +51,17 @@ _JUSTFILE_PATH = Path('justfile')
 _LINT_CONFIG_ROOT = Path('.config/lint')
 _CHECKS_ROOT = Path('scripts/checks')
 _RUN_ROOT = Path('scripts/run')
-_DEFAULT_OUTPUT_JSON = Path('var/reports/quality/quality_tooling_inventory.json')
-_DEFAULT_OUTPUT_MD = Path('docs/_generated/quality_tooling_inventory.md')
+_SCRIPTS_ROOT = Path('scripts')
+_DEFAULT_OUTPUT_JSON = Path(QUALITY_INVENTORY_OUTPUT_JSON)
+_DEFAULT_OUTPUT_MD = Path(QUALITY_INVENTORY_OUTPUT_MD)
+_DEPRECATED_ARTIFACT_PATHS = (
+    Path('docs/_generated/quality_tooling_inventory.host.md'),
+    Path('docs/_generated/quality_tooling_inventory.json'),
+)
+_PLACEHOLDER_PATHS = (
+    Path('docs/_static/.gitkeep'),
+    Path('docs/_templates/.gitkeep'),
+)
 
 _RECIPE_LINE_RE = re.compile(r'^([A-Za-z0-9][A-Za-z0-9_-]*)(?:\s+[^:]+)?:(?:\s+.*)?$')
 _QUALITY_RECIPE_TOKENS = (
@@ -87,6 +101,8 @@ _QUALITY_COMMAND_TOKENS = (
     'spectral',
     'gitleaks',
 )
+_SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
+_SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
 
 # ============================================================================
 # CLI
@@ -168,6 +184,14 @@ def _normalize_script_token(token: str) -> str:
     if cleaned.startswith('scripts.'):
         return cleaned.replace('.', '/') + '.py'
     return cleaned
+
+
+def _module_token_to_script_path(token: str) -> str:
+    """Convert a scripts.* module token into a repo-relative script path."""
+    normalized = _normalize_script_token(token)
+    if normalized.startswith('scripts/') and normalized.endswith('.py'):
+        return normalized
+    return ''
 
 
 def _extract_tool_token(command: Sequence[str]) -> str:
@@ -515,6 +539,96 @@ def _collect_lint_config_inventory(root: Path) -> Dict[str, object]:
     return {'file_count': len(files), 'files': files}
 
 
+def _extract_script_string_refs(value: str, known_paths: Set[str]) -> Set[str]:
+    """Extract script path references from a string literal."""
+    refs: Set[str] = set()
+    stripped = value.strip().replace('\\', '/')
+    if not stripped:
+        return refs
+    path_token = _module_token_to_script_path(stripped)
+    if path_token and path_token in known_paths:
+        refs.add(path_token)
+    normalized_path = _normalize_script_token(stripped)
+    if normalized_path in known_paths:
+        refs.add(normalized_path)
+    for token in _SCRIPT_MODULE_LITERAL_RE.finditer(stripped):
+        path_token = _module_token_to_script_path(token.group(0))
+        if path_token in known_paths:
+            refs.add(path_token)
+    for token in _SCRIPT_PATH_LITERAL_RE.finditer(stripped):
+        path_token = _normalize_script_token(token.group(0))
+        if path_token in known_paths:
+            refs.add(path_token)
+    return refs
+
+
+def _extract_script_refs_from_python(
+    path: Path,
+    *,
+    root: Path,
+    known_paths: Set[str],
+) -> List[str]:
+    """Extract referenced script modules/paths from a Python file."""
+    rel = path.relative_to(root).as_posix()
+    source = read_text(path, encoding='utf-8', errors='replace')
+    refs: Set[str] = set()
+
+    try:
+        tree = ast.parse(source, filename=rel)
+    except SyntaxError:
+        return []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                path_token = _module_token_to_script_path(alias.name)
+                if path_token in known_paths:
+                    refs.add(path_token)
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                base_token = _module_token_to_script_path(node.module)
+                if base_token in known_paths:
+                    refs.add(base_token)
+                if node.module.startswith('scripts.'):
+                    for alias in node.names:
+                        if alias.name == '*':
+                            continue
+                        joined = _module_token_to_script_path('{0}.{1}'.format(node.module, alias.name))
+                        if joined in known_paths:
+                            refs.add(joined)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            refs.update(_extract_script_string_refs(node.value, known_paths))
+    refs.discard(rel)
+    return sorted(refs)
+
+
+def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Dict[str, List[str]]:
+    """Build a static graph of script-to-script references across scripts/."""
+    known_paths = set(script_paths)
+    graph: Dict[str, List[str]] = {}
+    for rel in sorted(known_paths):
+        path = root / rel
+        if not path.is_file():
+            graph[rel] = []
+            continue
+        graph[rel] = _extract_script_refs_from_python(path, root=root, known_paths=known_paths)
+    return graph
+
+
+def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> Set[str]:
+    """Expand direct script references through the static script graph."""
+    covered = {seed for seed in seeds if seed in graph}
+    queue = list(covered)
+    while queue:
+        current = queue.pop()
+        for ref in graph.get(current, []):
+            if ref in covered:
+                continue
+            covered.add(ref)
+            queue.append(ref)
+    return covered | {seed for seed in seeds if seed not in graph}
+
+
 def _collect_script_inventory(
     root: Path,
     policy_inventory: Dict[str, object],
@@ -522,20 +636,20 @@ def _collect_script_inventory(
     justfile_inventory: Dict[str, object],
 ) -> Dict[str, object]:
     """Collect script coverage inventory for checks/run wrappers."""
-    check_scripts = sorted(
+    all_script_paths = sorted(
         (
             path.relative_to(root).as_posix()
-            for path in (root / _CHECKS_ROOT).glob('*.py')
+            for path in (root / _SCRIPTS_ROOT).rglob('*.py')
             if path.is_file()
         ),
         key=str.lower,
     )
+    check_scripts = sorted(
+        (path for path in all_script_paths if path.startswith('scripts/checks/check_')),
+        key=str.lower,
+    )
     run_scripts = sorted(
-        (
-            path.relative_to(root).as_posix()
-            for path in (root / _RUN_ROOT).glob('run_*.py')
-            if path.is_file()
-        ),
+        (path for path in all_script_paths if path.startswith('scripts/run/run_')),
         key=str.lower,
     )
     referenced = set()
@@ -564,12 +678,15 @@ def _collect_script_inventory(
             token = _normalize_script_token(token)
             if token.startswith('scripts/') and token.endswith('.py'):
                 referenced.add(token)
-    missing_checks = [path for path in check_scripts if path not in referenced]
-    missing_runs = [path for path in run_scripts if path not in referenced]
+    script_graph = _build_script_reference_graph(root, all_script_paths)
+    covered = _expand_script_references(referenced, script_graph)
+    missing_checks = [path for path in check_scripts if path not in covered]
+    missing_runs = [path for path in run_scripts if path not in covered]
     return {
         'check_script_count': len(check_scripts),
         'run_script_count': len(run_scripts),
-        'referenced_script_count': len(referenced),
+        'direct_referenced_script_count': len(referenced),
+        'covered_script_count': len(covered),
         'check_scripts': check_scripts,
         'run_scripts': run_scripts,
         'uncovered_check_scripts': missing_checks,
@@ -599,6 +716,10 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'lint_config_file_count': int(lint_config_inventory.get('file_count', 0)),
         'check_script_count': int(script_inventory.get('check_script_count', 0)),
         'run_script_count': int(script_inventory.get('run_script_count', 0)),
+        'direct_referenced_script_count': int(
+            script_inventory.get('direct_referenced_script_count', 0)
+        ),
+        'covered_script_count': int(script_inventory.get('covered_script_count', 0)),
         'uncovered_check_script_count': len(script_inventory.get('uncovered_check_scripts', [])),
         'uncovered_run_script_count': len(script_inventory.get('uncovered_run_scripts', [])),
     }
@@ -638,6 +759,8 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- just recipes (quality): {0}'.format(summary.get('just_recipe_count', 0)),
         '- just commands (quality): {0}'.format(summary.get('just_command_count', 0)),
         '- lint config files: {0}'.format(summary.get('lint_config_file_count', 0)),
+        '- direct-referenced scripts: {0}'.format(summary.get('direct_referenced_script_count', 0)),
+        '- transitively covered scripts: {0}'.format(summary.get('covered_script_count', 0)),
         '- uncovered check scripts: {0}'.format(summary.get('uncovered_check_script_count', 0)),
         '- uncovered run scripts: {0}'.format(summary.get('uncovered_run_script_count', 0)),
         '',
@@ -805,16 +928,81 @@ def _ensure_parent(path: Path) -> Path:
     return absolute
 
 
+def _resolve_artifact_path(path: Path, *, root: Path) -> Path:
+    """Resolve a possibly-relative artifact path against the repo root."""
+    return path if path.is_absolute() else (root / path)
+
+
+def _collect_side_artifact_issues(root: Path) -> List[str]:
+    """Return deprecated artifact and placeholder drift issues."""
+    issues: List[str] = []
+    for rel in _DEPRECATED_ARTIFACT_PATHS:
+        path = root / rel
+        if path.exists():
+            issues.append(f'deprecated_artifact_present:{rel.as_posix()}')
+    for rel in _PLACEHOLDER_PATHS:
+        path = root / rel
+        if not path.exists():
+            issues.append(f'missing_placeholder:{rel.as_posix()}')
+            continue
+        if path.stat().st_size > 0:
+            issues.append(f'placeholder_not_empty:{rel.as_posix()}')
+    return issues
+
+
+def _normalize_side_artifacts(root: Path) -> None:
+    """Remove deprecated artifacts and restore empty placeholder files."""
+    for rel in _DEPRECATED_ARTIFACT_PATHS:
+        path = root / rel
+        if path.exists():
+            path.unlink()
+    for rel in _PLACEHOLDER_PATHS:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_text(path, '', encoding='utf-8')
+
+
+def _collect_reserved_output_target_issues(
+    *,
+    output_json: Path,
+    output_md: Path,
+    root: Path,
+) -> List[str]:
+    """Reject output targets that overlap deprecated or placeholder artifact paths."""
+    reserved = {
+        rel.as_posix()
+        for rel in (
+            *_DEPRECATED_ARTIFACT_PATHS,
+            *_PLACEHOLDER_PATHS,
+        )
+    }
+    issues: List[str] = []
+    for label, candidate in (
+        ('output_json', output_json),
+        ('output_md', output_md),
+    ):
+        resolved = _resolve_artifact_path(candidate, root=root)
+        try:
+            rel = resolved.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if rel in reserved:
+            issues.append(f'reserved_output_target:{label}:{rel}')
+    return issues
+
+
 def _check_artifacts(
     *,
     payload: Dict[str, object],
     markdown: str,
     output_json: Path,
     output_md: Path,
+    root: Optional[Path] = None,
 ) -> int:
     """Check artifact drift without writing."""
-    json_path = output_json if output_json.is_absolute() else (repo_root() / output_json)
-    md_path = output_md if output_md.is_absolute() else (repo_root() / output_md)
+    active_root = repo_root() if root is None else root
+    json_path = _resolve_artifact_path(output_json, root=active_root)
+    md_path = _resolve_artifact_path(output_md, root=active_root)
     expected_json = _normalize_json_for_compare(payload)
     expected_md = _normalize_markdown_for_compare(markdown)
     current_json = ''
@@ -835,10 +1023,13 @@ def _check_artifacts(
         mismatches.append(json_path.as_posix())
     if current_md != expected_md:
         mismatches.append(md_path.as_posix())
-    if mismatches:
+    side_issues = _collect_side_artifact_issues(active_root)
+    if mismatches or side_issues:
         emit_line('Quality tooling inventory artifacts are out of date:')
         for path in mismatches:
             emit_line('- {0}'.format(path))
+        for issue in side_issues:
+            emit_line('- {0}'.format(issue))
         return 1
     emit_line('Quality tooling inventory artifacts are up to date.')
     return 0
@@ -850,17 +1041,32 @@ def _write_artifacts(
     markdown: str,
     output_json: Path,
     output_md: Path,
+    root: Optional[Path] = None,
 ) -> None:
     """Write inventory artifacts."""
-    json_path = _ensure_parent(output_json)
-    md_path = _ensure_parent(output_md)
+    active_root = repo_root() if root is None else root
+    json_path = _ensure_parent(output_json) if root is None else _resolve_artifact_path(output_json, root=active_root)
+    md_path = _ensure_parent(output_md) if root is None else _resolve_artifact_path(output_md, root=active_root)
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.parent.mkdir(parents=True, exist_ok=True)
     write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     write_text(md_path, markdown, encoding='utf-8')
+    _normalize_side_artifacts(active_root)
 
 
 def _run(args: SimpleNamespace) -> int:
     """Execute inventory generate/check workflow."""
     root = repo_root()
+    reserved_target_issues = _collect_reserved_output_target_issues(
+        output_json=args.output,
+        output_md=args.output_md,
+        root=root,
+    )
+    if reserved_target_issues:
+        emit_line('Quality tooling inventory output targets are invalid:')
+        for issue in reserved_target_issues:
+            emit_line('- {0}'.format(issue))
+        return 1
     payload = _build_payload(root)
     output_md = args.output_md if args.output_md.is_absolute() else (root / args.output_md)
     markdown = format_markdown(
@@ -874,12 +1080,14 @@ def _run(args: SimpleNamespace) -> int:
             markdown=markdown,
             output_json=args.output,
             output_md=args.output_md,
+            root=root,
         )
     _write_artifacts(
         payload=payload,
         markdown=markdown,
         output_json=args.output,
         output_md=args.output_md,
+        root=root,
     )
     emit_line(
         'Quality tooling inventory generated: json={0} md={1}'.format(args.output, args.output_md)

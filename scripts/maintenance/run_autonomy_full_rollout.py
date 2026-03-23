@@ -27,6 +27,9 @@ from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_FULL_ROLLOUT_REPOR
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 
 # ============================================================================
 # Config
@@ -41,9 +44,9 @@ _DEFAULTS = SimpleNamespace(
     runtime_matrix_max_attempts=3,
     runtime_matrix_retry_delay_seconds=8.0,
 )
-_AUTONOMY_PROJECT_NAME = 'di-effect-autonomy'
-_AUTONOMY_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
-_GITLAB_CI_LOCAL_HELPER_IMAGE = 'di-effect-autonomy-gate:local'
+_AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+_AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
+_GITLAB_CI_LOCAL_HELPER_IMAGE = AUTONOMY_GATE_IMAGE
 _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
 _AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS = '180'
 _PROFILE_SMOKE = 'smoke'

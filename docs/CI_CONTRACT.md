@@ -1,7 +1,7 @@
 # CI Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-23
 - **Reference map**: [Docs Index](README.md)
 
 ---
@@ -22,14 +22,17 @@ Execution steps and pass criteria are captured in `CI_EXECUTION_CHECKLIST.md`.
 
 ## Canonical Entrypoints
 
-- Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
-- Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
-- Local strict gate (hosted files must exist and match templates):
-  `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-- Task aliases (preferred): `just ci`, `just ci-fast`, `just ci-strict`
-- Local emulator entrypoints:
+- Preferred local gate aliases: `just ci`, `just ci-fast`, `just ci-strict`
+- Preferred local emulator aliases: `just act`, `just gitlab-ci-local`
+- Raw module entrypoints when task-runner aliases are unavailable:
+  - Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
+  - Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
+  - Local strict gate (hosted files must exist and match templates):
+    `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
   - GitHub Actions: `python -m scripts.run.run_act`
   - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
+- Docker gate compose/project defaults are resolved by `justfile` from
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`.
 
 Hosted template sync:
 

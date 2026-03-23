@@ -22,6 +22,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -41,7 +42,7 @@ app = typer.Typer(help='Run di-effect data platform golden path.', add_completio
 
 
 _DEFAULTS = SimpleNamespace(
-    artifacts_dir='var/artifacts/golden_path',
+    artifacts_dir=GOLDEN_PATH_ARTIFACTS_ROOT,
     run_id=None,
     clean=False,
     verbose_output=False,

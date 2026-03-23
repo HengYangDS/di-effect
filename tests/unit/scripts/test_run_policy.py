@@ -443,6 +443,9 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check test layout']['requires'] == ['tests']
     assert by_label['Check non-canonical artifact paths']['requires'] == ['markdown']
     assert by_label['Check script literals']['requires'] == ['text']
+    assert by_label['Check tool-stack drift']['requires'] == ['text']
+    assert by_label['Check Temporal runtime governance']['requires'] == ['text']
+    assert by_label['Check Temporal domain boundaries']['requires'] == ['text']
     assert by_label['Check opportunity discovery scope']['requires'] == [
         'packages',
         'scripts',
@@ -956,6 +959,7 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     non_semantic_step = by_label['Check non-semantic naming']
     package_metadata_step = by_label['Check package metadata policy tables']
     script_literals_step = by_label['Check script literals']
+    tool_stack_step = by_label['Check tool-stack drift']
     cross_platform_step = by_label['Check cross-platform compatibility']
     assert non_semantic_step['command'] == [
         run_policy.sys.executable,
@@ -981,6 +985,16 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     assert script_literals_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_script_literals.py',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+        'scripts/run/run_policy.py',
+    ]
+    assert tool_stack_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_tool_stack_drift.py',
         '--changed-only',
         '--base',
         'origin/main',

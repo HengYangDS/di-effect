@@ -34,6 +34,9 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.collaboration_artifact_defaults import (
+    MAINTENANCE_STYLE_OPPORTUNITIES_JSON,
+)
 from di_effect_tooling.repo.root import repo_root
 from scripts.checks import check_config_layout
 
@@ -43,7 +46,7 @@ from scripts.checks import check_config_layout
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SCOPE = ['.config/lint']
-DEFAULT_REPORT_JSON = Path('var/artifacts/maintenance/style_opportunities.json')
+DEFAULT_REPORT_JSON = Path(MAINTENANCE_STYLE_OPPORTUNITIES_JSON)
 INLINE_ARRAY_ISSUE_RE = re.compile(
     r'^(?P<path>.+?\.toml):(?P<line>\d+)\s+inline arrays with >=\s*(?P<min>\d+)\s+items must be multiline$'
 )

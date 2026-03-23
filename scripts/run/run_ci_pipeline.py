@@ -21,6 +21,9 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 
 # ============================================================================
@@ -32,9 +35,9 @@ VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
 DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
-DOCKER_GATE_SERVICE = 'gate-ci'
-DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
-DOCKER_GATE_COMPOSE_FILE = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+DOCKER_GATE_SERVICE = AUTONOMY_CI_GATE_SERVICE
+DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+DOCKER_GATE_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # CLI

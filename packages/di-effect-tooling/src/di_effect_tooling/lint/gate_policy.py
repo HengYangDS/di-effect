@@ -40,7 +40,9 @@ __all__ = [
     'QUALITY_ADVISORY_DIFF_COVERAGE_JSON',
     'QUALITY_ADVISORY_MODES',
     'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS',
+    'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS',
     'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS',
+    'QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS',
     'QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS',
     'QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS',
     'QUALITY_INVENTORY_COVERAGE_MODES',
@@ -188,7 +190,9 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
     global QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS  # noqa: PLW0603
     global QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS  # noqa: PLW0603
     global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS  # noqa: PLW0603
     global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS  # noqa: PLW0603
+    global QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS  # noqa: PLW0603
     global QUALITY_STRICT_AUDIT_MODES  # noqa: PLW0603
     global QUALITY_STRICT_MODES  # noqa: PLW0603
     global QUALITY_STRICT_WARN_ONLY  # noqa: PLW0603
@@ -291,9 +295,15 @@ def _apply_payload(payload: dict) -> None:  # noqa: PLR0915
         quality_inventory['coverage_allowed_uncovered_checks'],
         normalize_paths=True,
     )
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS = _as_string_tuple(
+        quality_inventory['coverage_allowed_uncovered_check_groups']
+    )
     QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS = _as_string_tuple(
         quality_inventory['coverage_allowed_uncovered_runs'],
         normalize_paths=True,
+    )
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS = _as_string_tuple(
+        quality_inventory['coverage_allowed_uncovered_run_groups']
     )
 
     strict_quality = payload['strict_quality']

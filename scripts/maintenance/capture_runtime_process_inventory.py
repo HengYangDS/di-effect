@@ -28,6 +28,9 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_REQUIRED_SERVICES
 
 # ============================================================================
 # Config
@@ -35,10 +38,10 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
-    compose_file='tools/autonomy/docker-compose.autonomy-dev.yml',
+    compose_file=AUTONOMY_COMPOSE_REL,
     env_file=TOOLS_ENV_LOCAL_REL,
-    project_name='di-effect-autonomy',
-    services='runtime,gate-dev,gate-ci,gate-docs,gate-security',
+    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
+    services=','.join(AUTONOMY_REQUIRED_SERVICES),
     report_path=AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON,
     docker_timeout_seconds=30,
     max_processes_per_service=200,

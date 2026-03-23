@@ -27,10 +27,10 @@ docs_output_path = "docs/_generated/governance_mapping.md"
 
 [quality_inventory]
 # Inventory source/history and expected coverage thresholds.
-inventory_json_path = "docs/_generated/quality_tooling_inventory.json"
+inventory_json_path = "var/reports/quality/quality_tooling_inventory.json"
 history_path = "var/reports/governance/quality-tooling-history.jsonl"
-expected_max_uncovered_checks = 3
-expected_max_uncovered_runs = 21
+expected_max_uncovered_checks = 1
+expected_max_uncovered_runs = 0
 
 [scorecard]
 # Scorecard outputs and weighted scoring model (weights should sum to 100).

@@ -18,6 +18,10 @@ def test_defaults_are_loaded():
         'section_governance.toml'
     )
     assert governance_reporting_policy.SECTION_GOVERNANCE_HOTSPOT_LIMIT >= 1
+    assert (
+        governance_reporting_policy.GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
+        == 'var/reports/quality/quality_tooling_inventory.json'
+    )
     assert governance_reporting_policy.GOVERNANCE_SCORECARD_MINIMUM_SCORE >= 1
 
 
@@ -41,7 +45,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'docs_output_path = "docs/_generated/custom_mapping.md"',
                 '',
                 '[quality_inventory]',
-                'inventory_json_path = "docs/_generated/custom_quality_inventory.json"',
+                'inventory_json_path = "var/reports/custom/quality_inventory.json"',
                 'history_path = "var/reports/custom/quality_history.jsonl"',
                 'expected_max_uncovered_checks = 4',
                 'expected_max_uncovered_runs = 22',
@@ -73,7 +77,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH == 'docs/_generated/custom_mapping.md'
         assert (
             module.GOVERNANCE_QUALITY_INVENTORY_JSON_PATH
-            == 'docs/_generated/custom_quality_inventory.json'
+            == 'var/reports/custom/quality_inventory.json'
         )
         assert (
             module.GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH

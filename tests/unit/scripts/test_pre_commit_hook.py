@@ -9,6 +9,9 @@ import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -67,3 +70,8 @@ def test_has_unstaged_overlap_ignores_disjoint_paths():
     )
 
     assert result is False
+
+
+def test_hook_uses_shared_tool_stack_defaults():
+    assert pre_commit_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
+    assert pre_commit_hook.DOCKER_GATE_COMPOSE_RELATIVE == Path(AUTONOMY_COMPOSE_REL)

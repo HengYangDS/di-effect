@@ -34,6 +34,8 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_REL
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
 
 # ============================================================================
@@ -58,9 +60,9 @@ _DEFAULT_REQUIRED_SERVICES = (
 
 _DEFAULTS = SimpleNamespace(
     action='status',
-    compose_file='tools/autonomy/docker-compose.temporal.yml',
+    compose_file=TEMPORAL_COMPOSE_REL,
     env_file=TOOLS_ENV_LOCAL_REL,
-    project_name='di-effect-temporal',
+    project_name=TEMPORAL_COMPOSE_PROJECT_NAME,
     required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
     report_path=AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
     dispatch_report_path=AUTONOMY_TEMPORAL_DISPATCH_NDJSON,

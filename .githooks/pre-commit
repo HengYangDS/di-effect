@@ -14,7 +14,6 @@ import time
 from contextlib import contextmanager
 from datetime import datetime
 from datetime import timezone
-from importlib import util
 from pathlib import Path
 from typing import Dict
 from typing import Iterator
@@ -28,6 +27,8 @@ from _hook_steps import build_hook_step as _build_hook_step
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 
 # ============================================================================
 # Config
@@ -38,8 +39,8 @@ DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 FORCE_ROOT_ARTIFACT_CHECK_ENV = 'DI_EFFECT_FORCE_ROOT_ARTIFACT_CHECK'
 ROOT_ARTIFACT_CHECK_TTL_ENV = 'DI_EFFECT_ROOT_ARTIFACT_CHECK_TTL_SECONDS'
 DOCKER_GATE_SERVICE = 'gate-dev'
-DOCKER_GATE_PROJECT_NAME = 'di-effect-autonomy'
-DOCKER_GATE_COMPOSE_RELATIVE = Path('tools/autonomy/docker-compose.autonomy-dev.yml')
+DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
+DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit-root-artifacts.ok')
 DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6

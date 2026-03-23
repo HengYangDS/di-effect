@@ -98,6 +98,18 @@ def _as_positive_int(raw: object) -> int:
     return value
 
 
+def _as_nonneg_int(raw: object) -> int:
+    if isinstance(raw, int):
+        value = raw
+    elif isinstance(raw, str):
+        value = int(raw.strip())
+    else:
+        raise TypeError(f'Expected int-like value, got {type(raw).__name__}')
+    if value < 0:
+        raise ValueError(f'Expected non-negative int, got {value}')
+    return value
+
+
 def _normalize_weight(raw: object) -> int:
     value = _as_positive_int(raw)
     return _WEIGHT_MAX if value > _WEIGHT_MAX else value
@@ -142,10 +154,10 @@ def _apply_payload(payload: dict) -> None:
     quality_inventory = payload['quality_inventory']
     GOVERNANCE_QUALITY_INVENTORY_JSON_PATH = _as_rel_path(quality_inventory['inventory_json_path'])
     GOVERNANCE_QUALITY_INVENTORY_HISTORY_PATH = _as_rel_path(quality_inventory['history_path'])
-    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS = _as_positive_int(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_CHECKS = _as_nonneg_int(
         quality_inventory['expected_max_uncovered_checks']
     )
-    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS = _as_positive_int(
+    GOVERNANCE_QUALITY_INVENTORY_EXPECTED_MAX_UNCOVERED_RUNS = _as_nonneg_int(
         quality_inventory['expected_max_uncovered_runs']
     )
 

@@ -25,6 +25,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.root import repo_root
@@ -35,7 +36,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_HANDOFF_ROOT = Path('var/reports/codex_session_handoffs')
-DEFAULT_OUTPUT_JSON = Path('var/artifacts/handoffs/recovery_contract.json')
+DEFAULT_OUTPUT_JSON = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
 SCHEMA_VERSION = 1
 
 REQUIRED_FILES = (

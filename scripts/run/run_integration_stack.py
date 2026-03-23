@@ -23,7 +23,9 @@ from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
 
@@ -45,7 +47,7 @@ app = typer.Typer(help='Manage integration docker compose stack.', add_completio
 _DEFAULTS = SimpleNamespace(
     action=None,
     env_file=None,
-    compose_file='tools/integration/docker-compose.integration.yml',
+    compose_file=INTEGRATION_COMPOSE_REL,
     profile='',
     parallel_limit='1',
     tail='200',
@@ -127,7 +129,7 @@ def run(  # noqa: PLR0913 - CLI options surface
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
 
     root = repo_root()
-    compose_file = Path(args.compose_file).resolve()
+    compose_file = resolve_repo_path(root, str(args.compose_file))
     profiles = parse_profiles(args.profile)
 
     env = dict(os.environ)

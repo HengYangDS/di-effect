@@ -64,7 +64,7 @@ services:
 
   mssql:
     container_name: di-effect-integration-mssql
-    image: ${MSSQL_IMAGE:-mcr.microsoft.com/mssql/server:2022-latest}
+    image: ${MSSQL_IMAGE}
     profiles:
     - heavy
     environment:
@@ -72,7 +72,7 @@ services:
       MSSQL_SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
       SA_PASSWORD: ${DI_EFFECT_IT_MSSQL_SA_PASSWORD}
       MSSQL_PID: Developer
-      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB}
     ports:
     - 1433:1433
     healthcheck:
@@ -87,7 +87,7 @@ services:
       retries: 30
       start_period: 30s
     volumes:
-    - ${MSSQL_DATA_DIR:-mssql_data}:/var/opt/mssql
+    - ${MSSQL_DATA_DIR}:/var/opt/mssql
     networks:
     - tools_default
 

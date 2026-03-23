@@ -40,7 +40,9 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.e2e_artifact_defaults import E2E_AIRFLOW_ARTIFACTS_DIR
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AIRFLOW_COMPOSE_REL
 
 # ============================================================================
 # Config
@@ -64,7 +66,7 @@ DATE_ONLY_LEN = 10
 _DEFAULTS = SimpleNamespace(
     action=None,
     dag_id=None,
-    compose_file='tools/airflow/docker-compose.airflow.yml',
+    compose_file=AIRFLOW_COMPOSE_REL,
     db_path='var/tools/airflow/airflow.db',
     db_url='',
     logs_dir='var/tools/airflow/logs',
@@ -78,7 +80,7 @@ _DEFAULTS = SimpleNamespace(
     wait_timeout='900',
     wait_interval='5',
     check_artifacts=False,
-    artifacts_dir='var/artifacts/e2e/airflow',
+    artifacts_dir=E2E_AIRFLOW_ARTIFACTS_DIR,
     artifacts_files='',
     artifacts_mode='all',
     dry_run=False,

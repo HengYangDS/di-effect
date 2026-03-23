@@ -28,8 +28,15 @@ Migration note (2026-03-17):
 ## Env
 
 - Tool stacks read from `.config/env/tools/.env.tools.local` (copy from `.env.tools.example`).
-- `.config/env/tools/.env.tools.example` is the SSOT for compose env keys:
-  every `${VAR}` used by `tools/**/docker-compose*.yml|yaml` must be declared there.
+- `.config/env/tools/.env.tools.example` is the SSOT for tool env defaults and direct env keys:
+  every `${VAR}` used by `tools/**/docker-compose*.yml|yaml` and direct env consumers such as
+  `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml` must be declared there.
+- Compose paths, compose project names, and shared runtime image tags belong in
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`. `justfile`,
+  hooks, and scripts should read them from there instead of repeating literals.
+- Do not inline defaults in governed tool configs (`${VAR:-default}` / `env_var('VAR', 'default')`).
+  If a container needs a different runtime-only alias than the host default, inject that alias in
+  compose explicitly instead of adding a second tracked default source.
 - Keep `.env.tools.local` key order aligned via
   `python -m scripts.maintenance.sync_tools_env_local --apply`.
 
@@ -43,14 +50,20 @@ Migration note (2026-03-17):
 
 ## Layout
 
-### Runtime Control Plane
+Layout order follows the same capability-domain SSOT as
+`di_effect_tooling.repo.env.TOOLS_ENV_SECTION_ORDER`: keep neighboring capabilities adjacent.
+
+### Runtime Foundations
 
 - `tools/agentic/`: OpenSpec runtime stack; state in `var/tools/agentic/`.
 - `tools/autonomy/`: Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
 - `tools/mcp/`: MCP server templates/examples and install docs; runtime state in `var/tools/mcp/`.
-- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
-  `var/tools/youtrack/`.
+
+### Shared Integrations
+
+- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
+  `var/tools/integration/`.
 
 ### DAG / Scheduler Tools
 
@@ -59,10 +72,7 @@ Migration note (2026-03-17):
 - `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.
 - `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
 
-### Data Platform
-
-- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
-  `var/tools/integration/`.
+### Data and Metadata
 - `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
 - `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`
@@ -74,6 +84,11 @@ Migration note (2026-03-17):
 
 - `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
 - `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
+
+### Work-Tracking Coordination
+
+- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
+  `var/tools/youtrack/`.
 
 ### Supporting Tooling
 

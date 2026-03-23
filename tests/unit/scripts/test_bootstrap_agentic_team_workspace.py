@@ -81,15 +81,15 @@ def test_load_role_matrix_template_uses_default_when_missing(tmp_path):
     payload = module._load_role_matrix_template(tmp_path / 'missing.json')  # noqa: SLF001
     assert isinstance(payload, dict)
     assert 'roles' in payload
-    assert 'pm' in payload['roles']
+    assert 'spec' in payload['roles']
 
 
 def test_apply_role_matrix_provider_overrides_rewrites_tracking_tokens():
     payload = {
         'defaults': {'mcp_server_sets': {'coordination': ['work-tracking', 'memory']}},
         'roles': {
-            'pm': {'required_mcp_servers': ['youtrack', 'di-effect-runbook']},
-            'dev': {'required_mcp_servers': ['gitlab', 'filesystem']},
+            'spec': {'required_mcp_servers': ['youtrack', 'di-effect-runbook']},
+            'build': {'required_mcp_servers': ['gitlab', 'filesystem']},
         },
     }
     rendered = module._apply_role_matrix_provider_overrides(  # noqa: SLF001
@@ -97,8 +97,8 @@ def test_apply_role_matrix_provider_overrides_rewrites_tracking_tokens():
         work_server='gitlab',
     )
     assert rendered['defaults']['mcp_server_sets']['coordination'] == ['gitlab', 'memory']
-    assert rendered['roles']['pm']['required_mcp_servers'] == ['gitlab', 'di-effect-runbook']
-    assert rendered['roles']['dev']['required_mcp_servers'] == ['gitlab', 'filesystem']
+    assert rendered['roles']['spec']['required_mcp_servers'] == ['gitlab', 'di-effect-runbook']
+    assert rendered['roles']['build']['required_mcp_servers'] == ['gitlab', 'filesystem']
 
 
 def test_resolve_skill_install_root_prefers_explicit_dest(tmp_path):

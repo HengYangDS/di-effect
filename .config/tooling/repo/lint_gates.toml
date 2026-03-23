@@ -85,40 +85,21 @@ bandit_modes = ["scheduled"]
 pip_audit_modes = ["scheduled"]
 
 [quality_inventory]
-output_json = "docs/_generated/quality_tooling_inventory.json"
+output_json = "var/reports/quality/quality_tooling_inventory.json"
 output_md = "docs/_generated/quality_tooling_inventory.md"
 policy_modes = ["full", "scheduled"]
 coverage_modes = ["scheduled"]
-coverage_max_uncovered_checks = 3
-coverage_max_uncovered_runs = 21
+# Keep the remaining exception surface explicit and minimal.
+coverage_max_uncovered_checks = 1
+coverage_max_uncovered_runs = 0
+# Direct check-script exception kept explicit because it is invoked via
+# section-governance orchestration rather than as a standalone policy step.
 coverage_allowed_uncovered_checks = [
-  "scripts/checks/check_commit_messages.py",
-  "scripts/checks/check_diff_coverage.py",
   "scripts/checks/check_section_headers.py",
 ]
-coverage_allowed_uncovered_runs = [
-  "scripts/run/run_agentic_mermaid_ci_gate.py",
-  "scripts/run/run_agentic_mermaid_pipeline.py",
-  "scripts/run/run_architecture_graphs.py",
-  "scripts/run/run_benchmarks.py",
-  "scripts/run/run_daily_snapshots.py",
-  "scripts/run/run_data_platform_golden_path.py",
-  "scripts/run/run_diagram_design_workflow.py",
-  "scripts/run/run_docos_rollout.py",
-  "scripts/run/run_grimp.py",
-  "scripts/run/run_ide_apply.py",
-  "scripts/run/run_integration_stack.py",
-  "scripts/run/run_integration_suite.py",
-  "scripts/run/run_mcp_inspector.py",
-  "scripts/run/run_mermaid_layout_compare.py",
-  "scripts/run/run_mermaid_render.py",
-  "scripts/run/run_mutation_tests.py",
-  "scripts/run/run_public_api_inventory.py",
-  "scripts/run/run_pyan.py",
-  "scripts/run/run_pydeps.py",
-  "scripts/run/run_pyreverse.py",
-  "scripts/run/run_wsgi_service.py",
-]
+coverage_allowed_uncovered_check_groups = []
+coverage_allowed_uncovered_runs = []
+coverage_allowed_uncovered_run_groups = []
 
 [strict_quality]
 modes = ["scheduled"]

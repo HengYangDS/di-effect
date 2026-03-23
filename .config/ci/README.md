@@ -1,8 +1,8 @@
 # CI/CD Templates
 
 CI templates for policy, tests, and compatibility gates. The repository keeps these as source
-artifacts and defaults to local CI execution (`python -m scripts.run.run_ci_pipeline --mode full`,
-or `just ci` when task runners are available).
+artifacts and defaults to local CI execution (`just ci`, or
+`python -m scripts.run.run_ci_pipeline --mode full` when task runners are unavailable).
 
 ## Role
 
@@ -43,6 +43,11 @@ or `just ci` when task runners are available).
 
 - Task-runner aliases (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
 
+- Docker gate compose/project defaults are resolved by `justfile` from
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`; prefer `just`
+  commands or `just docker-gate-exec ...` over raw
+  `docker compose --project-name ... -f tools/...` command copies.
+
 - Local full gate with automatic cross-platform safe fixes:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform`
 
@@ -69,50 +74,51 @@ or `just ci` when task runners are available).
 - Local full gate with proactive docs opportunity scan:
   `python -m scripts.run.run_ci_pipeline --mode full --auto-optimize-docs`
 
-- GitHub Actions local emulator (Docker gate):
+- GitHub Actions local emulator (preferred):
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_act
+  just act
   ```
 
-- GitLab local emulator (Docker gate):
+- GitLab local emulator (preferred):
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_gitlab_ci_local
+  just gitlab-ci-local
   ```
 
-- Unified emulator entrypoint (Docker gate):
+- Unified emulator entrypoints (preferred):
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_ci_emulators --mode check|github|gitlab|both
+  just ci-emulators-check
+  just ci-emulators
+  just ci-emulators-github
+  just ci-emulators-gitlab
   ```
 
-- Local GitHub emulator compatibility matrix lane (py36-py313, Docker gate):
+- Local GitHub emulator compatibility matrix lane (py36-py313):
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_ci_emulators --mode github \
-    --act-workflow .config/ci/act.local.matrix.yml
+  just ci-emulators-github-matrix
   ```
 
-- Local GitLab emulator compatibility matrix lane (py36-py313, Docker gate):
+- Local GitLab emulator compatibility matrix lane (py36-py313):
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_ci_emulators --mode gitlab \
-    --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  just ci-emulators-gitlab-matrix
   ```
 
-- Run both local matrix lanes (Docker gate):
+- Run both local matrix lanes:
 
   ```bash
-  docker compose --project-name di-effect-autonomy -f tools/autonomy/docker-compose.autonomy-dev.yml exec -T \
-    gate-ci python -m scripts.run.run_ci_emulators --mode both \
-    --act-workflow .config/ci/act.local.matrix.yml \
-    --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  just ci-emulators-matrix
+  ```
+
+- Advanced Docker-gate escape hatches without reintroducing compose literals:
+
+  ```bash
+  just act-args args="--list"
+  just gitlab-ci-local-args args="--list"
+  just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"
   ```
 
 - Host execution for emulator scripts is break-glass only: set

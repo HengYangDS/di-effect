@@ -21,6 +21,8 @@ from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 
 # ============================================================================
 # Config
@@ -30,8 +32,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 VALID_MODES = frozenset({'list', 'prune'})
 _DEFAULTS = SimpleNamespace(
     mode='prune',
-    project_name='di-effect-autonomy',
-    runtime_image='di-effect-autonomy-gate:local',
+    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
+    runtime_image=AUTONOMY_GATE_IMAGE,
     fail_on_error=False,
 )
 

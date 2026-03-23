@@ -32,6 +32,11 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_AUX_SERVICES
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_REQUIRED_SERVICES
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_RUNTIME_SERVICE
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
 from scripts.maintenance import manage_autonomy_service
 
@@ -43,16 +48,16 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'reap-orphans'}
 VALID_ACTIONS = frozenset(_CORE_ACTIONS)
 VALID_RUNTIMES = frozenset({'auto', 'docker'})
-_DEFAULT_GATE_SERVICES = ('gate-dev', 'gate-ci', 'gate-docs', 'gate-security')
-_DEFAULT_REQUIRED_SERVICES = ('runtime', *_DEFAULT_GATE_SERVICES)
+_DEFAULT_GATE_SERVICES = AUTONOMY_GATE_AUX_SERVICES
+_DEFAULT_REQUIRED_SERVICES = AUTONOMY_REQUIRED_SERVICES
 
 _DEFAULTS = SimpleNamespace(
     action='status',
     runtime='auto',
-    compose_file='tools/autonomy/docker-compose.autonomy-dev.yml',
+    compose_file=AUTONOMY_COMPOSE_REL,
     env_file=TOOLS_ENV_LOCAL_REL,
-    project_name='di-effect-autonomy',
-    service_name='runtime',
+    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
+    service_name=AUTONOMY_RUNTIME_SERVICE,
     required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
     report_path=AUTONOMY_RUNTIME_REPORT_JSON,
     state_path='var/tools/autonomy/runtime/runtime_state.json',

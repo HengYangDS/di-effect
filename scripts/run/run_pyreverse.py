@@ -18,6 +18,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.diagrams_artifact_defaults import DIAGRAMS_PYREVERSE_DIR
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -28,7 +29,7 @@ from di_effect_tooling.workflow.steps import run_labeled_command
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyreverse'
+DEFAULT_OUTPUT = SCRIPT_ROOT / Path(DIAGRAMS_PYREVERSE_DIR)
 
 # ============================================================================
 # CLI

@@ -148,6 +148,69 @@ def test_render_markdown_contains_key_sections():
     assert '`scripts/checks/check_doc_size.py`' in markdown
 
 
+def test_collect_script_inventory_expands_transitive_script_references(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'checks').mkdir(parents=True, exist_ok=True)
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'checks' / 'check_leaf.py').write_text(
+        '"""leaf"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'checks' / 'helper_module.py').write_text(
+        '"""helper"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'checks' / 'check_lonely.py').write_text(
+        '"""lonely"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_parent.py').write_text(
+        '\n'.join(
+            [
+                'from scripts.run.helper_plan import build_plan',
+                '',
+                'def main() -> int:',
+                '    return 0',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'helper_plan.py').write_text(
+        '\n'.join(
+            [
+                'LEAF = "scripts.checks.check_leaf"',
+                '',
+                'def build_plan() -> list[str]:',
+                '    return [LEAF]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={
+            'steps': [
+                {
+                    'script_paths': ['scripts/run/run_parent.py'],
+                }
+            ]
+        },
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['check_script_count'] == 2
+    assert inventory['run_script_count'] == 1
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] >= 3
+    assert inventory['uncovered_check_scripts'] == ['scripts/checks/check_lonely.py']
+    assert inventory['uncovered_run_scripts'] == []
+
+
 def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
     payload = {
         'generated_at_utc': '2026-03-05T00:00:00+00:00',
@@ -161,6 +224,8 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
     markdown = module._render_markdown(payload)  # noqa: SLF001
     output_json = tmp_path / 'quality.json'
     output_md = tmp_path / 'quality.md'
+    placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
+    placeholder_templates = tmp_path / 'docs' / '_templates' / '.gitkeep'
 
     # Missing outputs should be treated as drift.
     assert (
@@ -169,10 +234,15 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
             markdown=markdown,
             output_json=output_json,
             output_md=output_md,
+            root=tmp_path,
         )
         == 1
     )
 
+    placeholder_static.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_static.write_text('', encoding='utf-8')
+    placeholder_templates.write_text('', encoding='utf-8')
     output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     output_md.write_text(markdown, encoding='utf-8')
     assert (
@@ -181,6 +251,102 @@ def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
             markdown=markdown,
             output_json=output_json,
             output_md=output_md,
+            root=tmp_path,
         )
         == 0
     )
+
+
+def test_check_artifacts_detects_side_artifact_drift(tmp_path: Path):
+    payload = {
+        'generated_at_utc': '2026-03-05T00:00:00+00:00',
+        'summary': {'policy_step_count': 0},
+        'policy': {'mode_summaries': [], 'steps': []},
+        'pre_commit': {'hooks': []},
+        'justfile': {'recipes': []},
+        'lint_configs': {'files': []},
+        'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
+    }
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = tmp_path / 'quality.json'
+    output_md = tmp_path / 'quality.md'
+    output_json.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    output_md.write_text(markdown, encoding='utf-8')
+
+    deprecated_json = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.json'
+    deprecated_host = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.host.md'
+    placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
+    placeholder_templates = tmp_path / 'docs' / '_templates' / '.gitkeep'
+
+    deprecated_json.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_static.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
+    deprecated_json.write_text('{}\n', encoding='utf-8')
+    deprecated_host.write_text('# legacy\n', encoding='utf-8')
+    placeholder_static.write_text('not empty\n', encoding='utf-8')
+    placeholder_templates.write_text('', encoding='utf-8')
+
+    assert (
+        module._check_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=output_json,
+            output_md=output_md,
+            root=tmp_path,
+        )
+        == 1
+    )
+
+
+def test_write_artifacts_normalizes_side_artifacts(tmp_path: Path):
+    payload = {
+        'generated_at_utc': '2026-03-05T00:00:00+00:00',
+        'summary': {'policy_step_count': 0},
+        'policy': {'mode_summaries': [], 'steps': []},
+        'pre_commit': {'hooks': []},
+        'justfile': {'recipes': []},
+        'lint_configs': {'files': []},
+        'script_coverage': {'uncovered_check_scripts': [], 'uncovered_run_scripts': []},
+    }
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    output_json = Path('var/reports/quality/quality_tooling_inventory.json')
+    output_md = Path('docs/_generated/quality_tooling_inventory.md')
+
+    deprecated_json = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.json'
+    deprecated_host = tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.host.md'
+    placeholder_static = tmp_path / 'docs' / '_static' / '.gitkeep'
+    placeholder_templates = tmp_path / 'docs' / '_templates' / '.gitkeep'
+
+    deprecated_json.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_static.parent.mkdir(parents=True, exist_ok=True)
+    placeholder_templates.parent.mkdir(parents=True, exist_ok=True)
+    deprecated_json.write_text('{}\n', encoding='utf-8')
+    deprecated_host.write_text('# legacy\n', encoding='utf-8')
+    placeholder_static.write_text('not empty\n', encoding='utf-8')
+    placeholder_templates.write_text('also not empty\n', encoding='utf-8')
+
+    module._write_artifacts(  # noqa: SLF001
+        payload=payload,
+        markdown=markdown,
+        output_json=output_json,
+        output_md=output_md,
+        root=tmp_path,
+    )
+
+    assert (
+        tmp_path / 'var' / 'reports' / 'quality' / 'quality_tooling_inventory.json'
+    ).exists()
+    assert (tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.md').exists()
+    assert deprecated_json.exists() is False
+    assert deprecated_host.exists() is False
+    assert placeholder_static.read_text(encoding='utf-8') == ''
+    assert placeholder_templates.read_text(encoding='utf-8') == ''
+
+
+def test_collect_reserved_output_target_issues_flags_deprecated_paths(tmp_path: Path):
+    issues = module._collect_reserved_output_target_issues(  # noqa: SLF001
+        output_json=Path('docs/_generated/quality_tooling_inventory.json'),
+        output_md=Path('docs/_generated/quality_tooling_inventory.md'),
+        root=tmp_path,
+    )
+    assert issues == ['reserved_output_target:output_json:docs/_generated/quality_tooling_inventory.json']

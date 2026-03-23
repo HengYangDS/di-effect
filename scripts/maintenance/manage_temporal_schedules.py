@@ -31,6 +31,7 @@ from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
 
 try:  # pragma: no cover - runtime dependency
@@ -82,7 +83,7 @@ _DEFAULTS = SimpleNamespace(
     namespace='di-effect',
     task_queue='di-effect-command',
     workflow_name=_DEFAULT_WORKFLOW_TEMPLATE,
-    schedule_prefix='di-effect-autonomy',
+    schedule_prefix=AUTONOMY_COMPOSE_PROJECT_NAME,
     temporal_jobs=','.join(DEFAULT_ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
     profile='daily',
     cycle_stage='full',

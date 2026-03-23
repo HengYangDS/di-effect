@@ -22,6 +22,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.diagrams_artifact_defaults import DIAGRAMS_PYAN_CALL_GRAPH_DOT
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_file
 
@@ -30,7 +31,7 @@ from di_effect_tooling.repo.paths.output import ensure_output_file
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'pyan' / 'call-graph.dot'
+DEFAULT_OUTPUT = SCRIPT_ROOT / Path(DIAGRAMS_PYAN_CALL_GRAPH_DOT)
 
 _SKIP_PARTS = DEFAULT_SKIP_PARTS
 

@@ -19,7 +19,7 @@ services:
       dockerfile: tools/agentic/Dockerfile
       target: agentic-openspec
       args:
-        OPENSPEC_VERSION: ${DI_EFFECT_AGENTIC_OPENSPEC_VERSION:-1.2.0}
+        OPENSPEC_VERSION: ${DI_EFFECT_AGENTIC_OPENSPEC_VERSION}
     command: ["sleep", "infinity"]
     healthcheck:
       test:

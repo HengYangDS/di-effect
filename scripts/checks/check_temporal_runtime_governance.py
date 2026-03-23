@@ -16,6 +16,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 
 # ============================================================================
 # Config
@@ -28,8 +29,6 @@ _SCAN_PATHS_EXTRA: Sequence[str] = ('justfile',)
 _SCAN_EXCLUDE_PREFIXES: Sequence[str] = ('var/', 'openspec/changes/', '.git/', '__pycache__/')
 _SCAN_EXCLUDE_PATHS: Sequence[str] = (
     'docs/_generated/quality_tooling_inventory.md',
-    'docs/_generated/quality_tooling_inventory.host.md',
-    'docs/_generated/quality_tooling_inventory.json',
     'scripts/checks/check_temporal_runtime_governance.py',
     'tests/unit/scripts/test_check_temporal_runtime_governance.py',
 )
@@ -57,7 +56,7 @@ _FORBIDDEN_TOKENS: Sequence[str] = (
 
 _TOKEN_ALLOWLIST: Dict[str, Set[str]] = {}
 
-_AUTONOMY_COMPOSE_PATH = 'tools/autonomy/docker-compose.autonomy-dev.yml'
+_AUTONOMY_COMPOSE_PATH = AUTONOMY_COMPOSE_REL
 _AUTONOMY_HEALTHCHECK_REQUIRED = 'scripts.maintenance.manage_temporal_schedules doctor'
 _AUTONOMY_HEALTHCHECK_FORBIDDEN = 'scripts.maintenance.manage_local_scheduler'
 

@@ -14,6 +14,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import AGENTIC_COMPOSE_REL
 
 # ============================================================================
 # Config
@@ -22,7 +23,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 REQUIRED_FILES = (
-    'tools/agentic/docker-compose.agentic-tools.yml',
+    AGENTIC_COMPOSE_REL,
     'tools/agentic/README.md',
     'tools/agentic/Dockerfile',
     'docs/ssot/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
@@ -142,35 +143,39 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
                     'tools/agentic/Dockerfile contains forbidden token: {0}'.format(token)
                 )
 
-    compose_path = root / 'tools/agentic/docker-compose.agentic-tools.yml'
+    compose_path = root / AGENTIC_COMPOSE_REL
     if compose_path.is_file():
         compose_text = read_text(compose_path, encoding='utf-8-sig')
         compose_services = set(_extract_compose_services(compose_text))
         missing_compose_services = sorted(set(REQUIRED_COMPOSE_SERVICES) - compose_services)
         for service in missing_compose_services:
             issues.append(
-                'tools/agentic/docker-compose.agentic-tools.yml missing required service: {0}'.format(
+                '{0} missing required service: {1}'.format(
+                    AGENTIC_COMPOSE_REL,
                     service
                 )
             )
         unexpected_compose_services = sorted(compose_services - set(REQUIRED_COMPOSE_SERVICES))
         for service in unexpected_compose_services:
             issues.append(
-                'tools/agentic/docker-compose.agentic-tools.yml contains unexpected service: {0}'.format(
+                '{0} contains unexpected service: {1}'.format(
+                    AGENTIC_COMPOSE_REL,
                     service
                 )
             )
         for token in REQUIRED_COMPOSE_TOKENS:
             if token not in compose_text:
                 issues.append(
-                    'tools/agentic/docker-compose.agentic-tools.yml missing token: {0}'.format(
+                    '{0} missing token: {1}'.format(
+                        AGENTIC_COMPOSE_REL,
                         token
                     )
                 )
         for token in FORBIDDEN_COMPOSE_TOKENS:
             if token in compose_text:
                 issues.append(
-                    'tools/agentic/docker-compose.agentic-tools.yml contains forbidden token: {0}'.format(
+                    '{0} contains forbidden token: {1}'.format(
+                        AGENTIC_COMPOSE_REL,
                         token
                     )
                 )

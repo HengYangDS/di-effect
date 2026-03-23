@@ -28,6 +28,7 @@ LEGACY_PATH_MARKERS = (
 SCAN_GLOBS = (
     'docs/**/*.md',
     'openspec/**/*.md',
+    'scripts/**/*.md',
     '.config/ci/**/*.md',
     '.config/ci/**/*.yml',
     '.config/ci/**/*.yaml',

@@ -20,6 +20,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.diagrams_artifact_defaults import DIAGRAMS_GRIMP_IMPORT_GRAPH_JSON
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -29,7 +30,7 @@ from di_effect_tooling.repo.paths.output import ensure_output_file
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'grimp' / 'import-graph.json'
+DEFAULT_OUTPUT = SCRIPT_ROOT / Path(DIAGRAMS_GRIMP_IMPORT_GRAPH_JSON)
 DEFAULT_CACHE_DIR = SCRIPT_ROOT / 'var' / 'cache' / 'grimp'
 
 # ============================================================================

@@ -30,7 +30,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import ensure_duckdb_path
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL
 from di_effect_tooling.workflow.evidence import make_evidence_execute
 from di_effect_tooling.workflow.steps import run_labeled_command
 
@@ -42,7 +44,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 _DEFAULTS = SimpleNamespace(
     env_file=None,
-    compose_file='tools/integration/docker-compose.integration.yml',
+    compose_file=INTEGRATION_COMPOSE_REL,
     profile='heavy',
     parallel_limit='1',
     no_docker=False,
@@ -161,7 +163,7 @@ def run(  # noqa: PLR0913
         )
 
     profiles = parse_profiles(args.profile)
-    compose_file = Path(args.compose_file).resolve()
+    compose_file = resolve_repo_path(root, str(args.compose_file))
     execute = make_evidence_execute(evidence)
 
     if not args.no_docker:

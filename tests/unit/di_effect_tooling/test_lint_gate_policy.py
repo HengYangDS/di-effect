@@ -17,10 +17,12 @@ def test_defaults_are_loaded():
     assert 'docs' in gate_policy.DOC_CHECKS_CODESPELL_SCOPE
     assert gate_policy.DOC_CHECKS_LOCAL_ANCHORS_ENABLED is True
     assert gate_policy.VALE_BATCH_SIZE >= 1
-    assert gate_policy.QUALITY_INVENTORY_OUTPUT_JSON.endswith('quality_tooling_inventory.json')
-    assert gate_policy.QUALITY_INVENTORY_OUTPUT_MD.endswith('quality_tooling_inventory.md')
+    assert gate_policy.QUALITY_INVENTORY_OUTPUT_JSON == 'var/reports/quality/quality_tooling_inventory.json'
+    assert gate_policy.QUALITY_INVENTORY_OUTPUT_MD == 'docs/_generated/quality_tooling_inventory.md'
     assert gate_policy.QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS >= 0
     assert gate_policy.QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS >= 0
+    assert gate_policy.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS == ()
+    assert gate_policy.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS == ()
     assert gate_policy.QUALITY_STRICT_RUFF_CONFIG.endswith('ruff-strict.toml')
     assert gate_policy.QUALITY_STRICT_MARKDOWNLINT_CONFIG.endswith('.markdownlint-cli2-strict.yaml')
     assert gate_policy.QUALITY_STRICT_VALE_CONFIG.endswith('vale-strict.ini')
@@ -63,7 +65,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'coverage_max_uncovered_checks = 1',
                 'coverage_max_uncovered_runs = 2',
                 'coverage_allowed_uncovered_checks = ["./scripts/checks/check_one.py"]',
+                'coverage_allowed_uncovered_check_groups = ["checks.docs"]',
                 'coverage_allowed_uncovered_runs = ["./scripts/run/run_one.py"]',
+                'coverage_allowed_uncovered_run_groups = ["run.analysis", "run.testing"]',
                 '',
                 '[strict_quality]',
                 'modes = ["full"]',
@@ -109,8 +113,15 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS == (
             'scripts/checks/check_one.py',
         )
+        assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS == (
+            'checks.docs',
+        )
         assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS == (
             'scripts/run/run_one.py',
+        )
+        assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS == (
+            'run.analysis',
+            'run.testing',
         )
         assert module.QUALITY_STRICT_MODES == ('full',)
         assert module.QUALITY_STRICT_WARN_ONLY is False

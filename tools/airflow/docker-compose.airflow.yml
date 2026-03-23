@@ -43,7 +43,7 @@ services:
       AIRFLOW_ADMIN_LASTNAME: ${AIRFLOW_ADMIN_LASTNAME}
       AIRFLOW_BOOTSTRAP_PACKAGES: ${AIRFLOW_BOOTSTRAP_PACKAGES}
     ports:
-    - ${AIRFLOW_HOST_PORT:-8084}:8080
+    - ${AIRFLOW_HOST_PORT}:8080
     volumes:
     - ../../:/opt/airflow/di-effect
     - ./dags:/opt/airflow/dags

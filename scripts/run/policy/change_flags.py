@@ -19,6 +19,7 @@ from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_DIRNAME
+from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
@@ -110,7 +111,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
             normalized,
             [
                 'var/reports/codex_session_handoffs/',
-                'var/artifacts/handoffs/',
+                HANDOFFS_ARTIFACTS_ROOT + '/',
                 'scripts/checks/check_handoff_recovery_contract.py',
                 'scripts/maintenance/generate_handoff_recovery_contract.py',
             ],

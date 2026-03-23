@@ -30,6 +30,10 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.collaboration_artifact_defaults import (
+    AGENTIC_VISUALIZER_DASHBOARD_JSON,
+)
+from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_VISUALIZER_INDEX_HTML
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -47,8 +51,8 @@ OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 _FRONT_MATTER_KEY_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$')
 
 _DEFAULTS = SimpleNamespace(
-    output_json=Path('var/artifacts/agentic/visualizer/dashboard.json'),
-    output_html=Path('var/artifacts/agentic/visualizer/index.html'),
+    output_json=Path(AGENTIC_VISUALIZER_DASHBOARD_JSON),
+    output_html=Path(AGENTIC_VISUALIZER_INDEX_HTML),
     agents_events=Path('var/tools/agents/events.log'),
     evidence_root=Path('var/evidence'),
     workflow_summary_name='agentic-workflow-summary.json',

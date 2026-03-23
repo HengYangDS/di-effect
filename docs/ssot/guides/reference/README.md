@@ -59,3 +59,5 @@ the parent file as the entry point.
   documentation operating model for human + Agent systems.
 - [Documentation System Adoption Contract](22_DOCUMENTATION_SYSTEM_ADOPTION.md): project-level
   canonical adoption and sedimentation contract for the documentation system.
+- [Quant Private Fund Agent Operating Model](23_QUANT_PRIVATE_FUND_AGENT_OPERATING_MODEL.md):
+  quant-private-fund-specific activation model for `Tech`, `Data`, `Research`, `ML`, and `Trade`.

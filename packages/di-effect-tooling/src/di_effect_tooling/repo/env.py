@@ -59,33 +59,43 @@ INTEGRATION_ENV_LOCAL_REL = INTEGRATION_ENV_LOCAL_REL_PATH.as_posix()
 INTEGRATION_ENV_EXAMPLE_REL = INTEGRATION_ENV_EXAMPLE_REL_PATH.as_posix()
 
 # .env.tools.example section ordering is the review/navigation SSOT.
-TOOLS_ENV_SECTION_ORDER = (
+_TOOLS_ENV_RUNTIME_FOUNDATION_SECTION_ORDER = (
     'Global Defaults (Optional)',
     'Autonomy Runtime (Docker-first)',
     'Agentic Toolchain Runtime (OpenSpec)',
     'Temporal Runtime',
-    'Shared Integration Connections',
+)
+_TOOLS_ENV_SHARED_INTEGRATION_SECTION_ORDER = ('Shared Integration Connections',)
+TOOLS_ENV_DAG_SECTION_ORDER = (
     'Airflow',
     'Dagster',
     'Prefect',
     'DolphinScheduler',
+)
+_TOOLS_ENV_DATA_METADATA_SECTION_ORDER = (
     'DBT',
     'DataHub',
     'Data Map',
     'Lineage (Marquez)',
+)
+_TOOLS_ENV_ANALYTICS_SECTION_ORDER = (
     'Superset',
     'Monitoring (Grafana)',
+)
+_TOOLS_ENV_WORK_TRACKING_SECTION_ORDER = (
     'GitLab (Work-Tracking Single Master)',
     'YouTrack (Agentic Team Coordination)',
     'Work-Tracking Stability Gates (Optional)',
     'Cutover Stage Stability Gate (Optional)',
     'Cutover Stage Master-Switch Gate (Optional)',
 )
-TOOLS_ENV_DAG_SECTION_ORDER = (
-    'Airflow',
-    'Dagster',
-    'Prefect',
-    'DolphinScheduler',
+TOOLS_ENV_SECTION_ORDER = (
+    *_TOOLS_ENV_RUNTIME_FOUNDATION_SECTION_ORDER,
+    *_TOOLS_ENV_SHARED_INTEGRATION_SECTION_ORDER,
+    *TOOLS_ENV_DAG_SECTION_ORDER,
+    *_TOOLS_ENV_DATA_METADATA_SECTION_ORDER,
+    *_TOOLS_ENV_ANALYTICS_SECTION_ORDER,
+    *_TOOLS_ENV_WORK_TRACKING_SECTION_ORDER,
 )
 TOOLS_ENV_LOCAL_POINTER_KEYS = (
     'DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE',

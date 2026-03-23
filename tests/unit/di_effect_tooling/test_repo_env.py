@@ -76,3 +76,13 @@ def test_tools_env_contract_constants_are_defined():
     assert TOOLS_ENV_DAG_SECTION_ORDER == ('Airflow', 'Dagster', 'Prefect', 'DolphinScheduler')
     for title in TOOLS_ENV_DAG_SECTION_ORDER:
         assert title in TOOLS_ENV_SECTION_ORDER
+
+
+def test_tools_env_section_order_keeps_capability_domains_adjacent():
+    positions = {title: index for index, title in enumerate(TOOLS_ENV_SECTION_ORDER)}
+    assert positions['Shared Integration Connections'] < positions['Airflow']
+    assert positions['DolphinScheduler'] < positions['DBT']
+    assert positions['Lineage (Marquez)'] < positions['Superset']
+    assert positions['YouTrack (Agentic Team Coordination)'] < positions[
+        'Work-Tracking Stability Gates (Optional)'
+    ]
