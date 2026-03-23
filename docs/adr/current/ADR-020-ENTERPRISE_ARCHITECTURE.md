@@ -1,4 +1,4 @@
-# ADR-020: Enterprise Architecture and Ecosystem Layout
+﻿# ADR-020: Enterprise Architecture and Ecosystem Layout
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P1
@@ -437,7 +437,7 @@ Notes:
 - If an extension exposes extras, align them to optional groups in pyproject (SSOT).
 - Stdlib modules (config/serde/logging) live in `di-effect-stdlib` and are not listed in the
   extension index.
-- See [Ecosystem Plan (Monorepo + Extensions)](../../planning/00/01_ECOSYSTEM_PLAN.md) for the full
+- See [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/01_ECOSYSTEM_PLAN.md) for the full
   package panorama.
 
 #### Compatibility Matrix Sketch - Illustrative Only

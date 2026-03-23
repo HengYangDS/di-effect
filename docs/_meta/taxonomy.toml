@@ -1,27 +1,29 @@
 [meta]
-version = 1
+version = 2
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-03"
+updated = "2026-03-23"
+
+# ── Docs-internal domains ────────────────────────────────────────────
 
 [[domains]]
-code = "ROOT"
-name = "SSOT Root"
-prefixes = [""]
-default_type = "index"
-default_owner = "architecture-committee"
-
-[[domains]]
-code = "CORE"
-name = "Core Design"
-prefixes = ["core/"]
+code = "ARCH"
+name = "Architecture"
+prefixes = ["architecture/"]
 default_type = "spec"
 default_owner = "core-maintainers"
 
 [[domains]]
 code = "ADR"
-name = "Architecture Decisions"
+name = "Architecture Decision Records"
 prefixes = ["adr/"]
+default_type = "decision"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "DEC"
+name = "Tool & Process Decisions"
+prefixes = ["dec/"]
 default_type = "decision"
 default_owner = "architecture-committee"
 
@@ -33,18 +35,100 @@ default_type = "guide"
 default_owner = "docs-maintainers"
 
 [[domains]]
-code = "DATA"
-name = "Data Platform"
-prefixes = ["guides/data-platform/"]
-default_type = "guide"
-default_owner = "data-platform-maintainers"
-
-[[domains]]
 code = "PLAN"
 name = "Planning"
 prefixes = ["planning/"]
 default_type = "plan"
 default_owner = "architecture-committee"
 
+[[domains]]
+code = "OPS"
+name = "Operations"
+prefixes = ["operations/"]
+default_type = "reference"
+default_owner = "ops-maintainers"
+
+[[domains]]
+code = "ONBOARD"
+name = "Onboarding"
+prefixes = ["onboarding/"]
+default_type = "guide"
+default_owner = "docs-maintainers"
+
+[[domains]]
+code = "RESEARCH"
+name = "Research"
+prefixes = ["research/"]
+default_type = "report"
+default_owner = "research-maintainers"
+
+[[domains]]
+code = "PORTAL"
+name = "Portal"
+prefixes = ["portal/"]
+default_type = "index"
+default_owner = "docs-maintainers"
+
+[[domains]]
+code = "API"
+name = "API Reference"
+prefixes = ["api/"]
+default_type = "reference"
+default_owner = "core-maintainers"
+
+# ── Co-located domains (outside docs/) ───────────────────────────────
+
+[[domains]]
+code = "RULES"
+name = "Rules & Governance"
+prefixes = ["rules/"]
+default_type = "reference"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "SKILLS"
+name = "Agent Skills"
+prefixes = ["skills/"]
+default_type = "reference"
+default_owner = "agentic-maintainers"
+
+[[domains]]
+code = "OPENSPEC"
+name = "OpenSpec Artifacts"
+prefixes = ["openspec/"]
+default_type = "spec"
+default_owner = "architecture-committee"
+
+[[domains]]
+code = "PKG"
+name = "Package Docs"
+prefixes = ["packages/"]
+default_type = "reference"
+default_owner = "core-maintainers"
+
+# ── Doc types & knowledge classes ────────────────────────────────────
+
 [doc_types]
-allowed = ["index", "spec", "decision", "guide", "reference", "plan", "report", "template", "appendix", "archive"]
+allowed = [
+  "index",
+  "spec",
+  "decision",
+  "guide",
+  "how-to",
+  "tutorial",
+  "reference",
+  "explanation",
+  "plan",
+  "report",
+  "template",
+  "appendix",
+  "archive",
+]
+
+[knowledge_classes]
+allowed = [
+  "normative",
+  "descriptive",
+  "procedural",
+  "archival",
+]

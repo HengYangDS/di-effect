@@ -1,4 +1,4 @@
-# Ecosystem Plan Appendix
+﻿# Ecosystem Plan Appendix
 
 - **Document Series**: 00 Planning (Appendix)
 - **Parent**: [Ecosystem Plan (Monorepo + Extensions)](01_ECOSYSTEM_PLAN.md)
@@ -13,7 +13,7 @@
 > **Section Goal**: Track the execution stages and completion status.
 
 This roadmap is the executable subset approved for immediate delivery. Status is tracked in
-`docs/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`.
+`docs/planning/ecosystem/02_SSOT_ALIGNMENT_CHECKLIST.md`.
 
 | Stage   | Scope                       | Status   | Evidence                                             |
 | ------- | --------------------------- | -------- | ---------------------------------------------------- |

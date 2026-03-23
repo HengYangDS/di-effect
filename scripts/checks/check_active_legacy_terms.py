@@ -24,7 +24,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_PATHS = (
     '.config/tooling/repo/work_tracking.toml',
     'docs/planning/README.md',
-    'docs/planning/02/README.md',
+    'docs/planning/cutover/README.md',
     'docs/operations/blueprint/README.md',
     'docs/operations/blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md',
     'scripts/checks/check_work_tracking_provider_contract.py',

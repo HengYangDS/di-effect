@@ -1,4 +1,4 @@
-"""Validate Docker-first runtime contract for external agentic tools."""
+﻿"""Validate Docker-first runtime contract for external agentic tools."""
 
 # ============================================================================
 # Imports
@@ -26,7 +26,7 @@ REQUIRED_FILES = (
     AGENTIC_COMPOSE_REL,
     'tools/agentic/README.md',
     'tools/agentic/Dockerfile',
-    'docs/planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
+    'docs/planning/cutover/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md',
     TOOLS_ENV_EXAMPLE_REL,
 )
 

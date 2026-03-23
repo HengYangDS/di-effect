@@ -21,12 +21,20 @@ The canonical machine-readable source of truth is `docs/_meta/registry.toml`.
 
 | Code | Domain | Example | Notes |
 | ---- | ------ | ------- | ----- |
-| ROOT | SSOT Root | `DOC-ROOT-001` | Path/domain mapping from taxonomy |
-| CORE | Core Design | `DOC-CORE-001` | Path/domain mapping from taxonomy |
-| ADR | Architecture Decisions | `DOC-ADR-001` | Path/domain mapping from taxonomy |
+| ARCH | Architecture | `DOC-ARCH-001` | Path/domain mapping from taxonomy |
+| ADR | Architecture Decision Records | `DOC-ADR-001` | Path/domain mapping from taxonomy |
+| DEC | Tool & Process Decisions | `DOC-DEC-001` | Path/domain mapping from taxonomy |
 | GUIDE | Guides | `DOC-GUIDE-001` | Path/domain mapping from taxonomy |
-| DATA | Data Platform | `DOC-DATA-001` | Path/domain mapping from taxonomy |
 | PLAN | Planning | `DOC-PLAN-001` | Path/domain mapping from taxonomy |
+| OPS | Operations | `DOC-OPS-001` | Path/domain mapping from taxonomy |
+| ONBOARD | Onboarding | `DOC-ONBOARD-001` | Path/domain mapping from taxonomy |
+| RESEARCH | Research | `DOC-RESEARCH-001` | Path/domain mapping from taxonomy |
+| PORTAL | Portal | `DOC-PORTAL-001` | Path/domain mapping from taxonomy |
+| API | API Reference | `DOC-API-001` | Path/domain mapping from taxonomy |
+| RULES | Rules & Governance | `DOC-RULES-001` | Path/domain mapping from taxonomy |
+| SKILLS | Agent Skills | `DOC-SKILLS-001` | Path/domain mapping from taxonomy |
+| OPENSPEC | OpenSpec Artifacts | `DOC-OPENSPEC-001` | Path/domain mapping from taxonomy |
+| PKG | Package Docs | `DOC-PKG-001` | Path/domain mapping from taxonomy |
 
 Rules:
 
@@ -42,12 +50,20 @@ Rules:
 
 | Code | Path Prefix | Example |
 | ---- | ----------- | ------- |
-| ROOT | (root) | README.md |
-| CORE | core/ |  |
+| ARCH | architecture/ | architecture/00_FRAMEWORK_OVERVIEW.md |
 | ADR | adr/ | adr/ADR_CODE_LINKS.md |
+| DEC | dec/ | dec/01_OPEN_SPEC_GOVERNANCE.md |
 | GUIDE | guides/ | guides/README.md |
-| DATA | guides/data-platform/ | guides/data-platform/01_DSL.md |
-| PLAN | planning/ | planning/00/01_ECOSYSTEM_PLAN.md |
+| PLAN | planning/ | planning/README.md |
+| OPS | operations/ | operations/agentic-workspace.md |
+| ONBOARD | onboarding/ | onboarding/contributing.md |
+| RESEARCH | research/ | research/README.md |
+| PORTAL | portal/ | portal/README.md |
+| API | api/ |  |
+| RULES | rules/ |  |
+| SKILLS | skills/ |  |
+| OPENSPEC | openspec/ |  |
+| PKG | packages/ |  |
 
 Rules:
 
@@ -69,13 +85,10 @@ Rules:
 
 ## Registry
 
-### SSOT Root
+### Architecture
 
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
-| DOC-ROOT-003 | README.md | Index | Active | Main entry point and navigation |
-| DOC-ROOT-024 | _generated/governance_mapping.md | Spec | Active |  |
-| DOC-ROOT-025 | _generated/quality_tooling_inventory.md | Spec | Active |  |
 | DOC-ROOT-026 | architecture/00_FRAMEWORK_OVERVIEW.md | Spec | Active |  |
 | DOC-ROOT-027 | architecture/01_ARCHITECTURE_LAYERS.md | Spec | Active |  |
 | DOC-ROOT-028 | architecture/02_TYPE_SYSTEM.md | Spec | Active |  |
@@ -83,311 +96,8 @@ Rules:
 | DOC-ROOT-030 | architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md | Spec | Active |  |
 | DOC-ROOT-031 | architecture/05_IMPLEMENTATION_ROADMAP.md | Spec | Active |  |
 | DOC-ROOT-032 | architecture/README.md | Index | Active |  |
-| DOC-ROOT-016 | dec/01_OPEN_SPEC_GOVERNANCE.md | ADR | Active | DEC-01 OpenSpec governance |
-| DOC-ROOT-017 | dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR.md | ADR | Active | DEC-02 Structurizr tooling decision |
-| DOC-ROOT-018 | dec/03_ARCHITECTURE_TOOLING_LIKEC4.md | ADR | Active | DEC-03 LikeC4 tooling decision |
-| DOC-ROOT-019 | dec/04_ARCHITECTURE_CHECKS_PYTHON.md | ADR | Active | DEC-04 Python checks decision |
-| DOC-ROOT-020 | dec/05_SUPERSEDED_SDD_TOOLING_SELECTION.md | ADR | Active | DEC-05 superseded SDD selection |
-| DOC-ROOT-021 | dec/06_ENTERPRISE_AGENTIC_CONTROL_PLANE.md | ADR | Active | DEC-06 enterprise control plane |
-| DOC-ROOT-022 | dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT.md | ADR | Active | DEC-07 provider boundary enforcement |
-| DOC-ROOT-023 | dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md | ADR | Active | DEC-08 OpenSpec-only SDD toolchain |
-| DOC-ROOT-015 | dec/README.md | Index | Active | DEC index and navigation |
-| DOC-ROOT-033 | onboarding/contributing.md | Spec | Active |  |
-| DOC-ROOT-034 | onboarding/doc-structure.md | Spec | Active |  |
-| DOC-ROOT-035 | onboarding/getting-started.md | Spec | Active |  |
-| DOC-ROOT-036 | onboarding/guidelines-overview.md | Spec | Active |  |
-| DOC-ROOT-037 | onboarding/how-to-read.md | Spec | Active |  |
-| DOC-ROOT-038 | onboarding/rules-overview.md | Spec | Active |  |
-| DOC-ROOT-039 | operations/agentic-workspace.md | Spec | Active |  |
-| DOC-ROOT-040 | operations/blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md | Spec | Active |  |
-| DOC-ROOT-041 | operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md | Spec | Active |  |
-| DOC-ROOT-042 | operations/blueprint/03_DOCOS_DESIGN.md | Spec | Active |  |
-| DOC-ROOT-043 | operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md | Spec | Active |  |
-| DOC-ROOT-044 | operations/blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md | Spec | Active |  |
-| DOC-ROOT-045 | operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md | Spec | Active |  |
-| DOC-ROOT-046 | operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md | Spec | Active |  |
-| DOC-ROOT-047 | operations/blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md | Spec | Active |  |
-| DOC-ROOT-048 | operations/blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md | Spec | Active |  |
-| DOC-ROOT-049 | operations/blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION.md | Spec | Active |  |
-| DOC-ROOT-050 | operations/blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK.md | Spec | Active |  |
-| DOC-ROOT-051 | operations/blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION.md | Spec | Active |  |
-| DOC-ROOT-052 | operations/blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING.md | Spec | Active |  |
-| DOC-ROOT-053 | operations/blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md | Spec | Active |  |
-| DOC-ROOT-054 | operations/blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md | Spec | Active |  |
-| DOC-ROOT-055 | operations/blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md | Spec | Active |  |
-| DOC-ROOT-056 | operations/blueprint/17_RUN_MODE_OPERATIONS_AND_SLO.md | Spec | Active |  |
-| DOC-ROOT-057 | operations/blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md | Spec | Active |  |
-| DOC-ROOT-058 | operations/blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md | Spec | Active |  |
-| DOC-ROOT-059 | operations/blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP.md | Spec | Active |  |
-| DOC-ROOT-060 | operations/blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN.md | Spec | Active |  |
-| DOC-ROOT-061 | operations/blueprint/README.md | Index | Active |  |
-| DOC-ROOT-062 | operations/ci-checklist.md | Spec | Active |  |
-| DOC-ROOT-063 | operations/ci-contract.md | Spec | Active |  |
-| DOC-ROOT-064 | operations/deployment-checklist.md | Spec | Active |  |
-| DOC-ROOT-065 | operations/notice.md | Spec | Active |  |
-| DOC-ROOT-066 | operations/registry-guide.md | Spec | Active |  |
-| DOC-ROOT-067 | operations/release/CHANGELOG.md | Spec | Active |  |
-| DOC-ROOT-068 | operations/release/GITLAB_RELEASE_GUIDE.md | Spec | Active |  |
-| DOC-ROOT-069 | operations/release/README.md | Index | Active |  |
-| DOC-ROOT-070 | operations/release/RELEASE_NOTES_v0.3.0.md | Spec | Active |  |
-| DOC-ROOT-071 | portal/README.md | Index | Active |  |
-| DOC-ROOT-176 | research/README.md | Index | Active |  |
-| DOC-ROOT-072 | research/creative_mode_template.md | Spec | Active |  |
-| DOC-ROOT-073 | research/legacy_control_plane_operating_model_v1.md | Spec | Active |  |
-| DOC-ROOT-080 | research/platform/governance/01_products/README.md | Index | Active |  |
-| DOC-ROOT-074 | research/platform/governance/01_products/batch.md | Spec | Active |  |
-| DOC-ROOT-075 | research/platform/governance/01_products/consumer_mapping.md | Spec | Active |  |
-| DOC-ROOT-076 | research/platform/governance/01_products/data_map_entity.md | Spec | Active |  |
-| DOC-ROOT-077 | research/platform/governance/01_products/e2e_example.md | Spec | Active |  |
-| DOC-ROOT-078 | research/platform/governance/01_products/hot_path.md | Spec | Active |  |
-| DOC-ROOT-079 | research/platform/governance/01_products/pit_semantics.md | Spec | Active |  |
-| DOC-ROOT-086 | research/platform/governance/02_quality/README.md | Index | Active |  |
-| DOC-ROOT-081 | research/platform/governance/02_quality/ingest_matrix.md | Spec | Active |  |
-| DOC-ROOT-082 | research/platform/governance/02_quality/lineage_events.md | Spec | Active |  |
-| DOC-ROOT-083 | research/platform/governance/02_quality/naming_versioning.md | Spec | Active |  |
-| DOC-ROOT-084 | research/platform/governance/02_quality/quality_drift.md | Spec | Active |  |
-| DOC-ROOT-085 | research/platform/governance/02_quality/quality_gates.md | Spec | Active |  |
-| DOC-ROOT-087 | research/platform/governance/02_quality/research_prod_consistency.md | Spec | Active |  |
-| DOC-ROOT-094 | research/platform/governance/03_operations/README.md | Index | Active |  |
-| DOC-ROOT-088 | research/platform/governance/03_operations/drill_checklist.md | Spec | Active |  |
-| DOC-ROOT-089 | research/platform/governance/03_operations/flow_control.md | Spec | Active |  |
-| DOC-ROOT-090 | research/platform/governance/03_operations/health_alerts.md | Spec | Active |  |
-| DOC-ROOT-091 | research/platform/governance/03_operations/health_score.md | Spec | Active |  |
-| DOC-ROOT-092 | research/platform/governance/03_operations/incident_escalation.md | Spec | Active |  |
-| DOC-ROOT-093 | research/platform/governance/03_operations/metric_definitions.md | Spec | Active |  |
-| DOC-ROOT-095 | research/platform/governance/03_operations/risk_monitoring.md | Spec | Active |  |
-| DOC-ROOT-096 | research/platform/governance/03_operations/runbook_template.md | Spec | Active |  |
-| DOC-ROOT-102 | research/platform/governance/04_release/README.md | Index | Active |  |
-| DOC-ROOT-097 | research/platform/governance/04_release/billing_capacity.md | Spec | Active |  |
-| DOC-ROOT-098 | research/platform/governance/04_release/cost_attribution.md | Spec | Active |  |
-| DOC-ROOT-099 | research/platform/governance/04_release/delivery_package.md | Spec | Active |  |
-| DOC-ROOT-100 | research/platform/governance/04_release/maturity.md | Spec | Active |  |
-| DOC-ROOT-101 | research/platform/governance/04_release/performance_replay.md | Spec | Active |  |
-| DOC-ROOT-103 | research/platform/governance/04_release/release_acceptance.md | Spec | Active |  |
-| DOC-ROOT-104 | research/platform/governance/04_release/replay_orchestration.md | Spec | Active |  |
-| DOC-ROOT-110 | research/platform/governance/05_access/README.md | Index | Active |  |
-| DOC-ROOT-105 | research/platform/governance/05_access/access_masking.md | Spec | Active |  |
-| DOC-ROOT-106 | research/platform/governance/05_access/audit_report.md | Spec | Active |  |
-| DOC-ROOT-107 | research/platform/governance/05_access/isolation.md | Spec | Active |  |
-| DOC-ROOT-108 | research/platform/governance/05_access/job_governance.md | Spec | Active |  |
-| DOC-ROOT-109 | research/platform/governance/05_access/query_governance.md | Spec | Active |  |
-| DOC-ROOT-113 | research/platform/governance/06_sla/README.md | Index | Active |  |
-| DOC-ROOT-111 | research/platform/governance/06_sla/change_impact.md | Spec | Active |  |
-| DOC-ROOT-112 | research/platform/governance/06_sla/data_map_fields.md | Spec | Active |  |
-| DOC-ROOT-114 | research/platform/governance/06_sla/sla_baselines.md | Spec | Active |  |
-| DOC-ROOT-115 | research/platform/governance/06_sla/sla_contracts.md | Spec | Active |  |
-| DOC-ROOT-116 | research/platform/governance/06_sla/trading_sessions.md | Spec | Active |  |
-| DOC-ROOT-117 | research/platform/governance/06_sla/vendor_failover.md | Spec | Active |  |
-| DOC-ROOT-121 | research/platform/governance/07_compliance/README.md | Index | Active |  |
-| DOC-ROOT-118 | research/platform/governance/07_compliance/backup_restore.md | Spec | Active |  |
-| DOC-ROOT-119 | research/platform/governance/07_compliance/export_compliance.md | Spec | Active |  |
-| DOC-ROOT-120 | research/platform/governance/07_compliance/governance_kpis.md | Spec | Active |  |
-| DOC-ROOT-122 | research/platform/governance/07_compliance/reconciliation.md | Spec | Active |  |
-| DOC-ROOT-123 | research/platform/governance/07_compliance/streaming_ha.md | Spec | Active |  |
-| DOC-ROOT-130 | research/platform/governance/08_advanced/README.md | Index | Active |  |
-| DOC-ROOT-124 | research/platform/governance/08_advanced/backtest_traceability.md | Spec | Active |  |
-| DOC-ROOT-125 | research/platform/governance/08_advanced/calendar_alignment.md | Spec | Active |  |
-| DOC-ROOT-126 | research/platform/governance/08_advanced/calendars.md | Spec | Active |  |
-| DOC-ROOT-127 | research/platform/governance/08_advanced/event_orchestration.md | Spec | Active |  |
-| DOC-ROOT-128 | research/platform/governance/08_advanced/feature_service.md | Spec | Active |  |
-| DOC-ROOT-129 | research/platform/governance/08_advanced/market_structure.md | Spec | Active |  |
-| DOC-ROOT-136 | research/platform/governance/09_observability/README.md | Index | Active |  |
-| DOC-ROOT-131 | research/platform/governance/09_observability/anomaly_self_healing.md | Spec | Active |  |
-| DOC-ROOT-132 | research/platform/governance/09_observability/caching_nearline.md | Spec | Active |  |
-| DOC-ROOT-133 | research/platform/governance/09_observability/chaos_drills.md | Spec | Active |  |
-| DOC-ROOT-134 | research/platform/governance/09_observability/data_map_sync.md | Spec | Active |  |
-| DOC-ROOT-135 | research/platform/governance/09_observability/feature_model_monitoring.md | Spec | Active |  |
-| DOC-ROOT-137 | research/platform/governance/09_observability/schema_registry.md | Spec | Active |  |
-| DOC-ROOT-138 | research/platform/governance/09_observability/security_baseline.md | Spec | Active |  |
-| DOC-ROOT-139 | research/platform/governance/09_observability/sla_metrics.md | Spec | Active |  |
-| DOC-ROOT-140 | research/platform/governance/09_observability/tenant_onboarding.md | Spec | Active |  |
-| DOC-ROOT-149 | research/platform/governance/10_advanced/README.md | Index | Active |  |
-| DOC-ROOT-141 | research/platform/governance/10_advanced/change_freeze.md | Spec | Active |  |
-| DOC-ROOT-142 | research/platform/governance/10_advanced/contract_tests.md | Spec | Active |  |
-| DOC-ROOT-143 | research/platform/governance/10_advanced/cross_region_strategy.md | Spec | Active |  |
-| DOC-ROOT-144 | research/platform/governance/10_advanced/dependency_drills.md | Spec | Active |  |
-| DOC-ROOT-145 | research/platform/governance/10_advanced/incident_response.md | Spec | Active |  |
-| DOC-ROOT-146 | research/platform/governance/10_advanced/key_lifecycle.md | Spec | Active |  |
-| DOC-ROOT-147 | research/platform/governance/10_advanced/platform_value.md | Spec | Active |  |
-| DOC-ROOT-148 | research/platform/governance/10_advanced/portal_self_service.md | Spec | Active |  |
-| DOC-ROOT-150 | research/platform/governance/10_advanced/retention_legal_hold.md | Spec | Active |  |
-| DOC-ROOT-151 | research/platform/governance/10_advanced/retirement.md | Spec | Active |  |
-| DOC-ROOT-152 | research/platform/governance/10_advanced/retirement_notice_windows.md | Spec | Active |  |
-| DOC-ROOT-156 | research/platform/governance/11_cost/README.md | Index | Active |  |
-| DOC-ROOT-153 | research/platform/governance/11_cost/anomaly_alerts.md | Spec | Active |  |
-| DOC-ROOT-154 | research/platform/governance/11_cost/canary_dual_write.md | Spec | Active |  |
-| DOC-ROOT-155 | research/platform/governance/11_cost/change_announcements.md | Spec | Active |  |
-| DOC-ROOT-157 | research/platform/governance/11_cost/requirements_backlog.md | Spec | Active |  |
-| DOC-ROOT-158 | research/platform/governance/11_cost/tier_rules.md | Spec | Active |  |
-| DOC-ROOT-159 | research/platform/governance/11_cost/workload_classification.md | Spec | Active |  |
-| DOC-ROOT-165 | research/platform/governance/12_audit/README.md | Index | Active |  |
-| DOC-ROOT-160 | research/platform/governance/12_audit/accountability_access.md | Spec | Active |  |
-| DOC-ROOT-161 | research/platform/governance/12_audit/api_compat_retention.md | Spec | Active |  |
-| DOC-ROOT-162 | research/platform/governance/12_audit/data_map_export.md | Spec | Active |  |
-| DOC-ROOT-163 | research/platform/governance/12_audit/error_budget_lineage.md | Spec | Active |  |
-| DOC-ROOT-164 | research/platform/governance/12_audit/masking_sampling.md | Spec | Active |  |
-| DOC-ROOT-170 | research/platform/governance/13_delivery/README.md | Index | Active |  |
-| DOC-ROOT-166 | research/platform/governance/13_delivery/deliverables_closeout.md | Spec | Active |  |
-| DOC-ROOT-167 | research/platform/governance/13_delivery/metrics_risks_cadence.md | Spec | Active |  |
-| DOC-ROOT-168 | research/platform/governance/13_delivery/operations_handover.md | Spec | Active |  |
-| DOC-ROOT-169 | research/platform/governance/13_delivery/pilot_launch.md | Spec | Active |  |
-| DOC-ROOT-171 | research/platform/governance/13_delivery/training_enablement.md | Spec | Active |  |
-| DOC-ROOT-173 | research/platform/governance/90_references/README.md | Index | Active |  |
-| DOC-ROOT-172 | research/platform/governance/90_references/glossary.md | Spec | Active |  |
-| DOC-ROOT-175 | research/platform/governance/README.md | Index | Active |  |
-| DOC-ROOT-174 | research/platform/governance/executive_summary.md | Spec | Active |  |
-| DOC-ROOT-178 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN.md | Spec | Active |  |
-| DOC-ROOT-179 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN.md | Spec | Active |  |
-| DOC-ROOT-180 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN.md | Spec | Active |  |
-| DOC-ROOT-181 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN.md | Spec | Active |  |
-| DOC-ROOT-177 | research/us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN.md | Spec | Active |  |
-| DOC-ROOT-186 | research/vendors/dolphindb/01_fit_assessment/README.md | Index | Active |  |
-| DOC-ROOT-182 | research/vendors/dolphindb/01_fit_assessment/assessment.md | Spec | Active |  |
-| DOC-ROOT-183 | research/vendors/dolphindb/01_fit_assessment/capabilities.md | Spec | Active |  |
-| DOC-ROOT-184 | research/vendors/dolphindb/01_fit_assessment/compatibility_risks.md | Spec | Active |  |
-| DOC-ROOT-185 | research/vendors/dolphindb/01_fit_assessment/overview.md | Spec | Active |  |
-| DOC-ROOT-187 | research/vendors/dolphindb/01_fit_assessment/release_highlights.md | Spec | Active |  |
-| DOC-ROOT-188 | research/vendors/dolphindb/01_fit_assessment/sdk_plugins.md | Spec | Active |  |
-| DOC-ROOT-189 | research/vendors/dolphindb/01_fit_assessment/streaming_batch.md | Spec | Active |  |
-| DOC-ROOT-190 | research/vendors/dolphindb/01_fit_assessment/version_facts.md | Spec | Active |  |
-| DOC-ROOT-199 | research/vendors/dolphindb/02_poc_planning/README.md | Index | Active |  |
-| DOC-ROOT-191 | research/vendors/dolphindb/02_poc_planning/acceptance_metrics.md | Spec | Active |  |
-| DOC-ROOT-192 | research/vendors/dolphindb/02_poc_planning/batch_stream_script.md | Spec | Active |  |
-| DOC-ROOT-193 | research/vendors/dolphindb/02_poc_planning/evidence_pack.md | Spec | Active |  |
-| DOC-ROOT-194 | research/vendors/dolphindb/02_poc_planning/execution_cadence.md | Spec | Active |  |
-| DOC-ROOT-195 | research/vendors/dolphindb/02_poc_planning/forward_plan.md | Spec | Active |  |
-| DOC-ROOT-196 | research/vendors/dolphindb/02_poc_planning/l1_checklist.md | Spec | Active |  |
-| DOC-ROOT-197 | research/vendors/dolphindb/02_poc_planning/learning_path.md | Spec | Active |  |
-| DOC-ROOT-198 | research/vendors/dolphindb/02_poc_planning/load_test_script.md | Spec | Active |  |
-| DOC-ROOT-200 | research/vendors/dolphindb/02_poc_planning/source_onboarding.md | Spec | Active |  |
-| DOC-ROOT-201 | research/vendors/dolphindb/02_poc_planning/strategy_batch_stream.md | Spec | Active |  |
-| DOC-ROOT-202 | research/vendors/dolphindb/02_poc_planning/strategy_ecosystem.md | Spec | Active |  |
-| DOC-ROOT-203 | research/vendors/dolphindb/02_poc_planning/strategy_engine.md | Spec | Active |  |
-| DOC-ROOT-204 | research/vendors/dolphindb/02_poc_planning/strategy_modeling.md | Spec | Active |  |
-| DOC-ROOT-205 | research/vendors/dolphindb/02_poc_planning/strategy_pipeline.md | Spec | Active |  |
-| DOC-ROOT-206 | research/vendors/dolphindb/02_poc_planning/strategy_roadmap.md | Spec | Active |  |
-| DOC-ROOT-207 | research/vendors/dolphindb/02_poc_planning/templates_ddl.md | Spec | Active |  |
-| DOC-ROOT-208 | research/vendors/dolphindb/02_poc_planning/test_matrix.md | Spec | Active |  |
-| DOC-ROOT-209 | research/vendors/dolphindb/02_poc_planning/validation_plan.md | Spec | Active |  |
-| DOC-ROOT-216 | research/vendors/dolphindb/03_integration/README.md | Index | Active |  |
-| DOC-ROOT-210 | research/vendors/dolphindb/03_integration/architecture.md | Spec | Active |  |
-| DOC-ROOT-211 | research/vendors/dolphindb/03_integration/data_models.md | Spec | Active |  |
-| DOC-ROOT-212 | research/vendors/dolphindb/03_integration/decision_matrices.md | Spec | Active |  |
-| DOC-ROOT-213 | research/vendors/dolphindb/03_integration/ecosystem.md | Spec | Active |  |
-| DOC-ROOT-214 | research/vendors/dolphindb/03_integration/integration_map.md | Spec | Active |  |
-| DOC-ROOT-215 | research/vendors/dolphindb/03_integration/performance_security.md | Spec | Active |  |
-| DOC-ROOT-217 | research/vendors/dolphindb/03_integration/roadmap_acceptance.md | Spec | Active |  |
-| DOC-ROOT-218 | research/vendors/dolphindb/03_integration/streaming_patterns.md | Spec | Active |  |
-| DOC-ROOT-226 | research/vendors/dolphindb/04_phase_execution/README.md | Index | Active |  |
-| DOC-ROOT-219 | research/vendors/dolphindb/04_phase_execution/phase0_assess.md | Spec | Active |  |
-| DOC-ROOT-220 | research/vendors/dolphindb/04_phase_execution/phase1_evidence.md | Spec | Active |  |
-| DOC-ROOT-221 | research/vendors/dolphindb/04_phase_execution/phase1_execution.md | Spec | Active |  |
-| DOC-ROOT-222 | research/vendors/dolphindb/04_phase_execution/phase1_poc.md | Spec | Active |  |
-| DOC-ROOT-223 | research/vendors/dolphindb/04_phase_execution/phase2_pilot.md | Spec | Active |  |
-| DOC-ROOT-224 | research/vendors/dolphindb/04_phase_execution/phase3_scale.md | Spec | Active |  |
-| DOC-ROOT-225 | research/vendors/dolphindb/04_phase_execution/phase4_optimize.md | Spec | Active |  |
-| DOC-ROOT-227 | research/vendors/dolphindb/04_phase_execution/roadmap.md | Spec | Active |  |
-| DOC-ROOT-237 | research/vendors/dolphindb/05_technical/README.md | Index | Active |  |
-| DOC-ROOT-228 | research/vendors/dolphindb/05_technical/acceptance_optimizations.md | Spec | Active |  |
-| DOC-ROOT-229 | research/vendors/dolphindb/05_technical/baseline_load_test.md | Spec | Active |  |
-| DOC-ROOT-230 | research/vendors/dolphindb/05_technical/canary_rollback.md | Spec | Active |  |
-| DOC-ROOT-231 | research/vendors/dolphindb/05_technical/capacity_baselines.md | Spec | Active |  |
-| DOC-ROOT-232 | research/vendors/dolphindb/05_technical/consistency_quality.md | Spec | Active |  |
-| DOC-ROOT-233 | research/vendors/dolphindb/05_technical/execution_checklist.md | Spec | Active |  |
-| DOC-ROOT-234 | research/vendors/dolphindb/05_technical/lifecycle_tiers.md | Spec | Active |  |
-| DOC-ROOT-235 | research/vendors/dolphindb/05_technical/observability_alerting.md | Spec | Active |  |
-| DOC-ROOT-236 | research/vendors/dolphindb/05_technical/org_raci.md | Spec | Active |  |
-| DOC-ROOT-238 | research/vendors/dolphindb/05_technical/reference_blueprint.md | Spec | Active |  |
-| DOC-ROOT-239 | research/vendors/dolphindb/05_technical/reliability_recovery.md | Spec | Active |  |
-| DOC-ROOT-240 | research/vendors/dolphindb/05_technical/risk_migration.md | Spec | Active |  |
-| DOC-ROOT-241 | research/vendors/dolphindb/05_technical/risks_capacity.md | Spec | Active |  |
-| DOC-ROOT-242 | research/vendors/dolphindb/05_technical/schema_script_standards.md | Spec | Active |  |
-| DOC-ROOT-243 | research/vendors/dolphindb/05_technical/security_access.md | Spec | Active |  |
-| DOC-ROOT-244 | research/vendors/dolphindb/05_technical/tactical_plan.md | Spec | Active |  |
-| DOC-ROOT-245 | research/vendors/dolphindb/05_technical/validation_matrix.md | Spec | Active |  |
-| DOC-ROOT-252 | research/vendors/dolphindb/06_templates/README.md | Index | Active |  |
-| DOC-ROOT-246 | research/vendors/dolphindb/06_templates/ddl_cash_corp_actions.md | Spec | Active |  |
-| DOC-ROOT-247 | research/vendors/dolphindb/06_templates/ddl_risk_nav.md | Spec | Active |  |
-| DOC-ROOT-248 | research/vendors/dolphindb/06_templates/ddl_signals.md | Spec | Active |  |
-| DOC-ROOT-249 | research/vendors/dolphindb/06_templates/load_test_skeleton.md | Spec | Active |  |
-| DOC-ROOT-250 | research/vendors/dolphindb/06_templates/pipeline_skeleton.md | Spec | Active |  |
-| DOC-ROOT-251 | research/vendors/dolphindb/06_templates/query_templates.md | Spec | Active |  |
-| DOC-ROOT-253 | research/vendors/dolphindb/06_templates/stream_engine_examples.md | Spec | Active |  |
-| DOC-ROOT-254 | research/vendors/dolphindb/06_templates/streaming_ddl_core.md | Spec | Active |  |
-| DOC-ROOT-255 | research/vendors/dolphindb/06_templates/streaming_quality.md | Spec | Active |  |
-| DOC-ROOT-256 | research/vendors/dolphindb/06_templates/streaming_sql_cep.md | Spec | Active |  |
-| DOC-ROOT-261 | research/vendors/dolphindb/07_optimization/README.md | Index | Active |  |
-| DOC-ROOT-257 | research/vendors/dolphindb/07_optimization/patch_backfill.md | Spec | Active |  |
-| DOC-ROOT-258 | research/vendors/dolphindb/07_optimization/performance_tuning.md | Spec | Active |  |
-| DOC-ROOT-259 | research/vendors/dolphindb/07_optimization/pit_cdc.md | Spec | Active |  |
-| DOC-ROOT-260 | research/vendors/dolphindb/07_optimization/query_optimization.md | Spec | Active |  |
-| DOC-ROOT-262 | research/vendors/dolphindb/07_optimization/subscription_fault_tolerance.md | Spec | Active |  |
-| DOC-ROOT-267 | research/vendors/dolphindb/08_operations/README.md | Index | Active |  |
-| DOC-ROOT-263 | research/vendors/dolphindb/08_operations/delivery_flow.md | Spec | Active |  |
-| DOC-ROOT-264 | research/vendors/dolphindb/08_operations/ingest_standardization.md | Spec | Active |  |
-| DOC-ROOT-265 | research/vendors/dolphindb/08_operations/metadata_isolation.md | Spec | Active |  |
-| DOC-ROOT-266 | research/vendors/dolphindb/08_operations/productization_service.md | Spec | Active |  |
-| DOC-ROOT-268 | research/vendors/dolphindb/08_operations/release_management.md | Spec | Active |  |
-| DOC-ROOT-269 | research/vendors/dolphindb/08_operations/runbook.md | Spec | Active |  |
-| DOC-ROOT-270 | research/vendors/dolphindb/08_operations/schema_evolution.md | Spec | Active |  |
-| DOC-ROOT-271 | research/vendors/dolphindb/08_operations/sli_slo.md | Spec | Active |  |
-| DOC-ROOT-276 | research/vendors/dolphindb/09_services/README.md | Index | Active |  |
-| DOC-ROOT-272 | research/vendors/dolphindb/09_services/audit_isolation.md | Spec | Active |  |
-| DOC-ROOT-273 | research/vendors/dolphindb/09_services/contracts_versioning.md | Spec | Active |  |
-| DOC-ROOT-274 | research/vendors/dolphindb/09_services/people_improvement.md | Spec | Active |  |
-| DOC-ROOT-275 | research/vendors/dolphindb/09_services/quality_dictionary.md | Spec | Active |  |
-| DOC-ROOT-277 | research/vendors/dolphindb/09_services/service_interfaces.md | Spec | Active |  |
-| DOC-ROOT-278 | research/vendors/dolphindb/09_services/serving_views.md | Spec | Active |  |
-| DOC-ROOT-279 | research/vendors/dolphindb/09_services/testing_gates.md | Spec | Active |  |
-| DOC-ROOT-287 | research/vendors/dolphindb/10_monitoring/README.md | Index | Active |  |
-| DOC-ROOT-280 | research/vendors/dolphindb/10_monitoring/capacity_estimation.md | Spec | Active |  |
-| DOC-ROOT-281 | research/vendors/dolphindb/10_monitoring/dashboard.md | Spec | Active |  |
-| DOC-ROOT-282 | research/vendors/dolphindb/10_monitoring/domain_dictionary.md | Spec | Active |  |
-| DOC-ROOT-283 | research/vendors/dolphindb/10_monitoring/interface_contracts.md | Spec | Active |  |
-| DOC-ROOT-284 | research/vendors/dolphindb/10_monitoring/multi_cluster_collab.md | Spec | Active |  |
-| DOC-ROOT-285 | research/vendors/dolphindb/10_monitoring/ops_scripts.md | Spec | Active |  |
-| DOC-ROOT-286 | research/vendors/dolphindb/10_monitoring/partition_tuning.md | Spec | Active |  |
-| DOC-ROOT-288 | research/vendors/dolphindb/10_monitoring/regression_scenarios.md | Spec | Active |  |
-| DOC-ROOT-289 | research/vendors/dolphindb/10_monitoring/release_mechanism.md | Spec | Active |  |
-| DOC-ROOT-290 | research/vendors/dolphindb/10_monitoring/resource_governance.md | Spec | Active |  |
-| DOC-ROOT-296 | research/vendors/dolphindb/11_integration/README.md | Index | Active |  |
-| DOC-ROOT-291 | research/vendors/dolphindb/11_integration/alignment_di_effect.md | Spec | Active |  |
-| DOC-ROOT-292 | research/vendors/dolphindb/11_integration/catalog_security.md | Spec | Active |  |
-| DOC-ROOT-293 | research/vendors/dolphindb/11_integration/end_to_end_path.md | Spec | Active |  |
-| DOC-ROOT-294 | research/vendors/dolphindb/11_integration/ops_checklists.md | Spec | Active |  |
-| DOC-ROOT-295 | research/vendors/dolphindb/11_integration/promotion_checklist.md | Spec | Active |  |
-| DOC-ROOT-303 | research/vendors/dolphindb/12_scale/README.md | Index | Active |  |
-| DOC-ROOT-297 | research/vendors/dolphindb/12_scale/assumptions.md | Spec | Active |  |
-| DOC-ROOT-298 | research/vendors/dolphindb/12_scale/cost_ops_governance.md | Spec | Active |  |
-| DOC-ROOT-299 | research/vendors/dolphindb/12_scale/environment_release.md | Spec | Active |  |
-| DOC-ROOT-300 | research/vendors/dolphindb/12_scale/index_late_data.md | Spec | Active |  |
-| DOC-ROOT-301 | research/vendors/dolphindb/12_scale/multi_asset_models.md | Spec | Active |  |
-| DOC-ROOT-302 | research/vendors/dolphindb/12_scale/multi_market_dr.md | Spec | Active |  |
-| DOC-ROOT-304 | research/vendors/dolphindb/12_scale/scale_out_strategy.md | Spec | Active |  |
-| DOC-ROOT-305 | research/vendors/dolphindb/12_scale/sla_budget_gates.md | Spec | Active |  |
-| DOC-ROOT-309 | research/vendors/dolphindb/13_export/README.md | Index | Active |  |
-| DOC-ROOT-306 | research/vendors/dolphindb/13_export/downstream_consumption.md | Spec | Active |  |
-| DOC-ROOT-307 | research/vendors/dolphindb/13_export/exchange_formats.md | Spec | Active |  |
-| DOC-ROOT-308 | research/vendors/dolphindb/13_export/governance_templates_note.md | Spec | Active |  |
-| DOC-ROOT-310 | research/vendors/dolphindb/13_export/training_data.md | Spec | Active |  |
-| DOC-ROOT-315 | research/vendors/dolphindb/14_diagnostics/README.md | Index | Active |  |
-| DOC-ROOT-311 | research/vendors/dolphindb/14_diagnostics/capacity.md | Spec | Active |  |
-| DOC-ROOT-312 | research/vendors/dolphindb/14_diagnostics/import_throughput.md | Spec | Active |  |
-| DOC-ROOT-313 | research/vendors/dolphindb/14_diagnostics/multi_model_mapping.md | Spec | Active |  |
-| DOC-ROOT-314 | research/vendors/dolphindb/14_diagnostics/perf_profiling.md | Spec | Active |  |
-| DOC-ROOT-316 | research/vendors/dolphindb/14_diagnostics/script_versioning.md | Spec | Active |  |
-| DOC-ROOT-317 | research/vendors/dolphindb/14_diagnostics/streaming_cep.md | Spec | Active |  |
-| DOC-ROOT-323 | research/vendors/dolphindb/90_references/README.md | Index | Active |  |
-| DOC-ROOT-318 | research/vendors/dolphindb/90_references/conclusion.md | Spec | Active |  |
-| DOC-ROOT-319 | research/vendors/dolphindb/90_references/config_baselines.md | Spec | Active |  |
-| DOC-ROOT-320 | research/vendors/dolphindb/90_references/glossary.md | Spec | Active |  |
-| DOC-ROOT-321 | research/vendors/dolphindb/90_references/pitfalls.md | Spec | Active |  |
-| DOC-ROOT-322 | research/vendors/dolphindb/90_references/query_isolation.md | Spec | Active |  |
-| DOC-ROOT-324 | research/vendors/dolphindb/90_references/ssot_promotion.md | Spec | Active |  |
-| DOC-ROOT-326 | research/vendors/dolphindb/README.md | Index | Active |  |
-| DOC-ROOT-325 | research/vendors/dolphindb/executive_summary.md | Spec | Active |  |
 
-### Architecture Decisions
+### Architecture Decision Records
 
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
@@ -472,11 +182,44 @@ Rules:
 | DOC-ADR-119 | adr/reports/ADR_AUDIT_REPORT/35_EXECUTION_STATUS.md | Appendix | Active |  |
 | DOC-ADR-041 | adr/templates/ADR_TEMPLATE.md | Template | Draft |  |
 
+### Tool & Process Decisions
+
+| Doc ID | Path | Role | Status | Notes |
+| ------ | ---- | ---- | ------ | ----- |
+| DOC-ROOT-016 | dec/01_OPEN_SPEC_GOVERNANCE.md | ADR | Active | DEC-01 OpenSpec governance |
+| DOC-ROOT-017 | dec/02_ARCHITECTURE_TOOLING_STRUCTURIZR.md | ADR | Active | DEC-02 Structurizr tooling decision |
+| DOC-ROOT-018 | dec/03_ARCHITECTURE_TOOLING_LIKEC4.md | ADR | Active | DEC-03 LikeC4 tooling decision |
+| DOC-ROOT-019 | dec/04_ARCHITECTURE_CHECKS_PYTHON.md | ADR | Active | DEC-04 Python checks decision |
+| DOC-ROOT-020 | dec/05_SUPERSEDED_SDD_TOOLING_SELECTION.md | ADR | Active | DEC-05 superseded SDD selection |
+| DOC-ROOT-021 | dec/06_ENTERPRISE_AGENTIC_CONTROL_PLANE.md | ADR | Active | DEC-06 enterprise control plane |
+| DOC-ROOT-022 | dec/07_PROVIDER_BOUNDARY_AND_SINGLE_MASTER_ENFORCEMENT.md | ADR | Active | DEC-07 provider boundary enforcement |
+| DOC-ROOT-023 | dec/08_OPENSPEC_ONLY_SDD_TOOLCHAIN.md | ADR | Active | DEC-08 OpenSpec-only SDD toolchain |
+| DOC-ROOT-015 | dec/README.md | Index | Active | DEC index and navigation |
+
 ### Guides
 
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
 | DOC-GUIDE-011 | guides/README.md | Index | Active |  |
+| DOC-DATA-003 | guides/data-platform/01_DSL.md | Guide | Active |  |
+| DOC-DATA-004 | guides/data-platform/02_METADATA_POLICY.md | Guide | Active |  |
+| DOC-DATA-005 | guides/data-platform/03_ADAPTERS.md | Guide | Active |  |
+| DOC-DATA-289 | guides/data-platform/04_CONNECTORS.md | Spec | Active |  |
+| DOC-DATA-290 | guides/data-platform/05_PIT_CDC.md | Spec | Active |  |
+| DOC-DATA-026 | guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md | Guide | Active |  |
+| DOC-DATA-291 | guides/data-platform/07_OPERATIONS.md | Spec | Active |  |
+| DOC-DATA-034 | guides/data-platform/08_BI_CONSUMPTION.md | Guide | Active |  |
+| DOC-DATA-035 | guides/data-platform/09_STREAMING_REALTIME.md | Guide | Active |  |
+| DOC-DATA-036 | guides/data-platform/10_FEATURE_STORE_ML.md | Guide | Active |  |
+| DOC-DATA-037 | guides/data-platform/11_DATA_APIS_SHARING.md | Guide | Active |  |
+| DOC-DATA-038 | guides/data-platform/12_INTEGRATION_RECOMMENDATIONS.md | Guide | Active |  |
+| DOC-DATA-041 | guides/data-platform/13_SPEC_PLAN_RUNNER.md | Guide | Active |  |
+| DOC-DATA-045 | guides/data-platform/14_DOMAIN_MODELING.md | Guide | Active |  |
+| DOC-DATA-047 | guides/data-platform/15_REFERENCE_SERVICES.md | Guide | Active |  |
+| DOC-DATA-048 | guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Guide | Active |  |
+| DOC-DATA-051 | guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md | Guide | Active | IR execution architecture |
+| DOC-DATA-039 | guides/data-platform/90_APPENDIX.md | Guide | Active |  |
+| DOC-DATA-040 | guides/data-platform/README.md | Index | Active |  |
 | DOC-GUIDE-004 | guides/design/01_DESIGN_STYLE_GUIDE.md | Guide | Active |  |
 | DOC-GUIDE-008 | guides/design/02_GUIDE_ORGANIZATION.md | Guide | Active |  |
 | DOC-GUIDE-013 | guides/design/README.md | Index | Active |  |
@@ -528,88 +271,378 @@ Rules:
 | DOC-GUIDE-033 | guides/usage/08_APPLICATION_PATTERNS.md | Guide | Active |  |
 | DOC-GUIDE-014 | guides/usage/README.md | Index | Active |  |
 
-### Data Platform
-
-| Doc ID | Path | Role | Status | Notes |
-| ------ | ---- | ---- | ------ | ----- |
-| DOC-DATA-003 | guides/data-platform/01_DSL.md | Guide | Active |  |
-| DOC-DATA-004 | guides/data-platform/02_METADATA_POLICY.md | Guide | Active |  |
-| DOC-DATA-005 | guides/data-platform/03_ADAPTERS.md | Guide | Active |  |
-| DOC-DATA-289 | guides/data-platform/04_CONNECTORS.md | Spec | Active |  |
-| DOC-DATA-290 | guides/data-platform/05_PIT_CDC.md | Spec | Active |  |
-| DOC-DATA-026 | guides/data-platform/06_GOVERNANCE_OBSERVABILITY.md | Guide | Active |  |
-| DOC-DATA-291 | guides/data-platform/07_OPERATIONS.md | Spec | Active |  |
-| DOC-DATA-034 | guides/data-platform/08_BI_CONSUMPTION.md | Guide | Active |  |
-| DOC-DATA-035 | guides/data-platform/09_STREAMING_REALTIME.md | Guide | Active |  |
-| DOC-DATA-036 | guides/data-platform/10_FEATURE_STORE_ML.md | Guide | Active |  |
-| DOC-DATA-037 | guides/data-platform/11_DATA_APIS_SHARING.md | Guide | Active |  |
-| DOC-DATA-038 | guides/data-platform/12_INTEGRATION_RECOMMENDATIONS.md | Guide | Active |  |
-| DOC-DATA-041 | guides/data-platform/13_SPEC_PLAN_RUNNER.md | Guide | Active |  |
-| DOC-DATA-045 | guides/data-platform/14_DOMAIN_MODELING.md | Guide | Active |  |
-| DOC-DATA-047 | guides/data-platform/15_REFERENCE_SERVICES.md | Guide | Active |  |
-| DOC-DATA-048 | guides/data-platform/16_QUANT_PLATFORM_BLUEPRINT.md | Guide | Active |  |
-| DOC-DATA-051 | guides/data-platform/17_IR_EXECUTION_ARCHITECTURE.md | Guide | Active | IR execution architecture |
-| DOC-DATA-039 | guides/data-platform/90_APPENDIX.md | Guide | Active |  |
-| DOC-DATA-040 | guides/data-platform/README.md | Index | Active |  |
-
 ### Planning
 
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
-| DOC-PLAN-001 | planning/00/01_ECOSYSTEM_PLAN.md | Planning | Active |  |
-| DOC-PLAN-008 | planning/00/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md | Planning | Active |  |
-| DOC-PLAN-009 | planning/00/01_ECOSYSTEM_PLAN/02_2_GOALS.md | Planning | Active |  |
-| DOC-PLAN-010 | planning/00/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md | Planning | Active |  |
-| DOC-PLAN-011 | planning/00/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md | Planning | Active |  |
-| DOC-PLAN-012 | planning/00/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md | Planning | Active |  |
-| DOC-PLAN-013 | planning/00/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md | Planning | Active |  |
-| DOC-PLAN-014 | planning/00/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md | Planning | Active |  |
-| DOC-PLAN-015 | planning/00/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md | Planning | Active |  |
-| DOC-PLAN-016 | planning/00/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md | Planning | Active |  |
-| DOC-PLAN-017 | planning/00/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md | Planning | Active |  |
-| DOC-PLAN-018 | planning/00/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md | Planning | Active |  |
-| DOC-PLAN-019 | planning/00/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md | Planning | Active |  |
-| DOC-PLAN-020 | planning/00/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md | Planning | Active |  |
-| DOC-PLAN-021 | planning/00/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md | Planning | Active |  |
-| DOC-PLAN-022 | planning/00/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md | Planning | Active |  |
-| DOC-PLAN-023 | planning/00/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md | Planning | Active |  |
-| DOC-PLAN-024 | planning/00/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md | Planning | Active |  |
-| DOC-PLAN-025 | planning/00/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md | Planning | Active |  |
-| DOC-PLAN-026 | planning/00/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md | Planning | Active |  |
-| DOC-PLAN-027 | planning/00/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md | Planning | Active |  |
-| DOC-PLAN-028 | planning/00/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md | Planning | Active |  |
-| DOC-PLAN-041 | planning/00/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md | Planning | Superseded | Final archived source for legacy planning/02/04 topic |
-| DOC-PLAN-052 | planning/00/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md | Planning | Superseded | Final archived source for legacy planning/02/07 topic |
-| DOC-PLAN-045 | planning/00/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md | Planning | Superseded | Final archived source for legacy planning/02/10 topic |
-| DOC-PLAN-054 | planning/00/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md | Planning | Superseded | Final archived source for legacy planning/02/13 topic |
-| DOC-PLAN-002 | planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md | Planning | Active |  |
-| DOC-PLAN-003 | planning/00/03_CLOSED_LOOP_CHECKLIST.md | Planning | Active |  |
-| DOC-PLAN-004 | planning/00/04_FULL_PICTURE_PROGRESS.md | Planning | Active |  |
-| DOC-PLAN-006 | planning/00/05_ECOSYSTEM_PLAN_APPENDIX.md | Appendix | Active | Ecosystem plan appendix |
-| DOC-PLAN-007 | planning/01/01_IR_EXECUTION_PLAN.md | Planning | Active | IR execution plan |
-| DOC-PLAN-029 | planning/01/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md | Planning | Active |  |
-| DOC-PLAN-048 | planning/01/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md | Planning | Active |  |
-| DOC-PLAN-049 | planning/01/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Planning | Active |  |
-| DOC-PLAN-032 | planning/01/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md | Planning | Active |  |
-| DOC-PLAN-050 | planning/01/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md | Planning | Active |  |
-| DOC-PLAN-051 | planning/01/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md | Planning | Active |  |
-| DOC-PLAN-035 | planning/01/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md | Planning | Active |  |
-| DOC-PLAN-036 | planning/01/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md | Planning | Active |  |
-| DOC-PLAN-038 | planning/02/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md | Planning | Active | Docker-first cutover plan |
-| DOC-PLAN-039 | planning/02/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md | Planning | Active | Cross-dialog recovery contract |
-| DOC-PLAN-040 | planning/02/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md | Template | Active | Checkpoint log template |
-| DOC-PLAN-042 | planning/02/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md | Planning | Active | Tool ownership and replacement matrix |
-| DOC-PLAN-043 | planning/02/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md | Planning | Active | Unattended end-to-end stage roadmap |
-| DOC-PLAN-053 | planning/02/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md | Planning | Active | Docker-first runtime surface for external agentic tools |
-| DOC-PLAN-044 | planning/02/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md | Planning | Active | Provider-readiness boundary productionization contract |
-| DOC-PLAN-046 | planning/02/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md | Planning | Active | Unified provider-authority gate catalog and evidence rules |
-| DOC-PLAN-047 | planning/02/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md | Spec | Active | Semantic unattended stage orchestration protocol |
-| DOC-PLAN-055 | planning/02/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md | Planning | Active | OpenSpec inventory baseline and deterministic cutover matrix |
-| DOC-PLAN-056 | planning/02/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md | Planning | Active | Operational closeout pilot checklist and dry-run protocol |
-| DOC-PLAN-037 | planning/02/README.md | Index | Active | Enterprise cutover index |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
+| DOC-PLAN-038 | planning/cutover/01_ENTERPRISE_AGENTIC_PLATFORM_CUTOVER_PLAYBOOK.md | Planning | Active | Docker-first cutover plan |
+| DOC-PLAN-039 | planning/cutover/02_CROSS_DIALOG_CONTINUITY_PROTOCOL.md | Planning | Active | Cross-dialog recovery contract |
+| DOC-PLAN-040 | planning/cutover/03_EXECUTION_CHECKPOINT_LOG_TEMPLATE.md | Template | Active | Checkpoint log template |
+| DOC-PLAN-042 | planning/cutover/05_TOOLCHAIN_INTEGRATION_AND_REPLACEMENT_MATRIX.md | Planning | Active | Tool ownership and replacement matrix |
+| DOC-PLAN-043 | planning/cutover/06_UNATTENDED_EXECUTION_FULL_ROADMAP.md | Planning | Active | Unattended end-to-end stage roadmap |
+| DOC-PLAN-053 | planning/cutover/08_AGENTIC_TOOLCHAIN_RUNTIME_STACK.md | Planning | Active | Docker-first runtime surface for external agentic tools |
+| DOC-PLAN-044 | planning/cutover/09_PROVIDER_READINESS_BOUNDARY_PRODUCTIONIZATION_PLAN.md | Planning | Active | Provider-readiness boundary productionization contract |
+| DOC-PLAN-046 | planning/cutover/11_PROVIDER_AUTHORITY_ACCEPTANCE_GATE_CATALOG.md | Planning | Active | Unified provider-authority gate catalog and evidence rules |
+| DOC-PLAN-047 | planning/cutover/12_CUTOVER_STAGE_ORCHESTRATION_PROTOCOL.md | Spec | Active | Semantic unattended stage orchestration protocol |
+| DOC-PLAN-055 | planning/cutover/14_OPENSPEC_INVENTORY_AND_CUTOVER_MATRIX.md | Planning | Active | OpenSpec inventory baseline and deterministic cutover matrix |
+| DOC-PLAN-056 | planning/cutover/15_OPERATIONAL_CLOSEOUT_PILOT_CHECKLIST_AND_DRY_RUN.md | Planning | Active | Operational closeout pilot checklist and dry-run protocol |
+| DOC-PLAN-037 | planning/cutover/README.md | Index | Active | Enterprise cutover index |
+| DOC-PLAN-001 | planning/ecosystem/01_ECOSYSTEM_PLAN.md | Planning | Active |  |
+| DOC-PLAN-008 | planning/ecosystem/01_ECOSYSTEM_PLAN/01_1_EXECUTIVE_SUMMARY.md | Planning | Active |  |
+| DOC-PLAN-009 | planning/ecosystem/01_ECOSYSTEM_PLAN/02_2_GOALS.md | Planning | Active |  |
+| DOC-PLAN-010 | planning/ecosystem/01_ECOSYSTEM_PLAN/03_3_NON_GOALS.md | Planning | Active |  |
+| DOC-PLAN-011 | planning/ecosystem/01_ECOSYSTEM_PLAN/04_4_ALIGNMENT_WITH_FINAL_DESIGN_SSOT.md | Planning | Active |  |
+| DOC-PLAN-012 | planning/ecosystem/01_ECOSYSTEM_PLAN/05_5_CORE_ARCHITECTURE_OVERVIEW.md | Planning | Active |  |
+| DOC-PLAN-013 | planning/ecosystem/01_ECOSYSTEM_PLAN/06_6_CORE_SCOPE_DI_EFFECT_CORE.md | Planning | Active |  |
+| DOC-PLAN-014 | planning/ecosystem/01_ECOSYSTEM_PLAN/07_7_CORE_DEPENDENCY_POLICY.md | Planning | Active |  |
+| DOC-PLAN-015 | planning/ecosystem/01_ECOSYSTEM_PLAN/08_8_STDLIB_SCOPE_DI_EFFECT_STDLIB.md | Planning | Active |  |
+| DOC-PLAN-016 | planning/ecosystem/01_ECOSYSTEM_PLAN/09_9_EXTENSION_PANORAMA_FULL_ECOSYSTEM.md | Planning | Active |  |
+| DOC-PLAN-017 | planning/ecosystem/01_ECOSYSTEM_PLAN/10_OBSERVABILITY_PACKAGE_DETAIL.md | Planning | Active |  |
+| DOC-PLAN-018 | planning/ecosystem/01_ECOSYSTEM_PLAN/11_TESTING_PACKAGE_DETAIL.md | Planning | Active |  |
+| DOC-PLAN-019 | planning/ecosystem/01_ECOSYSTEM_PLAN/12_FUNCTIONAL_AND_DATA_PACKAGE_DETAIL.md | Planning | Active |  |
+| DOC-PLAN-020 | planning/ecosystem/01_ECOSYSTEM_PLAN/13_MONOREPO_LAYOUT.md | Planning | Active |  |
+| DOC-PLAN-021 | planning/ecosystem/01_ECOSYSTEM_PLAN/14_VERSIONING_AND_RELEASE.md | Planning | Active |  |
+| DOC-PLAN-022 | planning/ecosystem/01_ECOSYSTEM_PLAN/15_MIGRATION_GUIDANCE.md | Planning | Active |  |
+| DOC-PLAN-023 | planning/ecosystem/01_ECOSYSTEM_PLAN/16_RISK_REGISTER.md | Planning | Active |  |
+| DOC-PLAN-024 | planning/ecosystem/01_ECOSYSTEM_PLAN/17_EXPERT_COMMITTEE_REVIEW_SUMMARY.md | Planning | Active |  |
+| DOC-PLAN-025 | planning/ecosystem/01_ECOSYSTEM_PLAN/18_MULTI_AGENT_COORDINATION_ROADMAP.md | Planning | Active |  |
+| DOC-PLAN-026 | planning/ecosystem/01_ECOSYSTEM_PLAN/19_OPEN_DECISIONS.md | Planning | Active |  |
+| DOC-PLAN-027 | planning/ecosystem/01_ECOSYSTEM_PLAN/20_NEXT_ACTIONS.md | Planning | Active |  |
+| DOC-PLAN-028 | planning/ecosystem/01_ECOSYSTEM_PLAN/21_EXECUTION_ROADMAP_STAGES_0_5.md | Planning | Active |  |
+| DOC-PLAN-041 | planning/ecosystem/02_ARCHIVE/04_ENTERPRISE_AGENTIC_FULL_PICTURE_BLUEPRINT.md | Planning | Superseded | Final archived source for legacy planning/cutover/04 topic |
+| DOC-PLAN-052 | planning/ecosystem/02_ARCHIVE/07_ENTERPRISE_AGENTIC_MASTER_EXECUTION_PLAN.md | Planning | Superseded | Final archived source for legacy planning/cutover/07 topic |
+| DOC-PLAN-045 | planning/ecosystem/02_ARCHIVE/10_AUTHORITY_LOCK_GITLAB_SINGLE_MASTER_PLAN.md | Planning | Superseded | Final archived source for legacy planning/cutover/10 topic |
+| DOC-PLAN-054 | planning/ecosystem/02_ARCHIVE/13_INFORMATION_ARCHITECTURE_CANONICALIZATION_PLAN.md | Planning | Superseded | Final archived source for legacy planning/cutover/13 topic |
+| DOC-PLAN-002 | planning/ecosystem/02_SSOT_ALIGNMENT_CHECKLIST.md | Planning | Active |  |
+| DOC-PLAN-003 | planning/ecosystem/03_CLOSED_LOOP_CHECKLIST.md | Planning | Active |  |
+| DOC-PLAN-004 | planning/ecosystem/04_FULL_PICTURE_PROGRESS.md | Planning | Active |  |
+| DOC-PLAN-006 | planning/ecosystem/05_ECOSYSTEM_PLAN_APPENDIX.md | Appendix | Active | Ecosystem plan appendix |
+| DOC-PLAN-007 | planning/ir/01_IR_EXECUTION_PLAN.md | Planning | Active | IR execution plan |
+| DOC-PLAN-029 | planning/ir/01_IR_EXECUTION_PLAN/01_1_EXECUTIVE_SUMMARY_AND_GOALS.md | Planning | Active |  |
+| DOC-PLAN-048 | planning/ir/01_IR_EXECUTION_PLAN/02_2_STAGE_PLAN_MONTH_1.md | Planning | Active |  |
+| DOC-PLAN-049 | planning/ir/01_IR_EXECUTION_PLAN/03_3_STAGE_0_1_IMPLEMENTATION_TASKS_AND_FOOTPRINT.md | Planning | Active |  |
+| DOC-PLAN-032 | planning/ir/01_IR_EXECUTION_PLAN/04_4_CROSS_AGENT_COORDINATION.md | Planning | Active |  |
+| DOC-PLAN-050 | planning/ir/01_IR_EXECUTION_PLAN/05_5_STAGE_2_6_DETAILED_PLAN.md | Planning | Active |  |
+| DOC-PLAN-051 | planning/ir/01_IR_EXECUTION_PLAN/06_6_STAGE_2_6_EXECUTION_BREAKDOWN.md | Planning | Active |  |
+| DOC-PLAN-035 | planning/ir/01_IR_EXECUTION_PLAN/07_7_DATA_PLATFORM_SCENARIO_MAPPING.md | Planning | Active |  |
+| DOC-PLAN-036 | planning/ir/01_IR_EXECUTION_PLAN/08_8_EFFORT_RISK_DECISIONS_AND_REFERENCES.md | Planning | Active |  |
 | DOC-PLAN-057 | planning/next-steps-roadmap-appendix.md | Spec | Active |  |
 | DOC-PLAN-058 | planning/next-steps-roadmap.md | Spec | Active |  |
+
+### Operations
+
+| Doc ID | Path | Role | Status | Notes |
+| ------ | ---- | ---- | ------ | ----- |
+| DOC-ROOT-039 | operations/agentic-workspace.md | Spec | Active |  |
+| DOC-ROOT-040 | operations/blueprint/01_CURRENT_STATE_FULL_PICTURE_PLAIN_LANGUAGE.md | Spec | Active |  |
+| DOC-ROOT-041 | operations/blueprint/02_TARGET_END_STATE_PERFECT_DESIGN.md | Spec | Active |  |
+| DOC-ROOT-042 | operations/blueprint/03_DOCOS_DESIGN.md | Spec | Active |  |
+| DOC-ROOT-043 | operations/blueprint/03_IMPLEMENTATION_PROGRAM_AND_LEGACY_ERASURE.md | Spec | Active |  |
+| DOC-ROOT-044 | operations/blueprint/04_IDE_ADAPTER_STRATEGY_PYCHARM_VSCODE.md | Spec | Active |  |
+| DOC-ROOT-045 | operations/blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC.md | Spec | Active |  |
+| DOC-ROOT-046 | operations/blueprint/06_W0_BASELINE_FREEZE_CONFLICT_MATRIX.md | Spec | Active |  |
+| DOC-ROOT-047 | operations/blueprint/07_EXECUTION_WAVE_STATUS_AND_NEXT_BATCH.md | Spec | Active |  |
+| DOC-ROOT-048 | operations/blueprint/08_P2_P3_STABILITY_WINDOW_AND_DOC_GOVERNANCE_PLAYBOOK.md | Spec | Active |  |
+| DOC-ROOT-049 | operations/blueprint/09_P4_MASTER_SWITCH_LIVE_VERIFICATION.md | Spec | Active |  |
+| DOC-ROOT-050 | operations/blueprint/10_P4_MASTER_SWITCH_SNAPSHOT_RUNBOOK.md | Spec | Active |  |
+| DOC-ROOT-051 | operations/blueprint/11_P4_OPS_CYCLE_LIVE_VERIFICATION.md | Spec | Active |  |
+| DOC-ROOT-052 | operations/blueprint/12_P5_P6_ACTIVE_SCOPE_GUARD_AND_PROVIDER_CONTRACT_DECOUPLING.md | Spec | Active |  |
+| DOC-ROOT-053 | operations/blueprint/13_P6_LEGACY_THEME_PRUNING_ROADMAP.md | Spec | Active |  |
+| DOC-ROOT-054 | operations/blueprint/14_P6_LEGACY_ARCHIVE_CANDIDATE_QUEUE.md | Spec | Active |  |
+| DOC-ROOT-055 | operations/blueprint/15_P8_FINAL_ACCEPTANCE_AND_BASELINE_FREEZE.md | Spec | Active |  |
+| DOC-ROOT-056 | operations/blueprint/17_RUN_MODE_OPERATIONS_AND_SLO.md | Spec | Active |  |
+| DOC-ROOT-057 | operations/blueprint/18_WEEKLY_RUN_MODE_REPORT_TEMPLATE.md | Spec | Active |  |
+| DOC-ROOT-058 | operations/blueprint/19_MONTHLY_FULL_CHAIN_REHEARSAL_2026_03.md | Spec | Active |  |
+| DOC-ROOT-059 | operations/blueprint/20_BLUEPRINT_AUTHORITY_AND_HISTORICAL_ENTRY_MAP.md | Spec | Active |  |
+| DOC-ROOT-060 | operations/blueprint/21_PROBLEM_TRIGGERED_EXECUTION_AND_HANDOFF_HARDENING_PLAN.md | Spec | Active |  |
+| DOC-ROOT-061 | operations/blueprint/README.md | Index | Active |  |
+| DOC-ROOT-062 | operations/ci-checklist.md | Spec | Active |  |
+| DOC-ROOT-063 | operations/ci-contract.md | Spec | Active |  |
+| DOC-ROOT-064 | operations/deployment-checklist.md | Spec | Active |  |
+| DOC-ROOT-065 | operations/notice.md | Spec | Active |  |
+| DOC-ROOT-066 | operations/registry-guide.md | Spec | Active |  |
+| DOC-ROOT-067 | operations/release/CHANGELOG.md | Spec | Active |  |
+| DOC-ROOT-068 | operations/release/GITLAB_RELEASE_GUIDE.md | Spec | Active |  |
+| DOC-ROOT-069 | operations/release/README.md | Index | Active |  |
+| DOC-ROOT-070 | operations/release/RELEASE_NOTES_v0.3.0.md | Spec | Active |  |
+
+### Onboarding
+
+| Doc ID | Path | Role | Status | Notes |
+| ------ | ---- | ---- | ------ | ----- |
+| DOC-ROOT-033 | onboarding/contributing.md | Spec | Active |  |
+| DOC-ROOT-034 | onboarding/doc-structure.md | Spec | Active |  |
+| DOC-ROOT-035 | onboarding/getting-started.md | Spec | Active |  |
+| DOC-ROOT-036 | onboarding/guidelines-overview.md | Spec | Active |  |
+| DOC-ROOT-037 | onboarding/how-to-read.md | Spec | Active |  |
+| DOC-ROOT-038 | onboarding/rules-overview.md | Spec | Active |  |
+
+### Research
+
+| Doc ID | Path | Role | Status | Notes |
+| ------ | ---- | ---- | ------ | ----- |
+| DOC-ROOT-176 | research/README.md | Index | Active |  |
+| DOC-ROOT-072 | research/creative_mode_template.md | Spec | Active |  |
+| DOC-ROOT-073 | research/legacy_control_plane_operating_model_v1.md | Spec | Active |  |
+| DOC-RESEARCH-007 | research/platform/governance/01_products_README.md | Spec | Active |  |
+| DOC-RESEARCH-001 | research/platform/governance/01_products_batch.md | Spec | Active |  |
+| DOC-RESEARCH-002 | research/platform/governance/01_products_consumer_mapping.md | Spec | Active |  |
+| DOC-RESEARCH-003 | research/platform/governance/01_products_data_map_entity.md | Spec | Active |  |
+| DOC-RESEARCH-004 | research/platform/governance/01_products_e2e_example.md | Spec | Active |  |
+| DOC-RESEARCH-005 | research/platform/governance/01_products_hot_path.md | Spec | Active |  |
+| DOC-RESEARCH-006 | research/platform/governance/01_products_pit_semantics.md | Spec | Active |  |
+| DOC-RESEARCH-013 | research/platform/governance/02_quality_README.md | Spec | Active |  |
+| DOC-RESEARCH-008 | research/platform/governance/02_quality_ingest_matrix.md | Spec | Active |  |
+| DOC-RESEARCH-009 | research/platform/governance/02_quality_lineage_events.md | Spec | Active |  |
+| DOC-RESEARCH-010 | research/platform/governance/02_quality_naming_versioning.md | Spec | Active |  |
+| DOC-RESEARCH-011 | research/platform/governance/02_quality_quality_drift.md | Spec | Active |  |
+| DOC-RESEARCH-012 | research/platform/governance/02_quality_quality_gates.md | Spec | Active |  |
+| DOC-RESEARCH-014 | research/platform/governance/02_quality_research_prod_consistency.md | Spec | Active |  |
+| DOC-RESEARCH-021 | research/platform/governance/03_operations_README.md | Spec | Active |  |
+| DOC-RESEARCH-015 | research/platform/governance/03_operations_drill_checklist.md | Spec | Active |  |
+| DOC-RESEARCH-016 | research/platform/governance/03_operations_flow_control.md | Spec | Active |  |
+| DOC-RESEARCH-017 | research/platform/governance/03_operations_health_alerts.md | Spec | Active |  |
+| DOC-RESEARCH-018 | research/platform/governance/03_operations_health_score.md | Spec | Active |  |
+| DOC-RESEARCH-019 | research/platform/governance/03_operations_incident_escalation.md | Spec | Active |  |
+| DOC-RESEARCH-020 | research/platform/governance/03_operations_metric_definitions.md | Spec | Active |  |
+| DOC-RESEARCH-022 | research/platform/governance/03_operations_risk_monitoring.md | Spec | Active |  |
+| DOC-RESEARCH-023 | research/platform/governance/03_operations_runbook_template.md | Spec | Active |  |
+| DOC-RESEARCH-029 | research/platform/governance/04_release_README.md | Spec | Active |  |
+| DOC-RESEARCH-024 | research/platform/governance/04_release_billing_capacity.md | Spec | Active |  |
+| DOC-RESEARCH-025 | research/platform/governance/04_release_cost_attribution.md | Spec | Active |  |
+| DOC-RESEARCH-026 | research/platform/governance/04_release_delivery_package.md | Spec | Active |  |
+| DOC-RESEARCH-027 | research/platform/governance/04_release_maturity.md | Spec | Active |  |
+| DOC-RESEARCH-028 | research/platform/governance/04_release_performance_replay.md | Spec | Active |  |
+| DOC-RESEARCH-030 | research/platform/governance/04_release_release_acceptance.md | Spec | Active |  |
+| DOC-RESEARCH-031 | research/platform/governance/04_release_replay_orchestration.md | Spec | Active |  |
+| DOC-RESEARCH-037 | research/platform/governance/05_access_README.md | Spec | Active |  |
+| DOC-RESEARCH-032 | research/platform/governance/05_access_access_masking.md | Spec | Active |  |
+| DOC-RESEARCH-033 | research/platform/governance/05_access_audit_report.md | Spec | Active |  |
+| DOC-RESEARCH-034 | research/platform/governance/05_access_isolation.md | Spec | Active |  |
+| DOC-RESEARCH-035 | research/platform/governance/05_access_job_governance.md | Spec | Active |  |
+| DOC-RESEARCH-036 | research/platform/governance/05_access_query_governance.md | Spec | Active |  |
+| DOC-RESEARCH-040 | research/platform/governance/06_sla_README.md | Spec | Active |  |
+| DOC-RESEARCH-038 | research/platform/governance/06_sla_change_impact.md | Spec | Active |  |
+| DOC-RESEARCH-039 | research/platform/governance/06_sla_data_map_fields.md | Spec | Active |  |
+| DOC-RESEARCH-041 | research/platform/governance/06_sla_sla_baselines.md | Spec | Active |  |
+| DOC-RESEARCH-042 | research/platform/governance/06_sla_sla_contracts.md | Spec | Active |  |
+| DOC-RESEARCH-043 | research/platform/governance/06_sla_trading_sessions.md | Spec | Active |  |
+| DOC-RESEARCH-044 | research/platform/governance/06_sla_vendor_failover.md | Spec | Active |  |
+| DOC-RESEARCH-048 | research/platform/governance/07_compliance_README.md | Spec | Active |  |
+| DOC-RESEARCH-045 | research/platform/governance/07_compliance_backup_restore.md | Spec | Active |  |
+| DOC-RESEARCH-046 | research/platform/governance/07_compliance_export_compliance.md | Spec | Active |  |
+| DOC-RESEARCH-047 | research/platform/governance/07_compliance_governance_kpis.md | Spec | Active |  |
+| DOC-RESEARCH-049 | research/platform/governance/07_compliance_reconciliation.md | Spec | Active |  |
+| DOC-RESEARCH-050 | research/platform/governance/07_compliance_streaming_ha.md | Spec | Active |  |
+| DOC-RESEARCH-057 | research/platform/governance/08_advanced_README.md | Spec | Active |  |
+| DOC-RESEARCH-051 | research/platform/governance/08_advanced_backtest_traceability.md | Spec | Active |  |
+| DOC-RESEARCH-052 | research/platform/governance/08_advanced_calendar_alignment.md | Spec | Active |  |
+| DOC-RESEARCH-053 | research/platform/governance/08_advanced_calendars.md | Spec | Active |  |
+| DOC-RESEARCH-054 | research/platform/governance/08_advanced_event_orchestration.md | Spec | Active |  |
+| DOC-RESEARCH-055 | research/platform/governance/08_advanced_feature_service.md | Spec | Active |  |
+| DOC-RESEARCH-056 | research/platform/governance/08_advanced_market_structure.md | Spec | Active |  |
+| DOC-RESEARCH-063 | research/platform/governance/09_observability_README.md | Spec | Active |  |
+| DOC-RESEARCH-058 | research/platform/governance/09_observability_anomaly_self_healing.md | Spec | Active |  |
+| DOC-RESEARCH-059 | research/platform/governance/09_observability_caching_nearline.md | Spec | Active |  |
+| DOC-RESEARCH-060 | research/platform/governance/09_observability_chaos_drills.md | Spec | Active |  |
+| DOC-RESEARCH-061 | research/platform/governance/09_observability_data_map_sync.md | Spec | Active |  |
+| DOC-RESEARCH-062 | research/platform/governance/09_observability_feature_model_monitoring.md | Spec | Active |  |
+| DOC-RESEARCH-064 | research/platform/governance/09_observability_schema_registry.md | Spec | Active |  |
+| DOC-RESEARCH-065 | research/platform/governance/09_observability_security_baseline.md | Spec | Active |  |
+| DOC-RESEARCH-066 | research/platform/governance/09_observability_sla_metrics.md | Spec | Active |  |
+| DOC-RESEARCH-067 | research/platform/governance/09_observability_tenant_onboarding.md | Spec | Active |  |
+| DOC-RESEARCH-076 | research/platform/governance/10_advanced_README.md | Spec | Active |  |
+| DOC-RESEARCH-068 | research/platform/governance/10_advanced_change_freeze.md | Spec | Active |  |
+| DOC-RESEARCH-069 | research/platform/governance/10_advanced_contract_tests.md | Spec | Active |  |
+| DOC-RESEARCH-070 | research/platform/governance/10_advanced_cross_region_strategy.md | Spec | Active |  |
+| DOC-RESEARCH-071 | research/platform/governance/10_advanced_dependency_drills.md | Spec | Active |  |
+| DOC-RESEARCH-072 | research/platform/governance/10_advanced_incident_response.md | Spec | Active |  |
+| DOC-RESEARCH-073 | research/platform/governance/10_advanced_key_lifecycle.md | Spec | Active |  |
+| DOC-RESEARCH-074 | research/platform/governance/10_advanced_platform_value.md | Spec | Active |  |
+| DOC-RESEARCH-075 | research/platform/governance/10_advanced_portal_self_service.md | Spec | Active |  |
+| DOC-RESEARCH-077 | research/platform/governance/10_advanced_retention_legal_hold.md | Spec | Active |  |
+| DOC-RESEARCH-078 | research/platform/governance/10_advanced_retirement.md | Spec | Active |  |
+| DOC-RESEARCH-079 | research/platform/governance/10_advanced_retirement_notice_windows.md | Spec | Active |  |
+| DOC-RESEARCH-083 | research/platform/governance/11_cost_README.md | Spec | Active |  |
+| DOC-RESEARCH-080 | research/platform/governance/11_cost_anomaly_alerts.md | Spec | Active |  |
+| DOC-RESEARCH-081 | research/platform/governance/11_cost_canary_dual_write.md | Spec | Active |  |
+| DOC-RESEARCH-082 | research/platform/governance/11_cost_change_announcements.md | Spec | Active |  |
+| DOC-RESEARCH-084 | research/platform/governance/11_cost_requirements_backlog.md | Spec | Active |  |
+| DOC-RESEARCH-085 | research/platform/governance/11_cost_tier_rules.md | Spec | Active |  |
+| DOC-RESEARCH-086 | research/platform/governance/11_cost_workload_classification.md | Spec | Active |  |
+| DOC-RESEARCH-092 | research/platform/governance/12_audit_README.md | Spec | Active |  |
+| DOC-RESEARCH-087 | research/platform/governance/12_audit_accountability_access.md | Spec | Active |  |
+| DOC-RESEARCH-088 | research/platform/governance/12_audit_api_compat_retention.md | Spec | Active |  |
+| DOC-RESEARCH-089 | research/platform/governance/12_audit_data_map_export.md | Spec | Active |  |
+| DOC-RESEARCH-090 | research/platform/governance/12_audit_error_budget_lineage.md | Spec | Active |  |
+| DOC-RESEARCH-091 | research/platform/governance/12_audit_masking_sampling.md | Spec | Active |  |
+| DOC-RESEARCH-097 | research/platform/governance/13_delivery_README.md | Spec | Active |  |
+| DOC-RESEARCH-093 | research/platform/governance/13_delivery_deliverables_closeout.md | Spec | Active |  |
+| DOC-RESEARCH-094 | research/platform/governance/13_delivery_metrics_risks_cadence.md | Spec | Active |  |
+| DOC-RESEARCH-095 | research/platform/governance/13_delivery_operations_handover.md | Spec | Active |  |
+| DOC-RESEARCH-096 | research/platform/governance/13_delivery_pilot_launch.md | Spec | Active |  |
+| DOC-RESEARCH-098 | research/platform/governance/13_delivery_training_enablement.md | Spec | Active |  |
+| DOC-RESEARCH-100 | research/platform/governance/90_references_README.md | Spec | Active |  |
+| DOC-RESEARCH-099 | research/platform/governance/90_references_glossary.md | Spec | Active |  |
+| DOC-ROOT-175 | research/platform/governance/README.md | Index | Active |  |
+| DOC-ROOT-174 | research/platform/governance/executive_summary.md | Spec | Active |  |
+| DOC-ROOT-178 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_EXECUTION_PLAN_CN.md | Spec | Active |  |
+| DOC-ROOT-179 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_MASTER_DOC_CN.md | Spec | Active |  |
+| DOC-ROOT-180 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_PLANNING_BRIEF_CN.md | Spec | Active |  |
+| DOC-ROOT-181 | research/us-equity-stat-arb/US_EQUITY_STAT_ARB_REPORT_CN.md | Spec | Active |  |
+| DOC-ROOT-177 | research/us-equity-stat-arb/data-subproject/US_EQUITY_STAT_ARB_DATA_SUBPROJECT_CN.md | Spec | Active |  |
+| DOC-RESEARCH-105 | research/vendors/dolphindb/01_fit_assessment_README.md | Spec | Active |  |
+| DOC-RESEARCH-101 | research/vendors/dolphindb/01_fit_assessment_assessment.md | Spec | Active |  |
+| DOC-RESEARCH-102 | research/vendors/dolphindb/01_fit_assessment_capabilities.md | Spec | Active |  |
+| DOC-RESEARCH-103 | research/vendors/dolphindb/01_fit_assessment_compatibility_risks.md | Spec | Active |  |
+| DOC-RESEARCH-104 | research/vendors/dolphindb/01_fit_assessment_overview.md | Spec | Active |  |
+| DOC-RESEARCH-106 | research/vendors/dolphindb/01_fit_assessment_release_highlights.md | Spec | Active |  |
+| DOC-RESEARCH-107 | research/vendors/dolphindb/01_fit_assessment_sdk_plugins.md | Spec | Active |  |
+| DOC-RESEARCH-108 | research/vendors/dolphindb/01_fit_assessment_streaming_batch.md | Spec | Active |  |
+| DOC-RESEARCH-109 | research/vendors/dolphindb/01_fit_assessment_version_facts.md | Spec | Active |  |
+| DOC-RESEARCH-118 | research/vendors/dolphindb/02_poc_planning_README.md | Spec | Active |  |
+| DOC-RESEARCH-110 | research/vendors/dolphindb/02_poc_planning_acceptance_metrics.md | Spec | Active |  |
+| DOC-RESEARCH-111 | research/vendors/dolphindb/02_poc_planning_batch_stream_script.md | Spec | Active |  |
+| DOC-RESEARCH-112 | research/vendors/dolphindb/02_poc_planning_evidence_pack.md | Spec | Active |  |
+| DOC-RESEARCH-113 | research/vendors/dolphindb/02_poc_planning_execution_cadence.md | Spec | Active |  |
+| DOC-RESEARCH-114 | research/vendors/dolphindb/02_poc_planning_forward_plan.md | Spec | Active |  |
+| DOC-RESEARCH-115 | research/vendors/dolphindb/02_poc_planning_l1_checklist.md | Spec | Active |  |
+| DOC-RESEARCH-116 | research/vendors/dolphindb/02_poc_planning_learning_path.md | Spec | Active |  |
+| DOC-RESEARCH-117 | research/vendors/dolphindb/02_poc_planning_load_test_script.md | Spec | Active |  |
+| DOC-RESEARCH-119 | research/vendors/dolphindb/02_poc_planning_source_onboarding.md | Spec | Active |  |
+| DOC-RESEARCH-120 | research/vendors/dolphindb/02_poc_planning_strategy_batch_stream.md | Spec | Active |  |
+| DOC-RESEARCH-121 | research/vendors/dolphindb/02_poc_planning_strategy_ecosystem.md | Spec | Active |  |
+| DOC-RESEARCH-122 | research/vendors/dolphindb/02_poc_planning_strategy_engine.md | Spec | Active |  |
+| DOC-RESEARCH-123 | research/vendors/dolphindb/02_poc_planning_strategy_modeling.md | Spec | Active |  |
+| DOC-RESEARCH-124 | research/vendors/dolphindb/02_poc_planning_strategy_pipeline.md | Spec | Active |  |
+| DOC-RESEARCH-125 | research/vendors/dolphindb/02_poc_planning_strategy_roadmap.md | Spec | Active |  |
+| DOC-RESEARCH-126 | research/vendors/dolphindb/02_poc_planning_templates_ddl.md | Spec | Active |  |
+| DOC-RESEARCH-127 | research/vendors/dolphindb/02_poc_planning_test_matrix.md | Spec | Active |  |
+| DOC-RESEARCH-128 | research/vendors/dolphindb/02_poc_planning_validation_plan.md | Spec | Active |  |
+| DOC-RESEARCH-135 | research/vendors/dolphindb/03_integration_README.md | Spec | Active |  |
+| DOC-RESEARCH-129 | research/vendors/dolphindb/03_integration_architecture.md | Spec | Active |  |
+| DOC-RESEARCH-130 | research/vendors/dolphindb/03_integration_data_models.md | Spec | Active |  |
+| DOC-RESEARCH-131 | research/vendors/dolphindb/03_integration_decision_matrices.md | Spec | Active |  |
+| DOC-RESEARCH-132 | research/vendors/dolphindb/03_integration_ecosystem.md | Spec | Active |  |
+| DOC-RESEARCH-133 | research/vendors/dolphindb/03_integration_integration_map.md | Spec | Active |  |
+| DOC-RESEARCH-134 | research/vendors/dolphindb/03_integration_performance_security.md | Spec | Active |  |
+| DOC-RESEARCH-136 | research/vendors/dolphindb/03_integration_roadmap_acceptance.md | Spec | Active |  |
+| DOC-RESEARCH-137 | research/vendors/dolphindb/03_integration_streaming_patterns.md | Spec | Active |  |
+| DOC-RESEARCH-145 | research/vendors/dolphindb/04_phase_execution_README.md | Spec | Active |  |
+| DOC-RESEARCH-138 | research/vendors/dolphindb/04_phase_execution_phase0_assess.md | Spec | Active |  |
+| DOC-RESEARCH-139 | research/vendors/dolphindb/04_phase_execution_phase1_evidence.md | Spec | Active |  |
+| DOC-RESEARCH-140 | research/vendors/dolphindb/04_phase_execution_phase1_execution.md | Spec | Active |  |
+| DOC-RESEARCH-141 | research/vendors/dolphindb/04_phase_execution_phase1_poc.md | Spec | Active |  |
+| DOC-RESEARCH-142 | research/vendors/dolphindb/04_phase_execution_phase2_pilot.md | Spec | Active |  |
+| DOC-RESEARCH-143 | research/vendors/dolphindb/04_phase_execution_phase3_scale.md | Spec | Active |  |
+| DOC-RESEARCH-144 | research/vendors/dolphindb/04_phase_execution_phase4_optimize.md | Spec | Active |  |
+| DOC-RESEARCH-146 | research/vendors/dolphindb/04_phase_execution_roadmap.md | Spec | Active |  |
+| DOC-RESEARCH-156 | research/vendors/dolphindb/05_technical_README.md | Spec | Active |  |
+| DOC-RESEARCH-147 | research/vendors/dolphindb/05_technical_acceptance_optimizations.md | Spec | Active |  |
+| DOC-RESEARCH-148 | research/vendors/dolphindb/05_technical_baseline_load_test.md | Spec | Active |  |
+| DOC-RESEARCH-149 | research/vendors/dolphindb/05_technical_canary_rollback.md | Spec | Active |  |
+| DOC-RESEARCH-150 | research/vendors/dolphindb/05_technical_capacity_baselines.md | Spec | Active |  |
+| DOC-RESEARCH-151 | research/vendors/dolphindb/05_technical_consistency_quality.md | Spec | Active |  |
+| DOC-RESEARCH-152 | research/vendors/dolphindb/05_technical_execution_checklist.md | Spec | Active |  |
+| DOC-RESEARCH-153 | research/vendors/dolphindb/05_technical_lifecycle_tiers.md | Spec | Active |  |
+| DOC-RESEARCH-154 | research/vendors/dolphindb/05_technical_observability_alerting.md | Spec | Active |  |
+| DOC-RESEARCH-155 | research/vendors/dolphindb/05_technical_org_raci.md | Spec | Active |  |
+| DOC-RESEARCH-157 | research/vendors/dolphindb/05_technical_reference_blueprint.md | Spec | Active |  |
+| DOC-RESEARCH-158 | research/vendors/dolphindb/05_technical_reliability_recovery.md | Spec | Active |  |
+| DOC-RESEARCH-159 | research/vendors/dolphindb/05_technical_risk_migration.md | Spec | Active |  |
+| DOC-RESEARCH-160 | research/vendors/dolphindb/05_technical_risks_capacity.md | Spec | Active |  |
+| DOC-RESEARCH-161 | research/vendors/dolphindb/05_technical_schema_script_standards.md | Spec | Active |  |
+| DOC-RESEARCH-162 | research/vendors/dolphindb/05_technical_security_access.md | Spec | Active |  |
+| DOC-RESEARCH-163 | research/vendors/dolphindb/05_technical_tactical_plan.md | Spec | Active |  |
+| DOC-RESEARCH-164 | research/vendors/dolphindb/05_technical_validation_matrix.md | Spec | Active |  |
+| DOC-RESEARCH-171 | research/vendors/dolphindb/06_templates_README.md | Spec | Active |  |
+| DOC-RESEARCH-165 | research/vendors/dolphindb/06_templates_ddl_cash_corp_actions.md | Spec | Active |  |
+| DOC-RESEARCH-166 | research/vendors/dolphindb/06_templates_ddl_risk_nav.md | Spec | Active |  |
+| DOC-RESEARCH-167 | research/vendors/dolphindb/06_templates_ddl_signals.md | Spec | Active |  |
+| DOC-RESEARCH-168 | research/vendors/dolphindb/06_templates_load_test_skeleton.md | Spec | Active |  |
+| DOC-RESEARCH-169 | research/vendors/dolphindb/06_templates_pipeline_skeleton.md | Spec | Active |  |
+| DOC-RESEARCH-170 | research/vendors/dolphindb/06_templates_query_templates.md | Spec | Active |  |
+| DOC-RESEARCH-172 | research/vendors/dolphindb/06_templates_stream_engine_examples.md | Spec | Active |  |
+| DOC-RESEARCH-173 | research/vendors/dolphindb/06_templates_streaming_ddl_core.md | Spec | Active |  |
+| DOC-RESEARCH-174 | research/vendors/dolphindb/06_templates_streaming_quality.md | Spec | Active |  |
+| DOC-RESEARCH-175 | research/vendors/dolphindb/06_templates_streaming_sql_cep.md | Spec | Active |  |
+| DOC-RESEARCH-180 | research/vendors/dolphindb/07_optimization_README.md | Spec | Active |  |
+| DOC-RESEARCH-176 | research/vendors/dolphindb/07_optimization_patch_backfill.md | Spec | Active |  |
+| DOC-RESEARCH-177 | research/vendors/dolphindb/07_optimization_performance_tuning.md | Spec | Active |  |
+| DOC-RESEARCH-178 | research/vendors/dolphindb/07_optimization_pit_cdc.md | Spec | Active |  |
+| DOC-RESEARCH-179 | research/vendors/dolphindb/07_optimization_query_optimization.md | Spec | Active |  |
+| DOC-RESEARCH-181 | research/vendors/dolphindb/07_optimization_subscription_fault_tolerance.md | Spec | Active |  |
+| DOC-RESEARCH-186 | research/vendors/dolphindb/08_operations_README.md | Spec | Active |  |
+| DOC-RESEARCH-182 | research/vendors/dolphindb/08_operations_delivery_flow.md | Spec | Active |  |
+| DOC-RESEARCH-183 | research/vendors/dolphindb/08_operations_ingest_standardization.md | Spec | Active |  |
+| DOC-RESEARCH-184 | research/vendors/dolphindb/08_operations_metadata_isolation.md | Spec | Active |  |
+| DOC-RESEARCH-185 | research/vendors/dolphindb/08_operations_productization_service.md | Spec | Active |  |
+| DOC-RESEARCH-187 | research/vendors/dolphindb/08_operations_release_management.md | Spec | Active |  |
+| DOC-RESEARCH-188 | research/vendors/dolphindb/08_operations_runbook.md | Spec | Active |  |
+| DOC-RESEARCH-189 | research/vendors/dolphindb/08_operations_schema_evolution.md | Spec | Active |  |
+| DOC-RESEARCH-190 | research/vendors/dolphindb/08_operations_sli_slo.md | Spec | Active |  |
+| DOC-RESEARCH-195 | research/vendors/dolphindb/09_services_README.md | Spec | Active |  |
+| DOC-RESEARCH-191 | research/vendors/dolphindb/09_services_audit_isolation.md | Spec | Active |  |
+| DOC-RESEARCH-192 | research/vendors/dolphindb/09_services_contracts_versioning.md | Spec | Active |  |
+| DOC-RESEARCH-193 | research/vendors/dolphindb/09_services_people_improvement.md | Spec | Active |  |
+| DOC-RESEARCH-194 | research/vendors/dolphindb/09_services_quality_dictionary.md | Spec | Active |  |
+| DOC-RESEARCH-196 | research/vendors/dolphindb/09_services_service_interfaces.md | Spec | Active |  |
+| DOC-RESEARCH-197 | research/vendors/dolphindb/09_services_serving_views.md | Spec | Active |  |
+| DOC-RESEARCH-198 | research/vendors/dolphindb/09_services_testing_gates.md | Spec | Active |  |
+| DOC-RESEARCH-206 | research/vendors/dolphindb/10_monitoring_README.md | Spec | Active |  |
+| DOC-RESEARCH-199 | research/vendors/dolphindb/10_monitoring_capacity_estimation.md | Spec | Active |  |
+| DOC-RESEARCH-200 | research/vendors/dolphindb/10_monitoring_dashboard.md | Spec | Active |  |
+| DOC-RESEARCH-201 | research/vendors/dolphindb/10_monitoring_domain_dictionary.md | Spec | Active |  |
+| DOC-RESEARCH-202 | research/vendors/dolphindb/10_monitoring_interface_contracts.md | Spec | Active |  |
+| DOC-RESEARCH-203 | research/vendors/dolphindb/10_monitoring_multi_cluster_collab.md | Spec | Active |  |
+| DOC-RESEARCH-204 | research/vendors/dolphindb/10_monitoring_ops_scripts.md | Spec | Active |  |
+| DOC-RESEARCH-205 | research/vendors/dolphindb/10_monitoring_partition_tuning.md | Spec | Active |  |
+| DOC-RESEARCH-207 | research/vendors/dolphindb/10_monitoring_regression_scenarios.md | Spec | Active |  |
+| DOC-RESEARCH-208 | research/vendors/dolphindb/10_monitoring_release_mechanism.md | Spec | Active |  |
+| DOC-RESEARCH-209 | research/vendors/dolphindb/10_monitoring_resource_governance.md | Spec | Active |  |
+| DOC-RESEARCH-215 | research/vendors/dolphindb/11_integration_README.md | Spec | Active |  |
+| DOC-RESEARCH-210 | research/vendors/dolphindb/11_integration_alignment_di_effect.md | Spec | Active |  |
+| DOC-RESEARCH-211 | research/vendors/dolphindb/11_integration_catalog_security.md | Spec | Active |  |
+| DOC-RESEARCH-212 | research/vendors/dolphindb/11_integration_end_to_end_path.md | Spec | Active |  |
+| DOC-RESEARCH-213 | research/vendors/dolphindb/11_integration_ops_checklists.md | Spec | Active |  |
+| DOC-RESEARCH-214 | research/vendors/dolphindb/11_integration_promotion_checklist.md | Spec | Active |  |
+| DOC-RESEARCH-222 | research/vendors/dolphindb/12_scale_README.md | Spec | Active |  |
+| DOC-RESEARCH-216 | research/vendors/dolphindb/12_scale_assumptions.md | Spec | Active |  |
+| DOC-RESEARCH-217 | research/vendors/dolphindb/12_scale_cost_ops_governance.md | Spec | Active |  |
+| DOC-RESEARCH-218 | research/vendors/dolphindb/12_scale_environment_release.md | Spec | Active |  |
+| DOC-RESEARCH-219 | research/vendors/dolphindb/12_scale_index_late_data.md | Spec | Active |  |
+| DOC-RESEARCH-220 | research/vendors/dolphindb/12_scale_multi_asset_models.md | Spec | Active |  |
+| DOC-RESEARCH-221 | research/vendors/dolphindb/12_scale_multi_market_dr.md | Spec | Active |  |
+| DOC-RESEARCH-223 | research/vendors/dolphindb/12_scale_scale_out_strategy.md | Spec | Active |  |
+| DOC-RESEARCH-224 | research/vendors/dolphindb/12_scale_sla_budget_gates.md | Spec | Active |  |
+| DOC-RESEARCH-228 | research/vendors/dolphindb/13_export_README.md | Spec | Active |  |
+| DOC-RESEARCH-225 | research/vendors/dolphindb/13_export_downstream_consumption.md | Spec | Active |  |
+| DOC-RESEARCH-226 | research/vendors/dolphindb/13_export_exchange_formats.md | Spec | Active |  |
+| DOC-RESEARCH-227 | research/vendors/dolphindb/13_export_governance_templates_note.md | Spec | Active |  |
+| DOC-RESEARCH-229 | research/vendors/dolphindb/13_export_training_data.md | Spec | Active |  |
+| DOC-RESEARCH-234 | research/vendors/dolphindb/14_diagnostics_README.md | Spec | Active |  |
+| DOC-RESEARCH-230 | research/vendors/dolphindb/14_diagnostics_capacity.md | Spec | Active |  |
+| DOC-RESEARCH-231 | research/vendors/dolphindb/14_diagnostics_import_throughput.md | Spec | Active |  |
+| DOC-RESEARCH-232 | research/vendors/dolphindb/14_diagnostics_multi_model_mapping.md | Spec | Active |  |
+| DOC-RESEARCH-233 | research/vendors/dolphindb/14_diagnostics_perf_profiling.md | Spec | Active |  |
+| DOC-RESEARCH-235 | research/vendors/dolphindb/14_diagnostics_script_versioning.md | Spec | Active |  |
+| DOC-RESEARCH-236 | research/vendors/dolphindb/14_diagnostics_streaming_cep.md | Spec | Active |  |
+| DOC-RESEARCH-242 | research/vendors/dolphindb/90_references_README.md | Spec | Active |  |
+| DOC-RESEARCH-237 | research/vendors/dolphindb/90_references_conclusion.md | Spec | Active |  |
+| DOC-RESEARCH-238 | research/vendors/dolphindb/90_references_config_baselines.md | Spec | Active |  |
+| DOC-RESEARCH-239 | research/vendors/dolphindb/90_references_glossary.md | Spec | Active |  |
+| DOC-RESEARCH-240 | research/vendors/dolphindb/90_references_pitfalls.md | Spec | Active |  |
+| DOC-RESEARCH-241 | research/vendors/dolphindb/90_references_query_isolation.md | Spec | Active |  |
+| DOC-RESEARCH-243 | research/vendors/dolphindb/90_references_ssot_promotion.md | Spec | Active |  |
+| DOC-ROOT-326 | research/vendors/dolphindb/README.md | Index | Active |  |
+| DOC-ROOT-325 | research/vendors/dolphindb/executive_summary.md | Spec | Active |  |
+
+### Portal
+
+| Doc ID | Path | Role | Status | Notes |
+| ------ | ---- | ---- | ------ | ----- |
+| DOC-ROOT-071 | portal/README.md | Index | Active |  |
 
 ---
 

@@ -1,4 +1,4 @@
-"""Block opaque P* stage markers in active governance control-plane documents."""
+﻿"""Block opaque P* stage markers in active governance control-plane documents."""
 
 # ============================================================================
 # Imports
@@ -29,9 +29,9 @@ TARGET_PATHS = (
     'docs/guides/reference/05_RUNBOOK_REGISTRY.md',
     'docs/architecture/04_LIFECYCLE_AND_DIAGNOSTICS.md',
     'docs/guides/data-platform/13_SPEC_PLAN_RUNNER.md',
-    'docs/planning/00/04_FULL_PICTURE_PROGRESS.md',
-    'docs/planning/01/01_IR_EXECUTION_PLAN.md',
-    'docs/planning/01/01_IR_EXECUTION_PLAN',
+    'docs/planning/ecosystem/04_FULL_PICTURE_PROGRESS.md',
+    'docs/planning/ir/01_IR_EXECUTION_PLAN.md',
+    'docs/planning/ir/01_IR_EXECUTION_PLAN',
     'docs/planning/02',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (

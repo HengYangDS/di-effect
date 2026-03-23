@@ -1,4 +1,4 @@
-# ADR Audit Report: Decision Precedence
+﻿# ADR Audit Report: Decision Precedence
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -12,7 +12,7 @@ Resolve conflicts in this order:
    Policy DSL - Metadata Keys in `guides/data-platform/90_APPENDIX.md` is the documentation
    mirror; optional machine-readable exports are derived from the policy registry.
 1. `pyproject.toml` for dependency ranges and extras; `tox.ini` for the Python support matrix.
-1. [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md)
+1. [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/01_ECOSYSTEM_PLAN.md)
 1. Core docs in `docs/architecture/`
 1. Guides in `docs/guides/`
 

@@ -1,4 +1,4 @@
-# ADR Audit Report: Scope and Inputs
+﻿# ADR Audit Report: Scope and Inputs
 
 - **Status**: Active
 
@@ -21,7 +21,7 @@
     (intended human-facing DSL/orchestration source)
   - `guides/usage/03_ENTERPRISE_POSITIONING.md` (app-layer minimization patterns)
   - `guides/usage/01_CODE_EXAMPLES.md` (minimal app workflow exemplars)
-  - [Ecosystem Plan (Monorepo + Extensions)](../../../planning/00/01_ECOSYSTEM_PLAN.md)
+  - [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/01_ECOSYSTEM_PLAN.md)
 
 - Historical references (external, non-SSOT):
 

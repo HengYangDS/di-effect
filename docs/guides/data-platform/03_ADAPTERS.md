@@ -633,7 +633,7 @@ Notes:
   verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
   `di-effect-governance`, or `di-effect-orchestration` (see
-  [Ecosystem Plan (Monorepo + Extensions)](../../planning/00/01_ECOSYSTEM_PLAN.md)).
+  [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/01_ECOSYSTEM_PLAN.md)).
 
 ## Adapter Test Matrix - Minimal
 

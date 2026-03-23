@@ -27,7 +27,7 @@ Reference map:
 
 - Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](README.md#data-platform---overview).
 - Full-picture SSOT in
-  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md).
+  [Full Picture and Progress Control](../../planning/ecosystem/04_FULL_PICTURE_PROGRESS.md).
 
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
@@ -117,11 +117,11 @@ Canonical references:
 
 | Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                                   |
 | ------------------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/architecture/01_ARCHITECTURE_LAYERS.md`                                                                                  |
-| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/00/04_FULL_PICTURE_PROGRESS.md`, `docs/operations/registry-guide.md`, `docs/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                |
+| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/ecosystem/04_FULL_PICTURE_PROGRESS.md`, `docs/architecture/01_ARCHITECTURE_LAYERS.md`                                                                                  |
+| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/ecosystem/04_FULL_PICTURE_PROGRESS.md`, `docs/operations/registry-guide.md`, `docs/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                |
 | DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/adr/current/ADR-034-PIPELINE_DSL_SPECIFICATION.md`                                               |
 | Metadata SSOT + lint                       | Registry TOML + Policy DSL - Metadata Keys mirror + lint script   | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/90_APPENDIX.md`, [SSOT-11](../reference/05_RUNBOOK_REGISTRY.md) |
-| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/00/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/planning/00/03_CLOSED_LOOP_CHECKLIST.md`                                                                |
+| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/ecosystem/02_SSOT_ALIGNMENT_CHECKLIST.md`, `docs/planning/ecosystem/03_CLOSED_LOOP_CHECKLIST.md`                                                                |
 | Doc registry                               | Single doc index                                                  | `docs/operations/registry-guide.md`                                                                                                                                                    |
 
 ---
@@ -129,7 +129,7 @@ Canonical references:
 ## Next Steps
 
 - Follow the global priority list in
-  [Full Picture and Progress Control](../../planning/00/04_FULL_PICTURE_PROGRESS.md) (publish + CI
+  [Full Picture and Progress Control](../../planning/ecosystem/04_FULL_PICTURE_PROGRESS.md) (publish + CI
   tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).
