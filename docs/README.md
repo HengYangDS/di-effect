@@ -3,7 +3,7 @@
 This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
 research archive, and provides role-based entry points.
 
-- **Last Updated**: 2026-02-28
+- **Last Updated**: 2026-03-23
 - **Reference map**: This document
 
 ---
@@ -12,8 +12,8 @@ research archive, and provides role-based entry points.
 
 | Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [GETTING_STARTED.md](GETTING_STARTED.md)                         | 15 min | [QUICKSTART.md](QUICKSTART.md) -> [Quick Start Guide](ssot/core/00/01_QUICK_START.md)                                     |
-| Technical Architect | [ARCHITECTURE.md](ARCHITECTURE.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
+| New Developer       | [Getting Started](GETTING_STARTED.md)                            | 15 min | [Quick Start Guide](ssot/core/00/01_QUICK_START.md) -> [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)   |
+| Technical Architect | [Core Design](ssot/core/README.md)                               | 20 min | [Layers and DSL](ssot/core/01/01_LAYERS_DSL.md) -> [ADR Index](ssot/adr/ADR_INDEX.md)                                     |
 | Product Manager     | [Project Status](ssot/core/00/00_STATUS.md)                      | 15 min | [Ecosystem Plan](ssot/planning/00/01_ECOSYSTEM_PLAN.md) -> [Data Platform](ssot/guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md) | 10 min | [Operations Guide](ssot/guides/data-platform/07_OPERATIONS/README.md) -> [Performance Tuning](ssot/guides/perf/README.md) |
 | Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/GITLAB_RELEASE_GUIDE.md)                                     |
@@ -117,7 +117,6 @@ flowchart LR
 ### Set Up Development Environment
 
 1. One-page onboarding: [GETTING_STARTED.md](GETTING_STARTED.md)
-1. Quick start: [QUICKSTART.md](QUICKSTART.md)
 1. Repo layout: [Repo Layout](ssot/guides/reference/06_REPO_LAYOUT.md)
 1. Run checks: [Runbook Registry](ssot/guides/reference/05_RUNBOOK_REGISTRY.md)
 1. IDE setup: [IDE Tooling](ssot/guides/reference/10_IDE_TOOLING.md)

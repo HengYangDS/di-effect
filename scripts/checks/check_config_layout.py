@@ -50,6 +50,7 @@ from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
+from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import TOOLS_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
@@ -989,6 +990,104 @@ def _check_integration_env_endpoint_port_alignment(root: Path) -> list:
         label=INTEGRATION_ENV_EXAMPLE_PATH.as_posix(),
         issue_prefix='Integration env endpoint contract mismatch',
     )
+
+
+def _check_tools_env_datahub_kafka_contract(root: Path) -> list:
+    """Ensure DataHub Kafka env keys keep internal, broker, and host ports coherent."""
+    issues = []
+    env_path = root / TOOLS_ENV_EXAMPLE_PATH
+    if not env_path.is_file():
+        return issues
+    values = _parse_env_key_values(env_path)
+    contract = TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
+    internal_port_key = contract['internal_port_key']
+    broker_port_key = contract['broker_port_key']
+    host_port_key = contract['host_port_key']
+    bootstrap_key = contract['bootstrap_key']
+    listeners_key = contract['advertised_listeners_key']
+    bootstrap_value = str(values.get(bootstrap_key) or '').strip()
+    listeners_value = str(values.get(listeners_key) or '').strip()
+    raw_internal_port = str(values.get(internal_port_key) or '').strip()
+    raw_broker_port = str(values.get(broker_port_key) or '').strip()
+    raw_host_port = str(values.get(host_port_key) or '').strip()
+    if not bootstrap_value or not listeners_value:
+        return issues
+    try:
+        internal_port = int(raw_internal_port)
+        broker_port = int(raw_broker_port)
+        host_port = int(raw_host_port)
+    except ValueError:
+        return issues
+    bootstrap_endpoint = _extract_endpoint_host_port(bootstrap_value, endpoint_type='host_port')
+    if bootstrap_endpoint is None:
+        issues.append(
+            'Tools env DataHub Kafka contract mismatch in {0}: could not parse {1}={2!r}'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                bootstrap_key,
+                bootstrap_value,
+            )
+        )
+        return issues
+    bootstrap_host, bootstrap_port, _ = bootstrap_endpoint
+    if bootstrap_host != contract['internal_host'] or bootstrap_port != internal_port:
+        issues.append(
+            'Tools env DataHub Kafka contract mismatch in {0}: {1} -> {2}:{3} '
+            '(expected {4}:{5} from {6})'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                bootstrap_key,
+                bootstrap_host,
+                bootstrap_port,
+                contract['internal_host'],
+                internal_port,
+                internal_port_key,
+            )
+        )
+    listener_pairs = []
+    for raw_listener in listeners_value.split(','):
+        item = raw_listener.strip()
+        if not item:
+            continue
+        if '://' not in item:
+            continue
+        _label, endpoint = item.split('://', 1)
+        pair = _extract_endpoint_host_port(endpoint, endpoint_type='host_port')
+        if pair is not None:
+            listener_pairs.append(pair)
+    expected_internal = (contract['internal_host'], internal_port)
+    expected_external = (contract['external_host'], host_port)
+    actual_pairs = {(host, port) for host, port, _ in listener_pairs}
+    if expected_internal not in actual_pairs:
+        issues.append(
+            'Tools env DataHub Kafka contract mismatch in {0}: {1} must advertise {2}:{3} '
+            'from {4}'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                listeners_key,
+                contract['internal_host'],
+                internal_port,
+                internal_port_key,
+            )
+        )
+    if expected_external not in actual_pairs:
+        issues.append(
+            'Tools env DataHub Kafka contract mismatch in {0}: {1} must advertise {2}:{3} '
+            'from {4}'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                listeners_key,
+                contract['external_host'],
+                host_port,
+                host_port_key,
+            )
+        )
+    if broker_port == host_port:
+        issues.append(
+            'Tools env DataHub Kafka contract mismatch in {0}: {1} and {2} should represent '
+            'distinct container-vs-host listener ports'.format(
+                TOOLS_ENV_EXAMPLE_PATH.as_posix(),
+                broker_port_key,
+                host_port_key,
+            )
+        )
+    return issues
 
 
 def _collect_env_refs_from_file(root: Path, path: Path) -> dict:
@@ -2458,6 +2557,7 @@ def main() -> int:
         issues.extend(_check_tools_env_local_pointer_contract(root))
         issues.extend(_check_tools_env_section_order(root))
         issues.extend(_check_tools_env_endpoint_port_alignment(root))
+        issues.extend(_check_tools_env_datahub_kafka_contract(root))
     if integration_env_scope:
         issues.extend(_check_integration_env_contract(root))
         issues.extend(_check_integration_env_endpoint_port_alignment(root))
@@ -2485,7 +2585,7 @@ def main() -> int:
             ' tools env section order and local-env pointer keys preserved, shared integration env keys'
             ' aligned between tools/integration templates except documented network-address variants, tool env defaults defined only'
             ' in the tracked tools env example (including tool shell launchers), compose-published host ports env-governed,'
-            ' host-facing endpoint URLs/DSNs aligned with their canonical port keys, and lineage runtime env aliases mapped through'
+            ' host-facing endpoint URLs/DSNs aligned with their canonical port keys, DataHub Kafka internal/broker/host ports coherent, and lineage runtime env aliases mapped through'
             ' tools/lineage/docker-compose.marquez.yml. Use shared defaults modules for governed'
             ' artifact/tool-stack paths instead of hard-coded literals.'
         )

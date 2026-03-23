@@ -28,6 +28,7 @@ __all__ = [
     'INTEGRATION_ENV_LOCAL_REL_PATH',
     'INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS',
     'INTEGRATION_ENV_REL_DIR_PATH',
+    'TOOLS_ENV_DATAHUB_KAFKA_CONTRACT',
     'TOOLS_ENV_EXAMPLE_REL',
     'TOOLS_ENV_EXAMPLE_REL_PATH',
     'TOOLS_ENV_ENDPOINT_PORT_CONTRACTS',
@@ -162,6 +163,15 @@ TOOLS_ENV_ENDPOINT_PORT_CONTRACTS = (
         'path': '/mcp',
     },
 )
+TOOLS_ENV_DATAHUB_KAFKA_CONTRACT = {
+    'internal_port_key': 'DATAHUB_KAFKA_INTERNAL_PORT',
+    'broker_port_key': 'DATAHUB_KAFKA_BROKER_PORT',
+    'host_port_key': 'DATAHUB_KAFKA_BROKER_HOST_PORT',
+    'bootstrap_key': 'DATAHUB_KAFKA_BOOTSTRAP_SERVER',
+    'advertised_listeners_key': 'DATAHUB_KAFKA_ADVERTISED_LISTENERS',
+    'internal_host': 'broker',
+    'external_host': 'host',
+}
 _TOOLS_ENV_WORK_TRACKING_SECTION_ORDER = (
     'GitLab (Work-Tracking Single Master)',
     'YouTrack (Agentic Team Coordination)',

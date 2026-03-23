@@ -1419,6 +1419,77 @@ def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_pa
     assert issues == []
 
 
+def test_check_tools_env_datahub_kafka_contract_reports_host_port_drift(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'DATAHUB_KAFKA_INTERNAL_PORT=29092',
+                'DATAHUB_KAFKA_BROKER_PORT=9092',
+                'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
+                'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9092',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_datahub_kafka_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'Tools env DataHub Kafka contract mismatch' in issue
+        and 'DATAHUB_KAFKA_ADVERTISED_LISTENERS must advertise host:9093' in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_datahub_kafka_contract_reports_collapsed_port_roles(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'DATAHUB_KAFKA_INTERNAL_PORT=29092',
+                'DATAHUB_KAFKA_BROKER_PORT=9093',
+                'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
+                'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9093',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_datahub_kafka_contract(tmp_path)  # noqa: SLF001
+    assert any(
+        'DATAHUB_KAFKA_BROKER_PORT and DATAHUB_KAFKA_BROKER_HOST_PORT should represent distinct'
+        in issue
+        for issue in issues
+    )
+
+
+def test_check_tools_env_datahub_kafka_contract_accepts_canonical_values(tmp_path):
+    env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            [
+                'DATAHUB_KAFKA_INTERNAL_PORT=29092',
+                'DATAHUB_KAFKA_BROKER_PORT=9092',
+                'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
+                'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9093',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    issues = check_config_layout._check_tools_env_datahub_kafka_contract(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_check_integration_env_endpoint_port_alignment_reports_drift(tmp_path):
     env_path = tmp_path / '.config' / 'env' / 'integration' / '.env.integration.example'
     env_path.parent.mkdir(parents=True, exist_ok=True)

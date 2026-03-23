@@ -1,0 +1,109 @@
+"""Tests for scripts.checks.check_doc_orphan."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from scripts.checks.check_doc_orphan import find_orphans, load_registry_paths, main
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+
+def _write_registry(path: Path, entries: list[str]) -> None:
+    lines = ["[[docs]]"]
+    for e in entries:
+        lines.append(f'path = "{e}"')
+        lines.append("")
+        lines.append("[[docs]]")
+    # remove trailing [[docs]]
+    if entries:
+        lines = lines[:-1]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _touch_md(root: Path, rel: str) -> None:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("# Title\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# load_registry_paths
+# ---------------------------------------------------------------------------
+
+
+def test_load_registry_paths_empty(tmp_path: Path) -> None:
+    assert load_registry_paths(tmp_path / "missing.toml") == set()
+
+
+def test_load_registry_paths_basic(tmp_path: Path) -> None:
+    reg = tmp_path / "registry.toml"
+    reg.write_text(
+        '[[docs]]\npath = "docs/ssot/core/README.md"\n\n'
+        '[[docs]]\npath = "docs/GETTING_STARTED.md"\n',
+        encoding="utf-8",
+    )
+    paths = load_registry_paths(reg)
+    assert "docs/ssot/core/README.md" in paths
+    assert "docs/GETTING_STARTED.md" in paths
+
+
+# ---------------------------------------------------------------------------
+# find_orphans
+# ---------------------------------------------------------------------------
+
+
+def test_find_orphans_none(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    _touch_md(docs, "README.md")
+    registered = {"docs/README.md"}
+    orphans = find_orphans(("docs",), registered)
+    # We are running from tmp_path but find_orphans uses Path("docs") which
+    # won't exist in tmp_path context; test with absolute zone instead.
+    assert find_orphans((str(docs),), {str(docs / "README.md").replace("\\", "/")}) == []
+
+
+def test_find_orphans_detected(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    _touch_md(docs, "README.md")
+    _touch_md(docs, "orphan.md")
+    zone = str(docs)
+    registered = {(docs / "README.md").as_posix()}
+    orphans = find_orphans((zone,), registered, exempt_prefixes=(), exempt_names=())
+    assert len(orphans) == 1
+    assert orphans[0].endswith("orphan.md")
+
+
+def test_find_orphans_exempt_prefix(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    _touch_md(docs, "_build/foo.md")
+    zone = str(docs)
+    exempt = (f"{zone}/_build/".replace("\\", "/"),)
+    orphans = find_orphans((zone,), set(), exempt_prefixes=exempt)
+    assert orphans == []
+
+
+# ---------------------------------------------------------------------------
+# main (CLI)
+# ---------------------------------------------------------------------------
+
+
+def test_main_missing_registry(tmp_path: Path) -> None:
+    assert main(["--registry", str(tmp_path / "no.toml")]) == 0
+
+
+def test_main_ok(tmp_path: Path) -> None:
+    reg = tmp_path / "registry.toml"
+    docs = tmp_path / "docs"
+    _touch_md(docs, "README.md")
+    reg.write_text(
+        f'[[docs]]\npath = "{(docs / "README.md").as_posix()}"\n',
+        encoding="utf-8",
+    )
+    rc = main(["--registry", str(reg), "--zones", str(docs)])
+    assert rc == 0

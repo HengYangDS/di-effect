@@ -30,7 +30,7 @@ services:
     hostname: broker
     image: ${DATAHUB_CONFLUENT_KAFKA_IMAGE}:${DATAHUB_CONFLUENT_VERSION}
     ports:
-    - ${DATAHUB_KAFKA_BROKER_HOST_PORT}:9092
+    - ${DATAHUB_KAFKA_BROKER_HOST_PORT}:${DATAHUB_KAFKA_BROKER_PORT}
     volumes:
     - ../../var/tools/datahub/broker:/var/lib/kafka/data
   datahub-actions:

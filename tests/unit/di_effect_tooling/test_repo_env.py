@@ -10,6 +10,7 @@ from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_REL_DIR_PATH
+from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
@@ -117,6 +118,15 @@ def test_resolve_env_file_honors_explicit_override(tmp_path):
 def test_tools_env_contract_constants_are_defined():
     assert TOOLS_ENV_LOCAL_POINTER_KEYS
     assert TOOLS_ENV_DAG_SECTION_ORDER == ('Airflow', 'Dagster', 'Prefect', 'DolphinScheduler')
+    assert TOOLS_ENV_DATAHUB_KAFKA_CONTRACT == {
+        'internal_port_key': 'DATAHUB_KAFKA_INTERNAL_PORT',
+        'broker_port_key': 'DATAHUB_KAFKA_BROKER_PORT',
+        'host_port_key': 'DATAHUB_KAFKA_BROKER_HOST_PORT',
+        'bootstrap_key': 'DATAHUB_KAFKA_BOOTSTRAP_SERVER',
+        'advertised_listeners_key': 'DATAHUB_KAFKA_ADVERTISED_LISTENERS',
+        'internal_host': 'broker',
+        'external_host': 'host',
+    }
     for title in TOOLS_ENV_DAG_SECTION_ORDER:
         assert title in TOOLS_ENV_SECTION_ORDER
 
