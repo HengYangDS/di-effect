@@ -1,4 +1,4 @@
-# Data Platform Scenario Mapping
+﻿# Data Platform Scenario Mapping
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -16,6 +16,6 @@ tie results to IR hashes for governance.
 
 References:
 
-- `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/02_SQL_FIRST_EXTRACTION_AND_LOADING.md`
-- `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/03_DOLPHINDB_IN_DATABASE_TRANSFORM.md`
+- docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/sql-first-extraction-and-loading.md
+- docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/dolphindb-in-database-transform.md
 - `docs/guides/data-platform/ir-execution-architecture.md`

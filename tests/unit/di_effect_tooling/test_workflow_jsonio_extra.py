@@ -1,6 +1,5 @@
-"""Extra coverage tests for di_effect_tooling.workflow.jsonio."""
+﻿"""Extra coverage tests for di_effect_tooling.workflow.jsonio."""
 
-from __future__ import annotations
 
 from pathlib import Path
 

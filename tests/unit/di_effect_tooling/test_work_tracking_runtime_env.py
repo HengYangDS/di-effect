@@ -72,6 +72,29 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path):
     }
 
 
+def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_missing(tmp_path):
+    tools_env_dir = tmp_path / '.config' / 'env' / 'tools'
+    tools_env_dir.mkdir(parents=True, exist_ok=True)
+    (tools_env_dir / '.env.tools.example').write_text(
+        'DI_EFFECT_GITLAB_TOKEN=example-token\n',
+        encoding='utf-8',
+    )
+
+    overlay, metadata = load_work_tracking_env_overlay(
+        root=tmp_path,
+        env_file='.config/env/tools/.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=False,
+        source_env={},
+    )
+
+    assert overlay['DI_EFFECT_GITLAB_TOKEN'] == 'example-token'
+    assert metadata == {
+        'token_fallback_applied': False,
+        'url_fallback_applied': False,
+    }
+
+
 def test_temporary_env_overlay_restores_previous_values(monkeypatch):
     monkeypatch.setenv('DI_EFFECT_TEST_EXISTING', 'before')
     monkeypatch.delenv('DI_EFFECT_TEST_NEW', raising=False)

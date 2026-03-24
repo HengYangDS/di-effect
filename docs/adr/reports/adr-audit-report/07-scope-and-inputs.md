@@ -17,7 +17,7 @@
   - `docs/guides/*` (including `docs/guides/data-platform/*`)
   - Policy DSL - Metadata Keys in `guides/data-platform/appendix.md` (documentation mirror
     generated from the policy registry)
-  - `guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `dsl.md`, `adapters.md`
+  - `guides/data-platform/README.md`, 00_INTRO/overview.md, `dsl.md`, `adapters.md`
     (intended human-facing DSL/orchestration source)
   - `guides/usage/enterprise-positioning.md` (app-layer minimization patterns)
   - `guides/usage/code-examples.md` (minimal app workflow exemplars)

@@ -8,12 +8,10 @@ AI agents:
 - Machine-doc locations (YAML/TOML/JSON that agents consume directly)
 """
 
-from __future__ import annotations
-
 import json
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 __all__ = ["generate_agent_manifest"]
 
@@ -27,9 +25,9 @@ _MACHINE_DOC_SUFFIXES = {".yaml", ".yml", ".toml", ".json"}
 def generate_agent_manifest(
     root: Path,
     *,
-    stable_paths_file: Path | None = None,
-    registry_file: Path | None = None,
-    output_path: Path | None = None,
+    stable_paths_file: Optional[Path] = None,
+    registry_file: Optional[Path] = None,
+    output_path: Optional[Path] = None,
 ) -> Path:
     """Build ``agent_manifest.json`` and write it.
 
@@ -42,7 +40,7 @@ def generate_agent_manifest(
     stable = tomllib.loads(sp_file.read_text("utf-8")) if sp_file.is_file() else {}
     registry = tomllib.loads(reg_file.read_text("utf-8")) if reg_file.is_file() else {}
 
-    stable_entries: list[dict[str, Any]] = []
+    stable_entries: List[Dict[str, Any]] = []
     for sp in stable.get("stable_path", []):
         p = sp.get("path", "")
         stable_entries.append({
@@ -52,14 +50,14 @@ def generate_agent_manifest(
             "exists": (root / p).is_file(),
         })
 
-    machine_docs: list[dict[str, str]] = []
+    machine_docs: List[Dict[str, str]] = []
     for entry in registry.get("entries", []):
         p = entry.get("path", "")
         suffix = Path(p).suffix
         if suffix in _MACHINE_DOC_SUFFIXES and (root / p).is_file():
             machine_docs.append({"path": p, "zone": entry.get("zone", "unknown")})
 
-    manifest: dict[str, Any] = {
+    manifest: Dict[str, Any] = {
         "generated": True,
         "stable_paths": stable_entries,
         "stable_path_count": len(stable_entries),

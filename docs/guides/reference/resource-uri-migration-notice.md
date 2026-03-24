@@ -1,4 +1,4 @@
-# Resource URI Migration Notice
+﻿# Resource URI Migration Notice
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -63,4 +63,4 @@ registry/lock, then re-run policy.
 
 - `openspec/changes/archive/2026-02/2026-02-25-resource-uri-migration.md`
 - `docs/guides/data-platform/metadata-policy.md`
-- `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`
+- docs/guides/data-platform/04_CONNECTORS/sql-dolphindb.md

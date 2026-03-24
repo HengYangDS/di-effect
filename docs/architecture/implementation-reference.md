@@ -1,4 +1,4 @@
-# Implementation Reference
+﻿# Implementation Reference
 
 - **Last Updated**: 2026-03-23
 - **Status**: Active
@@ -280,9 +280,9 @@ flowchart TB
   UnitCore --> TestComp["test_comp_core.py"]
 ```
 
-Note: `test_comp_core.py` maps to `computation/test_computation_core.py`.
+Note: `test_comp_core.py` maps to `computation/test_computation_core.py.
 
-Coverage target: Line >=95%, Branch >=90% (see 00_STATUS.md) Critical paths: 100%
+Coverage target: Line >=95%, Branch >=90% (see status.md) Critical paths: 100%
 
 ## Next Steps
 
@@ -291,7 +291,7 @@ Read [Dependency Injection System Implementation](#03-dependency-injection-syste
 - DependencyGraph construction
 - Injector core implementation
 - ThreadSafeInjector implementation (Scope writes locked)
-- AsyncInjector async injection (`asyncio.gather`)
+- AsyncInjector async injection (asyncio.gather`)
 
 ## 03 Dependency Injection System Implementation
 

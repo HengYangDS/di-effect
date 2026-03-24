@@ -13,7 +13,6 @@ import json
 import os
 from pathlib import Path
 from typing import Dict
-from typing import List
 from typing import Optional
 from typing import Union
 
@@ -24,9 +23,8 @@ from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
-from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
-from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.env import load_repo_env_values
 
 # ============================================================================
 # Exports
@@ -204,7 +202,7 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     """
     root_path = Path(repo_root)
     root = normalize_slash_path(repo_root)
-    repo_env = _load_repo_env_vars(root_path)
+    repo_env = load_repo_env_values(root_path)
     repo_template_env = load_repo_template_env_values(root_path)
     pythonpath = build_repo_pythonpath(root_path)
     pythonpath = normalize_pythonpath(pythonpath)
@@ -239,7 +237,7 @@ def load_repo_template_env_values(root: Path) -> Dict[str, str]:
     Returns:
         Dict[str, str]: Template variables resolved from tracked/local repo env files.
     """
-    repo_env = _load_repo_env_vars(root)
+    repo_env = load_repo_env_values(root)
     return _build_repo_template_env_values(root, repo_env, prefer_process_env=True)
 
 
@@ -417,45 +415,3 @@ def _parse_semicolon_mapping(value: str) -> Dict[str, str]:
         key, raw_value = token.split('=', 1)
         fields[key.strip().lower()] = raw_value.strip()
     return fields
-
-
-def _load_repo_env_vars(root: Path) -> Dict[str, str]:
-    """Load repository env defaults from tool/integration env files.
-
-    Priority order is first-match-wins, where earlier files override later files:
-    1. tools local env file
-    2. tools example env file
-    3. `resolve_env_file(root)` integration fallback
-    """
-    values: Dict[str, str] = {}
-    candidates = _resolve_repo_env_candidates(root)
-    for env_path in candidates:
-        if not env_path.exists():
-            continue
-        try:
-            loaded = load_env_file(env_path)
-        except Exception:  # noqa: BLE001
-            loaded = {}
-        if not loaded:
-            continue
-        for key, value in loaded.items():
-            if key not in values:
-                values[key] = value
-    return values
-
-
-def _resolve_repo_env_candidates(root: Path) -> List[Path]:
-    """Return candidate env files in precedence order for MCP rendering."""
-    candidates: List[Path] = []
-    tools_local = (root / TOOLS_ENV_LOCAL_REL_PATH).resolve()
-    tools_example = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
-    candidates.extend([tools_local, tools_example])
-    try:
-        integration_env = resolve_env_file(root)
-    except Exception:  # noqa: BLE001
-        integration_env = None
-    if integration_env is not None:
-        resolved_integration = integration_env.resolve()
-        if resolved_integration not in candidates:
-            candidates.append(resolved_integration)
-    return candidates

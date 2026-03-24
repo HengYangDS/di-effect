@@ -25,7 +25,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
-from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
+from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -118,7 +118,7 @@ def _run(args: SimpleNamespace) -> int:
     """Capture process inventory and write report."""
     root = repo_root()
     compose_file = resolve_repo_path(root, str(args.compose_file))
-    env_file = resolve_optional_repo_path(root, str(args.env_file))
+    env_file = resolve_tools_env_cli_file(root, str(args.env_file))
     report_path = resolve_repo_path(root, str(args.report_path))
     timeout_seconds = int(args.docker_timeout_seconds)
     max_rows = int(args.max_processes_per_service)

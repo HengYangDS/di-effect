@@ -1,6 +1,5 @@
-"""Tests for di_effect_tooling.repo.pythonpath."""
+﻿"""Tests for di_effect_tooling.repo.pythonpath."""
 
-from __future__ import annotations
 
 import os
 import sys

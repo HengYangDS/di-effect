@@ -1,4 +1,4 @@
-# Core Templates: POC Acceptance Metrics
+﻿# Core Templates: POC Acceptance Metrics
 
 - **Last Updated**: 2026-02-20
 
@@ -17,7 +17,7 @@
 Notes:
 
 - Baselines follow the hot path SLA runbook
-  (`docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`) and
+  (`docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`) and
   `policy.sla.l1.baseline_s`.
 - Backlog and watermark limits also follow the hot path SLA runbook.
 
@@ -42,7 +42,7 @@ Notes:
 
 - Quality gate defaults live in `docs/guides/data-platform/appendix.md`.
 - Reconciliation and lineage thresholds live in
-  `docs/guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
+  `docs/guides/data-platform/07_OPERATIONS/governance-compliance.md`.
 
 ### DDB-07.05.04 Availability and recovery
 
@@ -54,8 +54,8 @@ Notes:
 
 Notes:
 
-- Incident targets follow `docs/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md` and
-  `docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`.
+- Incident targets follow `docs/guides/data-platform/07_OPERATIONS/incident-template.md` and
+  `docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`.
 
 ### DDB-07.05.05 Deliverables
 

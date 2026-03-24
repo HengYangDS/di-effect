@@ -9,12 +9,10 @@ across all physical zones.  It is consumed by:
 - Search / discoverability tooling
 """
 
-from __future__ import annotations
-
 import json
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 __all__ = ["generate_catalog"]
 
@@ -23,16 +21,16 @@ _DEFAULT_COLLECTIONS = Path("docs/_meta/collections.toml")
 _DEFAULT_OUTPUT = Path("docs/_meta/catalog.json")
 
 
-def _load_toml(path: Path) -> dict[str, Any]:
+def _load_toml(path: Path) -> Dict[str, Any]:
     return tomllib.loads(path.read_text("utf-8"))
 
 
 def generate_catalog(
     root: Path,
     *,
-    registry_path: Path | None = None,
-    collections_path: Path | None = None,
-    output_path: Path | None = None,
+    registry_path: Optional[Path] = None,
+    collections_path: Optional[Path] = None,
+    output_path: Optional[Path] = None,
 ) -> Path:
     """Build ``catalog.json`` from registry + collections and write it.
 
@@ -45,7 +43,7 @@ def generate_catalog(
     registry = _load_toml(reg_file)
     collections = _load_toml(col_file) if col_file.is_file() else {}
 
-    entries: list[dict[str, Any]] = []
+    entries: List[Dict[str, Any]] = []
     for entry in registry.get("entries", []):
         path = entry.get("path", "")
         zone = entry.get("zone", "unknown")

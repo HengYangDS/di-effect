@@ -1,4 +1,4 @@
-# Type System Specification
+﻿# Type System Specification
 
 - **Last Updated**: 2026-03-23
 - **Status**: Active
@@ -984,12 +984,12 @@ class PlanDependency:
     dep_key: Optional[DepKey]
     reg: Optional[Registration]
     is_lazy: bool = False
-```
+``
 
 > **Note**: Sync parallel resolution is not in 1.x (ADR-014). ExecutionPlan only defines a stable
 > resolve-and-call order.
 >
-> **Tip**: The execute method is described in the compiler section of ../04/01_COMPILATION_CACHE.md.
+> **Tip**: The execute method is described in the compiler section of ../04/compilation-cache.md.
 
 ## 02 Core Type System Specification
 
@@ -1049,7 +1049,7 @@ Advanced developers who need a deep understanding of type constraints and generi
 
 | Type var | Constraint  | Usage                              |
 | -------- | ----------- | ---------------------------------- |
-| `R`      | invariant   | Effect/Computation dependency type |
+| R`      | invariant   | Effect/Computation dependency type |
 | `E`      | `Exception` | error type                         |
 | `T`      | none        | success value type                 |
 

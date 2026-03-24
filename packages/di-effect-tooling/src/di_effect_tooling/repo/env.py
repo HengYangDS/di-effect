@@ -43,8 +43,10 @@ __all__ = [
     'TOOLS_ENV_REL_DIR_PATH',
     'ensure_duckdb_path',
     'load_env_file',
+    'load_repo_env_values',
     'load_runtime_env',
     'resolve_env_file',
+    'resolve_tools_env_cli_file',
     'resolve_tools_env_file',
 ]
 
@@ -235,6 +237,7 @@ def load_runtime_env(
     base_env: Optional[Mapping[str, str]] = None,
     env_file: Optional[str] = None,
     no_env_file: bool = False,
+    default_env_file: Optional[str] = None,
     resolver: Optional[Callable[[Path, Optional[str]], Optional[Path]]] = None,
 ) -> Tuple[Dict[str, str], Optional[Path]]:
     """Merge one resolved repo env file into a runtime env mapping.
@@ -244,6 +247,8 @@ def load_runtime_env(
         base_env (Optional[Mapping[str, str]]): Existing runtime env mapping.
         env_file (Optional[str]): Explicit env file override.
         no_env_file (bool): Skip env file resolution and loading.
+        default_env_file (Optional[str]): Canonical CLI default literal that should
+            behave like implicit default resolution rather than an explicit override.
         resolver (Optional[Callable[[Path, Optional[str]], Optional[Path]]]):
             Env-file resolution strategy; defaults to ``resolve_env_file``.
 
@@ -254,11 +259,33 @@ def load_runtime_env(
     if no_env_file:
         return env, None
     resolve = resolver or resolve_env_file
-    resolved_path = resolve(root, env_file)
+    resolved_path = resolve(
+        root,
+        _normalize_env_file_override(env_file, default_value=default_env_file),
+    )
     if resolved_path is None:
         return env, None
     env.update(load_env_file(resolved_path))
     return env, resolved_path
+
+
+def load_repo_env_values(root: Path) -> Dict[str, str]:
+    """Load repo env defaults from the canonical tools/integration env files.
+
+    Earlier files win so one key has one repo-level fallback contract:
+    1. tools local env file
+    2. tools example env file
+    3. resolved integration env file
+    """
+    values: Dict[str, str] = {}
+    for env_path in _repo_env_candidate_paths(root):
+        loaded = load_env_file(env_path)
+        if not loaded:
+            continue
+        for key, value in loaded.items():
+            if key not in values:
+                values[key] = value
+    return values
 
 
 def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
@@ -301,6 +328,14 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
     if candidate.exists():
         return candidate
     return None
+
+
+def resolve_tools_env_cli_file(root: Path, env_file: Optional[str]) -> Optional[Path]:
+    """Resolve a tools env CLI option using canonical default-selection semantics."""
+    return resolve_tools_env_file(
+        root,
+        _normalize_env_file_override(env_file, default_value=TOOLS_ENV_LOCAL_REL),
+    )
 
 
 def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
@@ -355,6 +390,36 @@ def _resolve_override_path(root: Path, env_file: str) -> Path:
     if path.is_absolute():
         return path.resolve()
     return (root / path).resolve()
+
+
+def _normalize_env_file_override(
+    env_file: Optional[str],
+    *,
+    default_value: Optional[str] = None,
+) -> Optional[str]:
+    """Normalize one env-file override while preserving resolver fallback semantics."""
+    text = str(env_file or '').strip()
+    if not text:
+        return None
+    default_text = str(default_value or '').strip()
+    if default_text and text == default_text:
+        return None
+    return text
+
+
+def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
+    """Return repo env fallback files in precedence order."""
+    candidates = (
+        (root / TOOLS_ENV_LOCAL_REL_PATH).resolve(),
+        (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve(),
+    )
+    integration_env = resolve_env_file(root)
+    if integration_env is None:
+        return candidates
+    resolved_integration = integration_env.resolve()
+    if resolved_integration in candidates:
+        return candidates
+    return (*candidates, resolved_integration)
 
 
 def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:

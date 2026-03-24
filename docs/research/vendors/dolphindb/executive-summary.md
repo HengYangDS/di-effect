@@ -1,4 +1,4 @@
-# DolphinDB Evaluation - Executive Summary
+﻿# DolphinDB Evaluation - Executive Summary
 
 - **Status**: Draft
 - **Updated**: 2026-02-19
@@ -275,9 +275,9 @@ planning.
 
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
 - SSOT integration:
-  [SSOT SQL/DolphinDB](../../../guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
+  `SSOT SQL/DolphinDB`
 - SSOT POC:
-  [SSOT DolphinDB POC](../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+  `SSOT DolphinDB POC`
 
 ### External Resources
 

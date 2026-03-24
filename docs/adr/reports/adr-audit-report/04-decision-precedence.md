@@ -17,7 +17,7 @@ Resolve conflicts in this order:
 1. Guides in `docs/guides/`
 
 Guides are human-facing mirrors; the data-platform guide set
-(`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`, `dsl.md`, `adapters.md`,
+(`guides/data-platform/README.md`, 00_INTRO/overview.md, `dsl.md`, `adapters.md`,
 `appendix.md`) is the intended source for pipeline DSL and orchestration usage and mirrors
 ADR-034/ADR-035. If a consolidated `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is introduced later,
 it must be derived from this set and must not introduce new semantics. The policy registry

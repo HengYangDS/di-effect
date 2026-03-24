@@ -1,11 +1,10 @@
-"""Generate DocOS machine artifacts: catalog.json + agent_manifest.json.
+﻿"""Generate DocOS machine artifacts: catalog.json + agent_manifest.json.
 
 Usage::
 
     python scripts/docs/generate_docos_artifacts.py [--root .]
 """
 
-from __future__ import annotations
 
 import logging
 from pathlib import Path

@@ -1,6 +1,5 @@
-"""Extra coverage tests for di_effect_tooling.packaging.pyproject_io."""
+﻿"""Extra coverage tests for di_effect_tooling.packaging.pyproject_io."""
 
-from __future__ import annotations
 
 from pathlib import Path
 

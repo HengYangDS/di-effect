@@ -1,4 +1,4 @@
-# DolphinDB Evaluation - Complete Research Documentation
+﻿# DolphinDB Evaluation - Complete Research Documentation
 
 - **Status**: Active Research
 - **Updated**: 2026-02-20
@@ -104,11 +104,11 @@ Start here for a 5-minute overview:
 
 | SSOT Document            | Path                                                                      |
 | ------------------------ | ------------------------------------------------------------------------- |
-| SQL DolphinDB Connector  | `docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md`        |
-| DolphinDB POC            | `docs/guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md`  |
+| SQL DolphinDB Connector  | `docs/guides/data-platform/04_CONNECTORS/sql-dolphindb.md`        |
+| DolphinDB POC            | `docs/guides/data-platform/04_CONNECTORS/rdbms-dolphindb-poc.md`  |
 | Quant Daily E2E          | `docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`      |
 | Governance Observability | `docs/guides/data-platform/governance-observability.md`           |
-| Hot Path SLA Runbook     | `docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md` |
+| Hot Path SLA Runbook     | `docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md` |
 
 ### Governance Integration
 

@@ -1,6 +1,5 @@
-"""Tests for di_effect_tooling.docs.paths."""
+﻿"""Tests for di_effect_tooling.docs.paths."""
 
-from __future__ import annotations
 
 from pathlib import Path
 from unittest.mock import patch

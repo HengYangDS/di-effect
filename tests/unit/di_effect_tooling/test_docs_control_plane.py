@@ -1,6 +1,5 @@
-"""Tests for di_effect_tooling.docs.control_plane."""
+﻿"""Tests for di_effect_tooling.docs.control_plane."""
 
-from __future__ import annotations
 
 from pathlib import Path
 

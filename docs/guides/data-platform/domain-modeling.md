@@ -1,4 +1,4 @@
-# Data Domain and Business Domain Modeling
+﻿# Data Domain and Business Domain Modeling
 
 - **Doc ID**: DOC-DATA-045
 - **Status**: Active
@@ -68,7 +68,7 @@ Rules:
 - `system_time` never replaces `effective_time`; it only drives backfill and audit.
 - Env vars are **not** a valid carrier for PIT or `as_of`; use `RunContext`.
 
-Reference: `05_PIT_CDC/01_FOUNDATIONS.md` and `05_PIT_CDC/03_CDC_MERGE_CHECKPOINT.md`.
+Reference: 05_PIT_CDC/foundations.md and 05_PIT_CDC/cdc-merge-checkpoint.md.
 
 ---
 

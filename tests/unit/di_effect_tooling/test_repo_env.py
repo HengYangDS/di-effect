@@ -18,7 +18,9 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
+from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.env import load_runtime_env
+from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.env import resolve_env_file
 
@@ -161,6 +163,63 @@ def test_load_runtime_env_honors_no_env_file(tmp_path):
 
     assert env == {'A': '1'}
     assert env_file is None
+
+
+def test_load_runtime_env_treats_default_env_file_literal_as_implicit_default(tmp_path):
+    root = tmp_path
+    env_dir = root / INTEGRATION_ENV_REL_DIR_PATH
+    env_dir.mkdir(parents=True, exist_ok=True)
+    example_path = env_dir / INTEGRATION_ENV_EXAMPLE_REL_PATH.name
+    example_path.write_text('B=2\n', encoding='utf-8')
+
+    env, env_file = load_runtime_env(
+        root=root,
+        base_env={'A': '1'},
+        env_file=INTEGRATION_ENV_LOCAL_REL,
+        default_env_file=INTEGRATION_ENV_LOCAL_REL,
+    )
+
+    assert env == {'A': '1', 'B': '2'}
+    assert env_file == example_path
+
+
+def test_load_repo_env_values_prefers_tools_local_then_example_before_integration(tmp_path):
+    root = tmp_path
+    tools_env_dir = root / TOOLS_ENV_LOCAL_REL_PATH.parent
+    integration_env_dir = root / INTEGRATION_ENV_REL_DIR_PATH
+    tools_env_dir.mkdir(parents=True, exist_ok=True)
+    integration_env_dir.mkdir(parents=True, exist_ok=True)
+    (tools_env_dir / TOOLS_ENV_LOCAL_REL_PATH.name).write_text(
+        'SHARED=tools-local\nLOCAL_ONLY=1\n',
+        encoding='utf-8',
+    )
+    (tools_env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name).write_text(
+        'SHARED=tools-example\nTOOLS_ONLY=1\n',
+        encoding='utf-8',
+    )
+    (integration_env_dir / INTEGRATION_ENV_EXAMPLE_REL_PATH.name).write_text(
+        'SHARED=integration-example\nINTEGRATION_ONLY=1\n',
+        encoding='utf-8',
+    )
+
+    values = load_repo_env_values(root)
+
+    assert values == {
+        'SHARED': 'tools-local',
+        'LOCAL_ONLY': '1',
+        'TOOLS_ONLY': '1',
+        'INTEGRATION_ONLY': '1',
+    }
+
+
+def test_resolve_tools_env_cli_file_falls_back_to_example_for_canonical_default(tmp_path):
+    root = tmp_path
+    env_dir = root / TOOLS_ENV_EXAMPLE_REL_PATH.parent
+    env_dir.mkdir(parents=True, exist_ok=True)
+    example_path = env_dir / TOOLS_ENV_EXAMPLE_REL_PATH.name
+    example_path.write_text('A=1\n', encoding='utf-8')
+
+    assert resolve_tools_env_cli_file(root, TOOLS_ENV_LOCAL_REL) == example_path
 
 
 def test_tools_env_contract_constants_are_defined():

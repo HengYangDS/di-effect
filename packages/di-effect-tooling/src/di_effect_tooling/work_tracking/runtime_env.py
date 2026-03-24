@@ -20,6 +20,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.work_tracking.env_contract import apply_youtrack_mcp_fallbacks
 
 # ============================================================================
@@ -136,17 +137,11 @@ def _load_overlay_file(*, root: Path, env_file: str, no_env_file: bool) -> Dict[
     """Load env file overlay into a normalized string mapping."""
     if bool(no_env_file):
         return {}
-    env_path = _resolve_env_file_path(root=root, env_file=env_file)
+    env_path = resolve_tools_env_cli_file(root, env_file)
+    if env_path is None:
+        return {}
     loaded = load_env_file(env_path)
     return _string_env_map(loaded)
-
-
-def _resolve_env_file_path(*, root: Path, env_file: str) -> Path:
-    """Resolve one work-tracking env file path against repo root when relative."""
-    path = Path(str(env_file)).expanduser()
-    if path.is_absolute():
-        return path.resolve()
-    return (root / path).resolve()
 
 
 def _string_env_map(raw: Mapping[str, str]) -> Dict[str, str]:

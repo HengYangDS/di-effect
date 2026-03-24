@@ -1,6 +1,5 @@
-"""Extra coverage tests for di_effect_tooling.repo.diff_coverage_policy."""
+﻿"""Extra coverage tests for di_effect_tooling.repo.diff_coverage_policy."""
 
-from __future__ import annotations
 
 import pytest
 

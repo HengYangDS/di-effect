@@ -1,4 +1,4 @@
-# Implementation Core: Observability and Alerting
+﻿# Implementation Core: Observability and Alerting
 
 - **Last Updated**: 2026-02-20
 
@@ -42,7 +42,7 @@ Notes:
 
 - Metrics are signals and should not be written as metadata keys.
 - Keep thresholds consistent with runbook definitions
-  (`docs/guides/data-platform/07_OPERATIONS/07_HOT_PATH_SLA_RUNBOOK.md`).
+  (`docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`).
 
 ### DDB-05.03.06 L1 health score mapping
 

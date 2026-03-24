@@ -1,4 +1,4 @@
-# DolphinDB Fit Assessment
+﻿# DolphinDB Fit Assessment
 
 - **Category**: 01 - Fit Assessment
 - **Purpose**: Evaluate DolphinDB's fit for quant platform use cases
@@ -76,8 +76,8 @@ including capability analysis, compatibility risks, and version baselines.
 
 ## SSOT References
 
-- [SQL DolphinDB Connector](../../../../guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB.md)
-- [DolphinDB POC](../../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+- `SQL DolphinDB Connector`
+- `DolphinDB POC`
 
 **Navigation**:
 

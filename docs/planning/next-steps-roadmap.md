@@ -156,19 +156,19 @@ Approach:
 
 ## Medium-Term Enhancements (Quarter 1)
 
-Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to `Next Steps Roadmap Appendix`.
 
 ---
 
 ## Long-Term Vision (Quarter 2-4)
 
-Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to `Next Steps Roadmap Appendix`.
 
 ---
 
 ## Optional Enhancements
 
-Moved to [Next Steps Roadmap Appendix](01_NEXT_STEPS_ROADMAP_APPENDIX.md).
+Moved to `Next Steps Roadmap Appendix`.
 
 ---
 

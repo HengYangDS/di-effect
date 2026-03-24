@@ -1,6 +1,5 @@
-"""Tests for check_openspec_change_completeness gate."""
+﻿"""Tests for check_openspec_change_completeness gate."""
 
-from __future__ import annotations
 
 from pathlib import Path
 from unittest.mock import patch

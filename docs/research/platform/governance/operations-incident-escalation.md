@@ -1,4 +1,4 @@
-# SLA and Supplier Management: Incident Response
+﻿# SLA and Supplier Management: Incident Response
 
 - **Last Updated**: 2026-02-20
 
@@ -38,4 +38,4 @@ Notes:
 - Handoffs must be recorded in `incident_log`.
 - Alert rules align with runbook thresholds.
 - SSOT incident template and response windows:
-  `docs/guides/data-platform/07_OPERATIONS/06_INCIDENT_TEMPLATE.md`.
+  `docs/guides/data-platform/07_OPERATIONS/incident-template.md`.

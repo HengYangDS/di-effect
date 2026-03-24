@@ -1,4 +1,4 @@
-# DolphinDB POC Planning
+﻿# DolphinDB POC Planning
 
 - **Category**: 02 - POC Planning
 - **Purpose**: Plan and execute DolphinDB proof-of-concept validation
@@ -139,7 +139,7 @@ pack templates for systematic DolphinDB evaluation.
 
 ## SSOT References
 
-- [DolphinDB POC](../../../../guides/data-platform/04_CONNECTORS/09_RDBMS_DOLPHINDB_POC.md)
+- `DolphinDB POC`
 - [Quant Daily E2E](../../../../guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md)
 
 **Navigation**:

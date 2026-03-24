@@ -1,4 +1,4 @@
-# SSOT Documentation Structure
+﻿# SSOT Documentation Structure
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -12,13 +12,13 @@ the entry point and the section index inside it for navigation.
 
 ## Directory Tree
 
-```mermaid
+``mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
   root["docs"]
   readme["README.md"]
-  structure["00_STRUCTURE.md"]
-  how_to["00_HOW_TO_READ.md"]
+  structure["structure.md"]
+  how_to["how-to-read.md"]
   registry["REGISTRY.md"]
   notice["NOTICE.md"]
   index_rst["index.rst"]
@@ -44,13 +44,13 @@ flowchart TB
   adr --> adr_archives
   adr --> adr_reports
   adr --> adr_templates
-```
+`
 
 Key entries:
 
 - README.md: Quick navigation hub.
-- 00_STRUCTURE.md: This file (detailed structure).
-- 00_HOW_TO_READ.md: Reading strategies and paths.
+- structure.md: This file (detailed structure).
+- how-to-read.md: Reading strategies and paths.
 - REGISTRY.md: Document registry (canonical index).
 - NOTICE.md: SSOT context and validation tools.
 - index.rst: Sphinx index.
@@ -67,14 +67,14 @@ Key entries:
 
 ## Core Design
 
-- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in `01_QUICK_START/`), EXAMPLES_FAQ,
-  EXAMPLES_FAQ_APPENDIX (sections in `03_EXAMPLES_FAQ_APPENDIX/`).
-- **01/** Architecture: LAYERS_DSL (sections in `01_LAYERS_DSL/`), CONCURRENCY_GRAPH.
-- **02/** Types: CORE_TYPES_SPEC (sections in `01_CORE_TYPES_SPEC/`), ADVANCED_TYPES.
+- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in 01_QUICK_START/`), EXAMPLES_FAQ,
+  EXAMPLES_FAQ_APPENDIX (sections in 03_EXAMPLES_FAQ_APPENDIX/).
+- **01/** Architecture: LAYERS_DSL (sections in 01_LAYERS_DSL/), CONCURRENCY_GRAPH.
+- **02/** Types: CORE_TYPES_SPEC (sections in 01_CORE_TYPES_SPEC/), ADVANCED_TYPES.
 - **03/** Implementation: CORE, DI_SYSTEM, UTILITIES, HOOKS_PLUGINS, TESTING,
   IMPLEMENTATION_APPENDIX.
 - **04/** Advanced: COMPILATION_CACHE, LIFECYCLE_DIAGNOSTICS (sections in
-  `02_LIFECYCLE_DIAGNOSTICS/`).
+  02_LIFECYCLE_DIAGNOSTICS/).
 - **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
 - **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
 

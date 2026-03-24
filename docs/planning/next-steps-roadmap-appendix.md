@@ -1,6 +1,6 @@
 ﻿# Next Steps Roadmap Appendix
 
-- **Parent**: [Documentation System Next Steps Roadmap](00_NEXT_STEPS_ROADMAP.md)
+- **Parent**: `Documentation System Next Steps Roadmap`
 - **Status**: Planning
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)

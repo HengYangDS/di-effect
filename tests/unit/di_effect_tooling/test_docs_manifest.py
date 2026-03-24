@@ -1,6 +1,5 @@
-"""Tests for di_effect_tooling.docs.manifest."""
+﻿"""Tests for di_effect_tooling.docs.manifest."""
 
-from __future__ import annotations
 
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-# 01 现状全景（说人话）
+﻿# 01 现状全景（说人话）
 
 最后更新：2026-03-17
 
@@ -29,7 +29,7 @@
 | legacy parallel spec runner/legacy task orchestrator/legacy goal synthesis adapter | 作为 agentic runtime 组件存在于 compose 与检查器                     | `tools/agentic/docker-compose.agentic-tools.yml`, `scripts/checks/check_agentic_toolchain_runtime.py`                       | 与“最终无 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter 残留”目标冲突 |
 | Docker-first 运行时                                                                | 自治调度、门禁、执行边界都已制度化                                   | `.config/tooling/repo/execution_boundary.toml`, `scripts/checks/check_execution_boundary.py`                                | 边界强，但与工作控制面、文档治理面的耦合点仍多                                                             |
 | DocOS 文档治理                                                                     | 有批次化 rollout、registry 同步、contracts/uniqueness 检查           | `scripts/run/run_docos_rollout.py`, `scripts/docs/generate_ssot_views.py`                                                   | 治理能力强，但规划文档长期并行导致叙事噪声                                                                 |
-| 多 agent 角色编排                                                                  | 已有 10 席位模板（1 human + 9 agent）                                | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | 角色模型成熟，但和 legacy coordination skill 绑定仍重                                                      |
+| 多 agent 角色编排                                                                  | 已有 6+2 席位模板（1 human + 1 coordinator + 6 core + 2 expansion）                                | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | 角色模型成熟，但和 legacy coordination skill 绑定仍重                                                      |
 | YouTrack 本地化                                                                    | 已有本地 docker compose、MCP overlay、bootstrap 脚本                 | `tools/youtrack/docker-compose.youtrack.yml`, `mcp.youtrack.shared.json`, `scripts/ops/bootstrap_agentic_team_workspace.py` | 能跑通，但还不是唯一主控路径                                                                               |
 
 ---

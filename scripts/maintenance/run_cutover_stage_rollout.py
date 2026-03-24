@@ -27,8 +27,8 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
-from di_effect_tooling.repo.env import load_env_file
-from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
+from di_effect_tooling.repo.env import load_runtime_env
+from di_effect_tooling.repo.env import resolve_tools_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import (
@@ -978,19 +978,23 @@ def _build_command_env(
     env_file: Optional[str],
     no_env_file: bool,
 ) -> Dict[str, str]:
-    """Build process environment for rollout commands."""
-    merged = dict(os.environ)
-    if no_env_file:
-        return merged
-    path = resolve_optional_repo_path(root, str(env_file or '').strip())
-    if path is None or not path.exists():
-        return merged
+    """Build process environment for rollout commands from tools env SSOT."""
     try:
-        loaded = load_env_file(path)
+        merged, _ = load_runtime_env(
+            root=root,
+            base_env=os.environ,
+            env_file=env_file,
+            no_env_file=no_env_file,
+            default_env_file=TOOLS_ENV_LOCAL_REL,
+            resolver=resolve_tools_env_file,
+        )
     except OSError:
-        return merged
-    for key, value in loaded.items():
-        merged[str(key)] = str(value)
+        merged, _ = load_runtime_env(
+            root=root,
+            base_env=os.environ,
+            no_env_file=True,
+            resolver=resolve_tools_env_file,
+        )
     return merged
 
 

@@ -1,7 +1,7 @@
 ﻿"""Tests for scripts.checks.check_doc_orphan."""
 
-from __future__ import annotations
 
+from typing import List
 from pathlib import Path
 
 import pytest
@@ -14,7 +14,7 @@ from scripts.checks.check_doc_orphan import find_orphans, load_registry_paths, m
 # ---------------------------------------------------------------------------
 
 
-def _write_registry(path: Path, entries: list[str]) -> None:
+def _write_registry(path: Path, entries: List[str]) -> None:
     lines = ["[[docs]]"]
     for e in entries:
         lines.append(f'path = "{e}"')

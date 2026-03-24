@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from di_effect_tooling.mcp.runtime.config import _build_template_vars
+from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
@@ -161,6 +162,59 @@ def test_build_template_vars_loads_data_platform_values_from_tools_env_file(
     assert mapping['DI_EFFECT_IT_MSSQL_USERNAME'] == 'reader'
     assert mapping['DI_EFFECT_IT_MSSQL_PASSWORD'] == 'secret'
     assert mapping['DI_EFFECT_IT_DUCKDB_PATH'].endswith('/var/data/duckdb/warehouse.duckdb')
+
+
+def test_build_template_vars_falls_back_to_integration_env_when_tools_env_missing(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_HOST', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_PORT', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_DATABASE', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_USER', raising=False)
+    monkeypatch.delenv('DI_EFFECT_IT_MYSQL_PASSWORD', raising=False)
+    integration_env = tmp_path / '.config' / 'env' / 'integration'
+    integration_env.mkdir(parents=True)
+    (integration_env / '.env.integration.example').write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_IT_MYSQL_HOST=mysql',
+                'DI_EFFECT_IT_MYSQL_PORT=3306',
+                'DI_EFFECT_IT_MYSQL_DATABASE=warehouse',
+                'DI_EFFECT_IT_MYSQL_USER=reader',
+                'DI_EFFECT_IT_MYSQL_PASSWORD=secret',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    mapping = _build_template_vars(str(tmp_path), 'python')
+
+    assert mapping['DI_EFFECT_IT_MYSQL_CONNECTION_STRING'] == 'mysql:3306/warehouse'
+    assert mapping['DI_EFFECT_IT_MYSQL_USER'] == 'reader'
+    assert mapping['DI_EFFECT_IT_MYSQL_PASSWORD'] == 'secret'
+
+
+def test_load_repo_example_template_env_values_ignores_local_and_process_overrides(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setenv('DATABASE_URL', 'postgresql://process/override')
+    tools_env = tmp_path / '.config' / 'env' / 'tools'
+    tools_env.mkdir(parents=True)
+    (tools_env / '.env.tools.local').write_text(
+        'DATABASE_URL=postgresql://local/override\n',
+        encoding='utf-8',
+    )
+    (tools_env / '.env.tools.example').write_text(
+        'DATABASE_URL=sqlite:///tracked-example.db\n',
+        encoding='utf-8',
+    )
+
+    mapping = load_repo_example_template_env_values(tmp_path)
+
+    assert mapping['DATABASE_URL'] == 'sqlite:///tracked-example.db'
 
 
 def test_merge_mcp_config_requires_overlay_mcpservers():

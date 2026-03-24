@@ -1,7 +1,7 @@
-"""Tests for scripts.checks.check_doc_depth."""
+﻿"""Tests for scripts.checks.check_doc_depth."""
 
-from __future__ import annotations
 
+from typing import List
 from pathlib import Path
 
 import pytest
@@ -14,7 +14,7 @@ from scripts.checks.check_doc_depth import DEFAULT_MAX_DEPTH, EXEMPT_DIRS, find_
 # ---------------------------------------------------------------------------
 
 
-def _make_tree(tmp_path: Path, dirs: list[str]) -> None:
+def _make_tree(tmp_path: Path, dirs: List[str]) -> None:
     for d in dirs:
         (tmp_path / d).mkdir(parents=True, exist_ok=True)
 

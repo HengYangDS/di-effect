@@ -1,4 +1,4 @@
-# Design Document Style Guide
+﻿# Design Document Style Guide
 
 - **Version**: 1.25
 - **Last Updated**: 2026-03-02
@@ -15,9 +15,9 @@
 
 This document is split into focused sections:
 
-- [Table of Contents](01_DESIGN_STYLE_GUIDE/01_TABLE_OF_CONTENTS.md)
+- `Table of Contents`
 - [Page Layout](01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md)
-- [Section Title](01_DESIGN_STYLE_GUIDE/03_SECTION_TITLE.md)
+- `Section Title`
 - [Mermaid Diagram Rules](01_DESIGN_STYLE_GUIDE/04_2_MERMAID_DIAGRAM_RULES.md)
 - [Table Rules](01_DESIGN_STYLE_GUIDE/05_3_TABLE_RULES.md)
 - [Content Blocks](01_DESIGN_STYLE_GUIDE/06_4_CONTENT_BLOCKS.md)
@@ -26,7 +26,7 @@ This document is split into focused sections:
 - [Architecture Diagram Principles](01_DESIGN_STYLE_GUIDE/09_7_ARCHITECTURE_DIAGRAM_PRINCIPLES.md)
 - [Document Quality Checklist](01_DESIGN_STYLE_GUIDE/10_8_DOCUMENT_QUALITY_CHECKLIST.md)
 - [FAQ](01_DESIGN_STYLE_GUIDE/11_9_FAQ.md)
-- [Version History](01_DESIGN_STYLE_GUIDE/12_VERSION_HISTORY.md)
+- `Version History`
 
 For cross-links and navigation, use the section index above.
 
@@ -41,9 +41,9 @@ For cross-links and navigation, use the section index above.
 | Page Layout                          | [Page Layout](02_1_PAGE_LAYOUT.md#page-layout)                                                             |
 | Document Structure (Pyramid)         | [Document Structure (Pyramid)](02_1_PAGE_LAYOUT.md#document-structure---pyramid)                           |
 | Standard Section Template (Optional) | [Standard Section Template (Optional)](02_1_PAGE_LAYOUT.md#standard-section-template---optional)           |
-| Information Density                  | [Information Density](03_SECTION_TITLE.md#information-density)                                             |
-| Document Naming and Series Labels    | [Document Naming and Series Labels](03_SECTION_TITLE.md#document-naming-and-series-labels)                 |
-| Doc Registry and Doc IDs             | [Doc Registry and Doc IDs](03_SECTION_TITLE.md#doc-registry-and-doc-ids)                                   |
+| Information Density                  | `Information Density`                                             |
+| Document Naming and Series Labels    | `Document Naming and Series Labels`                 |
+| Doc Registry and Doc IDs             | `Doc Registry and Doc IDs`                                   |
 | Mermaid Diagram Rules                | [Mermaid Diagram Rules](04_2_MERMAID_DIAGRAM_RULES.md#mermaid-diagram-rules)                               |
 | Diagram Types                        | [Diagram Types](04_2_MERMAID_DIAGRAM_RULES.md#diagram-types---v917-approved)                               |
 | Color Palette (Soft Tones)           | [Color Palette (Soft Tones)](04_2_MERMAID_DIAGRAM_RULES.md#color-palette---soft-tones)                     |
@@ -78,7 +78,7 @@ For cross-links and navigation, use the section index above.
 | Code Example Too Long?               | [Code Example Too Long?](11_9_FAQ.md#code-example-too-long)                                                |
 | Mermaid Errors                       | [Mermaid Errors](11_9_FAQ.md#mermaid-errors)                                                               |
 | Mermaid Label Length Lint            | [Mermaid Label Length Lint](11_9_FAQ.md#mermaid-label-length-lint)                                         |
-| Version History                      | [Version History](12_VERSION_HISTORY.md#version-history)                                                   |
+| Version History                      | `Version History`                                                   |
 
 ## Page Layout
 

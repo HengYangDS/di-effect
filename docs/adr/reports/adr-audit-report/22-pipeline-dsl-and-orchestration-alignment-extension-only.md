@@ -1,4 +1,4 @@
-# ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
+﻿# ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
 
 - **Status**: Active
 
@@ -6,7 +6,7 @@
 
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
-- The data-platform guide set (`guides/data-platform/README.md`, `00_INTRO/02_OVERVIEW.md`,
+- The data-platform guide set (`guides/data-platform/README.md`, 00_INTRO/overview.md,
   `dsl.md`, `adapters.md`, `appendix.md`) is the intended human-facing source for DSL and
   orchestration; it mirrors ADR-034/ADR-035. If a consolidated
   `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.

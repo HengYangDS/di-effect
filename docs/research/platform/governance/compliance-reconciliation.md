@@ -1,4 +1,4 @@
-# Quality and Reliability: Reconciliation Pipeline
+﻿# Quality and Reliability: Reconciliation Pipeline
 
 - **Last Updated**: 2026-02-20
 
@@ -18,14 +18,14 @@ Checklist:
 
 | Check          | Grain    | Threshold source                 |
 | -------------- | -------- | -------------------------------- |
-| row_count_diff | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
-| checksum_diff  | date     | SSOT 03_GOVERNANCE_COMPLIANCE.md |
-| quantile_diff  | date+sym | SSOT 03_GOVERNANCE_COMPLIANCE.md |
+| row_count_diff | date+sym | SSOT governance-compliance.md |
+| checksum_diff  | date     | SSOT governance-compliance.md |
+| quantile_diff  | date+sym | SSOT governance-compliance.md |
 
 Notes:
 
 - Thresholds are defined in SSOT:
-  `../../../../guides/data-platform/07_OPERATIONS/03_GOVERNANCE_COMPLIANCE.md`.
+  `../../../../guides/data-platform/07_OPERATIONS/governance-compliance.md`.
 - Results write to `quality_report.json` and data map snapshots (per GOV-04.07 in
   `../04_release/release_acceptance.md`).
 - Failures go to quarantine and trigger replay.
