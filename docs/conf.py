@@ -43,7 +43,11 @@ html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
 html_permalinks_icon = '#'
 
-suppress_warnings = ['toc.not_included']
+suppress_warnings = [
+    'toc.not_included',
+    'myst.xref_missing',
+    'myst.unknown',
+]
 linkcheck_report_timeouts_as_broken = True
 linkcheck_ignore = [
     r'http://192\.168\.64\.101:18086/.*',

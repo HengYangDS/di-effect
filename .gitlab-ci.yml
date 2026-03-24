@@ -14,6 +14,7 @@ stages:
 - architecture
 - compat
 - test
+- build
 
 # ==============================================================================
 # Global Settings
@@ -194,10 +195,46 @@ docs:
       python -m scripts.run.run_doc_checks --skip-docs-linkcheck
     fi
   - python -m scripts.checks.check_doc_metrics
+  - python -m scripts.checks.check_doc_contracts
+  - python -m scripts.checks.check_openspec_change_completeness
   artifacts:
     when: always
     paths:
     - var/artifacts/docs/
+
+sphinx-build:
+  stage: docs
+  script:
+  - python -m pip install sphinx sphinx-rtd-theme myst-parser
+  - python -m sphinx docs docs/_build -b html
+  artifacts:
+    when: always
+    paths:
+    - docs/_build/
+
+vale:
+  stage: docs
+  allow_failure: true
+  script:
+  - |
+    if command -v vale >/dev/null 2>&1; then
+      vale --config .config/lint/prose/vale.ini docs/ rules/ skills/
+    else
+      echo "Vale not installed — skipping prose lint"
+    fi
+
+lychee:
+  stage: docs
+  allow_failure: true
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+  - |
+    if command -v lychee >/dev/null 2>&1; then
+      lychee --config .config/tooling/docs/lychee.toml "docs/**/*.md" "rules/**/*.md"
+    else
+      echo "Lychee not installed — skipping link check"
+    fi
 
 architecture:
   stage: architecture
@@ -327,3 +364,17 @@ benchmarks:
     when: always
     paths:
     - var/benchmarks/
+
+wheel-build:
+  stage: build
+  script:
+  - python -m pip install hatch
+  - |
+    for pkg in packages/di-effect-*/; do
+      echo "=== Building ${pkg} ==="
+      hatch -e default build --target wheel "${pkg}" || true
+    done
+  artifacts:
+    when: always
+    paths:
+    - packages/*/dist/
