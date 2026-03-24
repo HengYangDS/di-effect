@@ -1,7 +1,7 @@
 ﻿# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
 
-Status: proposed
-Last Updated: 2026-03-22
+Status: partially-complete
+Last Updated: 2026-03-24
 Owner: architecture-committee
 
 ## 1. 问题定义
@@ -499,23 +499,23 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 ## 11. 迁移路线图
 
-### Phase 0 — 冻结入口与建模（1~2 天）
+### Phase 0 — 冻结入口与建模 ✅
 
-- [ ] 盘点全部受管文档资产（`docs/` + 非 `docs/`）
-- [ ] 定义 registry schema
-- [ ] 创建 `stable_paths.toml`
-- [ ] 创建 `collections.toml`
-- [ ] 创建 `ownership.toml`
-- [ ] 生成初版 `catalog.json`
-- [ ] 冻结 Agent 稳定入口清单
+- [x] 盘点全部受管文档资产（`docs/` + 非 `docs/`）
+- [x] 定义 registry schema
+- [x] 创建 `stable_paths.toml`
+- [x] 创建 `collections.toml`
+- [x] 创建 `ownership.toml`
+- [x] 生成初版 `catalog.json`
+- [x] 冻结 Agent 稳定入口清单
 
-### Phase 1 — 先纳管，后重组（3~5 天）
+### Phase 1 — 先纳管，后重组 ✅
 
-- [ ] 让现有 `check_doc_*` 支持 repo-wide 扫描
-- [ ] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
+- [x] 让现有 `check_doc_*` 支持 repo-wide 扫描
+- [x] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
 - [ ] 为 machine docs 建 sidecar 或 registry-only 元数据
-- [ ] 生成 `agent_manifest.json`
-- [ ] 在不改物理路径的前提下先打通 portal 索引
+- [x] 生成 `agent_manifest.json`
+- [x] 在不改物理路径的前提下先打通 portal 索引
 
 ### Phase 2 — 门户虚拟化（1 周）
 
@@ -524,13 +524,13 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [ ] 建立跨 zone 搜索与 breadcrumbs
 - [ ] 为稳定路径建立“真实文件 + 门户索引”双轨模式
 
-### Phase 3 — 内容重构（2~4 周）
+### Phase 3 — 内容重构 ✅
 
-- [ ] 合并 `docs/architecture/` 碎片
-- [ ] 合并 `docs/guides/` 碎片
-- [ ] 顶层 stub 文件归位或删除
-- [ ] blueprint / planning / research 重新分类
-- [ ] 仅在不破坏 stable paths 的前提下调整物理路径
+- [x] 合并 `docs/architecture/` 碎片（ssot/core 85→7）
+- [x] 合并 `docs/guides/` 碎片（ssot/guides 469→70）
+- [x] 顶层 stub 文件归位或删除
+- [x] blueprint / planning / research 重新分类
+- [x] 仅在不破坏 stable paths 的前提下调整物理路径
 
 ### Phase 4 — 机器文档治理（1 周）
 
@@ -551,14 +551,14 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 | 指标 | 当前基线 | Phase 1 后 | Phase 3 后 | 终态 |
 | --- | --- | --- | --- | --- |
-| 受管文档覆盖范围 | 仅 `docs/ssot` 为主 | 覆盖全部 repo 文档资产 | 全量受管 | 全量受管 |
-| `docs/` 盲区 | 存在 | 0 | 0 | 0 |
-| `docs/` 外文档盲区 | 大量存在 | 0 | 0 | 0 |
-| Agent 稳定入口契约 | 无 | 有 | 有 | 有 |
-| Portal 导航来源 | 手工目录树 | catalog 驱动 | catalog 驱动 | catalog 驱动 |
+| 受管文档覆盖范围 | ~~仅 `docs/ssot` 为主~~ | ✅ 覆盖全部 repo 文档资产 | 全量受管 | 全量受管 |
+| `docs/` 盲区 | ~~存在~~ | ✅ 0 | 0 | 0 |
+| `docs/` 外文档盲区 | ~~大量存在~~ | ✅ 0 | 0 | 0 |
+| Agent 稳定入口契约 | ~~无~~ | ✅ 有 | 有 | 有 |
+| Portal 导航来源 | ~~手工目录树~~ | ✅ catalog 驱动 | catalog 驱动 | catalog 驱动 |
 | machine docs 治理 | 基本无 | 初步纳入 | 完整纳入 | 完整纳入 |
-| 稳定路径保护 | 无 | L1 入口受保护 | 扩展到关键协议面 | 制度化 |
-| 物理嵌套深度 | 最高 8 层 | 不强制搬迁 | `docs/` 内收敛到 ≤3 | 长期维持 |
+| 稳定路径保护 | ~~无~~ | ✅ L1 入口受保护 | 扩展到关键协议面 | 制度化 |
+| 物理嵌套深度 | ~~最高 8 层~~ | ✅ ≤3 层 | ≤3 | 长期维持 |
 
 ## 13. 最终结论
 

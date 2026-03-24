@@ -1,12 +1,12 @@
 # IR Execution Plan (Pipeline + Query IR + Audit Envelope)
 
 - **Document Series**: 01 Planning (Part 1/1)
-- **Previous**: [Ecosystem Plan Appendix](../00/05-ecosystem-plan-appendix.md)
+- **Previous**: [Ecosystem Plan Appendix](../ecosystem/05-ecosystem-plan-appendix.md)
 - **Next**: -
 - **Reading Time**: 20 minutes
-- **Last Updated**: 2026-03-01
-- **Status**: Active
-- **Status Notes**: ADR-037 accepted; foundation stages implemented; expansion stages detailed; effort ranges documented.
+- **Last Updated**: 2026-03-24
+- **Status**: Stalled
+- **Status Notes**: ADR-037 accepted; foundation stages planned but not yet implemented. Stalled since 2026-03-01. Requires prioritization decision.
 - **Version**: 0.5
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, IR execution enforcement
