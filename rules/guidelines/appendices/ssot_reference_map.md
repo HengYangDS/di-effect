@@ -1,4 +1,4 @@
-﻿# SSOT Reference Map
+# SSOT Reference Map
 
 Stable, high-value pointers for policies and registries referenced in this guide.
 
@@ -16,7 +16,7 @@ points to the domain map (or the parent document for split sections).
 - Runbook Registry: `docs/guides/reference/runbook-registry.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
 - Autonomy defaults registry: `rules/agents/AUTONOMY.md`
-- Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/01-ecosystem-plan.md`
+- Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/eco-001-ecosystem-plan.md`
 - REGISTRY: `docs/operations/registry-guide.md`
 - Design Style Guide: `docs/guides/design/design-style-guide.md`
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`

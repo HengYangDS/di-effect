@@ -67,7 +67,7 @@ ssot_refs: []
 - scripts/run/run_work_tracking_ops_cycle.py
 - tests/unit/scripts/test_run_work_tracking_ops_cycle.py
 - scripts/ops/bootstrap_agentic_team_workspace.py
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 - docs/AGENTIC_TEAM_WORKSPACE.md
 
 ---

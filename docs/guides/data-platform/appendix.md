@@ -1,4 +1,4 @@
-﻿# Data Platform - Appendix
+# Data Platform - Appendix
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

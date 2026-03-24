@@ -2,7 +2,7 @@
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
-- **Current Authority**: `docs/local-first-decoupling-blueprint/02-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
+- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
 - **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by blueprint runbooks and cutover evidence.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../02/README.md)
@@ -20,9 +20,9 @@ Define the docs-first execution contract for stage `authority_lock`: enforce Git
 
 This file is migration-stage guidance only. Current authority is:
 
-- `docs/local-first-decoupling-blueprint/02-target-end-state-perfect-design.md`
-- `docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md`
-- `docs/local-first-decoupling-blueprint/06-w0-baseline-freeze-conflict-matrix.md`
+- `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`
+- `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- `docs/local-first-decoupling-blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
 
 Legacy runtime brand terms in this file are historical planning residue only.
 

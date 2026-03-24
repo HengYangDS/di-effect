@@ -43,6 +43,10 @@ def generate_catalog(
     registry = _load_toml(reg_file)
     collections = _load_toml(col_file) if col_file.is_file() else {}
 
+    # Registry paths are relative to the directory containing the registry
+    # (e.g. docs/_meta/registry.toml → paths relative to docs/).
+    docs_root = reg_file.parent.parent
+
     entries: List[Dict[str, Any]] = []
     raw_docs = registry.get("documents")
     if not isinstance(raw_docs, list):
@@ -52,7 +56,10 @@ def generate_catalog(
             continue
         path = entry.get("path", "")
         zone = entry.get("zone", entry.get("domain", "unknown"))
-        full = root / path
+        # Try docs-relative first, then repo-relative as fallback
+        full = docs_root / path
+        if not full.is_file():
+            full = root / path
         exists = full.is_file()
         entries.append({
             "path": path,

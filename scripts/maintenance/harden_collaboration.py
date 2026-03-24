@@ -1,4 +1,4 @@
-﻿"""Discover and apply collaboration hardening opportunities."""
+"""Discover and apply collaboration hardening opportunities."""
 
 # ============================================================================
 # Imports

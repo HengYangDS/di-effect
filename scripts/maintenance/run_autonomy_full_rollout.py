@@ -23,9 +23,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_FULL_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
@@ -36,13 +36,31 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_autonomy_full_rollout.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'run_autonomy_full_rollout.toml',
+)
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
 _DEFAULTS = SimpleNamespace(
-    profile='full',
-    fail_fast=True,
-    ci_emulators_mode='check',
-    report_path=AUTONOMY_FULL_ROLLOUT_REPORT_JSON,
-    runtime_matrix_max_attempts=3,
-    runtime_matrix_retry_delay_seconds=8.0,
+    profile=str(_PROFILE['defaults']['profile']),
+    fail_fast=bool(_PROFILE['defaults']['fail_fast']),
+    ci_emulators_mode=str(_PROFILE['defaults']['ci_emulators_mode']),
+    report_path=str(_PROFILE['defaults']['report_path']),
+    runtime_matrix_max_attempts=int(_PROFILE['defaults']['runtime_matrix_max_attempts']),
+    runtime_matrix_retry_delay_seconds=float(
+        _PROFILE['defaults']['runtime_matrix_retry_delay_seconds']
+    ),
 )
 _AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 _AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL

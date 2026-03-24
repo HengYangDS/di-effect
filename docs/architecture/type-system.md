@@ -1,4 +1,4 @@
-﻿# Type System Specification
+# Type System Specification
 
 - **Last Updated**: 2026-03-23
 - **Status**: Active

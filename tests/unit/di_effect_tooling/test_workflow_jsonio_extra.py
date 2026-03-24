@@ -1,4 +1,4 @@
-﻿"""Extra coverage tests for di_effect_tooling.workflow.jsonio."""
+"""Extra coverage tests for di_effect_tooling.workflow.jsonio."""
 
 
 from pathlib import Path

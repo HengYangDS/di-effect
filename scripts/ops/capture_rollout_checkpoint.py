@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -31,9 +32,23 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_OUTPUT_ROOT = 'var/evidence/rollout'
-DEFAULT_STATUS = 'green'
+_PROFILE_ENV = 'DI_EFFECT_CAPTURE_ROLLOUT_CHECKPOINT_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/capture_rollout_checkpoint.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'capture_rollout_checkpoint.toml')
 _STATUS_CHOICES = {'green', 'yellow', 'red'}
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+_DEFAULTS = SimpleNamespace(
+    status=str(_PROFILE['defaults']['status']),
+    write_handoff=bool(_PROFILE['defaults']['write_handoff']),
+    output_root=str(_PROFILE['defaults']['output_root']),
+)
 
 # ============================================================================
 # CLI
@@ -51,7 +66,7 @@ def run(  # noqa: PLR0913
     stage: str = typer.Option(..., '--stage', help='Active rollout stage id.'),
     next_action: str = typer.Option(..., '--next-action', help='Exact next action to execute.'),
     status: str = typer.Option(
-        DEFAULT_STATUS,
+        _DEFAULTS.status,
         '--status',
         help='Checkpoint status: green, yellow, or red.',
     ),
@@ -111,12 +126,12 @@ def run(  # noqa: PLR0913
         help='Rollback hint for in-flight action.',
     ),
     write_handoff: bool = typer.Option(
-        True,
+        _DEFAULTS.write_handoff,
         '--write-handoff/--no-handoff',
         help='Write markdown handoff artifact.',
     ),
     output_root: str = typer.Option(
-        DEFAULT_OUTPUT_ROOT,
+        _DEFAULTS.output_root,
         '--output-root',
         help='Rollout state root path.',
     ),

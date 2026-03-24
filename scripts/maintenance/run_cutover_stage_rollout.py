@@ -1,4 +1,4 @@
-﻿"""Execute semantic cutover stage lanes and emit a consolidated report."""
+"""Execute semantic cutover stage lanes and emit a consolidated report."""
 
 # ============================================================================
 # Imports
@@ -24,11 +24,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_tools_env_file
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import (
@@ -60,14 +60,32 @@ from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_CUTOVER_STAGE_ROLLOUT_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/cutover_stage_rollout.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'cutover_stage_rollout.toml')
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
 _DEFAULTS = SimpleNamespace(
-    fast=False,
-    fail_fast=True,
-    capture_checkpoints=True,
-    report_path=AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON,
-    checkpoint_output_root='var/evidence/rollout',
-    env_file=TOOLS_ENV_LOCAL_REL,
-    no_env_file=False,
+    fast=bool(_PROFILE['defaults']['fast']),
+    fail_fast=bool(_PROFILE['defaults']['fail_fast']),
+    capture_checkpoints=bool(_PROFILE['defaults']['capture_checkpoints']),
+    report_path=str(_PROFILE['defaults']['report_path']),
+    checkpoint_output_root=str(_PROFILE['defaults']['checkpoint_output_root']),
+    env_file=_optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL,
+    no_env_file=bool(_PROFILE['defaults']['no_env_file']),
 )
 _STAGE_ORDER = (
     'baseline_alignment',
@@ -852,9 +870,9 @@ def _capture_stage_checkpoints(
             '--evidence-ref',
             report_ref,
             '--spec-ref',
-            'docs/planning/cutover/06-unattended-execution-full-roadmap.md',
+            'docs/planning/cutover/co-005-unattended-execution-full-roadmap.md',
             '--spec-ref',
-            'docs/operations/blueprint/02-target-end-state-perfect-design.md',
+            'docs/operations/blueprint/bp-002-target-end-state-perfect-design.md',
             '--work-item',
             'cutover:{0}'.format(stage),
             '--output-root',

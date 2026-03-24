@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Run planning/02 archive-candidate queue dry-run checks."""
 
 # ============================================================================
@@ -36,7 +36,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT = DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_JSON
-QUEUE_DOC = 'docs/operations/blueprint/14-p6-legacy-archive-candidate-queue.md'
+QUEUE_DOC = 'docs/operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md'
 PLANNING_INDEX_PATH = 'docs/planning/02/README.md'
 
 TOPIC_FILES = [

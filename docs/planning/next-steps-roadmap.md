@@ -1,4 +1,4 @@
-﻿# Documentation System Next Steps Roadmap
+# Documentation System Next Steps Roadmap
 
 - **Status**: Planning
 - **Last Updated**: 2026-03-01

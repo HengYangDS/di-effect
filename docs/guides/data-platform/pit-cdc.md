@@ -1,4 +1,4 @@
-﻿# PIT and CDC
+# PIT and CDC
 
 - **Status**: Active
 - **Last Updated**: 2026-03-23

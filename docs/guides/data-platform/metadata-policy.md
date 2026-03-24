@@ -1,4 +1,4 @@
-﻿# Data Platform - Metadata Policy
+# Data Platform - Metadata Policy
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

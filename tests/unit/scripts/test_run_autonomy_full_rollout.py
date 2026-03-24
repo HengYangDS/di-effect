@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 import pytest
 
 from scripts.maintenance import run_autonomy_full_rollout
@@ -140,3 +142,34 @@ def test_non_full_profile_rejects_strict_ci_emulator_mode():
 def test_unknown_profile_raises_value_error():
     with pytest.raises(ValueError, match='profile must be one of'):
         run_autonomy_full_rollout._stage_commands(profile='invalid')  # noqa: SLF001
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'run_autonomy_full_rollout.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'profile = "smoke"',
+                'fail_fast = false',
+                'ci_emulators_mode = "check"',
+                'report_path = "var/artifacts/autonomy/custom_full.json"',
+                'runtime_matrix_max_attempts = 4',
+                'runtime_matrix_retry_delay_seconds = 10.0',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(run_autonomy_full_rollout)
+    try:
+        assert reloaded._DEFAULTS.profile == 'smoke'  # noqa: SLF001
+        assert reloaded._DEFAULTS.fail_fast is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.ci_emulators_mode == 'check'  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == 'var/artifacts/autonomy/custom_full.json'  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_matrix_max_attempts == 4  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_matrix_retry_delay_seconds == 10.0  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

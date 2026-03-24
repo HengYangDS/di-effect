@@ -1,4 +1,4 @@
-﻿# Layer 4: Advanced Topics
+# Layer 4: Advanced Topics
 
 ---
 

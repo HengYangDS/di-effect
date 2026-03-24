@@ -148,3 +148,42 @@ def test_load_toml_policy_strict_requires_default(monkeypatch, tmp_path):
             env_key='TEST_POLICY_PATH',
             default_rel=Path('.config/tooling/repo/missing.toml'),
         )
+
+
+def test_load_toml_pkgdata_profile_strict_uses_packaged_baseline(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'scripts'
+    nested.mkdir(parents=True)
+    monkeypatch.chdir(nested)
+
+    payload = policy_loader.load_toml_pkgdata_profile_strict(
+        package='di_effect_tooling',
+        pkgdata_rel=('pkgdata', 'profiles', 'automation', 'daily_snapshots.toml'),
+        default_rel=Path('.config/tooling/automation/daily_snapshots.toml'),
+    )
+
+    assert payload['defaults']['artifacts_dir'] == 'var/artifacts/golden_path'
+    assert payload['defaults']['include_examples'] is False
+
+
+def test_load_toml_pkgdata_profile_strict_merges_repo_override(monkeypatch, tmp_path):
+    repo = tmp_path / 'repo'
+    nested = repo / 'scripts'
+    override_path = repo / '.config' / 'tooling' / 'automation' / 'daily_snapshots.toml'
+    nested.mkdir(parents=True)
+    override_path.parent.mkdir(parents=True)
+    override_path.write_text(
+        '[defaults]\ninclude_examples = true\nartifacts_dir = "var/artifacts/custom"\n',
+        encoding='utf-8',
+    )
+    monkeypatch.chdir(nested)
+
+    payload = policy_loader.load_toml_pkgdata_profile_strict(
+        package='di_effect_tooling',
+        pkgdata_rel=('pkgdata', 'profiles', 'automation', 'daily_snapshots.toml'),
+        default_rel=Path('.config/tooling/automation/daily_snapshots.toml'),
+    )
+
+    assert payload['defaults']['include_examples'] is True
+    assert payload['defaults']['artifacts_dir'] == 'var/artifacts/custom'
+    assert payload['defaults']['include_e2e'] is False

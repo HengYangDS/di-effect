@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from types import SimpleNamespace
 
@@ -113,3 +114,44 @@ def test_run_success_writes_report_and_index(tmp_path, monkeypatch):
     assert payload['summary']['step_count'] == 2
     assert entry['status'] == 'pass'
     assert entry['run_id'] == 'pta-001'
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'problem_triggered_acceptance.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'trigger = "control_plane_risk"',
+                'source_provider = "gitlab"',
+                'target_provider = "youtrack"',
+                'continue_on_failure = false',
+                'env_file = ".config/env/tools/.env.tools.local"',
+                'no_env_file = true',
+                'use_mcp_auth_token_fallback = false',
+                'run_id = "pta-daily"',
+                'output_json = "var/artifacts/autonomy/custom/latest.json"',
+                'archive_dir = "var/artifacts/autonomy/custom/archive"',
+                'index_file = "var/artifacts/autonomy/custom/index.ndjson"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.trigger == reloaded.TRIGGER_CONTROL_PLANE_RISK  # noqa: SLF001
+        assert reloaded._DEFAULTS.source_provider == 'gitlab'  # noqa: SLF001
+        assert reloaded._DEFAULTS.target_provider == 'youtrack'  # noqa: SLF001
+        assert reloaded._DEFAULTS.continue_on_failure is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == '.config/env/tools/.env.tools.local'  # noqa: SLF001
+        assert reloaded._DEFAULTS.no_env_file is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.use_mcp_auth_token_fallback is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.run_id == 'pta-daily'  # noqa: SLF001
+        assert reloaded._DEFAULTS.output_json == 'var/artifacts/autonomy/custom/latest.json'  # noqa: SLF001
+        assert reloaded._DEFAULTS.archive_dir == 'var/artifacts/autonomy/custom/archive'  # noqa: SLF001
+        assert reloaded._DEFAULTS.index_file == 'var/artifacts/autonomy/custom/index.ndjson'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

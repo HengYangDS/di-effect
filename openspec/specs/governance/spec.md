@@ -26,6 +26,14 @@ before implementation begins.
 - THEN delta specs merge into `openspec/specs/<domain>/spec.md`
 - AND the change folder moves to `openspec/changes/archive/<date-slug>/`
 
+#### Scenario: Task status remains change-local until archive
+
+- GIVEN a change folder under `openspec/changes/<slug>/`
+- WHEN implementation progresses or completes
+- THEN contributors update `tasks.md` checkboxes to reflect actual state
+- AND the change remains active until `openspec archive <slug>` or `/opsx:archive` runs
+- AND no custom status folders are introduced under `openspec/changes/` or `openspec/specs/`
+
 ### Requirement: Document Lifecycle
 
 Every document under `docs/` MUST have a `Status` field and a `Last Updated` date.

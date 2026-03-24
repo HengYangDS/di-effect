@@ -71,6 +71,11 @@ openspec archive <slug>         # Archive completed change
 
 - **Active changes** live directly under `openspec/changes/`.
 - **Archived changes** move to `openspec/changes/archive/<date-slug>/` on completion.
+- Do **not** create a nested `active/` directory inside `openspec/changes/`; the parent
+  directory is already the active surface.
+- Update `tasks.md` checkboxes as implementation progresses; status lives in the change folder.
+- A change remains active until `openspec archive <slug>` runs; do **not** invent extra status
+  folders to represent “non-active” work.
 
 ## Writing Quality
 

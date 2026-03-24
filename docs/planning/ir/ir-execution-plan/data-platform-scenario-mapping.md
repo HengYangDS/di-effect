@@ -1,4 +1,4 @@
-﻿# Data Platform Scenario Mapping
+# Data Platform Scenario Mapping
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

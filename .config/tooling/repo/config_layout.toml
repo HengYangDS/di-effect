@@ -167,6 +167,10 @@ path = "config_layout.toml"
 label = "config layout policy"
 
 [[tooling_repo.required]]
+path = "layered_defaults.toml"
+label = "layered defaults policy"
+
+[[tooling_repo.required]]
 path = "commit_message.toml"
 label = "commit message policy"
 

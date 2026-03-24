@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from types import SimpleNamespace
 
@@ -438,6 +439,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'markdown',
         'ci_templates',
     ]
+    assert by_label['Check layered defaults']['requires'] == ['scripts', 'config']
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
     assert by_label['Check test layout']['requires'] == ['tests']
@@ -891,7 +893,17 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         None,
     )
     by_label = {step['label']: step for step in steps}
+    section_step = by_label['Check section governance']
     lock_step = by_label['Check work-tracking control-plane lock']
+    assert section_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.checks.check_section_governance',
+        '--check',
+        '--atlas-out',
+        'var/reports/compliance/section-governance.json',
+        '--changed-only',
+    ]
     assert lock_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_work_tracking_control_plane_lock.py',
@@ -1133,3 +1145,56 @@ def test_resolve_non_semantic_naming_enabled_defaults_true(monkeypatch):
     assert run_policy._resolve_non_semantic_naming_enabled('local') is True  # noqa: SLF001
     assert captured['name'] == run_policy._POLICY_NON_SEMANTIC_NAMING_ENV  # noqa: SLF001
     assert captured['default'] is True
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'run_policy.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'verbose_output = true',
+                'evidence_dir = "var/evidence/policy"',
+                'evidence_tag = "policy"',
+                'list_gates = true',
+                'list_json = true',
+                'list_verbose = true',
+                'policy_mode = "scheduled"',
+                'fast = true',
+                'changed_only = true',
+                'base = "origin/main"',
+                'head = "HEAD"',
+                'docs_changed_only = "true"',
+                'mypy_changed_only = "false"',
+                'cli_changed_only = "true"',
+                'mermaid_jobs = "4"',
+                'mermaid_cache = "false"',
+                'mermaid_config = ".config/lint/mermaid.json"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_POLICY_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(run_policy)
+    try:
+        assert reloaded._DEFAULTS.verbose_output is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.evidence_dir == 'var/evidence/policy'  # noqa: SLF001
+        assert reloaded._DEFAULTS.evidence_tag == 'policy'  # noqa: SLF001
+        assert reloaded._DEFAULTS.list_gates is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.list_json is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.list_verbose is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.policy_mode == 'scheduled'  # noqa: SLF001
+        assert reloaded._DEFAULTS.fast is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.changed_only is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.base == 'origin/main'  # noqa: SLF001
+        assert reloaded._DEFAULTS.head == 'HEAD'  # noqa: SLF001
+        assert reloaded._DEFAULTS.docs_changed_only is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.mypy_changed_only is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.cli_changed_only is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.mermaid_jobs == 4  # noqa: SLF001
+        assert reloaded._DEFAULTS.mermaid_cache is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.mermaid_config == '.config/lint/mermaid.json'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_POLICY_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

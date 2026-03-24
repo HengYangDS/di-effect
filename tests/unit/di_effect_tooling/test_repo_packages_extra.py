@@ -1,4 +1,4 @@
-﻿"""Extra coverage tests for di_effect_tooling.repo.packages."""
+"""Extra coverage tests for di_effect_tooling.repo.packages."""
 
 
 from pathlib import Path

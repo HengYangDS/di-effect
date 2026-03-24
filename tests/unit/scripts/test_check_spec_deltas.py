@@ -132,6 +132,12 @@ def test_layout_issue_accepts_control_names():
     assert issue is None
 
 
+def test_layout_issue_rejects_changes_active_subdir():
+    issue = module._layout_issue('openspec/changes/active/demo/proposal.md')  # noqa: SLF001
+    assert issue is not None
+    assert 'invalid change location' in issue
+
+
 # ============================================================================
 # Tests — main integration
 # ============================================================================

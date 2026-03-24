@@ -1,4 +1,4 @@
-﻿# SLA and Supplier Management: SLA Baselines
+# SLA and Supplier Management: SLA Baselines
 
 - **Last Updated**: 2026-02-20
 

@@ -8,6 +8,7 @@ di\_effect\_tooling.repo.policy\_loader
 
    .. autosummary::
    
+      load_toml_pkgdata_profile_strict
       load_toml_policy
       load_toml_policy_default
       load_toml_policy_override

@@ -1,4 +1,4 @@
-﻿# Documentation Style Guide
+# Documentation Style Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-02

@@ -1,4 +1,4 @@
-﻿"""Tests for di_effect_tooling.docs.catalog."""
+"""Tests for di_effect_tooling.docs.catalog."""
 
 
 import json
@@ -60,6 +60,26 @@ def test_catalog_without_collections_file(tmp_path: Path):
     out = generate_catalog(root)
     data = json.loads(out.read_text("utf-8"))
     assert data["collections"] == []
+
+
+def test_catalog_docs_relative_paths(tmp_path: Path):
+    """Registry paths relative to docs/ are resolved correctly."""
+    root = tmp_path
+    meta = root / "docs" / "_meta"
+    meta.mkdir(parents=True)
+    (root / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (meta / "registry.toml").write_text(
+        '[meta]\nversion = 1\n\n'
+        '[[documents]]\npath = "guide.md"\ndomain = "GUIDE"\n\n'
+        '[[documents]]\npath = "missing.md"\ndomain = "GUIDE"\n',
+        encoding="utf-8",
+    )
+    out = generate_catalog(root)
+    data = json.loads(out.read_text("utf-8"))
+    by_path = {e["path"]: e for e in data["entries"]}
+    assert by_path["guide.md"]["exists"] is True
+    assert by_path["guide.md"]["size_bytes"] > 0
+    assert by_path["missing.md"]["exists"] is False
 
 
 def test_catalog_legacy_entries_key(tmp_path: Path):

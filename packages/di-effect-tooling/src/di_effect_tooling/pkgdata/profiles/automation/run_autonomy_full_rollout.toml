@@ -1,0 +1,7 @@
+[defaults]
+profile = "full"
+fail_fast = true
+ci_emulators_mode = "check"
+report_path = "var/artifacts/autonomy/autonomy_full_rollout_report.json"
+runtime_matrix_max_attempts = 3
+runtime_matrix_retry_delay_seconds = 8.0

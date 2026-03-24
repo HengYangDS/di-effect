@@ -19,7 +19,7 @@ ssot_refs: []
 - Execute `run_policy --mode fast --changed-only` with
   `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true` and confirm the new gate.
 - Add P4 live verification doc:
-  `docs/local-first-decoupling-blueprint/11-p4-ops-cycle-live-verification.md`.
+  `docs/local-first-decoupling-blueprint/bp-012-p4-ops-cycle-live-verification.md`.
 - Update blueprint index and execution-wave status.
 
 ---
@@ -41,9 +41,9 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- docs/local-first-decoupling-blueprint/11-p4-ops-cycle-live-verification.md
+- docs/local-first-decoupling-blueprint/bp-012-p4-ops-cycle-live-verification.md
 - docs/local-first-decoupling-blueprint/README.md
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
 

@@ -1157,7 +1157,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-016"
-path = "dec/01-open-spec-governance.md"
+path = "dec/dec-001-open-spec-governance.md"
 title = "OpenSpec Governance"
 type = "decision"
 domain = "DEC"
@@ -1165,11 +1165,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-01 OpenSpec governance"
+notes = "DEC-001 OpenSpec governance"
 
 [[documents]]
 doc_id = "DOC-ROOT-017"
-path = "dec/02-architecture-tooling-structurizr.md"
+path = "dec/dec-002-architecture-tooling-structurizr.md"
 title = "Architecture Tooling Baseline (Structurizr)"
 type = "decision"
 domain = "DEC"
@@ -1177,11 +1177,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-02 Structurizr tooling decision"
+notes = "DEC-002 Structurizr tooling decision"
 
 [[documents]]
 doc_id = "DOC-ROOT-018"
-path = "dec/03-architecture-tooling-likec4.md"
+path = "dec/dec-003-architecture-tooling-likec4.md"
 title = "Architecture Tooling Baseline (LikeC4)"
 type = "decision"
 domain = "DEC"
@@ -1189,11 +1189,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-03 LikeC4 tooling decision"
+notes = "DEC-003 LikeC4 tooling decision"
 
 [[documents]]
 doc_id = "DOC-ROOT-019"
-path = "dec/04-architecture-checks-python.md"
+path = "dec/dec-004-architecture-checks-python.md"
 title = "Python Architecture Checks"
 type = "decision"
 domain = "DEC"
@@ -1201,11 +1201,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-04 Python checks decision"
+notes = "DEC-004 Python checks decision"
 
 [[documents]]
 doc_id = "DOC-ROOT-020"
-path = "dec/05-superseded-sdd-tooling-selection.md"
+path = "dec/dec-005-superseded-sdd-tooling-selection.md"
 title = "Historical SDD Tooling Selection (Superseded)"
 type = "decision"
 domain = "DEC"
@@ -1213,11 +1213,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-05 superseded SDD selection"
+notes = "DEC-005 superseded SDD selection"
 
 [[documents]]
 doc_id = "DOC-ROOT-021"
-path = "dec/06-enterprise-agentic-control-plane.md"
+path = "dec/dec-006-enterprise-agentic-control-plane.md"
 title = "Enterprise Agentic Control Plane"
 type = "decision"
 domain = "DEC"
@@ -1225,11 +1225,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-06 enterprise control plane"
+notes = "DEC-006 enterprise control plane"
 
 [[documents]]
 doc_id = "DOC-ROOT-022"
-path = "dec/07-provider-boundary-and-single-master-enforcement.md"
+path = "dec/dec-007-provider-boundary-and-single-master-enforcement.md"
 title = "Provider Boundary and Single-Master Enforcement"
 type = "decision"
 domain = "DEC"
@@ -1237,11 +1237,11 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-07 provider boundary enforcement"
+notes = "DEC-007 provider boundary enforcement"
 
 [[documents]]
 doc_id = "DOC-ROOT-023"
-path = "dec/08-openspec-only-sdd-toolchain.md"
+path = "dec/dec-008-openspec-only-sdd-toolchain.md"
 title = "OpenSpec-Only SDD Toolchain"
 type = "decision"
 domain = "DEC"
@@ -1249,7 +1249,7 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-08 OpenSpec-only SDD toolchain"
+notes = "DEC-008 OpenSpec-only SDD toolchain"
 
 [[documents]]
 doc_id = "DOC-ROOT-015"
@@ -2189,7 +2189,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-040"
-path = "operations/blueprint/01-current-state-full-picture-plain-language.md"
+path = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"
 title = "01 现状全景（说人话）"
 type = "spec"
 domain = "OPS"
@@ -2201,7 +2201,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-041"
-path = "operations/blueprint/02-target-end-state-perfect-design.md"
+path = "operations/blueprint/bp-002-target-end-state-perfect-design.md"
 title = "02 终局完美设计（本地优先 + 可插拔 + 深度解耦）"
 type = "spec"
 domain = "OPS"
@@ -2213,7 +2213,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-042"
-path = "operations/blueprint/03-docos-design.md"
+path = "operations/blueprint/bp-003-docos-design.md"
 title = "DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）"
 type = "spec"
 domain = "OPS"
@@ -2225,7 +2225,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-043"
-path = "operations/blueprint/03-implementation-program-and-legacy-erasure.md"
+path = "operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md"
 title = "03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）"
 type = "spec"
 domain = "OPS"
@@ -2237,7 +2237,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-044"
-path = "operations/blueprint/04-ide-adapter-strategy-pycharm-vscode.md"
+path = "operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md"
 title = "04 IDE 交互平面适配策略（PyCharm / VS Code / 其他）"
 type = "spec"
 domain = "OPS"
@@ -2249,7 +2249,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-045"
-path = "operations/blueprint/05-tool-capability-contract-openspec.md"
+path = "operations/blueprint/bp-006-tool-capability-contract-openspec.md"
 title = "05 工具能力契约（OpenSpec）"
 type = "spec"
 domain = "OPS"
@@ -2261,7 +2261,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-046"
-path = "operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md"
+path = "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md"
 title = "06 W0 基线冻结与冲突矩阵（快速落地版）"
 type = "spec"
 domain = "OPS"
@@ -2273,7 +2273,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-047"
-path = "operations/blueprint/07-execution-wave-status-and-next-batch.md"
+path = "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md"
 title = "07 执行状态与后续批次（A+B+C+D+E+F+G）"
 type = "spec"
 domain = "OPS"
@@ -2285,7 +2285,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-048"
-path = "operations/blueprint/08-p2-p3-stability-window-and-doc-governance-playbook.md"
+path = "operations/blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook.md"
 title = "08 P2/P3 落地手册（稳定窗口 + 文档深治）"
 type = "spec"
 domain = "OPS"
@@ -2297,7 +2297,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-049"
-path = "operations/blueprint/09-p4-master-switch-live-verification.md"
+path = "operations/blueprint/bp-010-p4-master-switch-live-verification.md"
 title = "09 P4 主控回切 Live 验证记录"
 type = "spec"
 domain = "OPS"
@@ -2309,7 +2309,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-050"
-path = "operations/blueprint/10-p4-master-switch-snapshot-runbook.md"
+path = "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md"
 title = "10 P4 主控回切巡检归档 Runbook"
 type = "spec"
 domain = "OPS"
@@ -2321,7 +2321,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-051"
-path = "operations/blueprint/11-p4-ops-cycle-live-verification.md"
+path = "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md"
 title = "11 P4 Ops-Cycle Live 验证"
 type = "spec"
 domain = "OPS"
@@ -2333,7 +2333,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-052"
-path = "operations/blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md"
+path = "operations/blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md"
 title = "12 P5/P6 活跃面门禁收口（Provider Contract 解耦 + Legacy 术语防回归）"
 type = "spec"
 domain = "OPS"
@@ -2345,7 +2345,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-053"
-path = "operations/blueprint/13-p6-legacy-theme-pruning-roadmap.md"
+path = "operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md"
 title = "13 P6 文档治理：planning/02 主题裁剪路线图"
 type = "spec"
 domain = "OPS"
@@ -2357,7 +2357,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-054"
-path = "operations/blueprint/14-p6-legacy-archive-candidate-queue.md"
+path = "operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md"
 title = "14 P6 planning/02 归档候选队列与执行清单"
 type = "spec"
 domain = "OPS"
@@ -2369,7 +2369,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-055"
-path = "operations/blueprint/15-p8-final-acceptance-and-baseline-freeze.md"
+path = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
 title = "15 P8 终局验收与基线冻结"
 type = "spec"
 domain = "OPS"
@@ -2381,7 +2381,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-056"
-path = "operations/blueprint/17-run-mode-operations-and-slo.md"
+path = "operations/blueprint/bp-017-run-mode-operations-and-slo.md"
 title = "17 触发式运维与 SLO（非节奏目标）"
 type = "spec"
 domain = "OPS"
@@ -2393,7 +2393,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-057"
-path = "operations/blueprint/18-weekly-run-mode-report-template.md"
+path = "operations/blueprint/bp-018-weekly-run-mode-report-template.md"
 title = "18 历史周报模板（已冻结）"
 type = "spec"
 domain = "OPS"
@@ -2405,7 +2405,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-058"
-path = "operations/blueprint/19-monthly-full-chain-rehearsal-2026-03.md"
+path = "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md"
 title = "19 历史月度全链路演练记录（2026-03，已封存）"
 type = "spec"
 domain = "OPS"
@@ -2417,7 +2417,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-059"
-path = "operations/blueprint/20-blueprint-authority-and-historical-entry-map.md"
+path = "operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md"
 title = "20 蓝图权威链路与历史证据入口映射"
 type = "spec"
 domain = "OPS"
@@ -2429,7 +2429,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-060"
-path = "operations/blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md"
+path = "operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md"
 title = "21 触发式执行入口与 Handoff 硬化方案"
 type = "spec"
 domain = "OPS"
@@ -2573,7 +2573,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-038"
-path = "planning/cutover/01-enterprise-agentic-platform-cutover-playbook.md"
+path = "planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md"
 title = "Enterprise Agentic Platform Cutover Playbook"
 type = "plan"
 domain = "PLAN"
@@ -2585,7 +2585,7 @@ notes = "Docker-first cutover plan"
 
 [[documents]]
 doc_id = "DOC-PLAN-039"
-path = "planning/cutover/02-cross-dialog-continuity-protocol.md"
+path = "planning/cutover/co-002-cross-dialog-continuity-protocol.md"
 title = "Cross-Dialog Continuity Protocol"
 type = "plan"
 domain = "PLAN"
@@ -2597,7 +2597,7 @@ notes = "Cross-dialog recovery contract"
 
 [[documents]]
 doc_id = "DOC-PLAN-040"
-path = "planning/cutover/03-execution-checkpoint-log-template.md"
+path = "planning/cutover/co-003-execution-checkpoint-log-template.md"
 title = "Execution Checkpoint Log Template"
 type = "template"
 domain = "PLAN"
@@ -2609,7 +2609,7 @@ notes = "Checkpoint log template"
 
 [[documents]]
 doc_id = "DOC-PLAN-042"
-path = "planning/cutover/05-toolchain-integration-and-replacement-matrix.md"
+path = "planning/cutover/co-004-toolchain-integration-and-replacement-matrix.md"
 title = "Toolchain Integration and Replacement Matrix"
 type = "plan"
 domain = "PLAN"
@@ -2621,7 +2621,7 @@ notes = "Tool ownership and replacement matrix"
 
 [[documents]]
 doc_id = "DOC-PLAN-043"
-path = "planning/cutover/06-unattended-execution-full-roadmap.md"
+path = "planning/cutover/co-005-unattended-execution-full-roadmap.md"
 title = "Unattended Execution Full Roadmap"
 type = "plan"
 domain = "PLAN"
@@ -2633,7 +2633,7 @@ notes = "Unattended end-to-end stage roadmap"
 
 [[documents]]
 doc_id = "DOC-PLAN-053"
-path = "planning/cutover/08-agentic-toolchain-runtime-stack.md"
+path = "planning/cutover/co-006-agentic-toolchain-runtime-stack.md"
 title = "Agentic Toolchain Runtime Stack"
 type = "plan"
 domain = "PLAN"
@@ -2645,7 +2645,7 @@ notes = "Docker-first runtime surface for external agentic tools"
 
 [[documents]]
 doc_id = "DOC-PLAN-044"
-path = "planning/cutover/09-provider-readiness-boundary-productionization-plan.md"
+path = "planning/cutover/co-007-provider-readiness-boundary-productionization-plan.md"
 title = "Provider Readiness Boundary Productionization Plan"
 type = "plan"
 domain = "PLAN"
@@ -2657,7 +2657,7 @@ notes = "Provider-readiness boundary productionization contract"
 
 [[documents]]
 doc_id = "DOC-PLAN-046"
-path = "planning/cutover/11-provider-authority-acceptance-gate-catalog.md"
+path = "planning/cutover/co-008-provider-authority-acceptance-gate-catalog.md"
 title = "Provider-Authority Acceptance Gate Catalog"
 type = "plan"
 domain = "PLAN"
@@ -2669,7 +2669,7 @@ notes = "Unified provider-authority gate catalog and evidence rules"
 
 [[documents]]
 doc_id = "DOC-PLAN-047"
-path = "planning/cutover/12-cutover-stage-orchestration-protocol.md"
+path = "planning/cutover/co-009-cutover-stage-orchestration-protocol.md"
 title = "Cutover Stage Orchestration Protocol"
 type = "spec"
 domain = "PLAN"
@@ -2681,7 +2681,7 @@ notes = "Semantic unattended stage orchestration protocol"
 
 [[documents]]
 doc_id = "DOC-PLAN-055"
-path = "planning/cutover/14-openspec-inventory-and-cutover-matrix.md"
+path = "planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md"
 title = "OpenSpec Inventory and Cutover Matrix"
 type = "plan"
 domain = "PLAN"
@@ -2693,7 +2693,7 @@ notes = "OpenSpec inventory baseline and deterministic cutover matrix"
 
 [[documents]]
 doc_id = "DOC-PLAN-056"
-path = "planning/cutover/15-operational-closeout-pilot-checklist-and-dry-run.md"
+path = "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md"
 title = "Operational Closeout Pilot Checklist And Dry-Run"
 type = "plan"
 domain = "PLAN"
@@ -2717,7 +2717,7 @@ notes = "Enterprise cutover index"
 
 [[documents]]
 doc_id = "DOC-PLAN-001"
-path = "planning/ecosystem/01-ecosystem-plan.md"
+path = "planning/ecosystem/eco-001-ecosystem-plan.md"
 title = "Ecosystem Plan (Monorepo + Extensions)"
 type = "plan"
 domain = "PLAN"
@@ -2729,7 +2729,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-002"
-path = "planning/ecosystem/02-ssot-alignment-checklist.md"
+path = "planning/ecosystem/eco-002-ssot-alignment-checklist.md"
 title = "SSOT Alignment Checklist"
 type = "plan"
 domain = "PLAN"
@@ -2741,7 +2741,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-003"
-path = "planning/ecosystem/03-closed-loop-checklist.md"
+path = "planning/ecosystem/eco-003-closed-loop-checklist.md"
 title = "Closed-Loop Checklist (Ecosystem Completion)"
 type = "plan"
 domain = "PLAN"
@@ -2753,7 +2753,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-004"
-path = "planning/ecosystem/04-full-picture-progress.md"
+path = "planning/ecosystem/eco-004-full-picture-progress.md"
 title = "Full Picture and Progress Control"
 type = "plan"
 domain = "PLAN"
@@ -2765,7 +2765,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-006"
-path = "planning/ecosystem/05-ecosystem-plan-appendix.md"
+path = "planning/ecosystem/eco-005-ecosystem-plan-appendix.md"
 title = "Ecosystem Plan Appendix"
 type = "appendix"
 domain = "PLAN"
@@ -2825,7 +2825,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-017"
-path = "planning/ecosystem/ecosystem-plan/10-observability-package-detail.md"
+path = "planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md"
 title = "Observability Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -2837,7 +2837,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-018"
-path = "planning/ecosystem/ecosystem-plan/11-testing-package-detail.md"
+path = "planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md"
 title = "Testing Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -2849,7 +2849,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-019"
-path = "planning/ecosystem/ecosystem-plan/12-functional-and-data-package-detail.md"
+path = "planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md"
 title = "Functional and Data Package Detail"
 type = "plan"
 domain = "PLAN"
@@ -2861,7 +2861,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-020"
-path = "planning/ecosystem/ecosystem-plan/13-monorepo-layout.md"
+path = "planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md"
 title = "Monorepo Layout"
 type = "plan"
 domain = "PLAN"
@@ -2873,7 +2873,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-021"
-path = "planning/ecosystem/ecosystem-plan/14-versioning-and-release.md"
+path = "planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release.md"
 title = "Versioning and Release"
 type = "plan"
 domain = "PLAN"
@@ -2885,7 +2885,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-022"
-path = "planning/ecosystem/ecosystem-plan/15-migration-guidance.md"
+path = "planning/ecosystem/ecosystem-plan/eco-015-migration-guidance.md"
 title = "Migration guidance"
 type = "plan"
 domain = "PLAN"
@@ -2897,7 +2897,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-023"
-path = "planning/ecosystem/ecosystem-plan/16-risk-register.md"
+path = "planning/ecosystem/ecosystem-plan/eco-016-risk-register.md"
 title = "Risk Register"
 type = "plan"
 domain = "PLAN"
@@ -2909,7 +2909,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-024"
-path = "planning/ecosystem/ecosystem-plan/17-expert-committee-review-summary.md"
+path = "planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary.md"
 title = "Expert Committee Review (Summary)"
 type = "plan"
 domain = "PLAN"
@@ -2921,7 +2921,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-025"
-path = "planning/ecosystem/ecosystem-plan/18-multi-agent-coordination-roadmap.md"
+path = "planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md"
 title = "Multi-Agent Coordination Roadmap"
 type = "plan"
 domain = "PLAN"
@@ -2933,7 +2933,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-026"
-path = "planning/ecosystem/ecosystem-plan/19-open-decisions.md"
+path = "planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md"
 title = "Open Decisions"
 type = "plan"
 domain = "PLAN"
@@ -2945,7 +2945,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-027"
-path = "planning/ecosystem/ecosystem-plan/20-next-actions.md"
+path = "planning/ecosystem/ecosystem-plan/eco-020-next-actions.md"
 title = "Next Actions"
 type = "plan"
 domain = "PLAN"
@@ -2957,7 +2957,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-028"
-path = "planning/ecosystem/ecosystem-plan/21-execution-roadmap-stages-0-5.md"
+path = "planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
 title = "Execution Roadmap (Stages 0-5)"
 type = "plan"
 domain = "PLAN"
@@ -3077,7 +3077,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-007"
-path = "planning/ir/01-ir-execution-plan.md"
+path = "planning/ir/ir-001-execution-plan.md"
 title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
 type = "plan"
 domain = "PLAN"

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from types import SimpleNamespace
 
@@ -135,3 +136,28 @@ def test_render_handoff_red_without_blockers_includes_todo_marker():
     )
     rendered = module._render_handoff(payload, args)  # noqa: SLF001
     assert 'TODO: fill blocker detail for red status.' in rendered
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'capture_rollout_checkpoint.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'status = "yellow"',
+                'write_handoff = false',
+                'output_root = "var/evidence/custom-rollout"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_CAPTURE_ROLLOUT_CHECKPOINT_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.status == 'yellow'  # noqa: SLF001
+        assert reloaded._DEFAULTS.write_handoff is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.output_root == 'var/evidence/custom-rollout'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_CAPTURE_ROLLOUT_CHECKPOINT_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

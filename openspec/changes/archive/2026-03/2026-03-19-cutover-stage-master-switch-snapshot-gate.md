@@ -45,7 +45,7 @@ ssot_refs: []
 - scripts/maintenance/run_cutover_stage_rollout.py
 - tests/unit/scripts/test_run_cutover_stage_rollout.py
 - .config/env/tools/.env.tools.example
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
 

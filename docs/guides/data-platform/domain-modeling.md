@@ -1,4 +1,4 @@
-﻿# Data Domain and Business Domain Modeling
+# Data Domain and Business Domain Modeling
 
 - **Doc ID**: DOC-DATA-045
 - **Status**: Active

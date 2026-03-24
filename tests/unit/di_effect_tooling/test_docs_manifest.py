@@ -1,4 +1,4 @@
-﻿"""Tests for di_effect_tooling.docs.manifest."""
+"""Tests for di_effect_tooling.docs.manifest."""
 
 
 import json

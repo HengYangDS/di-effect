@@ -1,4 +1,4 @@
-﻿# Layer 3: Context and Rationale
+# Layer 3: Context and Rationale
 
 ---
 

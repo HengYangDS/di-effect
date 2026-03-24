@@ -297,6 +297,7 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing execution boundary policy' in issue for issue in issues)
     assert any('Missing bom check policy' in issue for issue in issues)
     assert any('Missing config layout policy' in issue for issue in issues)
+    assert any('Missing layered defaults policy' in issue for issue in issues)
     assert any('Missing commit message policy' in issue for issue in issues)
     assert any('Missing ci template consistency policy' in issue for issue in issues)
     assert any('Missing doc naming policy' in issue for issue in issues)
@@ -352,6 +353,7 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'execution_boundary.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'bom.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'config_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'layered_defaults.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'commit_message.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'ci_template_consistency.toml').write_text(
         '[meta]\nversion = 1\n', encoding='utf-8'
@@ -395,6 +397,24 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'py36_compat.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'ty_baseline.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_tooling_repo_registries_accepts_utf8_sig_toml(monkeypatch, tmp_path):
+    repo_dir = tmp_path / '.config' / 'tooling' / 'repo'
+    repo_dir.mkdir(parents=True, exist_ok=True)
+    (repo_dir / 'layered_defaults.toml').write_text(
+        '[meta]\nversion = 1\n',
+        encoding='utf-8-sig',
+    )
+    monkeypatch.setattr(
+        check_config_layout,
+        'TOOLING_REPO_REQUIRED_FILES',
+        (('layered_defaults.toml', 'layered defaults policy'),),
+    )
+
+    issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
+
     assert issues == []
 
 
@@ -442,6 +462,26 @@ def test_check_runtime_env_accepts_platform_neutral_example(tmp_path):
     )
 
     issues = check_config_layout._check_runtime_env(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_check_learning_automation_config_accepts_utf8_sig_toml(tmp_path):
+    automation_dir = tmp_path / '.config' / 'tooling' / 'automation'
+    automation_dir.mkdir(parents=True, exist_ok=True)
+    (automation_dir / 'learning.toml').write_text(
+        '\n'.join(
+            [
+                '[learning]',
+                'allowlist = ["docs.python.org"]',
+                'sources = ["https://docs.python.org/3/"]',
+            ]
+        )
+        + '\n',
+        encoding='utf-8-sig',
+    )
+
+    issues = check_config_layout._check_learning_automation_config(tmp_path)  # noqa: SLF001
+
     assert issues == []
 
 

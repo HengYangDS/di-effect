@@ -1,4 +1,4 @@
-﻿# Metrics Aggregation Guide
+# Metrics Aggregation Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to `di-effect-test` will be documented in this file.
 

@@ -91,14 +91,14 @@ All Docs
    ../architecture/lifecycle-and-diagnostics
    ../architecture/README
    ../architecture/type-system
-   ../dec/01-open-spec-governance
-   ../dec/02-architecture-tooling-structurizr
-   ../dec/03-architecture-tooling-likec4
-   ../dec/04-architecture-checks-python
-   ../dec/05-superseded-sdd-tooling-selection
-   ../dec/06-enterprise-agentic-control-plane
-   ../dec/07-provider-boundary-and-single-master-enforcement
-   ../dec/08-openspec-only-sdd-toolchain
+   ../dec/dec-001-open-spec-governance
+   ../dec/dec-002-architecture-tooling-structurizr
+   ../dec/dec-003-architecture-tooling-likec4
+   ../dec/dec-004-architecture-checks-python
+   ../dec/dec-005-superseded-sdd-tooling-selection
+   ../dec/dec-006-enterprise-agentic-control-plane
+   ../dec/dec-007-provider-boundary-and-single-master-enforcement
+   ../dec/dec-008-openspec-only-sdd-toolchain
    ../dec/README
    ../guides/data-platform/adapters
    ../guides/data-platform/appendix
@@ -177,27 +177,27 @@ All Docs
    ../onboarding/how-to-read
    ../onboarding/rules-overview
    ../operations/agentic-workspace
-   ../operations/blueprint/01-current-state-full-picture-plain-language
-   ../operations/blueprint/02-target-end-state-perfect-design
-   ../operations/blueprint/03-docos-design
-   ../operations/blueprint/03-implementation-program-and-legacy-erasure
-   ../operations/blueprint/04-ide-adapter-strategy-pycharm-vscode
-   ../operations/blueprint/05-tool-capability-contract-openspec
-   ../operations/blueprint/06-w0-baseline-freeze-conflict-matrix
-   ../operations/blueprint/07-execution-wave-status-and-next-batch
-   ../operations/blueprint/08-p2-p3-stability-window-and-doc-governance-playbook
-   ../operations/blueprint/09-p4-master-switch-live-verification
-   ../operations/blueprint/10-p4-master-switch-snapshot-runbook
-   ../operations/blueprint/11-p4-ops-cycle-live-verification
-   ../operations/blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling
-   ../operations/blueprint/13-p6-legacy-theme-pruning-roadmap
-   ../operations/blueprint/14-p6-legacy-archive-candidate-queue
-   ../operations/blueprint/15-p8-final-acceptance-and-baseline-freeze
-   ../operations/blueprint/17-run-mode-operations-and-slo
-   ../operations/blueprint/18-weekly-run-mode-report-template
-   ../operations/blueprint/19-monthly-full-chain-rehearsal-2026-03
-   ../operations/blueprint/20-blueprint-authority-and-historical-entry-map
-   ../operations/blueprint/21-problem-triggered-execution-and-handoff-hardening-plan
+   ../operations/blueprint/bp-001-current-state-full-picture-plain-language
+   ../operations/blueprint/bp-002-target-end-state-perfect-design
+   ../operations/blueprint/bp-003-docos-design
+   ../operations/blueprint/bp-004-implementation-program-and-legacy-erasure
+   ../operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode
+   ../operations/blueprint/bp-006-tool-capability-contract-openspec
+   ../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix
+   ../operations/blueprint/bp-008-execution-wave-status-and-next-batch
+   ../operations/blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook
+   ../operations/blueprint/bp-010-p4-master-switch-live-verification
+   ../operations/blueprint/bp-011-p4-master-switch-snapshot-runbook
+   ../operations/blueprint/bp-012-p4-ops-cycle-live-verification
+   ../operations/blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling
+   ../operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap
+   ../operations/blueprint/bp-015-p6-legacy-archive-candidate-queue
+   ../operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze
+   ../operations/blueprint/bp-017-run-mode-operations-and-slo
+   ../operations/blueprint/bp-018-weekly-run-mode-report-template
+   ../operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03
+   ../operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map
+   ../operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan
    ../operations/blueprint/README
    ../operations/ci-checklist
    ../operations/ci-contract
@@ -208,39 +208,39 @@ All Docs
    ../operations/release/gitlab-release-guide
    ../operations/release/README
    ../operations/release/release-notes-v030
-   ../planning/cutover/01-enterprise-agentic-platform-cutover-playbook
-   ../planning/cutover/02-cross-dialog-continuity-protocol
-   ../planning/cutover/03-execution-checkpoint-log-template
-   ../planning/cutover/05-toolchain-integration-and-replacement-matrix
-   ../planning/cutover/06-unattended-execution-full-roadmap
-   ../planning/cutover/08-agentic-toolchain-runtime-stack
-   ../planning/cutover/09-provider-readiness-boundary-productionization-plan
-   ../planning/cutover/11-provider-authority-acceptance-gate-catalog
-   ../planning/cutover/12-cutover-stage-orchestration-protocol
-   ../planning/cutover/14-openspec-inventory-and-cutover-matrix
-   ../planning/cutover/15-operational-closeout-pilot-checklist-and-dry-run
+   ../planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook
+   ../planning/cutover/co-002-cross-dialog-continuity-protocol
+   ../planning/cutover/co-003-execution-checkpoint-log-template
+   ../planning/cutover/co-004-toolchain-integration-and-replacement-matrix
+   ../planning/cutover/co-005-unattended-execution-full-roadmap
+   ../planning/cutover/co-006-agentic-toolchain-runtime-stack
+   ../planning/cutover/co-007-provider-readiness-boundary-productionization-plan
+   ../planning/cutover/co-008-provider-authority-acceptance-gate-catalog
+   ../planning/cutover/co-009-cutover-stage-orchestration-protocol
+   ../planning/cutover/co-010-openspec-inventory-and-cutover-matrix
+   ../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run
    ../planning/cutover/README
-   ../planning/ecosystem/01-ecosystem-plan
-   ../planning/ecosystem/02-ssot-alignment-checklist
-   ../planning/ecosystem/03-closed-loop-checklist
-   ../planning/ecosystem/04-full-picture-progress
-   ../planning/ecosystem/05-ecosystem-plan-appendix
+   ../planning/ecosystem/eco-001-ecosystem-plan
+   ../planning/ecosystem/eco-002-ssot-alignment-checklist
+   ../planning/ecosystem/eco-003-closed-loop-checklist
+   ../planning/ecosystem/eco-004-full-picture-progress
+   ../planning/ecosystem/eco-005-ecosystem-plan-appendix
    ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
    ../planning/ecosystem/archive/information-architecture-canonicalization-plan
-   ../planning/ecosystem/ecosystem-plan/10-observability-package-detail
-   ../planning/ecosystem/ecosystem-plan/11-testing-package-detail
-   ../planning/ecosystem/ecosystem-plan/12-functional-and-data-package-detail
-   ../planning/ecosystem/ecosystem-plan/13-monorepo-layout
-   ../planning/ecosystem/ecosystem-plan/14-versioning-and-release
-   ../planning/ecosystem/ecosystem-plan/15-migration-guidance
-   ../planning/ecosystem/ecosystem-plan/16-risk-register
-   ../planning/ecosystem/ecosystem-plan/17-expert-committee-review-summary
-   ../planning/ecosystem/ecosystem-plan/18-multi-agent-coordination-roadmap
-   ../planning/ecosystem/ecosystem-plan/19-open-decisions
-   ../planning/ecosystem/ecosystem-plan/20-next-actions
-   ../planning/ecosystem/ecosystem-plan/21-execution-roadmap-stages-0-5
+   ../planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail
+   ../planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail
+   ../planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail
+   ../planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout
+   ../planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release
+   ../planning/ecosystem/ecosystem-plan/eco-015-migration-guidance
+   ../planning/ecosystem/ecosystem-plan/eco-016-risk-register
+   ../planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary
+   ../planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap
+   ../planning/ecosystem/ecosystem-plan/eco-019-open-decisions
+   ../planning/ecosystem/ecosystem-plan/eco-020-next-actions
+   ../planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5
    ../planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot
    ../planning/ecosystem/ecosystem-plan/core-architecture-overview
    ../planning/ecosystem/ecosystem-plan/core-dependency-policy
@@ -250,7 +250,7 @@ All Docs
    ../planning/ecosystem/ecosystem-plan/goals
    ../planning/ecosystem/ecosystem-plan/non-goals
    ../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib
-   ../planning/ir/01-ir-execution-plan
+   ../planning/ir/ir-001-execution-plan
    ../planning/ir/ir-execution-plan/cross-agent-coordination
    ../planning/ir/ir-execution-plan/data-platform-scenario-mapping
    ../planning/ir/ir-execution-plan/effort-risk-decisions-and-references

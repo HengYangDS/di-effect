@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to `di-effect-core` will be documented in this file.
 

@@ -25,6 +25,7 @@ from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
@@ -35,6 +36,9 @@ from di_effect_tooling.workflow.steps import run_labeled_command
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_DAILY_SNAPSHOTS_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/daily_snapshots.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'daily_snapshots.toml')
 
 # ============================================================================
 # CLI
@@ -45,22 +49,42 @@ app = typer.Typer(help='Run daily SSOT evidence snapshots.', add_completion=Fals
 # Helpers
 
 
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
 _DEFAULTS = SimpleNamespace(
-    snapshot_id=None,
-    skip_policy=False,
-    include_work_tracking_ops_cycle=False,
-    work_tracking_source_provider=None,
-    work_tracking_target_provider=None,
-    work_tracking_run_master_switch_snapshot=False,
-    skip_golden_path=False,
-    include_examples=False,
-    include_e2e=False,
-    env_file=None,
-    artifacts_dir=GOLDEN_PATH_ARTIFACTS_ROOT,
-    continue_on_failure=False,
-    verbose_output=False,
-    evidence_dir=None,
-    evidence_tag=None,
+    snapshot_id=_optional_profile_text(_PROFILE['defaults']['snapshot_id']),
+    skip_policy=bool(_PROFILE['defaults']['skip_policy']),
+    include_work_tracking_ops_cycle=bool(_PROFILE['defaults']['include_work_tracking_ops_cycle']),
+    work_tracking_source_provider=_optional_profile_text(
+        _PROFILE['defaults']['work_tracking_source_provider']
+    ),
+    work_tracking_target_provider=_optional_profile_text(
+        _PROFILE['defaults']['work_tracking_target_provider']
+    ),
+    work_tracking_run_master_switch_snapshot=bool(
+        _PROFILE['defaults']['work_tracking_run_master_switch_snapshot']
+    ),
+    skip_golden_path=bool(_PROFILE['defaults']['skip_golden_path']),
+    include_examples=bool(_PROFILE['defaults']['include_examples']),
+    include_e2e=bool(_PROFILE['defaults']['include_e2e']),
+    env_file=_optional_profile_text(_PROFILE['defaults']['env_file']),
+    artifacts_dir=str(_PROFILE['defaults']['artifacts_dir'] or GOLDEN_PATH_ARTIFACTS_ROOT),
+    continue_on_failure=bool(_PROFILE['defaults']['continue_on_failure']),
+    verbose_output=bool(_PROFILE['defaults']['verbose_output']),
+    evidence_dir=_optional_profile_text(_PROFILE['defaults']['evidence_dir']),
+    evidence_tag=_optional_profile_text(_PROFILE['defaults']['evidence_tag']),
 )
 
 

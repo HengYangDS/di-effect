@@ -1,4 +1,4 @@
-﻿# Glossary
+# Glossary
 
 - **Version**: 2.9 - dataset identifiers and artifact terminology
 - **Last Updated**: 2026-03-01

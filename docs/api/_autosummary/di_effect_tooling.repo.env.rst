@@ -1,4 +1,4 @@
-﻿di\_effect\_tooling.repo.env
+di\_effect\_tooling.repo.env
 ============================
 
 .. automodule:: di_effect_tooling.repo.env

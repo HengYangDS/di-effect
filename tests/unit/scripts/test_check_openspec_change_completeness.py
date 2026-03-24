@@ -1,4 +1,4 @@
-﻿"""Tests for check_openspec_change_completeness gate."""
+"""Tests for check_openspec_change_completeness gate."""
 
 
 from pathlib import Path

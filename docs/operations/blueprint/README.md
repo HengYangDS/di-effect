@@ -1,4 +1,4 @@
-﻿# 本地优先解耦蓝图（Full Picture）
+# 本地优先解耦蓝图（Full Picture）
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
@@ -15,15 +15,15 @@
 
 ## 当前权威执行链（只看这一组即可落地）
 
-1. `01-current-state-full-picture-plain-language.md`
-1. `02-target-end-state-perfect-design.md`
-1. `03-implementation-program-and-legacy-erasure.md`
-1. `04-ide-adapter-strategy-pycharm-vscode.md`
-1. `05-tool-capability-contract-openspec.md`
-1. `07-execution-wave-status-and-next-batch.md`
-1. `15-p8-final-acceptance-and-baseline-freeze.md`
-1. `20-blueprint-authority-and-historical-entry-map.md`
-1. `21-problem-triggered-execution-and-handoff-hardening-plan.md`
+1. `bp-001-current-state-full-picture-plain-language.md`
+1. `bp-002-target-end-state-perfect-design.md`
+1. `bp-004-implementation-program-and-legacy-erasure.md`
+1. `bp-005-ide-adapter-strategy-pycharm-vscode.md`
+1. `bp-006-tool-capability-contract-openspec.md`
+1. `bp-008-execution-wave-status-and-next-batch.md`
+1. `bp-016-p8-final-acceptance-and-baseline-freeze.md`
+1. `bp-020-blueprint-authority-and-historical-entry-map.md`
+1. `bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`
 
 默认执行入口：
 
@@ -33,17 +33,17 @@
 
 ## 历史证据链路（只读，不作为新增目标输入）
 
-1. `06-w0-baseline-freeze-conflict-matrix.md`
-1. `08-p2-p3-stability-window-and-doc-governance-playbook.md`
-1. `09-p4-master-switch-live-verification.md`
-1. `10-p4-master-switch-snapshot-runbook.md`
-1. `11-p4-ops-cycle-live-verification.md`
-1. `12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
-1. `13-p6-legacy-theme-pruning-roadmap.md`
-1. `14-p6-legacy-archive-candidate-queue.md`
-1. `17-run-mode-operations-and-slo.md`
-1. `18-weekly-run-mode-report-template.md`
-1. `19-monthly-full-chain-rehearsal-2026-03.md`
+1. `bp-007-w0-baseline-freeze-conflict-matrix.md`
+1. `bp-009-p2-p3-stability-window-and-doc-governance-playbook.md`
+1. `bp-010-p4-master-switch-live-verification.md`
+1. `bp-011-p4-master-switch-snapshot-runbook.md`
+1. `bp-012-p4-ops-cycle-live-verification.md`
+1. `bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
+1. `bp-014-p6-legacy-theme-pruning-roadmap.md`
+1. `bp-015-p6-legacy-archive-candidate-queue.md`
+1. `bp-017-run-mode-operations-and-slo.md`
+1. `bp-018-weekly-run-mode-report-template.md`
+1. `bp-019-monthly-full-chain-rehearsal-2026-03.md`
 
 ---
 

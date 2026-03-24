@@ -1,4 +1,4 @@
-﻿# Implementation Roadmap and Optimization
+# Implementation Roadmap and Optimization
 
 - **Last Updated**: 2026-03-23
 - **Status**: Active

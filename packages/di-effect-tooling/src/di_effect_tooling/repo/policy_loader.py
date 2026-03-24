@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 from typing import Tuple
 
+from di_effect_compat.resources import files
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 
@@ -25,6 +26,7 @@ from di_effect_stdlib.io.text import read_text
 __all__ = [
     'load_toml_policy_default',
     'load_toml_policy_override',
+    'load_toml_pkgdata_profile_strict',
     'load_toml_policy_strict',
     'load_toml_policy',
     'normalize_rel_path',
@@ -123,6 +125,23 @@ def _load_toml_file_strict(path: Path, *, label: str) -> dict:
         raise ValueError(f'{label} is invalid TOML: {path}') from exc
     if not isinstance(payload, dict):
         raise TypeError(f'{label} must contain a TOML table root: {path}')
+    return payload
+
+
+def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label: str) -> dict:
+    """Load one packaged TOML resource and raise when missing/invalid."""
+    resource_name = '/'.join(rel_parts)
+    resource = files(package).joinpath(*rel_parts)
+    try:
+        content = resource.read_text(encoding='utf-8')
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(f'{label} not found: {package}:{resource_name}') from exc
+    try:
+        payload = tomllib.loads(content)
+    except Exception as exc:
+        raise ValueError(f'{label} is invalid TOML: {package}:{resource_name}') from exc
+    if not isinstance(payload, dict):
+        raise TypeError(f'{label} must contain a TOML table root: {package}:{resource_name}')
     return payload
 
 
@@ -431,6 +450,60 @@ def _load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
     return _load_toml_file(path)
 
 
+def _load_toml_pkgdata_profile_strict(
+    *,
+    package: str,
+    pkgdata_rel: Tuple[str, ...],
+    default_rel: Path,
+    env_key: Optional[str] = None,
+) -> dict:
+    """Load one layered TOML profile from pkgdata baseline plus optional repo override.
+
+    Packaged TOML is the cross-project product baseline. Tracked repo TOML is the
+    collaboration-layer override. An explicit env override path, when provided,
+    takes precedence over the repo path and is validated strictly.
+    """
+    try:
+        default_payload = _load_toml_pkgdata_strict(
+            package=package,
+            rel_parts=pkgdata_rel,
+            label='default pkgdata profile',
+        )
+        override_source = ''
+        raw = str(os.environ.get(str(env_key), '')).strip() if env_key else ''
+        if raw:
+            override_path = Path(raw).expanduser()
+            if not override_path.is_absolute():
+                override_path = Path.cwd().resolve() / override_path
+            override_payload = _load_toml_file_strict(
+                override_path.resolve(),
+                label=f'override profile from {env_key}',
+            )
+            override_source = f'override profile from {env_key}'
+        else:
+            override_path = _resolve_default_policy_path(default_rel=default_rel)
+            override_payload = _load_toml_file(override_path)
+            if override_payload is None:
+                return default_payload
+            override_source = f'repo profile override {default_rel.as_posix()}'
+        merged_payload = deepcopy(default_payload)
+        _merge_override_into_base(
+            merged_payload,
+            override_payload,
+            path_parts=(),
+            source=override_source,
+        )
+        _validate_like_template(
+            merged_payload,
+            default_payload,
+            path_parts=(),
+            source=override_source,
+        )
+    except TypeError as exc:
+        raise ValueError(str(exc)) from exc
+    return merged_payload
+
+
 # ============================================================================
 # Module State
 # ============================================================================
@@ -438,5 +511,6 @@ def _load_toml_policy(*, env_key: str, default_rel: Path) -> Optional[dict]:
 resolve_policy_path = _resolve_policy_path
 load_toml_policy_default = _load_toml_policy_default
 load_toml_policy_override = _load_toml_policy_override
+load_toml_pkgdata_profile_strict = _load_toml_pkgdata_profile_strict
 load_toml_policy_strict = _load_toml_policy_strict
 load_toml_policy = _load_toml_policy

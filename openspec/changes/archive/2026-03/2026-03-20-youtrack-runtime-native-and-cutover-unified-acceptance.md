@@ -49,7 +49,7 @@ ssot_refs: []
 - scripts/run/run_agentic_workflow.py
 - scripts/run/run_work_tracking_cutover_dry_run.py
 - scripts/run/run_work_tracking_state_mirror.py
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
 
 ---
 

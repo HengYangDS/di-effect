@@ -1,4 +1,4 @@
-﻿# Data Platform - Data APIs and Sharing
+# Data Platform - Data APIs and Sharing
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

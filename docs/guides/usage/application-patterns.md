@@ -1,4 +1,4 @@
-﻿# Core Code Examples - Application Patterns
+# Core Code Examples - Application Patterns
 
 - **Document version**: 2.0
 - **Last Updated**: 2026-03-01

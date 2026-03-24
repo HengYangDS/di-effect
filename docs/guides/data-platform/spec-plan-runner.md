@@ -1,4 +1,4 @@
-﻿# Data Platform - Spec/Plan/Runner Architecture
+# Data Platform - Spec/Plan/Runner Architecture
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
@@ -27,7 +27,7 @@ Reference map:
 
 - Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](README.md#data-platform---overview).
 - Full-picture SSOT in
-  [Full Picture and Progress Control](../../planning/ecosystem/04-full-picture-progress.md).
+  [Full Picture and Progress Control](../../planning/ecosystem/eco-004-full-picture-progress.md).
 
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
@@ -117,11 +117,11 @@ Canonical references:
 
 | Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                                   |
 | ------------------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/ecosystem/04-full-picture-progress.md`, `docs/architecture/architecture-layers.md`                                                                                  |
-| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/ecosystem/04-full-picture-progress.md`, `docs/operations/registry-guide.md`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                |
+| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/ecosystem/eco-004-full-picture-progress.md`, `docs/architecture/architecture-layers.md`                                                                                  |
+| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/ecosystem/eco-004-full-picture-progress.md`, `docs/operations/registry-guide.md`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                |
 | DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                               |
 | Metadata SSOT + lint                       | Registry TOML + Policy DSL - Metadata Keys mirror + lint script   | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/appendix.md`, [SSOT-11](../reference/runbook-registry.md) |
-| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/ecosystem/02-ssot-alignment-checklist.md`, `docs/planning/ecosystem/03-closed-loop-checklist.md`                                                                |
+| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`, `docs/planning/ecosystem/eco-003-closed-loop-checklist.md`                                                                |
 | Doc registry                               | Single doc index                                                  | `docs/operations/registry-guide.md`                                                                                                                                                    |
 
 ---
@@ -129,7 +129,7 @@ Canonical references:
 ## Next Steps
 
 - Follow the global priority list in
-  [Full Picture and Progress Control](../../planning/ecosystem/04-full-picture-progress.md) (publish + CI
+  [Full Picture and Progress Control](../../planning/ecosystem/eco-004-full-picture-progress.md) (publish + CI
   tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).

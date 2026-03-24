@@ -1,4 +1,4 @@
-﻿# Data Platform - DSL Core
+# Data Platform - DSL Core
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

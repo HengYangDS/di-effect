@@ -1,0 +1,18 @@
+[defaults]
+verbose_output = false
+evidence_dir = ""
+evidence_tag = ""
+list_gates = false
+list_json = false
+list_verbose = false
+policy_mode = ""
+fast = false
+changed_only = false
+base = ""
+head = ""
+docs_changed_only = "auto"
+mypy_changed_only = "auto"
+cli_changed_only = "auto"
+mermaid_jobs = ""
+mermaid_cache = "auto"
+mermaid_config = ""

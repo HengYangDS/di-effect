@@ -1426,7 +1426,7 @@ def _check_learning_automation_config(root: Path) -> list:
         issues.append(f'Missing learning automation config: {LEARNING_CONFIG_PATH.as_posix()}')
         return issues
     try:
-        payload = tomllib.loads(read_text(config_path, encoding='utf-8', errors='replace'))
+        payload = tomllib.loads(read_text(config_path, encoding='utf-8-sig', errors='replace'))
     except Exception as exc:
         issues.append(
             f'Failed to parse learning automation TOML {LEARNING_CONFIG_PATH.as_posix()}: {exc}'
@@ -1560,7 +1560,7 @@ def _check_tooling_repo_registries(root: Path) -> list:
             issues.append(f'Missing {label}: {rel_path.as_posix()}')
             continue
         try:
-            payload = tomllib.loads(read_text(path, encoding='utf-8', errors='replace'))
+            payload = tomllib.loads(read_text(path, encoding='utf-8-sig', errors='replace'))
         except Exception as exc:
             issues.append(f'Failed to parse {label} {rel_path.as_posix()}: {exc}')
             continue
@@ -1834,7 +1834,7 @@ def _load_toml_payload(path: Path, issues: list, *, label: str):
         issues.append(f'Missing {label}: {path.as_posix()}')
         return None
     try:
-        return tomllib.loads(read_text(path, encoding='utf-8'))
+        return tomllib.loads(read_text(path, encoding='utf-8-sig'))
     except Exception:  # noqa: BLE001 - validation path
         issues.append(f'Failed to parse {label}: {path.as_posix()}')
         return None

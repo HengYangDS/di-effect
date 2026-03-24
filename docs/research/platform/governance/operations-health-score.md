@@ -1,4 +1,4 @@
-﻿# Metadata and Runbooks: Health Score
+# Metadata and Runbooks: Health Score
 
 - **Last Updated**: 2026-02-20
 

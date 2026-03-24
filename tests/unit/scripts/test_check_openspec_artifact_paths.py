@@ -58,6 +58,31 @@ def test_main_fails_for_legacy_marker_in_ci_surface(monkeypatch, tmp_path: Path)
     assert module.main() == 1
 
 
+def test_collect_issues_reports_legacy_active_path_outside_archive(tmp_path: Path):
+    doc_path = tmp_path / 'docs' / 'contract.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text(
+        'legacy path openspec/changes/active/demo/proposal.md\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
+    assert len(issues) == 1
+    assert 'openspec/changes/active/' in issues[0]
+
+
+def test_collect_issues_ignores_legacy_active_path_inside_archive(tmp_path: Path):
+    doc_path = tmp_path / 'docs' / 'planning' / 'archive' / 'history.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text(
+        'historical path openspec/specs/active/0001-open-spec-process.md\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
+    assert issues == []
+
+
 def test_scan_paths_includes_scripts_markdown(tmp_path: Path):
     readme_path = tmp_path / 'scripts' / 'README.md'
     readme_path.parent.mkdir(parents=True, exist_ok=True)

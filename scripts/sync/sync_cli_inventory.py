@@ -49,6 +49,10 @@ CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/cli_inventory.json')
 TIMING_ENV = 'DI_EFFECT_CLI_INVENTORY_TIMING'
 DEFAULT_CHECK = False
+RUNBOOK_REGISTRY_CANDIDATES = (
+    Path('docs/guides/reference/runbook-registry.md'),
+    Path('docs/ssot/guides/reference/runbook-registry.md'),
+)
 
 # ============================================================================
 # CLI
@@ -238,6 +242,15 @@ def _collect_cli_sources(root: Path) -> List[Path]:
     return entries
 
 
+def _resolve_runbook_registry(root: Path) -> Path:
+    """Resolve the current runbook registry path with backward-compatible fallbacks."""
+    for candidate in RUNBOOK_REGISTRY_CANDIDATES:
+        path = root / candidate
+        if path.exists():
+            return path
+    return root / RUNBOOK_REGISTRY_CANDIDATES[0]
+
+
 def _compute_fingerprint(root: Path, runbook: Path, config_dir: Optional[Path]) -> Optional[str]:  # noqa: C901
     """Compute a cache fingerprint for the CLI inventory inputs."""
     tokens = ['version:{0}'.format(CACHE_VERSION)]
@@ -307,7 +320,7 @@ def _run(args) -> int:  # noqa: C901
     """Execute the CLI inventory sync."""
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
-    runbook = root / 'docs' / 'ssot' / 'guides' / 'reference' / 'runbook-registry.md'
+    runbook = _resolve_runbook_registry(root)
     if not runbook.exists():
         emit_line('Runbook registry not found.', file=sys.stderr)
         return 2

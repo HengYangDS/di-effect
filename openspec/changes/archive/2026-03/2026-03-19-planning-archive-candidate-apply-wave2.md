@@ -42,9 +42,9 @@ ssot_refs: []
 - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 - docs/ssot/planning/02/README.md
 - docs/ssot/REGISTRY.md
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
-- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
-- docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md
+- docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md
 
 ---
 

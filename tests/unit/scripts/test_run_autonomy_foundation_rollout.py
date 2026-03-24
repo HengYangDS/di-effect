@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 from scripts.maintenance import run_autonomy_foundation_rollout
 
 # ============================================================================
@@ -78,3 +80,40 @@ def test_runtime_matrix_stage_defaults_to_readiness_check_for_speed():
     commands = run_autonomy_foundation_rollout._stage_commands(fast=False)  # noqa: SLF001
     matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
     assert matrix_row['command'][-1] == 'check'
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'run_autonomy_foundation_rollout.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'fast = true',
+                'fail_fast = false',
+                'ci_emulators_mode = "both"',
+                'report_path = "var/artifacts/autonomy/custom_foundation.json"',
+                'runtime_matrix_max_attempts = 5',
+                'runtime_matrix_retry_delay_seconds = 12.5',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_RUN_AUTONOMY_FOUNDATION_ROLLOUT_PROFILE_PATH',
+        str(profile_path),
+    )
+    reloaded = importlib.reload(run_autonomy_foundation_rollout)
+    try:
+        assert reloaded._DEFAULTS.fast is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.fail_fast is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.ci_emulators_mode == 'both'  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == 'var/artifacts/autonomy/custom_foundation.json'  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_matrix_max_attempts == 5  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_matrix_retry_delay_seconds == 12.5  # noqa: SLF001
+    finally:
+        monkeypatch.delenv(
+            'DI_EFFECT_RUN_AUTONOMY_FOUNDATION_ROLLOUT_PROFILE_PATH',
+            raising=False,
+        )
+        importlib.reload(reloaded)

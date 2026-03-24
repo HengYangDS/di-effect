@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Create and register a new SSOT document via control-plane scaffolding."""
 
 # ============================================================================

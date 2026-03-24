@@ -46,8 +46,8 @@ ssot_refs: []
 - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
 - docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 - docs/ssot/planning/02/README.md
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
-- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md
 
 ---
 

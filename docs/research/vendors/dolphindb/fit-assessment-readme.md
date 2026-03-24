@@ -1,4 +1,4 @@
-﻿# DolphinDB Fit Assessment
+# DolphinDB Fit Assessment
 
 - **Category**: 01 - Fit Assessment
 - **Purpose**: Evaluate DolphinDB's fit for quant platform use cases

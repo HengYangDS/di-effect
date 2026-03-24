@@ -1,4 +1,4 @@
-﻿# Next Steps Roadmap Appendix
+# Next Steps Roadmap Appendix
 
 - **Parent**: `Documentation System Next Steps Roadmap`
 - **Status**: Planning

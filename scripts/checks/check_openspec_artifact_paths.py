@@ -1,4 +1,4 @@
-"""Fail when legacy OpenSpec artifact paths appear in governed text files."""
+"""Fail when legacy OpenSpec artifact or workflow paths appear in governed text files."""
 
 # ============================================================================
 # Imports
@@ -23,6 +23,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 LEGACY_PATH_MARKERS = (
     'artifacts/spec_toolchain_probe.live.json',
     'var/artifacts/specs/spec_toolchain_probe',
+    'openspec/changes/active/',
+    'openspec/specs/active/',
 )
 
 SCAN_GLOBS = (
@@ -71,8 +73,18 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
             for marker in LEGACY_PATH_MARKERS:
                 if marker not in line:
                     continue
+                if _is_historical_marker(rel, marker):
+                    continue
                 issues.append("{0}:{1} contains legacy marker '{2}'".format(rel, idx, marker))
     return issues
+
+
+def _is_historical_marker(rel_path: str, marker: str) -> bool:
+    """Return whether one legacy marker is tolerated in a historical archive path."""
+    if marker not in ('openspec/changes/active/', 'openspec/specs/active/'):
+        return False
+    normalized = '/' + str(rel_path or '').strip('/')
+    return '/archive/' in normalized
 
 
 # ============================================================================

@@ -1,4 +1,4 @@
-﻿# Reference Services (Calendar, Symbology, Universe)
+# Reference Services (Calendar, Symbology, Universe)
 
 - **Doc ID**: DOC-DATA-047
 - **Status**: Active

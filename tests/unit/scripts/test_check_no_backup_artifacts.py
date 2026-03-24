@@ -1,4 +1,4 @@
-﻿"""Tests for scripts.checks.check_no_backup_artifacts."""
+"""Tests for scripts.checks.check_no_backup_artifacts."""
 
 # ============================================================================
 # Imports
@@ -27,7 +27,7 @@ def test_collect_issues_accepts_clean_paths():
     issues = module._collect_issues(  # noqa: SLF001
         [
             'scripts/run/run_policy.py',
-            'docs/planning/cutover/06-unattended-execution-full-roadmap.md',
+            'docs/planning/cutover/co-005-unattended-execution-full-roadmap.md',
         ]
     )
     assert issues == []

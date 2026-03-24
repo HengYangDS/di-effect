@@ -1,4 +1,4 @@
-﻿"""Tests for di_effect_tooling.docs.paths."""
+"""Tests for di_effect_tooling.docs.paths."""
 
 
 from pathlib import Path

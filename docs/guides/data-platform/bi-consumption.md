@@ -1,4 +1,4 @@
-﻿# Data Platform - BI and Consumption
+# Data Platform - BI and Consumption
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

@@ -1,0 +1,12 @@
+[defaults]
+trigger = "code_change"
+source_provider = ""
+target_provider = ""
+continue_on_failure = true
+env_file = ""
+no_env_file = false
+use_mcp_auth_token_fallback = true
+run_id = ""
+output_json = "var/artifacts/autonomy/problem_triggered_acceptance/latest.json"
+archive_dir = "var/artifacts/autonomy/problem_triggered_acceptance/archive"
+index_file = "var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson"

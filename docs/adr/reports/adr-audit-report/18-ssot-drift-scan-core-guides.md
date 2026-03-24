@@ -1,4 +1,4 @@
-﻿# ADR Audit Report: SSOT Drift Scan (Core + Guides)
+# ADR Audit Report: SSOT Drift Scan (Core + Guides)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

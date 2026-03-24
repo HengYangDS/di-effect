@@ -1,4 +1,4 @@
-﻿# Spec
+# Spec
 
 ## ADDED Requirements
 

@@ -1,4 +1,4 @@
-﻿# Data Platform - Integration Recommendations
+# Data Platform - Integration Recommendations
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

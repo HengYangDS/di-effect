@@ -1,4 +1,4 @@
-﻿# Runbook Registry
+# Runbook Registry
 
 - **Status**: Active
 - **Last Updated**: 2026-03-05
@@ -56,7 +56,7 @@ and assumption schema.
 | `python -m scripts.checks.check_doc_format`                          | Check documentation formatting issues.                                                      | `scripts/checks/check_doc_format.py`                                      |
 | `python -m scripts.checks.check_doc_freshness`                       | Check documentation freshness based on governance policy.                                   | `scripts/checks/check_doc_freshness.py`                                   |
 | `python -m scripts.checks.check_doc_modules`                         | Validate doc commands that invoke local modules.                                            | `scripts/checks/check_doc_modules.py`                                     |
-| `python -m scripts.checks.check_doc_naming`                          | Validate SSOT doc naming conventions.                                                       | `scripts/checks/check_doc_naming.py`                                      |
+| `python -m scripts.checks.check_doc_naming`                          | Validate doc naming conventions.                                                            | `scripts/checks/check_doc_naming.py`                                      |
 | `python -m scripts.checks.check_doc_native_markdown`                 | Fail if Sphinx/MyST-only syntax appears in Markdown.                                        | `scripts/checks/check_doc_native_markdown.py`                             |
 | `python -m scripts.checks.check_doc_orphan`                          | Check for orphan markdown files not registered in the DocOS registry.                       | `scripts/checks/check_doc_orphan.py`                                      |
 | `python -m scripts.checks.check_doc_registry`                        | Validate REGISTRY coverage and consistency.                                                 | `scripts/checks/check_doc_registry.py`                                    |
@@ -87,6 +87,7 @@ and assumption schema.
 | `python -m scripts.checks.check_visibility_paths`                    | Fail when package imports reach into other packages' private modules.                       | `scripts/checks/check_visibility_paths.py`                                |
 | `python -m scripts.checks.check_work_tracking_control_plane_lock`    | Validate single-master work-tracking control-plane lock semantics.                          | `scripts/checks/check_work_tracking_control_plane_lock.py`                |
 | `python -m scripts.checks.validate_policy_registry`                  | Validate the policy registry TOML.                                                          | `scripts/checks/validate_policy_registry.py`                              |
+| `python -m scripts.docs.generate_docos_artifacts`                    | Generate DocOS machine artifacts: catalog.json + agent_manifest.json.                       | `scripts/docs/generate_docos_artifacts.py`                                |
 | `python -m scripts.docs.generate_ssot_views`                         | Sync SSOT control-plane registry from markdown/filesystem sources.                          | `scripts/docs/generate_ssot_views.py`                                     |
 | `python -m scripts.docs.new_doc`                                     | Create and register a new SSOT document via control-plane scaffolding.                      | `scripts/docs/new_doc.py`                                                 |
 | `python -m scripts.env.bootstrap_env`                                | Print environment bootstrap commands for common tooling.                                    | `scripts/env/bootstrap_env.py`                                            |
@@ -142,6 +143,7 @@ and assumption schema.
 | `python -m scripts.maintenance.normalize_mermaid_long_labels`        | Normalize Mermaid long labels by inserting deterministic line breaks.                       | `scripts/maintenance/normalize_mermaid_long_labels.py`                    |
 | `python -m scripts.maintenance.normalize_mermaid_spacing`            | Normalize Mermaid flowchart spacing overrides in Markdown files.                            | `scripts/maintenance/normalize_mermaid_spacing.py`                        |
 | `python -m scripts.maintenance.normalize_module_layout`              | Normalize module layout section ordering and divider spacing.                               | `scripts/maintenance/normalize_module_layout.py`                          |
+| `python -m scripts.maintenance.normalize_openspec_archive_layout`    | Normalize legacy OpenSpec archive notes into canonical `archive/<date-slug>/` directories. | `scripts/maintenance/normalize_openspec_archive_layout.py`                |
 | `python -m scripts.maintenance.normalize_tools_state`                | Normalize tool state from tools/ into var/tools.                                            | `scripts/maintenance/normalize_tools_state.py`                            |
 | `python -m scripts.maintenance.normalize_var_layout`                 | Normalize var/ layout into canonical subdirectories.                                        | `scripts/maintenance/normalize_var_layout.py`                             |
 | `python -m scripts.maintenance.plan_ty_debt_waves`                   | Generate ty baseline remediation wave plans.                                                | `scripts/maintenance/plan_ty_debt_waves.py`                               |
@@ -242,7 +244,7 @@ and assumption schema.
 | `python -m scripts.sync.sync_package_metadata`                       | Sync package metadata fields from the canonical package across packages.                    | `scripts/sync/sync_package_metadata.py`                                   |
 | `python -m scripts.sync.sync_package_metadata_policy`                | Sync package metadata policy extras tables from package pyprojects.                         | `scripts/sync/sync_package_metadata_policy.py`                            |
 | `python -m scripts.sync.sync_tooling_lists`                          | Sync tooling package lists and Python targets in root pyproject.toml (SSOT).                | `scripts/sync/sync_tooling_lists.py`                                      |
-| `python -m scripts.sync.update_design_doc_counts`                    | Update design-doc line counts in docs/ssot README and core status.                          | `scripts/sync/update_design_doc_counts.py`                                |
+| `python -m scripts.sync.update_design_doc_counts`                    | Update design-doc line counts in docs README and core overview.                             | `scripts/sync/update_design_doc_counts.py`                                |
 | `python -m tools.data_map.scripts.run_local`                         | Cross-platform runner for local data map snapshots.                                         | `tools/data_map/scripts/run_local.py`                                     |
 | `python -m tools.dolphinscheduler.flows.quant_daily_export`          | Export a fine-grained DolphinScheduler payload from PipelineSpec.                           | `tools/dolphinscheduler/flows/quant_daily_export.py`                      |
 

@@ -1,4 +1,4 @@
-﻿"""Tests for di_effect_tooling.repo.pythonpath."""
+"""Tests for di_effect_tooling.repo.pythonpath."""
 
 
 import os

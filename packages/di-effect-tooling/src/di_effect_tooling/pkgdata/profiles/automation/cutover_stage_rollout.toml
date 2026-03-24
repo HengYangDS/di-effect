@@ -1,0 +1,8 @@
+[defaults]
+fast = false
+fail_fast = true
+capture_checkpoints = true
+report_path = "var/artifacts/autonomy/cutover_stage_rollout_report.json"
+checkpoint_output_root = "var/evidence/rollout"
+env_file = ""
+no_env_file = false

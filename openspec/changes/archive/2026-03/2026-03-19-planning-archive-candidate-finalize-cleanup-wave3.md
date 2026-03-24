@@ -40,9 +40,9 @@ ssot_refs: []
 - docs/ssot/planning/README.md
 - docs/ssot/planning/00/archive/13-information-architecture-canonicalization-plan.md
 - docs/ssot/REGISTRY.md
-- docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md
-- docs/local-first-decoupling-blueprint/13-p6-legacy-theme-pruning-roadmap.md
-- docs/local-first-decoupling-blueprint/14-p6-legacy-archive-candidate-queue.md
+- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
+- docs/local-first-decoupling-blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md
+- docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md
 - scripts/run/run_planning_archive_candidate_queue_dry_run.py
 - scripts/maintenance/run_cutover_stage_rollout.py
 - openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md

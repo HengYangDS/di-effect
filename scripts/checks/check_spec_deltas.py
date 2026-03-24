@@ -118,6 +118,12 @@ def _layout_issue(path: str) -> Optional[str]:
     if path.startswith('openspec/changes/'):
         if _is_archive_path(path):
             return None
+        if len(parts) >= 4 and parts[2] == 'active':
+            return (
+                f'{path}: invalid change location. '
+                f'Active changes must be at openspec/changes/<slug>/, not '
+                f'openspec/changes/active/<slug>/.'
+            )
         if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
             return None
         return None

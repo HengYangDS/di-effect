@@ -35,6 +35,7 @@ from di_effect_tooling.repo.autonomy_defaults import (
 )
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
@@ -57,14 +58,50 @@ TRIGGER_CHOICES = (
     TRIGGER_CONTROL_PLANE_RISK,
     TRIGGER_HIGH_RISK,
 )
+_PROFILE_ENV = 'DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/problem_triggered_acceptance.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'problem_triggered_acceptance.toml')
 
-DEFAULT_SOURCE_PROVIDER = default_master_provider()
-DEFAULT_TARGET_PROVIDER = default_adapter_provider(DEFAULT_SOURCE_PROVIDER)
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
 
-DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
-DEFAULT_OUTPUT_JSON = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON
-DEFAULT_ARCHIVE_DIR = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR
-DEFAULT_INDEX_FILE = AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+_default_source_provider = (
+    _optional_profile_text(_PROFILE['defaults']['source_provider']) or default_master_provider()
+)
+_default_target_provider = _optional_profile_text(
+    _PROFILE['defaults']['target_provider']
+) or default_adapter_provider(_default_source_provider)
+
+_DEFAULTS = SimpleNamespace(
+    trigger=_optional_profile_text(_PROFILE['defaults']['trigger']) or TRIGGER_CODE_CHANGE,
+    source_provider=_default_source_provider,
+    target_provider=_default_target_provider,
+    continue_on_failure=bool(_PROFILE['defaults']['continue_on_failure']),
+    env_file=_optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL,
+    no_env_file=bool(_PROFILE['defaults']['no_env_file']),
+    use_mcp_auth_token_fallback=bool(_PROFILE['defaults']['use_mcp_auth_token_fallback']),
+    run_id=_optional_profile_text(_PROFILE['defaults']['run_id']),
+    output_json=str(
+        _PROFILE['defaults']['output_json'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON
+    ),
+    archive_dir=str(
+        _PROFILE['defaults']['archive_dir'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR
+    ),
+    index_file=str(
+        _PROFILE['defaults']['index_file'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON
+    ),
+)
 
 # ============================================================================
 # CLI
@@ -80,57 +117,57 @@ app = typer.Typer(
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     trigger: str = typer.Option(
-        TRIGGER_CODE_CHANGE,
+        _DEFAULTS.trigger,
         '--trigger',
         help='Trigger type: code_change / control_plane_risk / high_risk_or_regression.',
     ),
     source_provider: str = typer.Option(
-        DEFAULT_SOURCE_PROVIDER,
+        _DEFAULTS.source_provider,
         '--source-provider',
         help='Source provider for reconciliation/check bundles.',
     ),
     target_provider: str = typer.Option(
-        DEFAULT_TARGET_PROVIDER,
+        _DEFAULTS.target_provider,
         '--target-provider',
         help='Target provider for reconciliation/check bundles.',
     ),
     continue_on_failure: bool = typer.Option(
-        True,
+        _DEFAULTS.continue_on_failure,
         '--continue-on-failure/--fail-fast',
         help='Continue executing remaining steps after one step fails.',
     ),
-    env_file: str = typer.Option(
-        DEFAULT_ENV_FILE,
+    env_file: Optional[str] = typer.Option(
+        _DEFAULTS.env_file,
         '--env-file',
         help='Dotenv file path for provider environment overlay.',
     ),
     no_env_file: bool = typer.Option(
-        False,
+        _DEFAULTS.no_env_file,
         '--no-env-file',
         help='Skip dotenv overlay and use process env only.',
     ),
     use_mcp_auth_token_fallback: bool = typer.Option(
-        True,
+        _DEFAULTS.use_mcp_auth_token_fallback,
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
         help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     run_id: Optional[str] = typer.Option(
-        None,
+        _DEFAULTS.run_id,
         '--run-id',
         help='Optional run id override (default: UTC timestamp).',
     ),
     output_json: str = typer.Option(
-        DEFAULT_OUTPUT_JSON,
+        _DEFAULTS.output_json,
         '--output-json',
         help='Stable latest acceptance report path.',
     ),
     archive_dir: str = typer.Option(
-        DEFAULT_ARCHIVE_DIR,
+        _DEFAULTS.archive_dir,
         '--archive-dir',
         help='Archive directory for timestamped acceptance reports.',
     ),
     index_file: str = typer.Option(
-        DEFAULT_INDEX_FILE,
+        _DEFAULTS.index_file,
         '--index-file',
         help='Append-only NDJSON index path.',
     ),
@@ -220,7 +257,8 @@ def _run(args: SimpleNamespace) -> int:
             'source_provider': str(args.source_provider),
             'target_provider': str(args.target_provider),
             'continue_on_failure': bool(args.continue_on_failure),
-            'env_file': str(args.env_file),
+            'env_file': _optional_profile_text(getattr(args, 'env_file', None))
+            or TOOLS_ENV_LOCAL_REL,
             'no_env_file': bool(args.no_env_file),
             'use_mcp_auth_token_fallback': bool(args.use_mcp_auth_token_fallback),
         },
@@ -273,7 +311,7 @@ def _build_steps(
     source_provider = str(args.source_provider)
     target_provider = str(args.target_provider)
     env_args = build_work_tracking_env_cli_args(
-        env_file=str(args.env_file),
+        env_file=_optional_profile_text(getattr(args, 'env_file', None)),
         no_env_file=bool(args.no_env_file),
         use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
     )
@@ -434,7 +472,7 @@ def _build_steps(
                 '--report-path',
                 (step_root / 'cutover_stage_rollout.json').as_posix(),
                 *build_work_tracking_env_file_cli_args(
-                    env_file=str(args.env_file),
+                    env_file=_optional_profile_text(getattr(args, 'env_file', None)),
                     no_env_file=bool(args.no_env_file),
                 ),
             ],

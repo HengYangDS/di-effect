@@ -1,4 +1,4 @@
-﻿# DolphinDB Evaluation - Complete Research Documentation
+# DolphinDB Evaluation - Complete Research Documentation
 
 - **Status**: Active Research
 - **Updated**: 2026-02-20

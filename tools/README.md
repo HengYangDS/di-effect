@@ -8,7 +8,7 @@ Migration note (2026-03-17):
 1. `tools/agentic/` is converged to OpenSpec-only runtime.
 1. New runtime additions should avoid introducing dependencies on deprecated legacy components.
 1. Migration authority:
-   `docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md`.
+   `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`.
 
 ## Rules
 

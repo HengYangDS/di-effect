@@ -1,4 +1,4 @@
-﻿# Performance Troubleshooting Guide
+# Performance Troubleshooting Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

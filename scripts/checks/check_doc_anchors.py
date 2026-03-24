@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Check internal markdown anchor links in docs.
 
 Exit codes:

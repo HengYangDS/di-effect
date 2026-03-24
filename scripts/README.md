@@ -1,4 +1,4 @@
-﻿# Scripts
+# Scripts
 
 Repository automation and validation scripts.
 
@@ -14,8 +14,8 @@ Migration note (2026-03-17):
 1. During migration, prefer provider-neutral wording and route new automation through adapter ports
    rather than direct legacy task APIs.
 1. Authority references:
-   `docs/operations/blueprint/03-implementation-program-and-legacy-erasure.md` and
-   `docs/operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md`.
+   `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md` and
+   `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`.
 
 ## Environment + maintenance
 
@@ -32,6 +32,9 @@ Migration note (2026-03-17):
   `var/artifacts/docs/`.
 - `scripts/maintenance/normalize_var_layout.py` (RUN-50): move non-canonical var outputs into the
   canonical layout.
+- `scripts/maintenance/normalize_openspec_archive_layout.py`: convert legacy flat OpenSpec archive
+  notes into canonical `openspec/changes/archive/<date-slug>/` directories; dry-run by default, `--apply` executes
+  moves and leaves stable-path redirect notes.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
 - `scripts/maintenance/discover_skill_opportunities.py`: mine runtime events (including control-plane

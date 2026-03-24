@@ -1,0 +1,80 @@
+---
+id: DEC-006-enterprise-agentic-control-plane
+status: accepted
+owner: architecture-committee
+date: 2026-03-08
+updated: 2026-03-22
+summary: Adopt single-master work-tracking control plane with provider adapter boundary, OpenSpec governance, and Docker-first runtime.
+supersedes:
+superseded_by:
+links:
+  spec: openspec/specs/agentic/spec.md
+---
+
+# Enterprise Agentic Control Plane
+
+- **Last Updated**: 2026-03-22
+- **Status**: Accepted
+- **Reference map**: [DEC Index](README.md)
+
+---
+
+## Summary
+
+- Enforce a single-master work-tracking control plane (currently YouTrack) with adapter
+  boundary isolation via `ControlPlanePort`.
+- Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
+- Provider adapters (GitLab, YouTrack) are pluggable through `WorkProvider` boundary.
+
+---
+
+## Context
+
+The project has mature governance scripts and multiple integrations. Control-plane
+ownership must be explicit to support human + multi-agent collaboration and
+cross-dialog recoverability.
+
+---
+
+## Decision
+
+- A single master provider controls task lifecycle state transitions. The master is
+  configured via `check_work_tracking_control_plane_lock.py`.
+- A `WorkProvider` / `ControlPlanePort` boundary is mandatory to keep provider
+  integrations replaceable.
+- Non-master providers operate as mirrors or read-only adapters.
+- OpenSpec documents remain mandatory for durable design and change governance.
+- Docker-first runtime is mandatory for policy and release-critical workflows.
+- After cutover acceptance, no compatibility residue is retained.
+
+---
+
+## Alternatives Considered
+
+- Dual-master task control (rejected — increases coordination cost and drift risk).
+- Proprietary orchestration adapter as primary (rejected — vendor lock-in).
+- Local-first runtime with optional Docker (rejected — inconsistent environments).
+
+---
+
+## Consequences
+
+- Collaboration flows become IDE-neutral and provider-pluggable.
+- Operational complexity decreases because one task source controls lifecycle state.
+- Migration cost is front-loaded due to hard cleanup and strict policy activation.
+- External integrations remain possible through adapters without core redesign.
+
+---
+
+## Rollback Plan
+
+- Disable current master provider in config and restore previous provider mapping.
+- After hard gate activation, rollback requires explicit architecture approval.
+
+---
+
+## Evidence
+
+- Control plane lock: `scripts/checks/check_work_tracking_control_plane_lock.py`
+- Agentic spec: `openspec/specs/agentic/spec.md`
+- Provider boundary: `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`

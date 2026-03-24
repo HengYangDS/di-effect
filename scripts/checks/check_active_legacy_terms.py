@@ -1,4 +1,4 @@
-﻿"""Block legacy runtime brand terms in active-scope control-plane surfaces."""
+"""Block legacy runtime brand terms in active-scope control-plane surfaces."""
 
 # ============================================================================
 # Imports
@@ -26,7 +26,7 @@ TARGET_PATHS = (
     'docs/planning/README.md',
     'docs/planning/cutover/README.md',
     'docs/operations/blueprint/README.md',
-    'docs/operations/blueprint/07-execution-wave-status-and-next-batch.md',
+    'docs/operations/blueprint/bp-008-execution-wave-status-and-next-batch.md',
     'scripts/checks/check_work_tracking_provider_contract.py',
     'scripts/maintenance/run_cutover_stage_rollout.py',
 )

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Validate markdown documents against DocOS contract rules."""
 
 # ============================================================================

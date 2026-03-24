@@ -1,4 +1,4 @@
-﻿# ADR Audit Report: Analysis Trace - Evidence Walkthrough
+# ADR Audit Report: Analysis Trace - Evidence Walkthrough
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

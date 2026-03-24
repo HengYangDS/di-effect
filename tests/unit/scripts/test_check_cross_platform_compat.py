@@ -1,4 +1,4 @@
-﻿"""Tests for scripts.checks.check_cross_platform_compat."""
+"""Tests for scripts.checks.check_cross_platform_compat."""
 
 # ============================================================================
 # Imports

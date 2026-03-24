@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-23
-- **Decision**: `docs/dec/08-openspec-only-sdd-toolchain.md`
+- **Decision**: `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -318,6 +318,8 @@ Most changes should stay in Lite mode.
   or runtime-contract changes.
 - Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
 - `tasks.md` items use checkbox format (`- [ ]` / `- [x]`).
+- A change stays active at `openspec/changes/<slug>/` until `openspec archive <slug>` runs;
+  do not represent status by adding custom `active/` or `archive/` subfolders.
 
 ### System Boundary Alignment
 
@@ -369,8 +371,8 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `docs/dec/08-openspec-only-sdd-toolchain.md`
-- `docs/dec/01-open-spec-governance.md`
+- `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
+- `docs/dec/dec-001-open-spec-governance.md`
 - `openspec/config.yaml`
 - `openspec/specs/README.md`
 - `openspec/changes/README.md`

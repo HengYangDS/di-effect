@@ -1,4 +1,4 @@
-﻿"""Coverage tests for repo-wide DocOS contract patterns."""
+"""Coverage tests for repo-wide DocOS contract patterns."""
 
 # ============================================================================
 # Imports

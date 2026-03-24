@@ -1,4 +1,4 @@
-﻿# Data Platform - Orchestration Adapters
+# Data Platform - Orchestration Adapters
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)
@@ -633,7 +633,7 @@ Notes:
   verticals.
 - Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
   `di-effect-governance`, or `di-effect-orchestration` (see
-  [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/01-ecosystem-plan.md)).
+  [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md)).
 
 ## Adapter Test Matrix - Minimal
 

@@ -3,7 +3,7 @@
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
 - **Status Note**: Archived source retained for migration-window pointer; see current authority below.
-- **Current Authority**: `docs/local-first-decoupling-blueprint/02-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/07-execution-wave-status-and-next-batch.md`
+- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md`
 - **Archive Candidate**: Yes. Archived source for migration-window pointer retained at `planning/02/07`.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../02/README.md)
@@ -23,9 +23,9 @@ Docker-first runtime enforcement.
 
 This file contains migration-era detail. For current execution and cleanup authority, prioritize:
 
-- `docs/local-first-decoupling-blueprint/02-target-end-state-perfect-design.md`
-- `docs/local-first-decoupling-blueprint/03-implementation-program-and-legacy-erasure.md`
-- `docs/local-first-decoupling-blueprint/06-w0-baseline-freeze-conflict-matrix.md`
+- `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`
+- `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- `docs/local-first-decoupling-blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
 
 Legacy runtime brand terms in this file are historical planning residue only.
 

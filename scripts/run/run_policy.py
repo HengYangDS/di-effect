@@ -36,6 +36,7 @@ from di_effect_tooling.repo.docs_artifact_defaults import (
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
 from di_effect_tooling.repo.packages import package_module_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import (
@@ -79,6 +80,9 @@ from scripts.run.policy import targets as policy_targets
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_POLICY_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_policy.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'run_policy.toml')
 _POLICY_MODE_ENV = policy_constants.POLICY_MODE_ENV
 _POLICY_DOCS_CHANGED_ENV = policy_constants.POLICY_DOCS_CHANGED_ENV
 _POLICY_MYPY_CHANGED_ENV = policy_constants.POLICY_MYPY_CHANGED_ENV
@@ -291,24 +295,76 @@ app = typer.Typer(help='Run di-effect policy gates.', add_completion=False)
 
 # Helpers
 
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+def _optional_profile_int(value: object, *, field: str) -> Optional[int]:
+    """Parse one optional integer profile field from a string sentinel."""
+    text = str(value or '').strip()
+    if not text:
+        return None
+    try:
+        return int(text)
+    except ValueError as exc:
+        raise ValueError(f'{field} must be an integer string or blank') from exc
+
+
+def _optional_profile_bool(value: object, *, field: str) -> Optional[bool]:
+    """Parse one optional boolean profile field from auto/true/false text."""
+    text = str(value or '').strip().lower()
+    if not text or text == 'auto':
+        return None
+    if text in {'1', 'true', 'yes', 'on'}:
+        return True
+    if text in {'0', 'false', 'no', 'off'}:
+        return False
+    raise ValueError(f'{field} must be one of: auto, true, false')
+
+
 _DEFAULTS = SimpleNamespace(
-    verbose_output=False,
-    evidence_dir=None,
-    evidence_tag=None,
-    list_gates=False,
-    list_json=False,
-    list_verbose=False,
-    policy_mode=None,
-    fast=False,
-    changed_only=False,
-    base=None,
-    head=None,
-    docs_changed_only=None,
-    mypy_changed_only=None,
-    cli_changed_only=None,
-    mermaid_jobs=None,
-    mermaid_cache=None,
-    mermaid_config=None,
+    verbose_output=bool(_PROFILE['defaults']['verbose_output']),
+    evidence_dir=_optional_profile_text(_PROFILE['defaults']['evidence_dir']),
+    evidence_tag=_optional_profile_text(_PROFILE['defaults']['evidence_tag']),
+    list_gates=bool(_PROFILE['defaults']['list_gates']),
+    list_json=bool(_PROFILE['defaults']['list_json']),
+    list_verbose=bool(_PROFILE['defaults']['list_verbose']),
+    policy_mode=_optional_profile_text(_PROFILE['defaults']['policy_mode']),
+    fast=bool(_PROFILE['defaults']['fast']),
+    changed_only=bool(_PROFILE['defaults']['changed_only']),
+    base=_optional_profile_text(_PROFILE['defaults']['base']),
+    head=_optional_profile_text(_PROFILE['defaults']['head']),
+    docs_changed_only=_optional_profile_bool(
+        _PROFILE['defaults']['docs_changed_only'],
+        field='defaults.docs_changed_only',
+    ),
+    mypy_changed_only=_optional_profile_bool(
+        _PROFILE['defaults']['mypy_changed_only'],
+        field='defaults.mypy_changed_only',
+    ),
+    cli_changed_only=_optional_profile_bool(
+        _PROFILE['defaults']['cli_changed_only'],
+        field='defaults.cli_changed_only',
+    ),
+    mermaid_jobs=_optional_profile_int(
+        _PROFILE['defaults']['mermaid_jobs'],
+        field='defaults.mermaid_jobs',
+    ),
+    mermaid_cache=_optional_profile_bool(
+        _PROFILE['defaults']['mermaid_cache'],
+        field='defaults.mermaid_cache',
+    ),
+    mermaid_config=_optional_profile_text(_PROFILE['defaults']['mermaid_config']),
 )
 
 
@@ -798,7 +854,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     section_governance_stage = _resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
-        'scripts/checks/check_section_governance.py',
+        '-m',
+        'scripts.checks.check_section_governance',
         '--check',
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
@@ -1601,6 +1658,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
+        ),
+        _make_step(
+            'Check layered defaults',
+            [sys.executable, 'scripts/checks/check_layered_defaults.py'],
+            requires=['scripts', 'config'],
         ),
         _make_step('Check tool-stack drift', tool_stack_drift_command, requires=['text']),
         _make_step('Check section governance', section_governance_command),

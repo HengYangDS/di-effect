@@ -1,4 +1,4 @@
-﻿# Design Document Style Guide
+# Design Document Style Guide
 
 - **Version**: 1.25
 - **Last Updated**: 2026-03-02

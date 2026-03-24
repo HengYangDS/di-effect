@@ -1,4 +1,4 @@
-﻿"""Generate DocOS machine artifacts: catalog.json + agent_manifest.json.
+"""Generate DocOS machine artifacts: catalog.json + agent_manifest.json.
 
 Usage::
 

@@ -1,4 +1,4 @@
-﻿# SSOT Documentation Structure
+# SSOT Documentation Structure
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

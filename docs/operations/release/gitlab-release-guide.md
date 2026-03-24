@@ -1,4 +1,4 @@
-﻿# GitLab Release Creation Guide - v0.3.0
+# GitLab Release Creation Guide - v0.3.0
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24

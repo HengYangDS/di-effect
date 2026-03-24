@@ -1,4 +1,4 @@
-﻿"""Block opaque P* stage markers in active governance control-plane documents."""
+"""Block opaque P* stage markers in active governance control-plane documents."""
 
 # ============================================================================
 # Imports
@@ -29,8 +29,8 @@ TARGET_PATHS = (
     'docs/guides/reference/runbook-registry.md',
     'docs/architecture/lifecycle-and-diagnostics.md',
     'docs/guides/data-platform/spec-plan-runner.md',
-    'docs/planning/ecosystem/04-full-picture-progress.md',
-    'docs/planning/ir/01-ir-execution-plan.md',
+    'docs/planning/ecosystem/eco-004-full-picture-progress.md',
+    'docs/planning/ir/ir-001-execution-plan.md',
     'docs/planning/ir/01_IR_EXECUTION_PLAN',
     'docs/planning/02',
 )

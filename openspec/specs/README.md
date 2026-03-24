@@ -46,6 +46,12 @@ Specs change through the **delta spec** mechanism in change folders:
    ADDED, MODIFIED, or REMOVED requirements.
 2. On archive (`openspec archive <slug>` or `/opsx:archive`), deltas merge
    into the main spec here.
+3. Implementation status stays in the change-local `tasks.md`; specs themselves do
+   not carry `active/` or `archive/` state.
+
+There is no `active/` or `archive/` split under `openspec/specs/`. Current truth
+lives directly at `openspec/specs/<domain>/spec.md`; historical state is preserved
+by archived changes under `openspec/changes/archive/`.
 
 Direct edits to domain specs are allowed for minor corrections but should
 generally go through a change folder for traceability.

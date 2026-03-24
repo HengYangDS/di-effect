@@ -1,4 +1,4 @@
-﻿# ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
+# ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only
 
 - **Status**: Active
 

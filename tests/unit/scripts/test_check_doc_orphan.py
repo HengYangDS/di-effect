@@ -1,4 +1,4 @@
-﻿"""Tests for scripts.checks.check_doc_orphan."""
+"""Tests for scripts.checks.check_doc_orphan."""
 
 
 from typing import List

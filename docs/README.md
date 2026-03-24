@@ -1,4 +1,4 @@
-﻿# DI+Effect Documentation
+# DI+Effect Documentation
 
 This is the documentation hub for the di-effect repository. It maps the SSOT design system and the
 research archive, and provides role-based entry points.
@@ -14,7 +14,7 @@ research archive, and provides role-based entry points.
 | ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
 | New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md)   |
 | Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                                     |
-| Product Manager     | [Project Status](architecture/framework-overview.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/01-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)           |
+| Product Manager     | [Project Status](architecture/framework-overview.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md) |
 | Release Manager     | [Release Hub](operations/release/README.md)                                 | 10 min | [CHANGELOG](operations/release/changelog.md) -> [Release Guide](operations/release/gitlab-release-guide.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |

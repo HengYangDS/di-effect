@@ -1,4 +1,4 @@
-﻿# Release Notes - di-effect v0.3.0
+# Release Notes - di-effect v0.3.0
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24

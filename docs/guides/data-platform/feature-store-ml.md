@@ -1,4 +1,4 @@
-﻿# Data Platform - Feature Store and ML
+# Data Platform - Feature Store and ML
 
 - **Index**: [Data Platform Guide](README.md)
 - **Back**: [Guides Index](../README.md)

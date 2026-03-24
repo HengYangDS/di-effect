@@ -101,3 +101,23 @@ def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, m
     )
 
     assert code == 0
+
+
+def test_resolve_runbook_registry_prefers_current_path(tmp_path: Path):
+    current = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
+    current.parent.mkdir(parents=True, exist_ok=True)
+    current.write_text('# Runbook\n', encoding='utf-8')
+
+    resolved = sync_cli_inventory._resolve_runbook_registry(tmp_path)  # noqa: SLF001
+
+    assert resolved == current
+
+
+def test_resolve_runbook_registry_falls_back_to_legacy_path(tmp_path: Path):
+    legacy = tmp_path / 'docs' / 'ssot' / 'guides' / 'reference' / 'runbook-registry.md'
+    legacy.parent.mkdir(parents=True, exist_ok=True)
+    legacy.write_text('# Runbook\n', encoding='utf-8')
+
+    resolved = sync_cli_inventory._resolve_runbook_registry(tmp_path)  # noqa: SLF001
+
+    assert resolved == legacy

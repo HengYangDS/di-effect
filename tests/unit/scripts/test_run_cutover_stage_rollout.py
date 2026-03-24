@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import os
 from types import SimpleNamespace
 
@@ -408,3 +409,38 @@ def test_capture_stage_checkpoints_includes_blockers_and_recovery_commands(tmp_p
     assert any('doc checks failed' in token for token in command)
     assert '--recovery-command' in command
     assert any('run_doc_checks_fast' in token for token in command)
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'cutover_stage_rollout.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'fast = true',
+                'fail_fast = false',
+                'capture_checkpoints = false',
+                'report_path = "var/artifacts/autonomy/custom/cutover_stage_rollout.json"',
+                'checkpoint_output_root = "var/evidence/custom-rollout"',
+                'env_file = ".config/env/tools/.env.tools.local"',
+                'no_env_file = true',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_CUTOVER_STAGE_ROLLOUT_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(run_cutover_stage_rollout)
+    try:
+        assert reloaded._DEFAULTS.fast is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.fail_fast is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.capture_checkpoints is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom/cutover_stage_rollout.json'
+        )
+        assert reloaded._DEFAULTS.checkpoint_output_root == 'var/evidence/custom-rollout'  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == '.config/env/tools/.env.tools.local'  # noqa: SLF001
+        assert reloaded._DEFAULTS.no_env_file is True  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_CUTOVER_STAGE_ROLLOUT_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

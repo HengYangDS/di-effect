@@ -1,4 +1,4 @@
-﻿di\_effect\_tooling.repo
+di\_effect\_tooling.repo
 ========================
 
 .. automodule:: di_effect_tooling.repo
@@ -41,12 +41,14 @@
    golden_path_artifact_defaults
    governance_reporting_policy
    internal_imports_policy
+   layered_defaults_policy
    layout
    layout_config
    layout_spec
    learning_artifact_defaults
    markdown_lint_policy
    noncanonical_artifact_paths_policy
+   openspec_archive_layout
    openspec_artifact_defaults
    opportunity_defaults
    optional_dependencies_policy

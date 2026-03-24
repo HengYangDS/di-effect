@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -175,3 +176,30 @@ def test_run_snapshot_steps_continue_on_failure_runs_all_steps(monkeypatch):
 
     assert exit_code == 2
     assert calls == ['policy', 'work_tracking', 'golden', 'examples']
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'daily_snapshots.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'include_work_tracking_ops_cycle = true',
+                'env_file = ".config/env/tools/.env.tools.local"',
+                'artifacts_dir = "var/artifacts/custom_golden_path"',
+                'evidence_tag = "daily"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_DAILY_SNAPSHOTS_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.include_work_tracking_ops_cycle is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == '.config/env/tools/.env.tools.local'  # noqa: SLF001
+        assert reloaded._DEFAULTS.artifacts_dir == 'var/artifacts/custom_golden_path'  # noqa: SLF001
+        assert reloaded._DEFAULTS.evidence_tag == 'daily'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_DAILY_SNAPSHOTS_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

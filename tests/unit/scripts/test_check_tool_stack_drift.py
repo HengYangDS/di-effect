@@ -1,4 +1,4 @@
-﻿"""Tests for scripts.checks.check_tool_stack_drift."""
+"""Tests for scripts.checks.check_tool_stack_drift."""
 
 # ============================================================================
 # Imports

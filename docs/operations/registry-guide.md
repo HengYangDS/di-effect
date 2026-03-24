@@ -52,7 +52,7 @@ Rules:
 | ---- | ----------- | ------- |
 | ARCH | architecture/ | architecture/README.md |
 | ADR | adr/ | adr/README.md |
-| DEC | dec/ | dec/01-open-spec-governance.md |
+| DEC | dec/ | dec/dec-001-open-spec-governance.md |
 | GUIDE | guides/ | guides/README.md |
 | PLAN | planning/ | planning/README.md |
 | OPS | operations/ | operations/agentic-workspace.md |
@@ -186,14 +186,14 @@ Rules:
 
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
-| DOC-ROOT-016 | dec/01-open-spec-governance.md | ADR | Active | DEC-01 OpenSpec governance |
-| DOC-ROOT-017 | dec/02-architecture-tooling-structurizr.md | ADR | Active | DEC-02 Structurizr tooling decision |
-| DOC-ROOT-018 | dec/03-architecture-tooling-likec4.md | ADR | Active | DEC-03 LikeC4 tooling decision |
-| DOC-ROOT-019 | dec/04-architecture-checks-python.md | ADR | Active | DEC-04 Python checks decision |
-| DOC-ROOT-020 | dec/05-superseded-sdd-tooling-selection.md | ADR | Active | DEC-05 superseded SDD selection |
-| DOC-ROOT-021 | dec/06-enterprise-agentic-control-plane.md | ADR | Active | DEC-06 enterprise control plane |
-| DOC-ROOT-022 | dec/07-provider-boundary-and-single-master-enforcement.md | ADR | Active | DEC-07 provider boundary enforcement |
-| DOC-ROOT-023 | dec/08-openspec-only-sdd-toolchain.md | ADR | Active | DEC-08 OpenSpec-only SDD toolchain |
+| DOC-ROOT-016 | dec/dec-001-open-spec-governance.md | ADR | Active | DEC-001 OpenSpec governance |
+| DOC-ROOT-017 | dec/dec-002-architecture-tooling-structurizr.md | ADR | Active | DEC-002 Structurizr tooling decision |
+| DOC-ROOT-018 | dec/dec-003-architecture-tooling-likec4.md | ADR | Active | DEC-003 LikeC4 tooling decision |
+| DOC-ROOT-019 | dec/dec-004-architecture-checks-python.md | ADR | Active | DEC-004 Python checks decision |
+| DOC-ROOT-020 | dec/dec-005-superseded-sdd-tooling-selection.md | ADR | Active | DEC-005 superseded SDD selection |
+| DOC-ROOT-021 | dec/dec-006-enterprise-agentic-control-plane.md | ADR | Active | DEC-006 enterprise control plane |
+| DOC-ROOT-022 | dec/dec-007-provider-boundary-and-single-master-enforcement.md | ADR | Active | DEC-007 provider boundary enforcement |
+| DOC-ROOT-023 | dec/dec-008-openspec-only-sdd-toolchain.md | ADR | Active | DEC-008 OpenSpec-only SDD toolchain |
 | DOC-ROOT-015 | dec/README.md | Index | Active | DEC index and navigation |
 
 ### Guides
@@ -276,39 +276,39 @@ Rules:
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
 | DOC-PLAN-005 | planning/README.md | Index | Active |  |
-| DOC-PLAN-038 | planning/cutover/01-enterprise-agentic-platform-cutover-playbook.md | Planning | Active | Docker-first cutover plan |
-| DOC-PLAN-039 | planning/cutover/02-cross-dialog-continuity-protocol.md | Planning | Active | Cross-dialog recovery contract |
-| DOC-PLAN-040 | planning/cutover/03-execution-checkpoint-log-template.md | Template | Active | Checkpoint log template |
-| DOC-PLAN-042 | planning/cutover/05-toolchain-integration-and-replacement-matrix.md | Planning | Active | Tool ownership and replacement matrix |
-| DOC-PLAN-043 | planning/cutover/06-unattended-execution-full-roadmap.md | Planning | Active | Unattended end-to-end stage roadmap |
-| DOC-PLAN-053 | planning/cutover/08-agentic-toolchain-runtime-stack.md | Planning | Active | Docker-first runtime surface for external agentic tools |
-| DOC-PLAN-044 | planning/cutover/09-provider-readiness-boundary-productionization-plan.md | Planning | Active | Provider-readiness boundary productionization contract |
-| DOC-PLAN-046 | planning/cutover/11-provider-authority-acceptance-gate-catalog.md | Planning | Active | Unified provider-authority gate catalog and evidence rules |
-| DOC-PLAN-047 | planning/cutover/12-cutover-stage-orchestration-protocol.md | Spec | Active | Semantic unattended stage orchestration protocol |
-| DOC-PLAN-055 | planning/cutover/14-openspec-inventory-and-cutover-matrix.md | Planning | Active | OpenSpec inventory baseline and deterministic cutover matrix |
-| DOC-PLAN-056 | planning/cutover/15-operational-closeout-pilot-checklist-and-dry-run.md | Planning | Active | Operational closeout pilot checklist and dry-run protocol |
+| DOC-PLAN-038 | planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md | Planning | Active | Docker-first cutover plan |
+| DOC-PLAN-039 | planning/cutover/co-002-cross-dialog-continuity-protocol.md | Planning | Active | Cross-dialog recovery contract |
+| DOC-PLAN-040 | planning/cutover/co-003-execution-checkpoint-log-template.md | Template | Active | Checkpoint log template |
+| DOC-PLAN-042 | planning/cutover/co-004-toolchain-integration-and-replacement-matrix.md | Planning | Active | Tool ownership and replacement matrix |
+| DOC-PLAN-043 | planning/cutover/co-005-unattended-execution-full-roadmap.md | Planning | Active | Unattended end-to-end stage roadmap |
+| DOC-PLAN-053 | planning/cutover/co-006-agentic-toolchain-runtime-stack.md | Planning | Active | Docker-first runtime surface for external agentic tools |
+| DOC-PLAN-044 | planning/cutover/co-007-provider-readiness-boundary-productionization-plan.md | Planning | Active | Provider-readiness boundary productionization contract |
+| DOC-PLAN-046 | planning/cutover/co-008-provider-authority-acceptance-gate-catalog.md | Planning | Active | Unified provider-authority gate catalog and evidence rules |
+| DOC-PLAN-047 | planning/cutover/co-009-cutover-stage-orchestration-protocol.md | Spec | Active | Semantic unattended stage orchestration protocol |
+| DOC-PLAN-055 | planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md | Planning | Active | OpenSpec inventory baseline and deterministic cutover matrix |
+| DOC-PLAN-056 | planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md | Planning | Active | Operational closeout pilot checklist and dry-run protocol |
 | DOC-PLAN-037 | planning/cutover/README.md | Index | Active | Enterprise cutover index |
-| DOC-PLAN-001 | planning/ecosystem/01-ecosystem-plan.md | Planning | Active |  |
-| DOC-PLAN-002 | planning/ecosystem/02-ssot-alignment-checklist.md | Planning | Active |  |
-| DOC-PLAN-003 | planning/ecosystem/03-closed-loop-checklist.md | Planning | Active |  |
-| DOC-PLAN-004 | planning/ecosystem/04-full-picture-progress.md | Planning | Active |  |
-| DOC-PLAN-006 | planning/ecosystem/05-ecosystem-plan-appendix.md | Appendix | Active | Ecosystem plan appendix |
+| DOC-PLAN-001 | planning/ecosystem/eco-001-ecosystem-plan.md | Planning | Active |  |
+| DOC-PLAN-002 | planning/ecosystem/eco-002-ssot-alignment-checklist.md | Planning | Active |  |
+| DOC-PLAN-003 | planning/ecosystem/eco-003-closed-loop-checklist.md | Planning | Active |  |
+| DOC-PLAN-004 | planning/ecosystem/eco-004-full-picture-progress.md | Planning | Active |  |
+| DOC-PLAN-006 | planning/ecosystem/eco-005-ecosystem-plan-appendix.md | Appendix | Active | Ecosystem plan appendix |
 | DOC-PLAN-059 | planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md | Spec | Active |  |
 | DOC-PLAN-060 | planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md | Spec | Active |  |
 | DOC-PLAN-061 | planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md | Spec | Active |  |
 | DOC-PLAN-062 | planning/ecosystem/archive/information-architecture-canonicalization-plan.md | Spec | Active |  |
-| DOC-PLAN-017 | planning/ecosystem/ecosystem-plan/10-observability-package-detail.md | Planning | Active |  |
-| DOC-PLAN-018 | planning/ecosystem/ecosystem-plan/11-testing-package-detail.md | Planning | Active |  |
-| DOC-PLAN-019 | planning/ecosystem/ecosystem-plan/12-functional-and-data-package-detail.md | Planning | Active |  |
-| DOC-PLAN-020 | planning/ecosystem/ecosystem-plan/13-monorepo-layout.md | Planning | Active |  |
-| DOC-PLAN-021 | planning/ecosystem/ecosystem-plan/14-versioning-and-release.md | Planning | Active |  |
-| DOC-PLAN-022 | planning/ecosystem/ecosystem-plan/15-migration-guidance.md | Planning | Active |  |
-| DOC-PLAN-023 | planning/ecosystem/ecosystem-plan/16-risk-register.md | Planning | Active |  |
-| DOC-PLAN-024 | planning/ecosystem/ecosystem-plan/17-expert-committee-review-summary.md | Planning | Active |  |
-| DOC-PLAN-025 | planning/ecosystem/ecosystem-plan/18-multi-agent-coordination-roadmap.md | Planning | Active |  |
-| DOC-PLAN-026 | planning/ecosystem/ecosystem-plan/19-open-decisions.md | Planning | Active |  |
-| DOC-PLAN-027 | planning/ecosystem/ecosystem-plan/20-next-actions.md | Planning | Active |  |
-| DOC-PLAN-028 | planning/ecosystem/ecosystem-plan/21-execution-roadmap-stages-0-5.md | Planning | Active |  |
+| DOC-PLAN-017 | planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md | Planning | Active |  |
+| DOC-PLAN-018 | planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md | Planning | Active |  |
+| DOC-PLAN-019 | planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md | Planning | Active |  |
+| DOC-PLAN-020 | planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md | Planning | Active |  |
+| DOC-PLAN-021 | planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release.md | Planning | Active |  |
+| DOC-PLAN-022 | planning/ecosystem/ecosystem-plan/eco-015-migration-guidance.md | Planning | Active |  |
+| DOC-PLAN-023 | planning/ecosystem/ecosystem-plan/eco-016-risk-register.md | Planning | Active |  |
+| DOC-PLAN-024 | planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary.md | Planning | Active |  |
+| DOC-PLAN-025 | planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md | Planning | Active |  |
+| DOC-PLAN-026 | planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md | Planning | Active |  |
+| DOC-PLAN-027 | planning/ecosystem/ecosystem-plan/eco-020-next-actions.md | Planning | Active |  |
+| DOC-PLAN-028 | planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md | Planning | Active |  |
 | DOC-PLAN-063 | planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md | Spec | Active |  |
 | DOC-PLAN-064 | planning/ecosystem/ecosystem-plan/core-architecture-overview.md | Spec | Active |  |
 | DOC-PLAN-065 | planning/ecosystem/ecosystem-plan/core-dependency-policy.md | Spec | Active |  |
@@ -318,7 +318,7 @@ Rules:
 | DOC-PLAN-069 | planning/ecosystem/ecosystem-plan/goals.md | Spec | Active |  |
 | DOC-PLAN-070 | planning/ecosystem/ecosystem-plan/non-goals.md | Spec | Active |  |
 | DOC-PLAN-071 | planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md | Spec | Active |  |
-| DOC-PLAN-007 | planning/ir/01-ir-execution-plan.md | Planning | Active | IR execution plan |
+| DOC-PLAN-007 | planning/ir/ir-001-execution-plan.md | Planning | Active | IR execution plan |
 | DOC-PLAN-072 | planning/ir/ir-execution-plan/cross-agent-coordination.md | Spec | Active |  |
 | DOC-PLAN-073 | planning/ir/ir-execution-plan/data-platform-scenario-mapping.md | Spec | Active |  |
 | DOC-PLAN-074 | planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md | Spec | Active |  |
@@ -335,27 +335,27 @@ Rules:
 | Doc ID | Path | Role | Status | Notes |
 | ------ | ---- | ---- | ------ | ----- |
 | DOC-ROOT-039 | operations/agentic-workspace.md | Spec | Active |  |
-| DOC-ROOT-040 | operations/blueprint/01-current-state-full-picture-plain-language.md | Spec | Active |  |
-| DOC-ROOT-041 | operations/blueprint/02-target-end-state-perfect-design.md | Spec | Active |  |
-| DOC-ROOT-042 | operations/blueprint/03-docos-design.md | Spec | Active |  |
-| DOC-ROOT-043 | operations/blueprint/03-implementation-program-and-legacy-erasure.md | Spec | Active |  |
-| DOC-ROOT-044 | operations/blueprint/04-ide-adapter-strategy-pycharm-vscode.md | Spec | Active |  |
-| DOC-ROOT-045 | operations/blueprint/05-tool-capability-contract-openspec.md | Spec | Active |  |
-| DOC-ROOT-046 | operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md | Spec | Active |  |
-| DOC-ROOT-047 | operations/blueprint/07-execution-wave-status-and-next-batch.md | Spec | Active |  |
-| DOC-ROOT-048 | operations/blueprint/08-p2-p3-stability-window-and-doc-governance-playbook.md | Spec | Active |  |
-| DOC-ROOT-049 | operations/blueprint/09-p4-master-switch-live-verification.md | Spec | Active |  |
-| DOC-ROOT-050 | operations/blueprint/10-p4-master-switch-snapshot-runbook.md | Spec | Active |  |
-| DOC-ROOT-051 | operations/blueprint/11-p4-ops-cycle-live-verification.md | Spec | Active |  |
-| DOC-ROOT-052 | operations/blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md | Spec | Active |  |
-| DOC-ROOT-053 | operations/blueprint/13-p6-legacy-theme-pruning-roadmap.md | Spec | Active |  |
-| DOC-ROOT-054 | operations/blueprint/14-p6-legacy-archive-candidate-queue.md | Spec | Active |  |
-| DOC-ROOT-055 | operations/blueprint/15-p8-final-acceptance-and-baseline-freeze.md | Spec | Active |  |
-| DOC-ROOT-056 | operations/blueprint/17-run-mode-operations-and-slo.md | Spec | Active |  |
-| DOC-ROOT-057 | operations/blueprint/18-weekly-run-mode-report-template.md | Spec | Active |  |
-| DOC-ROOT-058 | operations/blueprint/19-monthly-full-chain-rehearsal-2026-03.md | Spec | Active |  |
-| DOC-ROOT-059 | operations/blueprint/20-blueprint-authority-and-historical-entry-map.md | Spec | Active |  |
-| DOC-ROOT-060 | operations/blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md | Spec | Active |  |
+| DOC-ROOT-040 | operations/blueprint/bp-001-current-state-full-picture-plain-language.md | Spec | Active |  |
+| DOC-ROOT-041 | operations/blueprint/bp-002-target-end-state-perfect-design.md | Spec | Active |  |
+| DOC-ROOT-042 | operations/blueprint/bp-003-docos-design.md | Spec | Active |  |
+| DOC-ROOT-043 | operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md | Spec | Active |  |
+| DOC-ROOT-044 | operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md | Spec | Active |  |
+| DOC-ROOT-045 | operations/blueprint/bp-006-tool-capability-contract-openspec.md | Spec | Active |  |
+| DOC-ROOT-046 | operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md | Spec | Active |  |
+| DOC-ROOT-047 | operations/blueprint/bp-008-execution-wave-status-and-next-batch.md | Spec | Active |  |
+| DOC-ROOT-048 | operations/blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook.md | Spec | Active |  |
+| DOC-ROOT-049 | operations/blueprint/bp-010-p4-master-switch-live-verification.md | Spec | Active |  |
+| DOC-ROOT-050 | operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md | Spec | Active |  |
+| DOC-ROOT-051 | operations/blueprint/bp-012-p4-ops-cycle-live-verification.md | Spec | Active |  |
+| DOC-ROOT-052 | operations/blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md | Spec | Active |  |
+| DOC-ROOT-053 | operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md | Spec | Active |  |
+| DOC-ROOT-054 | operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md | Spec | Active |  |
+| DOC-ROOT-055 | operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md | Spec | Active |  |
+| DOC-ROOT-056 | operations/blueprint/bp-017-run-mode-operations-and-slo.md | Spec | Active |  |
+| DOC-ROOT-057 | operations/blueprint/bp-018-weekly-run-mode-report-template.md | Spec | Active |  |
+| DOC-ROOT-058 | operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md | Spec | Active |  |
+| DOC-ROOT-059 | operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md | Spec | Active |  |
+| DOC-ROOT-060 | operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md | Spec | Active |  |
 | DOC-ROOT-061 | operations/blueprint/README.md | Index | Active |  |
 | DOC-ROOT-062 | operations/ci-checklist.md | Spec | Active |  |
 | DOC-ROOT-063 | operations/ci-contract.md | Spec | Active |  |

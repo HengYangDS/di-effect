@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Check for orphan markdown files not registered in the DocOS registry.
 
 Scans all ``.md`` files under specified documentation zones and verifies that

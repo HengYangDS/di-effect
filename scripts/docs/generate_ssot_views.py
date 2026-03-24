@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Sync SSOT control-plane registry from markdown/filesystem sources."""
 
 # ============================================================================

@@ -40,6 +40,10 @@ def generate_agent_manifest(
     stable = tomllib.loads(sp_file.read_text("utf-8")) if sp_file.is_file() else {}
     registry = tomllib.loads(reg_file.read_text("utf-8")) if reg_file.is_file() else {}
 
+    # Registry paths are relative to the directory containing the registry
+    # (e.g. docs/_meta/registry.toml → paths relative to docs/).
+    docs_root = reg_file.parent.parent
+
     stable_entries: List[Dict[str, Any]] = []
     for sp in stable.get("stable_path", []):
         p = sp.get("path", "")
@@ -59,7 +63,11 @@ def generate_agent_manifest(
             continue
         p = entry.get("path", "")
         suffix = Path(p).suffix
-        if suffix in _MACHINE_DOC_SUFFIXES and (root / p).is_file():
+        # Try docs-relative first, then repo-relative as fallback
+        full = docs_root / p
+        if not full.is_file():
+            full = root / p
+        if suffix in _MACHINE_DOC_SUFFIXES and full.is_file():
             machine_docs.append({"path": p, "zone": entry.get("zone", entry.get("domain", "unknown"))})
 
     manifest: Dict[str, Any] = {

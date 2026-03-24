@@ -1,4 +1,4 @@
-﻿# DolphinDB Evaluation - Executive Summary
+# DolphinDB Evaluation - Executive Summary
 
 - **Status**: Draft
 - **Updated**: 2026-02-19
