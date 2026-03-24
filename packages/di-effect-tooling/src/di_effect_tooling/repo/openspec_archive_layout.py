@@ -29,10 +29,15 @@ __all__ = [
     'OPENSPEC_ARCHIVE_ROOT',
     'apply_archive_cleanup',
     'apply_legacy_archive_normalization',
+    'apply_noncanonical_archive_renames',
+    'collect_archive_change_dirs',
     'collect_archive_bucket_dirs',
     'collect_canonical_archive_dirs',
     'collect_legacy_flat_archive_files',
     'collect_legacy_archive_redirect_files',
+    'collect_noncanonical_archive_dirs',
+    'plan_noncanonical_archive_renames',
+    'plan_archive_reference_sync',
     'plan_legacy_archive_tasks_sync',
     'plan_legacy_archive_normalization',
     'render_legacy_archive_tasks',
@@ -53,9 +58,95 @@ REDIRECT_TITLE = '# Legacy Archive Redirect'
 
 FILENAME_DATE_RE = re.compile(r'^(?P<date>\d{4}-\d{2}-\d{2})(?:-|$)')
 FRONTMATTER_DATE_RE = re.compile(r'^date:\s*(?P<date>\d{4}-\d{2}-\d{2})\s*$')
+METADATA_CREATED_RE = re.compile(r'^created:\s*(?P<date>\d{4}-\d{2}-\d{2})\s*$')
 ARCHIVE_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
 CANONICAL_ARCHIVE_DIR_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-.+')
 TITLE_RE = re.compile(r'^#\s+(?P<title>.+?)\s*$', flags=re.MULTILINE)
+CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
+CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
+PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
+STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
+LAST_UPDATED_RE = re.compile(r'(?m)^- Last Updated: \d{4}-\d{2}-\d{2}\s*$')
+HISTORICAL_NOTE_RE = re.compile(r'(?m)^- Historical Note: .*$')
+NONCANONICAL_TRAILING_COMPACT_DATE_RE = re.compile(
+    r'^(?P<slug>.+)-(?P<date>\d{8})(?:-(?P<suffix>[A-Za-z0-9._-]+))?$'
+)
+NONCANONICAL_LEADING_COMPACT_DATE_RE = re.compile(r'^(?P<date>\d{8})-(?P<slug>.+)$')
+NONCANONICAL_TRAILING_DASH_DATE_RE = re.compile(
+    r'^(?P<slug>.+)-(?P<date>\d{4}-\d{2}-\d{2})(?:-(?P<suffix>[A-Za-z0-9._-]+))?$'
+)
+SPEC_DELTA_DIRECT_RE = re.compile(r'^- `(?P<path>[^`]+)`\s*$')
+SPEC_DELTA_SUPERSEDES_RE = re.compile(r'^- Supersedes `(?P<path>[^`]+)`\s*$')
+LEGACY_ACTIVE_CHANGE_RE = re.compile(
+    r'openspec/changes/active/(?P<slug>[A-Za-z0-9][A-Za-z0-9._-]*)\.md'
+)
+LEGACY_ACTIVE_CHANGE_ROOT_RE = re.compile(r'openspec/changes/active(?=[`\s),.;:!?]|$)')
+
+LEGACY_TEXT_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
+    ('openspec/changes/active/*.md', 'openspec/changes/<slug>/'),
+    ('openspec/specs/active/0001-open-spec-process.md', 'openspec/specs/governance/spec.md'),
+    (
+        'openspec/specs/active/0002-architecture-tooling-structurizr.md',
+        'openspec/specs/architecture/spec.md',
+    ),
+    (
+        'openspec/specs/active/0003-architecture-tooling-likec4.md',
+        'openspec/specs/architecture/spec.md',
+    ),
+    (
+        'openspec/specs/active/0004-architecture-checks-python.md',
+        'openspec/specs/architecture/spec.md',
+    ),
+    (
+        'openspec/specs/active/0005-quality-tooling-baseline.md',
+        'openspec/specs/quality/spec.md',
+    ),
+    (
+        'openspec/specs/active/0006-enterprise-agentic-control-plane.md',
+        'openspec/specs/agentic/spec.md',
+    ),
+    (
+        'openspec/specs/active/0006-global-refactor-reuse-decoupling.md',
+        'openspec/specs/architecture/spec.md',
+    ),
+    (
+        'openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md',
+        'openspec/specs/agentic/spec.md',
+    ),
+    (
+        'openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md',
+        'openspec/specs/agentic/spec.md',
+    ),
+    (
+        'openspec/decisions/active/0001-open-spec-governance.md',
+        'docs/dec/dec-001-open-spec-governance.md',
+    ),
+    (
+        'openspec/decisions/active/0002-architecture-tooling-structurizr.md',
+        'docs/dec/dec-002-architecture-tooling-structurizr.md',
+    ),
+    (
+        'openspec/decisions/active/0003-architecture-tooling-likec4.md',
+        'docs/dec/dec-003-architecture-tooling-likec4.md',
+    ),
+    (
+        'openspec/decisions/active/0004-architecture-checks-python.md',
+        'docs/dec/dec-004-architecture-checks-python.md',
+    ),
+    (
+        'openspec/decisions/active/0006-enterprise-agentic-control-plane.md',
+        'docs/dec/dec-006-enterprise-agentic-control-plane.md',
+    ),
+    (
+        'openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md',
+        'docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md',
+    ),
+    (
+        'openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md',
+        'docs/dec/dec-005-superseded-sdd-tooling-selection.md',
+    ),
+    ('openspec/decisions/README.md', 'docs/dec/README.md'),
+)
 
 # ============================================================================
 # Public API
@@ -123,6 +214,27 @@ def collect_archive_bucket_dirs(archive_root: Path) -> List[Path]:
     return buckets
 
 
+def collect_archive_change_dirs(archive_root: Path) -> List[Path]:
+    """Return archive change directories stored directly under archive root.
+
+    Args:
+        archive_root (Path): Archive root directory to inspect.
+
+    Returns:
+        List[Path]: Root-level archive directories excluding legacy monthly buckets.
+    """
+    if not archive_root.is_dir():
+        return []
+    folders: List[Path] = []
+    for child in sorted(archive_root.iterdir()):
+        if not child.is_dir():
+            continue
+        if ARCHIVE_BUCKET_RE.match(child.name):
+            continue
+        folders.append(child)
+    return folders
+
+
 def collect_canonical_archive_dirs(archive_root: Path) -> List[Path]:
     """Return canonical archive directories.
 
@@ -132,13 +244,27 @@ def collect_canonical_archive_dirs(archive_root: Path) -> List[Path]:
     Returns:
         List[Path]: Canonical archive directories named like ``YYYY-MM-DD-slug``.
     """
-    if not archive_root.is_dir():
-        return []
-    folders: List[Path] = []
-    for child in sorted(archive_root.iterdir()):
-        if child.is_dir() and CANONICAL_ARCHIVE_DIR_RE.match(child.name):
-            folders.append(child)
-    return folders
+    return [
+        folder
+        for folder in collect_archive_change_dirs(archive_root)
+        if CANONICAL_ARCHIVE_DIR_RE.match(folder.name)
+    ]
+
+
+def collect_noncanonical_archive_dirs(archive_root: Path) -> List[Path]:
+    """Return root-level archive directories whose names are not canonical.
+
+    Args:
+        archive_root (Path): Archive root directory to inspect.
+
+    Returns:
+        List[Path]: Root-level archive directories that do not match ``YYYY-MM-DD-slug``.
+    """
+    return [
+        folder
+        for folder in collect_archive_change_dirs(archive_root)
+        if not CANONICAL_ARCHIVE_DIR_RE.match(folder.name)
+    ]
 
 
 def plan_legacy_archive_normalization(archive_root: Path) -> Tuple[List[Dict[str, str]], List[str]]:
@@ -218,29 +344,151 @@ def apply_legacy_archive_normalization(plans: List[Dict[str, str]]) -> List[str]
 
 
 def plan_legacy_archive_tasks_sync(archive_root: Path) -> List[Dict[str, str]]:
-    """Return plans for canonical archive folders that still need tasks artifacts.
+    """Return plans for archive folders that need task artifact materialization or sync.
 
     Args:
         archive_root (Path): Archive root directory to inspect.
 
     Returns:
-        List[Dict[str, str]]: Planned task artifact materializations.
+        List[Dict[str, str]]: Planned task artifact materializations or status syncs.
     """
     plans: List[Dict[str, str]] = []
-    for folder in collect_canonical_archive_dirs(archive_root):
+    for folder in collect_archive_change_dirs(archive_root):
         tasks_path = folder / TASKS_NAME
         proposal_path = folder / PROPOSAL_NAME
-        if tasks_path.exists() or not proposal_path.is_file():
+        if not proposal_path.is_file():
             continue
         proposal_text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+        title = _resolve_archive_title(proposal_text, folder.name)
+        if not tasks_path.exists():
+            plans.append(
+                {
+                    'mode': 'materialize',
+                    'folder': folder.as_posix(),
+                    'tasks_path': tasks_path.as_posix(),
+                    'title': title,
+                }
+            )
+            continue
+        tasks_text = read_text(tasks_path, encoding='utf-8-sig', errors='replace')
+        if not _archive_tasks_need_sync(tasks_text):
+            continue
         plans.append(
             {
+                'mode': 'sync-status',
                 'folder': folder.as_posix(),
                 'tasks_path': tasks_path.as_posix(),
-                'title': _resolve_archive_title(proposal_text, folder.name),
+                'title': title,
             }
         )
     return plans
+
+
+def plan_archive_reference_sync(archive_root: Path) -> List[Dict[str, str]]:
+    """Return plans for archive markdown files that still contain legacy path residue.
+
+    Args:
+        archive_root (Path): Archive root directory to inspect.
+
+    Returns:
+        List[Dict[str, str]]: Planned archive markdown rewrites.
+    """
+    root = _repo_root_from_archive_root(archive_root)
+    plans: List[Dict[str, str]] = []
+    for folder in collect_archive_change_dirs(archive_root):
+        for path in sorted(folder.rglob('*.md')):
+            if not path.is_file():
+                continue
+            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            normalized = _normalize_archive_markdown(text, root=root)
+            if normalized == text:
+                continue
+            plans.append(
+                {
+                    'path': path.as_posix(),
+                    'content': normalized,
+                }
+            )
+    return plans
+
+
+def plan_noncanonical_archive_renames(archive_root: Path) -> List[Dict[str, str]]:
+    """Return rename plans for archive directories that do not use canonical names.
+
+    Args:
+        archive_root (Path): Archive root directory to inspect.
+
+    Returns:
+        List[Dict[str, str]]: Planned archive directory renames or unresolved notes.
+    """
+    plans: List[Dict[str, str]] = []
+    for folder in collect_noncanonical_archive_dirs(archive_root):
+        target_name = _infer_canonical_archive_dir_name(folder)
+        if not target_name:
+            plans.append(
+                {
+                    'mode': 'unresolved',
+                    'source_dir': folder.as_posix(),
+                    'target_dir': '',
+                }
+            )
+            continue
+        target_dir = folder.parent / target_name
+        if target_dir.exists():
+            plans.append(
+                {
+                    'mode': 'target-exists',
+                    'source_dir': folder.as_posix(),
+                    'target_dir': target_dir.as_posix(),
+                }
+            )
+            continue
+        plans.append(
+            {
+                'mode': 'rename',
+                'source_dir': folder.as_posix(),
+                'target_dir': target_dir.as_posix(),
+            }
+        )
+    return plans
+
+
+def apply_noncanonical_archive_renames(plans: List[Dict[str, str]]) -> List[str]:
+    """Apply archive directory rename plans.
+
+    Args:
+        plans (List[Dict[str, str]]): Planned archive directory renames.
+
+    Returns:
+        List[str]: Action log entries describing rename outcomes.
+    """
+    actions: List[str] = []
+    for plan in plans:
+        source_dir = Path(plan['source_dir'])
+        target_raw = str(plan.get('target_dir', '') or '')
+        target_dir = Path(target_raw) if target_raw else None
+        mode = str(plan.get('mode', '') or '')
+        if mode != 'rename':
+            if mode == 'target-exists' and target_dir is not None:
+                actions.append(f'SKIP {source_dir} -> {target_dir} (target_exists)')
+            else:
+                actions.append(f'SKIP {source_dir} -> <YYYY-MM-DD-slug> (unresolved_name)')
+            continue
+        if not source_dir.is_dir():
+            actions.append(f'SKIP {source_dir} -> {target_dir} (source_missing)')
+            continue
+        if target_dir is None:
+            actions.append(f'SKIP {source_dir} -> <YYYY-MM-DD-slug> (unresolved_name)')
+            continue
+        if target_dir.exists():
+            actions.append(f'SKIP {source_dir} -> {target_dir} (target_exists)')
+            continue
+        source_dir.replace(target_dir)
+        _rewrite_archive_self_references(
+            target_dir, old_name=source_dir.name, new_name=target_dir.name
+        )
+        actions.append(f'RENAME {source_dir} -> {target_dir}')
+    return actions
 
 
 def apply_archive_cleanup(archive_root: Path) -> List[str]:
@@ -255,13 +503,35 @@ def apply_archive_cleanup(archive_root: Path) -> List[str]:
     actions: List[str] = []
     for plan in plan_legacy_archive_tasks_sync(archive_root):
         tasks_path = Path(plan['tasks_path'])
+        if plan.get('mode') == 'sync-status' and tasks_path.is_file():
+            tasks_text = read_text(tasks_path, encoding='utf-8-sig', errors='replace')
+            write_text(
+                tasks_path,
+                _sync_archive_tasks_status(tasks_text),
+                encoding='utf-8',
+                newline='\n',
+            )
+            actions.append(f'SYNC_STATUS {tasks_path}')
+        else:
+            write_text(
+                tasks_path,
+                render_legacy_archive_tasks(title=str(plan['title'])),
+                encoding='utf-8',
+                newline='\n',
+            )
+            actions.append(f'MATERIALIZE {tasks_path}')
+    actions.extend(
+        apply_noncanonical_archive_renames(plan_noncanonical_archive_renames(archive_root))
+    )
+    for plan in plan_archive_reference_sync(archive_root):
+        path = Path(plan['path'])
         write_text(
-            tasks_path,
-            render_legacy_archive_tasks(title=str(plan['title'])),
+            path,
+            str(plan['content']),
             encoding='utf-8',
             newline='\n',
         )
-        actions.append(f'MATERIALIZE {tasks_path}')
+        actions.append(f'REWRITE {path}')
     for redirect_path in collect_legacy_archive_redirect_files(archive_root):
         if redirect_path.is_file():
             redirect_path.unlink()
@@ -451,6 +721,18 @@ def _display_archive_path(path: Path) -> str:
     return path.as_posix()
 
 
+def _repo_root_from_archive_root(archive_root: Path) -> Path:
+    """Return the repository root inferred from ``openspec/changes/archive``.
+
+    Args:
+        archive_root (Path): Archive root path under the repository.
+
+    Returns:
+        Path: Repository root path.
+    """
+    return archive_root.parent.parent.parent
+
+
 def _resolve_archive_title(text: str, fallback_slug: str) -> str:
     """Return the best-effort archive title from proposal text or slug.
 
@@ -482,6 +764,365 @@ def _normalize_archive_title(title: str) -> str:
     if normalized:
         return normalized
     return 'Archived Change'
+
+
+def _archive_tasks_need_sync(text: str) -> bool:
+    """Return whether an archive task file needs its status block synchronized.
+
+    Args:
+        text (str): Existing archive task markdown.
+
+    Returns:
+        bool: ``True`` when archive status metadata is missing or inconsistent.
+    """
+    checked = len(CHECKBOX_DONE_RE.findall(text))
+    total = len(CHECKBOX_TOTAL_RE.findall(text))
+    if '## Status' not in str(text or ''):
+        return True
+    state_match = STATE_RE.search(text)
+    if state_match is None or state_match.group('state').strip().lower() != 'archived':
+        return True
+    progress_match = PROGRESS_RE.search(text)
+    if progress_match is None:
+        return True
+    if int(progress_match.group('done')) != checked or int(progress_match.group('total')) != total:
+        return True
+    if LAST_UPDATED_RE.search(text) is None:
+        return True
+    lines = str(text or '').splitlines()
+    status_index = next(
+        (index for index, line in enumerate(lines) if line.strip() == '## Status'), -1
+    )
+    if status_index < 0:
+        return True
+    body_lines = list(lines[_status_block_end_index(lines, status_index) :])
+    while body_lines and not body_lines[0].strip():
+        body_lines = body_lines[1:]
+    return bool(body_lines and not body_lines[0].startswith('## '))
+
+
+def _sync_archive_tasks_status(text: str) -> str:
+    """Return archive tasks markdown with a canonical synchronized status block.
+
+    Args:
+        text (str): Existing archive task markdown.
+
+    Returns:
+        str: Archive task markdown with synchronized archive status lines.
+    """
+    lines = str(text or '').splitlines()
+    note_match = HISTORICAL_NOTE_RE.search(text)
+    checked = len(CHECKBOX_DONE_RE.findall(text))
+    total = len(CHECKBOX_TOTAL_RE.findall(text))
+    status_lines = [
+        '## Status',
+        '',
+        '- State: archived',
+        '- Progress: {0}/{1} completed'.format(checked, total),
+        '- Last Updated: {0}'.format(_today_utc()),
+    ]
+    if note_match is not None:
+        status_lines.append(str(note_match.group(0)))
+    status_lines.append('')
+
+    status_index = next(
+        (index for index, line in enumerate(lines) if line.strip() == '## Status'), -1
+    )
+    if status_index >= 0:
+        body_lines = _normalize_archive_task_body(
+            lines[_status_block_end_index(lines, status_index) :]
+        )
+        new_lines = lines[:status_index] + status_lines + body_lines
+        return '\n'.join(new_lines).rstrip() + '\n'
+
+    if lines and lines[0].startswith('# '):
+        body_index = 1
+        while body_index < len(lines) and not lines[body_index].strip():
+            body_index += 1
+        body_lines = _normalize_archive_task_body(lines[body_index:])
+        new_lines = [lines[0], '', *status_lines, *body_lines]
+        return '\n'.join(new_lines).rstrip() + '\n'
+
+    return '\n'.join(status_lines + _normalize_archive_task_body(lines)).rstrip() + '\n'
+
+
+def _normalize_archive_task_body(lines: List[str]) -> List[str]:
+    """Return archive task body lines with a section heading when needed.
+
+    Args:
+        lines (List[str]): Existing archive task body lines.
+
+    Returns:
+        List[str]: Archive task body lines with a normalized section heading.
+    """
+    body = list(lines)
+    while body and not body[0].strip():
+        body = body[1:]
+    if not body:
+        return []
+    if body[0].startswith('## '):
+        return body
+    return ['## Completed Work', '', *body]
+
+
+def _status_block_end_index(lines: List[str], status_index: int) -> int:
+    """Return the first body-line index after an archive status block.
+
+    Args:
+        lines (List[str]): Full task file lines.
+        status_index (int): Index of the ``## Status`` heading.
+
+    Returns:
+        int: Line index where the task body begins.
+    """
+    index = status_index + 1
+    while index < len(lines):
+        stripped = lines[index].strip()
+        if not stripped:
+            index += 1
+            continue
+        if lines[index].startswith('## ') and index > status_index + 1:
+            return index
+        if stripped.startswith('- State:'):
+            index += 1
+            continue
+        if stripped.startswith('- Progress:'):
+            index += 1
+            continue
+        if stripped.startswith('- Last Updated:'):
+            index += 1
+            continue
+        if stripped.startswith('- Historical Note:'):
+            index += 1
+            continue
+        return index
+    return index
+
+
+def _normalize_archive_markdown(text: str, *, root: Path) -> str:
+    """Return archive markdown with current canonical OpenSpec and DEC paths.
+
+    Args:
+        text (str): Archive markdown content to normalize.
+        root (Path): Repository root used to resolve current change folders.
+
+    Returns:
+        str: Normalized archive markdown content.
+    """
+    normalized = str(text or '')
+    for source, target in LEGACY_TEXT_REPLACEMENTS:
+        normalized = normalized.replace(source, target)
+    normalized = LEGACY_ACTIVE_CHANGE_RE.sub(
+        lambda match: _resolve_change_reference(root, str(match.group('slug'))),
+        normalized,
+    )
+    normalized = LEGACY_ACTIVE_CHANGE_ROOT_RE.sub('openspec/changes/<slug>/', normalized)
+    return _dedupe_archive_spec_delta_lines(normalized)
+
+
+def _dedupe_archive_spec_delta_lines(text: str) -> str:
+    """Return archive markdown with duplicate Spec Delta items removed.
+
+    Args:
+        text (str): Archive markdown content to normalize.
+
+    Returns:
+        str: Markdown text with redundant Spec Delta bullets removed.
+    """
+    lines = str(text or '').splitlines()
+    if not lines:
+        return str(text or '')
+    normalized_lines: List[str] = []
+    in_spec_delta = False
+    seen_direct_paths = set()
+    seen_items = set()
+    for line in lines:
+        stripped = line.strip()
+        if stripped == '## Spec Delta':
+            in_spec_delta = True
+            seen_direct_paths = set()
+            seen_items = set()
+            normalized_lines.append(line)
+            continue
+        if in_spec_delta and line.startswith('## ') and stripped != '## Spec Delta':
+            in_spec_delta = False
+        if not in_spec_delta:
+            normalized_lines.append(line)
+            continue
+        direct_match = SPEC_DELTA_DIRECT_RE.match(line)
+        if direct_match is not None:
+            path = str(direct_match.group('path'))
+            key = ('path', path)
+            if key in seen_items:
+                continue
+            seen_items.add(key)
+            seen_direct_paths.add(path)
+            normalized_lines.append(line)
+            continue
+        supersedes_match = SPEC_DELTA_SUPERSEDES_RE.match(line)
+        if supersedes_match is not None:
+            path = str(supersedes_match.group('path'))
+            key = ('supersedes', path)
+            if path in seen_direct_paths or key in seen_items:
+                continue
+            seen_items.add(key)
+            normalized_lines.append(line)
+            continue
+        normalized_lines.append(line)
+    suffix = '\n' if str(text or '').endswith('\n') else ''
+    return '\n'.join(normalized_lines) + suffix
+
+
+def _infer_canonical_archive_dir_name(folder: Path) -> str:
+    """Return a canonical archive directory name when one can be inferred.
+
+    Args:
+        folder (Path): Noncanonical archive directory.
+
+    Returns:
+        str: Canonical ``YYYY-MM-DD-slug`` name, or an empty string when unresolved.
+    """
+    name = folder.name
+    if CANONICAL_ARCHIVE_DIR_RE.match(name):
+        return name
+    for pattern in (
+        NONCANONICAL_TRAILING_COMPACT_DATE_RE,
+        NONCANONICAL_LEADING_COMPACT_DATE_RE,
+        NONCANONICAL_TRAILING_DASH_DATE_RE,
+    ):
+        match = pattern.match(name)
+        if match is None:
+            continue
+        date_token = _normalize_archive_date_token(str(match.group('date')))
+        slug = _build_archive_slug(
+            str(match.groupdict().get('slug', '') or ''),
+            str(match.groupdict().get('suffix', '') or ''),
+        )
+        if date_token and slug:
+            return '{0}-{1}'.format(date_token, slug)
+    date_token = _resolve_archive_folder_date(folder)
+    slug = _sanitize_archive_slug(name)
+    if date_token and slug:
+        return '{0}-{1}'.format(date_token, slug)
+    return ''
+
+
+def _resolve_archive_folder_date(folder: Path) -> str:
+    """Return the best available archive date from proposal or metadata.
+
+    Args:
+        folder (Path): Archive directory to inspect.
+
+    Returns:
+        str: ``YYYY-MM-DD`` date when available, otherwise an empty string.
+    """
+    proposal_path = folder / PROPOSAL_NAME
+    if proposal_path.is_file():
+        proposal_text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+        proposal_date = _frontmatter_created_date(proposal_text)
+        if proposal_date:
+            return proposal_date
+    metadata_path = folder / METADATA_NAME
+    if metadata_path.is_file():
+        metadata_text = read_text(metadata_path, encoding='utf-8-sig', errors='replace')
+        for line in metadata_text.splitlines():
+            match = METADATA_CREATED_RE.match(line.strip())
+            if match is not None:
+                return str(match.group('date'))
+    return ''
+
+
+def _normalize_archive_date_token(token: str) -> str:
+    """Normalize compact or dashed date tokens to ``YYYY-MM-DD``.
+
+    Args:
+        token (str): Date token from a folder name.
+
+    Returns:
+        str: Normalized ISO date string, or an empty string when invalid.
+    """
+    raw = str(token or '').strip()
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', raw):
+        return raw
+    if re.fullmatch(r'\d{8}', raw):
+        return '{0}-{1}-{2}'.format(raw[:4], raw[4:6], raw[6:8])
+    return ''
+
+
+def _build_archive_slug(slug: str, suffix: str) -> str:
+    """Return one normalized archive slug from slug and optional suffix parts.
+
+    Args:
+        slug (str): Primary slug text.
+        suffix (str): Optional trailing suffix segment.
+
+    Returns:
+        str: Normalized slug text.
+    """
+    parts = [_sanitize_archive_slug(slug)]
+    normalized_suffix = _sanitize_archive_slug(suffix)
+    if normalized_suffix:
+        parts.append(normalized_suffix)
+    return '-'.join(part for part in parts if part)
+
+
+def _sanitize_archive_slug(value: str) -> str:
+    """Return a normalized archive slug fragment.
+
+    Args:
+        value (str): Raw slug fragment.
+
+    Returns:
+        str: Normalized fragment using ``[A-Za-z0-9._-]`` characters.
+    """
+    return re.sub(
+        r'-{2,}',
+        '-',
+        re.sub(r'[^A-Za-z0-9._-]+', '-', str(value or '').strip()),
+    ).strip('-')
+
+
+def _rewrite_archive_self_references(folder: Path, *, old_name: str, new_name: str) -> None:
+    """Rewrite archive-local self references after a directory rename.
+
+    Args:
+        folder (Path): Renamed archive directory.
+        old_name (str): Previous directory name.
+        new_name (str): New canonical directory name.
+    """
+    old_marker = 'openspec/changes/archive/{0}/'.format(old_name)
+    new_marker = 'openspec/changes/archive/{0}/'.format(new_name)
+    for path in sorted(folder.rglob('*.md')):
+        if not path.is_file():
+            continue
+        text = read_text(path, encoding='utf-8-sig', errors='replace')
+        if old_marker not in text:
+            continue
+        write_text(
+            path,
+            text.replace(old_marker, new_marker),
+            encoding='utf-8',
+            newline='\n',
+        )
+
+
+def _resolve_change_reference(root: Path, slug: str) -> str:
+    """Resolve a legacy flat active change path to the current canonical folder path.
+
+    Args:
+        root (Path): Repository root used to inspect current change directories.
+        slug (str): Change slug from a legacy flat markdown path.
+
+    Returns:
+        str: Canonical change folder path.
+    """
+    archive_dir = root / OPENSPEC_ARCHIVE_ROOT / slug
+    if archive_dir.is_dir():
+        return 'openspec/changes/archive/{0}/'.format(slug)
+    active_dir = root / 'openspec' / 'changes' / slug
+    if active_dir.is_dir():
+        return 'openspec/changes/{0}/'.format(slug)
+    return 'openspec/changes/{0}/'.format(slug)
 
 
 def _today_utc() -> str:

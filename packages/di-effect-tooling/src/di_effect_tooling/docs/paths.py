@@ -30,13 +30,17 @@ from di_effect_tooling.repo.root import repo_root as _repo_root
 __all__ = [
     'DOCS_DIRNAME',
     'DOC_EXTENSIONS',
+    'SSOT_DOMAIN_DIRNAMES',
     'SSOT_DIRNAME',
+    'is_ssot_doc_path',
     'is_translation_backup',
     'partition_docs',
     'rel_paths',
     'resolve_docs_root',
+    'resolve_ssot_roots',
     'resolve_doc_paths',
     'resolve_worker_count',
+    'ssot_domain_prefixes',
 ]
 
 # ============================================================================
@@ -45,6 +49,7 @@ __all__ = [
 
 DOCS_DIRNAME = _DOCS_DIRNAME
 SSOT_DIRNAME = 'ssot'
+SSOT_DOMAIN_DIRNAMES = ('architecture', 'guides', 'adr', 'dec', 'planning')
 DOC_EXTENSIONS = ('.md',)
 
 # ============================================================================
@@ -84,11 +89,11 @@ def partition_docs(root: Path, paths: Sequence[Path]) -> Tuple[List[Path], List[
     ssot: List[Path] = []
     for path in paths:
         try:
-            rel = path.relative_to(docs_root)
+            path.relative_to(docs_root)
         except ValueError:
             continue
         docs.append(path)
-        if rel.parts and rel.parts[0] == SSOT_DIRNAME:
+        if is_ssot_doc_path(path.relative_to(root).as_posix()):
             ssot.append(path)
     return docs, ssot
 
@@ -123,6 +128,39 @@ def resolve_docs_root(root_value: str, *, repo_root: Optional[Path] = None) -> P
     if candidate.is_absolute():
         return candidate
     return (base / candidate).resolve()
+
+
+def ssot_domain_prefixes(*, docs_dirname: str = DOCS_DIRNAME) -> Tuple[str, ...]:
+    """Return repo-relative prefixes that belong to the governed SSOT doc surface."""
+    return tuple(f'{docs_dirname}/{name}/' for name in SSOT_DOMAIN_DIRNAMES)
+
+
+def is_ssot_doc_path(path: str, *, docs_dirname: str = DOCS_DIRNAME) -> bool:
+    """Return whether a repo-relative path belongs to the governed SSOT doc surface."""
+    normalized = str(path or '').strip().replace('\\', '/').lstrip('./')
+    legacy_prefix = f'{docs_dirname}/{SSOT_DIRNAME}/'
+    prefixes = (legacy_prefix, *ssot_domain_prefixes(docs_dirname=docs_dirname))
+    return normalized.startswith(prefixes)
+
+
+def resolve_ssot_roots(
+    *, repo_root: Optional[Path] = None, docs_root: Optional[Path] = None
+) -> Tuple[Path, ...]:
+    """Resolve the current SSOT root directories under the docs surface.
+
+    Prefers the legacy nested ``docs/ssot`` root when present; otherwise falls
+    back to the current domain-root layout under ``docs/``.
+    """
+    resolved_docs_root = docs_root or resolve_docs_root(DOCS_DIRNAME, repo_root=repo_root)
+    legacy_root = (resolved_docs_root / SSOT_DIRNAME).resolve()
+    if legacy_root.is_dir():
+        return (legacy_root,)
+    roots = [
+        (resolved_docs_root / name).resolve()
+        for name in SSOT_DOMAIN_DIRNAMES
+        if (resolved_docs_root / name).is_dir()
+    ]
+    return tuple(roots)
 
 
 # ============================================================================

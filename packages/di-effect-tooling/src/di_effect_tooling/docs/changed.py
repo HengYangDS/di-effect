@@ -16,6 +16,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.docs.paths import is_ssot_doc_path
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
 # ============================================================================
@@ -64,8 +65,7 @@ def collect_changed_markdown_targets(
         rel_norm = normalize_slash_path(rel)
         if not rel_norm.lower().endswith('.md'):
             continue
-        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
-        if not include_ssot and rel_norm.startswith(_SSOT_DOMAIN_PREFIXES):
+        if not include_ssot and is_ssot_doc_path(rel_norm):
             continue
         path = (root / rel_norm).resolve()
         if not path.is_file():

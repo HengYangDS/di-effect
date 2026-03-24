@@ -21,6 +21,7 @@ allowed_files = [
 prefixes = [
   ".config/",
   ".github/",
+  "openspec/",
   "rules/",
   "skills/",
   "tools/",
@@ -44,6 +45,7 @@ prefixes = [
   ".ai/",
   ".config/",
   ".github/",
+  "openspec/",
   "tools/",
 ]
 
@@ -125,8 +127,8 @@ allowed_prefixes = [
 
 [extension_allowlist]
 # Canonical extension->prefix mapping consumed by format policy checks.
-".yaml" = [".config/", ".github/", "rules/", "skills/", "tools/"]
-".yml" = [".config/", ".github/", "rules/", "skills/", "tools/"]
+".yaml" = [".config/", ".github/", "openspec/", "rules/", "skills/", "tools/"]
+".yml" = [".config/", ".github/", "openspec/", "rules/", "skills/", "tools/"]
 ".xml" = [".config/"]
 ".ini" = [".config/"]
 ".cfg" = [".config/"]
