@@ -58,7 +58,7 @@ openspec status --change <slug> --json
 openspec instructions proposal --change <slug> --json
 ```
 
-Or use the generated Codex skills after `openspec init --tools codex`:
+Or use the generated Codex bridge after `openspec init --tools codex`:
 
 ```
 /opsx:propose <slug>
@@ -68,7 +68,9 @@ Or use the generated Codex skills after `openspec init --tools codex`:
 
 On the current CLI, `openspec new change <slug>` only seeds the folder and
 metadata. The remaining artifacts are filled in through the official instructions
-flow, the generated Codex skills, or manual authoring from this template set.
+flow, the local generated `.codex/skills/openspec-*` bridge, the tracked
+`skills/di-effect-openspec-workflow/` guidance, or manual authoring from this
+template set.
 
 ## Project Configuration
 

@@ -56,8 +56,8 @@ Repository OpenSpec automation MUST reuse official OpenSpec CLI and generated to
 
 - GIVEN the repository uses Codex for OpenSpec authoring
 - WHEN a maintainer installs or refreshes workflow assets
-- THEN they MUST use `openspec init --tools codex`
-- AND repo-local guidance MUST extend rather than replace the official artifact graph
+- THEN they MUST use `openspec init --tools codex` to regenerate the local `.codex/` bridge
+- AND tracked repo-local guidance under `skills/` MUST extend rather than replace the official artifact graph
 
 #### Scenario: Archived capability label conflicts with live taxonomy
 

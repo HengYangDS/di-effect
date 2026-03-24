@@ -14,6 +14,7 @@
 | ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`. |
 | `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                   |
+| `.codex/`                 | Local Codex bridge | Generated OpenSpec slash-command and skill bridge state from `openspec init --tools codex`; local-only and not tracked in git.                                                                                   |
 | `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                       |
 | `.github/`                | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                 |
 | `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
@@ -28,7 +29,7 @@
 | `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
 | `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
 | `scripts/`                | Automation         | See RUN/ENV registry.                                                                                                                                                                                             |
-| `skills/`                 | Local AI skills    | Project-local Codex skills/agents (`SKILL.md` bundles) for reusable workflow execution.                                                                                                                           |
+| `skills/`                 | Local AI skills    | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including OpenSpec guidance that extends official local bridges.                                                        |
 | `tests/`                  | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                               |
 | `tools/`                  | Tool configs       | Compose files, templates; no state.                                                                                                                                                                               |
 | `var/`                    | Runtime artifacts  | Canonical location below.                                                                                                                                                                                         |
@@ -177,4 +178,3 @@ regenerate with RUN-16 or `just docs`.
 - Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
 - `scripts.maintenance.clean_artifacts` leaves `var/` untouched unless `--include-var` is set; use
   that flag only when intentional cleanup is required.
-

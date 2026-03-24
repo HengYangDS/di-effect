@@ -1,0 +1,59 @@
+---
+name: di-effect-openspec-workflow
+description: Run and maintain OpenSpec changes in di-effect with the official CLI-first workflow, capability taxonomy guardrails, and agent-agnostic repo conventions. Use when work touches openspec/, capability split or merge decisions, change proposal/apply/archive flow, archive normalization, or local Codex/OpenSpec bridge refresh.
+---
+
+# di-effect OpenSpec Workflow
+
+## Overview
+
+Use this skill to keep OpenSpec work aligned with the official artifact graph while
+preserving repo-local guardrails and agent-agnostic reuse.
+
+---
+
+## Workflow
+
+1. Start from official OpenSpec surfaces.
+1. Use `openspec list`, `openspec status --change <slug> --json`,
+   `openspec instructions <artifact> --change <slug> --json`, `openspec validate`,
+   `openspec archive`, and `openspec update` before inventing custom flows.
+1. Keep live truth and change state in the canonical locations.
+1. Treat `openspec/specs/<capability>/spec.md` as the only live current truth.
+1. Keep active work under `openspec/changes/<slug>/` and archive only via
+   `openspec archive <slug>`.
+1. Separate local bridge state from repo-owned workflow guidance.
+1. Treat `.codex/` as local generated Codex bridge state.
+1. If official Codex OpenSpec skills are missing or stale, regenerate them locally with
+   `openspec init --tools codex`.
+1. Keep repository-owned reusable workflow guidance under `skills/`.
+1. Use this skill as the cross-agent entry point and extend official bridge behavior
+   instead of replacing it.
+1. Govern capability granularity explicitly.
+1. Update `openspec/specs/<capability>/design.md` when ownership, exclusions, or
+   split or merge triggers change.
+1. Promote a new top-level capability only when it has independent requirements,
+   a distinct proof surface, and separable cadence or ownership.
+1. Keep machine-readable progress truthful.
+1. Update `tasks.md` checkboxes as work progresses; status blocks are advisory only.
+1. Reuse existing validators and archive normalizers rather than hand-rolling new checks.
+
+---
+
+## Decision Rules
+
+- If the request is about implementation under `packages/`, `scripts/`, `tests/`, or
+  `tools/`, hand off to `$di-effect-feature-delivery` after the OpenSpec context is in place.
+- If Codex bridge assets are stale, regenerate `.codex/` locally instead of editing generated
+  files into the repository.
+- If archive layout drifts, use the existing normalizer and artifact-path checks instead of
+  hand-editing archive folders.
+- If capability boundaries feel too coarse, update the boundary map first and only promote a new
+  top-level capability when the MECE promotion test passes.
+
+---
+
+## References
+
+- OpenSpec workflow reference:
+  [references/openspec_workflow_reference.md](references/openspec_workflow_reference.md)
