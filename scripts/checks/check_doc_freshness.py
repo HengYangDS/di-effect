@@ -5,12 +5,14 @@
 # ============================================================================
 
 import fnmatch
+import json
 import sys
 from datetime import date
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
@@ -82,6 +84,11 @@ def run(
         '--head',
         help='Git head ref for changed-only diff.',
     ),
+    propose_archive: bool = typer.Option(
+        False,
+        '--propose-archive',
+        help='Write stale docs to var/reports/docs/archive-candidates.json.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -93,6 +100,7 @@ def run(
         changed_only=changed_only,
         base=base,
         head=head,
+        propose_archive=propose_archive,
         paths=paths,
     )
     apply_cli_options(
@@ -127,7 +135,9 @@ def run(
         emit_line('No documents selected for freshness check.')
         return 0
 
-    failures = _check_docs(docs_to_check, classes)
+    failures, stale_details = _check_docs(docs_to_check, classes)
+    if args.propose_archive and stale_details:
+        _write_archive_proposal(root, stale_details)
     if failures:
         emit_line('Freshness violations:')
         for item in failures:
@@ -297,10 +307,17 @@ def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Op
     return None
 
 
-def _check_docs(paths: Sequence[Path], classes: Sequence[_DocClass]) -> List[str]:
-    """Check document freshness against the configured classes."""
+def _check_docs(
+    paths: Sequence[Path], classes: Sequence[_DocClass]
+) -> Tuple[List[str], List[Dict[str, object]]]:
+    """Check document freshness against the configured classes.
+
+    Returns (failures, stale_details) where stale_details contains
+    structured info about each stale doc for archive proposals.
+    """
     root = repo_root()
     failures: List[str] = []
+    stale_details: List[Dict[str, object]] = []
     today = datetime.now(tz=timezone.utc).date()
     for path in paths:
         doc_class = _match_doc_class(path, classes, root)
@@ -315,15 +332,20 @@ def _check_docs(paths: Sequence[Path], classes: Sequence[_DocClass]) -> List[str
             continue
         delta = (today - metadata).days
         if doc_class.max_age_days and delta > doc_class.max_age_days:
+            rel = str(path.relative_to(root))
             failures.append(
                 '{0}: {1} is {2} days old (max {3})'.format(
-                    path.relative_to(root),
-                    doc_class.metadata_field,
-                    delta,
-                    doc_class.max_age_days,
+                    rel, doc_class.metadata_field, delta, doc_class.max_age_days,
                 )
             )
-    return failures
+            stale_details.append({
+                'path': rel,
+                'class': doc_class.name,
+                'last_updated': metadata.isoformat(),
+                'age_days': delta,
+                'max_age_days': doc_class.max_age_days,
+            })
+    return failures, stale_details
 
 
 def _read_metadata(path: Path, field: str) -> Optional[date]:
@@ -349,6 +371,20 @@ def _parse_date(value: str) -> Optional[date]:
         return date.fromisoformat(token)
     except ValueError:
         return None
+
+
+def _write_archive_proposal(root: Path, stale: List[Dict[str, object]]) -> None:
+    """Write stale documents to an archive-candidates report."""
+    out_dir = root / 'var' / 'reports' / 'docs'
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / 'archive-candidates.json'
+    payload = {
+        'generated': datetime.now(tz=timezone.utc).isoformat(),
+        'description': 'Documents exceeding freshness threshold — candidates for archival.',
+        'candidates': stale,
+    }
+    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding='utf-8')
+    emit_line(f'Archive proposal written: {out_path.relative_to(root)} ({len(stale)} candidates)')
 
 
 # ============================================================================
