@@ -1,25 +1,25 @@
-# P4 主控回切 Live 验证记录
+# P4 Master Controller Switch Live Verification Record
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-20
+Last Updated: 2026-03-20
 
-## 目的
+## Purpose
 
-把 P4 从“脚本能力可用”推进到“真实凭据 + 真实通路 + 门禁联动可跑通”。
+Advance P4 from "script capability available" to "real credentials + real pathways + gate integration runnable."
 
-验证范围：
+Verification scope:
 
-1. 直接执行 `run_work_tracking_master_switch_drill`（forward + rollback）
-1. 执行 `run_work_tracking_master_switch_drill` 的 bundle 模式（含 pre/post cutover dry-run）
-1. 在 `run_policy` 中启用 `master-switch` 可选 gate 并执行 fast changed-only
+1. Direct execution of `run_work_tracking_master_switch_drill` (forward + rollback)
+1. Execution of `run_work_tracking_master_switch_drill` in bundle mode (with pre/post cutover dry-run)
+1. Enable `master-switch` optional gate in `run_policy` and execute fast changed-only
 
 ---
 
-## 执行命令与结果
+## Execution Commands and Results
 
-### 1 直接 live 演练
+### 1 Direct Live Drill
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -31,9 +31,9 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
   --output-json var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json
 ```
 
-结果：`status=pass`, `failed=0`, `step_count=6`
+Result: `status=pass`, `failed=0`, `step_count=6`
 
-### 2 bundle live 演练（含 pre/post cutover）
+### 2 Bundle Live Drill (With Pre/Post Cutover)
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -47,9 +47,9 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
   --output-json var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json
 ```
 
-结果：`status=pass`, `failed=0`, `step_count=8`
+Result: `status=pass`, `failed=0`, `step_count=8`
 
-### 3 policy gate 联动验证
+### 3 Policy Gate Integration Verification
 
 ```powershell
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH='true'
@@ -66,9 +66,9 @@ $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON='var/artifacts/wor
 python -m scripts.run.run_policy --mode fast --changed-only
 ```
 
-结果：`run_policy` 通过，且 `master-switch` gate 执行结果为 `pass`
+Result: `run_policy` passed, and `master-switch` gate execution result was `pass`
 
-### 4 W3 批次 live bundle 复验（2026-03-20）
+### 4 W3 Batch Live Bundle Re-verification (2026-03-20)
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -86,11 +86,11 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
   --artifact-dir var/artifacts/work_tracking/master_switch_drill/runs/live_w3
 ```
 
-结果：`status=pass`, `failed=0`, `step_count=8`
+Result: `status=pass`, `failed=0`, `step_count=8`
 
 ---
 
-## 产物位置
+## Artifact Locations
 
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
@@ -109,19 +109,19 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 ---
 
-## 关键观察
+## Key Observations
 
-1. `youtrack` 与 `gitlab` 均达到 `ready=yes`，主控与适配器凭据就绪。
-1. forward/rollback 双向 `dual_track_reconcile` 均为 `drift_count=0`。
-1. `state_mirror` dry-run 未产生失败动作（`failed_actions=0`）。
-1. policy 门禁可稳定触发 `master-switch` gate，并在 fast 模式通过。
+1. Both `youtrack` and `gitlab` reached `ready=yes`; master controller and adapter credentials are ready.
+1. Forward/rollback bidirectional `dual_track_reconcile` both show `drift_count=0`.
+1. `state_mirror` dry-run produced no failed actions (`failed_actions=0`).
+1. Policy gate can stably trigger the `master-switch` gate and pass in fast mode.
 
 ---
 
-## 下一步
+## Next Steps
 
-1. 纳入 `control_plane_risk` 与 `high_risk_or_regression` 触发链路，
-   作为“问题触发时的一键验收”而不是周期性任务。
-1. 继续收敛执行入口：优先通过 `run_problem_triggered_acceptance` 调度，
-   直接运行单脚本仅保留为迁移期兼容路径。
-1. 迁移窗口结束后，删除文档中已标注废弃的手工拼接命令示例。
+1. Incorporate into `control_plane_risk` and `high_risk_or_regression` trigger pipelines
+   as "one-click acceptance on problem trigger" rather than periodic tasks.
+1. Continue converging execution entry points: prefer scheduling through `run_problem_triggered_acceptance`;
+   direct single-script execution retained only as a migration-period compatibility path.
+1. After the migration window closes, delete manually assembled command examples marked as deprecated in documents.

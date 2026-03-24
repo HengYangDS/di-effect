@@ -1,21 +1,21 @@
-# 蓝图权威链路与历史证据入口映射
+# Blueprint Authority Chain and Historical Evidence Entry Map
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-21
+Last Updated: 2026-03-21
 
-## 目的
+## Purpose
 
-解决蓝图目录“哪些文档定义当前执行、哪些文档只是历史证据”的混用问题。
+Resolve the conflation problem in the blueprint directory of "which documents define current execution and which are merely historical evidence."
 
-本文件定义统一入口规则，防止执行再次被历史阶段文档带偏。
+This file defines unified entry rules to prevent execution from being derailed by historical phase documents again.
 
 ---
 
-## 当前权威链路（执行依据）
+## Current Authority Chain (Execution Basis)
 
-以下文档属于当前可执行权威链路：
+The following documents belong to the current executable authority chain:
 
 1. `bp-001-current-state-full-picture-plain-language.md`
 1. `bp-002-target-end-state-perfect-design.md`
@@ -27,15 +27,15 @@
 1. `bp-020-blueprint-authority-and-historical-entry-map.md`
 1. `bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`
 
-当前执行默认入口：
+Current execution default entry point:
 
 1. `python -m scripts.run.run_problem_triggered_acceptance --trigger <type>`
 
 ---
 
-## 历史证据链路（只读参考）
+## Historical Evidence Chain (Read-Only Reference)
 
-以下文档保留为历史证据，不作为新任务输入：
+The following documents are retained as historical evidence and are not used as new task inputs:
 
 1. `bp-007-w0-baseline-freeze-conflict-matrix.md`
 1. `bp-009-p2-p3-stability-window-and-doc-governance-playbook.md`
@@ -51,20 +51,20 @@
 
 ---
 
-## 冲突裁决规则
+## Conflict Resolution Rules
 
-当文档之间出现冲突时，按以下优先级裁决：
+When conflicts arise between documents, resolve by the following priority:
 
-1. `15`（终局冻结）优先于所有阶段文档。
-1. `07`（当前执行状态）优先于历史证据文档。
-1. `21`（触发入口与 handoff 契约）优先于旧阶段命令示例。
-1. 历史证据链路只提供“当时做了什么”，不定义“现在应做什么”。
+1. `15` (end-state freeze) takes precedence over all phase documents.
+1. `07` (current execution status) takes precedence over historical evidence documents.
+1. `21` (trigger entry and handoff contract) takes precedence over old phase command examples.
+1. The historical evidence chain only provides "what was done at the time"; it does not define "what should be done now."
 
 ---
 
-## 维护约束
+## Maintenance Constraints
 
-1. 新增蓝图文档必须显式归类为“权威链路”或“历史证据链路”。
-1. 不允许新增“未归类”文档进入蓝图索引。
-1. 若历史证据与当前权威冲突，只更新权威文档，不反向修改历史事实记录。
-1. 不得把周/月节奏型目标重新引入权威链路。
+1. New blueprint documents must be explicitly classified as "authority chain" or "historical evidence chain."
+1. Adding "unclassified" documents to the blueprint index is not allowed.
+1. If historical evidence conflicts with current authority, only update the authoritative document; do not reverse-modify historical fact records.
+1. Reintroducing weekly/monthly cadence targets into the authority chain is forbidden.

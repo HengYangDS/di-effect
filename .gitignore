@@ -27,6 +27,8 @@ __pypackages__/
 build/
 dist/
 docs/_build/
+docs/_generated/
+docs/api/_autosummary/
 
 # ==============================================================================
 # Root Artifact Drift (non-canonical; cleanup with scripts/maintenance/clean_artifacts.py)
@@ -101,4 +103,3 @@ tools/datahub/.datahub/
 
 /.github/workflows/ci.yml
 /.gitlab-ci.yml
-nul

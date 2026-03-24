@@ -1,88 +1,88 @@
-# P6 文档治理：planning/02 主题裁剪路线图
+# P6 Document Governance: planning/02 Theme Pruning Roadmap
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-19
+Last Updated: 2026-03-19
 
-## 目标
+## Goal
 
-1. 把 `docs/planning/02` 从“混合历史与现行叙事”收敛到“可执行入口 + 历史归档边界”。
-1. 保留迁移追溯价值，但避免历史术语被误读为当前控制面真相。
-
----
-
-## 裁剪原则
-
-1. 一主题一权威入口：同主题仅保留一个当前操作入口，其他文档转历史说明或归档。
-1. 历史语义显式标注：凡包含 legacy runtime 术语，必须有 `Canonical Override` 与历史说明。
-1. 渐进式删除：先标注再下沉 archive，避免一次性删除导致知识断层。
+1. Converge `docs/planning/02` from "mixed historical and current narrative" to "executable entry points + historical archive boundary."
+1. Preserve migration traceability value while preventing historical terminology from being misread as current control-plane truth.
 
 ---
 
-## 第一批分组（已完成基线标注）
+## Pruning Principles
+
+1. One topic, one authoritative entry: only one current operational entry is retained per topic; other documents become historical notes or archives.
+1. Explicit historical semantic marking: any document containing legacy runtime terminology must have a `Canonical Override` and historical note.
+1. Progressive deletion: mark first, then sink to archive; avoid knowledge gaps from one-time deletion.
+
+---
+
+## First Batch Grouping (Baseline Marking Completed)
 
 1. `04-enterprise-agentic-full-picture-blueprint.md`
 1. `07-enterprise-agentic-master-execution-plan.md`
 1. `10-authority-lock-gitlab-single-master-plan.md`
 1. `13-information-architecture-canonicalization-plan.md`
 
-这四份文档已统一补齐：
+These four documents have been uniformly supplemented with:
 
-1. `Canonical Override` 段落。
-1. “legacy runtime 术语仅历史残留”的显式说明。
-
----
-
-## 第二批动作（已执行）
-
-1. 主题映射：
-   - `07` 从历史总览正文下沉为 archive
-   - `04/10/13` 收敛为 archive
-   - `planning/02` 仅保留最终索引入口和归档映射
-1. 结构收敛：
-   - 每份文档顶部统一增加 `Current Authority` 指针，指向蓝图对应章节
-   - 统一补“退出条件”：何时可从 `planning/02` 下沉到 archive
-1. 归档窗口：
-   - 当同主题已在蓝图目录具备完整 runbook + evidence 后，将 `planning/02` 对应文档标为 `Archive Candidate`
+1. `Canonical Override` paragraphs.
+1. Explicit notes that "legacy runtime terminology is historical residual only."
 
 ---
 
-## 1 第二批执行快照（2026-03-19）
+## Second Batch Actions (Executed)
 
-已完成：
-
-1. `planning/02` 的 `04/07/10/13` 四份文档均已补齐 `Current Authority` 顶部指针。
-1. 四份文档均已补齐 `Archive Candidate` 元数据与退出条件段落。
-1. `docs/planning/cutover/README.md` 已新增 Wave-2 映射表并更新为四份 `Archived (Finalized)` 口径。
-1. 已新增归档候选执行清单：
-   `bp-015-p6-legacy-archive-candidate-queue.md`，用于批次化执行与回滚。
-1. 已完成首轮 archive apply：
-   `04/10/13` 正文下沉到 `docs/planning/ecosystem/archive/`，
-   `planning/02` 在该批次曾短暂保留 pointer 文档用于过渡。
-1. 已完成第二轮 archive apply：
-   `07` 正文下沉到 `docs/planning/ecosystem/archive/`，
-   `planning/02` 在该批次同步改为 pointer 文档用于过渡。
-1. 已完成第三轮 cleanup：
-   `planning/02` 的 `04/07/10/13` pointer 文档已直接移除，
-   活跃入口统一改为蓝图权威文档与 `00/02_ARCHIVE` 归档文档。
-
-持续事项：
-
-1. 蓝图 runbook/evidence 持续复核并将归档映射收敛到长期稳定状态。
-1. `planning/02` 后续新增主题默认直接走“无 pointer 观察期”路径，除非有显式风险豁免。
+1. Topic mapping:
+   - `07` sunk from historical overview body to archive
+   - `04/10/13` converged to archive
+   - `planning/02` retains only the final index entry and archive mapping
+1. Structural convergence:
+   - Each document uniformly received a `Current Authority` pointer at the top, pointing to the corresponding blueprint section
+   - Uniformly added "exit conditions": when the document can be sunk from `planning/02` to archive
+1. Archive window:
+   - When the same topic has a complete runbook + evidence in the blueprint directory, the corresponding `planning/02` document is marked as `Archive Candidate`
 
 ---
 
-## 验收标准
+## 1 Second Batch Execution Snapshot (2026-03-19)
 
-1. `planning/02` 目录不存在未标注历史属性的 legacy runtime 术语文档。
-1. `run_doc_checks_fast` 与 `run_policy --mode fast --changed-only` 全绿。
-1. 每批裁剪都有变更记录与回滚路径。
+Completed:
+
+1. All four `planning/02` documents (`04/07/10/13`) received `Current Authority` top pointers.
+1. All four documents received `Archive Candidate` metadata and exit condition paragraphs.
+1. `docs/planning/cutover/README.md` received a new Wave-2 mapping table and was updated to four `Archived (Finalized)` entries.
+1. New archive candidate execution checklist added:
+   `bp-015-p6-legacy-archive-candidate-queue.md`, for batch execution and rollback.
+1. First round archive apply completed:
+   `04/10/13` body sunk to `docs/planning/ecosystem/archive/`;
+   `planning/02` briefly retained pointer documents for transition in this batch.
+1. Second round archive apply completed:
+   `07` body sunk to `docs/planning/ecosystem/archive/`;
+   `planning/02` simultaneously converted to pointer documents for transition in this batch.
+1. Third round cleanup completed:
+   `planning/02` pointer documents for `04/07/10/13` directly removed;
+   active entry points unified to blueprint authoritative documents and `00/02_ARCHIVE` archive documents.
+
+Ongoing items:
+
+1. Blueprint runbook/evidence continues to be reviewed and archive mapping converged to long-term stable state.
+1. New topics added to `planning/02` going forward default to the "no pointer observation period" path unless there is an explicit risk exemption.
 
 ---
 
-## 回滚策略
+## Acceptance Criteria
 
-1. 文档治理仅做增量修改，按批次回滚。
-1. 若出现引用断裂，优先恢复入口索引，不回滚已通过门禁的治理说明。
+1. The `planning/02` directory contains no legacy runtime terminology documents without historical attribution.
+1. `run_doc_checks_fast` and `run_policy --mode fast --changed-only` all green.
+1. Each pruning batch has a change record and rollback path.
+
+---
+
+## Rollback Strategy
+
+1. Document governance makes only incremental changes; rollback by batch.
+1. If reference breakage occurs, prioritize restoring the entry index; do not roll back governance notes that have already passed gates.

@@ -1,25 +1,25 @@
-# P4 Ops-Cycle Live 验证
+# P4 Ops-Cycle Live Verification
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-19
+Last Updated: 2026-03-19
 
-## 目标
+## Goal
 
-验证统一运维编排器 `run_work_tracking_ops_cycle` 在真实本地环境中可稳定联通：
+Verify that the unified operations orchestrator `run_work_tracking_ops_cycle` can stably connect in a real local environment:
 
-1. `reconcile`（命令参数为 `--run-daily-reconcile`）
+1. `reconcile` (command parameter: `--run-daily-reconcile`)
 1. `stability_window`
 1. `master_switch_snapshot`
 
-并验证 `run_policy` 的可选 `ops-cycle gate` 可直接触发同一链路。
+And verify that `run_policy`'s optional `ops-cycle gate` can directly trigger the same pipeline.
 
 ---
 
-## 直接运行（live）
+## Direct Execution (Live)
 
-执行命令（节选）：
+Execution command (excerpt):
 
 ```powershell
 python -m scripts.run.run_work_tracking_ops_cycle `
@@ -37,13 +37,13 @@ python -m scripts.run.run_work_tracking_ops_cycle `
   --output-json var/artifacts/work_tracking/ops_cycle/live.json
 ```
 
-结果：
+Result:
 
 1. `status=pass`
 1. `step_count=3`
 1. `failed_count=0`
 
-证据：
+Evidence:
 
 1. `var/artifacts/work_tracking/ops_cycle/live.json`
 1. `var/artifacts/work_tracking/ops_cycle/archive/ops_cycle.ops_cycle_live_20260319.json`
@@ -51,20 +51,20 @@ python -m scripts.run.run_work_tracking_ops_cycle `
 
 ---
 
-## Policy Gate 联动（live）
+## Policy Gate Integration (Live)
 
-设置 `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true` 后执行：
+After setting `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true`, execute:
 
 ```powershell
 python -m scripts.run.run_policy --mode fast --changed-only
 ```
 
-结果：
+Result:
 
-1. `Run work-tracking ops cycle` 步骤执行成功
-1. policy 总体通过（`Policy gates completed successfully`）
+1. `Run work-tracking ops cycle` step executed successfully
+1. Policy overall passed (`Policy gates completed successfully`)
 
-证据：
+Evidence:
 
 1. `var/artifacts/work_tracking/ops_cycle/policy.live.json`
 1. `var/artifacts/work_tracking/ops_cycle/archive/policy.live/ops_cycle.20260319_032416.json`
@@ -72,7 +72,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 ---
 
-## 结论
+## Conclusion
 
-`ops-cycle` 已完成“脚本入口 + 策略入口 + 证据归档”三位一体验证，可直接接入
-问题触发与风险触发执行链路。
+`ops-cycle` has completed "script entry + policy entry + evidence archival" trinity verification and can be directly integrated into
+problem-triggered and risk-triggered execution pipelines.

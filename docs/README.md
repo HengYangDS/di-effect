@@ -203,10 +203,3 @@ Contribution workflow:
 
 See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.
 
----
-
-## External Resources
-
-- Repository: [GitHub/GitLab URL]
-- Issue tracker: [Issues URL]
-- Discussion: [Link to discussion forum/slack]

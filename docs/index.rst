@@ -29,6 +29,10 @@ Quick Start Paths
    README
    onboarding/getting-started
    onboarding/contributing
+   onboarding/how-to-read
+   onboarding/doc-structure
+   onboarding/guidelines-overview
+   onboarding/rules-overview
 
 .. toctree::
    :maxdepth: 2

@@ -1,27 +1,27 @@
-# P4 主控回切巡检归档 Runbook
+# P4 Master Controller Switch Inspection Archive Runbook
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-19
+Last Updated: 2026-03-19
 
-## 目的
+## Purpose
 
-把 `master-switch drill` 从一次性演练升级为可触发运行、可追溯的巡检链路。
+Upgrade `master-switch drill` from a one-time exercise to a triggerable, traceable inspection pipeline.
 
-新增脚本：
+New script:
 
 - `python -m scripts.run.run_work_tracking_master_switch_snapshot`
 
-该脚本执行一次 `run_work_tracking_master_switch_drill`，并自动写三类产物：
+This script executes one `run_work_tracking_master_switch_drill` and automatically writes three types of artifacts:
 
-1. 归档报告（按 `run_id` 命名）
-1. latest 稳定路径
-1. append-only NDJSON 历史索引
+1. Archive report (named by `run_id`)
+1. Latest stable path
+1. Append-only NDJSON historical index
 
 ---
 
-## 标准命令
+## Standard Command
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_snapshot `
@@ -37,29 +37,29 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
 
 ---
 
-## 产物路径
+## Artifact Paths
 
-默认路径：
+Default paths:
 
-1. archive：`var/artifacts/work_tracking/master_switch_drill/archive/master_switch_drill.<run_id>.json`
-1. latest：`var/artifacts/work_tracking/master_switch_drill/latest.json`
-1. index：`var/artifacts/work_tracking/master_switch_drill/index.ndjson`
-1. 每次执行的子步骤产物目录：`var/artifacts/work_tracking/master_switch_drill/runs/<run_id>/`
-
----
-
-## 判定规则
-
-读取 index 最近一条：
-
-1. `status=pass` 且 `failed_count=0`：通过
-1. `status=pass_with_drift`：可继续观察，但不得进入严格切换窗口
-1. `status=blocked` 或 `failed_count>0`：阻断，进入回归修复
+1. Archive: `var/artifacts/work_tracking/master_switch_drill/archive/master_switch_drill.<run_id>.json`
+1. Latest: `var/artifacts/work_tracking/master_switch_drill/latest.json`
+1. Index: `var/artifacts/work_tracking/master_switch_drill/index.ndjson`
+1. Per-execution sub-step artifact directory: `var/artifacts/work_tracking/master_switch_drill/runs/<run_id>/`
 
 ---
 
-## 与现有流程关系
+## Determination Rules
 
-1. 该脚本是 `run_work_tracking_master_switch_drill` 的归档封装，不替代其能力。
-1. 可作为触发式作业入口，也可作为 release/cutover 前预检入口。
-1. 可与稳定窗口策略联动：先看 snapshot 阈值达成，再看 reconcile/stability gate。
+Read the most recent entry from the index:
+
+1. `status=pass` and `failed_count=0`: passed
+1. `status=pass_with_drift`: can continue observing, but must not enter strict switch window
+1. `status=blocked` or `failed_count>0`: blocked, enter regression fix
+
+---
+
+## Relationship with Existing Processes
+
+1. This script is an archival wrapper around `run_work_tracking_master_switch_drill`; it does not replace its capabilities.
+1. Can serve as a triggered job entry point or as a pre-check entry point before release/cutover.
+1. Can be linked with stability window policy: first check snapshot threshold achievement, then check reconcile/stability gate.

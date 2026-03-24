@@ -29,7 +29,7 @@ myst_heading_anchors = 6
 myst_heading_slug_func = 'myst_parser.mdit_to_docutils.base.default_slugify'
 
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', '_meta', 'Thumbs.db', '.DS_Store']
 
 source_suffix = {
     '.rst': 'restructuredtext',
@@ -47,6 +47,7 @@ suppress_warnings = [
     'toc.not_included',
     'myst.xref_missing',
     'myst.unknown',
+    'autosummary',
 ]
 linkcheck_report_timeouts_as_broken = True
 linkcheck_ignore = [
