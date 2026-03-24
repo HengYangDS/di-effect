@@ -27,6 +27,10 @@ def test_is_extension_allowed_respects_root_allowed_files():
 def test_is_extension_allowed_prefixes():
     assert format_selection.is_extension_allowed('.config/tools/tool.yaml', '.yaml') is True
     assert (
+        format_selection.is_extension_allowed('openspec/changes/demo/.openspec.yaml', '.yaml')
+        is True
+    )
+    assert (
         format_selection.is_extension_allowed(
             'skills/di-effect-feature-delivery/agents/openai.yaml', '.yaml'
         )
@@ -50,6 +54,7 @@ def test_is_json_allowed_file_and_prefix():
 
 def test_is_tool_bound_prefix():
     assert format_selection.is_tool_bound_prefix('.config/ci/tool.yaml') is True
+    assert format_selection.is_tool_bound_prefix('openspec/config.yaml') is True
     assert format_selection.is_tool_bound_prefix('docs/ci/tool.yaml') is False
 
 

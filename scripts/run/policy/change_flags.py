@@ -10,6 +10,8 @@ from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.inventory import is_cli_script
+from di_effect_tooling.docs.paths import is_ssot_doc_path
+from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout import CORE_PACKAGE
@@ -19,7 +21,6 @@ from di_effect_tooling.repo.layout import EXAMPLES_DIRNAME
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.layout import SCRIPTS_DIRNAME
 from di_effect_tooling.repo.layout import TOOLS_DIRNAME
-from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
 from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
 
@@ -71,7 +72,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         ),
         'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
         'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
-        'docs_ssot': _has_prefix(normalized, [f'{DOCS_DIRNAME}/architecture/', f'{DOCS_DIRNAME}/guides/', f'{DOCS_DIRNAME}/adr/', f'{DOCS_DIRNAME}/dec/', f'{DOCS_DIRNAME}/planning/']),
+        'docs_ssot': any(is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME) for path in normalized),
         'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/planning/']),
         'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
         'ide_config': _has_prefix(normalized, ['.config/ide/'])
@@ -88,11 +89,13 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'markdown': _has_suffix(normalized, ['.md']),
         'resources': _has_prefix(normalized, ['resources/']),
         'docs_ssot_md': any(
-            path.startswith(f'{DOCS_DIRNAME}/') and path.endswith('.md') and not path.startswith(f'{DOCS_DIRNAME}/research/') for path in normalized
+            is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
+            and path.endswith('.md')
+            and not path.startswith(f'{DOCS_DIRNAME}/research/')
+            for path in normalized
         ),
         'docs_ssot_adr': any(
-            path.startswith(f'{DOCS_DIRNAME}/adr/') and path.endswith('.md')
-            for path in normalized
+            path.startswith(f'{DOCS_DIRNAME}/adr/') and path.endswith('.md') for path in normalized
         ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
@@ -134,7 +137,11 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'governance_reporting': any(
             path.startswith(
                 (
-                    'docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/',
+                    'docs/architecture/',
+                    'docs/guides/',
+                    'docs/adr/',
+                    'docs/dec/',
+                    'docs/planning/',
                     'scripts/checks/check_section_governance.py',
                     'scripts/generate/generate_governance_mapping.py',
                     'scripts/maintenance/generate_governance_scorecard.py',

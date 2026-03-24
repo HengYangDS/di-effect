@@ -13,6 +13,7 @@ from typing import Optional
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.paths import is_ssot_doc_path
 
 # ============================================================================
 # Config
@@ -95,8 +96,7 @@ def _collect_ssot_shadow_signals(root: Path) -> List[Dict[str, object]]:
         if name in SSOT_SHADOW_DOC_EXCLUDE:
             continue
         title_key = _markdown_primary_heading_key(path)
-        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
-        if rel.startswith(_SSOT_DOMAIN_PREFIXES):
+        if is_ssot_doc_path(rel):
             ssot[name].append(rel)
             if title_key:
                 ssot_titles[title_key].append(rel)

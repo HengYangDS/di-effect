@@ -40,6 +40,18 @@ LEGACY_PATH_PATTERNS = (
         re.compile(r'openspec/specs/active(?=/|`|\s|[),.;:!?]|$)'),
     ),
     (
+        'openspec/specs/archive/',
+        re.compile(r'openspec/specs/archive(?=/|`|\s|[),.;:!?]|$)'),
+    ),
+    (
+        'openspec/decisions/active/',
+        re.compile(r'openspec/decisions/active(?=/|`|\s|[),.;:!?]|$)'),
+    ),
+    (
+        'openspec/decisions/archive/',
+        re.compile(r'openspec/decisions/archive(?=/|`|\s|[),.;:!?]|$)'),
+    ),
+    (
         'openspec/changes/archive/YYYY-MM/',
         re.compile(r'openspec/changes/archive/\d{4}-\d{2}(?=/|`|\s|[),.;:!?]|$)'),
     ),
@@ -91,23 +103,9 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
             for marker, pattern in LEGACY_PATH_PATTERNS:
                 if pattern.search(line) is None:
                     continue
-                if _is_historical_marker(rel, marker):
-                    continue
                 issues.append("{0}:{1} contains legacy marker '{2}'".format(rel, idx, marker))
     issues.extend(_collect_noncanonical_archive_structure_issues(root))
     return issues
-
-
-def _is_historical_marker(rel_path: str, marker: str) -> bool:
-    """Return whether one legacy marker is tolerated in a historical archive path."""
-    if marker not in (
-        'openspec/changes/active/',
-        'openspec/specs/active/',
-        'openspec/changes/archive/YYYY-MM/',
-    ):
-        return False
-    normalized = '/' + str(rel_path or '').strip('/')
-    return '/archive/' in normalized
 
 
 def _collect_noncanonical_archive_structure_issues(root: Path) -> List[str]:

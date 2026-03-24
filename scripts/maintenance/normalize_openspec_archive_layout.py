@@ -21,8 +21,10 @@ from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 from di_effect_tooling.repo.openspec_archive_layout import apply_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_layout import collect_archive_bucket_dirs
 from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_archive_redirect_files
+from di_effect_tooling.repo.openspec_archive_layout import plan_archive_reference_sync
 from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_tasks_sync
+from di_effect_tooling.repo.openspec_archive_layout import plan_noncanonical_archive_renames
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -78,9 +80,19 @@ def _run(args: SimpleNamespace) -> int:
     archive_root = root / OPENSPEC_ARCHIVE_ROOT
     plans, skipped = plan_legacy_archive_normalization(archive_root)
     task_plans = plan_legacy_archive_tasks_sync(archive_root)
+    reference_plans = plan_archive_reference_sync(archive_root)
     redirect_paths = collect_legacy_archive_redirect_files(archive_root)
     bucket_dirs = collect_archive_bucket_dirs(archive_root)
-    if not plans and not skipped and not task_plans and not redirect_paths and not bucket_dirs:
+    rename_plans = plan_noncanonical_archive_renames(archive_root)
+    if (
+        not plans
+        and not skipped
+        and not task_plans
+        and not reference_plans
+        and not redirect_paths
+        and not bucket_dirs
+        and not rename_plans
+    ):
         emit_line('OpenSpec archive layout is fully canonical.')
         return 0
     if bool(getattr(args, 'check', False)):
@@ -88,11 +100,30 @@ def _run(args: SimpleNamespace) -> int:
         for plan in plans:
             emit_line('- MIGRATE {0} -> {1}'.format(plan['source'], plan['proposal_path']))
         for plan in task_plans:
-            emit_line('- MATERIALIZE {0}'.format(plan['tasks_path']))
+            action = 'SYNC_STATUS' if plan.get('mode') == 'sync-status' else 'MATERIALIZE'
+            emit_line('- {0} {1}'.format(action, plan['tasks_path']))
+        for plan in reference_plans:
+            emit_line('- REWRITE {0}'.format(plan['path']))
         for path in redirect_paths:
             emit_line('- REMOVE {0}'.format(path.as_posix()))
         for bucket in bucket_dirs:
             emit_line('- RMDIR {0}'.format(bucket.as_posix()))
+        for plan in rename_plans:
+            if plan.get('mode') == 'rename':
+                emit_line('- RENAME {0} -> {1}'.format(plan['source_dir'], plan['target_dir']))
+                continue
+            if plan.get('mode') == 'target-exists':
+                emit_line(
+                    '- SKIP {0} -> {1} (target_exists)'.format(
+                        plan['source_dir'], plan['target_dir']
+                    )
+                )
+                continue
+            emit_line(
+                '- RENAME {0} -> openspec/changes/archive/<YYYY-MM-DD-slug>/'.format(
+                    plan['source_dir']
+                )
+            )
         for issue in skipped:
             emit_line('- {0}'.format(issue))
         return 1
@@ -106,11 +137,30 @@ def _run(args: SimpleNamespace) -> int:
                 )
             )
         for plan in task_plans:
-            emit_line('- MATERIALIZE {0}'.format(plan['tasks_path']))
+            action = 'SYNC_STATUS' if plan.get('mode') == 'sync-status' else 'MATERIALIZE'
+            emit_line('- {0} {1}'.format(action, plan['tasks_path']))
+        for plan in reference_plans:
+            emit_line('- REWRITE {0}'.format(plan['path']))
         for path in redirect_paths:
             emit_line('- REMOVE {0}'.format(path.as_posix()))
         for bucket in bucket_dirs:
             emit_line('- RMDIR {0}'.format(bucket.as_posix()))
+        for plan in rename_plans:
+            if plan.get('mode') == 'rename':
+                emit_line('- RENAME {0} -> {1}'.format(plan['source_dir'], plan['target_dir']))
+                continue
+            if plan.get('mode') == 'target-exists':
+                emit_line(
+                    '- SKIP {0} -> {1} (target_exists)'.format(
+                        plan['source_dir'], plan['target_dir']
+                    )
+                )
+                continue
+            emit_line(
+                '- RENAME {0} -> openspec/changes/archive/<YYYY-MM-DD-slug>/'.format(
+                    plan['source_dir']
+                )
+            )
         for issue in skipped:
             emit_line('- {0}'.format(issue))
         return 0

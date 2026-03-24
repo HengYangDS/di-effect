@@ -136,9 +136,7 @@ def _layout_issue(path: str) -> Optional[str]:
     if len(parts) == 3 and name in OPEN_SPEC_CONTROL_NAMES:
         return None
     if path.startswith('openspec/specs/'):
-        if len(parts) == 4 and parts[2] not in ('archive',) and name == 'spec.md':
-            return None
-        if _is_archive_path(path):
+        if len(parts) == 4 and name == 'spec.md' and parts[2] != 'archive':
             return None
         return (
             f'{path}: invalid spec location. '

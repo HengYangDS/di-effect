@@ -439,6 +439,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'markdown',
         'ci_templates',
     ]
+    assert by_label['Check OpenSpec archive layout']['requires'] == []
     assert by_label['Check layered defaults']['requires'] == ['scripts', 'config']
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
@@ -458,6 +459,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check ty baseline policy']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline report']['requires'] == ['ty_baseline']
     assert by_label['Generate ty baseline debt wave plan']['requires'] == ['ty_baseline']
+    assert by_label['Check design doc counts']['modes'] == ['full', 'scheduled']
     assert by_label['Check quality tooling inventory']['requires'] == ['quality_inventory']
     assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
     assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
@@ -809,6 +811,53 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
     )
 
 
+def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
+    guide = tmp_path / 'docs' / 'guides' / 'reference' / 'spec-workflow.md'
+    dec = tmp_path / 'docs' / 'dec' / 'dec-001-open-spec-governance.md'
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    dec.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('# guide\n', encoding='utf-8')
+    dec.write_text('# dec\n', encoding='utf-8')
+    changed_files = [
+        'docs/guides/reference/spec-workflow.md',
+        'docs/dec/dec-001-open-spec-governance.md',
+    ]
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    doc_naming_step = by_label['Check doc naming']
+    doc_registry_step = by_label['Check doc registry']
+
+    assert doc_naming_step['command'][:4] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_naming.py',
+        '--root',
+        'docs',
+    ]
+    assert doc_naming_step['command'][4:] == changed_files
+    assert doc_registry_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_registry.py',
+        *changed_files,
+    ]
+
+
 def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):
     baseline = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
     baseline.parent.mkdir(parents=True, exist_ok=True)
@@ -935,6 +984,13 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
     assert openspec_artifact_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_openspec_artifact_paths.py',
+    ]
+    openspec_archive_step = by_label['Check OpenSpec archive layout']
+    assert openspec_archive_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.maintenance.normalize_openspec_archive_layout',
+        '--check',
     ]
 
 

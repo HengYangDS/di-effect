@@ -14,37 +14,37 @@ from scripts.checks import check_non_semantic_naming as module
 
 
 def test_collect_issues_flags_non_semantic_token_in_filename(tmp_path: Path):
-    target = tmp_path / 'openspec' / 'changes' / '2026-03-19-planning02-archive-note.md'
+    target = tmp_path / 'scripts' / 'planning02-helper.py'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('id: CHG-20260319-planning-archive-note\n', encoding='utf-8')
+    target.write_text('print("demo")\n', encoding='utf-8')
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
-        targets=('openspec/changes/2026-03-19-planning02-archive-note.md',),
+        targets=('scripts/planning02-helper.py',),
     )
     assert len(issues) == 1
     assert 'file name' in issues[0]
     assert 'planning02' in issues[0].lower()
 
 
-def test_collect_issues_flags_non_semantic_token_in_change_id(tmp_path: Path):
-    target = tmp_path / 'openspec' / 'changes' / '2026-03-19-planning-archive-note.md'
+def test_collect_issues_flags_non_semantic_token_in_change_folder_name(tmp_path: Path):
+    target = tmp_path / 'openspec' / 'changes' / 'cutover-p5-p6-rollout' / 'proposal.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('id: CHG-20260319-cutover-p5-p6-rollout\n', encoding='utf-8')
+    target.write_text('# Proposal\n', encoding='utf-8')
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
-        targets=('openspec/changes/2026-03-19-planning-archive-note.md',),
+        targets=('openspec/changes/cutover-p5-p6-rollout/proposal.md',),
     )
     assert len(issues) == 1
-    assert 'change id' in issues[0]
+    assert 'change folder name' in issues[0]
     assert 'p5-p6' in issues[0].lower()
 
 
-def test_collect_issues_accepts_semantic_file_name_and_change_id(tmp_path: Path):
-    target = tmp_path / 'openspec' / 'changes' / '2026-03-19-planning-archive-note.md'
+def test_collect_issues_accepts_semantic_file_name_and_change_folder_name(tmp_path: Path):
+    target = tmp_path / 'openspec' / 'changes' / 'planning-archive-note' / 'proposal.md'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('id: CHG-20260319-planning-archive-note\n', encoding='utf-8')
+    target.write_text('# Proposal\n', encoding='utf-8')
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
-        targets=('openspec/changes/2026-03-19-planning-archive-note.md',),
+        targets=('openspec/changes/planning-archive-note/proposal.md',),
     )
     assert issues == []

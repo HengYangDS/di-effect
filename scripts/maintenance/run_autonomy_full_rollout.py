@@ -23,6 +23,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_FULL_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
@@ -56,7 +57,7 @@ _DEFAULTS = SimpleNamespace(
     profile=str(_PROFILE['defaults']['profile']),
     fail_fast=bool(_PROFILE['defaults']['fail_fast']),
     ci_emulators_mode=str(_PROFILE['defaults']['ci_emulators_mode']),
-    report_path=str(_PROFILE['defaults']['report_path']),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_FULL_ROLLOUT_REPORT_JSON),
     runtime_matrix_max_attempts=int(_PROFILE['defaults']['runtime_matrix_max_attempts']),
     runtime_matrix_retry_delay_seconds=float(
         _PROFILE['defaults']['runtime_matrix_retry_delay_seconds']

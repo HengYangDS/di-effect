@@ -144,9 +144,10 @@ def test_layout_issue_accepts_domain_spec():
     assert issue is None
 
 
-def test_layout_issue_accepts_archive():
+def test_layout_issue_rejects_spec_archive():
     issue = module._layout_issue('openspec/specs/archive/old/spec.md')  # noqa: SLF001
-    assert issue is None
+    assert issue is not None
+    assert 'invalid spec location' in issue
 
 
 def test_layout_issue_accepts_control_names():

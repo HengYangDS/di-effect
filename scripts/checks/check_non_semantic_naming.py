@@ -1,4 +1,4 @@
-"""Block non-semantic naming tokens in active governance identifiers."""
+"""Block non-semantic naming tokens in governed file names and change slugs."""
 
 # ============================================================================
 # Imports
@@ -13,7 +13,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -55,7 +54,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             'Usage: python -m scripts.checks.check_non_semantic_naming '
             '[--changed-only] [--base REF] [--head REF] [PATH ...]'
         )
-        emit_line('Check naming and change IDs for non-semantic tokens.')
+        emit_line('Check governed file names and OpenSpec change slugs for non-semantic tokens.')
         return args, 0
 
     index = 0
@@ -90,6 +89,28 @@ def _normalize_path(path: str) -> str:
     if rel.startswith('./'):
         return rel[2:]
     return rel
+
+
+def _change_scope_from_path(path: str) -> str:
+    """Return the canonical change directory for one repo-relative path.
+
+    Args:
+        path: Repo-relative path to inspect.
+
+    Returns:
+        str: Canonical change directory path, or an empty string outside change scope.
+    """
+    normalized = _normalize_path(path)
+    parts = normalized.split('/')
+    if len(parts) < 3 or parts[0] != 'openspec' or parts[1] != 'changes':
+        return ''
+    if parts[2] == 'archive':
+        if len(parts) < 4:
+            return ''
+        return '/'.join(parts[:4])
+    if parts[2] in {'README.md', 'template.md'}:
+        return ''
+    return '/'.join(parts[:3])
 
 
 def _iter_default_files(root: Path) -> Sequence[str]:
@@ -156,6 +177,7 @@ def _match_forbidden_token(text: str) -> Optional[str]:
 def _collect_issues(root: Path, *, targets: Sequence[str]) -> List[str]:
     """Collect non-semantic naming violations."""
     issues: List[str] = []
+    checked_scopes = set()
     for rel in sorted(set(targets)):
         path = root / rel
         if not path.exists() or not path.is_file():
@@ -165,26 +187,20 @@ def _collect_issues(root: Path, *, targets: Sequence[str]) -> List[str]:
         if token is not None:
             issues.append('{0}: forbidden non-semantic token "{1}" in file name'.format(rel, token))
 
-        if not (rel.startswith('openspec/changes/') and path.suffix.lower() == '.md'):
+        change_scope = _change_scope_from_path(rel)
+        if not change_scope or change_scope in checked_scopes:
             continue
-
-        text = read_text(path, encoding='utf-8-sig')
-        for line_no, line in enumerate(text.splitlines(), 1):
-            stripped = line.strip()
-            if not stripped.lower().startswith('id:'):
-                continue
-            id_value = stripped.split(':', 1)[1].strip()
-            token = _match_forbidden_token(id_value)
-            if token is None:
-                continue
-            issues.append(
-                '{0}:{1}: forbidden non-semantic token "{2}" in change id'.format(
-                    rel,
-                    line_no,
-                    token,
-                )
+        checked_scopes.add(change_scope)
+        slug = change_scope.rsplit('/', 1)[-1]
+        token = _match_forbidden_token(slug)
+        if token is None:
+            continue
+        issues.append(
+            '{0}/: forbidden non-semantic token "{1}" in change folder name'.format(
+                change_scope,
+                token,
             )
-            break
+        )
     return issues
 
 

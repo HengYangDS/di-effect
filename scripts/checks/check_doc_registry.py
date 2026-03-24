@@ -314,8 +314,31 @@ def _validate_coverage(
     return errors
 
 
+def _scoped_registry_entries(
+    entries: List[_RegistryEntry],
+    root: Path,
+    *,
+    paths: Optional[List[Path]],
+    repo: Path,
+) -> List[_RegistryEntry]:
+    """Return registry entries limited to the requested doc path scope.
+
+    When callers pass explicit files or directories, changed-only workflows
+    should validate the registry semantics for those targets instead of turning a
+    scoped check into a full-registry historical audit.
+    """
+    if not paths:
+        return entries
+    scoped_docs = resolve_doc_paths(root, paths=paths, repo_root=repo)
+    if not scoped_docs:
+        return []
+    scoped_rel_paths = {path.relative_to(root).as_posix() for path in scoped_docs}
+    return [entry for entry in entries if entry.path in scoped_rel_paths]
+
+
 def _run(args) -> int:
     """Execute the registry validation workflow."""
+    repo = repo_root()
     root = resolve_docs_root(args.root)
     registry = resolve_docs_root(args.registry)
     if not root.exists():
@@ -334,9 +357,10 @@ def _run(args) -> int:
         emit_line('Registry contains no entries.', file=sys.stderr)
         return 1
 
+    scoped_entries = _scoped_registry_entries(entries, root, paths=args.paths, repo=repo)
     errors = []
-    errors.extend(_validate_registry(entries, domain_map))
-    errors.extend(_validate_coverage(entries, root, paths=args.paths, repo=repo_root()))
+    errors.extend(_validate_registry(scoped_entries, domain_map))
+    errors.extend(_validate_coverage(scoped_entries, root, paths=args.paths, repo=repo))
 
     if errors:
         emit_line('REGISTRY validation errors:')

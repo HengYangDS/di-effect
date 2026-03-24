@@ -1,6 +1,5 @@
 """Tests for di_effect_tooling.docs.control_plane."""
 
-
 from pathlib import Path
 
 from di_effect_tooling.docs.control_plane import (
@@ -15,25 +14,27 @@ from di_effect_tooling.docs.control_plane import (
 )
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # load_toml_payload
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestLoadTomlPayload:
     def test_missing_file(self, tmp_path: Path) -> None:
-        result = load_toml_payload(tmp_path / "missing.toml")
+        result = load_toml_payload(tmp_path / 'missing.toml')
         assert result == {}
 
     def test_valid_toml(self, tmp_path: Path) -> None:
-        f = tmp_path / "test.toml"
+        f = tmp_path / 'test.toml'
         f.write_text('[meta]\nversion = 1\n', encoding='utf-8')
         result = load_toml_payload(f)
         assert result == {'meta': {'version': 1}}
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # iter_registry_documents
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestIterRegistryDocuments:
     def test_documents_key(self) -> None:
@@ -61,17 +62,18 @@ class TestIterRegistryDocuments:
         assert result == []
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # load_redirect_entries
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestLoadRedirectEntries:
     def test_missing_file(self, tmp_path: Path) -> None:
-        result = load_redirect_entries(tmp_path / "missing.toml")
+        result = load_redirect_entries(tmp_path / 'missing.toml')
         assert result == []
 
     def test_valid_redirects(self, tmp_path: Path) -> None:
-        f = tmp_path / "redirects.toml"
+        f = tmp_path / 'redirects.toml'
         f.write_text(
             '[[redirects]]\nfrom = "old/path.md"\nto = "new/path.md"\nmatch = "exact"\n'
             '[[redirects]]\nfrom = "docs/architecture/"\nto = "docs/"\nmatch = "prefix"\n',
@@ -84,7 +86,7 @@ class TestLoadRedirectEntries:
         assert result[1]['match'] == 'prefix'
 
     def test_invalid_match_filtered(self, tmp_path: Path) -> None:
-        f = tmp_path / "redirects.toml"
+        f = tmp_path / 'redirects.toml'
         f.write_text(
             '[[redirects]]\nfrom = "a"\nto = "b"\nmatch = "regex"\n',
             encoding='utf-8',
@@ -93,7 +95,7 @@ class TestLoadRedirectEntries:
         assert result == []
 
     def test_empty_from_filtered(self, tmp_path: Path) -> None:
-        f = tmp_path / "redirects.toml"
+        f = tmp_path / 'redirects.toml'
         f.write_text(
             '[[redirects]]\nfrom = ""\nto = "b"\nmatch = "exact"\n',
             encoding='utf-8',
@@ -102,73 +104,74 @@ class TestLoadRedirectEntries:
         assert result == []
 
     def test_non_dict_items_skipped(self, tmp_path: Path) -> None:
-        f = tmp_path / "redirects.toml"
+        f = tmp_path / 'redirects.toml'
         f.write_text('redirects = ["not_a_dict"]\n', encoding='utf-8')
         result = load_redirect_entries(f)
         assert result == []
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # resolve_redirect_target
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestResolveRedirectTarget:
     def test_no_redirects(self) -> None:
-        assert resolve_redirect_target("docs/a.md", []) == "docs/a.md"
+        assert resolve_redirect_target('docs/a.md', []) == 'docs/a.md'
 
     def test_exact_redirect(self) -> None:
         redirects = [{'from': 'old.md', 'to': 'new.md', 'match': 'exact'}]
-        assert resolve_redirect_target("old.md", redirects) == "new.md"
+        assert resolve_redirect_target('old.md', redirects) == 'new.md'
 
     def test_prefix_redirect(self) -> None:
         redirects = [{'from': 'docs/architecture/', 'to': 'docs/', 'match': 'prefix'}]
-        result = resolve_redirect_target("docs/architecture/core/readme.md", redirects)
-        assert result == "docs/core/readme.md"
+        result = resolve_redirect_target('docs/architecture/core/readme.md', redirects)
+        assert result == 'docs/core/readme.md'
 
     def test_anchor_preserved(self) -> None:
         redirects = [{'from': 'old.md', 'to': 'new.md', 'match': 'exact'}]
-        result = resolve_redirect_target("old.md#section", redirects)
-        assert result == "new.md#section"
+        result = resolve_redirect_target('old.md#section', redirects)
+        assert result == 'new.md#section'
 
     def test_no_match(self) -> None:
         redirects = [{'from': 'other.md', 'to': 'new.md', 'match': 'exact'}]
-        assert resolve_redirect_target("unrelated.md", redirects) == "unrelated.md"
+        assert resolve_redirect_target('unrelated.md', redirects) == 'unrelated.md'
 
     def test_chain_redirect(self) -> None:
         redirects = [
             {'from': 'a.md', 'to': 'b.md', 'match': 'exact'},
             {'from': 'b.md', 'to': 'c.md', 'match': 'exact'},
         ]
-        assert resolve_redirect_target("a.md", redirects) == "c.md"
+        assert resolve_redirect_target('a.md', redirects) == 'c.md'
 
     def test_max_hops(self) -> None:
         # Create a chain longer than 8 hops — should stop
-        redirects = [
-            {'from': f'{i}.md', 'to': f'{i + 1}.md', 'match': 'exact'}
-            for i in range(20)
-        ]
-        result = resolve_redirect_target("0.md", redirects)
+        redirects = [{'from': f'{i}.md', 'to': f'{i + 1}.md', 'match': 'exact'} for i in range(20)]
+        result = resolve_redirect_target('0.md', redirects)
         # Should stop at hop 8
-        assert result == "8.md"
+        assert result == '8.md'
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # resolve_repo_path
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestResolveRepoPath:
     def test_relative(self, tmp_path: Path) -> None:
-        result = resolve_repo_path(tmp_path, "docs/readme.md")
+        result = resolve_repo_path(tmp_path, 'docs/readme.md')
         assert result.is_absolute()
 
 
-# ---------------------------------------------------------------------------
+# ============================================================================
 # utc helpers
-# ---------------------------------------------------------------------------
+# ============================================================================
+
 
 class TestUtcHelpers:
     def test_utc_today_returns_date(self) -> None:
         from datetime import date
+
         assert isinstance(utc_today(), date)
 
     def test_utc_today_iso_format(self) -> None:

@@ -14,7 +14,7 @@ from scripts.run import run_quality_advisory_audits as module
 # ============================================================================
 
 
-def test_run_warn_only_keeps_archive_layout_findings_non_blocking(monkeypatch, tmp_path: Path):
+def test_run_warn_only_keeps_section_header_findings_non_blocking(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     coverage_json = tmp_path / 'coverage.json'
     coverage_json.write_text('{}', encoding='utf-8')
@@ -24,7 +24,7 @@ def test_run_warn_only_keeps_archive_layout_findings_non_blocking(monkeypatch, t
     def _fake_run(label, command, *, cwd):  # noqa: ANN001
         _ = cwd
         calls.append((label, list(command)))
-        if label == 'Advisory: OpenSpec archive layout':
+        if label == 'Advisory: root section headers':
             return 1
         return 0
 
@@ -36,7 +36,9 @@ def test_run_warn_only_keeps_archive_layout_findings_non_blocking(monkeypatch, t
     )
 
     assert exit_code == 0
-    section_call = next(command for label, command in calls if label == 'Advisory: root section headers')
+    section_call = next(
+        command for label, command in calls if label == 'Advisory: root section headers'
+    )
     assert section_call == [
         module.sys.executable,
         '-m',
@@ -46,25 +48,18 @@ def test_run_warn_only_keeps_archive_layout_findings_non_blocking(monkeypatch, t
         '--profile',
         'root-critical',
     ]
-    assert any(label == 'Advisory: OpenSpec archive layout' for label, _ in calls)
-    archive_call = next(command for label, command in calls if label == 'Advisory: OpenSpec archive layout')
-    assert archive_call == [
-        module.sys.executable,
-        '-m',
-        'scripts.maintenance.normalize_openspec_archive_layout',
-        '--check',
-    ]
+    assert not any(label == 'Advisory: OpenSpec archive layout' for label, _ in calls)
     assert any('warn-only enabled' in line for line in emitted)
 
 
-def test_run_strict_fail_blocks_on_archive_layout_findings(monkeypatch, tmp_path: Path):
+def test_run_strict_fail_blocks_on_section_header_findings(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     coverage_json = tmp_path / 'coverage.json'
     coverage_json.write_text('{}', encoding='utf-8')
 
     def _fake_run(label, command, *, cwd):  # noqa: ANN001
         _ = (command, cwd)
-        if label == 'Advisory: OpenSpec archive layout':
+        if label == 'Advisory: root section headers':
             return 1
         return 0
 

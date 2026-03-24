@@ -173,7 +173,7 @@ def _collect_markdown_targets(root: Path, changed_files: Optional[List[str]]) ->
 
 
 def _include_changes_md(policy_mode: str) -> bool:
-    """Return whether policy includes openspec/changes/*.md in markdown checks."""
+    """Return whether policy includes markdown within OpenSpec change folders."""
     return get_env_bool(
         POLICY_CHANGES_MD_ENV,
         default=policy_mode in ('full', 'scheduled'),

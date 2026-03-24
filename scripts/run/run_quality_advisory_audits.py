@@ -127,19 +127,6 @@ def _run(args: SimpleNamespace) -> int:
     if section_exit != 0:
         failures.append(('section_headers', section_exit))
 
-    openspec_archive_exit = run_labeled_command(
-        'Advisory: OpenSpec archive layout',
-        [
-            sys.executable,
-            '-m',
-            'scripts.maintenance.normalize_openspec_archive_layout',
-            '--check',
-        ],
-        cwd=root,
-    )
-    if openspec_archive_exit != 0:
-        failures.append(('openspec_archive_layout', openspec_archive_exit))
-
     if not failures:
         emit_line('Advisory quality audits passed.')
         return 0

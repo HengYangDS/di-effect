@@ -19,6 +19,9 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import is_ssot_doc_path
+from di_effect_tooling.docs.paths import resolve_docs_root
+from di_effect_tooling.docs.paths import resolve_ssot_roots
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.evidence.session import validate_evidence_options
@@ -30,6 +33,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DEFAULT_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import (
     DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
 )
@@ -825,13 +829,21 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     if docs_targets:
         mermaid_command.extend(docs_targets)
+    docs_root_value = DOC_REGISTRY_DEFAULT_ROOT
+    docs_root_path = resolve_docs_root(docs_root_value, repo_root=root)
     ssot_targets = [
-        path for path in markdown_targets_for_checks if path.startswith(f'{DOCS_DIRNAME}/')
+        path
+        for path in markdown_targets_for_checks
+        if is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
     ]
     if ssot_targets and not _should_inline_doc_targets(ssot_targets):
         emit_line('SSOT targets too long for inline args; scanning full tree.')
         ssot_targets = []
-    adr_targets = [path for path in ssot_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
+    ssot_scan_targets = list(ssot_targets)
+    if not ssot_scan_targets:
+        ssot_roots = resolve_ssot_roots(repo_root=root, docs_root=docs_root_path)
+        ssot_scan_targets = [path.relative_to(root).as_posix() for path in ssot_roots]
+    adr_targets = [path for path in ssot_scan_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
     cli_targets = _collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
@@ -1602,8 +1614,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 sys.executable,
                 'scripts/checks/check_doc_naming.py',
                 '--root',
-                'docs/ssot',
-                *ssot_targets,
+                docs_root_value,
+                *ssot_scan_targets,
             ],
             requires=['docs_ssot_md'],
         ),
@@ -1613,15 +1625,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 sys.executable,
                 'scripts/maintenance/scan_placeholders.py',
                 '--root',
-                'docs/ssot',
-                *ssot_targets,
-            ]
-            if ssot_targets
-            else [
-                sys.executable,
-                'scripts/maintenance/scan_placeholders.py',
-                '--root',
-                'docs/ssot',
+                docs_root_value,
+                *ssot_scan_targets,
             ],
             requires=['docs_ssot_md'],
         ),
@@ -1803,6 +1808,15 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_openspec_change_completeness.py'],
         ),
         _make_step(
+            'Check OpenSpec archive layout',
+            [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.normalize_openspec_archive_layout',
+                '--check',
+            ],
+        ),
+        _make_step(
             'Check work-tracking control-plane lock',
             work_tracking_control_plane_lock_command,
         ),
@@ -1961,30 +1975,19 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 sys.executable,
                 'scripts/checks/check_mermaid_label_len.py',
                 '--root',
-                'docs/ssot',
-                *ssot_targets,
-            ]
-            if ssot_targets
-            else [
-                sys.executable,
-                'scripts/checks/check_mermaid_label_len.py',
-                '--root',
-                'docs/ssot',
+                docs_root_value,
+                *ssot_scan_targets,
             ],
             requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check doc anchors',
-            [sys.executable, 'scripts/checks/check_doc_anchors.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_doc_anchors.py'],
+            [sys.executable, 'scripts/checks/check_doc_anchors.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check doc registry',
-            [sys.executable, 'scripts/checks/check_doc_registry.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_doc_registry.py'],
+            [sys.executable, 'scripts/checks/check_doc_registry.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
@@ -2006,9 +2009,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check superseded ADR references',
-            [sys.executable, 'scripts/checks/check_superseded_adr_refs.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_superseded_adr_refs.py'],
+            [sys.executable, 'scripts/checks/check_superseded_adr_refs.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
@@ -2115,9 +2116,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check SSOT metadata',
-            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_ssot_metadata.py'],
+            [sys.executable, 'scripts/checks/check_ssot_metadata.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
@@ -2127,22 +2126,19 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ),
         _make_step(
             'Check version history',
-            [sys.executable, 'scripts/checks/check_version_history.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_version_history.py'],
+            [sys.executable, 'scripts/checks/check_version_history.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check CJK in SSOT docs',
-            [sys.executable, 'scripts/checks/check_no_cjk.py', *ssot_targets]
-            if ssot_targets
-            else [sys.executable, 'scripts/checks/check_no_cjk.py'],
+            [sys.executable, 'scripts/checks/check_no_cjk.py', *ssot_scan_targets],
             requires=['docs_ssot_md'],
         ),
         _make_step(
             'Check design doc counts',
             [sys.executable, 'scripts/sync/update_design_doc_counts.py', '--check'],
             requires=['docs_ssot_md'],
+            modes=[_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED],
         ),
     ]
     if not doc_checks_enabled:

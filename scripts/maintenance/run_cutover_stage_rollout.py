@@ -24,12 +24,13 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_tools_env_file
-from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_MASTER_SWITCH_DRILL_ARCHIVE_CUTOVER_STAGE_DIR,
@@ -82,7 +83,9 @@ _DEFAULTS = SimpleNamespace(
     fast=bool(_PROFILE['defaults']['fast']),
     fail_fast=bool(_PROFILE['defaults']['fail_fast']),
     capture_checkpoints=bool(_PROFILE['defaults']['capture_checkpoints']),
-    report_path=str(_PROFILE['defaults']['report_path']),
+    report_path=str(
+        _PROFILE['defaults']['report_path'] or AUTONOMY_CUTOVER_STAGE_ROLLOUT_REPORT_JSON
+    ),
     checkpoint_output_root=str(_PROFILE['defaults']['checkpoint_output_root']),
     env_file=_optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL,
     no_env_file=bool(_PROFILE['defaults']['no_env_file']),

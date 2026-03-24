@@ -10,6 +10,8 @@ from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 from di_effect_tooling.repo.openspec_archive_layout import apply_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_archive_redirect_files
 from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_flat_archive_files
+from di_effect_tooling.repo.openspec_archive_layout import collect_noncanonical_archive_dirs
+from di_effect_tooling.repo.openspec_archive_layout import plan_archive_reference_sync
 from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_normalization
 from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_tasks_sync
 
@@ -150,10 +152,138 @@ def test_plan_legacy_archive_tasks_sync_detects_missing_tasks(tmp_path: Path):
     plans = plan_legacy_archive_tasks_sync(archive_root)
 
     assert len(plans) == 1
+    assert plans[0]['mode'] == 'materialize'
     assert Path(plans[0]['tasks_path']).relative_to(archive_root).as_posix() == (
         '2026-03-20-demo/tasks.md'
     )
     assert plans[0]['title'] == 'Demo Change'
+
+
+def test_collect_noncanonical_archive_dirs_detects_root_level_residue(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    canonical = archive_root / '2026-03-20-demo'
+    legacy = archive_root / 'e2e-demo-20260320-01'
+    canonical.mkdir(parents=True)
+    legacy.mkdir(parents=True)
+
+    issues = collect_noncanonical_archive_dirs(archive_root)
+
+    assert issues == [legacy]
+
+
+def test_plan_archive_reference_sync_detects_legacy_archive_paths(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                'spec: openspec/specs/active/0005-quality-tooling-baseline.md',
+                'decision: openspec/decisions/active/0004-architecture-checks-python.md',
+                'change: openspec/changes/active/2026-03-19-demo.md',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(
+        archive_root / '2026-03-19-demo' / '.openspec.yaml',
+        'schema: spec-driven\n',
+    )
+
+    plans = plan_archive_reference_sync(archive_root)
+
+    assert len(plans) == 1
+    assert plans[0]['path'].endswith('2026-03-20-demo/proposal.md')
+    assert 'openspec/specs/quality/spec.md' in plans[0]['content']
+    assert 'docs/dec/dec-004-architecture-checks-python.md' in plans[0]['content']
+    assert 'openspec/changes/archive/2026-03-19-demo/' in plans[0]['content']
+
+
+def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                '# Demo Change',
+                '',
+                '## Spec Delta',
+                '',
+                '- `openspec/specs/active/0003-architecture-tooling-likec4.md`',
+                '- Supersedes `openspec/specs/active/0002-architecture-tooling-structurizr.md`',
+                '- Supersedes `docs/dec/dec-002-architecture-tooling-structurizr.md`',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+
+    plans = plan_archive_reference_sync(archive_root)
+
+    assert len(plans) == 1
+    content = plans[0]['content']
+    assert content.count('openspec/specs/architecture/spec.md') == 1
+    assert '- Supersedes `docs/dec/dec-002-architecture-tooling-structurizr.md`' in content
+
+
+def test_plan_archive_reference_sync_preserves_nested_spec_delta_bullets(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    proposal_path = archive_root / '2026-03-20-demo' / 'proposal.md'
+    _write(
+        proposal_path,
+        '\n'.join(
+            [
+                '# Demo Change',
+                '',
+                '## Spec Delta',
+                '',
+                '- Refactor opportunity items now include:',
+                '  - `utility`',
+                '  - `utility_score`',
+                '  - `selected_by`',
+                '  - `selection_trace`',
+            ]
+        )
+        + '\n',
+    )
+    _write(archive_root / '2026-03-20-demo' / '.openspec.yaml', 'schema: spec-driven\n')
+
+    plans = plan_archive_reference_sync(archive_root)
+
+    assert plans == []
+
+
+def test_apply_archive_cleanup_syncs_existing_archive_status(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: implemented',
+                '- Progress: 1/1 completed',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+    )
+
+    actions = apply_archive_cleanup(archive_root)
+
+    tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
+    assert 'State: archived' in tasks_text
+    assert 'Progress: 1/1 completed' in tasks_text
+    assert '## Completed Work' in tasks_text
+    assert any('SYNC_STATUS' in action for action in actions)
 
 
 def test_apply_archive_cleanup_materializes_tasks_and_prunes_redirects(tmp_path: Path):
@@ -192,3 +322,50 @@ def test_apply_archive_cleanup_materializes_tasks_and_prunes_redirects(tmp_path:
     assert any('MATERIALIZE' in action for action in actions)
     assert any('REMOVE' in action for action in actions)
     assert any('RMDIR' in action for action in actions)
+
+
+def test_apply_archive_cleanup_renames_noncanonical_archive_dir_and_rewrites_self_path(
+    tmp_path: Path,
+):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    legacy_root = archive_root / 'e2e-demo-20260320-01'
+    _write(legacy_root / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-20\n')
+    _write(
+        legacy_root / 'proposal.md',
+        '\n'.join(
+            [
+                '# Proposal',
+                '',
+                'See `openspec/changes/archive/e2e-demo-20260320-01/` for demo artifacts.',
+            ]
+        )
+        + '\n',
+    )
+    _write(
+        legacy_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Proposal',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/1 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '## Completed Work',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+    )
+
+    actions = apply_archive_cleanup(archive_root)
+
+    canonical_root = archive_root / '2026-03-20-e2e-demo-01'
+    assert canonical_root.is_dir()
+    assert not legacy_root.exists()
+    proposal_text = (canonical_root / 'proposal.md').read_text(encoding='utf-8')
+    assert 'openspec/changes/archive/2026-03-20-e2e-demo-01/' in proposal_text
+    assert any(action.startswith('RENAME ') for action in actions)

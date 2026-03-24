@@ -100,3 +100,73 @@ def test_run_check_returns_nonzero_when_archive_tasks_missing(monkeypatch, tmp_p
 
     assert exit_code == 1
     assert any('MATERIALIZE' in line for line in lines)
+
+
+def test_run_check_reports_status_sync_and_noncanonical_archive_dir(monkeypatch, tmp_path):
+    archive_path = tmp_path / 'openspec' / 'changes' / 'archive' / 'e2e-demo-20260320-01'
+    archive_path.mkdir(parents=True, exist_ok=True)
+    (archive_path / 'proposal.md').write_text('# Demo\n', encoding='utf-8')
+    (archive_path / '.openspec.yaml').write_text('schema: spec-driven\n', encoding='utf-8')
+    (archive_path / 'tasks.md').write_text(
+        '\n'.join(
+            [
+                '# Tasks: Demo',
+                '',
+                '## Status',
+                '',
+                '- State: implemented',
+                '- Progress: 1/1 completed',
+                '',
+                '## 1. Validation',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    lines = _capture_lines(monkeypatch)
+
+    exit_code = module._run(SimpleNamespace(apply=False, check=True))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert any('SYNC_STATUS' in line for line in lines)
+    assert any('RENAME' in line for line in lines)
+
+
+def test_run_apply_renames_noncanonical_archive_dir(monkeypatch, tmp_path):
+    archive_path = tmp_path / 'openspec' / 'changes' / 'archive' / 'e2e-demo-20260320-01'
+    archive_path.mkdir(parents=True, exist_ok=True)
+    (archive_path / 'proposal.md').write_text('# Demo\n', encoding='utf-8')
+    (archive_path / '.openspec.yaml').write_text(
+        'schema: spec-driven\ncreated: 2026-03-20\n', encoding='utf-8'
+    )
+    (archive_path / 'tasks.md').write_text(
+        '\n'.join(
+            [
+                '# Tasks: Demo',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/1 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '## Completed Work',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    lines = _capture_lines(monkeypatch)
+
+    exit_code = module._run(SimpleNamespace(apply=True))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert (tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-20-e2e-demo-01').is_dir()
+    assert not archive_path.exists()
+    assert any('RENAME' in line for line in lines)

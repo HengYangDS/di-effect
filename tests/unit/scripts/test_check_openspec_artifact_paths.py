@@ -84,7 +84,7 @@ def test_collect_issues_reports_legacy_active_path_without_trailing_slash(tmp_pa
     assert 'openspec/changes/active/' in issues[0]
 
 
-def test_collect_issues_ignores_legacy_active_path_inside_archive(tmp_path: Path):
+def test_collect_issues_reports_legacy_active_path_inside_archive(tmp_path: Path):
     doc_path = tmp_path / 'docs' / 'planning' / 'archive' / 'history.md'
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text(
@@ -93,7 +93,8 @@ def test_collect_issues_ignores_legacy_active_path_inside_archive(tmp_path: Path
     )
 
     issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
-    assert issues == []
+    assert len(issues) == 1
+    assert 'openspec/specs/active/' in issues[0]
 
 
 def test_collect_issues_reports_monthly_archive_bucket_outside_archive(tmp_path: Path):
@@ -109,7 +110,7 @@ def test_collect_issues_reports_monthly_archive_bucket_outside_archive(tmp_path:
     assert 'openspec/changes/archive/YYYY-MM/' in issues[0]
 
 
-def test_collect_issues_ignores_monthly_archive_bucket_inside_archive(tmp_path: Path):
+def test_collect_issues_reports_monthly_archive_bucket_inside_archive(tmp_path: Path):
     doc_path = tmp_path / 'docs' / 'planning' / 'archive' / 'history.md'
     doc_path.parent.mkdir(parents=True, exist_ok=True)
     doc_path.write_text(
@@ -118,7 +119,34 @@ def test_collect_issues_ignores_monthly_archive_bucket_inside_archive(tmp_path: 
     )
 
     issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
-    assert issues == []
+    assert len(issues) == 1
+    assert 'openspec/changes/archive/YYYY-MM/' in issues[0]
+
+
+def test_collect_issues_reports_legacy_decision_path(tmp_path: Path):
+    doc_path = tmp_path / 'docs' / 'contract.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text(
+        'legacy path openspec/decisions/active/0001-open-spec-governance.md\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
+    assert len(issues) == 1
+    assert 'openspec/decisions/active/' in issues[0]
+
+
+def test_collect_issues_reports_spec_archive_path(tmp_path: Path):
+    doc_path = tmp_path / 'docs' / 'contract.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text(
+        'legacy path openspec/specs/archive/demo/spec.md\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, [doc_path])  # noqa: SLF001
+    assert len(issues) == 1
+    assert 'openspec/specs/archive/' in issues[0]
 
 
 def test_scan_paths_includes_scripts_markdown(tmp_path: Path):

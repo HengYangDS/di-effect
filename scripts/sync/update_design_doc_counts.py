@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Update design-doc line counts in docs README and core overview."""
+"""Update design-doc line counts in docs README and architecture overview."""
 
 # ============================================================================
 # Imports
@@ -26,6 +26,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
+from di_effect_tooling.docs.paths import resolve_docs_root
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -297,7 +298,7 @@ def _update_readme(
     counts: Dict[str, Dict[str, int]],
     write: bool,
 ) -> bool:
-    """Update the SSOT README counts."""
+    """Update the docs README counts when legacy count markers are present."""
     if not readme_path.exists():
         return False
     content = read_text(readme_path, encoding='utf-8-sig')
@@ -391,18 +392,16 @@ def _iter_markdown_files(root: Path, docs_root: Path) -> List[Path]:
 def _run(args: SimpleNamespace) -> int:
     """Execute the design doc count update."""
     root = repo_root()
-    final_dir = root / 'docs' / 'ssot'
-    if not final_dir.exists():
-        emit_line('docs/ssot dir not found.', file=sys.stderr)
+    docs_root = resolve_docs_root('docs', repo_root=root)
+    if not docs_root.exists():
+        emit_line('docs dir not found.', file=sys.stderr)
         return 2
 
-    core_dir = final_dir / 'core'
-    guides_dir = final_dir / 'guides'
-    adr_dir = final_dir / 'adr'
-    planning_dir = final_dir / 'planning'
-    archives_dir = final_dir / 'archives'
-    if not archives_dir.exists():
-        archives_dir = final_dir.parent / 'archives' / 'final'
+    core_dir = docs_root / 'architecture'
+    guides_dir = docs_root / 'guides'
+    adr_dir = docs_root / 'adr'
+    planning_dir = docs_root / 'planning'
+    archives_dir = docs_root / 'archives'
 
     core_files = _iter_markdown_files(root, core_dir)
     core_counts = {path.relative_to(core_dir).as_posix(): _line_count(path) for path in core_files}
@@ -460,7 +459,7 @@ def _run(args: SimpleNamespace) -> int:
         },
     }
 
-    readme_changed = _update_readme(final_dir / 'README.md', counts, write=not args.check)
+    readme_changed = _update_readme(docs_root / 'README.md', counts, write=not args.check)
     overview_changed = _update_framework_overview(
         core_dir / 'framework-overview.md', counts, write=not args.check
     )

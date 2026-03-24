@@ -31,6 +31,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import is_ssot_doc_path
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_MARKDOWN
@@ -637,12 +638,11 @@ def _collect_ssot_churn_overlap_signals(
         files = list(_iter_event_files(row))
         if not files:
             continue
-        touched_ssot = any(path.startswith('docs/') for path in files)
+        touched_ssot = any(is_ssot_doc_path(path) for path in files)
         if not touched_ssot:
             continue
-        _SSOT_DOMAIN_PREFIXES = ('docs/architecture/', 'docs/guides/', 'docs/adr/', 'docs/dec/', 'docs/planning/')
         non_ssot_docs = [
-            path for path in files if path.startswith('docs/') and not path.startswith(_SSOT_DOMAIN_PREFIXES)
+            path for path in files if path.startswith('docs/') and not is_ssot_doc_path(path)
         ]
         for path in non_ssot_docs:
             overlap_hits[path] = overlap_hits.get(path, 0) + 1
