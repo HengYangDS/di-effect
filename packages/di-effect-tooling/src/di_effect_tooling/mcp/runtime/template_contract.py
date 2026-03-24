@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 
@@ -34,13 +35,11 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 MCP_TEMPLATE_PLACEHOLDER_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
-MCP_TEMPLATE_STRUCTURAL_KEYS = frozenset(
-    ('REPO_ROOT', 'MCP_PYTHON', 'PATHSEP', 'REPO_PYTHONPATH')
-)
+MCP_TEMPLATE_STRUCTURAL_KEYS = frozenset(('REPO_ROOT', 'MCP_PYTHON', 'PATHSEP', 'REPO_PYTHONPATH'))
 MCP_TEMPLATE_REPO_PATH_ENV_KEYS = (
     'SKILLS_DIR',
     'MEMORY_DB_PATH',
@@ -118,7 +117,15 @@ def collect_unresolved_template_vars(
     *,
     path: str = '$',
 ) -> List[Tuple[str, str]]:
-    """Collect unresolved ``${...}`` placeholders from one nested payload."""
+    """Collect unresolved ``${...}`` placeholders from one nested payload.
+
+    Args:
+        payload (object): Nested payload to scan for placeholders.
+        path (str): JSON-path prefix for location tracking.
+
+    Returns:
+        List[Tuple[str, str]]: Pairs of (path, variable_name) for unresolved placeholders.
+    """
     if isinstance(payload, dict):
         unresolved: List[Tuple[str, str]] = []
         for key, value in payload.items():
@@ -142,20 +149,31 @@ def collect_memory_db_path_hygiene_issues(
     *,
     root: Path,
 ) -> List[str]:
-    """Collect memory-local DB path hygiene issues for repo-local paths."""
+    """Collect memory-local DB path hygiene issues for repo-local paths.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP config payload.
+        root (Path): Repository root path.
+
+    Returns:
+        List[str]: List of hygiene issue descriptions.
+    """
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return ['Rendered MCP config must define object field "mcpServers".']
-    memory_local = servers.get('memory-local')
+    servers_payload = cast(Dict[str, object], servers)
+    memory_local = servers_payload.get('memory-local')
     if memory_local is None:
         return []
     if not isinstance(memory_local, dict):
         return ['mcpServers.memory-local must be an object.']
-    env = memory_local.get('env')
+    memory_local_payload = cast(Dict[str, object], memory_local)
+    env = memory_local_payload.get('env')
     if not isinstance(env, dict):
         return ['mcpServers.memory-local.env must be an object.']
+    env_payload = cast(Dict[str, object], env)
 
-    raw_path = env.get('MEMORY_DB_PATH')
+    raw_path = env_payload.get('MEMORY_DB_PATH')
     if not isinstance(raw_path, str) or not raw_path.strip():
         return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
     if MCP_TEMPLATE_PLACEHOLDER_PATTERN.search(raw_path):

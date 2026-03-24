@@ -4,7 +4,11 @@
 
 Repository governance contracts: spec-driven development workflow, document lifecycle,
 and change-management rules that all contributors and agents must follow.
+
+---
+
 ## Requirements
+
 ### Requirement: Spec-Driven Change Process
 
 Every non-trivial change to the system MUST be captured as an OpenSpec change folder
@@ -86,3 +90,43 @@ them via the shared strict loader.
 - WHEN the script reintroduces `DEFAULT_*` collaboration constants or stops using the shared loader
 - THEN the layered-defaults gate MUST fail
 - AND the violation MUST identify the script and the broken contract
+
+### Requirement: SSOT Naming Gate Scope
+
+The `run_policy` document naming step MUST enforce naming rules only within the SSOT root configured for repository governance.
+
+#### Scenario: Policy naming step runs against SSOT root
+
+- GIVEN a policy execution that includes `check_doc_naming.py`
+- WHEN `run_policy.py` builds the command arguments
+- THEN it MUST pass `--root docs/ssot`
+- AND the naming check MUST evaluate only the SSOT document surface
+
+#### Scenario: Legacy docs outside SSOT do not block the SSOT naming lane
+
+- GIVEN legacy documentation under `docs/` but outside `docs/ssot`
+- WHEN the SSOT naming gate runs through `run_policy.py`
+- THEN those files MUST remain outside the enforced scope
+- AND the naming rule itself stays unchanged
+
+### Requirement: Tracked Tool Defaults Resolve Through SSOT Env Sources
+
+Tracked defaults for repository tool entrypoints MUST resolve through the canonical SSOT-backed env or default sources instead of duplicated inline literals.
+
+#### Scenario: Tool entrypoint needs a tracked default
+
+- GIVEN a script or tool entrypoint that requires a tracked collaboration default
+- WHEN it resolves that value at runtime
+- THEN it MUST load the value through the repository's SSOT-backed env or default helpers
+- AND duplicated inline tracked literals MUST not be the source of truth
+
+### Requirement: CLI Inventory Sync Preserves Authored Content
+
+Generated CLI inventory synchronization MUST update only the designated generated block in the runbook surface.
+
+#### Scenario: CLI inventory sync refreshes generated output
+
+- GIVEN a runbook document with an explicit generated inventory block
+- WHEN the CLI inventory sync command runs
+- THEN it MUST rewrite only the generated block contents
+- AND authored content outside that boundary MUST remain unchanged

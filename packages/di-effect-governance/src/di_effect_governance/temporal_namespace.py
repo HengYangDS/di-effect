@@ -1,4 +1,9 @@
-"""Temporal namespace governance policy helpers."""
+"""Temporal namespace governance policy helpers.
+
+Responsibility: Centralize namespace policy parsing for Temporal management scripts.
+Usage: Import helpers when validating namespaces or parsing Temporal CLI output.
+Boundary: Pure parsing and policy logic only; no subprocess or network access.
+"""
 
 # ============================================================================
 # Imports
@@ -10,20 +15,42 @@ from typing import Dict
 from typing import List
 
 # ============================================================================
-# Config
+# Exports
+# ============================================================================
+
+__all__ = [
+    'CANONICAL_NAMESPACE',
+    'DEFAULT_NAMESPACE',
+    'evaluate_namespace_policy',
+    'parse_open_workflow_ids_json',
+    'parse_schedule_list_ids',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 CANONICAL_NAMESPACE = 'di-effect'
 DEFAULT_NAMESPACE = 'default'
-ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
+_ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
-def evaluate_namespace_policy(*, temporal_namespace: str, allow_noncanonical: bool) -> Dict[str, object]:
-    """Evaluate namespace governance policy for runtime actions."""
+def evaluate_namespace_policy(
+    *, temporal_namespace: str, allow_noncanonical: bool
+) -> Dict[str, object]:
+    """Evaluate namespace governance policy for runtime actions.
+
+    Args:
+        temporal_namespace (str): Requested Temporal namespace value.
+        allow_noncanonical (bool): Whether non-canonical namespaces are allowed.
+
+    Returns:
+        Dict[str, object]: Normalized namespace policy payload.
+    """
     namespace = str(temporal_namespace or '').strip() or CANONICAL_NAMESPACE
     violated = bool(namespace != CANONICAL_NAMESPACE and not bool(allow_noncanonical))
     return {
@@ -35,10 +62,17 @@ def evaluate_namespace_policy(*, temporal_namespace: str, allow_noncanonical: bo
 
 
 def parse_schedule_list_ids(raw_stdout: str) -> List[str]:
-    """Parse schedule IDs from tctl schedule list output."""
+    """Parse schedule IDs from ``tctl schedule list`` output.
+
+    Args:
+        raw_stdout (str): Raw CLI stdout payload.
+
+    Returns:
+        List[str]: Stable ordered schedule IDs.
+    """
     ids: List[str] = []
     for raw_line in str(raw_stdout or '').splitlines():
-        line = ANSI_ESCAPE_RE.sub('', raw_line).strip()
+        line = _ANSI_ESCAPE_RE.sub('', raw_line).strip()
         if not line:
             continue
         upper = line.upper()
@@ -60,7 +94,14 @@ def parse_schedule_list_ids(raw_stdout: str) -> List[str]:
 
 
 def parse_open_workflow_ids_json(raw_stdout: str) -> List[str]:
-    """Parse workflow IDs from tctl wf listall --print_json output."""
+    """Parse workflow IDs from JSON ``tctl wf listall`` output.
+
+    Args:
+        raw_stdout (str): Raw CLI stdout payload.
+
+    Returns:
+        List[str]: Stable ordered workflow IDs.
+    """
     text = str(raw_stdout or '').strip()
     if not text:
         return []

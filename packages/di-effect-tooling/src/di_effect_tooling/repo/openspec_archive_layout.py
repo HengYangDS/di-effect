@@ -63,6 +63,7 @@ ARCHIVE_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
 CANONICAL_ARCHIVE_DIR_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-.+')
 TITLE_RE = re.compile(r'^#\s+(?P<title>.+?)\s*$', flags=re.MULTILINE)
 CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
+CHECKBOX_OPEN_RE = re.compile(r'(?m)^- \[ \] ')
 CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
 PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
 STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
@@ -785,7 +786,9 @@ def _archive_tasks_need_sync(text: str) -> bool:
     progress_match = PROGRESS_RE.search(text)
     if progress_match is None:
         return True
-    if int(progress_match.group('done')) != checked or int(progress_match.group('total')) != total:
+    if checked != total:
+        return True
+    if int(progress_match.group('done')) != total or int(progress_match.group('total')) != total:
         return True
     if LAST_UPDATED_RE.search(text) is None:
         return True
@@ -810,10 +813,11 @@ def _sync_archive_tasks_status(text: str) -> str:
     Returns:
         str: Archive task markdown with synchronized archive status lines.
     """
-    lines = str(text or '').splitlines()
-    note_match = HISTORICAL_NOTE_RE.search(text)
-    checked = len(CHECKBOX_DONE_RE.findall(text))
-    total = len(CHECKBOX_TOTAL_RE.findall(text))
+    normalized_text = _mark_archive_tasks_complete(text)
+    lines = normalized_text.splitlines()
+    note_match = HISTORICAL_NOTE_RE.search(normalized_text)
+    checked = len(CHECKBOX_DONE_RE.findall(normalized_text))
+    total = len(CHECKBOX_TOTAL_RE.findall(normalized_text))
     status_lines = [
         '## Status',
         '',
@@ -863,6 +867,18 @@ def _normalize_archive_task_body(lines: List[str]) -> List[str]:
     if body[0].startswith('## '):
         return body
     return ['## Completed Work', '', *body]
+
+
+def _mark_archive_tasks_complete(text: str) -> str:
+    """Return archive tasks text with all task checkboxes marked complete.
+
+    Args:
+        text (str): Existing archive task markdown.
+
+    Returns:
+        str: Archive task markdown with unchecked tasks closed.
+    """
+    return CHECKBOX_OPEN_RE.sub('- [x] ', str(text or ''))
 
 
 def _status_block_end_index(lines: List[str], status_index: int) -> int:

@@ -135,6 +135,40 @@ def test_run_check_reports_status_sync_and_noncanonical_archive_dir(monkeypatch,
     assert any('RENAME' in line for line in lines)
 
 
+def test_run_check_reports_status_sync_for_incomplete_archived_tasks(monkeypatch, tmp_path):
+    archive_path = tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-20-demo'
+    archive_path.mkdir(parents=True, exist_ok=True)
+    (archive_path / 'proposal.md').write_text('# Demo\n', encoding='utf-8')
+    (archive_path / '.openspec.yaml').write_text('schema: spec-driven\n', encoding='utf-8')
+    (archive_path / 'tasks.md').write_text(
+        '\n'.join(
+            [
+                '# Tasks: Demo',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/2 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '## 1. Validation',
+                '',
+                '- [x] 1.1 Demo',
+                '- [ ] 1.2 Verify cleanup',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    lines = _capture_lines(monkeypatch)
+
+    exit_code = module._run(SimpleNamespace(apply=False, check=True))  # noqa: SLF001
+
+    assert exit_code == 1
+    assert any('SYNC_STATUS' in line for line in lines)
+
+
 def test_run_apply_renames_noncanonical_archive_dir(monkeypatch, tmp_path):
     archive_path = tmp_path / 'openspec' / 'changes' / 'archive' / 'e2e-demo-20260320-01'
     archive_path.mkdir(parents=True, exist_ok=True)

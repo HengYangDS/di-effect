@@ -133,3 +133,24 @@
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. `var/artifacts/autonomy/problem_triggered_acceptance/index.ndjson`
+
+---
+
+## 门禁回归与修复记录（2026-03-24）
+
+2026-03-21 至 2026-03-24 期间，大规模文档治理重构（DocOS重组、ADR重命名、registry再生成等）
+产出 664 个未提交文件，导致以下门禁回归：
+
+1. `run_policy` 失败：`generate_docos_artifacts.py` 直接 import typer 违反 CLI 框架规范 + CLI inventory 过期。
+1. `run_doc_checks_fast` 失败：19 个包 CHANGELOG 文件 EOF 格式问题。
+1. autonomy governor 因 `changed_files=341 > budget=60` 拒绝通过。
+
+修复措施（2026-03-24 完成）：
+
+1. 修复 `tier_dependencies.toml` 中 plan candidates 路径适配文件重命名。
+1. 修复 `run_autonomy_foundation_rollout.py` 重复 import。
+1. 修复 5 个 docs 文件的 HR 样式（`______` → `---`）。
+1. 分 5 批提交所有堆积变更，working tree 从 664 文件降至 0。
+1. `run_policy --mode fast --changed-only` 恢复全绿。
+
+教训：大规模重构必须分批提交，不得堆积超过 autonomy budget（60 文件）。

@@ -1,28 +1,40 @@
-"""Generate ``catalog.json`` from registry.toml + collections.toml.
+"""Documentation catalog generation helpers.
 
-Catalog is the unified, machine-readable index of all documentation assets
-across all physical zones.  It is consumed by:
-
-- Sphinx portal (navigation)
-- Agent manifest (subset)
-- CI checks (completeness)
-- Search / discoverability tooling
+Responsibility: Build the machine-readable docs catalog from registry metadata.
+Usage: Import ``generate_catalog`` from doc sync scripts and CI checks.
+Boundary: Reads and writes local repo files only; no command execution.
 """
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import json
-import tomllib
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
+from typing import Dict
+from typing import List
+from typing import Optional
 
-__all__ = ["generate_catalog"]
+from di_effect_compat.toml import tomllib
 
-_DEFAULT_REGISTRY = Path("docs/_meta/registry.toml")
-_DEFAULT_COLLECTIONS = Path("docs/_meta/collections.toml")
-_DEFAULT_OUTPUT = Path("docs/_meta/catalog.json")
+# ============================================================================
+# Exports
+# ============================================================================
 
+__all__ = ['generate_catalog']
 
-def _load_toml(path: Path) -> Dict[str, Any]:
-    return tomllib.loads(path.read_text("utf-8"))
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DEFAULT_REGISTRY = Path('docs/_meta/registry.toml')
+_DEFAULT_COLLECTIONS = Path('docs/_meta/collections.toml')
+_DEFAULT_OUTPUT = Path('docs/_meta/catalog.json')
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
 def generate_catalog(
@@ -32,9 +44,16 @@ def generate_catalog(
     collections_path: Optional[Path] = None,
     output_path: Optional[Path] = None,
 ) -> Path:
-    """Build ``catalog.json`` from registry + collections and write it.
+    """Build ``catalog.json`` from registry and collection metadata.
 
-    Returns the path to the generated file.
+    Args:
+        root (Path): Repository root path.
+        registry_path (Optional[Path]): Optional registry path override.
+        collections_path (Optional[Path]): Optional collections path override.
+        output_path (Optional[Path]): Optional output path override.
+
+    Returns:
+        Path: Generated catalog file path.
     """
     reg_file = root / (registry_path or _DEFAULT_REGISTRY)
     col_file = root / (collections_path or _DEFAULT_COLLECTIONS)
@@ -43,41 +62,61 @@ def generate_catalog(
     registry = _load_toml(reg_file)
     collections = _load_toml(col_file) if col_file.is_file() else {}
 
-    # Registry paths are relative to the directory containing the registry
-    # (e.g. docs/_meta/registry.toml → paths relative to docs/).
     docs_root = reg_file.parent.parent
-
     entries: List[Dict[str, Any]] = []
-    raw_docs = registry.get("documents")
+    raw_docs = registry.get('documents')
     if not isinstance(raw_docs, list):
-        raw_docs = registry.get("entries", [])
+        raw_docs = registry.get('entries', [])
+    if not isinstance(raw_docs, list):
+        raw_docs = []
     for entry in raw_docs:
         if not isinstance(entry, dict):
             continue
-        path = entry.get("path", "")
-        zone = entry.get("zone", entry.get("domain", "unknown"))
-        # Try docs-relative first, then repo-relative as fallback
+        path = entry.get('path', '')
+        zone = entry.get('zone', entry.get('domain', 'unknown'))
         full = docs_root / path
         if not full.is_file():
             full = root / path
         exists = full.is_file()
-        entries.append({
-            "path": path,
-            "zone": zone,
-            "exists": exists,
-            "size_bytes": full.stat().st_size if exists else 0,
-        })
+        entries.append(
+            {
+                'path': path,
+                'zone': zone,
+                'exists': exists,
+                'size_bytes': full.stat().st_size if exists else 0,
+            }
+        )
 
     catalog = {
-        "generated": True,
-        "entry_count": len(entries),
-        "collections": collections.get("collection", []),
-        "entries": entries,
+        'generated': True,
+        'entry_count': len(entries),
+        'collections': collections.get('collection', []),
+        'entries': entries,
     }
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(
-        json.dumps(catalog, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+        json.dumps(catalog, indent=2, ensure_ascii=False) + '\n',
+        encoding='utf-8',
     )
     return out_file
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _load_toml(path: Path) -> Dict[str, Any]:
+    """Load one TOML file into a normalized mapping.
+
+    Args:
+        path (Path): TOML file path.
+
+    Returns:
+        Dict[str, Any]: Parsed top-level table with string keys.
+    """
+    payload = tomllib.loads(path.read_text('utf-8'))
+    if not isinstance(payload, dict):
+        raise TypeError('TOML documents must parse to a top-level table.')
+    return {str(key): value for key, value in payload.items()}

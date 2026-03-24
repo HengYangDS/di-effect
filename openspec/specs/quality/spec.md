@@ -3,7 +3,11 @@
 ## Purpose
 
 Quality gates, testing standards, and CI enforcement contracts for the monorepo.
+
+---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -49,23 +53,85 @@ and `scripts/run/` that do not have a corresponding test under
 - THEN a warning is emitted if no matching test file exists
 
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
+
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do not overlap unstaged working-tree edits.
 
 #### Scenario: No staged or unstaged overlap
+
 - GIVEN a commit with staged files that have no overlapping unstaged edits
 - WHEN `.githooks/pre-commit` selects its execution mode
 - THEN it MUST invoke the file-scoped fast path
 - AND the hook reports that the fast path was used
 
 #### Scenario: Overlap forces staged-index fallback
+
 - GIVEN staged files that also have unstaged working-tree edits
 - WHEN the pre-commit hook evaluates the target set
 - THEN it MUST fall back to staged-index execution
 - AND changed-file manifest synchronization remains correct after autofixes
 
 #### Scenario: Windows argv limit forces staged-index fallback
+
 - GIVEN staged files with no unstaged overlap
 - AND the file-scoped pre-commit command would exceed the Windows process argv limit
 - WHEN `.githooks/pre-commit` selects its execution mode
 - THEN it MUST fall back to staged-index execution
 - AND the hook reports that file-scoped mode was unsafe for the platform
+
+### Requirement: Policy-Governed Helper Docstrings Stay Pydoclint-Compliant
+
+Private helper functions in repository-governed modules MUST satisfy the active pydoclint contract when those modules are covered by policy lanes.
+
+#### Scenario: Helper docstring misses required sections
+
+- GIVEN a governed helper function without the required `Args` or `Returns` sections
+- WHEN pydoclint runs in the policy lane
+- THEN the violation MUST be reported
+- AND the change MUST not be considered quality-complete until the docstring matches the lint contract
+
+#### Scenario: Documentation-only compliance fix preserves behavior
+
+- GIVEN a change that updates helper docstrings to satisfy pydoclint
+- WHEN the runtime or unit tests execute after the edit
+- THEN behavior MUST remain unchanged
+- AND the quality lane passes without introducing new docstring violations
+
+### Requirement: Changed-Only Hook Batches Respect Stable Package Boundaries
+
+Changed-only Python hook execution MUST batch targets by a stable package boundary when it cannot safely run on exact file arguments alone.
+
+#### Scenario: Hook run spans multiple package files
+
+- GIVEN a changed-only hook invocation with Python files from multiple packages
+- WHEN target batches are computed
+- THEN the batcher MUST group the files by `packages/<name>` boundaries
+- AND the hook runtime avoids oversized single-process analysis graphs
+
+### Requirement: Artifact Path Defaults Use Shared Repository Contracts
+
+Governed autonomy and opportunity workflows MUST use shared artifact-path defaults instead of ad hoc tracked literals.
+
+#### Scenario: Policy inspects a migrated script
+
+- GIVEN a script covered by the artifact-path defaults policy
+- WHEN the policy gate scans its tracked defaults
+- THEN the script MUST resolve artifact paths through the shared defaults contract
+- AND tracked `var/artifacts/...` literals are reported as violations
+
+### Requirement: Documentation Size Defaults Use the 800 or 1200 Contract
+
+Repository documentation size governance MUST default to an 800-line soft threshold and a 1200-line hard threshold unless an explicit policy override applies.
+
+#### Scenario: Policy loads default doc thresholds
+
+- GIVEN the documentation size policy loads its tracked defaults
+- WHEN no narrower override is configured
+- THEN the soft threshold MUST resolve to 800 lines
+- AND the hard threshold MUST resolve to 1200 lines
+
+#### Scenario: Oversized docs still hit the hard cap
+
+- GIVEN a documentation file that exceeds the hard threshold
+- WHEN the doc size check runs
+- THEN the check MUST still report a hard-limit violation
+- AND the raised defaults do not remove the hard governance cap

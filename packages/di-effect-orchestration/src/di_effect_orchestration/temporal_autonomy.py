@@ -1,4 +1,9 @@
-"""Temporal autonomy contracts and helpers for orchestration domain."""
+"""Temporal autonomy contract helpers.
+
+Responsibility: Centralize job contracts and retry semantics for Temporal orchestration.
+Usage: Import these helpers from schedule management and Temporal worker scripts.
+Boundary: Pure contract logic only; no Temporal client calls or subprocess execution.
+"""
 
 # ============================================================================
 # Imports
@@ -8,9 +13,35 @@ from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 # ============================================================================
-# Job Contracts
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DEFAULT_ENABLED_JOB_NAMES',
+    'DEFAULT_RETRYABLE_REASONS',
+    'DEFAULT_WORKFLOW_TEMPLATE',
+    'JOB_METADATA',
+    'JOB_NAME_ALIASES',
+    'JOB_TEMPORAL_CONTRACTS',
+    'JOB_WORKFLOW_NAMES',
+    'KNOWN_JOB_NAMES',
+    'UNSUPPORTED_JOB_NAMES',
+    'build_retry_policy',
+    'build_retryable_failure_exception',
+    'build_schedule_memo',
+    'build_static_details',
+    'build_static_summary',
+    'normalize_job_name',
+    'normalize_job_names',
+    'resolve_job_temporal_contract',
+    'resolve_schedule_workflow_name',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 KNOWN_JOB_NAMES = (
@@ -141,10 +172,6 @@ JOB_TEMPORAL_CONTRACTS = {
 
 DEFAULT_WORKFLOW_TEMPLATE = 'di-effect.{job_name}'
 
-# ============================================================================
-# Worker Retry Semantics
-# ============================================================================
-
 DEFAULT_RETRYABLE_REASONS = frozenset(
     {
         'command_timed_out',
@@ -154,7 +181,7 @@ DEFAULT_RETRYABLE_REASONS = frozenset(
 )
 
 # ============================================================================
-# Naming Helpers
+# Public API
 # ============================================================================
 
 
@@ -192,11 +219,6 @@ def resolve_schedule_workflow_name(*, template: str, job_name: str) -> str:
             )
         )
     return resolved_template
-
-
-# ============================================================================
-# Temporal Contract Helpers
-# ============================================================================
 
 
 def resolve_job_temporal_contract(
@@ -256,16 +278,20 @@ def build_retry_policy(
     retry = temporal_contract.get('retry')
     if not isinstance(retry, dict):
         return None
-    initial_interval_seconds = max(1, int(retry.get('initial_interval_seconds', 30)))
+    retry_values = cast(Dict[str, object], retry)
+    initial_interval_seconds = max(
+        1,
+        int(cast(Any, retry_values.get('initial_interval_seconds') or 30)),
+    )
     maximum_interval_seconds = max(
         initial_interval_seconds,
-        int(retry.get('maximum_interval_seconds', initial_interval_seconds)),
+        int(cast(Any, retry_values.get('maximum_interval_seconds') or initial_interval_seconds)),
     )
-    maximum_attempts = max(1, int(retry.get('maximum_attempts', 1)))
-    backoff_coefficient = float(retry.get('backoff_coefficient', 2.0))
+    maximum_attempts = max(1, int(cast(Any, retry_values.get('maximum_attempts') or 1)))
+    backoff_coefficient = float(cast(Any, retry_values.get('backoff_coefficient') or 2.0))
     non_retryable_error_types = [
         str(item).strip()
-        for item in list(retry.get('non_retryable_error_types') or [])
+        for item in list(cast(Any, retry_values.get('non_retryable_error_types') or []))
         if str(item).strip()
     ]
     return retry_policy_cls(
@@ -299,11 +325,7 @@ def build_schedule_memo(  # noqa: PLR0913
     temporal_contract: Mapping[str, object],
 ) -> Dict[str, Any]:
     """Build schedule memo metadata for workflow visibility."""
-    normalized_command = [
-        str(part).strip()
-        for part in list(command or [])
-        if str(part).strip()
-    ]
+    normalized_command = [str(part).strip() for part in list(command or []) if str(part).strip()]
     command_preview = ' '.join(normalized_command[:6])
     return {
         'managed_by': 'scripts.maintenance.manage_temporal_schedules',
@@ -328,7 +350,7 @@ def build_schedule_memo(  # noqa: PLR0913
             'activity_name': str(
                 temporal_contract.get('activity_name') or 'di-effect.run_shell_command'
             ),
-            'retry': dict(temporal_contract.get('retry') or {}),
+            'retry': dict(temporal_contract.get('retry') or {}),  # type: ignore[call-overload]
         },
     }
 
@@ -393,17 +415,19 @@ def build_retryable_failure_exception(
     """Build retryable workflow exception for transient command failures."""
     if not isinstance(result, dict):
         return None
-    if str(result.get('status') or '').strip().lower() != 'failed':
+    result_values = cast(Dict[str, object], result)
+    if str(result_values.get('status') or '').strip().lower() != 'failed':
         return None
-    reason = str(result.get('reason') or '').strip().lower()
+    reason = str(result_values.get('reason') or '').strip().lower()
     allowed = set(retryable_reasons or DEFAULT_RETRYABLE_REASONS)
     if reason not in allowed:
         return None
     message = 'retryable workflow failure: reason={0}'.format(reason or 'unknown')
     if application_error_cls is not None:
-        return application_error_cls(
+        exc: BaseException = application_error_cls(
             message,
             type='RetryableCommandFailure',
             non_retryable=False,
         )
+        return exc
     return RuntimeError(message)

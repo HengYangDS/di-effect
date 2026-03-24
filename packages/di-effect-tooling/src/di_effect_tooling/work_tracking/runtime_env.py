@@ -39,12 +39,11 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 WORK_TRACKING_MCP_FALLBACK_OPTION_HELP = (
-    'Fill missing DI_EFFECT_YOUTRACK_TOKEN/URL from '
-    'YOUTRACK_MCP_AUTH_HEADER and YOUTRACK_MCP_URL.'
+    'Fill missing DI_EFFECT_YOUTRACK_TOKEN/URL from YOUTRACK_MCP_AUTH_HEADER and YOUTRACK_MCP_URL.'
 )
 
 # ============================================================================
@@ -60,7 +59,18 @@ def load_work_tracking_env_overlay(
     use_mcp_auth_token_fallback: bool = True,
     source_env: Optional[Mapping[str, str]] = None,
 ) -> Tuple[Dict[str, str], Dict[str, bool]]:
-    """Load overlay-only env values and apply YouTrack MCP fallbacks."""
+    """Load overlay-only env values and apply YouTrack MCP fallbacks.
+
+    Args:
+        root (Path): Repository root path.
+        env_file (Optional[str]): Explicit env file path override.
+        no_env_file (bool): Skip env file loading when True.
+        use_mcp_auth_token_fallback (bool): Apply MCP auth token fallback.
+        source_env (Optional[Mapping[str, str]]): Source environment mapping.
+
+    Returns:
+        Tuple[Dict[str, str], Dict[str, bool]]: Overlay mapping and fallback metadata.
+    """
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     metadata = apply_youtrack_mcp_fallbacks(
         overlay,
@@ -79,7 +89,18 @@ def load_work_tracking_env(
     use_mcp_auth_token_fallback: bool = True,
     source_env: Optional[Mapping[str, str]] = None,
 ) -> Tuple[Dict[str, str], Dict[str, bool]]:
-    """Load process env plus optional overlay and apply YouTrack MCP fallbacks."""
+    """Load process env plus optional overlay and apply YouTrack MCP fallbacks.
+
+    Args:
+        root (Path): Repository root path.
+        env_file (Optional[str]): Explicit env file path override.
+        no_env_file (bool): Skip env file loading when True.
+        use_mcp_auth_token_fallback (bool): Apply MCP auth token fallback.
+        source_env (Optional[Mapping[str, str]]): Source environment mapping.
+
+    Returns:
+        Tuple[Dict[str, str], Dict[str, bool]]: Merged env mapping and fallback metadata.
+    """
     env = _string_env_map(source_env if source_env is not None else os.environ)
     env.update(_load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file))
     metadata = apply_youtrack_mcp_fallbacks(
@@ -91,13 +112,30 @@ def load_work_tracking_env(
 
 
 def normalize_work_tracking_env_file_cli_value(env_file: Optional[str]) -> str:
-    """Normalize one CLI env-file value to the canonical work-tracking default."""
+    """Normalize one CLI env-file value to the canonical work-tracking default.
+
+    Args:
+        env_file (Optional[str]): Raw CLI env-file value.
+
+    Returns:
+        str: Normalized env-file path.
+    """
     value = str(env_file or '').strip()
     return value or TOOLS_ENV_LOCAL_REL
 
 
-def build_work_tracking_env_file_cli_args(*, env_file: Optional[str], no_env_file: bool) -> List[str]:
-    """Build standard `--env-file/--no-env-file` flags for work-tracking scripts."""
+def build_work_tracking_env_file_cli_args(
+    *, env_file: Optional[str], no_env_file: bool
+) -> List[str]:
+    """Build standard `--env-file/--no-env-file` flags for work-tracking scripts.
+
+    Args:
+        env_file (Optional[str]): Explicit env file path override.
+        no_env_file (bool): Skip env file loading when True.
+
+    Returns:
+        List[str]: CLI argument list.
+    """
     if bool(no_env_file):
         return ['--no-env-file']
     return ['--env-file', normalize_work_tracking_env_file_cli_value(env_file)]
@@ -109,7 +147,16 @@ def build_work_tracking_env_cli_args(
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool,
 ) -> List[str]:
-    """Build standard env-related CLI flags for work-tracking scripts."""
+    """Build standard env-related CLI flags for work-tracking scripts.
+
+    Args:
+        env_file (Optional[str]): Explicit env file path override.
+        no_env_file (bool): Skip env file loading when True.
+        use_mcp_auth_token_fallback (bool): Include MCP auth token fallback flag.
+
+    Returns:
+        List[str]: CLI argument list.
+    """
     args = build_work_tracking_env_file_cli_args(env_file=env_file, no_env_file=no_env_file)
     args.append(
         '--use-mcp-auth-token-fallback'
@@ -121,7 +168,14 @@ def build_work_tracking_env_cli_args(
 
 @contextmanager
 def temporary_env_overlay(overlay: Mapping[str, str]) -> Iterator[None]:
-    """Apply one env overlay for a scoped block and restore original values."""
+    """Apply one env overlay for a scoped block and restore original values.
+
+    Args:
+        overlay (Mapping[str, str]): Environment variable overlay to apply.
+
+    Yields:
+        None: Context manager scope.
+    """
     previous: Dict[str, Optional[str]] = {}
     for key, value in overlay.items():
         previous[str(key)] = os.environ.get(str(key))
@@ -142,10 +196,21 @@ def temporary_env_overlay(overlay: Mapping[str, str]) -> Iterator[None]:
 
 
 def _load_overlay_file(*, root: Path, env_file: Optional[str], no_env_file: bool) -> Dict[str, str]:
-    """Load env file overlay into a normalized string mapping."""
+    """Load env file overlay into a normalized string mapping.
+
+    Args:
+        root (Path): Repository root path.
+        env_file (Optional[str]): Explicit env file path override.
+        no_env_file (bool): Skip env file loading when True.
+
+    Returns:
+        Dict[str, str]: Loaded env overlay mapping.
+    """
     if bool(no_env_file):
         return {}
-    env_path = resolve_tools_env_cli_file(root, normalize_work_tracking_env_file_cli_value(env_file))
+    env_path = resolve_tools_env_cli_file(
+        root, normalize_work_tracking_env_file_cli_value(env_file)
+    )
     if env_path is None:
         return {}
     loaded = load_env_file(env_path)
@@ -153,7 +218,14 @@ def _load_overlay_file(*, root: Path, env_file: Optional[str], no_env_file: bool
 
 
 def _string_env_map(raw: Mapping[str, str]) -> Dict[str, str]:
-    """Normalize one mapping to string keys and values."""
+    """Normalize one mapping to string keys and values.
+
+    Args:
+        raw (Mapping[str, str]): Input mapping to normalize.
+
+    Returns:
+        Dict[str, str]: Normalized string mapping.
+    """
     env: Dict[str, str] = {}
     for key, value in raw.items():
         env[str(key)] = str(value)

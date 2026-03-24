@@ -9,9 +9,11 @@ All Docs
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
-   ../adr/archives/adr-019-visualization
-   ../adr/current/adr-001-immutability
-   ../adr/current/adr-001-immutability/appendix
+   ../adr/archives/ADR-019-VISUALIZATION
+   ../adr/current/ADR-001-IMMUTABILITY
+   ../adr/current/ADR-015-OPENTELEMETRY
+   ../adr/current/ADR-025-OPTIONAL-DEPENDENCIES
+   ../adr/current/adr-001-immutability/APPENDIX
    ../adr/current/adr-002-effect-five-layer
    ../adr/current/adr-003-effect-standardization
    ../adr/current/adr-004-di-run-return
@@ -25,7 +27,6 @@ All Docs
    ../adr/current/adr-012-thread-safety
    ../adr/current/adr-013-progressive-compilation
    ../adr/current/adr-014-parallel-resolution
-   ../adr/current/adr-015-opentelemetry
    ../adr/current/adr-016-global-cache
    ../adr/current/adr-017-hkt-simulation
    ../adr/current/adr-018-graph-persistence
@@ -34,7 +35,6 @@ All Docs
    ../adr/current/adr-022-operator-overloading
    ../adr/current/adr-023-result-type-definition
    ../adr/current/adr-024-result-extensions
-   ../adr/current/adr-025-optional-dependencies
    ../adr/current/adr-026-serialization-strategy
    ../adr/current/adr-027-hook-contracts
    ../adr/current/adr-028-error-channel-policy
@@ -484,8 +484,8 @@ All Docs
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide
+   ../operations/release/CHANGELOG
    ../operations/release/README
-   ../operations/release/changelog
    ../operations/release/gitlab-release-guide
    ../operations/release/release-notes-v030
    ../planning/README

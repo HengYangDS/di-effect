@@ -159,6 +159,41 @@ def test_plan_legacy_archive_tasks_sync_detects_missing_tasks(tmp_path: Path):
     assert plans[0]['title'] == 'Demo Change'
 
 
+def test_plan_legacy_archive_tasks_sync_detects_incomplete_archived_tasks(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/2 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '## 1. Validation',
+                '',
+                '- [x] 1.1 Demo',
+                '- [ ] 1.2 Verify cleanup',
+            ]
+        )
+        + '\n',
+    )
+
+    plans = plan_legacy_archive_tasks_sync(archive_root)
+
+    assert len(plans) == 1
+    assert plans[0]['mode'] == 'sync-status'
+    assert Path(plans[0]['tasks_path']).relative_to(archive_root).as_posix() == (
+        '2026-03-20-demo/tasks.md'
+    )
+
+
 def test_collect_noncanonical_archive_dirs_detects_root_level_residue(tmp_path: Path):
     archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
     canonical = archive_root / '2026-03-20-demo'
@@ -283,6 +318,42 @@ def test_apply_archive_cleanup_syncs_existing_archive_status(tmp_path: Path):
     assert 'State: archived' in tasks_text
     assert 'Progress: 1/1 completed' in tasks_text
     assert '## Completed Work' in tasks_text
+    assert any('SYNC_STATUS' in action for action in actions)
+
+
+def test_apply_archive_cleanup_marks_archived_tasks_complete(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/2 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '## 1. Validation',
+                '',
+                '- [x] 1.1 Demo',
+                '- [ ] 1.2 Verify cleanup',
+            ]
+        )
+        + '\n',
+    )
+
+    actions = apply_archive_cleanup(archive_root)
+
+    tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
+    assert 'State: archived' in tasks_text
+    assert 'Progress: 2/2 completed' in tasks_text
+    assert '- [x] 1.1 Demo' in tasks_text
+    assert '- [x] 1.2 Verify cleanup' in tasks_text
     assert any('SYNC_STATUS' in action for action in actions)
 
 
