@@ -1,15 +1,15 @@
 ﻿# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-24 (revised: bug-fixes + status audit)
 
 Status: partially-complete
 Last Updated: 2026-03-24
 Owner: architecture-committee
 
-## 1. 问题定义
+## 问题定义
 
-### 1.1 第一性原理
+### 1 第一性原理
 
 文档系统的目标不是“把 Markdown 放进一个目录”，而是同时满足五个不可回避的约束：
 
@@ -21,7 +21,7 @@ Owner: architecture-committee
 
 如果缺少其中任何一个约束，文档就会腐化：要么真假混杂，要么找不到，要么更新成本高，要么把 Agent 路径搞断。
 
-### 1.2 “完整覆盖” 的定义
+### 2 “完整覆盖” 的定义
 
 本方案中的“完整覆盖”不是只覆盖 `docs/`，而是覆盖 **仓库中全部文档性资产**（排除 `var/` 产出物）：
 
@@ -33,7 +33,7 @@ Owner: architecture-committee
 
 `var/` 明确排除，因为它是运行产物与证据区，不是设计输入，也不是长期知识载体。
 
-### 1.3 当前设计的根本缺陷
+### 3 当前设计的根本缺陷
 
 本蓝图的方向是对的，但仍然有三个本质缺口：
 
@@ -45,7 +45,7 @@ Owner: architecture-committee
 
 > 用统一控制面治理分布在整个仓库中的文档资产，并通过统一门户、统一目录、统一契约、统一索引向人和 Agent 暴露一个逻辑上完整、物理上允许分布的文档系统。
 
-### 1.4 与正式项目文档的关系
+### 4 与正式项目文档的关系
 
 本文件是**本仓库的落地蓝图**，用于描述该机制如何迁移进入当前仓库。
 
@@ -60,9 +60,9 @@ Owner: architecture-committee
 2. `documentation-system-adoption.md`：本仓库的正式采用契约与沉淀边界。
 3. 本文件：本仓库如何按该机制完成结构重组与迁移。
 
-## 2. 文档资产全景（排除 `var/`）
+## 文档资产全景（排除 `var/`）
 
-### 2.1 资产分区原则
+### 1 资产分区原则
 
 每个文档资产必须同时回答三个问题：
 
@@ -70,7 +70,7 @@ Owner: architecture-committee
 2. **它属于哪类知识**：canonical / co-located / machine / generated / archive
 3. **它的权威等级**：source-of-truth / derived / historical
 
-### 2.2 物理资产分区
+### 2 物理资产分区
 
 | 物理分区 | 典型内容 | 为什么必须保留在原位 | DocOS 中的角色 |
 | --- | --- | --- | --- |
@@ -83,16 +83,16 @@ Owner: architecture-committee
 | `examples/` | 示例说明、实验说明 | 示例与代码样例必须同域维护 | **Example docs** |
 | 根目录 / `.github/` / `.gitlab/` / `.config/` | README、PR/MR 模板、policy 配置说明 | 它们直接驱动协作流程和自动化 | **Governance surface** |
 
-### 2.3 关键结论
+### 3 关键结论
 
 1. **逻辑集中** 不等于 **物理集中**。
 2. `docs/` 应该是统一门户和规范中心，但不是所有文档的唯一存放地。
 3. 非 `docs/` 文档必须通过 registry 和 portal 被“逻辑纳管”，而不是被“强制搬家”。
 4. 任何会破坏 Agent 直达路径的重组，都不是正确设计。
 
-## 3. 理论与框架栈
+## 理论与框架栈
 
-### 3.1 Diátaxis：解决“文档按什么需求组织”
+### 1 Diátaxis：解决“文档按什么需求组织”
 
 [Diátaxis](https://diataxis.fr/) 仍然是本方案的基础，因为它解决的是**用户意图分类**问题，而不是物理文件布局问题。
 
@@ -105,7 +105,7 @@ Owner: architecture-committee
 
 但 Diátaxis 只解决了一半问题。本项目还需要另外三层现代化框架能力。
 
-### 3.2 Content Catalog：解决“仓库分布式文档如何统一治理”
+### 2 Content Catalog：解决“仓库分布式文档如何统一治理”
 
 DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** 的思路：
 
@@ -115,7 +115,7 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 
 换言之，**catalog 是控制面，目录树只是存储面**。
 
-### 3.3 Docs-as-Code：解决“变更如何进入 CI 门禁”
+### 3 Docs-as-Code：解决“变更如何进入 CI 门禁”
 
 需要保留现有 `Sphinx + MyST + checks + pytest + OpenSpec` 的 docs-as-code 优势：
 
@@ -123,7 +123,7 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 - 文档在 CI 中被校验
 - 文档状态可追踪、可 review、可归档
 
-### 3.4 Stable Paths：解决“Agent 和自动化不能被重构打断”
+### 4 Stable Paths：解决“Agent 和自动化不能被重构打断”
 
 这是现有设计中最欠缺的一层，也是本项目必须新增的第一原则：
 
@@ -133,7 +133,7 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 
 稳定路径优先级高于目录整洁性。
 
-### 3.5 渲染框架选型
+### 5 渲染框架选型
 
 **推荐：继续使用 `Sphinx + MyST` 作为渲染层，不切换框架；同时引入 catalog 思想。**
 
@@ -145,7 +145,7 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 
 未来如果需要多版本、多站点、多仓库聚合，可以在 catalog 层借鉴 Antora 组件模型，但当前不需要为了“现代化”而替换渲染引擎。
 
-### 3.6 包级复用优先于脚本堆积
+### 6 包级复用优先于脚本堆积
 
 为了让 DocOS 能力可跨项目复用，仓库必须坚持以下实现边界：
 
@@ -159,16 +159,16 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 - `scripts/run/run_docos_rollout.py` 一类入口只负责 repo-local 批次编排；
 - 未来其他仓库应优先复用 package 模块，而不是复制脚本。
 
-## 4. 用户模型：人类与 Agent 并列
+## 用户模型：人类与 Agent 并列
 
-### 4.1 四类一等用户
+### 1 四类一等用户
 
 1. **使用者**：集成和使用 `di-effect` 的开发者
 2. **贡献者**：修改代码、文档、测试的工程成员
 3. **运维者**：维护 CI/CD、控制面、运行时环境的人
 4. **AI Agent**：执行阅读、修改、验证、协调任务的自动化主体
 
-### 4.2 Agent 不是“特殊说明页”，而是系统消费者
+### 2 Agent 不是“特殊说明页”，而是系统消费者
 
 Agent 需要的不是“更多散文”，而是：
 
@@ -184,16 +184,16 @@ Agent 需要的不是“更多散文”，而是：
 - **Agent Manifest**：给 Agent/脚本消费
 - **Stable Path Contract**：给自动化保底
 
-### 4.3 Agent 友好约束
+### 3 Agent 友好约束
 
 1. `rules/agents/AGENTS.md`、`rules/guidelines.md`、关键 SSOT/Runbook 路径必须进入稳定路径名单。
 2. 任何 redirect 不能替代 Agent 真实入口；需要真实文件仍然存在，或提供真实兼容 shim。
 3. 非 Markdown 的 machine docs 必须有 sidecar 或 registry 元数据，不能成为盲区。
 4. 门户导航、registry、checks 必须能覆盖 `docs/` 外的文档。
 
-## 5. Repo-Wide DocOS 架构
+## Repo-Wide DocOS 架构
 
-### 5.1 三层架构
+### 1 三层架构
 
 ```text
 Experience Plane（体验层）
@@ -239,7 +239,7 @@ Reusable Package Layer（可复用实现层）
 - 文档层负责规范和采用契约；
 - 不允许把全部逻辑继续堆回 `scripts/` 或无边界堆进 `tooling`。
 
-### 5.1.1 仓库控制面与运行面的关系
+### 1 仓库控制面与运行面的关系
 
 除了 DocOS 三层架构，本仓库还存在两个必须显式接入的邻接平面：
 
@@ -257,7 +257,7 @@ Reusable Package Layer（可复用实现层）
 
 这四者必须串联，但不能互相吞并。
 
-### 5.2 逻辑域（Logical Domains）
+### 2 逻辑域（Logical Domains）
 
 逻辑域用于导航与治理，不要求与物理路径一一对应。
 
@@ -277,7 +277,7 @@ Reusable Package Layer（可复用实现层）
 | `examples` | 示例导览、实验说明 | `examples/` |
 | `specs` | OpenSpec domain specs、proposal、archive 索引 | `openspec/` |
 
-### 5.3 文档类型（Knowledge Classes）
+### 3 文档类型（Knowledge Classes）
 
 除 Diátaxis 外，每个资产还要标记其知识类别：
 
@@ -289,7 +289,7 @@ Reusable Package Layer（可复用实现层）
 | `generated` | 自动生成、不可手工编辑 | API docs、catalog.json |
 | `historical` | 归档、审计、历史资料 | OpenSpec archive、ADR archive |
 
-### 5.4 “三重身份”模型
+### 4 “三重身份”模型
 
 每个文档资产在 DocOS 中必须有三重身份：
 
@@ -299,9 +299,9 @@ Reusable Package Layer（可复用实现层）
 
 这三重身份缺一不可。只有这样，DocOS 才能同时支持物理分布和逻辑统一。
 
-## 6. 控制面设计
+## 控制面设计
 
-### 6.1 Registry：单一文档目录
+### 1 Registry：单一文档目录
 
 `docs/_meta/registry.toml` 不再只记录 `docs/`，而记录**整个仓库的文档资产**。
 
@@ -333,7 +333,7 @@ last_updated = "2026-03-22"
 - `stable_path=true` 表示路径重构受严格约束。
 - `render=false` 可用于 machine docs 或仅索引不渲染的配置文件。
 
-### 6.2 Metadata：frontmatter 与 sidecar 并存
+### 2 Metadata：frontmatter 与 sidecar 并存
 
 不是所有文档都适合内嵌 frontmatter。
 
@@ -344,7 +344,7 @@ last_updated = "2026-03-22"
 | generated 文档 | 生成器写入 registry + provenance |
 | archive 文档 | registry 最小字段 + historical 标记 |
 
-### 6.3 Control Objects
+### 3 Control Objects
 
 除现有 `registry.toml`、`contracts.toml`、`taxonomy.toml`、`redirects.toml` 外，补齐以下控制对象：
 
@@ -354,7 +354,7 @@ last_updated = "2026-03-22"
 - `ownership.toml`：将文档域映射到 owner / review cadence
 - `provenance.toml`：generated 文档与其源文件映射
 
-### 6.4 Stable Paths Contract
+### 4 Stable Paths Contract
 
 稳定路径契约至少覆盖以下资产：
 
@@ -374,9 +374,9 @@ last_updated = "2026-03-22"
 2. 如必须迁移，先新增兼容层，再迁移消费者，再删除旧路径。
 3. 对 Agent 入口文档，redirect 不构成兼容；必须保留真实文件可读取。
 
-## 7. 契约与生命周期
+## 契约与生命周期
 
-### 7.1 契约分级（按资产类别，不只按目录）
+### 1 契约分级（按资产类别，不只按目录）
 
 | 级别 | 适用对象 | 最低要求 | 违规后果 |
 | --- | --- | --- | --- |
@@ -386,7 +386,7 @@ last_updated = "2026-03-22"
 | `L4-machine` | YAML/TOML/JSON machine docs | registry/sidecar、schema 校验、consumer 声明 | 阻断合并 |
 | `L5-historical` | archive、历史 planning、superseded docs | historical 标记、来源、不可编辑策略 | 只允许受控更新 |
 
-### 7.2 生命周期
+### 2 生命周期
 
 ```text
 draft -> active -> stale -> archived
@@ -402,7 +402,7 @@ draft -> active -> stale -> archived
 - `superseded`：被新规范替代
 - `archived`：只读历史
 
-### 7.3 Archive 原则
+### 3 Archive 原则
 
 archive 不是垃圾桶，而是受控历史层：
 
@@ -411,9 +411,9 @@ archive 不是垃圾桶，而是受控历史层：
 - 不能继续充当权威入口
 - portal 默认弱化展示，但 catalog 必须仍可检索
 
-## 8. 自动化与门禁
+## 自动化与门禁
 
-### 8.1 Repo-Wide Checks
+### 1 Repo-Wide Checks
 
 现有 `check_doc_*` 需要从 `docs/` 扩展为 **repo-wide doc governance**：
 
@@ -424,7 +424,7 @@ archive 不是垃圾桶，而是受控历史层：
 - `check_doc_anchors`：对 render=true 的文档校验链接
 - `check_doc_size`：只对 human docs 做大小约束，不对 machine docs 生硬套用
 
-### 8.2 新增检查
+### 2 新增检查
 
 - `check_doc_stable_paths`：禁止破坏稳定路径契约
 - `check_doc_sidecars`：machine docs 缺 sidecar / registry 元数据时报错
@@ -433,7 +433,7 @@ archive 不是垃圾桶，而是受控历史层：
 - `check_doc_renderability`：渲染型文档必须能被 Sphinx/MyST 正常纳入
 - `check_machine_doc_schema`：对 skill YAML、MCP config、policy TOML 做 schema 校验
 
-### 8.3 生成产物
+### 3 生成产物
 
 CI 额外生成：
 
@@ -444,9 +444,9 @@ CI 额外生成：
 
 其中 `agent_manifest.json` 用于给 Agent 提供最小稳定入口集合、权威顺序、关键文档索引和 machine docs 映射。
 
-## 9. OpenSpec、Rules、Skills 与 DocOS 的关系
+## OpenSpec、Rules、Skills 与 DocOS 的关系
 
-### 9.1 OpenSpec
+### 1 OpenSpec
 
 OpenSpec 管理的是**变更语义与规格演进**，不是整个文档系统。
 
@@ -460,7 +460,7 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - 在门户中提供索引与跳转
 - 在 CI 中校验这些规范资产的元数据、稳定路径、归档策略
 
-### 9.2 Rules
+### 2 Rules
 
 `rules/` 是**操作性权威面**，不是“零散文档区”。
 
@@ -471,7 +471,7 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - 自主权与协调协议
 - lint baselines 与规则集合
 
-### 9.3 Skills
+### 3 Skills
 
 `skills/` 是**能力包文档面**：
 
@@ -481,7 +481,7 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 因此 skills 必须进入同一 catalog，但物理上继续保持共址，不搬入 `docs/`。
 
-## 10. 完整工作流
+## 完整工作流
 
 ```text
 需求 / 变更意图
@@ -500,25 +500,28 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 2. OpenSpec change 可以声明 `affected_doc_ids`，但最终以 catalog 实际扫描结果为准。
 3. Agent 执行时优先读取 `agent_manifest.json` 与稳定入口路径，而不是猜测目录结构。
 
-## 11. 迁移路线图
+## 迁移路线图
 
 ### Phase 0 — 冻结入口与建模 ✅
 
 - [x] 盘点全部受管文档资产（`docs/` + 非 `docs/`）
-- [x] 定义 registry schema
-- [x] 创建 `stable_paths.toml`
-- [x] 创建 `collections.toml`
-- [x] 创建 `ownership.toml`
-- [x] 生成初版 `catalog.json`
-- [x] 冻结 Agent 稳定入口清单
+- [x] 定义 registry schema（当前 519 documents，v1 schema）
+- [x] 创建 `stable_paths.toml`（12 条，覆盖 Agent 入口 + 控制面 + OpenSpec）
+- [x] 创建 `collections.toml`（8 collections）
+- [x] 创建 `ownership.toml`（8 zone owners）
+- [x] 生成 `catalog.json`（已修复：之前因 registry key 不匹配导致 entries 为空）
+- [x] 冻结 Agent 稳定入口清单（已修复：目录型路径的存在性检测）
 
-### Phase 1 — 先纳管，后重组 ✅
+### Phase 1 — 先纳管，后重组（进行中）
 
-- [x] 让现有 `check_doc_*` 支持 repo-wide 扫描
+- [x] 让现有 `check_doc_*` 支持 repo-wide 扫描（`quality_root` 已切到 `.`）
 - [x] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
+- [x] 添加 `repo-co-located` 契约覆盖非 `docs/` 分区
 - [ ] 为 machine docs 建 sidecar 或 registry-only 元数据
-- [x] 生成 `agent_manifest.json`
+- [x] 生成 `agent_manifest.json`（已修复：registry key + 目录路径检测）
 - [x] 在不改物理路径的前提下先打通 portal 索引
+- [ ] registry 升级到 v2 schema（补充 zone/knowledge_class/stable_path/portal/render 字段）
+- [ ] 清理 repo-wide 检查暴露的存量文档问题（缺 H1、层级过深等 warn-only 项）
 
 ### Phase 2 — 门户虚拟化（1 周）
 
@@ -550,20 +553,32 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [ ] 文档影响分析纳入变更流程
 - [ ] 用健康指标约束文档腐化回潮
 
-## 12. 量化目标
+## 量化目标
 
-| 指标 | 当前基线 | Phase 1 后 | Phase 3 后 | 终态 |
+| 指标 | 当前基线 | Phase 1 后（当前） | Phase 3 后 | 终态 |
 | --- | --- | --- | --- | --- |
-| 受管文档覆盖范围 | ~~仅 `docs/ssot` 为主~~ | ✅ 覆盖全部 repo 文档资产 | 全量受管 | 全量受管 |
-| `docs/` 盲区 | ~~存在~~ | ✅ 0 | 0 | 0 |
-| `docs/` 外文档盲区 | ~~大量存在~~ | ✅ 0 | 0 | 0 |
-| Agent 稳定入口契约 | ~~无~~ | ✅ 有 | 有 | 有 |
-| Portal 导航来源 | ~~手工目录树~~ | ✅ catalog 驱动 | catalog 驱动 | catalog 驱动 |
-| machine docs 治理 | 基本无 | 初步纳入 | 完整纳入 | 完整纳入 |
-| 稳定路径保护 | ~~无~~ | ✅ L1 入口受保护 | 扩展到关键协议面 | 制度化 |
-| 物理嵌套深度 | ~~最高 8 层~~ | ✅ ≤3 层 | ≤3 | 长期维持 |
+| 受管文档覆盖范围 | 仅 `docs/ssot` 为主 | ✅ registry 519 条，覆盖全部 zone | 全量受管 | 全量受管 |
+| `docs/` 盲区 | 存在 | ✅ 0（contracts 全覆盖） | 0 | 0 |
+| `docs/` 外文档盲区 | 大量存在 | ✅ 0（`repo-co-located` 契约覆盖） | 0 | 0 |
+| Agent 稳定入口契约 | 无 | ✅ 12 条 stable paths | 有 | 有 |
+| catalog.json 完整性 | entries 为空（bug） | ✅ 519 entries（已修复） | catalog 驱动 | catalog 驱动 |
+| agent_manifest 完整性 | 目录路径 exists=false（bug） | ✅ 全部 exists 准确（已修复） | 完整 | 完整 |
+| machine docs 治理 | 基本无 | 未开始（machine_doc_count=0） | 完整纳入 | 完整纳入 |
+| 稳定路径保护 | 无 | ✅ L1 入口受保护 | 扩展到关键协议面 | 制度化 |
+| registry schema 版本 | v1（缺 zone/render 等字段） | v1（待升级 v2） | v2 | v2 |
+| 存量文档质量 | 部分缺 H1、层级过深 | warn-only 暴露中 | 主干清理完成 | 长期维持 |
 
-## 13. 最终结论
+## 已修复问题记录（2026-03-24）
+
+本次修订修复了以下阻碍 DocOS 控制面正常工作的 bug：
+
+1. **catalog.py registry key 不匹配**：代码读取 `registry["entries"]`，但真实 `registry.toml` 使用 `[[documents]]` key，导致 `catalog.json` 的 `entries` 始终为空数组。已修复为优先读 `documents`，向后兼容 `entries`。
+2. **manifest.py registry key 不匹配**：同上问题导致 `machine_docs` 始终为空。已同步修复。
+3. **manifest.py 目录路径存在性检测**：`stable_paths.toml` 中 `openspec/specs` 和 `openspec/changes` 是目录，但代码用 `is_file()` 检测，导致 `exists: false`。已修复为 `is_file() or is_dir()`。
+4. **zone 字段兼容**：registry v1 使用 `domain` 字段而非 `zone`，catalog/manifest 生成器已添加 fallback。
+5. **测试 fixtures 与真实数据不一致**：测试用 `[[entries]]` 掩盖了代码错误，已更新为 `[[documents]]` 并新增 legacy `[[entries]]` 向后兼容测试。
+
+## 最终结论
 
 完美的 DocOS 不是“一个更漂亮的 `docs/` 目录”，而是一个 **repo-wide、agent-ready、catalog-driven、stable-path-aware** 的文档操作系统。
 

@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Purpose
+## Purpose
 
 Define a single operating model that unifies:
 
@@ -27,7 +27,7 @@ and full traceability.
 
 ---
 
-## 2. Design Principles
+## Design Principles
 
 1. Event-first SSOT for runtime state.
 1. Policy-profiled autonomy instead of one global behavior.
@@ -37,7 +37,7 @@ and full traceability.
 
 ---
 
-## 3. Control Plane Architecture
+## Control Plane Architecture
 
 The legacy control-plane model is organized into six planes:
 
@@ -57,7 +57,7 @@ Current repo assets already cover most of this:
 
 ---
 
-## 4. Policy Profiles (Resolve Current Rule Tension)
+## Policy Profiles (Resolve Current Rule Tension)
 
 Define per-mode policy files instead of a single global toggle.
 
@@ -93,9 +93,9 @@ Example knobs (per profile):
 
 ---
 
-## 5. Canonical Contracts
+## Canonical Contracts
 
-### 5.1 TaskContract
+### 1 TaskContract
 
 ```json
 {
@@ -112,7 +112,7 @@ Example knobs (per profile):
 }
 ```
 
-### 5.2 ChangeContract
+### 2 ChangeContract
 
 ```json
 {
@@ -124,7 +124,7 @@ Example knobs (per profile):
 }
 ```
 
-### 5.3 EvidenceContract
+### 3 EvidenceContract
 
 ```json
 {
@@ -138,7 +138,7 @@ Example knobs (per profile):
 
 ---
 
-## 6. Event Schema (Runtime SSOT)
+## Event Schema (Runtime SSOT)
 
 Keep `events.log` as append-only JSONL. Extend with stable envelope fields.
 
@@ -173,7 +173,7 @@ Required event families:
 
 ---
 
-## 7. State Machine
+## State Machine
 
 Canonical states:
 
@@ -199,7 +199,7 @@ Transition rules:
 
 ---
 
-## 8. Human Gates (Only Three)
+## Human Gates (Only Three)
 
 1. Scope Gate
    - Trigger: unclear ownership/scope/API impact.
@@ -215,7 +215,7 @@ All other steps default to autonomous execution under selected profile.
 
 ---
 
-## 9. Command Protocol (Mapped to Existing Tooling)
+## Command Protocol (Mapped to Existing Tooling)
 
 Operator-facing protocol (logical):
 
@@ -250,7 +250,7 @@ For unattended cycles:
 
 ---
 
-## 10. Supervisor Loop (Reference Algorithm)
+## Supervisor Loop (Reference Algorithm)
 
 Per cycle:
 
@@ -268,7 +268,7 @@ Hard stops:
 
 ---
 
-## 11. Metrics and SLOs
+## Metrics and SLOs
 
 Delivery metrics:
 
@@ -290,7 +290,7 @@ Autonomy metrics:
 
 ---
 
-## 12. Migration Plan (90 Days)
+## Migration Plan (90 Days)
 
 Phase 0 (Week 1-2):
 
@@ -319,7 +319,7 @@ Phase 4 (Week 11-12):
 
 ---
 
-## 13. Definition of Done for Legacy Control-Plane v1
+## Definition of Done for Legacy Control-Plane v1
 
 1. No contradictory autonomy rules across docs/config.
 1. All agent runs carry contract + trace_id + evidence tag.

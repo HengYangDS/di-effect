@@ -71,3 +71,11 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     finally:
         monkeypatch.delenv('DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH', raising=False)
         importlib.reload(module)
+
+
+def test_tooling_config_tree_uses_toml_except_explicit_json_templates():
+    root = Path(__file__).resolve().parents[3]
+    json_files = sorted(
+        path.relative_to(root).as_posix() for path in (root / '.config' / 'tooling').rglob('*.json')
+    )
+    assert json_files == ['.config/tooling/agents/team/role-matrix.template.json']

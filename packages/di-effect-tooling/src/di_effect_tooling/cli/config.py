@@ -50,10 +50,16 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-CONFIG_OPTION = typer.Option(None, '--config', help='Config file path (TOML/JSON).')
+CONFIG_OPTION = typer.Option(
+    None,
+    '--config',
+    help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+)
 
 CONFIG_SECTION_OPTION = typer.Option(
-    None, '--config-section', help='Config section or JSON key path.'
+    None,
+    '--config-section',
+    help='Config section path (TOML tables; JSON key path only for compatibility).',
 )
 
 LOG_JSON_OPTION = typer.Option(False, '--log-json', help='Emit JSON logs.')

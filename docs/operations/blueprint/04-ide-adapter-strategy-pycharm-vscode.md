@@ -5,7 +5,7 @@
 
 最后更新：2026-03-21
 
-## 1. 结论先行
+## 结论先行
 
 终局设计下，`PyCharm + AI Assistant` 继续作为主交互平面，`VS Code` 作为并行适配平面。
 
@@ -16,7 +16,7 @@ IDE 是“交互平面（interaction plane）”，不是“控制面真相（co
 
 ---
 
-## 2. 统一原则
+## 统一原则
 
 1. 任务生命周期真相只在 `ControlPlanePort`（YouTrack/GitLab provider）。
 1. 规范真相只在 `Spec Plane`（OpenSpec 原生目录 + 官方 CLI 语义）。
@@ -32,7 +32,7 @@ IDE 是“交互平面（interaction plane）”，不是“控制面真相（co
 
 ---
 
-## 3. 目标能力与最小契约
+## 目标能力与最小契约
 
 每个 IDE adapter 至少满足以下能力：
 
@@ -61,7 +61,7 @@ OpenSpec 调用约束（IDE 场景）：
 
 ---
 
-## 4. 支持矩阵（当前）
+## 支持矩阵（当前）
 
 | 平台                   | 定位     | 推荐模式                     | 支持策略                         | 风险点                   | 缓解方式                             |
 | ---------------------- | -------- | ---------------------------- | -------------------------------- | ------------------------ | ------------------------------------ |
@@ -72,7 +72,7 @@ OpenSpec 调用约束（IDE 场景）：
 
 ---
 
-## 5. 参考架构（IDE 无关）
+## 参考架构（IDE 无关）
 
 ```text
 IDE Client (PyCharm / VS Code / Others)
@@ -93,7 +93,7 @@ IDE Client (PyCharm / VS Code / Others)
 
 ---
 
-## 6. PyCharm + AI Assistant 落地建议
+## PyCharm + AI Assistant 落地建议
 
 1. 继续作为默认主交互平面。
 1. 强制所有任务流转命令经过统一脚本入口。
@@ -101,7 +101,7 @@ IDE Client (PyCharm / VS Code / Others)
 
 ---
 
-## 7. AI Assistant `/` 触发链路说明（本轮打通）
+## AI Assistant `/` 触发链路说明（本轮打通）
 
 为何之前不能在会话框里直接 `/` 触发 OpenSpec：
 
@@ -131,7 +131,7 @@ python -m di_effect_tooling.mcp smoke --use-ai-config
 
 ---
 
-## 8. 对“其他主流 IDE”的一般化策略
+## 对“其他主流 IDE”的一般化策略
 
 不要按产品写死适配，按能力分级适配：
 
@@ -146,7 +146,7 @@ python -m di_effect_tooling.mcp smoke --use-ai-config
 
 ---
 
-## 9. IDE 适配验收门禁
+## IDE 适配验收门禁
 
 每个 IDE adapter 上线前必须通过以下门禁：
 
@@ -158,7 +158,7 @@ python -m di_effect_tooling.mcp smoke --use-ai-config
 
 ---
 
-## 10. 与主蓝图的关系
+## 与主蓝图的关系
 
 本文件是 `02` 与 `03` 的 IDE 适配补充约束：
 

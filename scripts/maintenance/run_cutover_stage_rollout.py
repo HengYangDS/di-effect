@@ -53,6 +53,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
+from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
 
 # ============================================================================
 # Config
@@ -431,9 +432,14 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_env_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_ENV_FILE_ENV,
-                TOOLS_ENV_LOCAL_REL,
+                '',
             )
-            or TOOLS_ENV_LOCAL_REL
+            or ''
+        ).strip()
+        master_switch_no_env_file = _env_bool(_CUTOVER_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False)
+        master_switch_use_mcp_auth_fallback = _env_bool(
+            _CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV,
+            default=True,
         )
         master_switch_output_json = str(
             os.environ.get(
@@ -450,8 +456,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             master_switch_primary,
             '--secondary-provider',
             master_switch_secondary,
-            '--env-file',
-            master_switch_env_file,
+            *build_work_tracking_env_cli_args(
+                env_file=master_switch_env_file,
+                no_env_file=master_switch_no_env_file,
+                use_mcp_auth_token_fallback=master_switch_use_mcp_auth_fallback,
+            ),
             '--output-json',
             master_switch_output_json,
         ]
@@ -483,15 +492,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             when_true='--run-cutover-dry-run',
             when_false='--skip-cutover-dry-run',
         )
-        if _env_bool(_CUTOVER_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False):
-            master_switch_command.append('--no-env-file')
-        _append_env_toggle_flag(
-            master_switch_command,
-            env_name=_CUTOVER_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV,
-            default=True,
-            when_true='--use-mcp-auth-token-fallback',
-            when_false='--no-mcp-auth-token-fallback',
-        )
         master_switch_gate_steps.append(
             {
                 'stage': 'operational_closeout',
@@ -512,9 +512,17 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
         master_switch_snapshot_env_file = str(
             os.environ.get(
                 _CUTOVER_MASTER_SWITCH_SNAPSHOT_ENV_FILE_ENV,
-                TOOLS_ENV_LOCAL_REL,
+                '',
             )
-            or TOOLS_ENV_LOCAL_REL
+            or ''
+        ).strip()
+        master_switch_snapshot_no_env_file = _env_bool(
+            _CUTOVER_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV,
+            default=False,
+        )
+        master_switch_snapshot_use_mcp_auth_fallback = _env_bool(
+            _CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
+            default=True,
         )
         master_switch_snapshot_run_id = str(
             os.environ.get(_CUTOVER_MASTER_SWITCH_SNAPSHOT_RUN_ID_ENV, '') or ''
@@ -555,8 +563,11 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             master_switch_snapshot_primary,
             '--secondary-provider',
             master_switch_snapshot_secondary,
-            '--env-file',
-            master_switch_snapshot_env_file,
+            *build_work_tracking_env_cli_args(
+                env_file=master_switch_snapshot_env_file,
+                no_env_file=master_switch_snapshot_no_env_file,
+                use_mcp_auth_token_fallback=master_switch_snapshot_use_mcp_auth_fallback,
+            ),
             '--artifact-root',
             master_switch_snapshot_artifact_root,
             '--archive-dir',
@@ -595,15 +606,6 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             default=False,
             when_true='--run-cutover-dry-run',
             when_false='--skip-cutover-dry-run',
-        )
-        if _env_bool(_CUTOVER_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV, default=False):
-            master_switch_snapshot_command.append('--no-env-file')
-        _append_env_toggle_flag(
-            master_switch_snapshot_command,
-            env_name=_CUTOVER_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
-            default=True,
-            when_true='--use-mcp-auth-token-fallback',
-            when_false='--no-mcp-auth-token-fallback',
         )
         master_switch_snapshot_gate_steps.append(
             {

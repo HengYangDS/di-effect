@@ -5,7 +5,7 @@
 
 最后更新：2026-03-20
 
-## 1. 目的
+## 目的
 
 蓝图迁移阶段（P0-P8）已完成。
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 2. 触发条件（唯一入口）
+## 触发条件（唯一入口）
 
 出现以下任一情况才执行运维验收：
 
@@ -30,16 +30,16 @@
 
 ---
 
-## 3. 触发后执行矩阵
+## 触发后执行矩阵
 
-### 3.1 代码或脚本变更触发
+### 1 代码或脚本变更触发
 
 ```powershell
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 ```
 
-### 3.2 主控与对账风险触发
+### 2 主控与对账风险触发
 
 ```powershell
 python -m scripts.run.run_work_tracking_cutover_dry_run --stage plan --mirror-dry-run
@@ -47,7 +47,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill --mirror-dry-run --r
 python -m scripts.run.run_work_tracking_dual_track_reconcile --allow-drift
 ```
 
-### 3.3 终局级风险触发（高风险或异常复发）
+### 3 终局级风险触发（高风险或异常复发）
 
 ```powershell
 python -m scripts.run.run_work_tracking_ops_cycle --run-master-switch-snapshot
@@ -57,7 +57,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --ca
 
 ---
 
-## 4. SLO 与阻断阈值
+## SLO 与阻断阈值
 
 | 指标                       | SLO    | 告警阈值 | 阻断阈值        |
 | -------------------------- | ------ | -------- | --------------- |
@@ -69,14 +69,14 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --ca
 
 ---
 
-## 5. 失败止损与回滚
+## 失败止损与回滚
 
-### 5.1 一般失败（P1/P2）
+### 1 一般失败（P1/P2）
 
 1. 立即重跑同一命令并保留新旧 run-id。
 1. 若仍失败，记录阻塞并切换人工修复。
 
-### 5.2 阻断失败（P0）
+### 2 阻断失败（P0）
 
 1. 立即暂停后续发布路径。
 1. 主控配置回退到最近稳定 provider。
@@ -86,7 +86,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --ca
 
 ---
 
-## 6. 证据与留痕
+## 证据与留痕
 
 1. 每次触发执行都必须输出 JSON 报告并写入 `archive/latest/index`。
 1. checkpoint/handoff 必须落在：
@@ -96,7 +96,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --ca
 
 ---
 
-## 7. 禁止事项
+## 禁止事项
 
 1. 禁止把“按周/按月执行”写成新的目标要求。
 1. 禁止用口头结论替代证据文件。

@@ -7,6 +7,7 @@
 import os
 from types import SimpleNamespace
 
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from scripts.maintenance import run_cutover_stage_rollout
 
 # ============================================================================
@@ -196,13 +197,39 @@ def test_stage_commands_include_master_switch_gate_when_enabled(monkeypatch):
         'gitlab',
         '--env-file',
         '.config/env/tools/.env.tools.local',
+        '--use-mcp-auth-token-fallback',
         '--output-json',
         'var/artifacts/work_tracking/master_switch_drill/switch_youtrack/cutover_stage.json',
         '--require-ready',
         '--allow-drift',
         '--continue-on-failure',
         '--skip-cutover-dry-run',
-        '--use-mcp-auth-token-fallback',
+    ]
+
+
+def test_stage_commands_normalize_blank_master_switch_env_file_to_canonical_default(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH', 'true')
+    monkeypatch.setenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_ENV_FILE', '   ')
+    monkeypatch.delenv('DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_NO_ENV_FILE', raising=False)
+    monkeypatch.delenv(
+        'DI_EFFECT_CUTOVER_STAGE_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK',
+        raising=False,
+    )
+
+    commands = run_cutover_stage_rollout._stage_commands(fast=False)  # noqa: SLF001
+    master_switch = next(row for row in commands if row['label'] == 'master-switch drill gate')
+    assert master_switch['command'][:9] == [
+        run_cutover_stage_rollout.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_drill',
+        '--primary-provider',
+        run_cutover_stage_rollout.default_master_provider(),
+        '--secondary-provider',
+        run_cutover_stage_rollout.default_adapter_provider(
+            run_cutover_stage_rollout.default_master_provider()
+        ),
+        '--env-file',
+        TOOLS_ENV_LOCAL_REL,
     ]
 
 
@@ -268,6 +295,7 @@ def test_stage_commands_include_master_switch_snapshot_gate_when_enabled(monkeyp
         'gitlab',
         '--env-file',
         '.config/env/tools/.env.tools.local',
+        '--use-mcp-auth-token-fallback',
         '--artifact-root',
         'var/artifacts/work_tracking/master_switch_drill/runs/cutover_stage',
         '--archive-dir',
@@ -282,7 +310,6 @@ def test_stage_commands_include_master_switch_snapshot_gate_when_enabled(monkeyp
         '--allow-drift',
         '--continue-on-failure',
         '--skip-cutover-dry-run',
-        '--use-mcp-auth-token-fallback',
     ]
 
 

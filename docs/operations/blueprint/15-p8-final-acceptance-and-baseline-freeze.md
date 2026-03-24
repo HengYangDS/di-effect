@@ -5,7 +5,7 @@
 
 最后更新：2026-03-20
 
-## 1. 结论
+## 结论
 
 本地优先解耦蓝图 `P0 -> P8` 已完成终局验收。
 
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. 验收范围与标准映射
+## 验收范围与标准映射
 
 本次终局验收按
 `docs/operations/blueprint/03-implementation-program-and-legacy-erasure.md`
@@ -36,9 +36,9 @@
 
 ---
 
-## 3. 关键证据
+## 关键证据
 
-### 3.1 工作控制面与切换能力
+### 1 工作控制面与切换能力
 
 1. `var/artifacts/work_tracking/master_switch_drill/final.live.json`
    当前 `status=pass`、`failed_count=0`。
@@ -49,12 +49,12 @@
 1. `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
    当前 `ok=true`、`failed_stages=0`（8 stages）。
 
-### 3.2 可恢复性（新会话恢复锚点）
+### 2 可恢复性（新会话恢复锚点）
 
 1. `var/evidence/rollout/checkpoints/20260320T052422Z-p8-final-acceptance.json`
 1. `var/evidence/rollout/handoffs/20260320T052422Z-p8-final-acceptance.md`
 
-### 3.3 零残留门禁
+### 3 零残留门禁
 
 下列检查均已通过：
 
@@ -65,7 +65,7 @@
 1. `python -m scripts.checks.check_active_legacy_terms`
 1. `python -m scripts.checks.check_non_semantic_naming`
 
-### 3.4 文档治理（DocOS）
+### 4 文档治理（DocOS）
 
 1. `python -m scripts.run.run_docos_rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
 1. `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
@@ -73,7 +73,7 @@
 
 ---
 
-## 4. 兼容收口结果
+## 兼容收口结果
 
 已完成 `gitlab-first` 兼容 profile 退役：
 
@@ -84,7 +84,7 @@
 
 ---
 
-## 5. 基线冻结
+## 基线冻结
 
 冻结范围：
 
@@ -102,7 +102,7 @@
 
 ---
 
-## 6. 收口说明
+## 收口说明
 
 本蓝图实施阶段视为完成，后续进入问题导向维护阶段：
 

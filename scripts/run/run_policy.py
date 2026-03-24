@@ -33,7 +33,6 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.docs_artifact_defaults import (
     DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
 )
-from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.layout import CORE_PACKAGE
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
 from di_effect_tooling.repo.packages import package_module_path
@@ -64,6 +63,7 @@ from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCIL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_POLICY_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
+from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
 from scripts.run.policy import change_flags as policy_change_flags
 from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import constants as policy_constants
@@ -908,9 +908,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_master_switch_env_file = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV,
-            default=TOOLS_ENV_LOCAL_REL,
+            default='',
         )
-        or TOOLS_ENV_LOCAL_REL
+        or ''
+    ).strip()
+    work_tracking_master_switch_no_env_file = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV,
+        default=False,
+    )
+    work_tracking_master_switch_use_mcp_auth_fallback = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV,
+        default=True,
     )
     work_tracking_master_switch_output_json = str(
         get_env(
@@ -927,8 +935,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_master_switch_primary,
         '--secondary-provider',
         work_tracking_master_switch_secondary,
-        '--env-file',
-        work_tracking_master_switch_env_file,
+        *build_work_tracking_env_cli_args(
+            env_file=work_tracking_master_switch_env_file,
+            no_env_file=work_tracking_master_switch_no_env_file,
+            use_mcp_auth_token_fallback=work_tracking_master_switch_use_mcp_auth_fallback,
+        ),
         '--output-json',
         work_tracking_master_switch_output_json,
     ]
@@ -948,12 +959,6 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_master_switch_command.append('--run-cutover-dry-run')
     else:
         work_tracking_master_switch_command.append('--skip-cutover-dry-run')
-    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE_ENV, default=False):
-        work_tracking_master_switch_command.append('--no-env-file')
-    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV, default=True):
-        work_tracking_master_switch_command.append('--use-mcp-auth-token-fallback')
-    else:
-        work_tracking_master_switch_command.append('--no-mcp-auth-token-fallback')
     work_tracking_snapshot_primary = str(
         get_env(
             _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_PRIMARY_ENV,
@@ -974,6 +979,14 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             default=work_tracking_master_switch_env_file,
         )
         or work_tracking_master_switch_env_file
+    ).strip()
+    work_tracking_snapshot_no_env_file = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV,
+        default=False,
+    )
+    work_tracking_snapshot_use_mcp_auth_fallback = get_env_bool(
+        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
+        default=True,
     )
     work_tracking_snapshot_run_id = str(
         get_env(
@@ -1018,8 +1031,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_snapshot_primary,
         '--secondary-provider',
         work_tracking_snapshot_secondary,
-        '--env-file',
-        work_tracking_snapshot_env_file,
+        *build_work_tracking_env_cli_args(
+            env_file=work_tracking_snapshot_env_file,
+            no_env_file=work_tracking_snapshot_no_env_file,
+            use_mcp_auth_token_fallback=work_tracking_snapshot_use_mcp_auth_fallback,
+        ),
         '--artifact-root',
         work_tracking_snapshot_artifact_root,
         '--archive-dir',
@@ -1055,15 +1071,6 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_master_switch_snapshot_command.append('--run-cutover-dry-run')
     else:
         work_tracking_master_switch_snapshot_command.append('--skip-cutover-dry-run')
-    if get_env_bool(_POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_NO_ENV_FILE_ENV, default=False):
-        work_tracking_master_switch_snapshot_command.append('--no-env-file')
-    if get_env_bool(
-        _POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV,
-        default=True,
-    ):
-        work_tracking_master_switch_snapshot_command.append('--use-mcp-auth-token-fallback')
-    else:
-        work_tracking_master_switch_snapshot_command.append('--no-mcp-auth-token-fallback')
     work_tracking_ops_cycle_source = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_SOURCE_ENV,
@@ -1081,9 +1088,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     work_tracking_ops_cycle_env_file = str(
         get_env(
             _POLICY_WORK_TRACKING_OPS_CYCLE_ENV_FILE_ENV,
-            default=TOOLS_ENV_LOCAL_REL,
+            default='',
         )
-        or TOOLS_ENV_LOCAL_REL
+        or ''
+    ).strip()
+    work_tracking_ops_cycle_no_env_file = get_env_bool(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV,
+        default=False,
+    )
+    work_tracking_ops_cycle_use_mcp_auth_fallback = get_env_bool(
+        _POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV,
+        default=True,
     )
     work_tracking_ops_cycle_output_json = str(
         get_env(
@@ -1128,8 +1143,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         str(work_tracking_ops_cycle_stability_required_runs),
         '--stability-max-allowed-drift',
         str(work_tracking_ops_cycle_stability_max_allowed_drift),
-        '--env-file',
-        work_tracking_ops_cycle_env_file,
+        *build_work_tracking_env_cli_args(
+            env_file=work_tracking_ops_cycle_env_file,
+            no_env_file=work_tracking_ops_cycle_no_env_file,
+            use_mcp_auth_token_fallback=work_tracking_ops_cycle_use_mcp_auth_fallback,
+        ),
         '--output-json',
         work_tracking_ops_cycle_output_json,
         '--archive-dir',
@@ -1180,12 +1198,6 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         work_tracking_ops_cycle_command.append('--continue-on-failure')
     else:
         work_tracking_ops_cycle_command.append('--fail-fast')
-    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_NO_ENV_FILE_ENV, default=False):
-        work_tracking_ops_cycle_command.append('--no-env-file')
-    if get_env_bool(_POLICY_WORK_TRACKING_OPS_CYCLE_USE_MCP_AUTH_FALLBACK_ENV, default=True):
-        work_tracking_ops_cycle_command.append('--use-mcp-auth-token-fallback')
-    else:
-        work_tracking_ops_cycle_command.append('--no-mcp-auth-token-fallback')
     planning_archive_candidate_queue_dry_run_command = [
         sys.executable,
         '-m',

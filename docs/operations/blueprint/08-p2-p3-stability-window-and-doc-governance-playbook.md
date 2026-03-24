@@ -5,7 +5,7 @@
 
 最后更新：2026-03-20
 
-## 1. 目标
+## 目标
 
 把“已切换 YouTrack 单主控”从一次性通过，升级为持续稳定能力：
 
@@ -14,7 +14,7 @@
 
 ---
 
-## 2. P2 稳定窗口执行规程
+## P2 稳定窗口执行规程
 
 新增执行器：
 
@@ -69,15 +69,15 @@
 
 ---
 
-## 3. P3 文档深治执行规程
+## P3 文档深治执行规程
 
-### 3.1 术语硬规则
+### 1 术语硬规则
 
 1. “工具能力”与“仓库目录约定”必须分开写。
 1. “OpenSpec 官方目录”与“本仓 `openspec/{specs,changes,decisions}`”必须明确映射关系，不得混称。
 1. “CLI 调用路径”与“MCP/IDE 桥接路径”必须并列说明，且 CLI 是主路径。
 
-### 3.2 批次化执行
+### 2 批次化执行
 
 每批次固定顺序：
 
@@ -92,9 +92,9 @@
 
 ---
 
-## 4. OpenSpec 实际调用面
+## OpenSpec 实际调用面
 
-### 4.1 OpenSpec（官方能力）
+### 1 OpenSpec（官方能力）
 
 主路径是 CLI，本仓只做薄适配，不重写语义引擎：
 
@@ -110,7 +110,7 @@ openspec validate
 npx --yes @fission-ai/openspec --help
 ```
 
-### 4.2 Repo-native drift gate（本仓能力）
+### 2 Repo-native drift gate（本仓能力）
 
 本仓当前通过标准检查脚本输出 drift 与规范证据，不依赖外部 drift adapter：
 
@@ -121,7 +121,7 @@ python -m scripts.checks.check_pipeline_specs --help
 
 ---
 
-## 5. 与 IDE 交互面的关系
+## 与 IDE 交互面的关系
 
 1. PyCharm + AI Assistant、VS Code、CLI-only 都属于当前可实机验证交互层，不再维护平台专属验收分支。
 1. 交互层触发的动作必须落回同一 CLI/MCP 契约，不允许各 IDE 自带一套语义。
@@ -129,7 +129,7 @@ python -m scripts.checks.check_pipeline_specs --help
 
 ---
 
-## 6. 退出条件
+## 退出条件
 
 P2/P3 批次完成需同时满足：
 
@@ -139,7 +139,7 @@ P2/P3 批次完成需同时满足：
 
 ---
 
-## 7. P4 主控回切演练（一次执行正向+反向）
+## P4 主控回切演练（一次执行正向+反向）
 
 新增编排器：
 

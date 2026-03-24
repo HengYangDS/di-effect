@@ -5,7 +5,7 @@
 
 最后更新：2026-03-17
 
-## 1. 终局定义（先给结论）
+## 终局定义（先给结论）
 
 终局不是“换一个工具”，而是“稳定的可插拔系统”：
 
@@ -18,9 +18,9 @@
 
 ---
 
-## 2. 终局架构（六平面）
+## 终局架构（六平面）
 
-## 2.1 控制面（Control Plane）
+## 1 控制面（Control Plane）
 
 目标：把“任务生命周期”从具体平台解耦。
 
@@ -54,7 +54,7 @@ provider 插件：
 
 ---
 
-## 2.2 规范与决策面（Spec Plane）
+## 2 规范与决策面（Spec Plane）
 
 目标：把“规范内容”与“工具实现”分层。
 
@@ -87,7 +87,7 @@ IDE 交互边界：
 
 ---
 
-## 2.3 漂移治理面（Drift Plane）
+## 3 漂移治理面（Drift Plane）
 
 目标：把“规范-实现一致性”交给专门工具，减少脚本拼接。
 
@@ -96,7 +96,7 @@ IDE 交互边界：
 
 ---
 
-## 2.4 运行时治理面（Runtime Plane）
+## 4 运行时治理面（Runtime Plane）
 
 目标：保留 Docker-first 的确定性优势，但与任务系统解耦。
 
@@ -116,7 +116,7 @@ Host 与 Docker 的职责矩阵：
 
 ---
 
-## 2.5 文档治理面（Doc Governance Plane）
+## 5 文档治理面（Doc Governance Plane）
 
 目标：DocOS 成为单一文档控制面。
 
@@ -126,7 +126,7 @@ Host 与 Docker 的职责矩阵：
 
 ---
 
-## 2.6 自动演进面（Opportunity & Evolution Plane）
+## 6 自动演进面（Opportunity & Evolution Plane）
 
 目标：机会发现和任务落地从 legacy control-plane 解耦。
 
@@ -145,7 +145,7 @@ Host 与 Docker 的职责矩阵：
 
 ---
 
-## 3. 工具能力复用矩阵（避免重复造轮子）
+## 工具能力复用矩阵（避免重复造轮子）
 
 | 能力              | 复用工具                                        | 终局角色   | 说明                                               |
 | ----------------- | ----------------------------------------------- | ---------- | -------------------------------------------------- |
@@ -161,7 +161,7 @@ Host 与 Docker 的职责矩阵：
 
 ---
 
-## 4. 10 席位模型在终局中的定位
+## 10 席位模型在终局中的定位
 
 YouTrack 免费版 10 席位方案可作为终局默认组织形态：
 
@@ -174,7 +174,7 @@ YouTrack 免费版 10 席位方案可作为终局默认组织形态：
 
 ---
 
-## 5. 终局仓库形态（建议）
+## 终局仓库形态（建议）
 
 建议形成明确分层包（示意）：
 
@@ -206,7 +206,7 @@ packages/di-effect-tooling/src/di_effect_tooling/
 
 ---
 
-## 6. 终局硬约束（不可谈判）
+## 终局硬约束（不可谈判）
 
 1. 活跃代码与活跃文档中，`legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 关键词为 `0`。
 1. 主控切换只改配置，不改业务流程脚本。
@@ -216,7 +216,7 @@ packages/di-effect-tooling/src/di_effect_tooling/
 
 ---
 
-## 7. “完美设计”不是空想的原因
+## “完美设计”不是空想的原因
 
 当前仓库已经具备实现该终局的主要前提资产：
 
@@ -230,7 +230,7 @@ packages/di-effect-tooling/src/di_effect_tooling/
 
 ---
 
-## 8. 参考来源（官方 + 仓库事实）
+## 参考来源（官方 + 仓库事实）
 
 官方来源：
 

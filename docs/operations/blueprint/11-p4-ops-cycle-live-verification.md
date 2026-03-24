@@ -5,7 +5,7 @@
 
 最后更新：2026-03-19
 
-## 1. 目标
+## 目标
 
 验证统一运维编排器 `run_work_tracking_ops_cycle` 在真实本地环境中可稳定联通：
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 2. 直接运行（live）
+## 直接运行（live）
 
 执行命令（节选）：
 
@@ -51,7 +51,7 @@ python -m scripts.run.run_work_tracking_ops_cycle `
 
 ---
 
-## 3. Policy Gate 联动（live）
+## Policy Gate 联动（live）
 
 设置 `DI_EFFECT_POLICY_WORK_TRACKING_OPS_CYCLE=true` 后执行：
 
@@ -72,7 +72,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 ---
 
-## 4. 结论
+## 结论
 
 `ops-cycle` 已完成“脚本入口 + 策略入口 + 证据归档”三位一体验证，可直接接入
 问题触发与风险触发执行链路。

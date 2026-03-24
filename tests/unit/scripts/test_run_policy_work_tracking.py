@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from scripts.run import run_policy
 
 # ============================================================================
@@ -235,16 +236,14 @@ def test_policy_steps_enable_work_tracking_master_switch_drill_step(tmp_path, mo
         'youtrack',
         '--secondary-provider',
         'gitlab',
-        '--env-file',
-        '.config/env/tools/.env.switch.local',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
         '--output-json',
         'var/artifacts/work_tracking/master_switch_drill/switch_youtrack.policy.json',
         '--allow-unready',
         '--allow-drift',
         '--fail-fast',
         '--run-cutover-dry-run',
-        '--no-env-file',
-        '--no-mcp-auth-token-fallback',
     ]
 
 
@@ -331,8 +330,8 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
         'youtrack',
         '--secondary-provider',
         'gitlab',
-        '--env-file',
-        '.config/env/tools/.env.snapshot.local',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
         '--artifact-root',
         'var/artifacts/work_tracking/master_switch_drill/runs/policy',
         '--archive-dir',
@@ -347,8 +346,6 @@ def test_policy_steps_enable_work_tracking_master_switch_snapshot_step(tmp_path,
         '--allow-drift',
         '--fail-fast',
         '--run-cutover-dry-run',
-        '--no-env-file',
-        '--no-mcp-auth-token-fallback',
     ]
 
 
@@ -438,8 +435,8 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
         '7',
         '--stability-max-allowed-drift',
         '1',
-        '--env-file',
-        '.config/env/tools/.env.ops.local',
+        '--no-env-file',
+        '--no-mcp-auth-token-fallback',
         '--output-json',
         'var/artifacts/work_tracking/ops_cycle/latest.policy.json',
         '--archive-dir',
@@ -456,6 +453,56 @@ def test_policy_steps_enable_work_tracking_ops_cycle_step(tmp_path, monkeypatch)
         '--snapshot-fail-fast',
         '--snapshot-run-cutover-dry-run',
         '--fail-fast',
-        '--no-env-file',
-        '--no-mcp-auth-token-fallback',
+    ]
+
+
+def test_policy_steps_normalize_blank_work_tracking_env_file_to_canonical_default(
+    tmp_path, monkeypatch
+):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+
+    def _fake_get_env(name, default=None):  # noqa: ANN001
+        mapping = {
+            run_policy._POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE_ENV: '   ',  # noqa: SLF001
+        }
+        if name in mapping:
+            return mapping[name]
+        return default
+
+    monkeypatch.setattr(run_policy, 'get_env', _fake_get_env)
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+        False,
+        False,
+        False,
+        True,
+    )
+    by_label = {step['label']: step for step in steps}
+    drill_step = by_label['Run work-tracking master-switch drill']
+    assert drill_step['command'][:9] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.run.run_work_tracking_master_switch_drill',
+        '--primary-provider',
+        run_policy.default_master_provider(),
+        '--secondary-provider',
+        run_policy.default_adapter_provider(run_policy.default_master_provider()),
+        '--env-file',
+        TOOLS_ENV_LOCAL_REL,
     ]

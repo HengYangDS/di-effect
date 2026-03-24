@@ -5,13 +5,13 @@
 
 最后更新：2026-03-19
 
-## 1. 目标
+## 目标
 
 把 `planning/02` 的 `Archive Candidate` 从“文字标注”推进到“可执行队列”，保证后续归档动作可审计、可回滚、可批量运行。
 
 ---
 
-## 2. 队列范围（当前批次）
+## 队列范围（当前批次）
 
 | 文档                                                   | 当前角色                | 队列状态             | 触发归档前置条件                                   |
 | ------------------------------------------------------ | ----------------------- | -------------------- | -------------------------------------------------- |
@@ -22,7 +22,7 @@
 
 ---
 
-## 2.1 Wave-1 apply 执行结果（2026-03-19）
+## 1 Wave-1 apply 执行结果（2026-03-19）
 
 1. `04/10/13` 三份历史主题正文已下沉到 `docs/ssot/planning/00/archive/`。
 1. 原路径在 Wave-1/2 阶段曾短暂保留 pointer，已在 Wave-3 清理完成。
@@ -30,7 +30,7 @@
 
 ---
 
-## 2.2 Wave-2 apply 执行结果（2026-03-19）
+## 2 Wave-2 apply 执行结果（2026-03-19）
 
 1. `07` 历史总览正文已下沉到 `docs/ssot/planning/00/archive/`。
 1. 原路径在 Wave-2 阶段曾使用 migration-window pointer，已在 Wave-3 删除。
@@ -38,7 +38,7 @@
 
 ---
 
-## 2.3 Wave-3 cleanup 执行结果（2026-03-19）
+## 3 Wave-3 cleanup 执行结果（2026-03-19）
 
 1. 迁移窗口 pointer 已直接移除，不再保留观察期。
 1. `planning/02` 活跃入口与关联文档已全部改链到 `00/02_ARCHIVE` 或蓝图权威文档。
@@ -46,7 +46,7 @@
 
 ---
 
-## 3. 执行批次模板
+## 执行批次模板
 
 每一批归档动作都按同一模板执行：
 
@@ -58,10 +58,10 @@
 
 ---
 
-## 4. 推荐命令骨架
+## 推荐命令骨架
 
 ```powershell
-# 1) precheck
+# precheck
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
@@ -69,7 +69,7 @@ python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gate
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 
-# 2) apply（按当前队列逐项执行）
+# apply（按当前队列逐项执行）
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
@@ -86,13 +86,13 @@ python -m scripts.run.run_policy --mode fast --changed-only
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-# 2.1) format changed docs
+# format changed docs
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 python -m scripts.run.run_markdown_format docs/ssot/planning docs/local-first-decoupling-blueprint
 
-# 3) validate
+# validate
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
@@ -103,7 +103,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 ---
 
-## 5. Evidence 与回滚
+## Evidence 与回滚
 
 每批必须记录：
 
@@ -119,7 +119,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 ---
 
-## 6. 验收标准
+## 验收标准
 
 1. 队列中文档都具备 `Current Authority` 与 `Archive Candidate` 元数据。
 1. 每次下沉后，`planning/02/README.md` 仍保留可读映射，不出现断链。

@@ -5,7 +5,7 @@
 
 最后更新：2026-03-19
 
-## 1. 目的
+## 目的
 
 把 `master-switch drill` 从一次性演练升级为可触发运行、可追溯的巡检链路。
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. 标准命令
+## 标准命令
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_snapshot `
@@ -37,7 +37,7 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
 
 ---
 
-## 3. 产物路径
+## 产物路径
 
 默认路径：
 
@@ -48,7 +48,7 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
 
 ---
 
-## 4. 判定规则
+## 判定规则
 
 读取 index 最近一条：
 
@@ -58,7 +58,7 @@ python -m scripts.run.run_work_tracking_master_switch_snapshot `
 
 ---
 
-## 5. 与现有流程关系
+## 与现有流程关系
 
 1. 该脚本是 `run_work_tracking_master_switch_drill` 的归档封装，不替代其能力。
 1. 可作为触发式作业入口，也可作为 release/cutover 前预检入口。

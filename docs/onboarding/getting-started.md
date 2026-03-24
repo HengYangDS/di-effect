@@ -7,7 +7,7 @@ One-page setup for a new contributor cloning the repository on a clean machine.
 
 ---
 
-## 1) Prerequisites
+## Prerequisites
 
 - Git (for clone/pull/push)
 - Python 3.12 (recommended default dev version)
@@ -16,7 +16,7 @@ One-page setup for a new contributor cloning the repository on a clean machine.
 
 ---
 
-## 2) Clone and Enter Repo
+## Clone and Enter Repo
 
 ```bash
 git clone <your-gitlab-url>/di-effect.git
@@ -25,7 +25,7 @@ cd di-effect
 
 ---
 
-## 3) Create Dev Environment (Recommended: uv + lockfile)
+## Create Dev Environment (Recommended: uv + lockfile)
 
 ```bash
 uv venv var/venvs/dev --python 3.12
@@ -50,7 +50,7 @@ uv pip install -r .config/requirements/requirements-optional-pydantic2.txt
 
 ---
 
-## 4) Alternative: pip + venv
+## Alternative: pip + venv
 
 ```bash
 python -m venv var/venvs/dev
@@ -67,7 +67,7 @@ python -m pip install -r .config/requirements/requirements-dev.txt
 
 ---
 
-## 5) First Verification
+## First Verification
 
 ```bash
 python -m scripts.run.run_policy --mode fast
@@ -76,7 +76,7 @@ python -m scripts.run.run_tests --fast
 
 ---
 
-## 6) Enable Local Guardrails (Recommended)
+## Enable Local Guardrails (Recommended)
 
 ```bash
 git config core.hooksPath .githooks
@@ -98,7 +98,7 @@ python -m pre_commit run --all-files --hook-stage manual --color always
 
 ---
 
-## 7) Daily Collaboration Loop
+## Daily Collaboration Loop
 
 ```bash
 git checkout -b feature/<topic>
@@ -114,7 +114,7 @@ Open MR to `dev`.
 
 ---
 
-## 8) Proactive Auto-Hardening (Recommended)
+## Proactive Auto-Hardening (Recommended)
 
 Run this command periodically (or before merge) to auto-discover and auto-fix common collaboration
 drift:
@@ -131,7 +131,7 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 
 ---
 
-## 9) Cross-Environment Reproducibility Notes
+## Cross-Environment Reproducibility Notes
 
 - Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
 - Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.

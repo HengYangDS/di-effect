@@ -158,3 +158,64 @@ def test_build_work_provider_contract_command():
         '-m',
         'scripts.checks.check_work_tracking_provider_contract',
     ]
+
+
+def test_run_falls_back_to_tools_example_env_for_compose(monkeypatch, tmp_path: Path):
+    compose_file = tmp_path / 'docker-compose.yml'
+    compose_file.write_text('services: {}\n', encoding='utf-8')
+    example_env = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    example_env.parent.mkdir(parents=True, exist_ok=True)
+    example_env.write_text('DI_EFFECT_YOUTRACK_PORT=18081\n', encoding='utf-8')
+    commands = []
+
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, '_resolve_mcp_profile', lambda *_args, **_kwargs: 'agentic-team')
+    monkeypatch.setattr(
+        module,
+        'resolve_work_provider_status',
+        lambda *_args, **_kwargs: {'provider': 'youtrack', 'ready': True, 'missing_env': []},
+    )
+    monkeypatch.setattr(module, '_check_executable', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+
+    def _capture_step(*, label, command, cwd, dry_run):  # noqa: ANN001, ARG001
+        commands.append((label, list(command)))
+        return 0
+
+    monkeypatch.setattr(module, '_run_step', _capture_step)
+
+    exit_code = module.run(
+        ctx=None,
+        repo_root_path=str(tmp_path),
+        env_file=module.DEFAULT_ENV_FILE,
+        compose_file='docker-compose.yml',
+        work_provider='youtrack',
+        mcp_profile='agentic-team',
+        start_work_tracking=True,
+        wait_for_work_tracking=True,
+        work_tracking_wait_seconds=1,
+        require_work_provider_ready=True,
+        enforce_single_master_lock=True,
+        allow_adapter_work_provider=False,
+        run_provider_contract_gate=False,
+        install_mcp=False,
+        run_mcp_gates=False,
+        write_role_matrix=False,
+        role_matrix_template=str(module.DEFAULT_ROLE_MATRIX_TEMPLATE),
+        role_matrix_output=str(module.DEFAULT_ROLE_MATRIX_OUTPUT),
+        install_curated_skills=False,
+        curated_skills='',
+        curated_skill_list_file=str(module.DEFAULT_SKILL_LIST_FILE),
+        skill_installer_script='',
+        skills_dest='',
+        dry_run=True,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert commands
+    compose_up = next(command for label, command in commands if label == 'work_tracking_up')
+    assert '--env-file' in compose_up
+    assert str(example_env) in compose_up

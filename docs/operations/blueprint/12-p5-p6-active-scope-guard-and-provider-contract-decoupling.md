@@ -5,14 +5,14 @@
 
 最后更新：2026-03-19
 
-## 1. 本批目标
+## 本批目标
 
 1. 去掉 provider contract 对 `control_plane` 的硬编码主路径依赖，避免把历史编排器当作核心必选项。
 1. 增加活跃范围 legacy 术语防回归门禁，阻断 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 在当前控制面文件中无上下文回流。
 
 ---
 
-## 2. 本批落地
+## 本批落地
 
 1. `scripts/checks/check_work_tracking_provider_contract.py`：
    - `REQUIRED_CORE_PROVIDERS` 收敛为 `gitlab/youtrack`。
@@ -30,14 +30,14 @@
 
 ---
 
-## 3. 设计含义
+## 设计含义
 
 1. 控制面契约从“依赖某个历史 provider 存在”转为“主控 + 适配 + 其他非主控统一规则”，更容易后续彻底拔除 legacy provider。
 1. P6 清理从“人工 grep”升级为“阶段 gate 自动拦截”，能持续防回归。
 
 ---
 
-## 4. 后续批次
+## 后续批次
 
 1. 继续收缩活跃文件中的 legacy 术语上下文面，逐步把“允许历史描述”窗口缩到更小范围。
 1. 在 `run_policy` 增加可选 `active-scope legacy term` gate，统一日常门禁与 cutover 门禁口径。

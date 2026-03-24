@@ -5,7 +5,7 @@
 
 最后更新：2026-03-21
 
-## 1. 当前执行结论
+## 当前执行结论
 
 本轮已从“阶段口号”推进到“可验证门禁落地”。
 
@@ -24,7 +24,7 @@
 
 ---
 
-## 2. 已完成批次（含证据）
+## 已完成批次（含证据）
 
 ### A：active pool decongestion（完成）
 
@@ -77,7 +77,7 @@
 
 ---
 
-## 3. 当前硬门禁状态
+## 当前硬门禁状态
 
 本轮已通过：
 
@@ -94,7 +94,7 @@
 
 ---
 
-## 4. E/G 收官结果
+## E/G 收官结果
 
 ### E：ready 队列收敛（完成）
 
@@ -109,7 +109,7 @@
 
 ---
 
-## 5. 风险与约束
+## 风险与约束
 
 1. GitLab provider apply 仍可能因环境/凭据波动失败；control-plane 本地状态路径可持续运行。
 1. IDE 交互面收敛到 PyCharm + VS Code + CLI 三轨，禁止再引入平台专属验收分支阻塞主链路。
@@ -117,7 +117,7 @@
 
 ---
 
-## 6. 触发式验收增量证据（2026-03-21）
+## 触发式验收增量证据（2026-03-21）
 
 1. `code_change`
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`

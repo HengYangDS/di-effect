@@ -32,7 +32,9 @@ from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
@@ -44,7 +46,7 @@ from di_effect_tooling.work_tracking.provider import resolve_work_provider_statu
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_ENV_FILE = Path(TOOLS_ENV_LOCAL_REL)
+DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL_PATH
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
@@ -541,7 +543,7 @@ def run(  # noqa: PLR0913
         help='Repository root override (defaults to auto-detected).',
     ),
     env_file: str = typer.Option(
-        str(DEFAULT_ENV_FILE),
+        DEFAULT_ENV_FILE,
         '--env-file',
         help='Env file used by docker compose and MCP placeholders.',
     ),
@@ -762,7 +764,7 @@ def run(  # noqa: PLR0913
         ):
             return 1
 
-    env_file_path = _resolve_relative_path(root, env_file)
+    env_file_path = resolve_tools_env_cli_file(root, env_file)
     compose_path = _resolve_relative_path(root, compose_file)
     role_matrix_template_path = _resolve_relative_path(root, role_matrix_template)
     role_matrix_output_path = _resolve_relative_path(root, role_matrix_output)
@@ -776,7 +778,7 @@ def run(  # noqa: PLR0913
                 emit_line(f'Compose file not found: {compose_path}')
                 return 1
             compose_up = _build_compose_command(
-                env_file_path=env_file_path if env_file_path.exists() else None,
+                env_file_path=env_file_path if env_file_path is not None and env_file_path.exists() else None,
                 compose_path=compose_path,
                 subcommand=('up', '-d'),
             )
@@ -792,7 +794,7 @@ def run(  # noqa: PLR0913
                 return 1
 
             if wait_for_work_tracking and not dry_run:
-                env_values = _parse_env_file(env_file_path) if env_file_path.exists() else {}
+                env_values = load_env_file(env_file_path) if env_file_path is not None else {}
                 port = _resolve_work_tracking_port(resolved_work_provider, env_values)
                 emit_line(
                     'Waiting for work-tracking service on {0}:{1} ({2}s)...'.format(
@@ -1022,19 +1024,6 @@ def _run_step(*, label: str, command: Sequence[str], cwd: Path, dry_run: bool) -
             emit_line(stderr)
         emit_line(f'[{label}] failed with exit code {result.returncode}.')
     return int(result.returncode)
-
-
-def _parse_env_file(path: Path) -> Dict[str, str]:
-    """Parse KEY=VALUE pairs from a dotenv-style file."""
-    values: Dict[str, str] = {}
-    raw = read_text(path, encoding='utf-8-sig') if path.exists() else ''
-    for line in raw.splitlines():
-        candidate = line.strip()
-        if not candidate or candidate.startswith('#') or '=' not in candidate:
-            continue
-        key, value = candidate.split('=', 1)
-        values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
 
 
 def _resolve_work_tracking_server(provider: str) -> str:

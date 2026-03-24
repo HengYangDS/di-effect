@@ -10,6 +10,7 @@ from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_
 from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_file_cli_args
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
 from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
+from di_effect_tooling.work_tracking.runtime_env import normalize_work_tracking_env_file_cli_value
 from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
 
 # ============================================================================
@@ -123,9 +124,24 @@ def test_build_work_tracking_env_file_cli_args_supports_local_and_process_modes(
     ) == ['--no-env-file']
 
 
+def test_normalize_work_tracking_env_file_cli_value_falls_back_to_canonical_default():
+    assert normalize_work_tracking_env_file_cli_value('') == '.config/env/tools/.env.tools.local'
+    assert normalize_work_tracking_env_file_cli_value(None) == '.config/env/tools/.env.tools.local'
+    assert normalize_work_tracking_env_file_cli_value(' .env.custom ') == '.env.custom'
+
+
 def test_build_work_tracking_env_cli_args_appends_fallback_flag():
     assert build_work_tracking_env_cli_args(
         env_file='.config/env/tools/.env.tools.local',
+        no_env_file=False,
+        use_mcp_auth_token_fallback=True,
+    ) == [
+        '--env-file',
+        '.config/env/tools/.env.tools.local',
+        '--use-mcp-auth-token-fallback',
+    ]
+    assert build_work_tracking_env_cli_args(
+        env_file='',
         no_env_file=False,
         use_mcp_auth_token_fallback=True,
     ) == [

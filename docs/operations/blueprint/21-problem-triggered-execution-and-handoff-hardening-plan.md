@@ -5,7 +5,7 @@
 
 最后更新：2026-03-21
 
-## 1. 目标
+## 目标
 
 在“停止节奏型目标”前提下，把日常治理从“人工拼接命令”升级为“触发即执行、执行即留痕、留痕可恢复”。
 
@@ -16,9 +16,9 @@
 
 ---
 
-## 2. 阶段 1（触发式统一执行入口）
+## 阶段 1（触发式统一执行入口）
 
-### 2.1 设计
+### 1 设计
 
 新增统一入口脚本：
 
@@ -30,7 +30,7 @@
 1. `control_plane_risk`
 1. `high_risk_or_regression`
 
-### 2.2 触发矩阵
+### 2 触发矩阵
 
 1. `code_change`
    - `run_doc_checks_fast`
@@ -44,7 +44,7 @@
    - `run_work_tracking_stability_window`
    - `run_cutover_stage_rollout`
 
-### 2.3 证据契约
+### 3 证据契约
 
 统一输出：
 
@@ -61,9 +61,9 @@
 
 ---
 
-## 3. 阶段 2（Checkpoint/Handoff 可恢复性硬化）
+## 阶段 2（Checkpoint/Handoff 可恢复性硬化）
 
-### 3.1 痛点
+### 1 痛点
 
 历史 handoff 过于模板化，常见问题：
 
@@ -71,7 +71,7 @@
 1. 没有可执行恢复命令。
 1. `red` 状态下 blocker 仍为空，恢复信息不足。
 
-### 3.2 实施
+### 2 实施
 
 1. `capture_rollout_checkpoint` 新增 `--recovery-command`，并在 handoff 渲染以下章节：
    - `Work Items`
@@ -84,14 +84,14 @@
    - 注入默认恢复命令
    - 对失败步骤写入 `--blocked` 与失败命令恢复建议
 
-### 3.3 结果目标
+### 3 结果目标
 
 1. 新生成 handoff 可直接用于恢复，不依赖额外日志追查。
 1. checkpoint JSON 与 handoff markdown 同步包含证据与动作信息。
 
 ---
 
-## 4. 验收门
+## 验收门
 
 1. 单测：
    - `test_run_problem_triggered_acceptance.py`
@@ -102,7 +102,7 @@
 
 ---
 
-## 5. 非目标
+## 非目标
 
 1. 不恢复周报/月报目标体系。
 1. 不引入新的 control-plane 私有旁路。
@@ -110,7 +110,7 @@
 
 ---
 
-## 6. 实跑证据（2026-03-20）
+## 实跑证据（2026-03-20）
 
 1. `code_change`
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id stage1_stage2_live_smoke`
@@ -129,7 +129,7 @@
 
 ---
 
-## 7. 增量实跑证据（2026-03-21）
+## 增量实跑证据（2026-03-21）
 
 1. `code_change`
    - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`

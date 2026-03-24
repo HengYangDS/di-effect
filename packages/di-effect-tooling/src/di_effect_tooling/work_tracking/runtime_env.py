@@ -19,6 +19,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.work_tracking.env_contract import apply_youtrack_mcp_fallbacks
@@ -33,6 +34,7 @@ __all__ = [
     'build_work_tracking_env_file_cli_args',
     'load_work_tracking_env',
     'load_work_tracking_env_overlay',
+    'normalize_work_tracking_env_file_cli_value',
     'temporary_env_overlay',
 ]
 
@@ -53,7 +55,7 @@ WORK_TRACKING_MCP_FALLBACK_OPTION_HELP = (
 def load_work_tracking_env_overlay(
     *,
     root: Path,
-    env_file: str,
+    env_file: Optional[str],
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool = True,
     source_env: Optional[Mapping[str, str]] = None,
@@ -72,7 +74,7 @@ def load_work_tracking_env_overlay(
 def load_work_tracking_env(
     *,
     root: Path,
-    env_file: str,
+    env_file: Optional[str],
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool = True,
     source_env: Optional[Mapping[str, str]] = None,
@@ -88,16 +90,22 @@ def load_work_tracking_env(
     return env, metadata
 
 
-def build_work_tracking_env_file_cli_args(*, env_file: str, no_env_file: bool) -> List[str]:
+def normalize_work_tracking_env_file_cli_value(env_file: Optional[str]) -> str:
+    """Normalize one CLI env-file value to the canonical work-tracking default."""
+    value = str(env_file or '').strip()
+    return value or TOOLS_ENV_LOCAL_REL
+
+
+def build_work_tracking_env_file_cli_args(*, env_file: Optional[str], no_env_file: bool) -> List[str]:
     """Build standard `--env-file/--no-env-file` flags for work-tracking scripts."""
     if bool(no_env_file):
         return ['--no-env-file']
-    return ['--env-file', str(env_file)]
+    return ['--env-file', normalize_work_tracking_env_file_cli_value(env_file)]
 
 
 def build_work_tracking_env_cli_args(
     *,
-    env_file: str,
+    env_file: Optional[str],
     no_env_file: bool,
     use_mcp_auth_token_fallback: bool,
 ) -> List[str]:
@@ -133,11 +141,11 @@ def temporary_env_overlay(overlay: Mapping[str, str]) -> Iterator[None]:
 # ============================================================================
 
 
-def _load_overlay_file(*, root: Path, env_file: str, no_env_file: bool) -> Dict[str, str]:
+def _load_overlay_file(*, root: Path, env_file: Optional[str], no_env_file: bool) -> Dict[str, str]:
     """Load env file overlay into a normalized string mapping."""
     if bool(no_env_file):
         return {}
-    env_path = resolve_tools_env_cli_file(root, env_file)
+    env_path = resolve_tools_env_cli_file(root, normalize_work_tracking_env_file_cli_value(env_file))
     if env_path is None:
         return {}
     loaded = load_env_file(env_path)

@@ -5,7 +5,7 @@
 
 最后更新：2026-03-20
 
-## 1. 目的
+## 目的
 
 把 P4 从“脚本能力可用”推进到“真实凭据 + 真实通路 + 门禁联动可跑通”。
 
@@ -17,9 +17,9 @@
 
 ---
 
-## 2. 执行命令与结果
+## 执行命令与结果
 
-### 2.1 直接 live 演练
+### 1 直接 live 演练
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -33,7 +33,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 结果：`status=pass`, `failed=0`, `step_count=6`
 
-### 2.2 bundle live 演练（含 pre/post cutover）
+### 2 bundle live 演练（含 pre/post cutover）
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -49,7 +49,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 结果：`status=pass`, `failed=0`, `step_count=8`
 
-### 2.3 policy gate 联动验证
+### 3 policy gate 联动验证
 
 ```powershell
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH='true'
@@ -68,7 +68,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 结果：`run_policy` 通过，且 `master-switch` gate 执行结果为 `pass`
 
-### 2.4 W3 批次 live bundle 复验（2026-03-20）
+### 4 W3 批次 live bundle 复验（2026-03-20）
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -90,7 +90,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 ---
 
-## 3. 产物位置
+## 产物位置
 
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.live.json`
 1. `var/artifacts/work_tracking/master_switch_drill/switch_youtrack.bundle.live.json`
@@ -109,7 +109,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 ---
 
-## 4. 关键观察
+## 关键观察
 
 1. `youtrack` 与 `gitlab` 均达到 `ready=yes`，主控与适配器凭据就绪。
 1. forward/rollback 双向 `dual_track_reconcile` 均为 `drift_count=0`。
@@ -118,7 +118,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 ---
 
-## 5. 下一步
+## 下一步
 
 1. 纳入 `control_plane_risk` 与 `high_risk_or_regression` 触发链路，
    作为“问题触发时的一键验收”而不是周期性任务。
