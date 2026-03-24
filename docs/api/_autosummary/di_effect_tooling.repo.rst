@@ -3,7 +3,7 @@ di\_effect\_tooling.repo
 
 .. automodule:: di_effect_tooling.repo
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

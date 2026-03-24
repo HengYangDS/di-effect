@@ -3,11 +3,11 @@ di\_effect\_tooling.mcp.servers.shared
 
 .. automodule:: di_effect_tooling.mcp.servers.shared
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       bootstrap_repo_paths
       build_repo_paths
       ensure_env
@@ -21,10 +21,10 @@ di\_effect\_tooling.mcp.servers.shared
       score_matches
       to_lines
       tokenize
-   
+
    .. rubric:: Classes
 
    .. autosummary::
-   
+
       RepoPaths
-   
+

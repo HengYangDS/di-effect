@@ -1,9 +1,9 @@
-﻿di\_effect\_stdlib.constants
+di\_effect\_stdlib.constants
 ============================
 
 .. automodule:: di_effect_stdlib.constants
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

@@ -3,7 +3,7 @@ id: DEC-001-open-spec-governance
 status: accepted
 owner: unassigned
 date: 2026-03-08
-updated: 2026-03-22
+updated: 2026-03-24
 summary: Adopt OpenSpec as the repo-local governance layer with domain specs and folder-per-change workflow.
 supersedes:
 superseded_by:
@@ -13,7 +13,7 @@ links:
 
 # OpenSpec Governance
 
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-03-24
 - **Status**: Accepted
 - **Reference map**: [DEC Index](README.md)
 
@@ -28,7 +28,7 @@ links:
 - Change proposals use the folder-per-change pattern under `openspec/changes/`.
 - SSOT ADRs remain authoritative for core architecture decisions; OpenSpec governs
   spec-driven development workflow and change management.
-- Tooling/process decisions are recorded as `DEC-NNNN-*.md` in `docs/adr/`.
+- Tooling/process decisions are recorded as `DEC-NNNN-*.md` in `docs/dec/`.
 
 ---
 
@@ -52,8 +52,8 @@ links:
   Purpose / Requirements / Scenarios structure. Current domains: `governance`,
   `architecture`, `quality`, `agentic`.
 - **Folder-per-change**: Each change proposal is a folder under `openspec/changes/`
-  containing at minimum `proposal.md`, optionally `.openspec.yaml`, `spec.md`
-  (delta spec), and supporting documents.
+  seeded by `.openspec.yaml` and completed with `proposal.md`, `tasks.md`,
+  delta specs, and supporting documents before implementation.
 - **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in
   `docs/adr/current/`. OpenSpec does not duplicate or override them.
 

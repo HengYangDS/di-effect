@@ -3,7 +3,7 @@ di\_effect\_tooling.mcp.servers
 
 .. automodule:: di_effect_tooling.mcp.servers
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

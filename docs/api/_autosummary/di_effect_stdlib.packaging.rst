@@ -1,9 +1,9 @@
-﻿di\_effect\_stdlib.packaging
+di\_effect\_stdlib.packaging
 ============================
 
 .. automodule:: di_effect_stdlib.packaging
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

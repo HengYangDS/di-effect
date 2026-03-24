@@ -1,9 +1,9 @@
-﻿di\_effect\_data.metadata\_registry
+di\_effect\_data.metadata\_registry
 ===================================
 
 .. automodule:: di_effect_data.metadata_registry
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

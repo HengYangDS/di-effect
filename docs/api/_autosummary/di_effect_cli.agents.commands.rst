@@ -3,7 +3,7 @@ di\_effect\_cli.agents.commands
 
 .. automodule:: di_effect_cli.agents.commands
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

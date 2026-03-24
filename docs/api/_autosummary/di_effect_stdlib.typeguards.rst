@@ -1,9 +1,9 @@
-﻿di\_effect\_stdlib.typeguards
+di\_effect\_stdlib.typeguards
 =============================
 
 .. automodule:: di_effect_stdlib.typeguards
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

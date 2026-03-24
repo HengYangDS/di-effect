@@ -6,12 +6,12 @@
 
 Core stays aligned with the SSOT design set:
 
-- [Framework Overview](../../../core/framework-overview.md)
-- [Architecture Layers](../../../core/architecture-layers.md)
-- [Type System](../../../core/type-system.md)
-- [Implementation Reference](../../../core/implementation-reference.md)
-- [Lifecycle and Diagnostics](../../../core/lifecycle-and-diagnostics.md)
-- [Implementation Roadmap](../../../core/implementation-roadmap.md)
+- [Framework Overview](../../../architecture/framework-overview.md)
+- [Architecture Layers](../../../architecture/architecture-layers.md)
+- [Type System](../../../architecture/type-system.md)
+- [Implementation Reference](../../../architecture/implementation-reference.md)
+- [Lifecycle and Diagnostics](../../../architecture/lifecycle-and-diagnostics.md)
+- [Implementation Roadmap](../../../architecture/implementation-roadmap.md)
 - [ADR Index (di-effect-core)](../../../adr/adr-index.md) and [Architecture Decision Records
   (ADR)](../../../adr/README.md)
 

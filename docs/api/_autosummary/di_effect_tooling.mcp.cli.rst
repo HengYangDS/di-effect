@@ -3,11 +3,11 @@ di\_effect\_tooling.mcp.cli
 
 .. automodule:: di_effect_tooling.mcp.cli
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       doctor
       explain_profile
       gate
@@ -18,4 +18,4 @@ di\_effect\_tooling.mcp.cli
       render
       smoke
       validate_assembly
-   
+

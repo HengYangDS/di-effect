@@ -30,7 +30,7 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 ## Scope
 
 - Applies to repo-local OpenSpec surface under `openspec/`.
-- Architecture decisions live in `docs/adr/` (not in `openspec/`).
+- Architecture decisions live in `docs/adr/`; tooling and process decisions live in `docs/dec/`.
 - CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
   AI-assistant-driven bridge.
 
@@ -39,7 +39,8 @@ Boundary notes:
 1. OpenSpec official layout: `openspec/specs/` (domain-organized) and
    `openspec/changes/` (folder-per-change).
 1. `openspec/` is the only accepted spec-delta root.
-1. Decisions are **not** part of the OpenSpec surface — they live in `docs/adr/`.
+1. Decisions are **not** part of the OpenSpec surface — they live in `docs/adr/` and
+   `docs/dec/`.
 
 Execution notes:
 
@@ -90,9 +91,9 @@ rules:
 When OpenSpec needs a schema, it checks in this order:
 
 1. CLI flag: `--schema <name>`
-2. Change metadata: `.openspec.yaml` in the change folder
-3. Project config: `openspec/config.yaml`
-4. Built-in default: `spec-driven`
+1. Change metadata: `.openspec.yaml` in the change folder
+1. Project config: `openspec/config.yaml`
+1. Built-in default: `spec-driven`
 
 ### Schema Customization
 
@@ -145,24 +146,24 @@ The default quick path:
 /opsx:propose ──► /opsx:apply ──► /opsx:archive
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `/opsx:propose <slug>` | Create change folder with proposal and initial artifacts |
-| `/opsx:apply` | Implement tasks from the active change |
-| `/opsx:archive` | Merge deltas into main specs, move change to archive |
+| Command                | Purpose                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `/opsx:propose <slug>` | Repo-local scaffold for the change folder plus the artifacts required by this repository |
+| `/opsx:apply`          | Implement tasks from the active change                                                   |
+| `/opsx:archive`        | Merge deltas into main specs, move change to archive                                     |
 
 ### Slash Commands — Expanded Profile
 
 For more control over artifact creation and verification:
 
-| Command | Purpose |
-| --- | --- |
-| `/opsx:explore` | Research and gather context before proposing |
+| Command                | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `/opsx:explore`        | Research and gather context before proposing                |
 | `/opsx:new <artifact>` | Create a specific artifact (proposal, specs, design, tasks) |
-| `/opsx:continue` | Resume work on an in-progress artifact |
-| `/opsx:ff` | Fast-forward: generate all remaining artifacts |
-| `/opsx:verify` | Verify change completeness before archiving |
-| `/opsx:sync` | Sync specs after implementation changes |
+| `/opsx:continue`       | Resume work on an in-progress artifact                      |
+| `/opsx:ff`             | Fast-forward: generate all remaining artifacts              |
+| `/opsx:verify`         | Verify change completeness before archiving                 |
+| `/opsx:sync`           | Sync specs after implementation changes                     |
 
 ### CLI Reference
 
@@ -174,13 +175,14 @@ openspec init                        # Initialize OpenSpec in a project
 openspec update                      # Update tools and migrate legacy files
 
 # Change management
-openspec new change <slug>           # Create new change folder
-openspec new change <slug> --all     # Create change with all artifacts
-openspec new change <slug> --schema <name>  # Use specific schema
+openspec new change <slug>           # Create new change folder and .openspec.yaml
+openspec new change <slug> --schema <name>  # Use specific schema when creating the folder
 openspec list                        # List active changes
 openspec show <slug>                 # Show change details and artifact status
 openspec validate <slug>             # Validate artifact completeness
 openspec archive <slug>              # Archive completed change
+openspec instructions proposal --change <slug>  # Show artifact authoring instructions
+openspec templates --json            # Show resolved artifact templates for the schema
 
 # Schema management
 openspec schema fork <base> <name>   # Fork existing schema for customization
@@ -193,19 +195,25 @@ openspec schema which --all          # List all available schemas
 openspec config profile              # Manage workflow profiles (core/expanded/custom)
 ```
 
+Measured against the installed `openspec` CLI (`1.2.0` in this workspace),
+`openspec new change <slug>` creates the directory plus `.openspec.yaml`; it does
+not create `proposal.md`, `tasks.md`, `design.md`, or delta specs on its own. This
+repository treats those as implementation-ready completeness requirements enforced by
+`check_openspec_change_completeness`, not as stock CLI bootstrapping behavior.
+
 ---
 
 ## Artifact Model
 
 Each change lives in its own folder under `openspec/changes/<change-name>/`:
 
-| Artifact | File | Purpose | Required |
-| --- | --- | --- | --- |
-| Metadata | `.openspec.yaml` | Schema and created date | Yes |
-| Proposal | `proposal.md` | Why, what changes, and impact | Yes |
-| Tasks | `tasks.md` | Implementation checklist with checkboxes | Yes |
-| Delta Specs | `specs/**/*.md` | What's changing — ADDED/MODIFIED/REMOVED | Required for valid active changes |
-| Design | `design.md` | How — technical approach and architecture | Conditional |
+| Artifact    | File             | Purpose                                   | Required                          |
+| ----------- | ---------------- | ----------------------------------------- | --------------------------------- |
+| Metadata    | `.openspec.yaml` | Schema and created date                   | Yes                               |
+| Proposal    | `proposal.md`    | Why, what changes, and impact             | Yes                               |
+| Tasks       | `tasks.md`       | Implementation checklist with checkboxes  | Yes                               |
+| Delta Specs | `specs/**/*.md`  | What's changing — ADDED/MODIFIED/REMOVED  | Required for valid active changes |
+| Design      | `design.md`      | How — technical approach and architecture | Conditional                       |
 
 Artifact dependency graph (from the `spec-driven` schema):
 
@@ -234,6 +242,10 @@ created: 2026-03-21
 
 This tells OpenSpec which schema governs the change and when it was created. If
 the `schema` field is omitted, resolution falls through to `openspec/config.yaml`.
+
+Repository-local note: the metadata file is the only artifact guaranteed by
+`openspec new change`. Proposal, tasks, design, and delta spec files are added
+afterward through `/opsx:*` flows or manual authoring from the OpenSpec templates.
 
 ### Spec Format (Domain Specs)
 
@@ -303,11 +315,12 @@ Most changes should stay in Lite mode.
 
 ### Automated Checks
 
-| Check | What it validates |
-| --- | --- |
-| `check_spec_deltas` | Code changes include spec artifacts; domain spec format; delta spec format; change folder has proposal.md |
-| `check_openspec_change_completeness` | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<domain>/spec.md`; advisory warning for missing `design.md` |
-| `openspec validate <slug>` | Official CLI validation of artifact completeness against schema |
+| Check                                       | What it validates                                                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_spec_deltas`                         | Code changes include spec artifacts; domain spec format; delta spec format; change folder has proposal.md                                                  |
+| `check_openspec_change_completeness`        | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<domain>/spec.md`; advisory warning for missing `design.md` |
+| `normalize_openspec_archive_layout --check` | Archived changes keep canonical folder naming, synchronized archive tasks, and normalized archive-local references                                         |
+| `openspec validate <slug>`                  | Official CLI validation of artifact completeness against schema                                                                                            |
 
 ### Validation Rules
 
@@ -327,16 +340,19 @@ Most changes should stay in Lite mode.
   do not represent status by adding custom `active/` or `archive/` subfolders.
 - `openspec/specs/` is the accepted source-of-truth surface; do not create `active/` or `archive/`
   subfolders under `openspec/specs/`.
+- Some archived proposals still preserve legacy frontmatter review status (`draft`, `in_review`,
+  `accepted`) for historical traceability; archive lifecycle is represented by folder placement and
+  `tasks.md` `State: archived`.
 
 ### System Boundary Alignment
 
 This workflow stays aligned with the surrounding repository planes:
 
 1. **OpenSpec** owns proposal / delta / design / tasks / archive truth.
-2. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
-3. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions,
+1. **DocOS** owns documentation classification, discoverability, stable paths, and governance.
+1. **YouTrack/GitLab control-plane tooling** owns execution state, ownership transitions,
    and delivery coordination.
-4. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
+1. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
 
 That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing
 work-tracking or runtime responsibilities.
@@ -358,11 +374,11 @@ work-tracking or runtime responsibilities.
 
 The `openspec` MCP server provides bridge access for AI assistants:
 
-| MCP Tool | Purpose |
-| --- | --- |
-| `openspec` | Execute OpenSpec CLI with local-first fallbacks |
-| `spec_bridge_status` | Check toolchain readiness |
-| `spec_toolchain_probe` | Run full readiness probe |
+| MCP Tool               | Purpose                                         |
+| ---------------------- | ----------------------------------------------- |
+| `openspec`             | Execute OpenSpec CLI with local-first fallbacks |
+| `spec_bridge_status`   | Check toolchain readiness                       |
+| `spec_toolchain_probe` | Run full readiness probe                        |
 
 Minimal verification:
 

@@ -1,7 +1,7 @@
 # OpenSpec Inventory and Cutover Matrix
 
 - **Status**: Complete
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-03-24
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -28,7 +28,7 @@ contracts are governed by:
 Tool-boundary clarification:
 
 1. This document records repo-local canonicalization for `openspec/specs` and `openspec/changes`.
-1. Decisions have been migrated out of OpenSpec to `docs/adr/` (see Batch 3).
+1. Decisions have been migrated out of OpenSpec to `docs/dec/` (see Batch 3).
 1. Official-tool invocation and boundary rules are defined in:
    `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`.
 
@@ -38,11 +38,11 @@ Tool-boundary clarification:
 
 OpenSpec now follows the official layout:
 
-| Surface                           | Format                        | Count | Notes                           |
-| --------------------------------- | ----------------------------- | ----- | ------------------------------- |
-| `openspec/specs/<domain>/spec.md` | domain spec (Requirements)    | 4     | governance, architecture, quality, agentic |
-| `openspec/changes/<slug>/`        | folder-per-change (proposal)  | 2     | e2e demos                       |
-| `openspec/changes/archive/`       | archived flat + folder changes| ~90   | historical                      |
+| Surface                           | Format                         | Count | Notes                                      |
+| --------------------------------- | ------------------------------ | ----- | ------------------------------------------ |
+| `openspec/specs/<domain>/spec.md` | domain spec (Requirements)     | 4     | governance, architecture, quality, agentic |
+| `openspec/changes/<slug>/`        | folder-per-change (proposal)   | 2     | e2e demos                                  |
+| `openspec/changes/archive/`       | archived flat + folder changes | ~90   | historical                                 |
 
 ---
 
@@ -60,18 +60,18 @@ Moved flat change notes into `openspec/changes/` and `openspec/changes/archive/`
 
 Final alignment to the official OpenSpec layout:
 
-| Legacy Path Pattern                         | New Location                         | State     |
-| ------------------------------------------- | ------------------------------------ | --------- |
-| `openspec/decisions/active/000x-*.md`       | `docs/dec/DEC-0x-*.md`       | completed |
-| `openspec/decisions/archive/000x-*.md`      | `docs/dec/DEC-0x-*.md`       | completed |
-| `specs/active/000x-*.md` (legacy numbered)  | `openspec/specs/<domain>/spec.md`    | completed |
-| `specs/active/` (flat numbered)             | `openspec/specs/<domain>/spec.md`    | completed |
-| `openspec/changes/*.md` (flat files) | `openspec/changes/archive/<date-slug>/`  | completed |
+| Legacy Path Pattern                                           | New Location                            | State     |
+| ------------------------------------------------------------- | --------------------------------------- | --------- |
+| former OpenSpec decision files in the legacy active surface   | `docs/dec/dec-00x-*.md`                 | completed |
+| former OpenSpec decision files in the legacy archived surface | `docs/dec/dec-00x-*.md`                 | completed |
+| `specs/active/000x-*.md` (legacy numbered)                    | `openspec/specs/<domain>/spec.md`       | completed |
+| `specs/active/` (flat numbered)                               | `openspec/specs/<domain>/spec.md`       | completed |
+| `openspec/changes/*.md` (flat files)                          | `openspec/changes/archive/<date-slug>/` | completed |
 
 Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
-1. decision files migrated to `docs/dec/DEC-*.md`;
+1. decision files migrated to `docs/dec/dec-*.md`;
 1. flat numbered specs consolidated into four domain specs (`openspec/specs/<domain>/spec.md`);
 1. four domain specs created (`governance`, `architecture`, `quality`, `agentic`) with
    official Requirements/Scenarios format;
@@ -83,16 +83,16 @@ Batch-3 completed actions:
 
 ## Canonical Directory Contract
 
-| Directory           | Allowed Content                                               |
-| ------------------- | ------------------------------------------------------------- |
-| `openspec/specs/`   | `README.md`, `template.md`, `<domain>/spec.md`               |
-| `openspec/changes/` | `README.md`, `template.md`, `<slug>/` folders, `archive/`    |
+| Directory           | Allowed Content                                           |
+| ------------------- | --------------------------------------------------------- |
+| `openspec/specs/`   | `README.md`, `template.md`, `<domain>/spec.md`            |
+| `openspec/changes/` | `README.md`, `template.md`, `<slug>/` folders, `archive/` |
 
 Policy:
 
 - specs are organized by domain, one `spec.md` per domain;
 - changes use folder-per-change with required `proposal.md`;
-- decisions live in `docs/adr/`, not under `openspec/`;
+- tooling and process decisions live in `docs/dec/`; architecture ADRs remain in `docs/adr/`;
 - archived changes move to `openspec/changes/archive/<date>/`;
 - all path moves require link rewrites in the same commit.
 

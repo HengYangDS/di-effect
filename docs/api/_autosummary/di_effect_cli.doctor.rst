@@ -1,15 +1,15 @@
-﻿di\_effect\_cli.doctor
+di\_effect\_cli.doctor
 ======================
 
 .. automodule:: di_effect_cli.doctor
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       main
-   
+
 .. rubric:: Modules
 
 .. autosummary::

@@ -1096,7 +1096,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-026"
+doc_id = "DOC-ARCH-026"
 path = "architecture/framework-overview.md"
 title = "Framework Overview"
 type = "spec"
@@ -1156,7 +1156,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-016"
+doc_id = "DOC-DEC-001"
 path = "dec/dec-001-open-spec-governance.md"
 title = "OpenSpec Governance"
 type = "decision"

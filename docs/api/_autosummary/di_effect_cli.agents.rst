@@ -1,9 +1,9 @@
-﻿di\_effect\_cli.agents
+di\_effect\_cli.agents
 ======================
 
 .. automodule:: di_effect_cli.agents
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

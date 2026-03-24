@@ -3,11 +3,11 @@ di\_effect\_tooling.git.commands
 
 .. automodule:: di_effect_tooling.git.commands
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       git_changed_files
       git_diff_files
       git_head_branch
@@ -17,4 +17,4 @@ di\_effect\_tooling.git.commands
       git_ref_exists
       resolve_diff_base
       resolve_upstream
-   
+

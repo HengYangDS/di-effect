@@ -1,9 +1,9 @@
-﻿di\_effect\_tooling.docs
+di\_effect\_tooling.docs
 ========================
 
 .. automodule:: di_effect_tooling.docs
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

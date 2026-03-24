@@ -3,11 +3,11 @@ di\_effect\_cli.agents.cli
 
 .. automodule:: di_effect_cli.agents.cli
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       autopilot
       callback
       claim
@@ -25,4 +25,4 @@ di\_effect\_cli.agents.cli
       sync
       touch
       watch
-   
+

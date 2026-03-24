@@ -7,9 +7,11 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 
 ---
 
-# 00 Documentation Audit
+## 00 Documentation Audit
 
 - **Back**: [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report)
+
+---
 
 ## Scope
 
@@ -26,10 +28,14 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- /DOC-AUTO -->
 
+---
+
 ## How to use
 
 - Run `python -m scripts.maintenance.update_doc_auto_blocks` to refresh this report.
 - Run `python -m scripts.checks.check_doc_freshness --all` for full enforcement.
+
+---
 
 ## DI + Effect Framework - Project Status Report
 
@@ -56,7 +62,7 @@ signals and review obligations across docs, see [Documentation Audit](#00-docume
 - Core runtime lives in `packages/di-effect-core`; extension packages live alongside core.
 - SSOT governance is enforced via policy gates and pre-commit hooks (see runbook registry).
 - Roadmap and release status live under [planning](../planning/README.md) and
-  [release](../../release/README.md).
+  [release](../operations/release/README.md).
 
 ### Package Inventory (auto-generated)
 
@@ -105,18 +111,18 @@ signals and review obligations across docs, see [Documentation Audit](#00-docume
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-| Document                                                                                                                                                                                   | Scope                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
-| [Quick Start Guide](#00-quick-start)                                                                                                                                                     | 26                                             |
-| [Examples and FAQ](#00-examples-and-faq)                                                                                                                                                     | 158                                            |
-| [Architecture Layers and DSL](architecture-layers.md) + [Module Dependencies and Extensions](architecture-layers.md#01-module-dependencies-and-extensions)                                                                | Architecture, concurrency model, data flow     |
-| [Core Type System Specification](type-system.md) + [Type Constraints and Generics](type-system.md#02-type-constraints-and-generics)                                                                | Type system, five-layer architecture, generics |
+| Document                                                                                                                                                                                                                                                                                          | Scope                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [Quick Start Guide](#00-quick-start)                                                                                                                                                                                                                                                              | 26                                             |
+| [Examples and FAQ](#00-examples-and-faq)                                                                                                                                                                                                                                                          | 158                                            |
+| [Architecture Layers and DSL](architecture-layers.md) + [Module Dependencies and Extensions](architecture-layers.md#01-module-dependencies-and-extensions)                                                                                                                                        | Architecture, concurrency model, data flow     |
+| [Core Type System Specification](type-system.md) + [Type Constraints and Generics](type-system.md#02-type-constraints-and-generics)                                                                                                                                                               | Type system, five-layer architecture, generics |
 | [Core Type Implementation](implementation-reference.md#03-core-type-implementation) + [Dependency Injection System Implementation](implementation-reference.md#03-dependency-injection-system-implementation) + [Utility Implementations](implementation-reference.md#03-utility-implementations) | Core implementation modules                    |
-| [Hooks and Plugin System](implementation-reference.md#03-hooks-and-plugin-system) + [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)                                                                             | Plugin system, testing standards               |
-| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#04-lifecycle-and-diagnostics)                                                     | Performance and diagnostics implementation     |
-| [Implementation Guide](implementation-roadmap.md)                                                                                                                                   | 178                                            |
-| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                 | 169                                            |
-| [Planning Directory](../planning/README.md)                                                                                                                                             | 29                                             |
+| [Hooks and Plugin System](implementation-reference.md#03-hooks-and-plugin-system) + [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)                                                                                                           | Plugin system, testing standards               |
+| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#04-lifecycle-and-diagnostics)                                                                                             | Performance and diagnostics implementation     |
+| [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                                 | 178                                            |
+| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                           | 175                                            |
+| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                                       | 63                                             |
 
 ### ADR Summary
 
@@ -250,13 +256,15 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 ### Next Actions
 
 - Active milestones and owners live in [Planning Directory](../planning/README.md).
-- Release status and notes live in [Release Hub](../../release/README.md) and
-  [Changelog](../../release/CHANGELOG.md).
+- Release status and notes live in [Release Hub](../operations/release/README.md) and
+  [Changelog](../operations/release/changelog.md).
 - Doc freshness and review obligations live in [Documentation Audit](#00-documentation-audit).
 
 ### Appendix
 
 Historical change logs and prior fix notes are maintained in release notes and ADR history.
+
+---
 
 ## 00 Minimal Onboarding Path (Week 1)
 
@@ -294,6 +302,8 @@ python -m pytest tests/unit/di_effect_core -q
 - Can add one dependency-injected service and pass existing unit tests.
 - Can run policy gates locally and interpret first failing check.
 
+---
+
 ## 00 Why This Framework
 
 > **Section Goal**: Understand the core problems solved by the DI + Effect framework and the value
@@ -309,33 +319,41 @@ python -m pytest tests/unit/di_effect_core -q
 import sys
 from typing import Any
 
+
 class Config:
     db_url = "postgres://"
     redis_url = "redis://"
 
+
 def load_config() -> Config:
     return Config()
+
 
 class PostgresDB:
     def __init__(self, url: str) -> None:
         self.url = url
 
+
 class RedisCache:
     def __init__(self, url: str) -> None:
         self.url = url
 
+
 class OrderRepository:
     def __init__(self, db: PostgresDB) -> None:
         self.db = db
+
 
 class OrderService:
     def __init__(self, repo: OrderRepository, cache: RedisCache) -> None:
         self.repo = repo
         self.cache = cache
 
+
 class OrderHandler:
     def __init__(self, service: OrderService) -> None:
         self.service = service
+
 
 def create_order_handler() -> Any:
     config = load_config()
@@ -344,6 +362,7 @@ def create_order_handler() -> Any:
     repo = OrderRepository(db)
     service = OrderService(repo, cache)
     return OrderHandler(service)
+
 
 ## Problems:
 ## - Explosion of code with 10+ dependencies (20-level nesting)
@@ -360,20 +379,25 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
+
 class Config:
     db_url = "postgres://"
     redis_url = "redis://"
 
+
 def load_config() -> Config:
     return Config()
+
 
 class Database:
     def save(self, order: "Order") -> None:
         raise NotImplementedError("Implement in a concrete database")
 
+
 class Cache:
     def invalidate(self, key: str) -> None:
         raise NotImplementedError("Implement in a concrete cache")
+
 
 class PostgresDB(Database):
     def __init__(self, url: str) -> None:
@@ -383,6 +407,7 @@ class PostgresDB(Database):
     def save(self, order: "Order") -> None:
         self.saved.append(order)
 
+
 class RedisCache(Cache):
     def __init__(self, url: str) -> None:
         self.url = url
@@ -391,9 +416,11 @@ class RedisCache(Cache):
     def invalidate(self, key: str) -> None:
         self.invalidated.append(key)
 
+
 class Order:
     def __init__(self, **data: object) -> None:
         self.id = data.get("id", 0)
+
 
 config = load_config()
 
@@ -403,6 +430,7 @@ injector = Injector()
 ## Declare dependencies
 injector.register(Database, lambda: PostgresDB(config.db_url))
 injector.register(Cache, lambda: RedisCache(config.redis_url))
+
 
 @di.injectable
 def create_order(
@@ -415,6 +443,7 @@ def create_order(
     db.save(order)
     cache.invalidate(f"order:{order.id}")
     return Result.success(order)
+
 
 ## Execute (db and cache are resolved automatically)
 result = injector.run(create_order, order_data={"item": "laptop"})
@@ -434,15 +463,19 @@ within core Redis commands.
 
 from typing import Any
 
+
 class NetworkError(Exception):
     pass
+
 
 class DatabaseError(Exception):
     pass
 
+
 class User:
     def __init__(self, user_id: Any) -> None:
         self.id = user_id
+
 
 class DB:
     def get_user(self, user_id: Any) -> Any:
@@ -450,17 +483,21 @@ class DB:
             return None
         return User(user_id)
 
+
 class API:
     def fetch_orders(self, user_id: Any) -> Any:
         return []
+
 
 class Logger:
     def error(self, message: str) -> Any:
         sys.stderr.write(message + "\n")
 
+
 db = DB()
 api = API()
 logger = Logger()
+
 
 def process_user(user_id: Any) -> Any:
     try:
@@ -479,6 +516,7 @@ def process_user(user_id: Any) -> Any:
         logger.error(f"DB failed: {e}")
         return None, "Database error"
 
+
 ## Problems:
 ## - Nested try/except is hard to maintain
 ## - Error codes and exceptions are mixed
@@ -495,24 +533,30 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
 
+
 class User:
     def __init__(self, user_id: int) -> None:
         self.id = user_id
         self.name = f"user-{user_id}"
 
+
 class Orders(list):
     pass
+
 
 class Database:
     def get_user(self, user_id: int) -> Result[Exception, User]:
         return Result.success(User(user_id))
 
+
 class API:
     def fetch_orders(self, user_id: int) -> Result[Exception, Orders]:
         return Result.success(Orders())
 
+
 ## Functional error handling with Result composition
 injector = Injector()
+
 
 @di.injectable
 def process_user(
@@ -528,6 +572,7 @@ def process_user(
         )  # Result[Exception, Tuple]
     )
 
+
 ## Use
 result = injector.run(process_user, user_id=1)
 
@@ -540,15 +585,17 @@ else:
 
 #### Core Advantages
 
-| Capability                | Traditional              | DI + Effect Framework                                               |
-| ------------------------- | ------------------------ | ------------------------------------------------------------------- |
-| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                          |
-| **Error handling**        | Nested try/except        | Result[E, T] monad                                                  |
-| **Testing**               | Hard (global state)      | Isolated (override injection)                                       |
-| **Type safety**           | Partial                  | 100% (RUN-90)                                                       |
-| **Concurrency**           | Manual locks             | Three-tier model                                                    |
+| Capability                | Traditional              | DI + Effect Framework                                            |
+| ------------------------- | ------------------------ | ---------------------------------------------------------------- |
+| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                       |
+| **Error handling**        | Nested try/except        | Result[E, T] monad                                               |
+| **Testing**               | Hard (global state)      | Isolated (override injection)                                    |
+| **Type safety**           | Partial                  | 100% (RUN-90)                                                    |
+| **Concurrency**           | Manual locks             | Three-tier model                                                 |
 | **Performance**           | N/A                      | Targets in `guides/perf/benchmarks.md` (progressive compilation) |
-| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                               |
+| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                            |
+
+---
 
 ## 00 Core Concepts
 
@@ -597,6 +644,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
+
 class Database:
     def __init__(self) -> None:
         self.last_saved = None
@@ -604,9 +652,11 @@ class Database:
     def save(self, order: "Order") -> None:
         self.last_saved = order
 
+
 class Order:
     def __init__(self, order_id: int) -> None:
         self.id = order_id
+
 
 ## Layer 1: pure Effect
 effect = Effect.pure(10).map(lambda x: x * 2)
@@ -619,11 +669,13 @@ effect_message = result.fold(
 ## Layers 2-4: DI injection
 injector = Injector()
 
+
 @di.injectable
 def handler(db: Inject[Database]) -> Result[Exception, str]:
     order = Order(order_id=1)
     db.save(order)
     return Result.success(f"Saved order {order.id}")
+
 
 result = injector.run(handler)  # Resolve db automatically and execute
 handler_message = result.fold(
@@ -661,6 +713,8 @@ at boundaries or in tests. Business flows should prefer `fold` or combinators
 - **Decision**: Framework errors inherit from `di_effect_core.exceptions.Error`.
 - **Benefit**: Structured context and consistent observability; business errors stay in Result.
 
+---
+
 ## 00 Quick Start
 
 > **Section Goal**: Get up and running with DI + Effect in 5 minutes.
@@ -688,17 +742,21 @@ from di_effect_core.result.base import Result
 ## Create injector
 injector = Injector()
 
+
 ## Register dependencies
 class Database:
     def query(self, sql: str) -> str:
         return f"Result of {sql}"
 
+
 injector.register(Database, lambda: Database(), Scope.SINGLETON)
+
 
 ## Declare dependency function
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, str]:
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
+
 
 ## Execute (db is injected automatically)
 result = injector.run(get_users, limit=5)
@@ -735,6 +793,7 @@ from di_effect_core.runtime.di import di
 
 injector = Injector()
 
+
 ## Example service
 class UserService:
     def get(self, user_id: int) -> Result[ValueError, dict]:
@@ -742,7 +801,9 @@ class UserService:
             return Result.success({"id": user_id, "name": "Alice"})
         return Result.failure(ValueError("Invalid user_id"))
 
+
 injector.register(UserService, lambda: UserService())
+
 
 ## Business logic (Result + DI)
 @di.injectable
@@ -758,6 +819,7 @@ def process_user(
     else:
         return Result.failure(result.error)
 
+
 ## Execute
 result = injector.run(process_user, user_id=1)
 success_value = result.value  # Example: success case
@@ -765,6 +827,8 @@ success_value = result.value  # Example: success case
 result = injector.run(process_user, user_id=-1)
 failure_error = result.error  # Example: error case
 ```
+
+---
 
 ## 00 ADR Decision Summary
 
@@ -811,7 +875,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 | **010** | Async processing             | AsyncInjector with `asyncio.gather`                                      |
 | **011** | Observability strategy       | Return, Do Not Print (return data objects)                               |
 | **012** | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
-| **013** | Progressive compilation      | Versioned plan, speedup targets in `guides/perf/benchmarks.md`        |
+| **013** | Progressive compilation      | Versioned plan, speedup targets in `guides/perf/benchmarks.md`           |
 | **014** | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                           |
 | **015** | OpenTelemetry                | Pluggy hooks support (extension-only)                                    |
 | **016** | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only) |
@@ -839,6 +903,8 @@ flows. In production, use structured logging (such as structlog) or return data 
 | **034** | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | **035** | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
 
+---
+
 ## 00 API Reference
 
 > **Section Goal**: Understand the core APIs and type signatures.
@@ -863,14 +929,17 @@ from di_effect_core.result.base import Result
 
 di = di.use(Injector())
 
+
 class Database:
     def query(self, sql: str) -> list:
         return []
+
 
 @di.injectable
 def get_users(db: Inject[Database], limit: Param[int] = 10) -> Result[Exception, list]:
     """Explicit dependency markers on parameters declare dependencies."""
     return Result.success(db.query(f"SELECT * FROM users LIMIT {limit}"))
+
 
 ## @di.register - decorate a class to register with injector
 @di.register(scope=Scope.SINGLETON)
@@ -891,6 +960,7 @@ from di_effect_core.injector.config import DIConfig
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+
 
 class Injector:
     """DI injector (single-threaded)."""
@@ -932,6 +1002,7 @@ from di_effect_core.result.base import Result
 
 U = TypeVar("U")
 
+
 @frozen
 class Effect(Generic[R, E, T]):
     """Pure composition (ctx + Result). Variance rules in ADR-009."""
@@ -971,6 +1042,7 @@ from di_effect_core.types import E, T
 F = TypeVar("F", bound=Exception)
 U = TypeVar("U")
 
+
 class Result(Generic[E, T]):
     def map(self, f: Callable[[T], U]) -> "Result[E, U]":
         if isinstance(self, Success):
@@ -1002,11 +1074,13 @@ class Result(Generic[E, T]):
             return self.value
         raise self.error
 
+
 @frozen(slots=True)
 class Success(Result[E, T]):
     """Success result."""
 
     value: T
+
 
 @frozen(slots=True)
 class Failure(Result[E, T]):
@@ -1020,12 +1094,15 @@ class Failure(Result[E, T]):
 ```python
 from enum import Enum
 
+
 class Scope(Enum):
     SINGLETON = "singleton"  # One instance per process
     TRANSIENT = "transient"  # New instance each time
     REQUEST = "request"  # One instance per request/task
     SESSION = "session"  # One instance per session/tenant
 ```
+
+---
 
 ## 00 Quick Start Guide
 
@@ -1048,6 +1125,8 @@ This document is split into focused sections:
 - Next Steps
 
 For cross-links and navigation, use the section index above.
+
+---
 
 ## 00 Examples and FAQ
 
@@ -1089,12 +1168,12 @@ Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
 
 #### Benchmark Results
 
-| Scenario                            | Performance        | Comparison                                 |
-| ----------------------------------- | ------------------ | ------------------------------------------ |
-| DI resolution (not compiled)        | Baseline           | Baseline                                   |
+| Scenario                            | Performance        | Comparison                              |
+| ----------------------------------- | ------------------ | --------------------------------------- |
+| DI resolution (not compiled)        | Baseline           | Baseline                                |
 | DI resolution (compiled, ADR-013)   | Faster             | Targets in `guides/perf/benchmarks.md`  |
 | Compilation overhead (one-time)     | Workload-dependent | Measure via `guides/perf/benchmarks.md` |
-| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                        |
+| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                     |
 | Effect.map chain (10 steps)         | In-memory          | Measure via `guides/perf/benchmarks.md` |
 | ThreadSafeInjector overhead         | Bounded            | Measure via `guides/perf/benchmarks.md` |
 
@@ -1189,6 +1268,8 @@ Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
 
 Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
 
+---
+
 ## 00 End-to-End Examples
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete
@@ -1211,6 +1292,7 @@ from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 
+
 class _PoolConn:
     async def __aenter__(self) -> Any:
         return self
@@ -1221,12 +1303,15 @@ class _PoolConn:
     async def fetch(self, sql: str) -> Any:
         return []
 
+
 class _Pool:
     def acquire(self) -> _PoolConn:
         return _PoolConn()
 
+
 def create_pool() -> _Pool:
     return _Pool()
+
 
 class aioredis:
     class Redis:
@@ -1236,8 +1321,10 @@ class aioredis:
         async def set(self, key: str, value: Any, ttl: int = None) -> Any:
             return None
 
+
 ## Create async injector
 async_injector = AsyncInjector()
+
 
 ## Database connection pool
 class Database:
@@ -1248,7 +1335,9 @@ class Database:
         async with self.pool.acquire() as conn:
             return await conn.fetch(sql)
 
+
 async_injector.register(Database, lambda: Database(), Scope.SINGLETON)
+
 
 ## Cache
 class Cache:
@@ -1261,7 +1350,9 @@ class Cache:
     async def set(self, key: str, value: Any, ttl: int = None) -> Any:
         await self.client.set(key, value, ttl=ttl)
 
+
 async_injector.register(Cache, lambda: Cache(), Scope.SINGLETON)
+
 
 ## Business logic
 @di.injectable
@@ -1283,8 +1374,10 @@ async def get_user_orders(
     except Exception as e:
         return Result.failure(e)
 
+
 ## FastAPI route
 app = FastAPI()
+
 
 @app.get("/users/{user_id}/orders")
 async def orders_endpoint(user_id: int) -> Any:
@@ -1310,9 +1403,11 @@ from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
+
 class Database:
     async def query(self, user_id: int) -> list:
         raise NotImplementedError("Provide a concrete async database")
+
 
 class Cache:
     async def get(self, key: str) -> object:
@@ -1320,6 +1415,7 @@ class Cache:
 
     async def set(self, key: str, value: object) -> None:
         raise NotImplementedError("Provide a concrete cache backend")
+
 
 async def get_user_orders(
     user_id: Param[int],
@@ -1332,6 +1428,7 @@ async def get_user_orders(
     rows = await db.query(user_id)
     await cache.set(f"orders:{user_id}", rows)
     return Result.success(rows)
+
 
 @pytest.mark.asyncio
 async def test_get_user_orders() -> Any:
@@ -1370,18 +1467,22 @@ from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
+
 ## Problem: A -> B, B -> A (cycle)
 class ServiceA0:
     def __init__(self, b: "ServiceB0") -> None:
         self.b = b
 
+
 class ServiceB0:
     def __init__(self, a: ServiceA0) -> None:
         self.a = a
 
+
 ## Direct registration raises DependencyCycleError
 ## injector.register(ServiceA0, lambda: ServiceA0(injector.resolve(ServiceB0)))
 ## injector.register(ServiceB0, lambda: ServiceB0(injector.resolve(ServiceA0)))
+
 
 ## Use Lazy[T] to break the cycle
 class ServiceA:
@@ -1392,9 +1493,11 @@ class ServiceA:
     def b(self) -> "ServiceB":
         return self._b.get()  # Deferred resolution
 
+
 class ServiceB:
     def __init__(self, a: Inject[ServiceA]) -> None:
         self.a = a
+
 
 ## Register
 injector.register(
@@ -1417,9 +1520,11 @@ from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.injector.threading import ThreadSafeInjector
 
+
 class PostgresDB:
     def query(self, sql: str) -> Any:
         return []
+
 
 @di.injectable
 def get_user_orders_sync(
@@ -1430,6 +1535,7 @@ def get_user_orders_sync(
         return Result.success(db.query(f"SELECT * FROM orders WHERE user_id={user_id}"))
     except Exception as exc:
         return Result.failure(exc)
+
 
 ## Flask/Django scenario
 injector = ThreadSafeInjector()  # Thread-safe version
@@ -1443,10 +1549,12 @@ injector.register(PostgresDB, lambda: PostgresDB(), scope=Scope.SINGLETON)
 results = []
 results_lock = threading.Lock()
 
+
 def worker() -> Any:
     result = injector.run(get_user_orders_sync, user_id=1)
     with results_lock:
         results.append(result)
+
 
 threads = [threading.Thread(target=worker) for _ in range(10)]
 for t in threads:
@@ -1463,6 +1571,8 @@ For minimal application code with strong testability and deterministic behavior:
 
 - Patterns SSOT: guides/usage/enterprise-positioning.md Section 9
 - Canonical examples: guides/usage/code-examples.md Section 11
+
+---
 
 ## 00 FAQ
 
@@ -1493,16 +1603,20 @@ For minimal application code with strong testability and deterministic behavior:
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
+
 class B:
     pass
+
 
 class AWithLazy:
     def __init__(self, b: Lazy[Inject[B]]) -> None:
         self._b = b
 
+
 ## Option 2: Refactor to remove the cycle
 class SharedService:
     pass
+
 
 class ANoCycle:
     def __init__(self, shared: Inject[SharedService]) -> None:
@@ -1583,9 +1697,11 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
+
 class Database:
     def ping(self) -> str:
         return "ok"
+
 
 injector = Injector()
 
@@ -1593,11 +1709,13 @@ injector = Injector()
 existing_db_singleton = Database()
 injector.register(Database, lambda: existing_db_singleton)
 
+
 ## Step 3: Convert functions gradually
 @di.injectable  # Add decorator
 def my_function(db: Inject[Database]) -> Result[Exception, str]:  # Add explicit markers
     # Business logic unchanged
     return Result.success(db.ping())
+
 
 ## Step 4: Replace direct calls with Injector.run
 ## Old: value = my_function(db)
@@ -1616,6 +1734,8 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 | Progressive compilation | Yes                     | No       | No                  |
 | Cycle detection         | Yes (registration time) | Runtime  | Runtime             |
 | Type safety             | Yes (100%)              | Partial  | Partial             |
+
+---
 
 ## 00 ADR Quick Index
 
@@ -1643,6 +1763,8 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
   Taxonomy
 - [ADR-008](../adr/current/adr-008-backports-integration.md) - Backports Integration
 
+---
+
 ## 00 Glossary
 
 | Term             | Definition                                                            |
@@ -1660,6 +1782,8 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 - **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+
+---
 
 ## 00 Examples and FAQ Appendix
 

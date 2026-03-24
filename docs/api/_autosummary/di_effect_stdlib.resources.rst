@@ -1,15 +1,15 @@
-﻿di\_effect\_stdlib.resources
+di\_effect\_stdlib.resources
 ============================
 
 .. automodule:: di_effect_stdlib.resources
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       load_resource_registry
-   
+
 .. rubric:: Modules
 
 .. autosummary::

@@ -155,11 +155,11 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 
 ### Active documents
 
-- [Implementation Roadmap](../core/implementation-roadmap.md)
+- [Implementation Roadmap](../architecture/implementation-roadmap.md)
 - [Design Style Guide](../guides/design/design-style-guide.md)
-- [Framework Overview](../core/framework-overview.md)
-- [Type System](../core/type-system.md)
-- [Implementation Reference](../core/implementation-reference.md)
+- [Framework Overview](../architecture/framework-overview.md)
+- [Type System](../architecture/type-system.md)
+- [Implementation Reference](../architecture/implementation-reference.md)
 
 ---
 

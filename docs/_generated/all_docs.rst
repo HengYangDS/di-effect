@@ -4,12 +4,14 @@ All Docs
 .. toctree::
    :maxdepth: 1
 
+   ../README
+   ../adr/README
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
    ../adr/archives/adr-019-visualization
-   ../adr/current/adr-001-immutability/appendix
    ../adr/current/adr-001-immutability
+   ../adr/current/adr-001-immutability/appendix
    ../adr/current/adr-002-effect-five-layer
    ../adr/current/adr-003-effect-standardization
    ../adr/current/adr-004-di-run-return
@@ -36,8 +38,8 @@ All Docs
    ../adr/current/adr-026-serialization-strategy
    ../adr/current/adr-027-hook-contracts
    ../adr/current/adr-028-error-channel-policy
-   ../adr/current/adr-029-mapbackend-strategy/appendix
    ../adr/current/adr-029-mapbackend-strategy
+   ../adr/current/adr-029-mapbackend-strategy/appendix
    ../adr/current/adr-030-dependency-key-policy
    ../adr/current/adr-031-field-capability-absorption
    ../adr/current/adr-032-compatibility-base-boundary
@@ -46,7 +48,7 @@ All Docs
    ../adr/current/adr-035-orchestration-adapter-contract
    ../adr/current/adr-036-resource-limits-placement
    ../adr/current/adr-037-ir-foundation-and-audit-envelope
-   ../adr/README
+   ../adr/reports/adr-audit-report
    ../adr/reports/adr-audit-report/aar-001-executive-intent
    ../adr/reports/adr-audit-report/aar-002-first-principles-frame
    ../adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives
@@ -82,15 +84,294 @@ All Docs
    ../adr/reports/adr-audit-report/aar-033-conclusion
    ../adr/reports/adr-audit-report/aar-034-acceptance-summary
    ../adr/reports/adr-audit-report/aar-035-execution-status
-   ../adr/reports/adr-audit-report
    ../adr/templates/adr-template
+   ../api/_autosummary/di_effect_cli.agents
+   ../api/_autosummary/di_effect_cli.agents.cli
+   ../api/_autosummary/di_effect_cli.agents.commands
+   ../api/_autosummary/di_effect_cli.agents.commands.claims
+   ../api/_autosummary/di_effect_cli.agents.commands.commit
+   ../api/_autosummary/di_effect_cli.agents.commands.commit.command
+   ../api/_autosummary/di_effect_cli.agents.commands.commit.message
+   ../api/_autosummary/di_effect_cli.agents.commands.commit.plan
+   ../api/_autosummary/di_effect_cli.agents.commands.commit.staging
+   ../api/_autosummary/di_effect_cli.agents.commands.diagnostics
+   ../api/_autosummary/di_effect_cli.agents.commands.runtime
+   ../api/_autosummary/di_effect_cli.agents.commands.tasks
+   ../api/_autosummary/di_effect_cli.agents.commands.validators
+   ../api/_autosummary/di_effect_cli.agents.core
+   ../api/_autosummary/di_effect_cli.agents.core.config
+   ../api/_autosummary/di_effect_cli.agents.core.constants
+   ../api/_autosummary/di_effect_cli.agents.core.identity
+   ../api/_autosummary/di_effect_cli.agents.core.time
+   ../api/_autosummary/di_effect_cli.agents.git
+   ../api/_autosummary/di_effect_cli.agents.git.branches
+   ../api/_autosummary/di_effect_cli.agents.git.diff
+   ../api/_autosummary/di_effect_cli.agents.git.run
+   ../api/_autosummary/di_effect_cli.agents.git.status
+   ../api/_autosummary/di_effect_cli.agents.io
+   ../api/_autosummary/di_effect_cli.agents.io.files
+   ../api/_autosummary/di_effect_cli.agents.io.json
+   ../api/_autosummary/di_effect_cli.agents.io.lock
+   ../api/_autosummary/di_effect_cli.agents.io.output
+   ../api/_autosummary/di_effect_cli.agents.io.paths
+   ../api/_autosummary/di_effect_cli.agents.state
+   ../api/_autosummary/di_effect_cli.agents.state.board
+   ../api/_autosummary/di_effect_cli.agents.state.claims
+   ../api/_autosummary/di_effect_cli.agents.state.events
+   ../api/_autosummary/di_effect_cli.agents.state.presence
+   ../api/_autosummary/di_effect_cli.agents.state.projection
+   ../api/_autosummary/di_effect_cli.agents.state.score
+   ../api/_autosummary/di_effect_cli.agents.state.tasks
+   ../api/_autosummary/di_effect_cli.doctor
+   ../api/_autosummary/di_effect_cli.doctor.app
+   ../api/_autosummary/di_effect_cli.doctor.commands
+   ../api/_autosummary/di_effect_cli.doctor.commands.config_command
+   ../api/_autosummary/di_effect_cli.doctor.commands.format
+   ../api/_autosummary/di_effect_cli.doctor.commands.graph
+   ../api/_autosummary/di_effect_cli.doctor.commands.init_command
+   ../api/_autosummary/di_effect_cli.doctor.commands.plan
+   ../api/_autosummary/di_effect_cli.doctor.commands.plugins
+   ../api/_autosummary/di_effect_cli.doctor.config
+   ../api/_autosummary/di_effect_cli.doctor.constants
+   ../api/_autosummary/di_effect_cli.doctor.formatters
+   ../api/_autosummary/di_effect_cli.doctor.io_utils
+   ../api/_autosummary/di_effect_cli.doctor.models
+   ../api/_autosummary/di_effect_cli.doctor.plans
+   ../api/_autosummary/di_effect_cli.doctor.plugins
+   ../api/_autosummary/di_effect_cli.doctor.scaffold
+   ../api/_autosummary/di_effect_cli.doctor.scripts
+   ../api/_autosummary/di_effect_cli.doctor.serializers
+   ../api/_autosummary/di_effect_cli.resources
+   ../api/_autosummary/di_effect_cli.resources.commands
+   ../api/_autosummary/di_effect_data.cdc
+   ../api/_autosummary/di_effect_data.cdc.checkpoint
+   ../api/_autosummary/di_effect_data.cdc.events
+   ../api/_autosummary/di_effect_data.cdc.metrics
+   ../api/_autosummary/di_effect_data.cdc.zipper
+   ../api/_autosummary/di_effect_data.io_spec
+   ../api/_autosummary/di_effect_data.io_spec.api
+   ../api/_autosummary/di_effect_data.io_spec.dolphindb
+   ../api/_autosummary/di_effect_data.io_spec.duckdb
+   ../api/_autosummary/di_effect_data.io_spec.files
+   ../api/_autosummary/di_effect_data.io_spec.object_store
+   ../api/_autosummary/di_effect_data.io_spec.rdbms
+   ../api/_autosummary/di_effect_data.io_spec.redis
+   ../api/_autosummary/di_effect_data.ir
+   ../api/_autosummary/di_effect_data.ir.canonical
+   ../api/_autosummary/di_effect_data.ir.cas
+   ../api/_autosummary/di_effect_data.ir.constants
+   ../api/_autosummary/di_effect_data.ir.envelope
+   ../api/_autosummary/di_effect_data.ir.pipeline
+   ../api/_autosummary/di_effect_data.ir.query
+   ../api/_autosummary/di_effect_data.ir.runtime
+   ../api/_autosummary/di_effect_data.memmap
+   ../api/_autosummary/di_effect_data.memmap.io
+   ../api/_autosummary/di_effect_data.memmap.runtime
+   ../api/_autosummary/di_effect_data.memmap.spec
+   ../api/_autosummary/di_effect_data.memmap.steps
+   ../api/_autosummary/di_effect_data.metadata_policy
+   ../api/_autosummary/di_effect_data.metadata_policy.core
+   ../api/_autosummary/di_effect_data.metadata_policy.pipeline
+   ../api/_autosummary/di_effect_data.metadata_policy.steps
+   ../api/_autosummary/di_effect_data.metadata_registry
+   ../api/_autosummary/di_effect_data.metadata_registry.constants
+   ../api/_autosummary/di_effect_data.metadata_registry.defaults
+   ../api/_autosummary/di_effect_data.metadata_registry.loader
+   ../api/_autosummary/di_effect_data.metadata_registry.merge
+   ../api/_autosummary/di_effect_data.metadata_registry.models
+   ../api/_autosummary/di_effect_data.metadata_registry.parsing
+   ../api/_autosummary/di_effect_data.metadata_registry.registry
+   ../api/_autosummary/di_effect_data.pipeline
+   ../api/_autosummary/di_effect_data.pipeline.builder
+   ../api/_autosummary/di_effect_data.pipeline.dataset
+   ../api/_autosummary/di_effect_data.pipeline.plan
+   ../api/_autosummary/di_effect_data.pipeline.schedule
+   ../api/_autosummary/di_effect_data.pipeline.spec
+   ../api/_autosummary/di_effect_data.pipeline.spec.core
+   ../api/_autosummary/di_effect_data.pipeline.spec.helpers
+   ../api/_autosummary/di_effect_data.pipeline.steps
+   ../api/_autosummary/di_effect_data.policy
+   ../api/_autosummary/di_effect_data.policy.resolution
+   ../api/_autosummary/di_effect_stdlib.casting
+   ../api/_autosummary/di_effect_stdlib.casting.converters
+   ../api/_autosummary/di_effect_stdlib.casting.core
+   ../api/_autosummary/di_effect_stdlib.casting.strategies
+   ../api/_autosummary/di_effect_stdlib.config
+   ../api/_autosummary/di_effect_stdlib.config.base
+   ../api/_autosummary/di_effect_stdlib.config.defaults
+   ../api/_autosummary/di_effect_stdlib.config.env
+   ../api/_autosummary/di_effect_stdlib.config.loaders
+   ../api/_autosummary/di_effect_stdlib.config.loaders.core
+   ../api/_autosummary/di_effect_stdlib.config.loaders.files
+   ../api/_autosummary/di_effect_stdlib.config.loaders.merge
+   ../api/_autosummary/di_effect_stdlib.config.loaders.registry
+   ../api/_autosummary/di_effect_stdlib.config.sources
+   ../api/_autosummary/di_effect_stdlib.config.sources.candidates
+   ../api/_autosummary/di_effect_stdlib.config.sources.core
+   ../api/_autosummary/di_effect_stdlib.config.sources.defaults
+   ../api/_autosummary/di_effect_stdlib.config.sources.environment
+   ../api/_autosummary/di_effect_stdlib.config.sources.mapping
+   ../api/_autosummary/di_effect_stdlib.config.sources.overrides
+   ../api/_autosummary/di_effect_stdlib.config.sources.protocols
+   ../api/_autosummary/di_effect_stdlib.config.sources.types
+   ../api/_autosummary/di_effect_stdlib.constants
+   ../api/_autosummary/di_effect_stdlib.constants.bools
+   ../api/_autosummary/di_effect_stdlib.constants.limits
+   ../api/_autosummary/di_effect_stdlib.constants.strings
+   ../api/_autosummary/di_effect_stdlib.constants.types
+   ../api/_autosummary/di_effect_stdlib.io
+   ../api/_autosummary/di_effect_stdlib.io.path_scan
+   ../api/_autosummary/di_effect_stdlib.io.paths
+   ../api/_autosummary/di_effect_stdlib.io.text
+   ../api/_autosummary/di_effect_stdlib.logging
+   ../api/_autosummary/di_effect_stdlib.logging.core
+   ../api/_autosummary/di_effect_stdlib.logging.formatting
+   ../api/_autosummary/di_effect_stdlib.logging.output
+   ../api/_autosummary/di_effect_stdlib.logging.processors
+   ../api/_autosummary/di_effect_stdlib.logging.timer
+   ../api/_autosummary/di_effect_stdlib.packaging
+   ../api/_autosummary/di_effect_stdlib.packaging.requirements
+   ../api/_autosummary/di_effect_stdlib.resources
+   ../api/_autosummary/di_effect_stdlib.resources.paths
+   ../api/_autosummary/di_effect_stdlib.resources.registry
+   ../api/_autosummary/di_effect_stdlib.resources.resolver
+   ../api/_autosummary/di_effect_stdlib.resources.types
+   ../api/_autosummary/di_effect_stdlib.text
+   ../api/_autosummary/di_effect_stdlib.text.sections
+   ../api/_autosummary/di_effect_stdlib.typeguards
+   ../api/_autosummary/di_effect_stdlib.typeguards.collections
+   ../api/_autosummary/di_effect_stdlib.typeguards.errors
+   ../api/_autosummary/di_effect_stdlib.typeguards.lists
+   ../api/_autosummary/di_effect_stdlib.typeguards.numbers
+   ../api/_autosummary/di_effect_stdlib.typeguards.typing
+   ../api/_autosummary/di_effect_tooling.cli
+   ../api/_autosummary/di_effect_tooling.cli.config
+   ../api/_autosummary/di_effect_tooling.cli.inventory
+   ../api/_autosummary/di_effect_tooling.cli.output
+   ../api/_autosummary/di_effect_tooling.cli.runtime
+   ../api/_autosummary/di_effect_tooling.docs
+   ../api/_autosummary/di_effect_tooling.docs.catalog
+   ../api/_autosummary/di_effect_tooling.docs.changed
+   ../api/_autosummary/di_effect_tooling.docs.control_plane
+   ../api/_autosummary/di_effect_tooling.docs.manifest
+   ../api/_autosummary/di_effect_tooling.docs.mdformat
+   ../api/_autosummary/di_effect_tooling.docs.paths
+   ../api/_autosummary/di_effect_tooling.docs.rollout
+   ../api/_autosummary/di_effect_tooling.git
+   ../api/_autosummary/di_effect_tooling.git.commands
+   ../api/_autosummary/di_effect_tooling.mcp
+   ../api/_autosummary/di_effect_tooling.mcp.cli
+   ../api/_autosummary/di_effect_tooling.mcp.runtime
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.assembly
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.bootstrap
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.clients
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.config
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.paths
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.pkgdata_access
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.pycharm
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.smoke
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.spec
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.template_contract
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.templates
+   ../api/_autosummary/di_effect_tooling.mcp.runtime.venv
+   ../api/_autosummary/di_effect_tooling.mcp.servers
+   ../api/_autosummary/di_effect_tooling.mcp.servers.agents
+   ../api/_autosummary/di_effect_tooling.mcp.servers.runbook
+   ../api/_autosummary/di_effect_tooling.mcp.servers.shared
+   ../api/_autosummary/di_effect_tooling.mcp.servers.spec_native
+   ../api/_autosummary/di_effect_tooling.mcp.servers.ssot
+   ../api/_autosummary/di_effect_tooling.repo
+   ../api/_autosummary/di_effect_tooling.repo.autonomy_defaults
+   ../api/_autosummary/di_effect_tooling.repo.bom_policy
+   ../api/_autosummary/di_effect_tooling.repo.bootstrap
+   ../api/_autosummary/di_effect_tooling.repo.ci_template_consistency_policy
+   ../api/_autosummary/di_effect_tooling.repo.cli_config_policy
+   ../api/_autosummary/di_effect_tooling.repo.cli_framework_policy
+   ../api/_autosummary/di_effect_tooling.repo.collaboration_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.commit_message_policy
+   ../api/_autosummary/di_effect_tooling.repo.compat_imports_policy
+   ../api/_autosummary/di_effect_tooling.repo.compat_public_api_policy
+   ../api/_autosummary/di_effect_tooling.repo.completions_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.config_layout_policy
+   ../api/_autosummary/di_effect_tooling.repo.cross_platform_compat_policy
+   ../api/_autosummary/di_effect_tooling.repo.diagrams_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.diff_coverage_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_anchors_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_format_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_freshness_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_metrics_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_naming_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_native_markdown_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_registry_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_size_policy
+   ../api/_autosummary/di_effect_tooling.repo.doc_uniqueness_policy
+   ../api/_autosummary/di_effect_tooling.repo.docs_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.e2e_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.env
+   ../api/_autosummary/di_effect_tooling.repo.execution_boundary_policy
+   ../api/_autosummary/di_effect_tooling.repo.golden_path_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.governance_reporting_policy
+   ../api/_autosummary/di_effect_tooling.repo.internal_imports_policy
+   ../api/_autosummary/di_effect_tooling.repo.layered_defaults_policy
+   ../api/_autosummary/di_effect_tooling.repo.layout
+   ../api/_autosummary/di_effect_tooling.repo.layout_config
+   ../api/_autosummary/di_effect_tooling.repo.layout_spec
+   ../api/_autosummary/di_effect_tooling.repo.learning_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.markdown_lint_policy
+   ../api/_autosummary/di_effect_tooling.repo.noncanonical_artifact_paths_policy
+   ../api/_autosummary/di_effect_tooling.repo.openspec_archive_layout
+   ../api/_autosummary/di_effect_tooling.repo.openspec_artifact_defaults
+   ../api/_autosummary/di_effect_tooling.repo.opportunity_defaults
+   ../api/_autosummary/di_effect_tooling.repo.optional_dependencies_policy
+   ../api/_autosummary/di_effect_tooling.repo.package_build_targets_policy
+   ../api/_autosummary/di_effect_tooling.repo.package_data_layout_policy
+   ../api/_autosummary/di_effect_tooling.repo.package_metadata_policy
+   ../api/_autosummary/di_effect_tooling.repo.packages
+   ../api/_autosummary/di_effect_tooling.repo.path_resolution_wrappers_policy
+   ../api/_autosummary/di_effect_tooling.repo.paths
+   ../api/_autosummary/di_effect_tooling.repo.paths.artifacts
+   ../api/_autosummary/di_effect_tooling.repo.paths.cache
+   ../api/_autosummary/di_effect_tooling.repo.paths.directories
+   ../api/_autosummary/di_effect_tooling.repo.paths.formatting
+   ../api/_autosummary/di_effect_tooling.repo.paths.output
+   ../api/_autosummary/di_effect_tooling.repo.paths.resolution
+   ../api/_autosummary/di_effect_tooling.repo.paths.strings
+   ../api/_autosummary/di_effect_tooling.repo.paths.tools_state
+   ../api/_autosummary/di_effect_tooling.repo.paths.var
+   ../api/_autosummary/di_effect_tooling.repo.paths.venv
+   ../api/_autosummary/di_effect_tooling.repo.pipeline_specs_policy
+   ../api/_autosummary/di_effect_tooling.repo.policy_loader
+   ../api/_autosummary/di_effect_tooling.repo.print_tool_stack_default
+   ../api/_autosummary/di_effect_tooling.repo.py36_compat_policy
+   ../api/_autosummary/di_effect_tooling.repo.python_ast_scan
+   ../api/_autosummary/di_effect_tooling.repo.pythonpath
+   ../api/_autosummary/di_effect_tooling.repo.resource_rules_policy
+   ../api/_autosummary/di_effect_tooling.repo.root
+   ../api/_autosummary/di_effect_tooling.repo.root_artifacts_policy
+   ../api/_autosummary/di_effect_tooling.repo.script_literals_policy
+   ../api/_autosummary/di_effect_tooling.repo.script_private_access_policy
+   ../api/_autosummary/di_effect_tooling.repo.section_governance_policy
+   ../api/_autosummary/di_effect_tooling.repo.spec_deltas_policy
+   ../api/_autosummary/di_effect_tooling.repo.target_batches
+   ../api/_autosummary/di_effect_tooling.repo.tier_dependencies_policy
+   ../api/_autosummary/di_effect_tooling.repo.tool_stack_defaults
+   ../api/_autosummary/di_effect_tooling.repo.ty_baseline_policy
+   ../api/_autosummary/di_effect_tooling.repo.work_tracking_defaults
+   ../api/_autosummary/di_effect_tooling.repo.work_tracking_policy
+   ../api/di_effect_cli
+   ../api/di_effect_core
+   ../api/di_effect_data
+   ../api/di_effect_stdlib
+   ../api/di_effect_tooling
+   ../api/index
+   ../architecture/README
    ../architecture/architecture-layers
    ../architecture/framework-overview
    ../architecture/implementation-reference
    ../architecture/implementation-roadmap
    ../architecture/lifecycle-and-diagnostics
-   ../architecture/README
    ../architecture/type-system
+   ../dec/README
    ../dec/dec-001-open-spec-governance
    ../dec/dec-002-architecture-tooling-structurizr
    ../dec/dec-003-architecture-tooling-likec4
@@ -99,7 +380,8 @@ All Docs
    ../dec/dec-006-enterprise-agentic-control-plane
    ../dec/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/dec-008-openspec-only-sdd-toolchain
-   ../dec/README
+   ../guides/README
+   ../guides/data-platform/README
    ../guides/data-platform/adapters
    ../guides/data-platform/appendix
    ../guides/data-platform/bi-consumption
@@ -115,24 +397,23 @@ All Docs
    ../guides/data-platform/operations
    ../guides/data-platform/pit-cdc
    ../guides/data-platform/quant-platform-blueprint
-   ../guides/data-platform/README
    ../guides/data-platform/reference-services
    ../guides/data-platform/spec-plan-runner
    ../guides/data-platform/streaming-realtime
+   ../guides/design/README
    ../guides/design/design-style-guide
    ../guides/design/guide-organization
-   ../guides/design/README
-   ../guides/fp/monad-decision
    ../guides/fp/README
+   ../guides/fp/monad-decision
+   ../guides/perf/README
    ../guides/perf/benchmarks
    ../guides/perf/ci-integration
    ../guides/perf/dashboard-templates
    ../guides/perf/metrics-aggregation
    ../guides/perf/monitoring-integration
-   ../guides/perf/README
    ../guides/perf/resource-limits-tuning
    ../guides/perf/troubleshooting
-   ../guides/README
+   ../guides/reference/README
    ../guides/reference/autonomous-execution
    ../guides/reference/autonomy-foundation-rollout
    ../guides/reference/cli-config-precedence
@@ -149,18 +430,18 @@ All Docs
    ../guides/reference/package-metadata-policy
    ../guides/reference/quant-private-fund-agent-operating-model
    ../guides/reference/quick-reference
-   ../guides/reference/README
    ../guides/reference/repo-governance-executive-brief
+   ../guides/reference/repo-governance-operating-model
+   ../guides/reference/repo-governance-operating-model-appendices
    ../guides/reference/repo-governance-operating-model-appendices-assurance-and-rules
    ../guides/reference/repo-governance-operating-model-appendices-core-surfaces
-   ../guides/reference/repo-governance-operating-model-appendices
-   ../guides/reference/repo-governance-operating-model
    ../guides/reference/repo-layout
    ../guides/reference/resource-uri-migration-notice
    ../guides/reference/runbook-registry
    ../guides/reference/spec-workflow
    ../guides/reference/temporal-migration-playbook
    ../guides/reference/testing-strategy
+   ../guides/usage/README
    ../guides/usage/advanced-features
    ../guides/usage/application-patterns
    ../guides/usage/basic-usage
@@ -169,7 +450,6 @@ All Docs
    ../guides/usage/enterprise-positioning
    ../guides/usage/migration-guide
    ../guides/usage/optimization-error
-   ../guides/usage/README
    ../onboarding/contributing
    ../onboarding/doc-structure
    ../onboarding/getting-started
@@ -177,6 +457,7 @@ All Docs
    ../onboarding/how-to-read
    ../onboarding/rules-overview
    ../operations/agentic-workspace
+   ../operations/blueprint/README
    ../operations/blueprint/bp-001-current-state-full-picture-plain-language
    ../operations/blueprint/bp-002-target-end-state-perfect-design
    ../operations/blueprint/bp-003-docos-design
@@ -198,16 +479,17 @@ All Docs
    ../operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03
    ../operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map
    ../operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan
-   ../operations/blueprint/README
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide
+   ../operations/release/README
    ../operations/release/changelog
    ../operations/release/gitlab-release-guide
-   ../operations/release/README
    ../operations/release/release-notes-v030
+   ../planning/README
+   ../planning/cutover/README
    ../planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook
    ../planning/cutover/co-002-cross-dialog-continuity-protocol
    ../planning/cutover/co-003-execution-checkpoint-log-template
@@ -219,16 +501,19 @@ All Docs
    ../planning/cutover/co-009-cutover-stage-orchestration-protocol
    ../planning/cutover/co-010-openspec-inventory-and-cutover-matrix
    ../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run
-   ../planning/cutover/README
+   ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
+   ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
+   ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
+   ../planning/ecosystem/archive/information-architecture-canonicalization-plan
    ../planning/ecosystem/eco-001-ecosystem-plan
    ../planning/ecosystem/eco-002-ssot-alignment-checklist
    ../planning/ecosystem/eco-003-closed-loop-checklist
    ../planning/ecosystem/eco-004-full-picture-progress
    ../planning/ecosystem/eco-005-ecosystem-plan-appendix
-   ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
-   ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
-   ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
-   ../planning/ecosystem/archive/information-architecture-canonicalization-plan
+   ../planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot
+   ../planning/ecosystem/ecosystem-plan/core-architecture-overview
+   ../planning/ecosystem/ecosystem-plan/core-dependency-policy
+   ../planning/ecosystem/ecosystem-plan/core-scope-di-effect-core
    ../planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail
    ../planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail
    ../planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail
@@ -241,10 +526,6 @@ All Docs
    ../planning/ecosystem/ecosystem-plan/eco-019-open-decisions
    ../planning/ecosystem/ecosystem-plan/eco-020-next-actions
    ../planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5
-   ../planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot
-   ../planning/ecosystem/ecosystem-plan/core-architecture-overview
-   ../planning/ecosystem/ecosystem-plan/core-dependency-policy
-   ../planning/ecosystem/ecosystem-plan/core-scope-di-effect-core
    ../planning/ecosystem/ecosystem-plan/executive-summary
    ../planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem
    ../planning/ecosystem/ecosystem-plan/goals
@@ -259,13 +540,13 @@ All Docs
    ../planning/ir/ir-execution-plan/stage-2-6-detailed-plan
    ../planning/ir/ir-execution-plan/stage-2-6-execution-breakdown
    ../planning/ir/ir-execution-plan/stage-plan-month-1
-   ../planning/next-steps-roadmap-appendix
    ../planning/next-steps-roadmap
-   ../planning/README
+   ../planning/next-steps-roadmap-appendix
    ../portal/README
-   ../README
+   ../research/README
    ../research/creative-mode-template
    ../research/legacy-control-plane-operating-model-v1
+   ../research/platform/governance/README
    ../research/platform/governance/access-access-masking
    ../research/platform/governance/access-audit-report
    ../research/platform/governance/access-isolation
@@ -286,11 +567,11 @@ All Docs
    ../research/platform/governance/advanced-market-structure
    ../research/platform/governance/advanced-platform-value
    ../research/platform/governance/advanced-portal-self-service
-   ../research/platform/governance/advanced-readme-alt
    ../research/platform/governance/advanced-readme
+   ../research/platform/governance/advanced-readme-alt
    ../research/platform/governance/advanced-retention-legal-hold
-   ../research/platform/governance/advanced-retirement-notice-windows
    ../research/platform/governance/advanced-retirement
+   ../research/platform/governance/advanced-retirement-notice-windows
    ../research/platform/governance/audit-accountability-access
    ../research/platform/governance/audit-api-compat-retention
    ../research/platform/governance/audit-data-map-export
@@ -350,7 +631,6 @@ All Docs
    ../research/platform/governance/quality-quality-gates
    ../research/platform/governance/quality-readme
    ../research/platform/governance/quality-research-prod-consistency
-   ../research/platform/governance/README
    ../research/platform/governance/references-glossary
    ../research/platform/governance/references-readme
    ../research/platform/governance/release-billing-capacity
@@ -368,12 +648,13 @@ All Docs
    ../research/platform/governance/sla-sla-contracts
    ../research/platform/governance/sla-trading-sessions
    ../research/platform/governance/sla-vendor-failover
-   ../research/README
+   ../research/platform/index
    ../research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn
    ../research/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn
    ../research/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn
    ../research/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn
    ../research/us-equity-stat-arb/us-equity-stat-arb-report-cn
+   ../research/vendors/dolphindb/README
    ../research/vendors/dolphindb/diagnostics-capacity
    ../research/vendors/dolphindb/diagnostics-import-throughput
    ../research/vendors/dolphindb/diagnostics-multi-model-mapping
@@ -465,7 +746,6 @@ All Docs
    ../research/vendors/dolphindb/poc-planning-templates-ddl
    ../research/vendors/dolphindb/poc-planning-test-matrix
    ../research/vendors/dolphindb/poc-planning-validation-plan
-   ../research/vendors/dolphindb/README
    ../research/vendors/dolphindb/references-conclusion
    ../research/vendors/dolphindb/references-config-baselines
    ../research/vendors/dolphindb/references-glossary
@@ -519,3 +799,4 @@ All Docs
    ../research/vendors/dolphindb/templates-streaming-ddl-core
    ../research/vendors/dolphindb/templates-streaming-quality
    ../research/vendors/dolphindb/templates-streaming-sql-cep
+   ../research/vendors/index

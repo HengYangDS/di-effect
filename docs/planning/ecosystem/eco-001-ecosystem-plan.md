@@ -2,7 +2,7 @@
 
 - **Document Series**: 00 Planning (Part 1/4)
 - **Previous**: -
-- **Next**: [SSOT Alignment Checklist](02-ssot-alignment-checklist.md)
+- **Next**: [Alignment with Final Design SSOT](ecosystem-plan/alignment-with-final-design-ssot.md)
 - **Reading Time**: 35 minutes
 - **Last Updated**: 2026-03-24
 - **Status**: Complete
@@ -17,15 +17,15 @@
 
 This document is split into focused sections:
 
-- [Executive Summary](ecosystem-plan/01-1-executive-summary.md)
-- [Goals](ecosystem-plan/02-2-goals.md)
-- [Non-goals](ecosystem-plan/03-3-non-goals.md)
-- [Alignment with Final Design SSOT](ecosystem-plan/04-4-alignment-with-final-design-ssot.md)
-- [Core Architecture Overview](ecosystem-plan/05-5-core-architecture-overview.md)
-- [Core Scope (di-effect-core)](ecosystem-plan/06-6-core-scope-di-effect-core.md)
-- [Core Dependency Policy](ecosystem-plan/07-7-core-dependency-policy.md)
-- [Stdlib Scope (di-effect-stdlib)](ecosystem-plan/08-8-stdlib-scope-di-effect-stdlib.md)
-- [Extension Panorama (Full Ecosystem)](ecosystem-plan/09-9-extension-panorama-full-ecosystem.md)
+- [Executive Summary](ecosystem-plan/executive-summary.md)
+- [Goals](ecosystem-plan/goals.md)
+- [Non-goals](ecosystem-plan/non-goals.md)
+- [Alignment with Final Design SSOT](ecosystem-plan/alignment-with-final-design-ssot.md)
+- [Core Architecture Overview](ecosystem-plan/core-architecture-overview.md)
+- [Core Scope (di-effect-core)](ecosystem-plan/core-scope-di-effect-core.md)
+- [Core Dependency Policy](ecosystem-plan/core-dependency-policy.md)
+- [Stdlib Scope (di-effect-stdlib)](ecosystem-plan/stdlib-scope-di-effect-stdlib.md)
+- [Extension Panorama (Full Ecosystem)](ecosystem-plan/extension-panorama-full-ecosystem.md)
 - [Observability Package Detail](ecosystem-plan/eco-010-observability-package-detail.md)
 - [Testing Package Detail](ecosystem-plan/eco-011-testing-package-detail.md)
 - [Functional and Data Package Detail](ecosystem-plan/eco-012-functional-and-data-package-detail.md)

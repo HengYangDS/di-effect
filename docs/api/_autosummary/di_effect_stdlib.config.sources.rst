@@ -3,7 +3,7 @@ di\_effect\_stdlib.config.sources
 
 .. automodule:: di_effect_stdlib.config.sources
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::

@@ -87,7 +87,7 @@ and assumption schema.
 | `python -m scripts.checks.check_visibility_paths`                    | Fail when package imports reach into other packages' private modules.                       | `scripts/checks/check_visibility_paths.py`                                |
 | `python -m scripts.checks.check_work_tracking_control_plane_lock`    | Validate single-master work-tracking control-plane lock semantics.                          | `scripts/checks/check_work_tracking_control_plane_lock.py`                |
 | `python -m scripts.checks.validate_policy_registry`                  | Validate the policy registry TOML.                                                          | `scripts/checks/validate_policy_registry.py`                              |
-| `python -m scripts.docs.generate_docos_artifacts`                    | Generate DocOS machine artifacts: catalog.json + agent_manifest.json.                       | `scripts/docs/generate_docos_artifacts.py`                                |
+| `python -m scripts.docs.generate_docos_artifacts`                    | Generate DocOS machine artifacts for the repository.                                        | `scripts/docs/generate_docos_artifacts.py`                                |
 | `python -m scripts.docs.generate_ssot_views`                         | Sync SSOT control-plane registry from markdown/filesystem sources.                          | `scripts/docs/generate_ssot_views.py`                                     |
 | `python -m scripts.docs.new_doc`                                     | Create and register a new SSOT document via control-plane scaffolding.                      | `scripts/docs/new_doc.py`                                                 |
 | `python -m scripts.env.bootstrap_env`                                | Print environment bootstrap commands for common tooling.                                    | `scripts/env/bootstrap_env.py`                                            |
@@ -244,7 +244,7 @@ and assumption schema.
 | `python -m scripts.sync.sync_package_metadata`                       | Sync package metadata fields from the canonical package across packages.                    | `scripts/sync/sync_package_metadata.py`                                   |
 | `python -m scripts.sync.sync_package_metadata_policy`                | Sync package metadata policy extras tables from package pyprojects.                         | `scripts/sync/sync_package_metadata_policy.py`                            |
 | `python -m scripts.sync.sync_tooling_lists`                          | Sync tooling package lists and Python targets in root pyproject.toml (SSOT).                | `scripts/sync/sync_tooling_lists.py`                                      |
-| `python -m scripts.sync.update_design_doc_counts`                    | Update design-doc line counts in docs README and core overview.                             | `scripts/sync/update_design_doc_counts.py`                                |
+| `python -m scripts.sync.update_design_doc_counts`                    | Update design-doc line counts in docs README and architecture overview.                     | `scripts/sync/update_design_doc_counts.py`                                |
 | `python -m tools.data_map.scripts.run_local`                         | Cross-platform runner for local data map snapshots.                                         | `tools/data_map/scripts/run_local.py`                                     |
 | `python -m tools.dolphinscheduler.flows.quant_daily_export`          | Export a fine-grained DolphinScheduler payload from PipelineSpec.                           | `tools/dolphinscheduler/flows/quant_daily_export.py`                      |
 
@@ -277,6 +277,7 @@ Use these focused runbooks for exact commands by workflow.
   rollout execution, evidence requirements, and hard no-residual closure gate.
 
 ---
+
 ## Runbook: Environment Setup
 
 - **Status**: Active
@@ -285,8 +286,8 @@ Use these focused runbooks for exact commands by workflow.
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Environment Setup
 
 | ID      | Command                                                                                           | Purpose                                   | Outputs               | Notes                                                                                                                           |
@@ -317,8 +318,8 @@ Use these focused runbooks for exact commands by workflow.
 | ENV-20  | `winget install --id errata-ai.Vale -e --accept-package-agreements --accept-source-agreements`    | Install Vale CLI                          | system PATH           | macOS: `brew install vale`. Linux: install from the Vale release archive.                                                       |
 | ENV-21  | `winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements` | Install Node.js LTS                       | system PATH           | macOS: `brew install node`. Linux: install Node from your distro or NodeSource; pin to `.node-version` (24) with nvm/fnm/volta. |
 
-
 ---
+
 ## Environment Flags (Selected)
 
 - `DI_EFFECT_DEFAULT_HOST`: default host for client connections in examples/tools when
@@ -356,6 +357,7 @@ Use these focused runbooks for exact commands by workflow.
 - IR emission is always on for compile/export paths; there is no mode toggle.
 
 ---
+
 ## Runbook: Policy + SSOT Gates
 
 - **Status**: Active
@@ -364,8 +366,8 @@ Use these focused runbooks for exact commands by workflow.
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Policy + Quality Gates
 
 | ID      | Command                                                          | Purpose                                                        | Outputs                                                                                         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -382,8 +384,8 @@ Use these focused runbooks for exact commands by workflow.
 | RUN-08  | `python -m scripts.checks.check_package_build_targets`           | Package build target consistency gate                          | stdout                                                                                          | Run after package renames or src layout changes; required before release.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | RUN-09  | `python -m scripts.run.run_daily_snapshots --evidence-tag <tag>` | Daily evidence snapshot (policy + work-tracking + golden path) | `var/evidence/<tag>/` + `var/artifacts/golden_path/` + `var/artifacts/work_tracking/ops_cycle/` | Add `--include-work-tracking-ops-cycle` to run one `run_work_tracking_ops_cycle` batch in the same schedule chain (optional `--work-tracking-source-provider` / `--work-tracking-target-provider`); add `--work-tracking-run-master-switch-snapshot` only when drill snapshots are intended. Add `--include-examples` for data-platform PoCs; `--include-e2e` requires integration env; use `--snapshot-id` to align artifacts.                                                               |
 
-
 ---
+
 ## SSOT Checks (Direct)
 
 RUN-01 executes the full gate set; use the commands below for targeted checks and maintenance.
@@ -434,6 +436,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | SSOT-27  | `python -m scripts.checks.check_var_layout`                                                 | var layout lint                  | stdout                                                                    | Fails if non-canonical entries exist under `var/`.                                                                                                           |
 
 ---
+
 ## Runbook: Tests + Docs + Quality
 
 - **Status**: Active
@@ -442,8 +445,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Tests
 
 | ID      | Command                                                             | Purpose                                 | Outputs                            | Notes                                                                                                                                                                                                                                                                            |
@@ -457,8 +460,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-14  | `python -m scripts.run.run_mutation_tests`                          | Mutation tests (opt-in)                 | stdout                             | Requires `mutmut`; add `--evidence-tag <tag>` for `var/evidence/<tag>/mutation-tests.log`.                                                                                                                                                                                       |
 | RUN-15  | `python -m scripts.run.run_tests --allure --allure-single-file`     | Tests + Allure report                   | `var/reports/tests/allure-report/` | Writes single-file `index.html`.                                                                                                                                                                                                                                                 |
 
-
 ---
+
 ## Docs + Publishing
 
 | ID     | Command                                                                                        | Purpose         | Outputs                         | Notes                                                                                            |
@@ -466,8 +469,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-16 | `python -m scripts.run.run_docs`                                                               | Build docs site | `var/artifacts/docs/html/`      | Wraps Sphinx; install toolchain with `python -m pip install -e "packages/di-effect-core[docs]"`. |
 | RUN-17 | `python -m scripts.run.run_docs --builder linkcheck --output-dir var/artifacts/docs/linkcheck` | Docs link check | `var/artifacts/docs/linkcheck/` | Writes `output.txt` under the output dir.                                                        |
 
-
 ---
+
 ## Code Quality (Local)
 
 | ID      | Command                                                                                                                                      | Purpose                                                           | Outputs                                        | Notes                                                                                                                                                                                                                         |
@@ -485,6 +488,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-101 | `python -m pydoclint.main --config pyproject.toml --baseline rules/lint/baselines/pydoclint-baseline.json --generate-baseline true packages` | Refresh pydoclint baseline                                        | `rules/lint/baselines/pydoclint-baseline.json` | Cadence: monthly or after docstring refactors; reduce baseline steadily.                                                                                                                                                      |
 
 ---
+
 ## Runbook: Architecture + Analysis
 
 - **Status**: Active
@@ -493,8 +497,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Architecture + Analysis
 
 | ID      | Command                                                           | Purpose                               | Outputs                                       | Notes                                                                                                                                                                             |
@@ -511,6 +515,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-50A | `python -m scripts.run.run_public_api_inventory`                  | Public API inventory                  | `var/reports/architecture/api-inventory.json` | Defaults to core/compat/stdlib; add `--targets` to extend; add `--changed-only` + `--base/--head` to skip when no relevant changes.                                               |
 
 ---
+
 ## Runbook: Scenarios + IR
 
 - **Status**: Active
@@ -519,8 +524,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Examples + Scenarios
 
 | ID      | Command                                                             | Purpose                                     | Outputs                           | Notes                                                                                                                                                              |
@@ -532,8 +537,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-23  | `python -m scripts.run.run_wsgi_service`                            | Run WSGI example service                    | stdout                            | Use `--smoke-test` for smoke (RUN-22); add `--evidence-tag <tag>` for `var/evidence/<tag>/wsgi-service.log`.                                                       |
 | RUN-80  | `python -m <module>`                                                | Run a single module entrypoint              | stdout                            | Use modules under `examples.core`, `examples.data_platform`, or a CLI module such as `pipeline_runner`.                                                            |
 
-
 ---
+
 ## IR + Governance
 
 | ID     | Command                                                                                | Purpose                         | Outputs                           | Notes                                                                                            |
@@ -543,6 +548,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-86 | `python -m scripts.run.run_tests --pytest-args "tests/unit/di_effect_data/test_ir.py"` | IR unit tests                   | `var/reports/tests/`              | Uses the standard test runner; add `--evidence-tag <tag>` to capture logs.                       |
 
 ---
+
 ## Runbook: Ops + Diagnostics
 
 - **Status**: Active
@@ -551,8 +557,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Smoke + Diagnostics
 
 | ID     | Command                                          | Purpose                | Outputs | Notes                                                                           |
@@ -561,8 +567,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-25 | `python -m scripts.smoke.smoke_connectors`       | Connector smoke tests  | stdout  | Requires `DI_EFFECT_SMOKE_ENABLE=1`; needs integration env for real connectors. |
 | RUN-34 | `python -m scripts.smoke.smoke_artifact_hygiene` | Artifact hygiene smoke | stdout  | Fails if non-canonical root artifacts exist.                                    |
 
-
 ---
+
 ## Ops + Tooling
 
 | ID     | Command                                                            | Purpose                                | Outputs                      | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -576,17 +582,18 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-36 | `python -m tools.data_map.scripts.run_local --serve --port 8000`   | Run local data map API                 | `var/tools/data_map/`        | Uses `var/tools/data_map/data_map.json` unless `--data-map-path` or `DI_EFFECT_DATA_MAP_PATH` is set.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | RUN-37 | `python -m scripts.generate.generate_completions`                  | Generate shell completions for CLIs    | `var/artifacts/completions/` | Use `--shell bash`/`--shell zsh` (repeatable) and `--check` for validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
-
 ---
+
 ## Integration Stack
 
-| ID     | Command                                                                                                                                                                         | Purpose                    | Outputs              | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ID     | Command                                                                                                                                                                         | Purpose                    | Outputs              | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUN-40 | `python -m scripts.run.run_integration_stack up`                                                                                                                                | Bring up integration stack | stdout               | Actions: `up\|down\|ps\|logs`; add `--auto-down` to teardown after action; use `--profile heavy` for MSSQL/DolphinDB; stack reads `.config/env/integration/.env.integration.local` when present (fallback `.config/env/integration/.env.integration.example`); set `MSSQL_IMAGE` to override the default SQL Server image (use a local mirror if MCR is blocked), `MSSQL_MEMORY_LIMIT_MB` to tune memory, and `MSSQL_DATA_DIR` to override the default named volume (host mounts on WSL/NTFS can crash SQL Server); add `--evidence-tag <tag>` for `var/evidence/<tag>/integration-stack.log`. |
-| RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.config/env/integration/.env.integration.local` when present (see `.config/env/integration/.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                                         |
-| RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users       | stdout               | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + bootstrap users exist. Override `MYSQL_*` and `MYSQL_BOOTSTRAP_USERS` if you use custom credentials.                                                                                                                                                                                                                                                                   |
+| RUN-41 | `python -m scripts.run.run_integration_suite`                                                                                                                                   | Stack + integration suite  | `var/reports/tests/` | Runs tests against the stack; reads `.config/env/integration/.env.integration.local` when present (see `.config/env/integration/.env.integration.example`); set `DI_EFFECT_IT_REAL=1` for real connectors and `DI_EFFECT_IT_SKIP_MSSQL=1` if MSSQL is unavailable; add `--evidence-tag <tag>` for `integration-suite.log` + nested test evidence.                                                                                                                                                                                                                                              |
+| RUN-42 | `docker compose -f tools/integration/docker-compose.integration.yml up -d mysql && docker compose -f tools/integration/docker-compose.integration.yml run --rm mysql-bootstrap` | Recreate MySQL users       | stdout               | Use when Airflow/E2E reports `Access denied for user 'app'`; ensures `admin` + bootstrap users exist. Override `MYSQL_*` and `MYSQL_BOOTSTRAP_USERS` if you use custom credentials.                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ---
+
 ## Runbook: Benchmarks
 
 - **Status**: Active
@@ -595,8 +602,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Benchmarks
 
 | ID      | Command                                           | Purpose                                   | Outputs                      | Notes                                                                            |
@@ -606,6 +613,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-39A | `python -m scripts.benchmarks.compare --fail`     | Compare benchmarks against baseline.      | stdout                       | Requires `var/benchmarks/.baseline/current.json`; exits non-zero on regressions. |
 
 ---
+
 ## Runbook: Maintenance + Sync
 
 - **Status**: Active
@@ -614,8 +622,8 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Maintenance
 
 | ID      | Command                                                                             | Purpose                                        | Outputs                                                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -642,7 +650,7 @@ RUN-01 executes the full gate set; use the commands below for targeted checks an
 | RUN-59A | `python -m scripts.maintenance.diff_compliance_report --baseline <path>`            | Diff compliance reports                        | `var/reports/compliance/format-compliance-diff.json`                  | Use `--current/--output` to override paths; add `--check` for verification only; add `--fail-on-new` to fail on new violations.                                                                                                                                                                                                                                                                             |
 | RUN-59B | `python -m scripts.maintenance.format_migration_audit`                              | Generate format migration backlog              | `var/reports/compliance/format-migration-audit.json`                  | Writes JSON + Markdown backlog; add `--check` for verification only; use `--output`/`--output-md` to override paths; add `--path <rel>` to scope and `--owner <owner>` for CODEOWNERS filters; cadence: monthly or before release.                                                                                                                                                                          |
 | RUN-59C | `python -m scripts.checks.check_format_template_schema`                             | Validate format template schema                | `var/reports/compliance/format-template-schema.json`                  | Add `--check` to validate report freshness without writing; fails on invalid templates.                                                                                                                                                                                                                                                                                                                     |
-| RUN-60  | `python -m scripts.sync.sync_format_selection_guide`                                | Sync format selection JSON allowlist table     | `docs/guides/reference/format-selection-guide.md`             | Add `--check` for verification only.                                                                                                                                                                                                                                                                                                                                                                        |
+| RUN-60  | `python -m scripts.sync.sync_format_selection_guide`                                | Sync format selection JSON allowlist table     | `docs/guides/reference/format-selection-guide.md`                     | Add `--check` for verification only.                                                                                                                                                                                                                                                                                                                                                                        |
 | RUN-70  | `python -m scripts.run.run_work_tracking_stability_window`                          | Evaluate cutover stability window              | `var/artifacts/work_tracking/stability_window/{latest,index,archive}` | Optionally executes one daily reconcile snapshot and evaluates recent N runs (`required_runs` + `max_allowed_drift`) to emit `pass/blocked` readiness verdict.                                                                                                                                                                                                                                              |
 | RUN-71  | `python -m scripts.run.run_work_tracking_master_switch_drill`                       | Run master switch drill (forward+rollback)     | `var/artifacts/work_tracking/master_switch_drill/*.json`              | Executes `provider_status + dual_track_reconcile + state_mirror` for forward and rollback lanes in one bundle report; supports `--allow-drift`, `--continue-on-failure`, and optional pre/post `run_work_tracking_cutover_dry_run`.                                                                                                                                                                         |
 
@@ -658,8 +666,8 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit
 ```
 
-
 ---
+
 ## Dependency + Tooling Sync
 
 | ID     | Command                                                           | Purpose                                      | Outputs                                                                                                                                                                                                                                                                                                                                                                                                    | Notes                                                                                                                                                                                                                                                                                                 |
@@ -667,14 +675,15 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 | RUN-61 | `python -m scripts.generate.generate_dev_requirements`            | Regenerate dev requirements list             | `.config/requirements/requirements-dev.txt`                                                                                                                                                                                                                                                                                                                                                                | SSOT: `pyproject.toml` (`tool.di_effect.dev_requirements`). Add `--include-internal` to include internal packages.                                                                                                                                                                                    |
 | RUN-62 | `python -m scripts.sync.sync_tooling_lists`                       | Sync tooling package lists                   | `pyproject.toml`                                                                                                                                                                                                                                                                                                                                                                                           | Syncs package/module lists plus Python targets from `tool.di_effect.python` into `tool.coverage.run.source`, `tool.mypy.{python_version,files}`, `tool.ty.environment.python-version`, `tool.ruff.target-version`, and `tool.ruff.lint.isort.known-first-party`; add `--check` for verification only. |
 | RUN-63 | `python -m scripts.generate.generate_optional_requirement_groups` | Regenerate optional requirement groups       | `.config/requirements/requirements-optional-pydantic1.txt`, `.config/requirements/requirements-optional-pydantic2.txt`, `.config/requirements/requirements-optional-pydantic2-orchestration.txt`, `.config/requirements/requirements-optional-pydantic2-governance.txt`, `.config/requirements/requirements-optional-pydantic2-db.txt`, `.config/requirements/requirements-optional-pydantic2-dataeng.txt` | SSOT: pyproject.toml (project.optional-dependencies). Add `--check` for verification only.                                                                                                                                                                                                            |
-| RUN-64 | `python -m scripts.generate.generate_policy_appendix`             | Regenerate policy appendix                   | `docs/guides/data-platform/appendix.md`                                                                                                                                                                                                                                                                                                                                                            | Local-only update from the in-repo policy registry.                                                                                                                                                                                                                                                   |
-| RUN-65 | `python -m scripts.sync.sync_package_metadata_policy`             | Sync package metadata extras tables          | `docs/guides/reference/package-metadata-policy.md`                                                                                                                                                                                                                                                                                                                                                 | Add `--check` for verification only.                                                                                                                                                                                                                                                                  |
+| RUN-64 | `python -m scripts.generate.generate_policy_appendix`             | Regenerate policy appendix                   | `docs/guides/data-platform/appendix.md`                                                                                                                                                                                                                                                                                                                                                                    | Local-only update from the in-repo policy registry.                                                                                                                                                                                                                                                   |
+| RUN-65 | `python -m scripts.sync.sync_package_metadata_policy`             | Sync package metadata extras tables          | `docs/guides/reference/package-metadata-policy.md`                                                                                                                                                                                                                                                                                                                                                         | Add `--check` for verification only.                                                                                                                                                                                                                                                                  |
 | RUN-66 | `python -m scripts.sync.sync_package_metadata`                    | Sync package metadata fields                 | `packages/*/pyproject.toml`                                                                                                                                                                                                                                                                                                                                                                                | Add `--check` for verification only.                                                                                                                                                                                                                                                                  |
 | RUN-67 | `python -m scripts.sync.sync_package_build_targets`               | Sync package build targets                   | `packages/*/pyproject.toml`                                                                                                                                                                                                                                                                                                                                                                                | Run after package/module renames; add `--check` for verification only.                                                                                                                                                                                                                                |
 | RUN-68 | `python -m scripts.generate.generate_package_requirements`        | Generate package requirements.txt files      | `packages/*/requirements.txt`                                                                                                                                                                                                                                                                                                                                                                              | SSOT: packages/\*/pyproject.toml (project.dependencies). Add `--package <name>` to scope; add `--check` for verification only.                                                                                                                                                                        |
 | RUN-69 | `python -m scripts.generate.generate_pyproject_layout`            | Generate canonical package pyproject layouts | `packages/*/pyproject.toml`                                                                                                                                                                                                                                                                                                                                                                                | Add `--package <name>` to scope; add `--check` for verification only.                                                                                                                                                                                                                                 |
 
 ---
+
 ## Runbook: justfile + CI
 
 - **Status**: Active
@@ -683,8 +692,8 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## justfile Shortcuts
 
 `just` targets are convenience aliases. For gate/test/CI commands, Docker gate execution is the
@@ -724,8 +733,8 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 | RUN-82  | `just ide-sync`                    | Sync IDE settings                      | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Updates the tracked template.                                                                                                                                                              |
 | RUN-83  | `just ide-apply`                   | Apply IDE template locally             | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Preferred cross-platform: `python -m scripts.run.run_ide_apply` (wraps `sync_ide_settings.py`; supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
-
 ---
+
 ## Packaging + CI
 
 | ID      | Command                                                                            | Purpose                          | Outputs                 | Notes                                                                                                                                                                  |
@@ -737,8 +746,8 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 | RUN-98A | `just gitleaks`                                                                    | Docker secrets scan              | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                             |
 | RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced.                                                                                                     |
 
-
 ---
+
 ## Hosted CI Templates (Optional)
 
 - Source templates live under `.config/ci/`.
@@ -753,33 +762,33 @@ docs should prefer `just` commands over raw `docker compose --project-name ... -
 - Keep Docker gate lanes as the baseline even when hosted CI is not enabled.
 - Execution checklist: `docs/operations/ci-checklist.md`.
 
-
 ---
+
 ## CI Local Gate Commands
 
 Hosted CI templates run validation gates in remote pipelines; use these local commands to reproduce
 the same baseline without repeating compose path/project details in docs.
 
-| CI Job                        | Preferred Local Command | Advanced Gate Route                                                                                                                       | Notes                                                                                 |
-| ----------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Fast gate                     | `just ci-fast`          | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode fast"`                                                 | Uses policy local mode + changed-tests fast lane.                                     |
-| Full gate                     | `just ci`               | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"`                                                 | Baseline local CI gate.                                                               |
-| Strict gate                   | `just ci-strict`        | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"` | Hosted-template enforcement lane.                                                     |
-| Collaboration check           | `just collab-health`    | `just docker-gate-exec gate-dev args="python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open"`         | Gate-dev collaboration health lane.                                                   |
-| Collaboration fix             | `just collab-autofix`   | `just docker-gate-exec gate-dev args="python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata"`                | Applies safe collaboration remediations.                                              |
-| Tests (fast)                  | `just test-fast`        | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --fast"`                                                            | Fast test lane inside `gate-ci`.                                                      |
-| Policy gates                  | `just policy`           | `just docker-gate-exec gate-dev args="python -m scripts.run.run_policy"`                                                                 | Preferred over hand-built gate commands.                                              |
-| Lint + format + type checks   | `just lint`             | `just docker-gate-exec gate-dev args="just lint"`                                                                                         | Preferred over ad-hoc host command chains.                                            |
-| Pre-commit all                | `just precommit-all`    | `just docker-gate-exec gate-dev args="python -m pre_commit run --all-files --hook-stage manual --color always"`                          | Matches CI pre-commit semantics.                                                      |
-| Secrets scan                  | `just gitleaks`         | `just docker-gate-exec gate-security args="python -m scripts.run.run_gitleaks_local"`                                                    | Security lane in `gate-security`.                                                     |
-| GitHub/GitLab local emulation | `just ci-emulators`     | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"`                                                | Unified local emulator entrypoint.                                                    |
-| Tox matrix emulation          | `just ci-emulators-matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | Recommended pre-release compatibility gate. |
+| CI Job                        | Preferred Local Command    | Advanced Gate Route                                                                                                                                                                                   | Notes                                             |
+| ----------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Fast gate                     | `just ci-fast`             | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode fast"`                                                                                                              | Uses policy local mode + changed-tests fast lane. |
+| Full gate                     | `just ci`                  | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"`                                                                                                              | Baseline local CI gate.                           |
+| Strict gate                   | `just ci-strict`           | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"`                                                  | Hosted-template enforcement lane.                 |
+| Collaboration check           | `just collab-health`       | `just docker-gate-exec gate-dev args="python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open"`                                                                      | Gate-dev collaboration health lane.               |
+| Collaboration fix             | `just collab-autofix`      | `just docker-gate-exec gate-dev args="python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata"`                                                                             | Applies safe collaboration remediations.          |
+| Tests (fast)                  | `just test-fast`           | `just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --fast"`                                                                                                                         | Fast test lane inside `gate-ci`.                  |
+| Policy gates                  | `just policy`              | `just docker-gate-exec gate-dev args="python -m scripts.run.run_policy"`                                                                                                                              | Preferred over hand-built gate commands.          |
+| Lint + format + type checks   | `just lint`                | `just docker-gate-exec gate-dev args="just lint"`                                                                                                                                                     | Preferred over ad-hoc host command chains.        |
+| Pre-commit all                | `just precommit-all`       | `just docker-gate-exec gate-dev args="python -m pre_commit run --all-files --hook-stage manual --color always"`                                                                                       | Matches CI pre-commit semantics.                  |
+| Secrets scan                  | `just gitleaks`            | `just docker-gate-exec gate-security args="python -m scripts.run.run_gitleaks_local"`                                                                                                                 | Security lane in `gate-security`.                 |
+| GitHub/GitLab local emulation | `just ci-emulators`        | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"`                                                                                                             | Unified local emulator entrypoint.                |
+| Tox matrix emulation          | `just ci-emulators-matrix` | `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"` | Recommended pre-release compatibility gate.       |
 
 Break-glass host execution (`DI_EFFECT_ALLOW_HOST_GATES=1`) is emergency-only and should be
 temporary.
 
-
 ---
+
 ## Mermaid Fast Gate (Agentic)
 
 Fast gate command:
@@ -841,6 +850,7 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
   `var/artifacts/docs/auto-optimize/report.json`.
 
 ---
+
 ## Runbook: Governance Rollout + Closure
 
 - **Status**: Active
@@ -849,8 +859,8 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
 - **Back**: [Runbook Registry](runbook-registry.md)
 - **Up**: [Runbook Index](#runbook-index)
 
-
 ---
+
 ## Purpose
 
 Execute the repository governance program as an operational system with explicit stage gates,
@@ -859,16 +869,16 @@ evidence outputs, and hard closure rules.
 This runbook is the implementation surface for the 12-week governance plan and defines how to
 finish with zero unresolved governance residuals.
 
-
 ---
+
 ## Runtime Prerequisites
 
 1. Docker engine is running for Docker-first gate steps (`just ci-fast`, `just ci-strict`).
 1. `just` and Python tooling are available in the active environment.
 1. Break-glass host execution requires explicit approval and recorded evidence.
 
-
 ---
+
 ## Zero-Residual Contract
 
 1. A stage is open until every listed command succeeds and every exit criterion is satisfied.
@@ -876,8 +886,8 @@ finish with zero unresolved governance residuals.
 1. Break-glass host execution is emergency-only and must be recorded in evidence.
 1. Release readiness is blocked when unresolved governance findings exist.
 
-
 ---
+
 ## Program Timeline
 
 | Stage                | Window     | Objective                                 | Hard Exit Gate                                             |
@@ -887,8 +897,8 @@ finish with zero unresolved governance residuals.
 | `drift_automation`   | Weeks 6-8  | drift automation and trend visibility     | governance scorecard and weekly trend reports are stable   |
 | `release_governance` | Weeks 9-12 | release governance contract               | release checklist passes with auditable evidence package   |
 
-
 ---
+
 ## Accelerated Closure Program (Current Execution Authority)
 
 Use this section when rapid convergence is required. It supersedes passive timeline pacing and
@@ -946,8 +956,8 @@ Accelerated program closure is valid only when:
 1. No generator-driven churn remains after a second immediate re-run.
 1. No open assumption with `revisit=true` remains in evidence.
 
-
 ---
+
 ## Global Preflight
 
 Run once at the beginning of each stage:
@@ -959,8 +969,8 @@ Run once at the beginning of each stage:
 | PF-03 | `python -m scripts.checks.check_doc_registry`        | SSOT registry is complete and consistent |
 | PF-04 | `python -m scripts.docs.generate_ssot_views --check` | control-plane registry is in sync        |
 
-
 ---
+
 ## Stage `baseline_integrity` (Weeks 1-2)
 
 | Step  | Command                                                                                     | Required Evidence                               |
@@ -969,7 +979,7 @@ Run once at the beginning of each stage:
 | BI-02 | `python -m scripts.run.run_compliance_report`                                               | `var/reports/compliance/format-compliance.json` |
 | BI-03 | `python -m scripts.checks.check_doc_naming --root docs/ssot`                                | successful stdout log                           |
 | BI-04 | `python -m scripts.checks.check_doc_registry`                                               | successful stdout log                           |
-| BI-05 | `python -m scripts.docs.generate_ssot_views`                                                | updated `docs/_meta/registry.toml`         |
+| BI-05 | `python -m scripts.docs.generate_ssot_views`                                                | updated `docs/_meta/registry.toml`              |
 | BI-06 | `python -m scripts.docs.generate_ssot_views --check`                                        | no sync delta reported                          |
 
 Exit criteria:
@@ -978,8 +988,8 @@ Exit criteria:
 1. Registry, naming, and compliance checks are green on default lanes.
 1. Evidence directory and compliance report are present and reviewable.
 
-
 ---
+
 ## Stage `boundary_hardening` (Weeks 3-5)
 
 | Step  | Command                                                                                     | Required Evidence                    |
@@ -995,8 +1005,8 @@ Exit criteria:
 1. Strict CI lane passes with hosted template parity enabled.
 1. No open assumption requiring revisit remains.
 
-
 ---
+
 ## Stage `drift_automation` (Weeks 6-8)
 
 | Step  | Command                                                           | Required Evidence                                                 |
@@ -1013,8 +1023,8 @@ Exit criteria:
 1. Drift alerts are actionable and tracked through closure.
 1. Compliance and registry checks remain stable under repeated runs.
 
-
 ---
+
 ## Stage `release_governance` (Weeks 9-12)
 
 | Step  | Command                                                                                     | Required Evidence                           |
@@ -1032,8 +1042,8 @@ Exit criteria:
 1. No blocking governance gap remains.
 1. Evidence package is complete and auditable.
 
-
 ---
+
 ## Hard Closure Gate (No Residuals)
 
 Run this sequence before declaring completion:
@@ -1052,8 +1062,8 @@ Closure is valid only when:
 1. No open drift, assumption revisit, or registry mismatch remains.
 1. Required artifacts exist in canonical report/evidence paths.
 
-
 ---
+
 ## Required Handoff Package
 
 At closure, retain these artifacts:
@@ -1066,8 +1076,8 @@ At closure, retain these artifacts:
 1. `docs/operations/registry-guide.md`
 1. `docs/_meta/registry.toml`
 
-
 ---
+
 ## Escalation and Re-open Rules
 
 1. Any hard gate failure reopens the current stage immediately.

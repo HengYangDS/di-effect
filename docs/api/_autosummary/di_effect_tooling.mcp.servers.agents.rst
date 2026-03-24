@@ -3,11 +3,11 @@ di\_effect\_tooling.mcp.servers.agents
 
 .. automodule:: di_effect_tooling.mcp.servers.agents
 
-   
+
    .. rubric:: Functions
 
    .. autosummary::
-   
+
       agents_autopilot
       agents_claim
       agents_commit_execute
@@ -21,4 +21,4 @@ di\_effect\_tooling.mcp.servers.agents
       agents_task_update
       main
       run
-   
+

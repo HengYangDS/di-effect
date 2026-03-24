@@ -1,9 +1,9 @@
-﻿di\_effect\_stdlib.io
+di\_effect\_stdlib.io
 =====================
 
 .. automodule:: di_effect_stdlib.io
 
-   
+
 .. rubric:: Modules
 
 .. autosummary::
