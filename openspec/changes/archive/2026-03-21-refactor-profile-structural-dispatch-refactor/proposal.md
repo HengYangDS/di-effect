@@ -5,8 +5,8 @@ owner: codex
 date: 2026-03-21
 summary: Centralize structural-signal collector dispatch in refactor profile signal module.
 links:
-  spec: openspec/specs/active/0006-enterprise-agentic-control-plane.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/maintenance/refactor_profile_signals.py
 ---

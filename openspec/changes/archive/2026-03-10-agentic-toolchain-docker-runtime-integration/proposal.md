@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add Docker-first runtime surfaces for OpenSpec, legacy task orchestrator, legacy parallel spec runner, and optional SpecFact adapter; wire runtime contracts into planning and rollout gates.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
   - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
@@ -102,7 +102,7 @@ gate contract checks.
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
   `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
-  `openspec/changes/active/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
+  `openspec/changes/archive/2026-03-10-agentic-toolchain-docker-runtime-integration/`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
@@ -114,7 +114,7 @@ gate contract checks.
   `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
   `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
   `docs/ssot/REGISTRY.md`
-  `openspec/changes/active/2026-03-10-agentic-toolchain-docker-runtime-integration.md`
+  `openspec/changes/archive/2026-03-10-agentic-toolchain-docker-runtime-integration/`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
 ---

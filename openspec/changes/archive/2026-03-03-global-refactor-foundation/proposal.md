@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-03-03
 summary: Add a timed, output-capturing subprocess helper to the tooling package.
 links:
-  spec: openspec/specs/active/0006-global-refactor-reuse-decoupling.md
+  spec: openspec/specs/architecture/spec.md
   decision:
 ssot_refs: []
 ---
@@ -53,7 +53,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- `openspec/specs/active/0006-global-refactor-reuse-decoupling.md`
+- `openspec/specs/architecture/spec.md`
 
 ---
 

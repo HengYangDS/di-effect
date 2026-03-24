@@ -6,7 +6,7 @@ date: 2026-02-23
 summary: Recorded the decision to standardize on repo-local OpenSpec workflow and keep SpecFact optional for enforcement.
 links:
   spec:
-  decision: openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md
+  decision: docs/dec/dec-005-superseded-sdd-tooling-selection.md
 ssot_refs: []
 ---
 
@@ -27,8 +27,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md`
-- `openspec/decisions/README.md`
+- `docs/dec/dec-005-superseded-sdd-tooling-selection.md`
+- `docs/dec/README.md`
 
 ---
 

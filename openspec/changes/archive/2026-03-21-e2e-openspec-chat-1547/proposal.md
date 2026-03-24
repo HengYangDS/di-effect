@@ -21,4 +21,4 @@ Demonstrate that AI Assistant can invoke OpenSpec commands through MCP chat inte
 
 ## Impact
 
-- Affects only demo artifacts under `openspec/changes/e2e-openspec-chat-20260321-1547/`.
+- Affects only demo artifacts under `openspec/changes/archive/2026-03-21-e2e-openspec-chat-1547/`.

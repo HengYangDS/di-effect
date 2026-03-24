@@ -5,8 +5,8 @@ owner: codex
 date: 2026-03-21
 summary: Split injector plan-cache and precompiled-path tests into a dedicated module.
 links:
-  spec: openspec/specs/active/0006-enterprise-agentic-control-plane.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - tests/unit/di_effect_core/test_injector.py
   - tests/unit/di_effect_core/test_injector_plan_cache.py

@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-11
 summary: Align work-tracking policy/provider modules and governance checks with current lint and layout gates.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/guides/reference/runbook-registry.md
   - docs/ssot/guides/reference/repo-layout.md

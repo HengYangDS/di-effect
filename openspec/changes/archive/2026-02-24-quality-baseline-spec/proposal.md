@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-24
 summary: Added OpenSPEC quality tooling baseline spec.
 links:
-  spec: openspec/specs/active/0005-quality-tooling-baseline.md
+  spec: openspec/specs/quality/spec.md
   decision:
 ssot_refs: []
 ---
@@ -27,7 +27,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `openspec/specs/active/0005-quality-tooling-baseline.md`
+- `openspec/specs/quality/spec.md`
 - `openspec/specs/README.md`
 - `scripts/run/run_benchmarks.py`
 - `docs/ssot/guides/reference/runbook-registry.md`
@@ -36,7 +36,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- `openspec/specs/active/0005-quality-tooling-baseline.md`
+- `openspec/specs/quality/spec.md`
 
 ---
 

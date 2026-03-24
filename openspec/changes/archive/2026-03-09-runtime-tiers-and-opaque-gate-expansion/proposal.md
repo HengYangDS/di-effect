@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Replace an opaque lifecycle doc identifier with semantic runtime-tier naming and expand opaque-stage gate coverage to additional canonical docs.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md
@@ -75,7 +75,7 @@ canonical docs that should not reintroduce opaque stage tokens.
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
   `docs/ssot/guides/data-platform/spec-plan-runner.md`
-  `openspec/changes/active/2026-03-09-runtime-tiers-and-opaque-gate-expansion.md`
+  `openspec/changes/archive/2026-03-09-runtime-tiers-and-opaque-gate-expansion/`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`

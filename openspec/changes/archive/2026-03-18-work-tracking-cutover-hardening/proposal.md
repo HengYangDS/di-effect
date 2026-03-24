@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-03-18
 summary: Harden YouTrack cutover gates, adapter fallbacks, and reconciliation alignment.
 links:
-  spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
+  spec: openspec/specs/agentic/spec.md
   decision:
 ssot_refs: []
 ---
@@ -127,7 +127,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- `openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md`
+- `openspec/specs/agentic/spec.md`
 
 ---
 

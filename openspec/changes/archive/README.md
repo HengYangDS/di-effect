@@ -8,10 +8,24 @@ Rules:
 - use `openspec archive <slug>` for new archives;
 - keep the top-level `archive/<date-slug>/` directory as the canonical unit;
 - remove legacy monthly bucket files and directories after normalization;
-- materialize a canonical `tasks.md` for migrated legacy archives when the original flat note did
-  not preserve structured task artifacts;
+- materialize or synchronize canonical `tasks.md` status blocks so archived changes read as
+  archived and complete;
+- rename noncanonical archive folders into the canonical `YYYY-MM-DD-slug` shape when the date can
+  be inferred from the folder name or archive metadata;
+- rewrite stale legacy active spec paths, legacy active change paths, and legacy
+  decision references to the current canonical paths;
+- deduplicate stale `Spec Delta` bullets when legacy path rewrites collapse multiple historical
+  references onto one current canonical spec path;
 - do not place active work items in this directory.
-- do not create `openspec/changes/active/`.
+- do not recreate the removed active subdirectory under `openspec/changes/`.
+
+Historical note:
+
+- some archived `proposal.md` files preserve legacy frontmatter review status (`draft`,
+  `in_review`, `accepted`) from the pre-normalization workflow;
+- archive lifecycle is represented by directory placement plus `tasks.md` `State: archived`, not by
+  adding extra archive status folders under `openspec/`.
 
 Use `python -m scripts.maintenance.normalize_openspec_archive_layout` to plan or apply full archive
-cleanup of legacy flat notes, residual bucket redirects, and missing canonical archive tasks.
+cleanup of legacy flat notes, residual bucket redirects, missing canonical archive tasks, and
+stale archive-local path references.

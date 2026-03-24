@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Add a full-picture enterprise master execution plan and wire it into planning indexes, roadmap companions, and opaque stage marker guardrails.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/README.md
   - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
@@ -72,7 +72,7 @@ roadmap as the authoritative full-picture execution contract.
   `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
-  `openspec/changes/active/2026-03-10-enterprise-agentic-master-full-picture-plan.md`
+  `openspec/changes/archive/2026-03-10-enterprise-agentic-master-full-picture-plan/`
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
@@ -81,7 +81,7 @@ roadmap as the authoritative full-picture execution contract.
   `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
-  `openspec/changes/active/2026-03-10-enterprise-agentic-master-full-picture-plan.md`
+  `openspec/changes/archive/2026-03-10-enterprise-agentic-master-full-picture-plan/`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
 ---

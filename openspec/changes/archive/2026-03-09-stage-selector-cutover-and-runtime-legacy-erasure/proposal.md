@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Replace phase-based runtime selectors with stage-based contracts and erase rollout selector legacy across scripts, Docker runtime wiring, and docs.
 links:
-  spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
   - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md

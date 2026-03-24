@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Add a dual-master sentinel policy gate and persist control-plane lock status in workflow evidence.
 links:
-  spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
   - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md

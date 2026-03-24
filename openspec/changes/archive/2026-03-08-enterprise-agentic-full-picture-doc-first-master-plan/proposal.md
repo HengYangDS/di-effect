@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Publish the complete docs-first enterprise agentic full-picture blueprint and unattended execution roadmap.
 links:
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
 ssot_refs:
   - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
   - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
@@ -44,9 +44,9 @@ first-principles governance coverage and explicit no-legacy cutover constraints.
 
 ## Spec Delta
 
-- Extends the execution contract for `openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md`
+- Extends the execution contract for `openspec/specs/agentic/spec.md`
   with final blueprint, matrix, and roadmap artifacts.
-- Reinforces `openspec/decisions/active/0006-enterprise-agentic-control-plane.md` with operationally complete
+- Reinforces `docs/dec/dec-006-enterprise-agentic-control-plane.md` with operationally complete
   planning references.
 
 ---

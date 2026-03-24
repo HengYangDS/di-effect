@@ -25,7 +25,7 @@ ssot_refs: []
 - Added:
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/cross_platform_compat_policy.py`
   - `tests/unit/di_effect_tooling/test_cross_platform_compat_policy.py`
-  - `openspec/changes/active/2026-03-07-cross-platform-policy-and-gate-zero-closure.md`
+  - `openspec/changes/archive/2026-03-07-cross-platform-policy-and-gate-zero-closure/`
 - Updated:
   - `scripts/checks/check_cross_platform_compat.py`
   - `.config/ci/cross-platform-compat.toml`

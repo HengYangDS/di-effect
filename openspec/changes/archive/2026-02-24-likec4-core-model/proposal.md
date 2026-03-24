@@ -6,7 +6,7 @@ date: 2026-02-24
 summary: Add a baseline LikeC4 model for the five-layer core architecture.
 links:
   spec:
-  decision: openspec/decisions/active/0003-architecture-tooling-likec4.md
+  decision: docs/dec/dec-003-architecture-tooling-likec4.md
 ssot_refs: []
 ---
 
@@ -32,7 +32,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- Aligns with `openspec/decisions/active/0003-architecture-tooling-likec4.md` and the SSOT five-layer model.
+- Aligns with `docs/dec/dec-003-architecture-tooling-likec4.md` and the SSOT five-layer model.
 
 ---
 

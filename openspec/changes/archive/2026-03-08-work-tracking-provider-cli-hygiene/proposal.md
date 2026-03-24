@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Harden work-tracking provider CLI quality and mismatch behavior coverage.
 links:
-  spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
 ---

@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Extend Docker-first agentic runtime stack with an optional legacy goal synthesis adapter service under the same policy boundary as SpecFact.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
 ---

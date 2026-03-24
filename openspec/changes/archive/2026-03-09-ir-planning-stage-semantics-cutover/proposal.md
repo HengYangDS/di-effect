@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-09
 summary: Replace opaque phase-number wording in IR execution planning with semantic stage naming, including stage-oriented file names, links, and evidence path conventions.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/01/01-ir-execution-plan.md
   - docs/ssot/planning/01/ir-execution-plan/02-2-stage-plan-month-1.md

@@ -5,8 +5,8 @@ owner: codex
 date: 2026-03-21
 summary: Split work-tracking policy-step tests into a dedicated module.
 links:
-  spec: openspec/specs/active/0006-enterprise-agentic-control-plane.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - tests/unit/scripts/test_run_policy.py
   - tests/unit/scripts/test_run_policy_work_tracking.py

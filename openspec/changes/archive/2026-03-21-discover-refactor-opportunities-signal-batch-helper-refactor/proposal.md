@@ -5,8 +5,8 @@ owner: codex
 date: 2026-03-21
 summary: Share signal-batch merge and profile-signal domain wiring in opportunity discovery.
 links:
-  spec: openspec/specs/active/0006-enterprise-agentic-control-plane.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/maintenance/discover_refactor_opportunities.py
 ---

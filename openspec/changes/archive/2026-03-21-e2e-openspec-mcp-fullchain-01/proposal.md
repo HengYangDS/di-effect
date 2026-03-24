@@ -19,4 +19,4 @@ Need a concrete, reproducible demonstration that AI Assistant can drive OpenSpec
 
 ## Impact
 
-- Affects only demo artifacts under `openspec/changes/e2e-openspec-mcp-fullchain-20260321-01/`.
+- Affects only demo artifacts under `openspec/changes/archive/2026-03-21-e2e-openspec-mcp-fullchain-01/`.

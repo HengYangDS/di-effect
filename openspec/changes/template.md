@@ -52,7 +52,7 @@ project default from `openspec/config.yaml` is used.
 Use the OpenSpec slash commands (OPSX):
 
 ```
-/opsx:propose <slug>      # Creates folder with proposal + artifacts
+/opsx:propose <slug>      # Repo-local scaffold for proposal + follow-on artifacts
 /opsx:apply               # Implements tasks
 /opsx:archive             # Merges deltas into specs, moves to archive
 ```
@@ -71,12 +71,17 @@ Or use the expanded workflow for more control:
 Or use CLI equivalents:
 
 ```bash
-openspec new change <slug>           # Create change folder
-openspec new change <slug> --all     # Create with all artifacts
+openspec new change <slug>           # Create change folder and .openspec.yaml
+openspec new change <slug> --schema <name>  # Create with an explicit schema
+openspec instructions proposal --change <slug>  # Show proposal authoring instructions
 openspec show <slug>                 # Show change details
 openspec validate <slug>             # Validate artifact completeness
 openspec archive <slug>              # Archive completed change
 ```
+
+On the current CLI, `openspec new change <slug>` only seeds the folder and
+metadata. The remaining artifacts are filled in through `/opsx:*` flows or by
+creating files manually from this template set.
 
 ## Project Configuration
 

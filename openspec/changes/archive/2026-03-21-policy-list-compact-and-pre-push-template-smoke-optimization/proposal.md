@@ -5,8 +5,8 @@ owner: codex
 date: 2026-03-21
 summary: Compact policy output and make pre-push smoke checks change-scoped with parallel execution.
 links:
-  spec: openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
-  decision: openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - scripts/run/run_policy.py
   - scripts/run/policy/listing.py

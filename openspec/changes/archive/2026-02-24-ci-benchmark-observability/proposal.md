@@ -5,7 +5,7 @@ owner: unassigned
 date: 2026-02-24
 summary: Added scheduled benchmark regression gating in CI templates with baseline caching.
 links:
-  spec: openspec/specs/active/0005-quality-tooling-baseline.md
+  spec: openspec/specs/quality/spec.md
   decision:
 ssot_refs: []
 ---
@@ -38,7 +38,7 @@ ssot_refs: []
 
 ## Spec Delta
 
-- Aligns with `openspec/specs/active/0005-quality-tooling-baseline.md` (benchmarks + tooling defaults).
+- Aligns with `openspec/specs/quality/spec.md` (benchmarks + tooling defaults).
 - No new spec.
 
 ---

@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Add work-tracking provider guardrails, workflow/bootstrap integration, and checkpoint capture for cross-dialog recovery.
 links:
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
 ssot_refs:
   - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
   - docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
@@ -60,7 +60,7 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 ## Spec Delta
 
 - Adds policy/runtime implementation details for the provider boundary defined by
-  `openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md`.
+  `openspec/specs/agentic/spec.md`.
 - Adds checkpoint capture execution contract to support cross-dialog continuity protocol.
 - Enforces MCP-profile/work-provider consistency during agentic workflow startup.
 

@@ -63,12 +63,18 @@ When OpenSpec resolves which schema to use for a change:
 ### CLI Equivalents
 
 ```bash
-openspec new change <slug>      # Create change folder
+openspec new change <slug>      # Create change folder and .openspec.yaml
 openspec list                   # List active changes
 openspec show <slug>            # Show change details and artifact status
 openspec validate <slug>        # Validate artifact completeness
 openspec archive <slug>         # Archive completed change
 ```
+
+Current CLI behavior matters here: `openspec new change <slug>` seeds the change
+directory plus `.openspec.yaml`, but it does **not** auto-create `proposal.md`,
+`tasks.md`, `design.md`, or delta specs. In this repository those artifacts are
+added through the `/opsx:*` workflow or created manually from templates, and the
+local completeness gate blocks implementation-ready changes until they exist.
 
 - **Active changes** live directly under `openspec/changes/`.
 - **Archived changes** move to `openspec/changes/archive/<date-slug>/` on completion.
@@ -84,6 +90,9 @@ openspec archive <slug>         # Archive completed change
   without external trackers.
 - A change remains active until `openspec archive <slug>` runs; do **not** invent extra status
   folders to represent “non-active” work.
+- Archive integrity is enforced separately by
+  `python -m scripts.maintenance.normalize_openspec_archive_layout --check`; use the existing
+  normalizer instead of hand-editing archive folder names or status blocks.
 
 ## Writing Quality
 

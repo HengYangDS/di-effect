@@ -3,7 +3,7 @@ id: CHG-20260319-policy-non-semantic-naming-gate
 status: accepted
 owner: unassigned
 date: 2026-03-19
-summary: Add run_policy gate to block non-semantic naming tokens in file names and active change IDs.
+summary: Add run_policy gate to block non-semantic naming tokens in file names and OpenSpec change folder slugs.
 links:
   spec:
   decision:
@@ -17,7 +17,7 @@ ssot_refs: []
 - Add `scripts.checks.check_non_semantic_naming`.
 - Block opaque tokens in file names:
   `planningNN`, `pN-pM`, `pNpM`.
-- Block the same opaque tokens in `id:` frontmatter for `openspec/changes/active/*.md`.
+- Block the same opaque tokens in OpenSpec change folder slugs under `openspec/changes/<slug>/`.
 - Wire the checker into `run_policy` with env switch:
   `DI_EFFECT_POLICY_NON_SEMANTIC_NAMING`.
 - Enable this gate by default to prevent new non-semantic naming residue.
@@ -58,7 +58,7 @@ ssot_refs: []
 
 ## Risks
 
-- Low: scope is constrained to file name + `openspec/changes/active` `id:` fields; markdown body content is not blocked.
+- Low: scope is constrained to file names and OpenSpec change folder slugs; markdown body content is not blocked.
 
 ---
 

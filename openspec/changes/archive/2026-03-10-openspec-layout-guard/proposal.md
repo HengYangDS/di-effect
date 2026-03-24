@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Enforce OpenSpec artifact placement so markdown records cannot be added to legacy flat roots.
 links:
-  spec: openspec/specs/active/0001-open-spec-process.md
-  decision: openspec/decisions/active/0001-open-spec-governance.md
+  spec: openspec/specs/governance/spec.md
+  decision: docs/dec/dec-001-open-spec-governance.md
 ssot_refs:
   - docs/ssot/guides/reference/spec-workflow.md
 ---
@@ -16,8 +16,9 @@ ssot_refs:
 ## Summary
 
 Added a layout validation rule in `check_spec_deltas` that rejects OpenSpec markdown files placed
-directly under `openspec/specs/`, `openspec/decisions/`, or `openspec/changes/` (except control files), forcing artifacts into
-`active/` or `archive/`.
+directly under `openspec/specs/`, the removed `openspec/decisions/` surface, or
+`openspec/changes/` (except control files), forcing artifacts into canonical
+domain specs, active change folders, or archived change folders.
 
 ---
 
@@ -66,7 +67,8 @@ directly under `openspec/specs/`, `openspec/decisions/`, or `openspec/changes/` 
 
 ## Migration Notes
 
-- Move any draft OpenSpec markdown from flat roots into `active/` before committing.
+- Move any draft OpenSpec markdown from flat roots into `openspec/changes/<slug>/`
+  or `openspec/specs/<domain>/spec.md` before committing.
 
 ---
 

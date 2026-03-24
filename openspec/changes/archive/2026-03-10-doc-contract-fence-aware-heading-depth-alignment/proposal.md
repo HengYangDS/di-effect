@@ -5,8 +5,8 @@ owner: architecture-committee
 date: 2026-03-10
 summary: Make DocOS contract heading detection fence-aware and align remaining real heading-depth violations to the ssot-strict H4 ceiling.
 links:
-  spec: openspec/specs/active/0007-enterprise-agentic-collaboration-platform.md
-  decision: openspec/decisions/active/0006-enterprise-agentic-control-plane.md
+  spec: openspec/specs/agentic/spec.md
+  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
   - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md

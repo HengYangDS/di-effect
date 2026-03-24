@@ -45,8 +45,8 @@ ssot_refs: []
 - docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md
 - scripts/run/run_planning_archive_candidate_queue_dry_run.py
 - scripts/maintenance/run_cutover_stage_rollout.py
-- openspec/specs/active/0008-provider-boundary-and-control-plane-lock.md
-- openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md
+- openspec/specs/agentic/spec.md
+- docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
 - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md (deleted)
 - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md (deleted)
 - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md (deleted)
