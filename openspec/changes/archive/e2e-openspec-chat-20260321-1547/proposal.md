@@ -1,3 +1,5 @@
+﻿# Proposal
+
 ## Why
 
 Demonstrate that AI Assistant can invoke OpenSpec commands through MCP chat interface.

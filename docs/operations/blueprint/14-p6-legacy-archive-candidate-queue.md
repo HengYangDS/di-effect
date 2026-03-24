@@ -1,4 +1,7 @@
-# 14 P6 planning/02 归档候选队列与执行清单
+﻿# 14 P6 planning/02 归档候选队列与执行清单
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 最后更新：2026-03-19
 
@@ -59,19 +62,40 @@
 
 ```powershell
 # 1) precheck
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 python -m scripts.run.run_planning_archive_candidate_queue_dry_run --no-run-gates
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 
 # 2) apply（按当前队列逐项执行）
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 # - 将候选文档正文下沉到 docs/ssot/planning/00/archive/
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 # - 更新 docs/ssot/planning/02/README.md 权威映射
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 # - 默认直接 finalize；仅在高风险主题且有明确豁免时短暂保留 pointer
 
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 # 2.1) format changed docs
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 python -m scripts.run.run_markdown_format docs/ssot/planning docs/local-first-decoupling-blueprint
 
 # 3) validate
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 python -m scripts.run.run_planning_archive_candidate_queue_dry_run
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only

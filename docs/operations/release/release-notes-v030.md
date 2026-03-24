@@ -1,4 +1,8 @@
-# Release Notes - di-effect v0.3.0
+﻿# Release Notes - di-effect v0.3.0
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
@@ -130,12 +134,24 @@ not add new runtime layers.
 
 ```bash
 # Separate from normal tests (resolves xdist conflict)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only -v
 
 # Save baseline
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 python -m scripts.benchmarks.baseline save my-baseline
 
 # Compare against baseline
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 python -m scripts.benchmarks.compare --threshold 0.20
 ```
 
@@ -149,9 +165,17 @@ All packages use new structure. Update imports:
 
 ```python
 # Before (old structure)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 from di_effect import Effect, Injector, Result
 
 # After (new structure)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
@@ -164,6 +188,10 @@ Explicit binding now required:
 
 ```python
 # Before (implicit global)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 from di_effect import di
 
 
@@ -172,6 +200,10 @@ class Service: ...
 
 
 # After (explicit binding)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 
@@ -252,9 +284,17 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ```bash
 # Install core package
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 
 # Install with extensions
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
 
@@ -266,6 +306,10 @@ cd di-effect
 git checkout v0.3.0
 
 # Install packages in development mode
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
 ```

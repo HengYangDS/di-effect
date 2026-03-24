@@ -84,7 +84,7 @@
       "consumers": [
         "check_spec_deltas"
       ],
-      "exists": false
+      "exists": true
     },
     {
       "path": "openspec/changes",
@@ -93,7 +93,7 @@
         "check_openspec_change_completeness",
         "check_spec_deltas"
       ],
-      "exists": false
+      "exists": true
     },
     {
       "path": ".config/tooling/agents/team/role-matrix.template.json",

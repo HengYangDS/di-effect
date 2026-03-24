@@ -1,4 +1,7 @@
-# 11 P4 Ops-Cycle Live 验证
+﻿# 11 P4 Ops-Cycle Live 验证
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 最后更新：2026-03-19
 

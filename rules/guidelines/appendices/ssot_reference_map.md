@@ -33,7 +33,7 @@ points to the domain map (or the parent document for split sections).
   `zoneinfo`, `metadata`, `constants`, `map_backend`.
 - Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
 
-##### SSOT lint rules (SSOT-07/17/18/25):
+#### SSOT lint rules (SSOT-07/17/18/25):
 
 - No CJK in SSOT docs.
 - Do not use `<br>`, trailing `\\`, or unseparated thematic breaks.
@@ -41,42 +41,42 @@ points to the domain map (or the parent document for split sections).
   escape `\\|` in table cells.
 - No BOM; UTF-8 only.
 
-###### SSOT metadata checks:
+#### SSOT metadata checks:
 
 - SSOT-26 (metadata fields).
 - SSOT-03 (REGISTRY).
 - SSOT-09 (doc counts).
 
-###### Package metadata specifics:
+#### Package metadata specifics:
 
 - Build system: `hatchling`.
 - `requires-python`: `>=3.6,<3.14`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
 
-###### Dependency import policy:
+#### Dependency import policy:
 
 - SSOT-16 (internal imports require declared pyproject deps).
 
-###### TypeVar registry policy:
+#### TypeVar registry policy:
 
 - SSOT-13 (central TypeVar registry).
 
-###### Persistent map implementation:
+#### Persistent map implementation:
 
 - `pyrsistent` (structural sharing, used for immutable complex data).
 
-###### Optional dependency helpers & updates:
+#### Optional dependency helpers & updates:
 
 - Helpers: `optional()` and `require_optional`.
 - Requirement updates: RUN-61..63.
 
-###### CLI shared options & prefix:
+#### CLI shared options & prefix:
 
 - `apply_cli_options` includes `--config`, `--config-section`, `--log-json`.
 - Env prefix derives from script path (per CLI policy).
 - CLI policy: SSOT-10 (Typer required; argparse banned).
 
-###### Runbook gate map (Before Commit):
+#### Runbook gate map (Before Commit):
 
 - Policy gate: RUN-01.
 - Tests: RUN-10.
@@ -90,7 +90,7 @@ points to the domain map (or the parent document for split sections).
 - Coverage: RUN-94.
 - Layout: RUN-95 (module layout lint).
 
-###### Conditional gates & checks:
+#### Conditional gates & checks:
 
 - SSOT docs edits: SSOT-01/02/03/09/18/19/25/26 (or RUN-01).
 - Dependencies/pyproject: RUN-02..05, RUN-08; internal deps -> SSOT-15/16.

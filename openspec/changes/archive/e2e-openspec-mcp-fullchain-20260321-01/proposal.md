@@ -1,3 +1,5 @@
+﻿# Proposal
+
 ## Why
 
 Need a concrete, reproducible demonstration that AI Assistant can drive OpenSpec via MCP end-to-end.

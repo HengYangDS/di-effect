@@ -1,4 +1,7 @@
-# Release Hub
+﻿# Release Hub
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 This directory hosts release artifacts and publishing guides for di-effect.
 

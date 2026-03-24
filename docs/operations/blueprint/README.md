@@ -1,4 +1,7 @@
-# 本地优先解耦蓝图（Full Picture）
+﻿# 本地优先解耦蓝图（Full Picture）
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 最后更新：2026-03-21
 

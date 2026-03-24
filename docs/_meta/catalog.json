@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 0,
+  "entry_count": 519,
   "collections": [
     {
       "id": "getting-started",
@@ -85,5 +85,3120 @@
       ]
     }
   ],
-  "entries": []
+  "entries": [
+    {
+      "path": "README.md",
+      "zone": "ROOT",
+      "exists": true,
+      "size_bytes": 10271
+    },
+    {
+      "path": "_generated/governance_mapping.md",
+      "zone": "ROOT",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "_generated/quality_tooling_inventory.md",
+      "zone": "ROOT",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/README.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/adr-code-links.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/adr-dependency-map.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/adr-index.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/archives/adr-019-visualization.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-001-immutability.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-001-immutability/appendix.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-002-effect-five-layer.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-003-effect-standardization.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-004-di-run-return.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-005-scope-abstraction.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-006-constructor-injection.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-007-exceptions-implementation.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-008-backports-integration.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-009-type-variable-management.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-010-async-processing.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-011-observability-strategy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-012-thread-safety.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-013-progressive-compilation.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-014-parallel-resolution.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-015-opentelemetry.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-016-global-cache.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-017-hkt-simulation.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-018-graph-persistence.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-020-enterprise-architecture.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-021-config-dsl-syntax-sugar.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-022-operator-overloading.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-023-result-type-definition.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-024-result-extensions.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-025-optional-dependencies.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-026-serialization-strategy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-027-hook-contracts.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-028-error-channel-policy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-029-mapbackend-strategy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-029-mapbackend-strategy/appendix.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-030-dependency-key-policy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-031-field-capability-absorption.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-032-compatibility-base-boundary.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-033-dependency-cycle-policy.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-034-pipeline-dsl-specification.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-035-orchestration-adapter-contract.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-036-resource-limits-placement.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/current/adr-037-ir-foundation-and-audit-envelope.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/01-executive-intent.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/02-first-principles-frame.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/03-hard-constraints-and-optimization-objectives.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/04-decision-precedence.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/05-optimization-model.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/06-non-goals.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/07-scope-and-inputs.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/08-method-overview.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/09-analysis-trace-evidence-walkthrough.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/10-archive-adr-delta-analysis-historical-inputs.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/11-core-invariants-non-negotiables.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/12-mece-axes.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/13-mece-and-overlap-diagnostics.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/14-merge-split-and-new-adr-assessment.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/15-proof-obligations-and-quality-gates.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/16-ci-verification-matrix.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/17-gap-register.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/18-ssot-drift-scan-core-guides.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/19-design-corrections.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/20-field-metaphor-audit.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/21-target-end-state-final-design.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/22-pipeline-dsl-and-orchestration-alignment-extension-only.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/23-integration-architecture-pattern-set.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/24-adapter-template-canonical.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/25-minimal-app-workflow-and-anti-patterns.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/26-constraint-to-adr-traceability-matrix.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/27-optimization-mapping-before-to-after.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/28-post-029-adrs-current.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/29-final-adr-shape-current.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/30-adr-ordering-plan.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/31-future-adr-extension-guide.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/32-next-step-plan-sustainment-and-expansion.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/33-conclusion.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/34-acceptance-summary.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/reports/adr-audit-report/35-execution-status.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "adr/templates/adr-template.md",
+      "zone": "ADR",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/README.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/architecture-layers.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/framework-overview.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/implementation-reference.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/implementation-roadmap.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/lifecycle-and-diagnostics.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "architecture/type-system.md",
+      "zone": "ARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/01-open-spec-governance.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/02-architecture-tooling-structurizr.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/03-architecture-tooling-likec4.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/04-architecture-checks-python.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/05-superseded-sdd-tooling-selection.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/06-enterprise-agentic-control-plane.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/07-provider-boundary-and-single-master-enforcement.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/08-openspec-only-sdd-toolchain.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "dec/README.md",
+      "zone": "DEC",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/adapters.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/appendix.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/bi-consumption.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/connectors.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/data-apis-sharing.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/domain-modeling.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/dsl.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/feature-store-ml.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/governance-observability.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/integration-recommendations.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/ir-execution-architecture.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/metadata-policy.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/operations.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/pit-cdc.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/quant-platform-blueprint.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/reference-services.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/spec-plan-runner.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/data-platform/streaming-realtime.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/design/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/design/design-style-guide.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/design/guide-organization.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/fp/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/fp/monad-decision.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/benchmarks.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/ci-integration.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/dashboard-templates.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/metrics-aggregation.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/monitoring-integration.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/resource-limits-tuning.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/perf/troubleshooting.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/autonomous-execution.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/autonomy-foundation-rollout.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/cli-config-precedence.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/code-quality-report.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/developer-cheatsheet.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/docker-first-runtime-governance-roadmap.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/documentation-operating-model.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/documentation-style-guide.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/documentation-system-adoption.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/format-selection-guide.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/glossary.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/ide-tooling.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/legacy-control-plane-unified-baseline.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/package-metadata-policy.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/quant-private-fund-agent-operating-model.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/quick-reference.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-governance-executive-brief.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-governance-operating-model-appendices-assurance-and-rules.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-governance-operating-model-appendices.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-governance-operating-model.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/repo-layout.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/resource-uri-migration-notice.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/runbook-registry.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/spec-workflow.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/temporal-migration-playbook.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/reference/testing-strategy.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/README.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/advanced-features.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/application-patterns.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/basic-usage.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/code-examples.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/conventions-types.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/enterprise-positioning.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/migration-guide.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "guides/usage/optimization-error.md",
+      "zone": "GUIDE",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/contributing.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/doc-structure.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/getting-started.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/guidelines-overview.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/how-to-read.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "onboarding/rules-overview.md",
+      "zone": "ONBOARD",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/agentic-workspace.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/01-current-state-full-picture-plain-language.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/02-target-end-state-perfect-design.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/03-docos-design.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/03-implementation-program-and-legacy-erasure.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/04-ide-adapter-strategy-pycharm-vscode.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/05-tool-capability-contract-openspec.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/06-w0-baseline-freeze-conflict-matrix.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/07-execution-wave-status-and-next-batch.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/08-p2-p3-stability-window-and-doc-governance-playbook.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/09-p4-master-switch-live-verification.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/10-p4-master-switch-snapshot-runbook.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/11-p4-ops-cycle-live-verification.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/12-p5-p6-active-scope-guard-and-provider-contract-decoupling.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/13-p6-legacy-theme-pruning-roadmap.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/14-p6-legacy-archive-candidate-queue.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/15-p8-final-acceptance-and-baseline-freeze.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/17-run-mode-operations-and-slo.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/18-weekly-run-mode-report-template.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/19-monthly-full-chain-rehearsal-2026-03.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/20-blueprint-authority-and-historical-entry-map.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/21-problem-triggered-execution-and-handoff-hardening-plan.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/blueprint/README.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/ci-checklist.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/ci-contract.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/deployment-checklist.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/notice.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/registry-guide.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/release/README.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/release/changelog.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/release/gitlab-release-guide.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "operations/release/release-notes-v030.md",
+      "zone": "OPS",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/README.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/01-enterprise-agentic-platform-cutover-playbook.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/02-cross-dialog-continuity-protocol.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/03-execution-checkpoint-log-template.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/05-toolchain-integration-and-replacement-matrix.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/06-unattended-execution-full-roadmap.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/08-agentic-toolchain-runtime-stack.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/09-provider-readiness-boundary-productionization-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/11-provider-authority-acceptance-gate-catalog.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/12-cutover-stage-orchestration-protocol.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/14-openspec-inventory-and-cutover-matrix.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/15-operational-closeout-pilot-checklist-and-dry-run.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/cutover/README.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/01-ecosystem-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/02-ssot-alignment-checklist.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/03-closed-loop-checklist.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/04-full-picture-progress.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/05-ecosystem-plan-appendix.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/archive/information-architecture-canonicalization-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/10-observability-package-detail.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/11-testing-package-detail.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/12-functional-and-data-package-detail.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/13-monorepo-layout.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/14-versioning-and-release.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/15-migration-guidance.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/16-risk-register.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/17-expert-committee-review-summary.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/18-multi-agent-coordination-roadmap.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/19-open-decisions.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/20-next-actions.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/21-execution-roadmap-stages-0-5.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/core-architecture-overview.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/core-dependency-policy.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/executive-summary.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/goals.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/non-goals.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/01-ir-execution-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/cross-agent-coordination.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/data-platform-scenario-mapping.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/executive-summary-and-goals.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/stage-2-6-detailed-plan.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/stage-2-6-execution-breakdown.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/ir/ir-execution-plan/stage-plan-month-1.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/next-steps-roadmap-appendix.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "planning/next-steps-roadmap.md",
+      "zone": "PLAN",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "portal/README.md",
+      "zone": "PORTAL",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/README.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/creative-mode-template.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/legacy-control-plane-operating-model-v1.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/README.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-access-masking.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-audit-report.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-isolation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-job-governance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-query-governance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/access-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-backtest-traceability.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-calendar-alignment.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-calendars.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-change-freeze.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-contract-tests.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-cross-region-strategy.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-dependency-drills.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-event-orchestration.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-feature-service.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-incident-response.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-key-lifecycle.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-market-structure.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-platform-value.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-portal-self-service.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-readme-alt.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-retention-legal-hold.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-retirement-notice-windows.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/advanced-retirement.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-accountability-access.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-api-compat-retention.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-data-map-export.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-error-budget-lineage.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-masking-sampling.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/audit-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-backup-restore.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-export-compliance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-governance-kpis.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-reconciliation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/compliance-streaming-ha.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-anomaly-alerts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-canary-dual-write.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-change-announcements.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-requirements-backlog.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-tier-rules.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/cost-workload-classification.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-deliverables-closeout.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-metrics-risks-cadence.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-operations-handover.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-pilot-launch.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/delivery-training-enablement.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/executive-summary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-anomaly-self-healing.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-caching-nearline.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-chaos-drills.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-data-map-sync.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-feature-model-monitoring.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-schema-registry.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-security-baseline.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-sla-metrics.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/observability-tenant-onboarding.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-drill-checklist.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-flow-control.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-health-alerts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-health-score.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-incident-escalation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-metric-definitions.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-risk-monitoring.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/operations-runbook-template.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-batch.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-consumer-mapping.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-data-map-entity.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-e2e-example.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-hot-path.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-pit-semantics.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/products-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-ingest-matrix.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-lineage-events.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-naming-versioning.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-quality-drift.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-quality-gates.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/quality-research-prod-consistency.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/references-glossary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/references-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-billing-capacity.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-cost-attribution.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-delivery-package.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-maturity.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-performance-replay.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-release-acceptance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/release-replay-orchestration.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-change-impact.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-data-map-fields.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-sla-baselines.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-sla-contracts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-trading-sessions.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/governance/sla-vendor-failover.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/platform/index.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/us-equity-stat-arb/us-equity-stat-arb-report-cn.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/README.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-capacity.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-import-throughput.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-multi-model-mapping.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-perf-profiling.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-script-versioning.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/diagnostics-streaming-cep.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/executive-summary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/export-downstream-consumption.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/export-exchange-formats.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/export-governance-templates-note.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/export-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/export-training-data.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-assessment.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-capabilities.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-compatibility-risks.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-overview.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-release-highlights.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-sdk-plugins.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-streaming-batch.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/fit-assessment-version-facts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-alignment-di-effect.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-architecture.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-catalog-security.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-data-models.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-decision-matrices.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-ecosystem.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-end-to-end-path.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-integration-map.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-ops-checklists.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-performance-security.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-promotion-checklist.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-readme-03.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-readme-11.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-roadmap-acceptance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/integration-streaming-patterns.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-capacity-estimation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-dashboard.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-domain-dictionary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-interface-contracts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-multi-cluster-collab.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-ops-scripts.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-partition-tuning.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-regression-scenarios.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-release-mechanism.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/monitoring-resource-governance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-delivery-flow.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-ingest-standardization.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-metadata-isolation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-productization-service.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-release-management.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-runbook.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-schema-evolution.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/operations-sli-slo.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-patch-backfill.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-performance-tuning.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-pit-cdc.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-query-optimization.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/optimization-subscription-fault-tolerance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase0-assess.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase1-evidence.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase1-execution.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase1-poc.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase2-pilot.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase3-scale.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-phase4-optimize.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/phase-execution-roadmap.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-acceptance-metrics.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-batch-stream-script.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-evidence-pack.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-execution-cadence.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-forward-plan.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-l1-checklist.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-learning-path.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-load-test-script.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-source-onboarding.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-batch-stream.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-ecosystem.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-engine.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-modeling.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-pipeline.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-strategy-roadmap.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-templates-ddl.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-test-matrix.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/poc-planning-validation-plan.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-conclusion.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-config-baselines.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-glossary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-pitfalls.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-query-isolation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/references-ssot-promotion.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-assumptions.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-cost-ops-governance.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-environment-release.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-index-late-data.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-multi-asset-models.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-multi-market-dr.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-scale-out-strategy.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/scale-sla-budget-gates.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-audit-isolation.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-contracts-versioning.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-people-improvement.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-quality-dictionary.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-service-interfaces.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-serving-views.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/services-testing-gates.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-acceptance-optimizations.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-baseline-load-test.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-canary-rollback.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-capacity-baselines.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-consistency-quality.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-execution-checklist.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-lifecycle-tiers.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-observability-alerting.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-org-raci.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-reference-blueprint.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-reliability-recovery.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-risk-migration.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-risks-capacity.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-schema-script-standards.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-security-access.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-tactical-plan.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/technical-validation-matrix.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-ddl-cash-corp-actions.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-ddl-risk-nav.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-ddl-signals.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-load-test-skeleton.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-pipeline-skeleton.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-query-templates.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-readme.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-stream-engine-examples.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-streaming-ddl-core.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-streaming-quality.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/dolphindb/templates-streaming-sql-cep.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    },
+    {
+      "path": "research/vendors/index.md",
+      "zone": "RESEARCH",
+      "exists": false,
+      "size_bytes": 0
+    }
+  ]
 }

@@ -1,4 +1,7 @@
-# 10 P4 主控回切巡检归档 Runbook
+﻿# 10 P4 主控回切巡检归档 Runbook
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 最后更新：2026-03-19
 

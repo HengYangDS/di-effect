@@ -16,7 +16,7 @@ research archive, and provides role-based entry points.
 | Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                                     |
 | Product Manager     | [Project Status](architecture/framework-overview.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/01-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)           |
 | SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md) |
-| Release Manager     | [Release Hub](release/README.md)                                 | 10 min | [CHANGELOG](release/CHANGELOG.md) -> [Release Guide](release/gitlab-release-guide.md)                                     |
+| Release Manager     | [Release Hub](operations/release/README.md)                                 | 10 min | [CHANGELOG](operations/release/changelog.md) -> [Release Guide](operations/release/gitlab-release-guide.md)                                     |
 | Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
 
 ---
@@ -111,7 +111,7 @@ flowchart LR
 
 1. Create research doc in [research/](research/README.md)
 1. Follow the existing research structure
-1. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/02_poc_planning/README.md)
+1. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/README.md)
 1. Promote to SSOT using the governance workflow
 
 ### Set Up Development Environment
@@ -170,7 +170,7 @@ python -m scripts.run.run_policy
 - Document Registry: [REGISTRY.md](operations/registry-guide.md)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
-- Release Hub: [release/README.md](release/README.md)
+- Release Hub: [operations/release/README.md](operations/release/README.md)
 
 ---
 

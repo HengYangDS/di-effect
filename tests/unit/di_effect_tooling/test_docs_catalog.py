@@ -14,8 +14,8 @@ def _setup(tmp_path: Path) -> Path:
     reg = meta / "registry.toml"
     reg.write_text(
         '[meta]\nversion = 1\n\n'
-        '[[entries]]\npath = "docs/guide.md"\nzone = "docs"\n\n'
-        '[[entries]]\npath = "docs/missing.md"\nzone = "docs"\n',
+        '[[documents]]\npath = "docs/guide.md"\ndomain = "GUIDE"\n\n'
+        '[[documents]]\npath = "docs/missing.md"\ndomain = "GUIDE"\n',
         encoding="utf-8",
     )
     col = meta / "collections.toml"
@@ -60,3 +60,20 @@ def test_catalog_without_collections_file(tmp_path: Path):
     out = generate_catalog(root)
     data = json.loads(out.read_text("utf-8"))
     assert data["collections"] == []
+
+
+def test_catalog_legacy_entries_key(tmp_path: Path):
+    """Backward compat: [[entries]] key still works when [[documents]] absent."""
+    root = tmp_path
+    meta = root / "docs" / "_meta"
+    meta.mkdir(parents=True)
+    (root / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
+    (meta / "registry.toml").write_text(
+        '[meta]\nversion = 1\n\n'
+        '[[entries]]\npath = "docs/guide.md"\nzone = "docs"\n',
+        encoding="utf-8",
+    )
+    out = generate_catalog(root)
+    data = json.loads(out.read_text("utf-8"))
+    assert data["entry_count"] == 1
+    assert data["entries"][0]["zone"] == "docs"

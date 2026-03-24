@@ -44,9 +44,14 @@ def generate_catalog(
     collections = _load_toml(col_file) if col_file.is_file() else {}
 
     entries: List[Dict[str, Any]] = []
-    for entry in registry.get("entries", []):
+    raw_docs = registry.get("documents")
+    if not isinstance(raw_docs, list):
+        raw_docs = registry.get("entries", [])
+    for entry in raw_docs:
+        if not isinstance(entry, dict):
+            continue
         path = entry.get("path", "")
-        zone = entry.get("zone", "unknown")
+        zone = entry.get("zone", entry.get("domain", "unknown"))
         full = root / path
         exists = full.is_file()
         entries.append({

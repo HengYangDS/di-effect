@@ -1,3 +1,5 @@
+﻿# Spec
+
 ## ADDED Requirements
 
 ### Requirement: MCP OpenSpec Command Can Execute End-to-End

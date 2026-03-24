@@ -1,4 +1,7 @@
-# 05 工具能力契约（OpenSpec）
+﻿# 05 工具能力契约（OpenSpec）
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 最后更新：2026-03-21
 

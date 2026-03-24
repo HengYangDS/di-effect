@@ -1,4 +1,8 @@
-# GitLab Release Creation Guide - v0.3.0
+﻿# GitLab Release Creation Guide - v0.3.0
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 
 **Purpose**: Create official GitLab Release for di-effect v0.3.0 **GitLab URL**:
 <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
@@ -41,6 +45,10 @@ Copy content from `docs/release/release-notes-v0.3.0.md` (full content, all sect
 
 ````markdown
 # Release Notes - di-effect v0.3.0
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
@@ -298,9 +306,17 @@ Using GitLab CLI (if installed):
 
 ```bash
 # Install GitLab CLI
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 pip install python-gitlab
 
 # Create release via API
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+
 gitlab release create v0.3.0 \
   --tag-name v0.3.0 \
   --name "di-effect v0.3.0 - Complete Ecosystem Architecture Refactor" \

@@ -1,4 +1,4 @@
-# Layer 4: Advanced Topics
+﻿# Layer 4: Advanced Topics
 
 ---
 
@@ -51,21 +51,21 @@ flags + rollout
 
 #### Refactoring Metrics (Track monthly)
 
-##### Coupling Metrics
+#### Coupling Metrics
 
 - Dependency count = distinct first-party module imports (exclude stdlib/third-party).
 - Average dependencies per module: < 3 (excellent)
 - Circular dependencies: 0 (mandatory)
 - Import chain depth (longest first-party chain): \<= 4
 
-##### Extensibility Metrics
+#### Extensibility Metrics
 
 - When adding an extension point, add or reuse a Protocol; do not add concrete-only extension
   points.
 - Hook coverage >= 80% of lifecycle events (start, success, failure, teardown).
 - At least one reference plugin exists for each lifecycle event hook.
 
-##### Code Quality
+#### Code Quality
 
 - Linting errors: 0
 - Test coverage: >= 95%

@@ -1,4 +1,7 @@
-# Changelog
+﻿# Changelog
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
 
 All notable changes to the di-effect monorepo will be documented in this file.
 

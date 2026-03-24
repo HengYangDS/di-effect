@@ -1,3 +1,5 @@
+﻿# Spec
+
 ## ADDED Requirements
 
 ### Requirement: AI Assistant Can Drive OpenSpec Through MCP End-to-End

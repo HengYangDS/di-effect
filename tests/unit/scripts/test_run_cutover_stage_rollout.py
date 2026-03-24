@@ -311,6 +311,23 @@ def test_build_command_env_loads_env_file(tmp_path):
     assert env['UNIT_TEST_ROLLOUT_ENV'] == 'from-file'
 
 
+def test_build_command_env_falls_back_to_tools_example_when_local_missing(tmp_path):
+    tools_env_dir = tmp_path / '.config' / 'env' / 'tools'
+    tools_env_dir.mkdir(parents=True, exist_ok=True)
+    (tools_env_dir / '.env.tools.example').write_text(
+        'UNIT_TEST_ROLLOUT_ENV=from-example\n',
+        encoding='utf-8',
+    )
+
+    env = run_cutover_stage_rollout._build_command_env(  # noqa: SLF001
+        root=tmp_path,
+        env_file=run_cutover_stage_rollout._DEFAULTS.env_file,
+        no_env_file=False,
+    )
+
+    assert env['UNIT_TEST_ROLLOUT_ENV'] == 'from-example'
+
+
 def test_build_command_env_skips_env_file_when_disabled(tmp_path):
     env_file = tmp_path / 'rollout.env'
     env_file.write_text('UNIT_TEST_ROLLOUT_ENV=from-file\n', encoding='utf-8')

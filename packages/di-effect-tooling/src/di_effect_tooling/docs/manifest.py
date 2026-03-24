@@ -47,15 +47,20 @@ def generate_agent_manifest(
             "path": p,
             "reason": sp.get("reason", ""),
             "consumers": sp.get("consumers", []),
-            "exists": (root / p).is_file(),
+            "exists": (root / p).is_file() or (root / p).is_dir(),
         })
 
     machine_docs: List[Dict[str, str]] = []
-    for entry in registry.get("entries", []):
+    raw_docs = registry.get("documents")
+    if not isinstance(raw_docs, list):
+        raw_docs = registry.get("entries", [])
+    for entry in raw_docs:
+        if not isinstance(entry, dict):
+            continue
         p = entry.get("path", "")
         suffix = Path(p).suffix
         if suffix in _MACHINE_DOC_SUFFIXES and (root / p).is_file():
-            machine_docs.append({"path": p, "zone": entry.get("zone", "unknown")})
+            machine_docs.append({"path": p, "zone": entry.get("zone", entry.get("domain", "unknown"))})
 
     manifest: Dict[str, Any] = {
         "generated": True,

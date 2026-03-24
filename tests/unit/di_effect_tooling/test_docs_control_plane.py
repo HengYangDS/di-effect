@@ -74,7 +74,7 @@ class TestLoadRedirectEntries:
         f = tmp_path / "redirects.toml"
         f.write_text(
             '[[redirects]]\nfrom = "old/path.md"\nto = "new/path.md"\nmatch = "exact"\n'
-            '[[redirects]]\nfrom = "docs/ssot/"\nto = "docs/"\nmatch = "prefix"\n',
+            '[[redirects]]\nfrom = "docs/architecture/"\nto = "docs/"\nmatch = "prefix"\n',
             encoding='utf-8',
         )
         result = load_redirect_entries(f)
@@ -121,8 +121,8 @@ class TestResolveRedirectTarget:
         assert resolve_redirect_target("old.md", redirects) == "new.md"
 
     def test_prefix_redirect(self) -> None:
-        redirects = [{'from': 'docs/ssot/', 'to': 'docs/', 'match': 'prefix'}]
-        result = resolve_redirect_target("docs/ssot/core/readme.md", redirects)
+        redirects = [{'from': 'docs/architecture/', 'to': 'docs/', 'match': 'prefix'}]
+        result = resolve_redirect_target("docs/architecture/core/readme.md", redirects)
         assert result == "docs/core/readme.md"
 
     def test_anchor_preserved(self) -> None:
