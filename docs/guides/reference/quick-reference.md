@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Reference Guides Index](README.md)
 
-**5-minute overview** | [Full document](../../core/framework-overview.md)
+**5-minute overview** | [Full document](../../architecture/framework-overview.md)
 
 ---
 
@@ -26,6 +26,8 @@ This document is split into focused sections:
 - [Quick Navigation](#quick-navigation)
 
 For cross-links and navigation, use the section index above.
+
+---
 
 ## CLI Config
 
@@ -60,6 +62,8 @@ For cross-links and navigation, use the section index above.
   di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml
   ```
 
+---
+
 ## CLI Completions
 
 - **Status**: Active
@@ -76,11 +80,15 @@ For cross-links and navigation, use the section index above.
 
 - Preview: add `--dry-run` to `di-effect init` before writing.
 
+---
+
 ## Core Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
 
 ## Five-Layer Effect Architecture
 
@@ -245,6 +253,8 @@ order_message = result.fold(
 dependencies; no implicit type/name conversion. **Note**: `@di.register` uses a bound facade; bind
 first with `di = di.use(Injector())`.
 
+---
+
 ## Example Scripts
 
 - **Status**: Active
@@ -258,6 +268,8 @@ first with `di = di.use(Injector())`.
 - `examples/core/async_di.py` (run: RUN-80 `examples.core.async_di`)
 
 - Full list: `examples/README.md`
+
+---
 
 ## ADR At-a-Glance
 
@@ -285,11 +297,15 @@ first with `di = di.use(Injector())`.
   - ADR-032 compat boundary
   - ADR-033 cycle policy
 
+---
+
 ## Code Quick Lookup
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
 
 ## Exception Handling
 
@@ -489,11 +505,15 @@ get_global_hooks().register(plugin)
 ## -> automatic dependency resolution tracing
 ```
 
+---
+
 ## Concurrency Model
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
 
 ## Single-threaded - default
 
@@ -553,6 +573,8 @@ async def run_async() -> Any:
     _ = async_message
 ```
 
+---
+
 ## Performance Notes
 
 - **Status**: Active
@@ -565,6 +587,8 @@ async def run_async() -> Any:
 | Progressive compilation | Plan reuse (ADR-013)                          |
 | GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
 | Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
+
+---
 
 ## Policy Gates (SSOT)
 
@@ -588,6 +612,8 @@ async def run_async() -> Any:
 
 - Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in
   [Runbook Registry](runbook-registry.md).
+
+---
 
 ## Format Selection
 
@@ -628,6 +654,8 @@ Example (JSON output + strict):
 di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
 ```
 
+---
+
 ## Implementation Timeline
 
 - **Status**: Active
@@ -643,23 +671,25 @@ Week 8: Phase 4 (Production) 5 days ########
 Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 ```
 
+---
+
 ## Quick Navigation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-| Need                | Document                                                                         |
-| ------------------- | -------------------------------------------------------------------------------- |
-| Quick start         | [Quick Start Guide](../../core/framework-overview.md#00-quick-start)                          |
-| Architecture        | [Architecture Layers and DSL](../../core/architecture-layers.md)                 |
-| Type system         | [Core Type System Specification](../../core/type-system.md)         |
-| Implementation      | [Core Type Implementation](../../core/implementation-reference.md)     |
-| Advanced features   | [Compilation Optimization and Caching](../../core/lifecycle-and-diagnostics.md) |
-| Implementation plan | [Implementation Guide](../../core/implementation-roadmap.md)              |
-| Package metadata    | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)     |
-| ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                    |
-| Project status      | [DI + Effect Framework - Project Status Report](../../core/framework-overview.md)   |
+| Need                | Document                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| Quick start         | [Quick Start Guide](../../architecture/framework-overview.md#00-quick-start)              |
+| Architecture        | [Architecture Layers and DSL](../../architecture/architecture-layers.md)                  |
+| Type system         | [Core Type System Specification](../../architecture/type-system.md)                       |
+| Implementation      | [Core Type Implementation](../../architecture/implementation-reference.md)                |
+| Advanced features   | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
+| Implementation plan | [Implementation Guide](../../architecture/implementation-roadmap.md)                      |
+| Package metadata    | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
+| ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
+| Project status      | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
 
 - **App-layer minimization**: see guides/usage/enterprise-positioning.md Section 9 and
   guides/usage/code-examples.md Section 11.
@@ -669,4 +699,4 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md
   Section 11).
-- **Next step**: Read [Quick Start Guide](../../core/framework-overview.md#00-quick-start) to go deeper.
+- **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#00-quick-start) to go deeper.

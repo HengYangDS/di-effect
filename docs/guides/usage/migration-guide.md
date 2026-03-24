@@ -31,6 +31,7 @@ Use the section index below; this guide is maintained as a single aggregate docu
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Overview
 
 - **Status**: Active
@@ -45,6 +46,7 @@ popular frameworks:
 1. **pinject** - Pinterest's lightweight DI framework
 
 ---
+
 ## Why di-effect-core?
 
 - **Type safety**: Full RUN-90 support
@@ -58,6 +60,7 @@ registration explicit. See guides/usage/enterprise-positioning.md Section 9 and
 guides/usage/code-examples.md Section 11.
 
 ---
+
 ## Core migration deltas (0.3+)
 
 - **Status**: Active
@@ -86,6 +89,7 @@ guides/usage/code-examples.md Section 11.
   them to `load_config_file()`/`load_config()`.
 
 ---
+
 ## Migrating from dependency-injector
 
 - **Status**: Active
@@ -93,6 +97,7 @@ guides/usage/code-examples.md Section 11.
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Basic registration
 
 **dependency-injector**:
@@ -337,6 +342,7 @@ with open("config.yml") as f:
 - [ ] Update tests
 
 ---
+
 ## Migrating from injector
 
 - **Status**: Active
@@ -344,6 +350,7 @@ with open("config.yml") as f:
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Basic registration (continued)
 
 **injector**:
@@ -539,6 +546,7 @@ di.register(
 - [ ] Test DI behavior
 
 ---
+
 ## Migrating from pinject
 
 - **Status**: Active
@@ -546,6 +554,7 @@ di.register(
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Basic binding
 
 **pinject**:
@@ -636,6 +645,7 @@ service = di.resolve(UserService)
 - [ ] Add type annotations (required by di-effect-core)
 
 ---
+
 ## Feature Comparison
 
 - **Status**: Active
@@ -654,6 +664,7 @@ service = di.resolve(UserService)
 | Community support        | Large               | Medium      | Small   | New framework                                 |
 
 ---
+
 ## Advanced Migration
 
 - **Status**: Active
@@ -661,6 +672,7 @@ service = di.resolve(UserService)
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Async Support
 
 **Existing frameworks**: typically no async DI support
@@ -805,6 +817,7 @@ for t in threads:
 ```
 
 ---
+
 ## FAQ
 
 - **Status**: Active
@@ -812,6 +825,7 @@ for t in threads:
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Q: Do I have to use Effect?
 
 **A**: No. Effect is optional. You can use only Injector, similar to other DI frameworks:
@@ -911,6 +925,7 @@ Recommended staged migration:
 1. Run both frameworks in parallel for a while
 
 ---
+
 ## Migration Strategy
 
 - **Status**: Active
@@ -918,6 +933,7 @@ Recommended staged migration:
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Progressive Migration - recommended
 
 ```python
@@ -951,6 +967,7 @@ Only for:
 - Can tolerate short interruptions
 
 ---
+
 ## Enterprise Rollout Template
 
 - **Status**: Active
@@ -960,6 +977,7 @@ Only for:
 Use this template for production migrations. Maintain one copy per service or program.
 
 ---
+
 ## Template Fields
 
 | Field          | Description                          | Example                           |
@@ -988,6 +1006,7 @@ Notes:
 - Capture a rollback script and validated restore steps before Phase 2.
 
 ---
+
 ## Best Practices
 
 - **Status**: Active
@@ -995,6 +1014,7 @@ Notes:
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Use type annotations
 
 ```python
@@ -1168,6 +1188,7 @@ def test_user_service() -> Any:
 ```
 
 ---
+
 ## Troubleshooting
 
 - **Status**: Active
@@ -1175,6 +1196,7 @@ def test_user_service() -> Any:
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
 ---
+
 ## Issue: DependencyNotFoundError
 
 ```python
@@ -1245,6 +1267,7 @@ def get_user_typed(user_id: int, service: UserService) -> User:
 ```
 
 ---
+
 ## Next Steps
 
 - **Status**: Active
@@ -1261,10 +1284,11 @@ After migration, explore advanced features:
 
 See:
 
-- [Lifecycle and Diagnostics](../../core/lifecycle-and-diagnostics.md)
-- [Implementation Roadmap](../../core/implementation-roadmap.md)
+- [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
+- [Implementation Roadmap](../../architecture/implementation-roadmap.md)
 
 ---
+
 ## Get Help
 
 - **Status**: Active
@@ -1273,13 +1297,13 @@ See:
 
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-- **Docs**: [Framework Overview](../../core/framework-overview.md)
+- **Docs**: [Framework Overview](../../architecture/framework-overview.md)
 
-- **API reference**: [Type System](../../core/type-system.md)
+- **API reference**: [Type System](../../architecture/type-system.md)
 
 - **Implementation details**:
 
-  [Implementation Reference](../../core/implementation-reference.md)
+  [Implementation Reference](../../architecture/implementation-reference.md)
 
 - **Issue tracking**: GitHub Issues (to be created)
 

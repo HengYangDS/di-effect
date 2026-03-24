@@ -36,6 +36,7 @@ This document is split into focused sections:
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Core Concepts - 30-Second Version
 
 - **Status**: Active
@@ -76,6 +77,7 @@ db = injector.resolve(Databasee)
 ```
 
 ---
+
 ## Module Imports
 
 - **Status**: Active
@@ -125,6 +127,7 @@ _imports = (
 ```
 
 ---
+
 ## Module Layout Quick Rules
 
 - **Status**: Active
@@ -199,6 +202,7 @@ _imports = (
 - Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
 
 ---
+
 ## Script/Example Skeleton
 
 ```python
@@ -234,6 +238,7 @@ if __name__ == "__main__":
 ```
 
 ---
+
 ## Common Patterns
 
 - **Status**: Active
@@ -241,6 +246,7 @@ if __name__ == "__main__":
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Register Dependencies
 
 ```python
@@ -350,6 +356,7 @@ class B:
 ```
 
 ---
+
 ## CLI Troubleshooting
 
 - **Status**: Active
@@ -394,6 +401,7 @@ class B:
 - Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
 ---
+
 ## App-Layer Minimization - Quick Picks
 
 - **Status**: Active
@@ -428,6 +436,7 @@ class B:
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
 
 ---
+
 ## Testing Patterns
 
 - **Status**: Active
@@ -435,6 +444,7 @@ class B:
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Unit Test
 
 ```python
@@ -509,6 +519,7 @@ def test_not_found() -> Any:
 ```
 
 ---
+
 ## Integration Test Environment
 
 - **Status**: Active
@@ -549,6 +560,7 @@ Notes:
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
 ---
+
 ## Debugging Tips
 
 - **Status**: Active
@@ -556,6 +568,7 @@ Notes:
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Inspect Dependency Graph
 
 ```python
@@ -614,6 +627,7 @@ except DependencyNotFoundError as e:
 ```
 
 ---
+
 ## Performance Tuning
 
 - **Status**: Active
@@ -621,6 +635,7 @@ except DependencyNotFoundError as e:
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Use Caches
 
 ```python
@@ -706,6 +721,7 @@ async def run_request() -> Any:
 ```
 
 ---
+
 ## Concurrency Safety
 
 - **Status**: Active
@@ -713,6 +729,7 @@ async def run_request() -> Any:
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Single-threaded - default
 
 ```python
@@ -761,6 +778,7 @@ result = await async_injector.run(handler)
 ```
 
 ---
+
 ## ADR Quick Index
 
 - **Status**: Active
@@ -780,6 +798,7 @@ result = await async_injector.run(handler)
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
 ---
+
 ## Documentation Consistency Checks - when updating ADR/core docs
 
 - **Status**: Active
@@ -797,6 +816,7 @@ result = await async_injector.run(handler)
 - SSOT metadata block is required after H1 (SSOT-26 in `runbook-registry.md`)
 
 ---
+
 ## Package Metadata Checks - when updating pyproject.toml
 
 - **Status**: Active
@@ -812,6 +832,7 @@ result = await async_injector.run(handler)
 - Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `runbook-registry.md`)
 
 ---
+
 ## Common Pitfalls
 
 - **Status**: Active
@@ -819,6 +840,7 @@ result = await async_injector.run(handler)
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Incorrect flat_map Return Type
 
 ```python
@@ -900,6 +922,7 @@ async def run_request_flow() -> Any:
 ```
 
 ---
+
 ## Coding Conventions
 
 - **Status**: Active
@@ -907,6 +930,7 @@ async def run_request_flow() -> Any:
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 ---
+
 ## Naming
 
 ```python
@@ -967,6 +991,7 @@ Rules of thumb:
   module layout enforcement for presence and private multi-line reasons.
 
 ---
+
 ## Quick Links
 
 - **Status**: Active
@@ -977,11 +1002,11 @@ Rules of thumb:
 
 - **Docs**: [Guides Index](../../README.md)
 
-- **API reference**: [Quick Start Guide](../../core/framework-overview.md#00-quick-start)
+- **API reference**: [Quick Start Guide](../../architecture/framework-overview.md#00-quick-start)
 
 - **Implementation**:
 
-  [Core Type Implementation](../../core/implementation-reference.md)
+  [Core Type Implementation](../../architecture/implementation-reference.md)
 
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
 

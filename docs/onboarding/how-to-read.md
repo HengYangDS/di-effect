@@ -17,15 +17,15 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 ### 30 Minutes
 
 1. [Quick Reference](guides/reference/quick-reference.md) (5 min)
-1. [Quick Start](core/framework-overview.md#00-quick-start) (20 min)
+1. [Quick Start](architecture/framework-overview.md#00-quick-start) (20 min)
 1. [Code Examples](guides/usage/code-examples.md) - browse (5 min)
 
 ### 2 Hours (Foundation)
 
-1. [Project Status](core/framework-overview.md) (15 min)
-1. [Quick Start](core/framework-overview.md#00-quick-start) (30 min)
-1. [Layers & DSL](core/architecture-layers.md) (40 min)
-1. [Core Types](core/type-system.md) (35 min)
+1. [Project Status](architecture/framework-overview.md) (15 min)
+1. [Quick Start](architecture/framework-overview.md#00-quick-start) (30 min)
+1. [Layers & DSL](architecture/architecture-layers.md) (40 min)
+1. [Core Types](architecture/type-system.md) (35 min)
 
 ---
 
@@ -42,7 +42,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 **Essential Docs**:
 
 1. [Quick Reference](guides/reference/quick-reference.md) (5 min)
-1. [Quick Start](core/framework-overview.md#00-quick-start) (30 min)
+1. [Quick Start](architecture/framework-overview.md#00-quick-start) (30 min)
 1. [Code Examples](guides/usage/code-examples.md) (browse)
 1. [Developer Cheatsheet](guides/reference/developer-cheatsheet.md) (reference)
 
@@ -50,10 +50,10 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 **Foundation (2h)**:
 
-1. [Project Status](core/framework-overview.md) (15 min)
-1. [Layers & DSL](core/architecture-layers.md) (40 min)
-1. [Concurrency & Graph](core/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
-1. [Core Types](core/type-system.md) (40 min)
+1. [Project Status](architecture/framework-overview.md) (15 min)
+1. [Layers & DSL](architecture/architecture-layers.md) (40 min)
+1. [Concurrency & Graph](architecture/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
+1. [Core Types](architecture/type-system.md) (40 min)
 
 **Key ADRs (3h)**:
 
@@ -84,22 +84,22 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 ### "Understand Architecture"
 
-1. [Project Status](core/framework-overview.md) (15 min)
-1. [Layers & DSL](core/architecture-layers.md) (40 min)
+1. [Project Status](architecture/framework-overview.md) (15 min)
+1. [Layers & DSL](architecture/architecture-layers.md) (40 min)
 1. [ADR-002: Five-Layer Architecture](adr/current/adr-002-effect-five-layer.md) (20 min)
-1. [Concurrency & Graph](core/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
+1. [Concurrency & Graph](architecture/architecture-layers.md#01-module-dependencies-and-extensions) (20 min)
 
 ### "Implement Feature"
 
-1. [Implementation Guide](core/implementation-roadmap.md) (90 min, selective)
-1. [Core Types](core/type-system.md) (40 min, reference)
-1. [DI System](core/implementation-reference.md#03-dependency-injection-system-implementation) (50 min, reference)
-1. [Testing Strategy](core/implementation-reference.md#03-testing-and-acceptance-standards) (35 min)
+1. [Implementation Guide](architecture/implementation-roadmap.md) (90 min, selective)
+1. [Core Types](architecture/type-system.md) (40 min, reference)
+1. [DI System](architecture/implementation-reference.md#03-dependency-injection-system-implementation) (50 min, reference)
+1. [Testing Strategy](architecture/implementation-reference.md#03-testing-and-acceptance-standards) (35 min)
 
 ### "Optimize Performance"
 
 1. [Performance Benchmarks](guides/perf/benchmarks.md) (20 min)
-1. [Optimization Strategy](core/implementation-roadmap.md#06-unified-optimization-strategy) (30 min)
+1. [Optimization Strategy](architecture/implementation-roadmap.md#06-unified-optimization-strategy) (30 min)
 1. [Performance Tuning Guide](guides/perf/resource-limits-tuning.md) (40 min)
 1. [Troubleshooting](guides/perf/troubleshooting.md) (20 min)
 
@@ -124,7 +124,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 ### When Stuck
 
-1. Check [FAQ](core/framework-overview.md#00-examples-and-faq)
+1. Check [FAQ](architecture/framework-overview.md#00-examples-and-faq)
 1. Search [Glossary](guides/reference/glossary.md)
 1. Review [Code Examples](guides/usage/code-examples.md)
 1. Check [Troubleshooting Guide](guides/perf/troubleshooting.md)

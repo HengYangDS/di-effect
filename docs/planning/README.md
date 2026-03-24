@@ -21,11 +21,11 @@ Active governance note:
 
 For control-plane default, tool-capability boundary, and legacy-removal authority, use:
 
-1. [Local-First Decoupling Blueprint README](../../operations/blueprint/README.md)
-1. [Current State Full Picture](../../operations/blueprint/bp-001-current-state-full-picture-plain-language.md)
-1. [Target End State Perfect Design](../../operations/blueprint/bp-002-target-end-state-perfect-design.md)
-1. [Implementation Program And Legacy Erasure](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-1. [Tool Capability Contract](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+1. [Local-First Decoupling Blueprint README](../operations/blueprint/README.md)
+1. [Current State Full Picture](../operations/blueprint/bp-001-current-state-full-picture-plain-language.md)
+1. [Target End State Perfect Design](../operations/blueprint/bp-002-target-end-state-perfect-design.md)
+1. [Implementation Program And Legacy Erasure](../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+1. [Tool Capability Contract](../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 When a statement in this planning directory conflicts with the blueprint set above, treat this
 planning entry as historical and resolve in favor of the blueprint.
@@ -59,5 +59,5 @@ planning entry as historical and resolve in favor of the blueprint.
 ## Related SSOT
 
 - [Architecture Decision Records (ADR)](../adr/README.md)
-- [Core Documents Index](../core/README.md)
+- [Core Documents Index](../architecture/README.md)
 - [Guides Index](../guides/README.md)
