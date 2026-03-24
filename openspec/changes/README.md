@@ -104,8 +104,8 @@ Repository-local layers are additive only:
 
 - `openspec/config.yaml` adds project context and generation rules.
 - `check_openspec_change_completeness` adds repository policy on proposal capability
-  declarations, `design.md` requirements for new capabilities, and synchronized `tasks.md`
-  status lines.
+  declarations, structured routing metadata, `design.md` requirements for new capabilities,
+  and synchronized `tasks.md` status lines.
 - `check_openspec_artifact_paths` rejects legacy path residue or invented status trees.
 - `normalize_openspec_archive_layout` cleans up legacy archive residue; it does **not**
   replace `openspec archive <slug>` as the lifecycle authority.
@@ -144,8 +144,9 @@ and it extends the official artifact graph instead of replacing it.
   directory is already the active surface.
 - Update `tasks.md` checkboxes as implementation progresses; `openspec list` reads checkbox state,
   not the human-readable status block.
-- In each `proposal.md` capability bullet, name the primary sub-capability or invariant in the
-  description so dynamic MECE routing stays explicit.
+- In each `proposal.md` capability bullet, record routing metadata explicitly:
+  `primary invariant=<...>` for every capability and `via=<sub-capability>` for modified
+  capabilities.
 - Keep a small completed `Change Preparation` section when proposal, spec, and design scaffolding
   are already in place so CLI progress matches the real change state.
 - Keep a human-readable status block in the change-local `tasks.md` so the current state is visible

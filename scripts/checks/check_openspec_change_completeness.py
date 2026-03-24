@@ -33,7 +33,16 @@ CAPABILITY_SECTION_RE = re.compile(
     r'(?P<body>.*?)(?=^#{2,3}\s+|\Z)'
 )
 CAPABILITY_BULLET_RE = re.compile(
-    r'(?m)^-\s+(?:`(?P<quoted>[a-z0-9][a-z0-9-]*)`|(?P<plain>[a-z0-9][a-z0-9-]*))(?:\s*:\s*.*)?$'
+    r'(?m)^-\s+(?:`(?P<quoted>[a-z0-9][a-z0-9-]*)`|(?P<plain>[a-z0-9][a-z0-9-]*))'
+    r'(?:\s*:\s*(?P<meta>.+))?$'
+)
+PRIMARY_INVARIANT_RE = re.compile(
+    r'primary invariant\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
+    re.IGNORECASE,
+)
+VIA_RE = re.compile(
+    r'via\s*=\s*`?(?P<value>[a-z0-9][a-z0-9-]*)`?(?:\s*;|$)',
+    re.IGNORECASE,
 )
 
 # ============================================================================
@@ -97,7 +106,29 @@ def _delta_capabilities(folder: Path) -> Set[str]:
 
 
 
-def _parse_capability_section(body: str) -> Tuple[Set[str], List[str]]:
+def _validate_capability_metadata(
+    *, title: str, capability: str, metadata: str
+) -> List[str]:
+    """Validate structured routing metadata for one proposal capability bullet."""
+    errors: List[str] = []
+    metadata_text = str(metadata or '').strip()
+    if not metadata_text:
+        errors.append(
+            f'capability `{capability}` missing routing metadata after colon'
+        )
+        return errors
+    if PRIMARY_INVARIANT_RE.search(metadata_text) is None:
+        errors.append(
+            f'capability `{capability}` missing `primary invariant=` metadata'
+        )
+    if title == 'Modified Capabilities' and VIA_RE.search(metadata_text) is None:
+        errors.append(
+            f'modified capability `{capability}` missing `via=` sub-capability metadata'
+        )
+    return errors
+
+
+def _parse_capability_section(title: str, body: str) -> Tuple[Set[str], List[str]]:
     """Parse one capability bullet list."""
     capabilities: Set[str] = set()
     errors: List[str] = []
@@ -115,7 +146,14 @@ def _parse_capability_section(body: str) -> Tuple[Set[str], List[str]]:
         if match is None:
             errors.append(f'invalid capability bullet: {line}')
             continue
-        capabilities.add(match.group('quoted') or match.group('plain'))
+        capability = match.group('quoted') or match.group('plain') or ''
+        capabilities.add(capability)
+        for issue in _validate_capability_metadata(
+            title=title,
+            capability=capability,
+            metadata=match.group('meta') or '',
+        ):
+            errors.append(issue)
     return capabilities, errors
 
 
@@ -134,7 +172,7 @@ def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]
     for match in CAPABILITY_SECTION_RE.finditer(text):
         title = match.group('title')
         seen_titles.add(title)
-        parsed, parse_errors = _parse_capability_section(match.group('body'))
+        parsed, parse_errors = _parse_capability_section(title, match.group('body'))
         sections[title] = parsed
         for issue in parse_errors:
             errors.append(f'proposal.md {title}: {issue}')
@@ -287,7 +325,7 @@ def main() -> int:
             'Each active change folder must contain at least: '
             + ', '.join(REQUIRED_ARTIFACTS)
             + ', one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
-            'and a synchronized tasks.md status block.'
+            'structured routing metadata, and a synchronized tasks.md status block.'
         )
         return 1
 
@@ -297,4 +335,3 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

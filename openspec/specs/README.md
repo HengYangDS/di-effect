@@ -73,6 +73,8 @@ multiple live owners.
 1. State the **primary invariant** being changed.
 1. Choose the one **sub-capability** whose failure mode best matches that invariant.
 1. Roll the requirement up to the sub-capability's **parent top-level capability**.
+1. Encode that routing in the active change proposal with structured metadata:
+   `primary invariant=<...>` and, for modified capabilities, `via=<sub-capability>`.
 1. Record any other affected areas as **secondary impacts** in proposal, design, tests, or tasks.
 1. If no existing sub-capability owns the invariant cleanly, run the **split scorecard**
    before creating a new top-level capability.

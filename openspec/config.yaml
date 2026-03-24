@@ -22,7 +22,7 @@ rules:
   proposal:
     - Lead with intent and scope before technical detail.
     - Identify affected capability specs under openspec/specs/.
-    - Name the primary invariant and sub-capability in each modified-capability description.
+    - Use structured capability metadata: `primary invariant=<...>` for every capability bullet, plus `via=<sub-capability>` for modified capabilities.
     - Include out-of-scope lines to prevent creep.
   specs:
     - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).

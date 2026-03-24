@@ -116,10 +116,10 @@ Out of scope:
 ## Capabilities
 
 ### New Capabilities
-- `<name>`: <primary invariant and sub-capability this new capability owns>
+- `<name>`: primary invariant=<new top-level invariant>; reason=<why this must become top-level>
 
 ### Modified Capabilities
-- `<existing-name>`: <primary invariant> via <sub-capability>
+- `<existing-name>`: primary invariant=<changed invariant>; via=<sub-capability>; change=<what requirement is changing>
 
 ## Impact
 - Affected code/tests:
@@ -128,8 +128,8 @@ Out of scope:
   - <item>
 ```
 
-For each capability bullet, name the primary invariant and the owning sub-capability. This
-keeps taxonomy routing explicit without adding more top-level folders than necessary.
+For each capability bullet, use explicit routing metadata. This keeps taxonomy routing
+machine-checkable without adding more top-level folders than necessary.
 
 ---
 

@@ -51,6 +51,11 @@ def _write_proposal(
     *,
     new: tuple[str, ...] = (),
     modified: tuple[str, ...] = ('quality',),
+    new_metadata: str = 'primary invariant=demo top-level concern; reason=demo routing',
+    modified_metadata: str = (
+        'primary invariant=demo proof behavior; via=proof-baseline; '
+        'change=demo requirement update'
+    ),
 ) -> None:
     lines = [
         '# Proposal: Demo Change',
@@ -69,13 +74,13 @@ def _write_proposal(
     ]
     if new:
         for capability in new:
-            lines.append(f'- `{capability}`: new capability')
+            lines.append(f'- `{capability}`: {new_metadata}')
     else:
         lines.append('None.')
     lines.extend(['', '### Modified Capabilities'])
     if modified:
         for capability in modified:
-            lines.append(f'- `{capability}`: modified capability')
+            lines.append(f'- `{capability}`: {modified_metadata}')
     else:
         lines.append('None.')
     lines.extend(['', '## Impact', '', '- Docs and checks.'])
@@ -268,6 +273,40 @@ def test_check_folder_fails_when_modified_capability_missing_live_spec(tmp_path:
     assert len(warnings) == 1
 
 
+def test_check_folder_fails_when_modified_capability_lacks_primary_invariant(tmp_path: Path) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(
+        folder / 'proposal.md',
+        modified=('quality',),
+        modified_metadata='via=proof-baseline; change=demo requirement update',
+    )
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    errors, warnings = _check_folder(folder)
+    assert any('missing `primary invariant=` metadata' in error for error in errors)
+    assert len(warnings) == 1
+
+
+def test_check_folder_fails_when_modified_capability_lacks_via_metadata(tmp_path: Path) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(
+        folder / 'proposal.md',
+        modified=('quality',),
+        modified_metadata='primary invariant=demo proof behavior; change=demo requirement update',
+    )
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    errors, warnings = _check_folder(folder)
+    assert any('missing `via=` sub-capability metadata' in error for error in errors)
+    assert len(warnings) == 1
+
+
 # ============================================================================
 # main
 # ============================================================================
@@ -325,4 +364,3 @@ def test_required_artifacts_tuple() -> None:
     assert '.openspec.yaml' in REQUIRED_ARTIFACTS
     assert 'proposal.md' in REQUIRED_ARTIFACTS
     assert 'tasks.md' in REQUIRED_ARTIFACTS
-

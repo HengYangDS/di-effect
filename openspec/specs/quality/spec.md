@@ -7,9 +7,7 @@
 Quality gates, testing standards, and CI enforcement contracts for the monorepo.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -140,7 +138,9 @@ Repository documentation size governance MUST default to an 800-line soft thresh
 
 ### Requirement: Repo OpenSpec Validation Tracks Official Capability Semantics
 
-Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract while permitting repository-local capability boundary docs.
+Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability
+contract while permitting repository-local capability boundary docs and structured routing
+metadata required by the repository taxonomy policy.
 
 #### Scenario: Proposal and delta folders stay in sync
 
@@ -148,6 +148,13 @@ Repository OpenSpec validation gates MUST enforce the official proposal-to-spec 
 - WHEN `check_openspec_change_completeness` runs
 - THEN each listed capability MUST have a matching delta spec folder when requirements change
 - AND unexpected delta capability folders MUST fail the check
+
+#### Scenario: Proposal routing metadata is present
+
+- GIVEN an active change proposal lists new or modified capabilities
+- WHEN `check_openspec_change_completeness` validates the proposal
+- THEN each capability bullet MUST include `primary invariant=<...>` metadata
+- AND each modified capability bullet MUST include `via=<sub-capability>` metadata
 
 #### Scenario: New capability requires design context
 
@@ -195,3 +202,4 @@ Multi-agent coordination MUST maintain claim isolation when multiple agents oper
 - WHEN both agents claim different tasks concurrently
 - THEN the board MUST render each agent's claim independently
 - AND releasing one agent's claim MUST NOT affect the other agent's claim
+

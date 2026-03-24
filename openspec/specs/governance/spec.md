@@ -134,8 +134,8 @@ Generated CLI inventory synchronization MUST update only the designated generate
 
 The repository OpenSpec taxonomy MUST remain MECE under dynamic change load by routing
 each live requirement to exactly one primary sub-capability and exactly one parent
-current-truth capability, using primary invariant first and documented split or merge
-scorecards for promotion decisions.
+current-truth capability, using primary invariant first, structured proposal routing
+metadata, and documented split or merge scorecards for promotion decisions.
 
 #### Scenario: Requirement is routed by primary invariant
 
@@ -145,13 +145,12 @@ scorecards for promotion decisions.
 - AND any cross-capability effects are recorded as secondary impacts rather than duplicate
   live owners
 
-#### Scenario: Capability boundary map records routing and split guidance
+#### Scenario: Active proposal records routing metadata
 
-- GIVEN a live capability under `openspec/specs/<capability>/`
-- WHEN the repository maintains a sibling `design.md` boundary map
-- THEN the boundary map MUST describe owned and excluded areas plus the sub-capability
-  registry
-- AND it MUST record the split or merge scorecard used to decide capability promotion
+- GIVEN an active change proposal lists a new or modified capability
+- WHEN the capability bullet is authored
+- THEN it MUST include `primary invariant=<...>` metadata
+- AND each modified capability bullet MUST include `via=<sub-capability>` metadata
 
 #### Scenario: New top-level capability is introduced
 
