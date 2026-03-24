@@ -15,19 +15,24 @@ context: |
   OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;
     active changes sit at openspec/changes/<slug>/; archive history sits at
     openspec/changes/archive/<date-slug>/.
+  Taxonomy policy: route each requirement by primary invariant to one
+    sub-capability first, then to one parent capability.
 
 rules:
   proposal:
     - Lead with intent and scope before technical detail.
     - Identify affected capability specs under openspec/specs/.
+    - Name the primary invariant and sub-capability in each modified-capability description.
     - Include out-of-scope lines to prevent creep.
   specs:
     - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
     - One capability spec per bounded behavioral surface.
+    - Route each requirement to exactly one parent capability; record secondary impacts outside the normative requirement.
     - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
   design:
     - Required for cross-package, cross-control-plane, or runtime-contract changes.
     - Reference existing architecture patterns before introducing new ones.
+    - For taxonomy or workflow changes, include the official-vs-local boundary and split scorecard.
     - Include rollback strategy for risky changes.
   tasks:
     - Use checkbox format for trackable implementation steps.

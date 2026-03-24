@@ -9,39 +9,50 @@ provider coordination, MCP bridge contracts, and runtime readiness or scheduling
 
 ---
 
-## Owns
+## Primary Invariant
 
-- control-plane master and provider coordination;
-- MCP bridge contract behavior for agent-facing tools;
-- Docker-first runtime expectations for agent tooling;
-- Temporal runtime readiness and schedule-maintenance semantics.
+`agentic` answers questions about runtime orchestration: who coordinates work, how
+provider adapters stay isolated, how MCP bridges behave at runtime, and when an agentic
+system is ready to operate.
+
+---
+
+## Routing Question
+
+Use `agentic` when the main rule is about control-plane coordination, provider boundaries,
+MCP bridge behavior, runtime readiness, or schedule-maintenance semantics.
+
+---
+
+## Sub-capability Registry
+
+| Sub-capability               | Owns when...                                                                                                | Hand off when...                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `control-plane-coordination` | the requirement governs master-provider rules, claims, or multi-agent coordination state                    | the question is about source-of-truth workflow policy (`governance`)                                         |
+| `provider-boundaries`        | the requirement constrains provider adapter contracts or leakage across the control-plane port              | the question is about static dependency structure (`architecture`)                                           |
+| `mcp-bridge-contracts`       | the requirement governs thin bridge behavior, CLI delegation, or agent-facing tool execution                | the question is about official OpenSpec surface ownership rather than runtime bridge behavior (`governance`) |
+| `runtime-readiness`          | the requirement defines runtime doctor behavior, Docker-first assumptions, or readiness thresholds          | the question is about proof thresholds or CI evidence (`quality`)                                            |
+| `schedule-maintenance`       | the requirement governs Temporal schedule semantics, catchup behavior, or maintenance operations at runtime | the question is about static loading patterns rather than runtime semantics (`architecture`)                 |
 
 ---
 
 ## Excludes
 
-- OpenSpec workflow governance (`governance`);
-- validator semantics and proof policy (`quality`);
-- static layer rules (`architecture`).
+- OpenSpec workflow governance and official surface ownership (`governance`);
+- validator semantics and evidence policy (`quality`);
+- static layer and package rules (`architecture`).
 
 ---
 
-## Candidate Sub-capabilities
+## Promotion Guidance
 
-- `control-plane-coordination`
-- `bridge-contracts`
-- `runtime-health`
-
----
-
-## Split Triggers
-
-Promote a candidate when coordination, bridge, or runtime-health rules need independent
-requirements and proofs rather than moving together as one agentic operating model.
+Promote an agentic sub-capability only when coordination, bridge, or runtime-readiness
+behavior acquires its own invariant, proof lane, and owner cadence. Runtime concerns that
+still operate as one orchestration surface stay inside `agentic`.
 
 ---
 
-## Merge Triggers
+## Merge Guidance
 
-Keep candidates inside `agentic` while the same runtime and coordination owners still
-change them as one operating surface.
+Keep or merge a concern inside `agentic` while the same runtime and coordination owners
+still change it together and a split would mostly restate deployment topology.

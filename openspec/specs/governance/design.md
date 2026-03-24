@@ -10,42 +10,52 @@ OpenSpec tooling.
 
 ---
 
-## Owns
+## Primary Invariant
 
-- active vs archived change lifecycle semantics;
-- authority of `openspec/specs/` as live current truth;
-- capability taxonomy ownership and split/merge criteria;
-- policy for reusing official OpenSpec CLI and generated Codex workflow assets.
+`governance` answers questions about who owns truth, lifecycle, and repository-level
+policy. It does not own static code structure, executable proof lanes, or runtime
+orchestration behavior.
+
+---
+
+## Routing Question
+
+Use `governance` when the primary rule is about change lifecycle, capability ownership,
+official OpenSpec surface reuse, tracked defaults policy, or document lifecycle.
+
+---
+
+## Sub-capability Registry
+
+| Sub-capability           | Owns when...                                                                                       | Hand off when...                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `change-lifecycle`       | the requirement governs proposal, tasks, active vs archive state, or change progression            | the question is about how a gate runs or is proved (`quality`)                     |
+| `taxonomy-governance`    | the requirement defines capability ownership, split or merge rules, or live vs historical taxonomy | the question is really about package or dependency boundaries (`architecture`)     |
+| `official-surface-reuse` | the requirement decides whether official OpenSpec CLI or generated bridges remain primary          | the question is about runtime bridge behavior or provider coordination (`agentic`) |
+| `defaults-governance`    | the requirement defines tracked default source-of-truth order or override policy                   | the question is about loader implementation or import mechanics (`architecture`)   |
+| `document-lifecycle`     | the requirement governs document status, freshness, review cadence, or lifecycle policy            | the question is about how the freshness or lint gate executes (`quality`)          |
 
 ---
 
 ## Excludes
 
-- execution quality of the validators themselves (`quality` owns that);
-- package and import boundary rules (`architecture` owns that);
-- runtime coordination and MCP bridge behavior (`agentic` owns that).
+- execution quality or proof of validators themselves (`quality`);
+- package, import, and modeling boundaries (`architecture`);
+- runtime coordination, provider contracts, and MCP bridge execution (`agentic`).
 
 ---
 
-## Candidate Sub-capabilities
+## Promotion Guidance
 
-- `spec-process`
-- `archive-authority`
-- `tracked-defaults-governance`
-
----
-
-## Split Triggers
-
-Promote a candidate into a new top-level capability when it acquires all three:
-
-- independent normative requirements that no longer change with the rest of governance;
-- a distinct proof surface or gate lane;
-- an owner or change cadence that is materially separate from OpenSpec process governance.
+Promote a governance sub-capability into a top-level capability only when the central
+split scorecard passes: independent invariant, proof surface, and cadence or owner, plus
+a distinct public contract or failure mode. Do not split governance merely because a tool,
+document set, or committee currently happens to own part of the work.
 
 ---
 
-## Merge Triggers
+## Merge Guidance
 
-Merge a candidate back into `governance` when its requirements, proofs, and ownership
-collapse back into the broader workflow contract.
+Keep or merge a concern back into `governance` when it still changes with the broader
+workflow contract and does not sustain a separate proof lane, owner cadence, or rollback
+story.

@@ -14,7 +14,7 @@ openspec/specs/
 ├── template.md                # Capability spec template
 ├── governance/
 │   ├── spec.md                # Current truth requirements
-│   └── design.md              # Boundary map, split/merge triggers (optional)
+│   └── design.md              # Boundary map, split/merge scorecard (optional)
 ├── architecture/
 │   ├── spec.md
 │   └── design.md
@@ -28,28 +28,94 @@ openspec/specs/
 
 ---
 
-## Live Capability Map
-
-| Capability     | Current Truth                         | Boundary Focus                                                 | Candidate Sub-capabilities                                         | Promote to top-level when                                                     |
-| -------------- | ------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `governance`   | `openspec/specs/governance/spec.md`   | OpenSpec process, archive authority, taxonomy governance       | `spec-process`, `doc-governance`, `tracked-defaults`               | the concern gains independent requirements, proof surface, and change cadence |
-| `architecture` | `openspec/specs/architecture/spec.md` | layer boundaries, package isolation, modeling, runtime loading | `layer-boundaries`, `architecture-modeling`                        | modeling or loading rules start changing independently of the layer contract  |
-| `quality`      | `openspec/specs/quality/spec.md`      | quality gates, OpenSpec validators, hook execution             | `quality-baseline`, `openspec-validation`, `hook-execution`        | the concern needs independent tests, owners, or release cadence               |
-| `agentic`      | `openspec/specs/agentic/spec.md`      | coordination, MCP bridges, runtime doctor, schedule semantics  | `control-plane-coordination`, `bridge-contracts`, `runtime-health` | coordination and runtime concerns stop changing together                      |
-
----
-
-## Capability Rules
+## Official Baseline
 
 - Current truth lives only at `openspec/specs/<capability>/spec.md`.
 - There is no `active/` or `archive/` split under `openspec/specs/`.
-- `design.md` is optional and non-normative; it documents boundary ownership, exclusions,
-  candidate sub-capabilities, and split/merge triggers.
-- A new top-level capability SHOULD be introduced only when a concern has all three:
-  independent normative requirements, a distinct verification surface, and a separable
-  change cadence or owner.
-- Do not create a new capability merely to mirror package names or temporary implementation structure.
-- Every live requirement MUST belong to exactly one live capability at a time.
+- Active and archived state belong to change folders under `openspec/changes/`.
+- `design.md` is optional and non-normative; it records boundary ownership, exclusions,
+  sub-capability routing, and split or merge scorecards.
+- Official OpenSpec CLI and generated local bridges define artifact lifecycle semantics.
+  Repo-local docs and checks may add policy, compatibility, or migration help, but must
+  not redefine locations, states, or archive behavior.
+
+---
+
+## Two-Level Taxonomy
+
+This repository keeps taxonomy at two levels:
+
+- **Top-level capability**: the stable current-truth file boundary under
+  `openspec/specs/<capability>/spec.md`.
+- **Sub-capability**: the finer-grained routing unit used to keep the taxonomy MECE
+  without exploding top-level folders.
+
+Every live requirement is assigned to exactly one sub-capability first, then rolled up
+to exactly one parent top-level capability. Cross-capability effects are recorded in the
+change proposal, design, tests, or tasks as secondary impacts; they are not duplicated as
+multiple live owners.
+
+---
+
+## Live Capability Map
+
+| Capability     | Primary Invariant                                      | Routing Question                                                                | Owned Sub-capabilities                                                                 |
+| -------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `governance`   | repository process semantics and source-of-truth policy | Is the main rule about change lifecycle, taxonomy ownership, official surface reuse, defaults policy, or document governance? | `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle` |
+| `architecture` | static system shape and allowed dependency structure   | Is the main rule about compile-time shape, import direction, package isolation, modeling, or approved runtime loading boundaries? | `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading` |
+| `quality`      | executable proof and evidence thresholds               | Is the main rule about proving safety, running gates, validating OpenSpec artifacts, or enforcing evidence thresholds? | `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds` |
+| `agentic`      | runtime coordination and orchestration behavior        | Is the main rule about control-plane behavior, provider boundaries, MCP bridges, readiness, or schedule maintenance? | `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance` |
+
+---
+
+## Routing Algorithm
+
+1. State the **primary invariant** being changed.
+1. Choose the one **sub-capability** whose failure mode best matches that invariant.
+1. Roll the requirement up to the sub-capability's **parent top-level capability**.
+1. Record any other affected areas as **secondary impacts** in proposal, design, tests, or tasks.
+1. If no existing sub-capability owns the invariant cleanly, run the **split scorecard**
+   before creating a new top-level capability.
+
+This is the practical MECE rule for dynamic change load: one primary invariant, one
+sub-capability, one live owner.
+
+---
+
+## Split Scorecard
+
+Promote a sub-capability into a new top-level capability only when it has:
+
+- an independent invariant that is no longer just a special case of its parent;
+- an independent proof surface or gate lane;
+- an independent owner or materially separate change cadence;
+- and at least one of:
+  - a separate external interface or consumer contract;
+  - a separate failure mode, migration path, or rollback story.
+
+The first three are mandatory. The final bullet is a differentiator. If this bar is not
+met, keep the concern as a sub-capability inside its parent.
+
+---
+
+## Merge Scorecard
+
+Keep or merge a concern inside an existing capability when any of the following remain true:
+
+- the same proof lane still verifies it together with the parent;
+- the same owner and cadence still change it together with the parent;
+- it has no distinct public contract or migration story;
+- a split would mostly mirror package names, team structure, or temporary project scope.
+
+---
+
+## Anti-Patterns
+
+- Splitting capabilities to mirror package names, directories, or current teams.
+- Creating top-level capabilities for temporary migrations or projects.
+- Duplicating the same live requirement across multiple capabilities.
+- Encoding `active/` or `archive/` state under `openspec/specs/`.
+- Treating repo-local validators as an alternate OpenSpec dialect.
 
 ---
 
@@ -100,7 +166,12 @@ generally go through a change folder for traceability.
 
 ## Validation
 
-Live capability specs are validated by `check_spec_deltas` for:
+Use official validation first:
+
+- `openspec validate --specs`
+
+Repository-local checks may add policy on top of that. Live capability specs are also
+validated by `check_spec_deltas` for:
 
 - `## Purpose` section present
 - `## Requirements` section present
@@ -122,8 +193,10 @@ The project-level `openspec/config.yaml` provides:
 
 ## Adding a New Capability
 
+1. Prove that no existing sub-capability can own the primary invariant.
+1. Pass the split scorecard.
 1. Add the capability to a proposal under `### New Capabilities`.
 1. Create `openspec/changes/<slug>/specs/<capability>/spec.md` using `template.md`.
-1. Add `design.md` to the change if the capability becomes a new top-level live surface.
+1. Add `design.md` to the change with the split evidence and boundary map.
 1. Archive the change to materialize `openspec/specs/<capability>/spec.md`.
 ````

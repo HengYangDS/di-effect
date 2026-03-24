@@ -26,18 +26,18 @@ Every active change folder **must** contain at least:
 1. `.openspec.yaml` — change metadata (schema, created date)
 1. `proposal.md` — why, what changes, and impacted capabilities
 1. `tasks.md` — implementation checklist with checkboxes
-1. `specs/<capability>/spec.md` — at least one delta spec with requirement/scenario coverage
+1. `specs/<capability>/spec.md` — at least one delta spec with requirement or scenario coverage
 
 Additionally, `design.md` is **required** when the change involves:
 
-- Architecture or cross-package boundary changes
-- Control-plane or agent protocol changes
-- New machine-doc schemas or stable-path changes
-- A new top-level OpenSpec capability
+- architecture or cross-package boundary changes;
+- control-plane or agent protocol changes;
+- new machine-doc schemas or stable-path changes;
+- a new top-level OpenSpec capability.
 
 Delta specs under `specs/<capability>/spec.md` are required for repo-local active
-changes because `openspec validate <slug>` and the local completeness gate both
-expect at least one delta.
+changes because official validation and the local completeness gate both expect at least
+one delta.
 
 The `check_openspec_change_completeness` gate enforces these rules.
 
@@ -65,6 +65,9 @@ Use the official OpenSpec / Codex flow:
 openspec new change <slug>
 openspec status --change <slug> --json
 openspec instructions proposal --change <slug> --json
+openspec instructions design --change <slug> --json
+openspec instructions specs --change <slug> --json
+openspec instructions tasks --change <slug> --json
 ```
 
 Or use the generated Codex bridge after `openspec init --tools codex`:
@@ -88,8 +91,8 @@ template set.
 The project uses `openspec/config.yaml` to set defaults:
 
 - **Default schema**: `spec-driven` (no need for `--schema` on every command)
-- **Context**: Project-specific context injected into all AI prompts
-- **Rules**: Per-artifact rules
+- **Context**: project-specific context injected into all AI prompts
+- **Rules**: per-artifact rules
 
 See `openspec/config.yaml` for current settings.
 
@@ -113,10 +116,10 @@ Out of scope:
 ## Capabilities
 
 ### New Capabilities
-- `<name>`: <brief description>
+- `<name>`: <primary invariant and sub-capability this new capability owns>
 
 ### Modified Capabilities
-- `<existing-name>`: <what requirement is changing>
+- `<existing-name>`: <primary invariant> via <sub-capability>
 
 ## Impact
 - Affected code/tests:
@@ -124,6 +127,9 @@ Out of scope:
 - Risks or migrations:
   - <item>
 ```
+
+For each capability bullet, name the primary invariant and the owning sub-capability. This
+keeps taxonomy routing explicit without adding more top-level folders than necessary.
 
 ---
 
@@ -134,8 +140,18 @@ surface used by `openspec list`.
 
 - Add a short `## Status` summary.
 - Keep implementation work as checkbox items.
-- If proposal/spec/design scaffolding is already complete, record that in a leading
+- Keep `State` and `Progress` lines synchronized with the checkbox list; the local
+  completeness gate checks both.
+- If proposal, spec, and design scaffolding are already complete, record that in a leading
   checked `Change Preparation` section instead of leaving CLI progress at `0/x`.
+
+---
+
+## Capability Routing Notes
+
+- Start from the primary invariant, not from the package or directory being edited.
+- Assign each live requirement to exactly one sub-capability and one parent capability.
+- Record secondary impacts in `## Impact` or `design.md`; do not duplicate live ownership.
 
 ---
 

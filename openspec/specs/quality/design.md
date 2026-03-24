@@ -9,39 +9,48 @@ contracts that demonstrate changes are safe and complete.
 
 ---
 
-## Owns
+## Primary Invariant
 
-- coverage, pre-commit, and documentation build baselines;
-- validation rules for repo-local OpenSpec completeness and delta parsing;
-- execution-mode safety for hook and validator workflows;
-- proof-oriented thresholds that establish quality completion.
+`quality` answers questions about executable proof: which evidence must exist, which
+lanes must run, and how validation proves that a change is safe and complete.
+
+---
+
+## Routing Question
+
+Use `quality` when the main rule is about tests, lint, builds, repository-local OpenSpec
+validation, gate execution, or evidence thresholds.
+
+---
+
+## Sub-capability Registry
+
+| Sub-capability         | Owns when...                                                                                                          | Hand off when...                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `proof-baseline`       | the requirement defines mandatory test, lint, build, or coverage baselines                                            | the question is about what the workflow means rather than how it is proved (`governance`) |
+| `proof-lane-execution` | the requirement governs fast paths, batching, hook execution mode, or lane safety                                     | the question is about static import or package boundaries (`architecture`)                |
+| `openspec-validation`  | the requirement validates repo-local completeness, delta parsing, archive hygiene, or capability contract consistency | the question is about official lifecycle semantics or taxonomy ownership (`governance`)   |
+| `evidence-thresholds`  | the requirement sets thresholds, completeness bars, or evidence visibility expectations                               | the question is about runtime readiness or coordination behavior (`agentic`)              |
 
 ---
 
 ## Excludes
 
-- the meaning of the workflow itself (`governance`);
+- workflow meaning and source-of-truth policy (`governance`);
 - static dependency direction and package shape (`architecture`);
-- runtime coordination behavior (`agentic`).
+- runtime coordination and orchestration behavior (`agentic`).
 
 ---
 
-## Candidate Sub-capabilities
+## Promotion Guidance
 
-- `quality-baseline`
-- `openspec-validation`
-- `hook-execution`
-
----
-
-## Split Triggers
-
-Promote a candidate when it gains its own gate lane, proof artifacts, and change cadence,
-for example if OpenSpec validation or hook execution starts evolving independently from the
-broader quality baseline.
+Promote a quality sub-capability only when it acquires a genuinely separate proof lane,
+owner cadence, and failure mode. Do not create a new top-level capability just because a
+new checker or threshold appears inside the same proof surface.
 
 ---
 
-## Merge Triggers
+## Merge Guidance
 
-Keep candidates inside `quality` when the same CI lane and owners still prove them together.
+Keep or merge a concern inside `quality` when the same CI lane and owners still prove it
+together, even if the validator targets a different artifact family.

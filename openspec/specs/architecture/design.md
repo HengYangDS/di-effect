@@ -9,39 +9,50 @@ modeling, and approved runtime-loading patterns for boundary-sensitive code.
 
 ---
 
-## Owns
+## Primary Invariant
 
-- five-layer dependency direction;
-- package install and isolation constraints;
-- architecture modeling tool choices and outputs;
-- approved runtime-loading escape hatches for boundary-sensitive integrations.
+`architecture` answers questions about compile-time shape: what may depend on what,
+which packages remain isolated, how the system is modeled, and which runtime-loading
+escape hatches are allowed to protect static boundaries.
+
+---
+
+## Routing Question
+
+Use `architecture` when the main rule is about static dependency direction, package shape,
+architecture modeling, or approved boundary-sensitive loading patterns.
+
+---
+
+## Sub-capability Registry
+
+| Sub-capability             | Owns when...                                                                                  | Hand off when...                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `layer-direction`          | the requirement constrains import direction or allowed compile-time dependency edges          | the question is about proving the rule in CI (`quality`)                       |
+| `package-isolation`        | the requirement constrains package installability, explicit dependencies, or package shape    | the question is about workflow ownership or defaults policy (`governance`)     |
+| `architecture-modeling`    | the requirement governs the modeling toolchain or the architecture model as a source of truth | the question is about generated documentation quality (`quality`)              |
+| `runtime-boundary-loading` | the requirement allows or constrains dynamic loading used to preserve static boundaries       | the question is about runtime orchestration behavior after loading (`agentic`) |
 
 ---
 
 ## Excludes
 
-- workflow or archive governance (`governance`);
-- validator execution contracts (`quality`);
-- coordination and runtime orchestration behavior (`agentic`).
+- workflow and archive governance (`governance`);
+- validator execution and proof thresholds (`quality`);
+- control-plane coordination and runtime orchestration (`agentic`).
 
 ---
 
-## Candidate Sub-capabilities
+## Promotion Guidance
 
-- `layer-boundaries`
-- `architecture-modeling`
-- `runtime-boundary-loading`
-
----
-
-## Split Triggers
-
-Promote a candidate when its rules need independent evolution and proof beyond the
-shared architecture spec, such as a dedicated modeling lifecycle or a separate boundary gate.
+Promote an architecture sub-capability only when it gains its own invariant, proof lane,
+and change cadence rather than being one expression of the same static-boundary contract.
+Modeling and loading rules stay inside `architecture` unless they become independently
+owned systems.
 
 ---
 
-## Merge Triggers
+## Merge Guidance
 
-Keep the candidate inside `architecture` when the same code paths, proofs, and owners
-continue to change together.
+Keep a concern inside `architecture` when the same package boundaries, proofs, and owners
+continue to evolve together and a split would mostly mirror implementation layout.
