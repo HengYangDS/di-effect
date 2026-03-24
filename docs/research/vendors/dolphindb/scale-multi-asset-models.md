@@ -32,7 +32,7 @@
 ### DDB-14.09.06 Example DDL snippets
 
 Placeholders: `HASH_BUCKETS`. Resolve hash buckets using sizing guidance per DDB-07.01 in
-`../02_poc_planning/templates_ddl.md` DDL templates.
+`poc-planning-templates-ddl.md` DDL templates.
 
 ```text
 // equity_ref

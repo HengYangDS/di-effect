@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Refactor Opportunity Engine Structural Modularization
 
+---
+
 ## Summary
 
 - Split structural and SSOT shadow signal logic out of the monolithic refactor opportunity script.

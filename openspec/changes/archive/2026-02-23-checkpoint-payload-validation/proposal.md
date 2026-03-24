@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Tighten Checkpoint Payload Validation
 
+---
+
 ## Summary
 
 Centralize checkpoint mapping validation and ensure Postgres payloads parsed from JSON are mappings.

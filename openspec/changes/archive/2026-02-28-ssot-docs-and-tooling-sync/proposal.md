@@ -12,6 +12,8 @@ ssot_refs: []
 
 # SSOT Docs and Tooling Sync
 
+---
+
 ## Summary
 
 - Added Sphinx-friendly docs mirrors for rules and guidelines.

@@ -16,5 +16,5 @@ Notes:
 
 - Raw preserves original fields and source identifiers.
 - ODS performs normalization and dedup only.
-- Latency values use baseline placeholders; align to GOV-06.07 in `../06_sla/sla_baselines.md`
+- Latency values use baseline placeholders; align to GOV-06.07 in `sla-sla-baselines.md`
   baselines and vendor SLAs.

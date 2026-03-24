@@ -3,8 +3,10 @@
 - **Category**: 90 - References & Supporting Materials
 - **Purpose**: Glossary, tier rules, mappings, and reference documentation
 - **Audience**: All platform users
-- **Parent**: [../README.md](../README.md)
+- **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
+
+---
 
 ## Overview
 
@@ -16,9 +18,9 @@ lookups and clarification of governance concepts.
 
 ## Documents
 
-| Document                   | Description                            | Type      |
-| -------------------------- | -------------------------------------- | --------- |
-| [glossary.md](glossary.md) | Governance terminology and definitions | Reference |
+| Document                                         | Description                            | Type      |
+| ------------------------------------------------ | -------------------------------------- | --------- |
+| [references-glossary.md](references-glossary.md) | Governance terminology and definitions | Reference |
 
 ---
 
@@ -60,28 +62,28 @@ lookups and clarification of governance concepts.
 
 ### By Governance Area
 
-| Area                | Key Documents                                  |
-| ------------------- | ---------------------------------------------- |
-| **Data Products**   | [Products](../01_products/README.md)           |
-| **Quality**         | [Quality](../02_quality/README.md)             |
-| **Operations**      | [Operations](../03_operations/README.md)       |
-| **Release**         | [Release](../04_release/README.md)             |
-| **Security**        | [Access](../05_access/README.md)               |
-| **SLA**             | [SLA](../06_sla/README.md)                     |
-| **Compliance**      | [Compliance](../07_compliance/README.md)       |
-| **Advanced Topics** | [Advanced](../08_advanced/README.md)           |
-| **Monitoring**      | [Observability](../09_observability/README.md) |
-| **Incidents**       | [Advanced](../10_advanced/README.md)           |
-| **Cost**            | [Cost](../11_cost/README.md)                   |
-| **Audit**           | [Audit](../12_audit/README.md)                 |
-| **Delivery**        | [Delivery](../13_delivery/README.md)           |
+| Area                | Key Documents                            |
+| ------------------- | ---------------------------------------- |
+| **Data Products**   | [Products](products-readme.md)           |
+| **Quality**         | [Quality](quality-readme.md)             |
+| **Operations**      | [Operations](operations-readme.md)       |
+| **Release**         | [Release](release-readme.md)             |
+| **Security**        | [Access](access-readme.md)               |
+| **SLA**             | [SLA](sla-readme.md)                     |
+| **Compliance**      | [Compliance](compliance-readme.md)       |
+| **Advanced Topics** | [Advanced](advanced-readme.md)           |
+| **Monitoring**      | [Observability](observability-readme.md) |
+| **Incidents**       | [Advanced](advanced-readme-alt.md)       |
+| **Cost**            | [Cost](cost-readme.md)                   |
+| **Audit**           | [Audit](audit-readme.md)                 |
+| **Delivery**        | [Delivery](delivery-readme.md)           |
 
 ### Integration with Other Documentation
 
 - **DolphinDB Evaluation**:
-  [../../../vendors/dolphindb/README.md](../../../vendors/dolphindb/README.md)
-- **Documentation Hub**: [../../../../README.md](../../../../README.md)
-- **Research Index**: [../../../README.md](../../../README.md)
+  [../../vendors/dolphindb/README.md](../../vendors/dolphindb/README.md)
+- **Documentation Hub**: [../../../README.md](../../../README.md)
+- **Research Index**: [../../README.md](../../README.md)
 
 ---
 
@@ -96,7 +98,7 @@ lookups and clarification of governance concepts.
 ### For Document Authors
 
 1. Use consistent terminology from the glossary
-1. Add new terms to glossary.md when introducing concepts
+1. Add new terms to references-glossary.md when introducing concepts
 1. Link to this page for term definitions
 
 ### For Governance Implementation
@@ -109,9 +111,9 @@ lookups and clarification of governance concepts.
 
 ## Navigation
 
-- [← Back to Governance](../README.md)
-- [↑ Research Index](../../../README.md)
-- [→ DolphinDB Evaluation](../../../vendors/dolphindb/README.md)
+- [← Back to Governance](README.md)
+- [↑ Research Index](../../README.md)
+- [→ DolphinDB Evaluation](../../vendors/dolphindb/README.md)
 
 ---
 
@@ -123,4 +125,4 @@ lookups and clarification of governance concepts.
 
 **Navigation**:
 
-- [glossary](glossary.md)
+- [glossary](references-glossary.md)

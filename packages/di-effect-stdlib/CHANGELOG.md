@@ -2,6 +2,8 @@
 
 All notable changes to `di-effect-stdlib` will be documented in this file.
 
+---
+
 ## [0.3.0] - Unreleased
 
 ### Added

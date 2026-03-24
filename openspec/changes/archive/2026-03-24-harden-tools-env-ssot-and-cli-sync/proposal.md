@@ -1,10 +1,14 @@
 # Proposal: Harden tools env SSOT and CLI sync boundaries
 
+---
+
 ## Why
 
 Reduce collaboration drift by centralizing tracked tool defaults in SSOT-backed env sources, aligning
 CLI surfaces with the repo-standard framework, and narrowing CLI inventory sync to its generated
 boundary.
+
+---
 
 ## What Changes
 
@@ -25,6 +29,8 @@ Out of scope:
 - Introducing tracked local secrets, usernames, or machine-specific paths.
 - Renaming existing public CLI commands.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -34,6 +40,8 @@ Out of scope:
   - `tools/`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

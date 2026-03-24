@@ -10,6 +10,8 @@ description: >-
 
 # di-effect Agentic Team Bootstrap
 
+---
+
 ## Overview
 
 Use this skill to initialize or refresh a role-based local agent team workflow in one pass.

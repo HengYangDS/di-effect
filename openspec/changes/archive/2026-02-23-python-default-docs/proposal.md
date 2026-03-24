@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Python Default Docs Update
 
+---
+
 ## Summary
 
 - Updated docs and notebooks to reflect Python 3.12+ as the recommended default.

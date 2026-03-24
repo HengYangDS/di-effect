@@ -12,7 +12,7 @@
 
 - L1 (Hot): publish v0 minute_base + patch; low latency first, health and SLA snapshots visible.
 - L2 (Warm): enrich within governance baselines (per GOV-06.07 in
-  `../../../platform/governance/06_sla/sla_baselines.md`); patch version labeled, quality/lineage
+  `../../platform/governance/sla-sla-baselines.md`); patch version labeled, quality/lineage
   complete.
 - L3 (Cold/PIT): archive within L3 baseline window (per GOV-06.07 in
-  `../../../platform/governance/06_sla/sla_baselines.md`) with PIT consistency and replay evidence.
+  `../../platform/governance/sla-sla-baselines.md`) with PIT consistency and replay evidence.

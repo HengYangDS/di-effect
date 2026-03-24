@@ -3,14 +3,15 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-
 **Purpose**: Create official GitLab Release for di-effect v0.3.0 **GitLab URL**:
 <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
+
+---
 
 ## Prerequisites
 
 - ✅ Tag v0.3.0 pushed to origin
-- ✅ docs/release/release-notes-v0.3.0.md created
+- ✅ docs/operations/release/release-notes-v030.md created
 - ✅ docs/release/CHANGELOG.md updated
 - ✅ All wheel files built (30 packages)
 
@@ -39,7 +40,7 @@ di-effect v0.3.0 - Complete Ecosystem Architecture Refactor
 
 ### Release Notes
 
-Copy content from `docs/release/release-notes-v0.3.0.md` (full content, all sections).
+Copy content from `docs/operations/release/release-notes-v030.md` (full content, all sections).
 
 **Or use this summary**:
 
@@ -48,7 +49,6 @@ Copy content from `docs/release/release-notes-v0.3.0.md` (full content, all sect
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-
 
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
@@ -63,7 +63,7 @@ ecosystem, establishing a production-ready dependency injection and effect
 system with 30 packages across 5 tiers.
 
 This is a **breaking release** requiring migration from previous versions.
-See [Migration Guide](../guides/usage/migration-guide.md) for details.
+See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
 ---
 
@@ -116,11 +116,11 @@ pip install di_effect_core-0.3.0-py3-none-any.whl
 
 ## 📚 Documentation
 
-- [docs/INSTALL.md](../INSTALL.md) - Installation guide
+- [Onboarding: Getting Started](../../onboarding/getting-started.md) - Installation and first-run guide
 - [docs/release/CHANGELOG.md](CHANGELOG.md) - Full changelog
-- [docs/release/release-notes-v0.3.0.md](release-notes-v0.3.0.md) - Detailed release notes
-- [docs/QUICKSTART.md](../QUICKSTART.md) - Quick start guide
-- [docs/README.md](../README.md) - Documentation hub
+- [docs/operations/release/release-notes-v030.md](release-notes-v030.md) - Detailed release notes
+- [Onboarding: Getting Started](../../onboarding/getting-started.md) - Quick start guide
+- [docs/README.md](../../README.md) - Documentation hub
 
 ---
 
@@ -131,7 +131,7 @@ pip install di_effect_core-0.3.0-py3-none-any.whl
 - DI DSL binding now explicit: `di = di.use(injector)`
 - `CircularDependencyError` removed; use `DependencyCycleError`
 
-See [Migration Guide](../guides/usage/migration-guide.md) for details.
+See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
 ---
 
@@ -264,7 +264,7 @@ pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@
 Documentation:
 - Installation Guide: docs/INSTALL.md
 - Quick Start: docs/QUICKSTART.md
-- Release Notes: docs/release/release-notes-v0.3.0.md
+- Release Notes: docs/operations/release/release-notes-v030.md
 
 Questions? See GitLab issues or contact the team.
 
@@ -320,7 +320,7 @@ pip install python-gitlab
 gitlab release create v0.3.0 \
   --tag-name v0.3.0 \
   --name "di-effect v0.3.0 - Complete Ecosystem Architecture Refactor" \
-  --description "$(cat docs/release/release-notes-v0.3.0.md)" \
+--description "$(cat docs/operations/release/release-notes-v030.md)" \
   --assets-links '[
     {"name": "di-effect-core wheel", "url": "..."}
   ]'
@@ -333,7 +333,7 @@ gitlab release create v0.3.0 \
 Before publishing:
 
 - [ ] Tag v0.3.0 exists on origin
-- [ ] docs/release/release-notes-v0.3.0.md content prepared
+- [ ] docs/operations/release/release-notes-v030.md content prepared
 - [ ] Wheel files accessible (30 packages)
 - [ ] Release title and description ready
 - [ ] Team notification email drafted

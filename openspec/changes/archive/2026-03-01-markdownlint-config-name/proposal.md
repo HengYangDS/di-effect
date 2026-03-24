@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Markdownlint Config Naming Update
 
+---
+
 ## Summary
 
 - Canonicalize markdownlint config to `.config/lint/markdown/.markdownlint-cli2.yaml`.

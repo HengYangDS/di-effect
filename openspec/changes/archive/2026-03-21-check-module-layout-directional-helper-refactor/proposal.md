@@ -13,6 +13,8 @@ ssot_refs:
 
 # Check Module Layout Directional Helper Refactor
 
+---
+
 ## Summary
 
 Refactored duplicated directional scanning logic in `check_module_layout.py` by introducing:

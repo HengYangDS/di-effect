@@ -6,6 +6,8 @@
 
 Curated index of platform governance and infrastructure research.
 
+---
+
 ## Governance (102 documents)
 
 Data platform governance framework research covering access control, compliance, observability, operations, and advanced topics.

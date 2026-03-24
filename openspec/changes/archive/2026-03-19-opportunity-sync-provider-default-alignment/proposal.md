@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Opportunity sync provider default alignment
 
+---
+
 ## Summary
 
 - Update `sync_refactor_opportunity_tasks` task operation helpers to resolve provider through

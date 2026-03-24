@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-07 Quality Inventory Mdformat Convergence
 
+---
+
 ## Summary
 
 - Added missing SSOT registry entries for reference guides 19 and 20.

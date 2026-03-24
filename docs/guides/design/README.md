@@ -5,6 +5,8 @@
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
+---
+
 ## Documents
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use

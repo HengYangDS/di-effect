@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Dirty-Poll Hard Removal
 
+---
+
 ## Summary
 
 - Removed `dirty_poll` from Temporal schedule management and autonomy-service option forwarding.

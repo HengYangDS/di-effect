@@ -1,8 +1,12 @@
 # Proposal: Fix Temporal maintenance cross-layer imports
 
+---
+
 ## Why
 
 Keep repo policy gates green by removing static cross-layer imports from Temporal maintenance scripts while preserving runtime behavior.
+
+---
 
 ## What Changes
 
@@ -22,6 +26,8 @@ Out of scope:
 - Temporal workflow contract redesign.
 - New scheduler features or behavior changes.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -33,6 +39,8 @@ Out of scope:
   - `examples/quant_scenarios/_daily_factor_pipeline/constants.py`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

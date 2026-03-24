@@ -5,6 +5,8 @@
 
 Last Updated: 2026-03-21
 
+---
+
 ## Purpose
 
 Resolve the conflation problem in the blueprint directory of "which documents define current execution and which are merely historical evidence."
@@ -38,11 +40,11 @@ Current execution default entry point:
 The following documents are retained as historical evidence and are not used as new task inputs:
 
 1. `bp-007-w0-baseline-freeze-conflict-matrix.md`
-1. `bp-009-p2-p3-stability-window-and-doc-governance-playbook.md`
+1. `bp-009-stability-window-and-doc-governance-playbook.md`
 1. `bp-010-p4-master-switch-live-verification.md`
 1. `bp-011-p4-master-switch-snapshot-runbook.md`
 1. `bp-012-p4-ops-cycle-live-verification.md`
-1. `bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md`
+1. `bp-013-active-scope-guard-and-provider-contract-decoupling.md`
 1. `bp-014-p6-legacy-theme-pruning-roadmap.md`
 1. `bp-015-p6-legacy-archive-candidate-queue.md`
 1. `bp-017-run-mode-operations-and-slo.md`

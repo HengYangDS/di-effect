@@ -5,6 +5,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Guides Index](README.md)
 
+---
+
 ## Structure and Scope
 
 - Each domain has a single entry point (README.md index; use in-document overview anchors only when

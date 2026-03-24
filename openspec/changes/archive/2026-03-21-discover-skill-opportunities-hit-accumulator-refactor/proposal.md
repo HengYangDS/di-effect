@@ -13,6 +13,8 @@ ssot_refs:
 
 # Discover Skill Opportunities Hit-Accumulator Refactor
 
+---
+
 ## Summary
 
 Added `_accumulate_signal_hits` and reused it in sync-pressure and causality signal application

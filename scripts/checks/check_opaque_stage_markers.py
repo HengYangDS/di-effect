@@ -31,8 +31,6 @@ TARGET_PATHS = (
     'docs/guides/data-platform/spec-plan-runner.md',
     'docs/planning/ecosystem/eco-004-full-picture-progress.md',
     'docs/planning/ir/ir-001-execution-plan.md',
-    'docs/planning/ir/01_IR_EXECUTION_PLAN',
-    'docs/planning/02',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (
     (

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 Config Style Hook Parsing
 
+---
+
 ## Summary
 
 - Replaced substring-based pre-commit style checks with hook-aware parsing by `id` and `args`.

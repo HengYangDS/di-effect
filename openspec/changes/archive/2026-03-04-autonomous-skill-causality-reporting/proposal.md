@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Autonomous Skill Causality Reporting
 
+---
+
 ## Summary
 
 - Added autonomous-cycle causal comparison reporting for skill evolution:

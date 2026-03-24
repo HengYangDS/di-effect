@@ -14,6 +14,8 @@ ssot_refs:
 
 # Resource Tool Health Module Split
 
+---
+
 ## Summary
 
 Extracted resource health-check execution from `scripts/generate/resource_tool.py` into

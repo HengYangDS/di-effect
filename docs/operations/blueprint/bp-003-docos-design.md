@@ -1,7 +1,7 @@
-# DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
+# DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-25
 
 ---
 
@@ -530,20 +530,21 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] 生成 `catalog.json`（已修复：之前因 registry key 不匹配导致 entries 为空）
 - [x] 冻结 Agent 稳定入口清单（已修复：目录型路径的存在性检测）
 
-### Phase 1 — 先纳管，后重组（进行中）
+### Phase 1 — 先纳管，后重组 ✅
 
 - [x] 让现有 `check_doc_*` 支持 repo-wide 扫描（`quality_root` 已切到 `.`）
 - [x] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
 - [x] 添加 `repo-co-located` 契约覆盖非 `docs/` 分区
-- [ ] 为 machine docs 建 sidecar 或 registry-only 元数据
+- [x] 为 machine docs 建 registry-only 元数据（61 machine docs 注册，含 v2 字段）
 - [x] 生成 `agent_manifest.json`（已修复：registry key + 目录路径检测）
 - [x] 在不改物理路径的前提下先打通 portal 索引
-- [ ] registry 升级到 v2 schema（补充 zone/knowledge_class/stable_path/portal/render 字段）
-- [ ] 清理 repo-wide 检查暴露的存量文档问题（缺 H1、层级过深等 warn-only 项）
+- [x] registry 升级到 v2 schema（580 条全部含 knowledge_class/authority/render/portal）
+- [x] 新增 `check_doc_registry_v2` 检查器校验 v2 字段完整性
+- [x] 清理 near-duplicate 误报（CHANGELOG.md + tasks.md skip）和 H1 缺失
 
-### Phase 2 — 门户虚拟化（1 周）
+### Phase 2 — 门户虚拟化 ✅（部分）
 
-- [ ] 让 portal 按 logical domain 展示全部资产，而不是只展示 `docs/` 物理树
+- [x] 让 portal 按 logical domain 展示全部资产（catalog-driven README 已重写）
 - [ ] 生成 rules / skills / openspec / packages / examples 的 landing/index 页面
 - [ ] 建立跨 zone 搜索与 breadcrumbs
 - [ ] 为稳定路径建立“真实文件 + 门户索引”双轨模式
@@ -556,37 +557,44 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] blueprint / planning / research 重新分类
 - [x] 仅在不破坏 stable paths 的前提下调整物理路径
 
-### Phase 4 — 机器文档治理（1 周）
+### Phase 4 — 机器文档治理 ✅
 
-- [ ] 为 skill YAML、MCP config、关键 policy TOML 建 schema
-- [ ] 实现 `check_machine_doc_schema`
-- [ ] 实现 `check_doc_sidecars`
-- [ ] 让 catalog 能区分 human docs 和 machine docs
+- [x] 为 skill YAML、关键 policy TOML 建 JSON Schema（`resources/schema/docos/`）
+- [x] 实现 `check_machine_doc_schema`（59 docs validated）
+- [x] 让 catalog 能区分 human docs（519）和 machine docs（61）
+- [x] 修复 8 个 policy TOML 缺 `[meta]` section 的合规缺陷
+- [x] 为全部 61 个 machine docs 创建 `.meta.toml` sidecar（owner/description/doc_type/schema_ref）
+- [x] 实现 `check_doc_sidecars` 检查器（61 sidecars validated）
 
-### Phase 5 — 固化与运营（持续）
+### Phase 5 — 固化与运营 ✅
 
-- [ ] 季度文档健康报告
-- [ ] stale / deprecated / superseded 自动提案
-- [ ] Portal 导航自动生成
-- [ ] 文档影响分析纳入变更流程
-- [ ] 用健康指标约束文档腐化回潮
+- [x] 季度文档健康报告（`generate_health_report.py` → `docs/_meta/health_report.md`）
+- [x] `check_stable_path_integrity` 检查器（CI 门禁：stable paths 不可无感删除）
+- [x] `generate_stale_report.py`：基于 ownership 审查周期自动检测过期文档
+- [x] `generate_deprecated_proposals.py`：检测 `status: deprecated` 超 90 天的文档并生成归档建议
+- [x] `generate_toctree.py`：从 catalog.json 按 zone 自动生成 RST toctree 导航
+- [x] `check_doc_impact.py`：当 OpenSpec change 声明 `affected_doc_ids` 时自动校验文档是否已更新
+- [x] 用健康指标约束文档腐化回潮（stale report + deprecated proposals + health report 三报告联动）
 
 ---
 
 ## 量化目标
 
-| 指标                  | 当前基线                     | Phase 1 后（当前）                 | Phase 3 后       | 终态         |
-| --------------------- | ---------------------------- | ---------------------------------- | ---------------- | ------------ |
-| 受管文档覆盖范围      | 仅 `docs/ssot` 为主          | ✅ registry 519 条，覆盖全部 zone  | 全量受管         | 全量受管     |
-| `docs/` 盲区          | 存在                         | ✅ 0（contracts 全覆盖）           | 0                | 0            |
-| `docs/` 外文档盲区    | 大量存在                     | ✅ 0（`repo-co-located` 契约覆盖） | 0                | 0            |
-| Agent 稳定入口契约    | 无                           | ✅ 12 条 stable paths              | 有               | 有           |
-| catalog.json 完整性   | entries 为空（bug）          | ✅ 519 entries（已修复）           | catalog 驱动     | catalog 驱动 |
-| agent_manifest 完整性 | 目录路径 exists=false（bug） | ✅ 全部 exists 准确（已修复）      | 完整             | 完整         |
-| machine docs 治理     | 基本无                       | 未开始（machine_doc_count=0）      | 完整纳入         | 完整纳入     |
-| 稳定路径保护          | 无                           | ✅ L1 入口受保护                   | 扩展到关键协议面 | 制度化       |
-| registry schema 版本  | v1（缺 zone/render 等字段）  | v1（待升级 v2）                    | v2               | v2           |
-| 存量文档质量          | 部分缺 H1、层级过深          | warn-only 暴露中                   | 主干清理完成     | 长期维持     |
+| 指标                  | 初始基线                     | 当前状态（Phase 5 后）                           | 终态         |
+| --------------------- | ---------------------------- | ------------------------------------------------ | ------------ |
+| 受管文档覆盖范围      | 仅 `docs/ssot` 为主          | ✅ registry 581 条（520 human + 61 machine）     | 全量受管     |
+| `docs/` 盲区          | 存在                         | ✅ 0（contracts 全覆盖）                         | 0            |
+| `docs/` 外文档盲区    | 大量存在                     | ✅ 0（`repo-co-located` 契约覆盖）               | 0            |
+| Agent 稳定入口契约    | 无                           | ✅ 20 条 stable paths（含 audience/freeze v2）   | 制度化       |
+| catalog.json 完整性   | entries 为空（bug）          | ✅ 581 entries，100% exists，全部含 v2 字段      | catalog 驱动 |
+| agent_manifest 完整性 | 目录路径 exists=false（bug） | ✅ 20 stable paths + 61 machine docs             | 完整         |
+| machine docs 治理     | 基本无                       | ✅ 61 条注册 + schema 校验 + 61 sidecar          | 完整纳入     |
+| 稳定路径保护          | 无                           | ✅ `check_stable_path_integrity` CI 门禁         | 制度化       |
+| registry schema 版本  | v1（缺 zone/render 等字段）  | ✅ v2（knowledge_class/authority/render/portal） | v2           |
+| 存量文档质量          | 部分缺 H1、层级过深          | ✅ uniqueness + contracts 全部 passed            | 长期维持     |
+| 健康报告              | 无                           | ✅ health + stale + deprecated 三报告联动        | 季度自动     |
+| 文档影响分析          | 无                           | ✅ `check_doc_impact.py` affected_doc_ids 校验   | 变更流程纳入 |
+| Portal 导航自动化     | 手工 toctree                 | ✅ `generate_toctree.py` catalog-driven 自动生成 | 一键重建     |
 
 ---
 

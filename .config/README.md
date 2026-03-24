@@ -3,6 +3,8 @@
 Non-runtime configs and templates live here to keep the repo root minimal. These files are required
 by policy gates and CI templates but optional for day-to-day development.
 
+---
+
 ## Layer Model
 
 - **Source**: Curated inputs (human-maintained templates and configs).

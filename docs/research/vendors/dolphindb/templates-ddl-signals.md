@@ -5,7 +5,7 @@
 ## DDB-08.07 Strategy Signals
 
 Placeholders: `PARTITION_START_DATE`, `PARTITION_END_DATE`, `HASH_BUCKETS`. Resolve placeholders
-using partition policy and sizing guidance per DDB-07.01 in `../02_poc_planning/templates_ddl.md`
+using partition policy and sizing guidance per DDB-07.01 in `poc-planning-templates-ddl.md`
 DDL templates.
 
 ### DDB-08.07.01 Strategy signals (OLAP/TSDB)

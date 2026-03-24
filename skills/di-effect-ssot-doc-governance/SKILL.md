@@ -5,6 +5,8 @@ description: Govern SSOT, docs, and rules updates in di-effect with canonical me
 
 # di-effect SSOT Doc Governance
 
+---
+
 ## Overview
 
 Use this skill for documentation changes that must stay compliant with SSOT governance and repo

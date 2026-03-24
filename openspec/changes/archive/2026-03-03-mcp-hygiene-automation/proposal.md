@@ -12,6 +12,8 @@ ssot_refs: []
 
 # MCP Hygiene Automation (CI + Self-Heal + Process Cleanup)
 
+---
+
 ## Summary
 
 - Added `scripts/checks/check_mcp_render_contract.py` to render canonical MCP profiles and fail on

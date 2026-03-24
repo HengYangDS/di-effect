@@ -14,7 +14,7 @@ max_pairs = 200
 min_length_ratio = 0.85
 
 [filters]
-skip_filenames = ["README.md", "CHANGELOG.md"]
+skip_filenames = ["README.md", "CHANGELOG.md", "tasks.md"]
 skip_path_substrings = ["translation-backup"]
 
 [patterns]

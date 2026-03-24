@@ -1,0 +1,6 @@
+# Sidecar metadata for path_resolution_wrappers.toml
+owner = "architecture-committee"
+description = "Path resolution wrapper policy."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

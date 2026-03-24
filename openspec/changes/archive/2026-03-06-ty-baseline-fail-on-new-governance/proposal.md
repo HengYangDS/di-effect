@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-06 Ty Baseline Fail-on-New Governance
 
+---
+
 ## Summary
 
 - Added baseline-driven `ty` gating to unblock strict governance convergence

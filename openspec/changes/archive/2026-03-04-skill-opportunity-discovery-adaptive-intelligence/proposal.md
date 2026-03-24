@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Skill Opportunity Discovery Adaptive Intelligence
 
+---
+
 ## Summary
 
 - Upgraded skill opportunity discovery with cross-domain conflict awareness:

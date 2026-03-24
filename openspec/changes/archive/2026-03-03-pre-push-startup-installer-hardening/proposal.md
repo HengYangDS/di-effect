@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stabilize Pre-Push Hardening and Startup Installer
 
+---
+
 ## Summary
 
 Address push-time false negatives caused by volatile CLI metadata checks in `pre-push`,

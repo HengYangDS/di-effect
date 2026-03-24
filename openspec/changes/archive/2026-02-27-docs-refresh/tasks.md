@@ -1,5 +1,7 @@
 # Tasks: Docs: Refresh monitoring integration and references
 
+---
+
 ## Status
 
 - State: archived
@@ -7,15 +9,25 @@
 - Last Updated: 2026-03-24
 - Historical Note: This archive entry was normalized from a legacy flat proposal note; original task and design artifacts were not preserved in the source layout.
 
+---
+
+## Completed Work
+
+---
+
 ## 1. Historical Record Preservation
 
 - [x] 1.1 Preserve the archived proposal artifact as the primary historical record.
 - [x] 1.2 Retain canonical archive metadata in `.openspec.yaml`.
 
+---
+
 ## 2. Archive Normalization
 
 - [x] 2.1 Normalize the change into `openspec/changes/archive/<date-slug>/`.
 - [x] 2.2 Remove legacy monthly bucket indirection from the archive layout.
+
+---
 
 ## 3. Traceability
 

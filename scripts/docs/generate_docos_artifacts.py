@@ -11,6 +11,7 @@ Boundary: Reads repo files and writes generated artifacts; no network access.
 
 import logging
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -38,23 +39,29 @@ ROOT_OPTION = typer.Option(
 
 @app.command()
 def generate(
+    ctx: typer.Context,
     root: Path = ROOT_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> None:
     """Generate catalog.json and agent_manifest.json from DocOS control-plane files."""
+    args = SimpleNamespace(root=root)
     apply_cli_options(
+        ctx,
+        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
     )
 
-    catalog_path = generate_catalog(root)
+    root_path = Path(args.root)
+
+    catalog_path = generate_catalog(root_path)
     logger.info('catalog: %s', catalog_path)
 
-    manifest_path = generate_agent_manifest(root)
+    manifest_path = generate_agent_manifest(root_path)
     logger.info('manifest: %s', manifest_path)
 
     logger.info('DocOS artifact generation complete.')

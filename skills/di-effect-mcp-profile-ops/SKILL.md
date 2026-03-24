@@ -5,6 +5,8 @@ description: Install, render, inspect, and validate MCP profiles for di-effect u
 
 # di-effect MCP Profile Ops
 
+---
+
 ## Overview
 
 Use this skill to configure MCP profiles consistently with repository overlays and validation

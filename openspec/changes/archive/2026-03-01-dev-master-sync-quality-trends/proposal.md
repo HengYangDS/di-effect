@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Dev -> Master Sync and Quality Trend Gates
 
+---
+
 ## Summary
 
 - Added GitLab CI pipeline to gate dev -> master sync on quality checks, compliance, and fast tests.

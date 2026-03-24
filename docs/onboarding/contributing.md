@@ -1,8 +1,12 @@
 # Contributing
 
+- **Last Updated**: 2026-03-24
+
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
+
+---
 
 ## Branching
 

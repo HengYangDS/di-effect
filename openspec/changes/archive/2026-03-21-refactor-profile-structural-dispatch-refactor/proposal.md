@@ -13,6 +13,8 @@ ssot_refs:
 
 # Refactor Profile Structural Dispatch Refactor
 
+---
+
 ## Summary
 
 Introduced `_collect_structural_family_signals` and routed the DRY/semantic-clone/SOLID/shim

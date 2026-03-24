@@ -2,10 +2,10 @@
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
-- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-001-current-state-full-picture-plain-language.md`; `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook.md`
+- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-001-current-state-full-picture-plain-language.md`; `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-009-stability-window-and-doc-governance-playbook.md`
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../02/README.md)
+- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ---
@@ -48,14 +48,14 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Canonical Information Topology (Target)
 
-| Surface               | Canonical Role                                          | Examples                                          | Anti-Pattern to Eliminate                  |
-| --------------------- | ------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
-| `openspec/specs/`     | Stable behavior specification                           | capability contracts, normative behavior          | implementation checklists mixed into specs |
-| `openspec/changes/`   | Time-scoped change proposals and deltas                 | feature change packets, migration deltas          | permanent policy docs parked in changes    |
-| `openspec/decisions/` | Decision records and rationale                          | governance, architecture, runtime decisions       | scattered rationale in ad-hoc docs         |
-| `docs/ssot/`          | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts        | duplicate source-of-truth semantics        |
-| `scripts/`            | Executable automation and checks                        | gates, sync tools, rollout scripts                | policy hidden only in scripts              |
-| `tools/agentic/`      | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution              |
+| Surface               | Canonical Role                                          | Examples                                            | Anti-Pattern to Eliminate                  |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| `openspec/specs/`     | Stable behavior specification                           | capability contracts, normative behavior            | implementation checklists mixed into specs |
+| `openspec/changes/`   | Time-scoped change proposals and deltas                 | feature change packets, migration deltas            | permanent policy docs parked in changes    |
+| `openspec/decisions/` | Decision records and rationale                          | governance, architecture, runtime decisions         | scattered rationale in ad-hoc docs         |
+| `docs/ssot/`          | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts          | duplicate source-of-truth semantics        |
+| `scripts/`            | Executable automation and checks                        | gates, sync tools, rollout scripts                  | policy hidden only in scripts              |
+| `tools/agentic/`      | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution               |
 
 Rule:
 
@@ -207,9 +207,9 @@ Evidence paths must remain under repository-controlled directories.
 
 ## References
 
-- [Enterprise Agentic Master Execution Plan](07-enterprise-agentic-master-execution-plan.md)
+- [Enterprise Agentic Master Execution Plan](enterprise-agentic-master-execution-plan.md)
 - [Agentic Toolchain Runtime Stack](../../cutover/co-006-agentic-toolchain-runtime-stack.md)
-- [Authority Lock GitLab Single-Master Plan](10-authority-lock-gitlab-single-master-plan.md)
+- [Authority Lock GitLab Single-Master Plan](authority-lock-gitlab-single-master-plan.md)
 - [Cutover Stage Orchestration Protocol](../../cutover/co-009-cutover-stage-orchestration-protocol.md)
 
 ---

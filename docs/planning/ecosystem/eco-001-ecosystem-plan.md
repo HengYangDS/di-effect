@@ -13,6 +13,8 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
+---
+
 ## Section Index
 
 This document is split into focused sections:

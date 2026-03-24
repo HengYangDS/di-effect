@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Coverage Hotspots and Law Assertions
 
+---
+
 ## Summary
 
 - Added tests to raise coverage for diagnostics and error context handling.

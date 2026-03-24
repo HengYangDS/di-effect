@@ -1,12 +1,16 @@
 # Agentic Specification
 
+---
+
 ## Purpose
 
 Operating model for human + multi-agent collaboration: control plane contracts,
 provider boundaries, work-tracking, and Docker-first runtime.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time.
@@ -109,4 +113,3 @@ Codex-facing OpenSpec workflow execution MUST reuse the official generated local
 - WHEN it references propose, apply, archive, or explore behavior
 - THEN it MUST anchor that guidance on the generated official local bridge plus the CLI artifact graph
 - AND any tracked repository guidance under `skills/` is described as an extension rather than a replacement
-

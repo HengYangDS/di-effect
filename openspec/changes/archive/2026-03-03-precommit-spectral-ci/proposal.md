@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Pre-commit + Spectral CI Integration
 
+---
+
 ## Summary
 
 - Add pre-commit job to GitHub Actions and GitLab CI templates (runs `pre-commit run --all-files`).

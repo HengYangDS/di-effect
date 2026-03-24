@@ -1,19 +1,19 @@
 # Release Management
 
-**Up:** [..](../README.md)
+**Up:** [..](README.md)
 
 - **Last Updated**: 2026-02-20 **Category**: 04 - Release Management **Documents**:
-  release_acceptance.md, delivery_package.md, maturity.md, performance_replay.md,
-  cost_attribution.md, billing_capacity.md, replay_orchestration.md
+  release-release-acceptance.md, release-delivery-package.md, release-maturity.md, release-performance-replay.md,
+  release-cost-attribution.md, release-billing-capacity.md, release-replay-orchestration.md
 
 Release gates, evidence packs, and deployment standards.
 
 **Navigation**:
 
-- [billing_capacity](billing_capacity.md)
-- [cost_attribution](cost_attribution.md)
-- [delivery_package](delivery_package.md)
-- [maturity](maturity.md)
-- [performance_replay](performance_replay.md)
-- [release_acceptance](release_acceptance.md)
-- [replay_orchestration](replay_orchestration.md)
+- [billing_capacity](release-billing-capacity.md)
+- [cost_attribution](release-cost-attribution.md)
+- [delivery_package](release-delivery-package.md)
+- [maturity](release-maturity.md)
+- [performance_replay](release-performance-replay.md)
+- [release_acceptance](release-release-acceptance.md)
+- [replay_orchestration](release-replay-orchestration.md)

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Opportunity JSON IO Kernel Extraction
 
+---
+
 ## Summary
 
 - Added reusable workflow JSON IO helpers for safe object loading, JSONL row loading,

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Doc Checks Prose Tooling Integration
 
+---
+
 ## Summary
 
 - Add codespell and vale when available; require lychee for external link checks.

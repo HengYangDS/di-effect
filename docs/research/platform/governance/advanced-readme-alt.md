@@ -4,57 +4,59 @@ Advanced governance procedures, cross-region strategies, and lifecycle managemen
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Change Management
 
-- **[Change Freeze](change_freeze.md)**
+- **[Change Freeze](advanced-change-freeze.md)**
 
 ### Testing & Drills
 
-- **[Contract Tests](contract_tests.md)**
-- **[Dependency Drills](dependency_drills.md)**
+- **[Contract Tests](advanced-contract-tests.md)**
+- **[Dependency Drills](advanced-dependency-drills.md)**
 
 ### Cross-Region
 
-- **[Cross Region Strategy](cross_region_strategy.md)**
+- **[Cross Region Strategy](advanced-cross-region-strategy.md)**
 
 ### Incident & Response
 
-- **[Incident Response](incident_response.md)**
+- **[Incident Response](advanced-incident-response.md)**
 
 ### Lifecycle
 
-- **[Key Lifecycle](key_lifecycle.md)**
-- **[Retirement](retirement.md)**
-- **[Retirement Notice Windows](retirement_notice_windows.md)**
+- **[Key Lifecycle](advanced-key-lifecycle.md)**
+- **[Retirement](advanced-retirement.md)**
+- **[Retirement Notice Windows](advanced-retirement-notice-windows.md)**
 
 ### Platform & Portal
 
-- **[Platform Value](platform_value.md)**
-- **[Portal Self Service](portal_self_service.md)**
+- **[Platform Value](advanced-platform-value.md)**
+- **[Portal Self Service](advanced-portal-self-service.md)**
 
 ### Retention
 
-- **[Retention Legal Hold](retention_legal_hold.md)**
+- **[Retention Legal Hold](advanced-retention-legal-hold.md)**
 
 **Navigation**:
 
-- [change_freeze](change_freeze.md)
-- [contract_tests](contract_tests.md)
-- [cross_region_strategy](cross_region_strategy.md)
-- [dependency_drills](dependency_drills.md)
-- [incident_response](incident_response.md)
-- [key_lifecycle](key_lifecycle.md)
-- [platform_value](platform_value.md)
-- [portal_self_service](portal_self_service.md)
-- [retention_legal_hold](retention_legal_hold.md)
-- [retirement](retirement.md)
-- [retirement_notice_windows](retirement_notice_windows.md)
+- [change_freeze](advanced-change-freeze.md)
+- [contract_tests](advanced-contract-tests.md)
+- [cross_region_strategy](advanced-cross-region-strategy.md)
+- [dependency_drills](advanced-dependency-drills.md)
+- [incident_response](advanced-incident-response.md)
+- [key_lifecycle](advanced-key-lifecycle.md)
+- [platform_value](advanced-platform-value.md)
+- [portal_self_service](advanced-portal-self-service.md)
+- [retention_legal_hold](advanced-retention-legal-hold.md)
+- [retirement](advanced-retirement.md)
+- [retirement_notice_windows](advanced-retirement-notice-windows.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

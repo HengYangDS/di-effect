@@ -12,6 +12,8 @@ ssot_refs: []
 
 # IR Emission Always On
 
+---
+
 ## Summary
 
 - IR emission is always on during pipeline compile and orchestration export.

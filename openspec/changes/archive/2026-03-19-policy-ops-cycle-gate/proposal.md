@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy ops-cycle gate
 
+---
+
 ## Summary
 
 - Extend `scripts/run/run_policy.py` with optional gate:

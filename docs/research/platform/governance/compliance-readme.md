@@ -1,16 +1,16 @@
 # Compliance & Reconciliation
 
-**Up:** [..](../README.md)
+**Up:** [..](README.md)
 
-- **Last Updated**: 2026-02-20 **Category**: 07 - Compliance **Documents**: reconciliation.md,
-  export_compliance.md, backup_restore.md, streaming_ha.md, governance_kpis.md
+- **Last Updated**: 2026-02-20 **Category**: 07 - Compliance **Documents**: compliance-reconciliation.md,
+  compliance-export-compliance.md, compliance-backup-restore.md, compliance-streaming-ha.md, compliance-governance-kpis.md
 
 Compliance standards, reconciliation procedures, and regulatory requirements.
 
 **Navigation**:
 
-- [backup_restore](backup_restore.md)
-- [export_compliance](export_compliance.md)
-- [governance_kpis](governance_kpis.md)
-- [reconciliation](reconciliation.md)
-- [streaming_ha](streaming_ha.md)
+- [backup_restore](compliance-backup-restore.md)
+- [export_compliance](compliance-export-compliance.md)
+- [governance_kpis](compliance-governance-kpis.md)
+- [reconciliation](compliance-reconciliation.md)
+- [streaming_ha](compliance-streaming-ha.md)

@@ -55,6 +55,7 @@ This document is split into focused sections:
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Contents
 
 - **Status**: Active
@@ -119,6 +120,7 @@ For cross-links and navigation, use the section index above.
 - [Next Steps](#next-steps)
 
 ---
+
 ## Scope and Inputs
 
 - **Status**: Active
@@ -148,6 +150,7 @@ This blueprint focuses on the centralized layer. L0 colo ultra-low latency is ou
 feeds the centralized hot path.
 
 ---
+
 ## Architecture Assessment
 
 - **Status**: Active
@@ -183,6 +186,7 @@ Risks to watch:
 - Ensure adapters do not leak vendor runtime behavior into core semantics.
 
 ---
+
 ## Core Value and Design Highlights
 
 - **Status**: Active
@@ -208,6 +212,7 @@ Design highlights:
 - Structured event envelopes enable lineage and audit without ad hoc logging.
 
 ---
+
 ## Enterprise Value
 
 - **Status**: Active
@@ -226,6 +231,7 @@ Enterprise outcomes:
 - Multi-tenant governance: access and redaction are policy-driven.
 
 ---
+
 ## Quant Scenario Fit (Pros and Cons)
 
 - **Status**: Active
@@ -252,6 +258,7 @@ Cons and mitigations:
 | Dataset growth to 1000     | metadata and lineage scale pressure   | automated catalog sync, owner enforcement     |
 
 ---
+
 ## Target Architecture
 
 - **Status**: Active
@@ -283,6 +290,7 @@ flowchart LR
 L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
 ---
+
 ## Data Flow and Storage
 
 - **Status**: Active
@@ -307,6 +315,7 @@ Data flow:
 1. Export to consumers (API, memmap, BI, risk).
 
 ---
+
 ## Serving Strategy and Consumer SLAs
 
 - **Status**: Active
@@ -350,6 +359,7 @@ Serving rules:
 - All serving surfaces enforce `tenant_id`, `dataset_id`, and policy metadata.
 
 ---
+
 ## Data Tiering and Retention
 
 - **Status**: Active
@@ -383,6 +393,7 @@ Notes:
 - Cold storage is the audit anchor for long history and replays.
 
 ---
+
 ## Dataset Scale Plan (200 -> 1000)
 
 - **Status**: Active
@@ -428,6 +439,7 @@ Notes:
 - Storage shares are directional; actuals depend on coverage and column counts.
 
 ---
+
 ## Retention and Cost Envelope
 
 - **Status**: Active
@@ -466,6 +478,7 @@ Notes:
 - Use `resource.queue` and `resource.concurrency` caps to limit expensive backfills.
 
 ---
+
 ## Hot Path (5s) and Patch Semantics
 
 - **Status**: Active
@@ -493,6 +506,7 @@ Rules:
 - Watermarks are externalized and controlled by SLA policy.
 
 ---
+
 ## Hot Path Metadata Template
 
 - **Status**: Active
@@ -554,6 +568,7 @@ Notes:
 - Use `governance.classification` to trigger redaction and approval gates.
 
 ---
+
 ## Layer 2 and 3 Metadata Templates
 
 - **Status**: Active
@@ -633,6 +648,7 @@ Notes:
 - Use `backfill.event_window` for intraday, `backfill.window` for daily.
 
 ---
+
 ## PIT Backfill Run Template
 
 - **Status**: Active
@@ -695,6 +711,7 @@ Notes:
 - Always include `release.version` and `ownership.team` in audit payloads.
 
 ---
+
 ## PIT Backfill Acceptance Gates
 
 - **Status**: Active
@@ -727,6 +744,7 @@ Notes:
 - Any `pit.gap.count > 0` blocks promotion regardless of tier.
 
 ---
+
 ## DolphinDB DDL (Hot Path)
 
 - **Status**: Active
@@ -788,6 +806,7 @@ Notes:
 - Patch tables are append-only; do not rewrite hot data.
 
 ---
+
 ## Orchestration Skeletons (Hot and Cold)
 
 - **Status**: Active
@@ -857,15 +876,17 @@ with DAG(
 Notes:
 
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
+
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
 
-
-- [tools/dagster/flows/repo.py](../../../../../tools/dagster/flows/repo.py) - hot path L1 skeleton
+- [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) - hot path L1 skeleton
   job.
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
+
+- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   \- L3 reconcile + PIT finalize DAG.
 
 ---
+
 ## Governance, Lineage, Data Map (Definitions)
 
 - **Status**: Active
@@ -894,6 +915,7 @@ Data map:
 - Used by analysts, risk, and data services.
 
 ---
+
 ## Multi-Tenancy and Access Control
 
 - **Status**: Active
@@ -949,6 +971,7 @@ where tenant_id = $tenant_id
 ```
 
 ---
+
 ## Field-Level Redaction Matrix
 
 - **Status**: Active
@@ -1004,6 +1027,7 @@ Implementation notes:
 - Store raw PII only in restricted zones; downstream views should never expose it.
 
 ---
+
 ## SLA Runbook and Degradation
 
 - **Status**: Active
@@ -1040,6 +1064,7 @@ Operational detail:
 (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
 
 ---
+
 ## Concrete Examples (Framework in Action)
 
 - **Status**: Active
@@ -1067,6 +1092,7 @@ Example C: intraday news and analyst notes (L2 patch)
 - L1 stays fast; L2 delivers context and is corrected by PIT later.
 
 ---
+
 ## Team Plan (12 to 15, No Leader)
 
 - **Status**: Active
@@ -1107,6 +1133,7 @@ Ops responsibility:
 - A shared on-call rotation is required for trading hours.
 
 ---
+
 ## Team With Agents and Frontier Tech
 
 - **Status**: Active
@@ -1128,6 +1155,7 @@ Suggested range:
 - 10 to 11 only if scope is restricted or SLAs are relaxed.
 
 ---
+
 ## Cost Model (First-Tier, Top Quant)
 
 - **Status**: Active
@@ -1165,6 +1193,7 @@ Leader compensation (top quant, first-tier):
 - Typical target: 15M to 16M RMB with balanced seniority.
 
 ---
+
 ## Next Steps
 
 - **Status**: Active

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Fast Doc Checks + Config Layout Updates
 
+---
+
 ## Summary
 
 - Move mdformat config into `.config/lint/markdown/mdformat.toml`.

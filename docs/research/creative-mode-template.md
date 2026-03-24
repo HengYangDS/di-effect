@@ -4,6 +4,10 @@ orphan: true
 
 # Creative Mode Template
 
+- **Status**: Template
+- **Last Updated**: 2026-03-24
+- **Reference map**: [Research Index](README.md)
+
 This template records creative exploration while keeping convergence requirements explicit.
 
 ---

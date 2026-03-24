@@ -1,15 +1,19 @@
 # Governance Specification
 
+---
+
 ## Purpose
 
 Repository governance contracts: spec-driven development workflow, document lifecycle,
 and change-management rules that all contributors and agents must follow.
 
 ---
+
 ## Requirements
+
 ### Requirement: Spec-Driven Change Process
 
-Every non-trivial change to the system MUST be captured as an OpenSpec change folder before implementation begins, and accepted current truth MUST remain at `openspec/specs/<capability>/spec.md`.
+Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec change folder before implementation begins, and accepted current truth MUST remain at `openspec/specs/<capability>/spec.md`.
 
 #### Scenario: New feature proposal
 
@@ -163,4 +167,3 @@ Repository OpenSpec automation MUST reuse official OpenSpec CLI and generated to
 - WHEN taxonomy questions arise during maintenance
 - THEN `openspec/specs/` MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only
-

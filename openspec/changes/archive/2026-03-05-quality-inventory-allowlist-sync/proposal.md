@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-05 Quality Inventory Allowlist Sync
 
+---
+
 ## Summary
 
 - Added governance and quality-inventory JSON artifacts to the format-selection

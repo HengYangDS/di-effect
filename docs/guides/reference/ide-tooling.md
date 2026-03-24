@@ -5,6 +5,8 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
+---
+
 ## Goals
 
 - Ensure IDE reformat output matches CLI (`ruff format`).

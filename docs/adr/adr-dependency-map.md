@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](adr-index.md)
 
+---
+
 ## Purpose
 
 This map lists ADR-to-ADR references for impact analysis. It is a navigation aid, not a replacement

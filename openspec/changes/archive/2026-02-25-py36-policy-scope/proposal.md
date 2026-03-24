@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Py36 Scope And CI Refresh
 
+---
+
 ## Summary
 
 - Added path-scoped CLI support to the Python 3.6 compatibility gate.

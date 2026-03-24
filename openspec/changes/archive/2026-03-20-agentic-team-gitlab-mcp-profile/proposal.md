@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Agentic team gitlab MCP profile
 
+---
+
 ## Summary
 
 - Add `agentic-team-gitlab` profile in MCP assembly, extending `agentic-memory`.

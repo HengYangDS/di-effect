@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Internal Imports: Five-Layer Matrix Governance Rollout
 
+---
+
 ## Summary
 
 - Extended internal import governance policy with explicit five-layer matrix controls:

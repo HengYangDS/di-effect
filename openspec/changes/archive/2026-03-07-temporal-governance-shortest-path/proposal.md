@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Temporal Governance Shortest Path Rollout
 
+---
+
 ## Summary
 
 - Added explicit Justfile entrypoints for Temporal-only shortest-path rollout across governance,

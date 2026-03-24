@@ -63,4 +63,4 @@ Notes:
 - Patch/backfill logs and reconciliation reports.
 - Data map snapshot (health fields).
 - Isolation and concurrency test report.
-- Evidence pack artifacts follow DDB-09.01 in `evidence_pack.md`.
+- Evidence pack artifacts follow DDB-09.01 in `poc-planning-evidence-pack.md`.

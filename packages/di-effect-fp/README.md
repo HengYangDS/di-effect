@@ -2,6 +2,8 @@
 
 FP adapters for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_fp.io`

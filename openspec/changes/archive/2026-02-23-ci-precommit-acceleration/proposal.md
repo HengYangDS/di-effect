@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CI + Pre-commit Acceleration
 
+---
+
 ## Summary
 
 - Parallelize CLI smoke checks and add optional timeout/version flags.

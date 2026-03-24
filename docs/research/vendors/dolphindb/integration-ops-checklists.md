@@ -18,8 +18,8 @@
 - Enable HA for critical stream tables.
 - Validate subscription recovery and replay paths.
 - SLA dashboards and alerts ready (aligned to DDB-07.05 in
-  `../02_poc_planning/acceptance_metrics.md` and GOV-06.07 in
-  `../../../platform/governance/06_sla/sla_baselines.md`).
+  `poc-planning-acceptance-metrics.md` and GOV-06.07 in
+  `../../platform/governance/sla-sla-baselines.md`).
 - Rollback path and incident plan complete.
 
 ---

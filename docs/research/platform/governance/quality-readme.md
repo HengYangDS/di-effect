@@ -3,8 +3,10 @@
 - **Category**: 02 - Quality & Lineage
 - **Purpose**: Standards for data quality validation, lineage tracking, and metadata management
 - **Audience**: Quality engineers, data engineers, platform teams
-- **Parent**: [../README.md](../README.md)
+- **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
+
+---
 
 ## Overview
 
@@ -16,14 +18,14 @@ ingestion and continues through transformation, serving, and consumption.
 
 ## Documents
 
-| Document                                                     | Description                                 | Read Time |
-| ------------------------------------------------------------ | ------------------------------------------- | --------- |
-| [quality_gates.md](quality_gates.md)                         | Quality gate definitions and enforcement    | 15 min    |
-| [lineage_events.md](lineage_events.md)                       | Lineage event tracking and visualization    | 10 min    |
-| [ingest_matrix.md](ingest_matrix.md)                         | Ingestion validation matrix                 | 10 min    |
-| [naming_versioning.md](naming_versioning.md)                 | Naming conventions and versioning standards | 10 min    |
-| [research_prod_consistency.md](research_prod_consistency.md) | Research/production environment consistency | 15 min    |
-| [quality_drift.md](quality_drift.md)                         | Quality drift detection and remediation     | 15 min    |
+| Document                                                                     | Description                                 | Read Time |
+| ---------------------------------------------------------------------------- | ------------------------------------------- | --------- |
+| [quality-quality-gates.md](quality-quality-gates.md)                         | Quality gate definitions and enforcement    | 15 min    |
+| [quality-lineage-events.md](quality-lineage-events.md)                       | Lineage event tracking and visualization    | 10 min    |
+| [quality-ingest-matrix.md](quality-ingest-matrix.md)                         | Ingestion validation matrix                 | 10 min    |
+| [quality-naming-versioning.md](quality-naming-versioning.md)                 | Naming conventions and versioning standards | 10 min    |
+| [quality-research-prod-consistency.md](quality-research-prod-consistency.md) | Research/production environment consistency | 15 min    |
+| [quality-quality-drift.md](quality-quality-drift.md)                         | Quality drift detection and remediation     | 15 min    |
 
 ---
 
@@ -57,15 +59,15 @@ ingestion and continues through transformation, serving, and consumption.
 
 ### For Quality Engineers
 
-1. Define quality gates: [quality_gates.md](quality_gates.md)
-1. Set up drift monitoring: [quality_drift.md](quality_drift.md)
-1. Implement validation: [ingest_matrix.md](ingest_matrix.md)
+1. Define quality gates: [quality-quality-gates.md](quality-quality-gates.md)
+1. Set up drift monitoring: [quality-quality-drift.md](quality-quality-drift.md)
+1. Implement validation: [quality-ingest-matrix.md](quality-ingest-matrix.md)
 
 ### For Data Engineers
 
-1. Apply naming standards: [naming_versioning.md](naming_versioning.md)
-1. Track lineage: [lineage_events.md](lineage_events.md)
-1. Maintain consistency: [research_prod_consistency.md](research_prod_consistency.md)
+1. Apply naming standards: [quality-naming-versioning.md](quality-naming-versioning.md)
+1. Track lineage: [quality-lineage-events.md](quality-lineage-events.md)
+1. Maintain consistency: [quality-research-prod-consistency.md](quality-research-prod-consistency.md)
 
 ### For Platform Teams
 
@@ -77,17 +79,17 @@ ingestion and continues through transformation, serving, and consumption.
 
 ## Related Sections
 
-- **Products**: [Products](../01_products/README.md) - Data product standards
-- **Operations**: [Operations](../03_operations/README.md) - Operational health monitoring
-- **Compliance**: [Compliance](../07_compliance/README.md) - Compliance requirements
+- **Products**: [Products](products-readme.md) - Data product standards
+- **Operations**: [Operations](operations-readme.md) - Operational health monitoring
+- **Compliance**: [Compliance](compliance-readme.md) - Compliance requirements
 
 ---
 
 ## Navigation
 
-- [← Back to Governance](../README.md)
-- [→ Next: Operations](../03_operations/README.md)
-- [↑ Research Index](../../../README.md)
+- [← Back to Governance](README.md)
+- [→ Next: Operations](operations-readme.md)
+- [↑ Research Index](../../README.md)
 
 ---
 
@@ -99,9 +101,9 @@ ingestion and continues through transformation, serving, and consumption.
 
 **Navigation**:
 
-- [ingest_matrix](ingest_matrix.md)
-- [lineage_events](lineage_events.md)
-- [naming_versioning](naming_versioning.md)
-- [quality_drift](quality_drift.md)
-- [quality_gates](quality_gates.md)
-- [research_prod_consistency](research_prod_consistency.md)
+- [ingest_matrix](quality-ingest-matrix.md)
+- [lineage_events](quality-lineage-events.md)
+- [naming_versioning](quality-naming-versioning.md)
+- [quality_drift](quality-quality-drift.md)
+- [quality_gates](quality-quality-gates.md)
+- [research_prod_consistency](quality-research-prod-consistency.md)

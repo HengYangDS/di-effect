@@ -12,6 +12,8 @@ ssot_refs: []
 
 # DECP-2 Agents Subpackage Refactor
 
+---
+
 ## Summary
 
 - Replaced the flat agents/core layout with `io`, `git`, and `state` subpackages.

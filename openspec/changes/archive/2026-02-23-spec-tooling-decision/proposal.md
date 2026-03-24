@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Record Spec Tooling Decision
 
+---
+
 ## Summary
 
 - Recorded the decision to standardize on repo-local OpenSpec workflow and keep SpecFact

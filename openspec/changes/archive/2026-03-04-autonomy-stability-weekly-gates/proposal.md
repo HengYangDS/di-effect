@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stabilize Weekly Autonomous Gates On Dirty Local Branches
 
+---
+
 ## Summary
 
 Weekly unattended policy gates failed on `check_no_shims_or_deprecated` because changed-only

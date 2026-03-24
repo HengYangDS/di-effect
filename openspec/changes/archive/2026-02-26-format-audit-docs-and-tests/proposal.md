@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Format Audit Docs and Template Schema Tests
 
+---
+
 ## Summary
 
 - Documented format migration audit filters, cadence, and format advisor usage examples.

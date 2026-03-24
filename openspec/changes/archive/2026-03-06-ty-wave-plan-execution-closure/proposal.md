@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-06 Ty Wave-Plan Execution Closure
 
+---
+
 ## Summary
 
 - Completed end-to-end execution hardening for ty baseline governance beyond fail-on-new checks.

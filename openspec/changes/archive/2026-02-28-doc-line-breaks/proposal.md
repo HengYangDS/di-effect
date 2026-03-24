@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: fix header/footer line-break rendering
 
+---
+
 ## Summary
 
 - Convert header guidance lines to list items so line breaks render correctly.

@@ -13,7 +13,7 @@ Key conclusions:
 Next step:
 
 - Validate SLA and consistency with a minimal POC evidence pack (per DDB-07.05 in
-  `../02_poc_planning/acceptance_metrics.md`, DDB-09.01 in `../02_poc_planning/evidence_pack.md`).
+  `poc-planning-acceptance-metrics.md`, DDB-09.01 in `poc-planning-evidence-pack.md`).
 - Freeze partition and engine templates before production canary.
-- Keep SDK and plugin baselines aligned to DDB-01.09 in `../01_fit_assessment/version_facts.md`.
-- Prepare SSOT promotion updates per DDB-17.10 in `ssot_promotion.md`.
+- Keep SDK and plugin baselines aligned to DDB-01.09 in `fit-assessment-version-facts.md`.
+- Prepare SSOT promotion updates per DDB-17.10 in `references-ssot-promotion.md`.

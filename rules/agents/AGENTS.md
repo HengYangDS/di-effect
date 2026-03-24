@@ -4,6 +4,8 @@ Purpose: execution entrypoint for agents working in this repo. This file defines
 the architecture itself. For engineering principles and system contracts, use SSOT and
 [rules/guidelines.md](../guidelines.md) (content under [rules/guidelines/](../guidelines/)).
 
+---
+
 ## Scope
 
 - Repo root: current checkout root (do not hardcode machine-local absolute paths).

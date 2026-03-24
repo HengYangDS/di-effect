@@ -12,6 +12,8 @@ ssot_refs: []
 
 # LikeC4 Default Output Directory
 
+---
+
 ## Summary
 
 - Default LikeC4 Mermaid output to `var/artifacts/likec4` when using the wrapper.

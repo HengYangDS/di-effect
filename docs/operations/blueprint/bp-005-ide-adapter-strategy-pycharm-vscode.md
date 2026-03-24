@@ -1,7 +1,9 @@
-# IDE 交互平面适配策略（PyCharm / VS Code / 其他）
+# IDE Interaction Plane Adaptation Strategy (PyCharm / VS Code / Others)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-21
+
+---
 
 ## 结论先行
 

@@ -1,9 +1,13 @@
-﻿# Agentic Capability Boundary
+# Agentic Capability Boundary
+
+---
 
 ## Role
 
 `agentic` owns dynamic coordination and runtime orchestration for human-plus-agent workflows:
 provider coordination, MCP bridge contracts, and runtime readiness or scheduling behavior.
+
+---
 
 ## Owns
 
@@ -12,11 +16,15 @@ provider coordination, MCP bridge contracts, and runtime readiness or scheduling
 - Docker-first runtime expectations for agent tooling;
 - Temporal runtime readiness and schedule-maintenance semantics.
 
+---
+
 ## Excludes
 
 - OpenSpec workflow governance (`governance`);
 - validator semantics and proof policy (`quality`);
 - static layer rules (`architecture`).
+
+---
 
 ## Candidate Sub-capabilities
 
@@ -24,10 +32,14 @@ provider coordination, MCP bridge contracts, and runtime readiness or scheduling
 - `bridge-contracts`
 - `runtime-health`
 
+---
+
 ## Split Triggers
 
 Promote a candidate when coordination, bridge, or runtime-health rules need independent
 requirements and proofs rather than moving together as one agentic operating model.
+
+---
 
 ## Merge Triggers
 

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Pydantic Compat Shims
 
+---
+
 ## Summary
 
 - Added compat helpers for pydantic version detection and error normalization.

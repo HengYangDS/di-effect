@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Add Python Architecture Checks
 
+---
+
 ## Summary
 
 Add Import Linter contracts (compat/core isolation), Grimp JSON + Mermaid/GraphViz export, Pyreverse

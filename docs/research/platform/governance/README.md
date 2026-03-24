@@ -1,12 +1,16 @@
 # Platform Governance Framework
 
+- **Last Updated**: 2026-03-24
+
 **Status**: Active & Organized (Updated 2026-02-20) **Purpose**: Data platform governance standards,
 quality gates, and operational procedures **Scope**: Platform-wide governance - applies to all data
 products and services
 
+---
+
 ## 🚀 Fast Start
 
-- **For Quick Overview**: [Executive Summary](executive_summary.md) (3 min) - Framework overview
+- **For Quick Overview**: [Executive Summary](executive-summary.md) (3 min) - Framework overview
   by role
 - **For Standards Lookup**: See [Quick Navigation](#-quick-navigation-by-need) below
 - **For DolphinDB Integration**: See
@@ -20,60 +24,60 @@ products and services
 
 | Document                                     | Purpose                                | Audience | Time  |
 | -------------------------------------------- | -------------------------------------- | -------- | ----- |
-| [Executive Summary](executive_summary.md) ⭐ | Framework overview, navigation by role | All      | 3 min |
+| [Executive Summary](executive-summary.md) ⭐ | Framework overview, navigation by role | All      | 3 min |
 
 ### 📋 Level 1: Core Standards (46 files)
 
 #### Products & Quality
 
-| Category                          | Files | What It Covers                                                       | Who Uses It                       |
-| --------------------------------- | ----- | -------------------------------------------------------------------- | --------------------------------- |
-| [Products](01_products/README.md) | 6     | Data product definitions, hot path standards, PIT semantics          | Product Managers, Architects      |
-| [Quality](02_quality/README.md)   | 6     | Quality gates, lineage tracking, naming conventions, drift detection | Quality Engineers, Data Engineers |
+| Category                       | Files | What It Covers                                                       | Who Uses It                       |
+| ------------------------------ | ----- | -------------------------------------------------------------------- | --------------------------------- |
+| [Products](products-readme.md) | 6     | Data product definitions, hot path standards, PIT semantics          | Product Managers, Architects      |
+| [Quality](quality-readme.md)   | 6     | Quality gates, lineage tracking, naming conventions, drift detection | Quality Engineers, Data Engineers |
 
 #### Operations & Release
 
-| Category                              | Files | What It Covers                                                     | Who Uses It              |
-| ------------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
-| [Operations](03_operations/README.md) | 8     | Health scores, runbooks, risk monitoring, drills                   | SRE, Operations Teams    |
-| [Release](04_release/README.md)       | 7     | Release acceptance criteria, performance replay, capacity planning | Release Managers, DevOps |
+| Category                           | Files | What It Covers                                                     | Who Uses It              |
+| ---------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
+| [Operations](operations-readme.md) | 8     | Health scores, runbooks, risk monitoring, drills                   | SRE, Operations Teams    |
+| [Release](release-readme.md)       | 7     | Release acceptance criteria, performance replay, capacity planning | Release Managers, DevOps |
 
 #### Access & SLA
 
-| Category                      | Files | What It Covers                                         | Who Uses It                |
-| ----------------------------- | ----- | ------------------------------------------------------ | -------------------------- |
-| [Access](05_access/README.md) | 5     | Audit trails, isolation policies, query/job governance | Security Teams, Compliance |
-| [SLA](06_sla/README.md)       | 6     | SLA baselines, contracts, change impact assessment     | SRE, Product Managers      |
+| Category                   | Files | What It Covers                                         | Who Uses It                |
+| -------------------------- | ----- | ------------------------------------------------------ | -------------------------- |
+| [Access](access-readme.md) | 5     | Audit trails, isolation policies, query/job governance | Security Teams, Compliance |
+| [SLA](sla-readme.md)       | 6     | SLA baselines, contracts, change impact assessment     | SRE, Product Managers      |
 
 #### Compliance & Advanced
 
-| Category                              | Files | What It Covers                                                    | Who Uses It                 |
-| ------------------------------------- | ----- | ----------------------------------------------------------------- | --------------------------- |
-| [Compliance](07_compliance/README.md) | 5     | Reconciliation pipelines, backup/restore, streaming HA            | Compliance, Data Engineers  |
-| [Advanced](08_advanced/README.md)     | 3     | Market structure, calendar alignment, feature service consistency | Advanced Users, Quant Teams |
+| Category                           | Files | What It Covers                                                    | Who Uses It                 |
+| ---------------------------------- | ----- | ----------------------------------------------------------------- | --------------------------- |
+| [Compliance](compliance-readme.md) | 5     | Reconciliation pipelines, backup/restore, streaming HA            | Compliance, Data Engineers  |
+| [Advanced](advanced-readme.md)     | 3     | Market structure, calendar alignment, feature service consistency | Advanced Users, Quant Teams |
 
 ### 🔧 Level 2: Advanced Topics (35 files)
 
 #### Observability & Advanced Governance
 
-| Category                                     | Files | What It Covers                                                     | Who Uses It              |
-| -------------------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
-| [Observability](09_observability/README.md)  | 9     | Feature monitoring, tenant onboarding, chaos drills, data map sync | SRE, Platform Engineers  |
-| [Advanced Governance](10_advanced/README.md) | 11    | Cross-region strategies, incident response, lifecycle management   | Platform Architects, SRE |
+| Category                                      | Files | What It Covers                                                     | Who Uses It              |
+| --------------------------------------------- | ----- | ------------------------------------------------------------------ | ------------------------ |
+| [Observability](observability-readme.md)      | 9     | Feature monitoring, tenant onboarding, chaos drills, data map sync | SRE, Platform Engineers  |
+| [Advanced Governance](advanced-readme-alt.md) | 11    | Cross-region strategies, incident response, lifecycle management   | Platform Architects, SRE |
 
 #### Cost, Audit & Delivery
 
-| Category                                 | Files | What It Covers                                                    | Who Uses It                      |
-| ---------------------------------------- | ----- | ----------------------------------------------------------------- | -------------------------------- |
-| [Cost Management](11_cost/README.md)     | 6     | Cost anomaly alerts, tier rules, workload classification          | FinOps, Platform Teams           |
-| [Audit & Compliance](12_audit/README.md) | 5     | Accountability, API compatibility, data masking/sampling          | Compliance, Security             |
-| [Delivery](13_delivery/README.md)        | 5     | Project deliverables, operations handover, pilot launch, training | Project Managers, Delivery Teams |
+| Category                              | Files | What It Covers                                                    | Who Uses It                      |
+| ------------------------------------- | ----- | ----------------------------------------------------------------- | -------------------------------- |
+| [Cost Management](cost-readme.md)     | 6     | Cost anomaly alerts, tier rules, workload classification          | FinOps, Platform Teams           |
+| [Audit & Compliance](audit-readme.md) | 5     | Accountability, API compatibility, data masking/sampling          | Compliance, Security             |
+| [Delivery](delivery-readme.md)        | 5     | Project deliverables, operations handover, pilot launch, training | Project Managers, Delivery Teams |
 
 ### 📖 References
 
-| Category                              | Files | Purpose                                            |
-| ------------------------------------- | ----- | -------------------------------------------------- |
-| [References](90_references/README.md) | 1     | Glossary, governance mappings, reference materials |
+| Category                           | Files | Purpose                                            |
+| ---------------------------------- | ----- | -------------------------------------------------- |
+| [References](references-readme.md) | 1     | Glossary, governance mappings, reference materials |
 
 ---
 
@@ -81,18 +85,18 @@ products and services
 
 ### I need to...
 
-| Task                               | Documents to Read                                                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Define a new data product**      | [Products: Hot Path](01_products/hot_path.md) → [Products: Batch](01_products/batch.md)                                     |
-| **Set up quality gates**           | [Quality: Gates](02_quality/quality_gates.md) → [Quality: Drift Detection](02_quality/quality_drift.md)                     |
-| **Create an SLA**                  | [SLA: Baselines](06_sla/sla_baselines.md) → [SLA: Contracts](06_sla/sla_contracts.md)                                       |
-| **Write a runbook**                | [Operations: Runbooks](03_operations/runbook_template.md) → [Operations: Health Score](03_operations/health_score.md)       |
-| **Plan a release**                 | [Release: Acceptance](04_release/release_acceptance.md) → [Release: Performance Replay](04_release/performance_replay.md)   |
-| **Implement access controls**      | [Access: Isolation](05_access/isolation.md) → [Access: Query Governance](05_access/query_governance.md)                     |
-| **Handle compliance requirements** | [Compliance](07_compliance/README.md) → [Audit](12_audit/README.md)                                                         |
-| **Set up monitoring**              | [Observability](09_observability/README.md) → [Operations: Health Score](03_operations/health_score.md)                     |
-| **Manage costs**                   | [Cost: Anomaly Alerts](11_cost/anomaly_alerts.md) → [Cost: Tier Rules](11_cost/tier_rules.md)                               |
-| **Handle incidents**               | [Advanced: Incident Response](10_advanced/incident_response.md) → [Operations: Runbooks](03_operations/runbook_template.md) |
+| Task                               | Documents to Read                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Define a new data product**      | [Products: Hot Path](products-hot-path.md) → [Products: Batch](products-batch.md)                                     |
+| **Set up quality gates**           | [Quality: Gates](quality-quality-gates.md) → [Quality: Drift Detection](quality-quality-drift.md)                     |
+| **Create an SLA**                  | [SLA: Baselines](sla-sla-baselines.md) → [SLA: Contracts](sla-sla-contracts.md)                                       |
+| **Write a runbook**                | [Operations: Runbooks](operations-runbook-template.md) → [Operations: Health Score](operations-health-score.md)       |
+| **Plan a release**                 | [Release: Acceptance](release-release-acceptance.md) → [Release: Performance Replay](release-performance-replay.md)   |
+| **Implement access controls**      | [Access: Isolation](access-isolation.md) → [Access: Query Governance](access-query-governance.md)                     |
+| **Handle compliance requirements** | [Compliance](compliance-readme.md) → [Audit](audit-readme.md)                                                         |
+| **Set up monitoring**              | [Observability](observability-readme.md) → [Operations: Health Score](operations-health-score.md)                     |
+| **Manage costs**                   | [Cost: Anomaly Alerts](cost-anomaly-alerts.md) → [Cost: Tier Rules](cost-tier-rules.md)                               |
+| **Handle incidents**               | [Advanced: Incident Response](advanced-incident-response.md) → [Operations: Runbooks](operations-runbook-template.md) |
 
 ---
 
@@ -129,11 +133,11 @@ graph LR
 
 **Steps**:
 
-1. **Define** using [Products](01_products/README.md) standards
-1. **Quality Gates** from [Quality](02_quality/README.md) framework
-1. **SLA Definition** per [SLA](06_sla/README.md) baselines
-1. **Release** following [Release](04_release/README.md) acceptance criteria
-1. **Monitor** with [Operations](03_operations/README.md) runbooks
+1. **Define** using [Products](products-readme.md) standards
+1. **Quality Gates** from [Quality](quality-readme.md) framework
+1. **SLA Definition** per [SLA](sla-readme.md) baselines
+1. **Release** following [Release](release-readme.md) acceptance criteria
+1. **Monitor** with [Operations](operations-readme.md) runbooks
 
 ### Workflow 2: Compliance & Audit
 
@@ -162,9 +166,9 @@ graph TD
 
 **Steps**:
 
-1. **Access Control**: [Access](05_access/README.md) isolation & governance
-1. **Audit**: [Audit](12_audit/README.md) accountability & masking
-1. **Compliance**: [Compliance](07_compliance/README.md) standards
+1. **Access Control**: [Access](access-readme.md) isolation & governance
+1. **Audit**: [Audit](audit-readme.md) accountability & masking
+1. **Compliance**: [Compliance](compliance-readme.md) standards
 1. **Review**: Periodic audits and updates
 
 ### Workflow 3: Incident Response
@@ -194,10 +198,10 @@ graph LR
 
 **Steps**:
 
-1. **Detect**: [Observability](09_observability/README.md) monitoring
-1. **Assess**: [SLA](06_sla/README.md) impact analysis
-1. **Respond**: [Operations](03_operations/README.md) runbooks
-1. **Resolve**: [Advanced](10_advanced/README.md) incident response
+1. **Detect**: [Observability](observability-readme.md) monitoring
+1. **Assess**: [SLA](sla-readme.md) impact analysis
+1. **Respond**: [Operations](operations-readme.md) runbooks
+1. **Resolve**: [Advanced](advanced-readme-alt.md) incident response
 
 ---
 
@@ -205,18 +209,18 @@ graph LR
 
 These governance standards apply to DolphinDB integration. See corresponding DolphinDB docs:
 
-| Governance Topic             | Relevant DolphinDB Docs                                                                 |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| **Product Standards**        | [DolphinDB: Fit Assessment](../../vendors/dolphindb/01_fit_assessment/README.md)        |
-| **Quality Gates**            | [DolphinDB: POC Validation](../../vendors/dolphindb/02_poc_planning/validation_plan.md) |
-| **Technical Infrastructure** | [DolphinDB: Technical](../../vendors/dolphindb/05_technical/README.md)                  |
-| **Operations & SLA**         | [DolphinDB: Operations](../../vendors/dolphindb/08_operations/README.md)                |
-| **Monitoring**               | [DolphinDB: Monitoring](../../vendors/dolphindb/10_monitoring/README.md)                |
-| **Compliance**               | [DolphinDB: Integration](../../vendors/dolphindb/11_integration/README.md)              |
+| Governance Topic             | Relevant DolphinDB Docs                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| **Product Standards**        | [DolphinDB: Fit Assessment](../../vendors/dolphindb/fit-assessment-readme.md)        |
+| **Quality Gates**            | [DolphinDB: POC Validation](../../vendors/dolphindb/poc-planning-validation-plan.md) |
+| **Technical Infrastructure** | [DolphinDB: Technical](../../vendors/dolphindb/technical-readme.md)                  |
+| **Operations & SLA**         | [DolphinDB: Operations](../../vendors/dolphindb/operations-readme.md)                |
+| **Monitoring**               | [DolphinDB: Monitoring](../../vendors/dolphindb/monitoring-readme.md)                |
+| **Compliance**               | [DolphinDB: Integration](../../vendors/dolphindb/integration-readme-11.md)           |
 
 **Evidence Pack Mapping**:
-[DolphinDB Evidence Pack](../../vendors/dolphindb/02_poc_planning/evidence_pack.md) aligns with
-governance gates documented in [Release Acceptance](04_release/release_acceptance.md).
+[DolphinDB Evidence Pack](../../vendors/dolphindb/poc-planning-evidence-pack.md) aligns with
+governance gates documented in [Release Acceptance](release-release-acceptance.md).
 
 ---
 
@@ -224,29 +228,29 @@ governance gates documented in [Release Acceptance](04_release/release_acceptanc
 
 ### For Product Owners
 
-- [ ] Product defined per [Products](01_products/README.md) standards
-- [ ] Quality gates configured ([Quality](02_quality/README.md))
-- [ ] SLA baseline established ([SLA](06_sla/README.md))
-- [ ] Release criteria documented ([Release](04_release/README.md))
+- [ ] Product defined per [Products](products-readme.md) standards
+- [ ] Quality gates configured ([Quality](quality-readme.md))
+- [ ] SLA baseline established ([SLA](sla-readme.md))
+- [ ] Release criteria documented ([Release](release-readme.md))
 
 ### For Engineers
 
 - [ ] Quality gates implemented
-- [ ] Monitoring configured ([Observability](09_observability/README.md))
-- [ ] Runbooks created ([Operations](03_operations/README.md))
-- [ ] Access controls applied ([Access](05_access/README.md))
+- [ ] Monitoring configured ([Observability](observability-readme.md))
+- [ ] Runbooks created ([Operations](operations-readme.md))
+- [ ] Access controls applied ([Access](access-readme.md))
 
 ### For SRE
 
 - [ ] SLA monitoring active
-- [ ] Incident response procedures ready ([Advanced](10_advanced/README.md))
-- [ ] Health scores tracked ([Operations](03_operations/README.md))
-- [ ] Capacity planning done ([Release](04_release/README.md))
+- [ ] Incident response procedures ready ([Advanced](advanced-readme-alt.md))
+- [ ] Health scores tracked ([Operations](operations-readme.md))
+- [ ] Capacity planning done ([Release](release-readme.md))
 
 ### For Compliance
 
-- [ ] Audit trails configured ([Audit](12_audit/README.md))
-- [ ] Compliance standards met ([Compliance](07_compliance/README.md))
+- [ ] Audit trails configured ([Audit](audit-readme.md))
+- [ ] Compliance standards met ([Compliance](compliance-readme.md))
 - [ ] Data masking implemented
 - [ ] Retention policies enforced
 
@@ -279,23 +283,23 @@ governance gates documented in [Release Acceptance](04_release/release_acceptanc
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
 - **[Documentation Hub](../../../README.md)** - Normative standards
 
-**Need Help?** Start with the [Executive Summary](executive_summary.md) or use the
+**Need Help?** Start with the [Executive Summary](executive-summary.md) or use the
 [Quick Navigation](#-quick-navigation-by-need) above.
 
 **Navigation**:
 
-- [Executive Summary](executive_summary.md)
-- [Data Products Standards](01_products/README.md)
-- [Quality & Lineage](02_quality/README.md)
-- [Operations & Runbooks](03_operations/README.md)
-- [Release Management](04_release/README.md)
-- [Access & Security](05_access/README.md)
-- [SLA & Contracts](06_sla/README.md)
-- [Compliance & Reconciliation](07_compliance/README.md)
-- [Advanced Topics](08_advanced/README.md)
-- [Observability & Data Management](09_observability/README.md)
-- [Advanced Governance](10_advanced/README.md)
-- [Cost & Workload Management](11_cost/README.md)
-- [Audit & Compliance](12_audit/README.md)
-- [Delivery & Enablement](13_delivery/README.md)
-- [Governance References](90_references/README.md)
+- [Executive Summary](executive-summary.md)
+- [Data Products Standards](products-readme.md)
+- [Quality & Lineage](quality-readme.md)
+- [Operations & Runbooks](operations-readme.md)
+- [Release Management](release-readme.md)
+- [Access & Security](access-readme.md)
+- [SLA & Contracts](sla-readme.md)
+- [Compliance & Reconciliation](compliance-readme.md)
+- [Advanced Topics](advanced-readme.md)
+- [Observability & Data Management](observability-readme.md)
+- [Advanced Governance](advanced-readme-alt.md)
+- [Cost & Workload Management](cost-readme.md)
+- [Audit & Compliance](audit-readme.md)
+- [Delivery & Enablement](delivery-readme.md)
+- [Governance References](references-readme.md)

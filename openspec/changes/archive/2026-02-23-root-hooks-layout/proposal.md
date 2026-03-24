@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Clarify Repo Hook and Startup Layout
 
+---
+
 ## Summary
 
 - Reorganized root-level hook and startup modules to follow the module layout schema and explicitly

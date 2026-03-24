@@ -13,6 +13,6 @@ Retirement flow:
 
 Grace period guidance:
 
-- Use the default notice windows per GOV-10.10 in `retirement_notice_windows.md`.
+- Use the default notice windows per GOV-10.10 in `advanced-retirement-notice-windows.md`.
 - Override by contract or regulatory obligations; record updates in the data map and change
   announcements.

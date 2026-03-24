@@ -14,4 +14,4 @@
 
 - Validate SLA, quality gates, and security audits.
 - Approve closure only after evidence pack review (per GOV-04.07 in
-  `../04_release/release_acceptance.md`).
+  `release-release-acceptance.md`).

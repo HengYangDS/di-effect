@@ -26,13 +26,13 @@ clear adoption contract for this repository.
 
 The canonical documentation-system set for this repository is:
 
-| Role                         | Canonical artifact                                                                                                             | Why it exists                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| General mechanism            | [`documentation-operating-model.md`](documentation-operating-model.md)                                                   | reusable documentation operating model that can be adopted by other repositories |
-| Repository adoption contract | `documentation-system-adoption.md`                                                                                          | defines how the reusable model is instantiated here                              |
-| Repository rollout blueprint | [`../../../operations/blueprint/bp-003-docos-design.md`](../../../operations/blueprint/bp-003-docos-design.md) | records the repository-specific restructuring blueprint and migration logic      |
-| OpenSpec workflow contract   | [`spec-workflow.md`](spec-workflow.md)                                                                                   | defines how spec/change lifecycle integrates with repository governance          |
-| Agent authority entry        | `rules/agents/AGENTS.md`                                                                                                       | gives Agents stable authority order and required reading                         |
+| Role                         | Canonical artifact                                                                                       | Why it exists                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| General mechanism            | [`documentation-operating-model.md`](documentation-operating-model.md)                                   | reusable documentation operating model that can be adopted by other repositories |
+| Repository adoption contract | `documentation-system-adoption.md`                                                                       | defines how the reusable model is instantiated here                              |
+| Repository rollout blueprint | [`../../operations/blueprint/bp-003-docos-design.md`](../../operations/blueprint/bp-003-docos-design.md) | records the repository-specific restructuring blueprint and migration logic      |
+| OpenSpec workflow contract   | [`spec-workflow.md`](spec-workflow.md)                                                                   | defines how spec/change lifecycle integrates with repository governance          |
+| Agent authority entry        | `rules/agents/AGENTS.md`                                                                                 | gives Agents stable authority order and required reading                         |
 
 These documents serve different roles and must not be collapsed into a single oversized file.
 

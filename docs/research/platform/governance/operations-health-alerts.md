@@ -4,13 +4,13 @@
 
 ## GOV-04.08 Data Map Health Score and Alert Routing
 
-Score bands follow GOV-03.01 in `health_score.md`; this table focuses on routing actions.
+Score bands follow GOV-03.01 in `operations-health-score.md`; this table focuses on routing actions.
 
-| Status | Example trigger         | Response                                                             |
-| ------ | ----------------------- | -------------------------------------------------------------------- |
-| green  | all SLA met             | routine check                                                        |
-| yellow | P99 near threshold      | confirm within P1 window (per GOV-06.01 in `incident_escalation.md`) |
-| red    | SLA breach/quality fail | stabilize per runbook                                                |
+| Status | Example trigger         | Response                                                                        |
+| ------ | ----------------------- | ------------------------------------------------------------------------------- |
+| green  | all SLA met             | routine check                                                                   |
+| yellow | P99 near threshold      | confirm within P1 window (per GOV-06.01 in `operations-incident-escalation.md`) |
+| red    | SLA breach/quality fail | stabilize per runbook                                                           |
 
 Alert event (JSON):
 
@@ -31,6 +31,6 @@ Notes:
 
 - Alert rules must align with runbook thresholds.
 - `status` drives routing only; runbooks define actions.
-- Thresholds align with SLA baselines per GOV-06.07 in `../06_sla/sla_baselines.md` and health score
-  bands per GOV-03.01 in `health_score.md`.
-- Response timelines follow the runbook template per GOV-03.02 in `runbook_template.md`.
+- Thresholds align with SLA baselines per GOV-06.07 in `sla-sla-baselines.md` and health score
+  bands per GOV-03.01 in `operations-health-score.md`.
+- Response timelines follow the runbook template per GOV-03.02 in `operations-runbook-template.md`.

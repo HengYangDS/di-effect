@@ -195,6 +195,9 @@ def _load_script_app(path: Path) -> object:
     if spec is None or spec.loader is None:
         raise ImportError(f'Unable to load {path}')
     module = importlib.util.module_from_spec(spec)
+    # Dataclass/type-introspection during import expects the module to be
+    # visible in sys.modules while decorators execute.
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     app = getattr(module, 'app', None)
     if app is None:

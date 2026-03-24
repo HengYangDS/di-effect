@@ -2,6 +2,8 @@
 
 Docker-only runtime substrate for unattended autonomy scheduling.
 
+---
+
 ## What it provides
 
 - Explicit service lifecycle (`start|stop|restart|status|doctor`) through

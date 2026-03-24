@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Refactor Opportunity Lane And Cross-Platform Contract
 
+---
+
 ## Summary
 
 - Added a refactor-opportunity discovery + task-sync lane for maintenance flows.

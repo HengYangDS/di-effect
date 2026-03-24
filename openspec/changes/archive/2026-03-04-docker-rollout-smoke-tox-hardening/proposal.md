@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docker Rollout Smoke and Tox Hardening
 
+---
+
 ## Summary
 
 - Fixed CLI smoke `--version` detection to avoid false positives on flags like `--versions`.

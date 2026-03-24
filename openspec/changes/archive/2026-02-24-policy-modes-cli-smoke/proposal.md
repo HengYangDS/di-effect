@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Modes and CLI Smoke Acceleration
 
+---
+
 ## Summary
 
 - Added policy mode selection (fast/full/scheduled) to run_policy and CI templates.

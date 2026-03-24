@@ -1,9 +1,16 @@
 # DolphinDB Evaluation - Executive Summary
 
+- **Last Updated**: 2026-03-24
+
 - **Status**: Draft
+
 - **Updated**: 2026-02-19
+
 - **Purpose**: Fast decision guide for DolphinDB adoption
+
 - **Audience**: Decision makers, architects, project managers
+
+---
 
 ## TL;DR (60 seconds)
 
@@ -48,24 +55,24 @@
 
 ### For Decision Makers
 
-1. [Overview](01_fit_assessment/overview.md) - 5min read
-1. [Compatibility Risks](01_fit_assessment/compatibility_risks.md) - Risk assessment
-1. [Phase Plan](04_phase_execution/README.md) - Timeline and milestones
-1. [Evidence Pack Template](02_poc_planning/evidence_pack.md) - POC deliverables
+1. [Overview](fit-assessment-overview.md) - 5min read
+1. [Compatibility Risks](fit-assessment-compatibility-risks.md) - Risk assessment
+1. [Phase Plan](phase-execution-readme.md) - Timeline and milestones
+1. [Evidence Pack Template](poc-planning-evidence-pack.md) - POC deliverables
 
 ### For Architects
 
-1. [Architecture Overview](03_integration/architecture.md) - Technical deep dive
-1. [Ecosystem Integration](03_integration/ecosystem.md) - Integration patterns
-1. [Performance & Security](03_integration/performance_security.md) - Non-functionals
-1. [Data Models](03_integration/data_models.md) - Partitioning strategies
+1. [Architecture Overview](integration-architecture.md) - Technical deep dive
+1. [Ecosystem Integration](integration-ecosystem.md) - Integration patterns
+1. [Performance & Security](integration-performance-security.md) - Non-functionals
+1. [Data Models](integration-data-models.md) - Partitioning strategies
 
 ### For Implementation Teams
 
-1. [POC Validation Plan](02_poc_planning/validation_plan.md) - Execution guide
-1. [Acceptance Metrics](02_poc_planning/acceptance_metrics.md) - Success criteria
-1. [Learning Path](02_poc_planning/learning_path.md) - Team onboarding
-1. [Phase 1 POC](04_phase_execution/phase1_poc.md) - Detailed execution plan
+1. [POC Validation Plan](poc-planning-validation-plan.md) - Execution guide
+1. [Acceptance Metrics](poc-planning-acceptance-metrics.md) - Success criteria
+1. [Learning Path](poc-planning-learning-path.md) - Team onboarding
+1. [Phase 1 POC](phase-execution-phase1-poc.md) - Detailed execution plan
 
 ---
 
@@ -146,7 +153,7 @@
 - **Impact**: Medium
 - **Probability**: Medium
 - **Mitigation**:
-  - Structured learning path (see `02_poc_planning/learning_path.md`)
+  - Structured learning path (see `poc-planning-learning-path.md`)
   - Internal documentation and examples
   - External training engagement
 
@@ -169,7 +176,7 @@
 - 🎯 Evidence pack delivery
 - 🎯 Go/No-go decision
 
-**Success Criteria**: See `02_poc_planning/acceptance_metrics.md`
+**Success Criteria**: See `poc-planning-acceptance-metrics.md`
 
 ### Phase 2: Pilot (6-8 weeks)
 

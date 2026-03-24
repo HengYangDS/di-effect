@@ -1,13 +1,14 @@
 [metadata]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-03-23"
-description = "Document ownership and review cadence by zone and domain."
+updated = "2026-03-24"
+description = "Document ownership and review cadence by zone, collection, and key path."
 
 [defaults]
 owner = "architecture-committee"
 review_cadence_days = 90
 
+# ── Zone-level ownership ────────────────────────────────────────────
 [zone.docs]
 owner = "architecture-committee"
 review_cadence_days = 90
@@ -39,3 +40,71 @@ review_cadence_days = 90
 [zone.research]
 owner = "architecture-committee"
 review_cadence_days = 180
+
+# ── Collection-level ownership (overrides zone defaults) ────────────
+[collection.getting-started]
+owner = "architecture-committee"
+review_cadence_days = 60
+escalation = "doc-governance"
+
+[collection.architecture]
+owner = "architecture-committee"
+review_cadence_days = 60
+escalation = "architecture-committee"
+
+[collection.operations]
+owner = "architecture-committee"
+review_cadence_days = 30
+escalation = "architecture-committee"
+
+[collection.decisions]
+owner = "architecture-committee"
+review_cadence_days = 90
+escalation = "architecture-committee"
+
+[collection.agent]
+owner = "architecture-committee"
+review_cadence_days = 30
+escalation = "architecture-committee"
+
+[collection.openspec]
+owner = "architecture-committee"
+review_cadence_days = 30
+escalation = "architecture-committee"
+
+[collection.docos]
+owner = "architecture-committee"
+review_cadence_days = 30
+escalation = "doc-governance"
+
+[collection.data-platform]
+owner = "architecture-committee"
+review_cadence_days = 90
+escalation = "architecture-committee"
+
+[collection.governance]
+owner = "architecture-committee"
+review_cadence_days = 60
+escalation = "architecture-committee"
+
+[collection.research]
+owner = "architecture-committee"
+review_cadence_days = 180
+escalation = "architecture-committee"
+
+# ── Key path ownership (highest priority override) ──────────────────
+[path."rules/agents/AGENTS.md"]
+owner = "architecture-committee"
+review_cadence_days = 30
+
+[path."rules/guidelines.md"]
+owner = "architecture-committee"
+review_cadence_days = 30
+
+[path."docs/_meta/registry.toml"]
+owner = "architecture-committee"
+review_cadence_days = 30
+
+[path."docs/operations/blueprint/bp-003-docos-design.md"]
+owner = "architecture-committee"
+review_cadence_days = 30

@@ -1,9 +1,11 @@
-# P8 终局验收与基线冻结
+# P8 Final Acceptance and Baseline Freeze
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
 最后更新：2026-03-20
+
+---
 
 ## 结论
 

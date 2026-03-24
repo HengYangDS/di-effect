@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Commit Message Governance for Agents and Humans
 
+---
+
 ## Summary
 
 - Standardize commit subjects on Conventional Commits with optional legacy control-plane v2 task prefix.

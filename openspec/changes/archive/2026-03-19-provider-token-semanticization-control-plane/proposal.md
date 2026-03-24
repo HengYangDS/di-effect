@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Provider Token Semanticization To Control Plane
 
+---
+
 ## Summary
 
 - Replaced active provider/runtime token `decp2` with `control_plane` in:

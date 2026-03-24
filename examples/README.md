@@ -1,5 +1,7 @@
 # di-effect Examples - Quantitative Data Platform Learning Path
 
+---
+
 ## Learn di-effect data platform framework through real-world quantitative finance scenarios.
 
 ---

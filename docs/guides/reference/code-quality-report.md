@@ -6,6 +6,8 @@
 - **Last Updated**: 2026-03-02
 - **Reference map**: [Reference Guides Index](README.md)
 
+---
+
 ## Executive Summary
 
 The di-effect codebase maintains **exceptional quality standards** with:

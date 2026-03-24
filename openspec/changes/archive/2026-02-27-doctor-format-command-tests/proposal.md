@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Doctor Format Command Tests
 
+---
+
 ## Summary
 
 - Added unit coverage for the doctor format command (JSON output, strict mode, and policy helpers).

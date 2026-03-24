@@ -14,6 +14,8 @@ ssot_refs:
 
 # Test Pipeline Step Factory Split
 
+---
+
 ## Summary
 
 Moved step-factory focused tests (`extract_step`, `load_step`, `sql_step`, `dolphindb_step`) into a

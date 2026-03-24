@@ -4,41 +4,43 @@ Performance diagnostics, profiling, and troubleshooting
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Capacity & Throughput
 
-- **[Capacity](capacity.md)**
-- **[Import Throughput](import_throughput.md)**
+- **[Capacity](diagnostics-capacity.md)**
+- **[Import Throughput](diagnostics-import-throughput.md)**
 
 ### Performance
 
-- **[Perf Profiling](perf_profiling.md)**
+- **[Perf Profiling](diagnostics-perf-profiling.md)**
 
 ### Multi-Model
 
-- **[Multi Model Mapping](multi_model_mapping.md)**
+- **[Multi Model Mapping](diagnostics-multi-model-mapping.md)**
 
 ### Streaming CEP
 
-- **[Streaming Cep](streaming_cep.md)**
+- **[Streaming Cep](diagnostics-streaming-cep.md)**
 
 ### Versioning
 
-- **[Script Versioning](script_versioning.md)**
+- **[Script Versioning](diagnostics-script-versioning.md)**
 
 **Navigation**:
 
-- [capacity](capacity.md)
-- [import_throughput](import_throughput.md)
-- [multi_model_mapping](multi_model_mapping.md)
-- [perf_profiling](perf_profiling.md)
-- [script_versioning](script_versioning.md)
-- [streaming_cep](streaming_cep.md)
+- [capacity](diagnostics-capacity.md)
+- [import_throughput](diagnostics-import-throughput.md)
+- [multi_model_mapping](diagnostics-multi-model-mapping.md)
+- [perf_profiling](diagnostics-perf-profiling.md)
+- [script_versioning](diagnostics-script-versioning.md)
+- [streaming_cep](diagnostics-streaming-cep.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

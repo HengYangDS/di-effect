@@ -1,13 +1,16 @@
-# 工具能力契约（OpenSpec）
+# Tool Capability Contract (OpenSpec)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-21
+
+---
 
 ## 目的
 
 本文件定义 OpenSpec 在本项目中的唯一能力边界、调用路径与验收标准。
 
 ---
+
 ## 范围与定位
 
 1. OpenSpec 是唯一 SDD 工具链入口。
@@ -15,6 +18,7 @@
 1. 不再保留外部 drift adapter 作为活动执行链路。
 
 ---
+
 ## 调用路径
 
 1. CLI 主入口：`openspec` 或 `npx @fission-ai/openspec`。
@@ -22,12 +26,14 @@
 1. MCP 入口：`openspec` 暴露 `openspec`、`spec_bridge_status`、`spec_toolchain_probe`。
 
 ---
+
 ## 禁行模式
 
 1. 禁止在活动链路中重新引入非 OpenSpec 的 SDD 工具执行步骤。
 1. 禁止在关键门禁流程中依赖临时/私有的外部规范适配脚本。
 
 ---
+
 ## 验收标准
 
 1. `run_spec_toolchain_probe` 仅包含 OpenSpec + repo spec delta gate，且输出 `status=pass`。
@@ -35,6 +41,7 @@
 1. MCP smoke（`openspec`）可发现并调用 OpenSpec 相关工具。
 
 ---
+
 ## 证据命令
 
 ```bash

@@ -1,5 +1,7 @@
 # Quality Gate Reference
 
+---
+
 ## Gate Selection Matrix
 
 | Change type                    | Fast baseline                                                 | Hardened closure gate                                         |

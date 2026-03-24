@@ -112,6 +112,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-330"
+path = "_meta/health_report.md"
+title = "DocOS Health Report"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ADR-042"
 path = "adr/README.md"
 title = "Architecture Decision Records (ADR)"
@@ -160,32 +172,56 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-019"
-path = "adr/archives/adr-019-visualization.md"
+doc_id = "DOC-ADR-124"
+path = "adr/archives/ADR-019-VISUALIZATION.md"
 title = "ADR-019: Dependency Graph Visualization"
-type = "decision"
+type = "spec"
 domain = "ADR"
-status = "superseded"
+status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-001"
-path = "adr/current/adr-001-immutability.md"
+doc_id = "DOC-ADR-126"
+path = "adr/current/ADR-001-IMMUTABILITY.md"
 title = "ADR-001: Core Data Structure Immutability"
-type = "decision"
+type = "spec"
 domain = "ADR"
-status = "accepted"
+status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-122"
-path = "adr/current/adr-001-immutability/appendix.md"
+doc_id = "DOC-ADR-127"
+path = "adr/current/ADR-015-OPENTELEMETRY.md"
+title = "ADR-015: Optional OpenTelemetry Integration"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-128"
+path = "adr/current/ADR-025-OPTIONAL-DEPENDENCIES.md"
+title = "ADR-025: Optional Dependency Resolution Policy"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-125"
+path = "adr/current/adr-001-immutability/APPENDIX.md"
 title = "ADR-001 Appendix"
 type = "spec"
 domain = "ADR"
@@ -352,18 +388,6 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-015"
-path = "adr/current/adr-015-opentelemetry.md"
-title = "ADR-015: Optional OpenTelemetry Integration"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-ADR-016"
 path = "adr/current/adr-016-global-cache.md"
 title = "ADR-016: Cross-Injector Global Cache Strategy"
@@ -451,18 +475,6 @@ notes = ""
 doc_id = "DOC-ADR-024"
 path = "adr/current/adr-024-result-extensions.md"
 title = "ADR-024: Optional Result Combinator Extensions"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-025"
-path = "adr/current/adr-025-optional-dependencies.md"
-title = "ADR-025: Optional Dependency Resolution Policy"
 type = "decision"
 domain = "ADR"
 status = "accepted"
@@ -1096,6 +1108,78 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ARCH-041"
+path = "architecture/architecture-layers/01_architecture-overview.md"
+title = "01 Architecture Overview"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-042"
+path = "architecture/architecture-layers/02_five-layer-architecture.md"
+title = "01 Five-Layer Architecture - User View, Three Segments"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-043"
+path = "architecture/architecture-layers/03_concurrency-model.md"
+title = "01 Concurrency Model"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-044"
+path = "architecture/architecture-layers/04_core-components.md"
+title = "01 Core Components"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-045"
+path = "architecture/architecture-layers/05_data-flow-and-dsl.md"
+title = "01 Data Flow and Architecture Layers DSL"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-046"
+path = "architecture/architecture-layers/06_module-dependencies-and-extensions.md"
+title = "01 Module Dependencies and Extensions"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ARCH-026"
 path = "architecture/framework-overview.md"
 title = "Framework Overview"
@@ -1120,9 +1204,177 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ARCH-027"
+path = "architecture/implementation-reference/01_core-type-implementation.md"
+title = "03 Core Type Implementation"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-028"
+path = "architecture/implementation-reference/02_dependency-injection-system-implementation.md"
+title = "03 Dependency Injection System Implementation"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-029"
+path = "architecture/implementation-reference/03_utility-implementations.md"
+title = "03 Utility Implementations"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-030"
+path = "architecture/implementation-reference/04_hooks-and-plugin-system.md"
+title = "03 Hooks and Plugin System"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-031"
+path = "architecture/implementation-reference/05_testing-and-acceptance-standards.md"
+title = "03 Testing and Acceptance Standards"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-032"
+path = "architecture/implementation-reference/90_core-type-implementation-appendix.md"
+title = "03 Core Type Implementation Appendix"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-031"
 path = "architecture/implementation-roadmap.md"
 title = "Implementation Roadmap and Optimization"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-033"
+path = "architecture/implementation-roadmap/01_phase-1-mvp-implementation.md"
+title = "05 Phase 1: MVP Implementation - 10 Days"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-034"
+path = "architecture/implementation-roadmap/02_phase-2-core-features-implementation.md"
+title = "05 Phase 2: Core Features Implementation - 15 Days"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-035"
+path = "architecture/implementation-roadmap/03_phase-3-advanced-features-implementation.md"
+title = "05 Phase 3: Advanced Features Implementation - 8 Days"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-036"
+path = "architecture/implementation-roadmap/04_observability-implementation-guide.md"
+title = "05 Observability Implementation Guide - ADR-011"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-037"
+path = "architecture/implementation-roadmap/05_type-system-implementation-guide.md"
+title = "05 Type System Implementation Guide"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-038"
+path = "architecture/implementation-roadmap/06_phase-4-production-ready-implementation.md"
+title = "05 Phase 4: Production Ready Implementation - 5 Days"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-039"
+path = "architecture/implementation-roadmap/07_unified-optimization-strategy.md"
+title = "06 Unified Optimization Strategy"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-040"
+path = "architecture/implementation-roadmap/08_policy-engine.md"
+title = "06 Policy Engine"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1154,6 +1406,54 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-047"
+path = "architecture/type-system/01_effect-and-monad-laws.md"
+title = "02 Layer 1: Effect and Monad Laws"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-048"
+path = "architecture/type-system/02_computation-injector-and-supporting-types.md"
+title = "02 Computation, Injector, and Supporting Types"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-049"
+path = "architecture/type-system/03_core-spec-and-generic-constraints.md"
+title = "02 Core Type System Specification and Generic Constraints"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-015"
+path = "dec/README.md"
+title = "Tooling and Process Decisions (DEC)"
+type = "index"
+domain = "DEC"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC index and navigation"
 
 [[documents]]
 doc_id = "DOC-DEC-001"
@@ -1252,18 +1552,6 @@ source_of_truth = true
 notes = "DEC-008 OpenSpec-only SDD toolchain"
 
 [[documents]]
-doc_id = "DOC-ROOT-015"
-path = "dec/README.md"
-title = "Tooling and Process Decisions (DEC)"
-type = "index"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC index and navigation"
-
-[[documents]]
 doc_id = "DOC-GUIDE-011"
 path = "guides/README.md"
 title = "Guides Index"
@@ -1331,6 +1619,150 @@ type = "spec"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-183"
+path = "guides/data-platform/connectors/01_distributed-compute.md"
+title = "Data Platform - Connectors and IO - Distributed Compute"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-184"
+path = "guides/data-platform/connectors/02_sql-and-dolphindb.md"
+title = "Data Platform - Connectors and IO - SQL and DolphinDB"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-185"
+path = "guides/data-platform/connectors/03_source-resilience-cheatsheet.md"
+title = "Data Platform - Source Resilience Cheatsheet"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-186"
+path = "guides/data-platform/connectors/04_fusion-acceptance-use-cases.md"
+title = "Data Platform - Fusion Acceptance Use Cases (Minimal)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-187"
+path = "guides/data-platform/connectors/05_multi-sink-fan-out-poc.md"
+title = "Data Platform - Multi-Sink Fan-Out PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-188"
+path = "guides/data-platform/connectors/06_db-and-object-store-poc.md"
+title = "Data Platform - DB and Object Store PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-189"
+path = "guides/data-platform/connectors/07_redis-snapshot-poc.md"
+title = "Data Platform - Redis Snapshot PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-210"
+path = "guides/data-platform/connectors/08_rdbms-to-dolphindb.md"
+title = "Data Platform - RDBMS to DolphinDB PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-191"
+path = "guides/data-platform/connectors/09_multi-source-fusion-poc.md"
+title = "Data Platform - Multi-Source Fusion PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-192"
+path = "guides/data-platform/connectors/10_quant-daily-e2e.md"
+title = "Data Platform - Quant Daily E2E"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-193"
+path = "guides/data-platform/connectors/11_memmap-io-poc.md"
+title = "Data Platform - Memmap IO PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-194"
+path = "guides/data-platform/connectors/12_a-share-mid-low-frequency-quant-scenario.md"
+title = "Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -1444,6 +1876,90 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-195"
+path = "guides/data-platform/operations/01_platform-baseline.md"
+title = "Data Platform - Operations Runbook - Platform Baseline"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-196"
+path = "guides/data-platform/operations/02_governance-and-compliance.md"
+title = "Data Platform - Operations Runbook - Governance and Compliance"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-211"
+path = "guides/data-platform/operations/03_delivery-and-finops.md"
+title = "Data Platform - Operations Runbook - Delivery and FinOps"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-212"
+path = "guides/data-platform/operations/04_reliability-and-integration.md"
+title = "Data Platform - Operations Runbook - Reliability and Integration"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-213"
+path = "guides/data-platform/operations/05_operational-checklist.md"
+title = "Data Platform - Operations Runbook - Operational Checklist"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-214"
+path = "guides/data-platform/operations/06_incident-template.md"
+title = "Data Platform - Operations Runbook - Incident Template (Minimal)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-215"
+path = "guides/data-platform/operations/07_hot-path-sla-5s.md"
+title = "Data Platform - Operations Runbook - Hot Path SLA (5s)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DATA-290"
 path = "guides/data-platform/pit-cdc.md"
 title = "PIT and CDC"
@@ -1451,6 +1967,114 @@ type = "spec"
 domain = "GUIDE"
 status = "active"
 owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-201"
+path = "guides/data-platform/pit-cdc/01_foundations.md"
+title = "Data Platform - PIT and CDC - Foundations"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-202"
+path = "guides/data-platform/pit-cdc/02_operations-and-recovery.md"
+title = "Data Platform - PIT and CDC - Operations and Recovery"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-203"
+path = "guides/data-platform/pit-cdc/03_cdc-merge-and-checkpointing.md"
+title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-204"
+path = "guides/data-platform/pit-cdc/04_query-and-failure-handling.md"
+title = "Data Platform - PIT and CDC - Query and Failure Handling"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-205"
+path = "guides/data-platform/pit-cdc/05_rdbms-cdc-to-pit-poc.md"
+title = "Data Platform - RDBMS CDC to PIT PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-206"
+path = "guides/data-platform/pit-cdc/06_multi-source-pit-poc.md"
+title = "Data Platform - Multi-source PIT PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-207"
+path = "guides/data-platform/pit-cdc/07_binlog-cdc-to-pit-poc.md"
+title = "Data Platform - Binlog CDC to PIT PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-208"
+path = "guides/data-platform/pit-cdc/08_pit-for-a-share-fundamentals-three-statements.md"
+title = "Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-209"
+path = "guides/data-platform/pit-cdc/90_cdc-merge-and-checkpointing-appendix.md"
+title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing Appendix"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -2188,9 +2812,21 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-061"
+path = "operations/blueprint/README.md"
+title = "Local-First Decoupling Blueprint (Full Picture)"
+type = "index"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-040"
 path = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"
-title = "01 现状全景（说人话）"
+title = "Current State Full Picture (Plain Language)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2202,7 +2838,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-041"
 path = "operations/blueprint/bp-002-target-end-state-perfect-design.md"
-title = "02 终局完美设计（本地优先 + 可插拔 + 深度解耦）"
+title = "Target End-State Perfect Design (Local-First + Pluggable + Deep Decoupling)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2214,7 +2850,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-042"
 path = "operations/blueprint/bp-003-docos-design.md"
-title = "DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）"
+title = "DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2226,7 +2862,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-043"
 path = "operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md"
-title = "03 最佳落地方案（迁移计划 + 残留清理 + 文档深治）"
+title = "Best Landing Path (Migration Plan + Residual Cleanup + Deep Doc Governance)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2238,7 +2874,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-044"
 path = "operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md"
-title = "04 IDE 交互平面适配策略（PyCharm / VS Code / 其他）"
+title = "IDE Interaction Plane Adaptation Strategy (PyCharm / VS Code / Others)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2250,7 +2886,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-045"
 path = "operations/blueprint/bp-006-tool-capability-contract-openspec.md"
-title = "05 工具能力契约（OpenSpec）"
+title = "Tool Capability Contract (OpenSpec)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2262,7 +2898,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-046"
 path = "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md"
-title = "06 W0 基线冻结与冲突矩阵（快速落地版）"
+title = "W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2274,7 +2910,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-047"
 path = "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md"
-title = "07 执行状态与后续批次（A+B+C+D+E+F+G）"
+title = "Execution Wave Status and Next Batch (A+B+C+D+E+F+G)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2285,8 +2921,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-048"
-path = "operations/blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook.md"
-title = "08 P2/P3 落地手册（稳定窗口 + 文档深治）"
+path = "operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md"
+title = "P2/P3 Landing Playbook (Stability Window + Deep Doc Governance)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2298,7 +2934,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-049"
 path = "operations/blueprint/bp-010-p4-master-switch-live-verification.md"
-title = "09 P4 主控回切 Live 验证记录"
+title = "P4 Master Controller Switch Live Verification Record"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2310,7 +2946,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-050"
 path = "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md"
-title = "10 P4 主控回切巡检归档 Runbook"
+title = "P4 Master Controller Switch Inspection Archive Runbook"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2322,7 +2958,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-051"
 path = "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md"
-title = "11 P4 Ops-Cycle Live 验证"
+title = "P4 Ops-Cycle Live Verification"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2333,8 +2969,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-052"
-path = "operations/blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md"
-title = "12 P5/P6 活跃面门禁收口（Provider Contract 解耦 + Legacy 术语防回归）"
+path = "operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md"
+title = "P5/P6 Active Scope Guard (Provider Contract Decoupling + Legacy Term Regression Prevention)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2346,7 +2982,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-053"
 path = "operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md"
-title = "13 P6 文档治理：planning/02 主题裁剪路线图"
+title = "P6 Document Governance: planning/02 Theme Pruning Roadmap"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2358,7 +2994,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-054"
 path = "operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md"
-title = "14 P6 planning/02 归档候选队列与执行清单"
+title = "P6 Archive Candidate Queue and Execution Checklist"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2370,7 +3006,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-055"
 path = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
-title = "15 P8 终局验收与基线冻结"
+title = "P8 Final Acceptance and Baseline Freeze"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2382,7 +3018,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-056"
 path = "operations/blueprint/bp-017-run-mode-operations-and-slo.md"
-title = "17 触发式运维与 SLO（非节奏目标）"
+title = "Problem-Triggered Operations and SLO (Non-Cadence Targets)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2394,7 +3030,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-057"
 path = "operations/blueprint/bp-018-weekly-run-mode-report-template.md"
-title = "18 历史周报模板（已冻结）"
+title = "Weekly Run-Mode Report Template (Historical, Sealed)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2406,7 +3042,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-058"
 path = "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md"
-title = "19 历史月度全链路演练记录（2026-03，已封存）"
+title = "Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2418,7 +3054,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-059"
 path = "operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md"
-title = "20 蓝图权威链路与历史证据入口映射"
+title = "Blueprint Authority Chain and Historical Evidence Entry Map"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2430,20 +3066,8 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-060"
 path = "operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md"
-title = "21 触发式执行入口与 Handoff 硬化方案"
+title = "Trigger-Based Execution Entry and Handoff Hardening Plan"
 type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ROOT-061"
-path = "operations/blueprint/README.md"
-title = "本地优先解耦蓝图（Full Picture）"
-type = "index"
 domain = "OPS"
 status = "active"
 owner = "architecture-committee"
@@ -2512,10 +3136,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-069"
-path = "operations/release/README.md"
-title = "Release Hub"
-type = "index"
+doc_id = "DOC-OPS-003"
+path = "operations/release/CHANGELOG.md"
+title = "Changelog"
+type = "spec"
 domain = "OPS"
 status = "active"
 owner = "architecture-committee"
@@ -2524,10 +3148,10 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-OPS-001"
-path = "operations/release/changelog.md"
-title = "Changelog"
-type = "spec"
+doc_id = "DOC-ROOT-069"
+path = "operations/release/README.md"
+title = "Release Hub"
+type = "index"
 domain = "OPS"
 status = "active"
 owner = "architecture-committee"
@@ -2570,6 +3194,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-037"
+path = "planning/cutover/README.md"
+title = "Enterprise Cutover Planning"
+type = "index"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Enterprise cutover index"
 
 [[documents]]
 doc_id = "DOC-PLAN-038"
@@ -2704,16 +3340,52 @@ source_of_truth = true
 notes = "Operational closeout pilot checklist and dry-run protocol"
 
 [[documents]]
-doc_id = "DOC-PLAN-037"
-path = "planning/cutover/README.md"
-title = "Enterprise Cutover Planning"
-type = "index"
+doc_id = "DOC-PLAN-059"
+path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
+title = "Authority Lock GitLab Single-Master Plan"
+type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "Enterprise cutover index"
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-060"
+path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
+title = "Enterprise Agentic Full Picture Blueprint"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-061"
+path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
+title = "Enterprise Agentic Master Execution Plan"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-062"
+path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
+title = "Information Architecture Canonicalization Plan"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-001"
@@ -2776,9 +3448,9 @@ source_of_truth = true
 notes = "Ecosystem plan appendix"
 
 [[documents]]
-doc_id = "DOC-PLAN-059"
-path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
-title = "Authority Lock GitLab Single-Master Plan"
+doc_id = "DOC-PLAN-063"
+path = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
+title = "Alignment with Final Design SSOT"
 type = "spec"
 domain = "PLAN"
 status = "active"
@@ -2788,9 +3460,9 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-060"
-path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
-title = "Enterprise Agentic Full Picture Blueprint"
+doc_id = "DOC-PLAN-064"
+path = "planning/ecosystem/ecosystem-plan/core-architecture-overview.md"
+title = "Core Architecture Overview"
 type = "spec"
 domain = "PLAN"
 status = "active"
@@ -2800,9 +3472,9 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-061"
-path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
-title = "Enterprise Agentic Master Execution Plan"
+doc_id = "DOC-PLAN-065"
+path = "planning/ecosystem/ecosystem-plan/core-dependency-policy.md"
+title = "Core Dependency Policy"
 type = "spec"
 domain = "PLAN"
 status = "active"
@@ -2812,9 +3484,9 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-062"
-path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
-title = "Information Architecture Canonicalization Plan"
+doc_id = "DOC-PLAN-066"
+path = "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
+title = "Core Scope (di-effect-core)"
 type = "spec"
 domain = "PLAN"
 status = "active"
@@ -2960,54 +3632,6 @@ doc_id = "DOC-PLAN-028"
 path = "planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md"
 title = "Execution Roadmap (Stages 0-5)"
 type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-063"
-path = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-title = "Alignment with Final Design SSOT"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-064"
-path = "planning/ecosystem/ecosystem-plan/core-architecture-overview.md"
-title = "Core Architecture Overview"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-065"
-path = "planning/ecosystem/ecosystem-plan/core-dependency-policy.md"
-title = "Core Dependency Policy"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-066"
-path = "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
-title = "Core Scope (di-effect-core)"
-type = "spec"
 domain = "PLAN"
 status = "active"
 owner = "architecture-committee"
@@ -6297,6 +6921,18 @@ path = "research/vendors/index.md"
 title = "Vendor Research Index"
 type = "spec"
 domain = "RESEARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-072"
+path = "zones/README.md"
+title = "Documentation Zones"
+type = "index"
+domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"

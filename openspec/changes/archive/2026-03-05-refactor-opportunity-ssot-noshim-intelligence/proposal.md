@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Refactor Opportunity SSOT and No-Shim Intelligence
 
+---
+
 ## Summary
 
 - Upgraded SSOT shadow discovery from filename-only overlap to semantic title overlap.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # DECP-2 JSONL Output and TOML-Only Configs
 
+---
+
 ## Summary
 
 - Added JSONL output mode for DECP-2 commit/autopilot automation.

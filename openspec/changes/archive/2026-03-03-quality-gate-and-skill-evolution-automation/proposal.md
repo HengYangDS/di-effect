@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Quality Gate And Skill Evolution Automation
 
+---
+
 ## Summary
 
 - Added opportunity engine plumbing for docs optimization and maintenance workflows.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning archive-candidate finalize cleanup wave-3
 
+---
+
 ## Summary
 
 - Skip migration observation window and remove pointer files:

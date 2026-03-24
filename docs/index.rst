@@ -41,6 +41,9 @@ Quick Start Paths
    operations/ci-contract
    operations/ci-checklist
    operations/agentic-workspace
+   operations/deployment-checklist
+   operations/registry-guide
+   operations/blueprint/README
 
 .. toctree::
    :maxdepth: 2
@@ -50,8 +53,9 @@ Quick Start Paths
 
 .. toctree::
    :maxdepth: 1
-   :caption: Portal
+   :caption: Zones & Portal
 
+   zones/README
    portal/README
 
 

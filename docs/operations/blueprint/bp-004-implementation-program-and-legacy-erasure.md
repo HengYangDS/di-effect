@@ -1,7 +1,9 @@
-# 最佳落地方案（迁移计划 + 残留清理 + 文档深治）
+# Best Landing Path (Migration Plan + Residual Cleanup + Deep Doc Governance)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-20
+
+---
 
 ## 目标与约束
 
@@ -40,7 +42,11 @@
 | P7   | 文档深治          | DocOS 统一口径，清理冲突与失效文档                                                                 | 文档裁剪版图 + registry 收敛           |
 | P8   | 终局验收          | 全面零残留与可恢复性验收                                                                           | 终局验收报告                           |
 
+---
+
 ## 各阶段执行细则
+
+---
 
 ## 1 P0 基线冻结（触发即执行）
 
@@ -259,7 +265,11 @@ replacement: <new_path_or_command>
 owner: <team_or_role>
 ```
 
+---
+
 ## 最终“无残留”清理清单（重点）
+
+---
 
 ## 1 代码与脚本面
 

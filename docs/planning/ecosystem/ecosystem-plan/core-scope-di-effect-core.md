@@ -22,6 +22,8 @@ Baseline module set (current layout):
   `markers/`, `normalize/`, `optional/`, `policy/`, `serde/`, `typing/`
 - Observability formatters and OpenTelemetry plugin live in di-effect-observability (extension-only)
 
+---
+
 ## Field Capability Absorption (inside core, no facade)
 
 Goal: fully subsume Field capabilities in core without a separate package.

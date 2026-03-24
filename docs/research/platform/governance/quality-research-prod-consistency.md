@@ -13,6 +13,6 @@ Steps:
 
 Suggested gates:
 
-- Use the reconciliation thresholds per GOV-07.02 in `../07_compliance/reconciliation.md` for row,
+- Use the reconciliation thresholds per GOV-07.02 in `compliance-reconciliation.md` for row,
   checksum, and quantile diffs.
 - Record any deviation and root cause in the evidence pack.

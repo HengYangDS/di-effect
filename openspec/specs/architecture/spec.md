@@ -1,5 +1,7 @@
 # Architecture Specification
 
+---
+
 ## Purpose
 
 Core architectural constraints for the di-effect monorepo: layer boundaries,

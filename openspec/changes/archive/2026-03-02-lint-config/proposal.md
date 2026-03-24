@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Lint Config Integration (Shell/YAML/JSON/TOML)
 
+---
+
 ## Summary
 
 - Add shell/YAML/JSON/TOML format+lint hooks (shfmt, shellcheck, pretty-format-yaml/json,

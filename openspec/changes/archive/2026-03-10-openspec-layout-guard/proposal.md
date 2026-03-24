@@ -13,6 +13,8 @@ ssot_refs:
 
 # OpenSpec Layout Guard
 
+---
+
 ## Summary
 
 Added a layout validation rule in `check_spec_deltas` that rejects OpenSpec markdown files placed

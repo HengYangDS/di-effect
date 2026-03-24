@@ -5,10 +5,12 @@
 
 This directory hosts release artifacts and publishing guides for di-effect.
 
+---
+
 ## Contents
 
 - [CHANGELOG.md](CHANGELOG.md): cumulative changes (Unreleased -> tagged releases).
-- [RELEASE_NOTES_vX.Y.Z.md](release-notes-v0.3.0.md): versioned release notes (latest example).
+- [release-notes-v030.md](release-notes-v030.md): versioned release notes (latest example).
 - [gitlab-release-guide.md](gitlab-release-guide.md): step-by-step release creation.
 
 ---
@@ -23,5 +25,5 @@ This directory hosts release artifacts and publishing guides for di-effect.
 
 ## References
 
-- [docs/CONTRIBUTING.md](../CONTRIBUTING.md)
-- [docs/portal/README.md](../portal/README.md)
+- [Onboarding Contribution Guide](../../onboarding/contributing.md)
+- [Docs Portal](../../portal/README.md)

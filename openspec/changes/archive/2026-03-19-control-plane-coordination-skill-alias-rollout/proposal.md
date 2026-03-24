@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Control-plane coordination skill alias rollout
 
+---
+
 ## Summary
 
 - Add new skill package `skills/di-effect-control-plane-coordination/` based on existing

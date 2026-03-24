@@ -1,28 +1,28 @@
-# <Capability> Specification
+# Spec Surface Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
-High-level description of this capability.
+High-level description of this live spec surface.
 
-______________________________________________________________________
+---
 
 ## Requirements
 
-### Requirement: <Name>
+### Requirement: {Name}
 
-The system MUST/SHALL <behavior description>.
+The system MUST/SHALL {behavior description}.
 
-#### Scenario: <Happy path>
+#### Scenario: {Happy path}
 
-- GIVEN <precondition>
-- WHEN <action>
-- THEN <expected result>
-- AND <additional assertion>
+- GIVEN {precondition}
+- WHEN {action}
+- THEN {expected result}
+- AND {additional assertion}
 
-#### Scenario: <Edge case>
+#### Scenario: {Edge case}
 
-- GIVEN <precondition>
-- WHEN <action>
-- THEN <expected result>
+- GIVEN {precondition}
+- WHEN {action}
+- THEN {expected result}

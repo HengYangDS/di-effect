@@ -2,6 +2,8 @@
 
 Orchestration adapter contract for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_orchestration.adapters`

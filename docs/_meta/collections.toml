@@ -1,13 +1,14 @@
 [metadata]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-03-23"
+updated = "2026-03-24"
 description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
 
 [[collection]]
 id = "getting-started"
 label = "Getting Started"
 description = "New user onboarding path"
+entry_point = "docs/onboarding/getting-started.md"
 entries = [
   "docs/onboarding/getting-started.md",
   "docs/onboarding/contributing.md",
@@ -18,6 +19,7 @@ entries = [
 id = "architecture"
 label = "Architecture"
 description = "Core architecture and design documents"
+entry_point = "docs/architecture/framework-overview.md"
 entries = [
   "docs/architecture/framework-overview.md",
   "docs/architecture/architecture-layers.md",
@@ -30,6 +32,7 @@ entries = [
 id = "data-platform"
 label = "Data Platform"
 description = "Data platform guides and operations"
+entry_point = "docs/guides/data-platform/README.md"
 entries = [
   "docs/guides/data-platform/README.md",
 ]
@@ -38,6 +41,7 @@ entries = [
 id = "operations"
 label = "Operations"
 description = "CI, deployment, control plane, and runtime operations"
+entry_point = "docs/operations/ci-contract.md"
 entries = [
   "docs/operations/ci-contract.md",
   "docs/operations/ci-checklist.md",
@@ -48,6 +52,7 @@ entries = [
 id = "decisions"
 label = "Decisions"
 description = "Architecture Decision Records and project decisions"
+entry_point = "docs/adr/README.md"
 entries = [
   "docs/adr/README.md",
   "docs/dec/README.md",
@@ -57,6 +62,7 @@ entries = [
 id = "agent"
 label = "Agent Operating Model"
 description = "Agent protocols, coordination, and team model"
+entry_point = "rules/agents/AGENTS.md"
 entries = [
   "rules/agents/AGENTS.md",
   "rules/agents/COORDINATION.md",
@@ -68,6 +74,7 @@ entries = [
 id = "openspec"
 label = "OpenSpec"
 description = "Spec-driven development workflow and artifacts"
+entry_point = "docs/guides/reference/spec-workflow.md"
 entries = [
   "docs/guides/reference/spec-workflow.md",
   "openspec/specs/governance/spec.md",
@@ -80,8 +87,34 @@ entries = [
 id = "docos"
 label = "Documentation System"
 description = "DocOS design, operating model, and adoption"
+entry_point = "docs/operations/blueprint/bp-003-docos-design.md"
 entries = [
   "docs/guides/reference/documentation-operating-model.md",
   "docs/guides/reference/documentation-system-adoption.md",
   "docs/operations/blueprint/bp-003-docos-design.md",
+]
+
+# ── New cross-zone collections ──────────────────────────────────────
+
+[[collection]]
+id = "governance"
+label = "Governance"
+description = "Cross-zone governance: rules, guidelines, policies, and contribution boundaries"
+entry_point = "rules/README.md"
+entries = [
+  "rules/README.md",
+  "rules/guidelines.md",
+  "rules/agents/AGENTS.md",
+  "rules/agents/AUTONOMY.md",
+  "rules/agents/COORDINATION.md",
+  ".github/pull_request_template.md",
+]
+
+[[collection]]
+id = "research"
+label = "Research"
+description = "External research, vendor evaluations, and platform studies"
+entry_point = "docs/research/README.md"
+entries = [
+  "docs/research/README.md",
 ]

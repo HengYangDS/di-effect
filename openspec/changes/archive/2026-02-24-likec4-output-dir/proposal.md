@@ -12,6 +12,8 @@ ssot_refs: []
 
 # LikeC4 Output Directory Guidance
 
+---
+
 ## Summary
 
 - Documented `--outdir` usage to keep LikeC4 artifacts under `var/`.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Skill Opportunity Discovery Pressure + Causality Fusion
 
+---
+
 ## Summary
 
 - Expanded skill opportunity discovery signal coverage to reduce blind spots:

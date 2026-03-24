@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Cutover-stage master-switch snapshot gate
 
+---
+
 ## Summary
 
 - Extend `scripts/maintenance/run_cutover_stage_rollout.py` with optional

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Constrain Soda Dataeng Extras on Python 3.12
 
+---
+
 ## Summary
 
 Limit the dataeng soda extra to Python >=3.9,\<3.12 because dask-sql lacks Python 3.12 wheels on

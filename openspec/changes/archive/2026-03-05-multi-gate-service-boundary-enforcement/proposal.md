@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Multi-Gate Docker Service Boundary Enforcement
 
+---
+
 ## Summary
 
 - Added explicit multi-gate Docker service partitioning for quality/runtime lanes.

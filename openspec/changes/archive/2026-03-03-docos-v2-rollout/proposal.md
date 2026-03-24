@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 DocOS v2 Rollout
 
+---
+
 ## Summary
 
 **From Applied Defaults:**

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Runtime Dedupe Collections Kernel
 
+---
+
 ## Summary
 
 - Added a shared workflow collections kernel for stable de-duplication and normalized

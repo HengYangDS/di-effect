@@ -3,8 +3,10 @@
 - **Category**: 03 - Operations & Runbooks
 - **Purpose**: Operational standards, runbooks, health monitoring, and incident management
 - **Audience**: SRE, operations teams, on-call engineers
-- **Parent**: [../README.md](../README.md)
+- **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
+
+---
 
 ## Overview
 
@@ -16,16 +18,16 @@ operational excellence and rapid incident resolution.
 
 ## Documents
 
-| Document                                         | Description                            | Read Time |
-| ------------------------------------------------ | -------------------------------------- | --------- |
-| [health_score.md](health_score.md)               | Platform health scoring methodology    | 15 min    |
-| [health_alerts.md](health_alerts.md)             | Alerting thresholds and escalation     | 10 min    |
-| [runbook_template.md](runbook_template.md)       | Standard runbook template              | 10 min    |
-| [drill_checklist.md](drill_checklist.md)         | Operational drill checklists           | 10 min    |
-| [risk_monitoring.md](risk_monitoring.md)         | Risk monitoring and mitigation         | 15 min    |
-| [incident_escalation.md](incident_escalation.md) | Incident escalation procedures         | 10 min    |
-| [flow_control.md](flow_control.md)               | Flow control and backpressure handling | 15 min    |
-| [metric_definitions.md](metric_definitions.md)   | Standard operational metrics           | Reference |
+| Document                                                               | Description                            | Read Time |
+| ---------------------------------------------------------------------- | -------------------------------------- | --------- |
+| [operations-health-score.md](operations-health-score.md)               | Platform health scoring methodology    | 15 min    |
+| [operations-health-alerts.md](operations-health-alerts.md)             | Alerting thresholds and escalation     | 10 min    |
+| [operations-runbook-template.md](operations-runbook-template.md)       | Standard runbook template              | 10 min    |
+| [operations-drill-checklist.md](operations-drill-checklist.md)         | Operational drill checklists           | 10 min    |
+| [operations-risk-monitoring.md](operations-risk-monitoring.md)         | Risk monitoring and mitigation         | 15 min    |
+| [operations-incident-escalation.md](operations-incident-escalation.md) | Incident escalation procedures         | 10 min    |
+| [operations-flow-control.md](operations-flow-control.md)               | Flow control and backpressure handling | 15 min    |
+| [operations-metric-definitions.md](operations-metric-definitions.md)   | Standard operational metrics           | Reference |
 
 ---
 
@@ -59,38 +61,38 @@ operational excellence and rapid incident resolution.
 
 ### For SRE Teams
 
-1. Set up health scoring: [health_score.md](health_score.md)
-1. Configure alerts: [health_alerts.md](health_alerts.md)
-1. Create runbooks: [runbook_template.md](runbook_template.md)
+1. Set up health scoring: [operations-health-score.md](operations-health-score.md)
+1. Configure alerts: [operations-health-alerts.md](operations-health-alerts.md)
+1. Create runbooks: [operations-runbook-template.md](operations-runbook-template.md)
 
 ### For On-Call Engineers
 
-1. Review incident procedures: [incident_escalation.md](incident_escalation.md)
-1. Practice with drills: [drill_checklist.md](drill_checklist.md)
-1. Monitor risks: [risk_monitoring.md](risk_monitoring.md)
+1. Review incident procedures: [operations-incident-escalation.md](operations-incident-escalation.md)
+1. Practice with drills: [operations-drill-checklist.md](operations-drill-checklist.md)
+1. Monitor risks: [operations-risk-monitoring.md](operations-risk-monitoring.md)
 
 ### For Operations Managers
 
-1. Define metrics: [metric_definitions.md](metric_definitions.md)
-1. Implement flow control: [flow_control.md](flow_control.md)
+1. Define metrics: [operations-metric-definitions.md](operations-metric-definitions.md)
+1. Implement flow control: [operations-flow-control.md](operations-flow-control.md)
 1. Review operational readiness
 
 ---
 
 ## Related Sections
 
-- **Quality**: [Quality](../02_quality/README.md) - Quality monitoring
-- **SLA**: [SLA](../06_sla/README.md) - SLA definitions and tracking
-- **Observability**: [Observability](../09_observability/README.md) - Monitoring infrastructure
-- **Advanced**: [Advanced](../10_advanced/README.md) - Incident response playbooks
+- **Quality**: [Quality](quality-readme.md) - Quality monitoring
+- **SLA**: [SLA](sla-readme.md) - SLA definitions and tracking
+- **Observability**: [Observability](observability-readme.md) - Monitoring infrastructure
+- **Advanced**: [Advanced](advanced-readme-alt.md) - Incident response playbooks
 
 ---
 
 ## Navigation
 
-- [← Back to Governance](../README.md)
-- [→ Next: Release Management](../04_release/README.md)
-- [↑ Research Index](../../../README.md)
+- [← Back to Governance](README.md)
+- [→ Next: Release Management](release-readme.md)
+- [↑ Research Index](../../README.md)
 
 ---
 
@@ -102,11 +104,11 @@ operational excellence and rapid incident resolution.
 
 **Navigation**:
 
-- [drill_checklist](drill_checklist.md)
-- [flow_control](flow_control.md)
-- [health_alerts](health_alerts.md)
-- [health_score](health_score.md)
-- [incident_escalation](incident_escalation.md)
-- [metric_definitions](metric_definitions.md)
-- [risk_monitoring](risk_monitoring.md)
-- [runbook_template](runbook_template.md)
+- [drill_checklist](operations-drill-checklist.md)
+- [flow_control](operations-flow-control.md)
+- [health_alerts](operations-health-alerts.md)
+- [health_score](operations-health-score.md)
+- [incident_escalation](operations-incident-escalation.md)
+- [metric_definitions](operations-metric-definitions.md)
+- [risk_monitoring](operations-risk-monitoring.md)
+- [runbook_template](operations-runbook-template.md)

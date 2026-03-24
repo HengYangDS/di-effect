@@ -1,5 +1,7 @@
 # MCP Profile Reference
 
+---
+
 ## Profile Mapping
 
 | Profile               | Intended use                                     |

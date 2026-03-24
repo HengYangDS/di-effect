@@ -2,6 +2,8 @@
 
 Async utilities for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_async.concurrency`

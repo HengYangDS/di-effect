@@ -1,9 +1,13 @@
 # Proposal: Optimize hook batching and artifact path defaults
 
+---
+
 ## Why
 
 Reduce local hook latency without weakening coverage, and replace hard-coded artifact paths in
 autonomy/opportunity workflows with shared defaults plus an explicit policy gate.
+
+---
 
 ## What Changes
 
@@ -31,6 +35,8 @@ Out of scope:
 - Relaxing policy gates or skipping required spec deltas.
 - Reworking the Docker gate architecture itself.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -47,6 +53,8 @@ Out of scope:
   - `var/artifacts/...`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

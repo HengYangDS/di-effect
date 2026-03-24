@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Skill Opportunity Intelligence And Unattended Gating
 
+---
+
 ## Summary
 
 - Expanded opportunity discovery with semantic event parsing, blocked-status friction signals, and

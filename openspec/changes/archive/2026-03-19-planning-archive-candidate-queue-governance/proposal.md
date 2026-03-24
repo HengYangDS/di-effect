@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning/02 archive-candidate queue
 
+---
+
 ## Summary
 
 - Add `docs/local-first-decoupling-blueprint/bp-015-p6-legacy-archive-candidate-queue.md`.

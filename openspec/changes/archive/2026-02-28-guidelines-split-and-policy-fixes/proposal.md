@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: modular guidelines and policy fixes
 
+---
+
 ## Summary
 
 - Split guidelines into a lightweight entrypoint with modular docs under `rules/guidelines/`.

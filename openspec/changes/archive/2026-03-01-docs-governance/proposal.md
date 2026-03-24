@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs governance updates (2026-03-01)
 
+---
+
 ## Summary
 
 - Enforce lychee as a mandatory external link check in doc checks.

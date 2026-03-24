@@ -1,7 +1,9 @@
-# P6 planning/02 归档候选队列与执行清单
+# P6 Archive Candidate Queue and Execution Checklist
 
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
+
+---
 
 ## 目标
 

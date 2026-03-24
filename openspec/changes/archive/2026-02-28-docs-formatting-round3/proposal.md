@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: remove MyST toctree and refresh notebook issue link
 
+---
+
 ## Summary
 
 - Remove MyST toctree directive from [rules/guidelines.md](../../../../rules/guidelines.md) and

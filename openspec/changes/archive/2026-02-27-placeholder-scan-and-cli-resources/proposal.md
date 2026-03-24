@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Placeholder Scan and CLI Resource Tests
 
+---
+
 ## Summary
 
 - Moved ADR template under docs/ssot/adr/templates and updated references.

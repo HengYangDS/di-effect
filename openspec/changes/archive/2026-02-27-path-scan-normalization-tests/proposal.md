@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Path Scan Normalization Tests
 
+---
+
 ## Summary
 
 - Added unit coverage for path scan normalization and glob expansion helpers.

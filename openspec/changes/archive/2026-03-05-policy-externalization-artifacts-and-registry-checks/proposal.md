@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Externalization for Artifacts and Registry Checks
 
+---
+
 ## Summary
 
 - Externalized additional repository check defaults into TOML policy files under `.config/tooling/repo/`.

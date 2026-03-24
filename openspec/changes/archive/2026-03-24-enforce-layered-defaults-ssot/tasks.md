@@ -1,10 +1,14 @@
 # Tasks: Enforce layered defaults SSOT
 
+---
+
 ## Status
 
 - State: archived
 - Progress: 5/5 completed
 - Last Updated: 2026-03-24
+
+---
 
 ## Completed Work
 

@@ -1,8 +1,12 @@
 # Proposal: Fix Pydoclint Docstring Compliance
 
+---
+
 ## Why
 
 Align helper-function docstrings with repository pydoclint rules so full policy can pass without baseline drift.
+
+---
 
 ## What Changes
 
@@ -18,6 +22,8 @@ Out of scope:
 - Public API changes.
 - Additional refactors beyond docstring shape compliance.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -27,6 +33,8 @@ Out of scope:
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

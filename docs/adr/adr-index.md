@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: This document
 
+---
+
 ## Purpose
 
 This file is the SSOT for ADR reading order and dependency navigation. It does not renumber ADRs or

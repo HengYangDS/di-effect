@@ -1,8 +1,12 @@
 # Proposal: Add Temporal runtime poller probe options
 
+---
+
 ## Why
 
 Expose Temporal address/task-queue probe controls in runtime doctor so deployments can enforce poller readiness thresholds.
+
+---
 
 ## What Changes
 
@@ -20,6 +24,8 @@ Out of scope:
 - Schedule definition changes.
 - Docker compose topology changes.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -29,6 +35,8 @@ Out of scope:
   - `tests/unit/scripts/test_manage_temporal_runtime.py`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

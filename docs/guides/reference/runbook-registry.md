@@ -60,9 +60,12 @@ and assumption schema.
 | `python -m scripts.checks.check_doc_native_markdown`                 | Fail if Sphinx/MyST-only syntax appears in Markdown.                                        | `scripts/checks/check_doc_native_markdown.py`                             |
 | `python -m scripts.checks.check_doc_orphan`                          | Check for orphan markdown files not registered in the DocOS registry.                       | `scripts/checks/check_doc_orphan.py`                                      |
 | `python -m scripts.checks.check_doc_registry`                        | Validate REGISTRY coverage and consistency.                                                 | `scripts/checks/check_doc_registry.py`                                    |
+| `python -m scripts.checks.check_doc_registry_v2`                     | Check that every registry entry has v2 schema fields.                                       | `scripts/checks/check_doc_registry_v2.py`                                 |
+| `python -m scripts.checks.check_doc_sidecars`                        | Validate that registered machine documents have sidecar metadata files.                     | `scripts/checks/check_doc_sidecars.py`                                    |
 | `python -m scripts.checks.check_doc_uniqueness`                      | Detect duplicate or near-duplicate markdown documents.                                      | `scripts/checks/check_doc_uniqueness.py`                                  |
 | `python -m scripts.checks.check_format_template_schema`              | Validate format template TOML files against the template schema.                            | `scripts/checks/check_format_template_schema.py`                          |
 | `python -m scripts.checks.check_guidelines_links`                    | Flag unlinked rules/guidelines\*.md references outside docs/.                               | `scripts/checks/check_guidelines_links.py`                                |
+| `python -m scripts.checks.check_machine_doc_schema`                  | Validate machine documents against their JSON Schemas.                                      | `scripts/checks/check_machine_doc_schema.py`                              |
 | `python -m scripts.checks.check_markdown_format`                     | Validate common Markdown formatting pitfalls.                                               | `scripts/checks/check_markdown_format.py`                                 |
 | `python -m scripts.checks.check_markdown_format_idempotence`         | Ensure markdown formatting is idempotent under the canonical formatter.                     | `scripts/checks/check_markdown_format_idempotence.py`                     |
 | `python -m scripts.checks.check_markdown_line_breaks`                | Fail if disallowed Markdown line-breaks or metadata formatting are used.                    | `scripts/checks/check_markdown_line_breaks.py`                            |
@@ -80,6 +83,7 @@ and assumption schema.
 | `python -m scripts.checks.check_pyproject_layout`                    | Check pyproject.toml layout against the SSOT formatter.                                     | `scripts/checks/check_pyproject_layout.py`                                |
 | `python -m scripts.checks.check_quality_tooling_inventory`           | Validate quality tooling inventory coverage and thresholds.                                 | `scripts/checks/check_quality_tooling_inventory.py`                       |
 | `python -m scripts.checks.check_ssot_metadata`                       | Validate SSOT metadata blocks include required fields.                                      | `scripts/checks/check_ssot_metadata.py`                                   |
+| `python -m scripts.checks.check_stable_path_integrity`               | Check that every declared stable path exists on the file system.                            | `scripts/checks/check_stable_path_integrity.py`                           |
 | `python -m scripts.checks.check_superseded_adr_refs`                 | Fail if superseded ADRs are referenced without annotation.                                  | `scripts/checks/check_superseded_adr_refs.py`                             |
 | `python -m scripts.checks.check_ty_baseline`                         | Check ty baseline integrity and non-regression policy.                                      | `scripts/checks/check_ty_baseline.py`                                     |
 | `python -m scripts.checks.check_typevar_imports`                     | Lint script to ensure canonical TypeVars are imported from types.py.                        | `scripts/checks/check_typevar_imports.py`                                 |
@@ -87,8 +91,13 @@ and assumption schema.
 | `python -m scripts.checks.check_visibility_paths`                    | Fail when package imports reach into other packages' private modules.                       | `scripts/checks/check_visibility_paths.py`                                |
 | `python -m scripts.checks.check_work_tracking_control_plane_lock`    | Validate single-master work-tracking control-plane lock semantics.                          | `scripts/checks/check_work_tracking_control_plane_lock.py`                |
 | `python -m scripts.checks.validate_policy_registry`                  | Validate the policy registry TOML.                                                          | `scripts/checks/validate_policy_registry.py`                              |
+| `python -m scripts.docs.check_doc_impact`                            | Check that OpenSpec changes with affected_doc_ids have updated docs.                        | `scripts/docs/check_doc_impact.py`                                        |
+| `python -m scripts.docs.generate_deprecated_proposals`               | Generate archive proposals for long-deprecated documents.                                   | `scripts/docs/generate_deprecated_proposals.py`                           |
 | `python -m scripts.docs.generate_docos_artifacts`                    | Generate DocOS machine artifacts for the repository.                                        | `scripts/docs/generate_docos_artifacts.py`                                |
+| `python -m scripts.docs.generate_health_report`                      | Generate DocOS quarterly health report.                                                     | `scripts/docs/generate_health_report.py`                                  |
 | `python -m scripts.docs.generate_ssot_views`                         | Sync SSOT control-plane registry from markdown/filesystem sources.                          | `scripts/docs/generate_ssot_views.py`                                     |
+| `python -m scripts.docs.generate_stale_report`                       | Generate a stale document report based on ownership review cadence.                         | `scripts/docs/generate_stale_report.py`                                   |
+| `python -m scripts.docs.generate_toctree`                            | Generate catalog-driven toctree for Sphinx portal navigation.                               | `scripts/docs/generate_toctree.py`                                        |
 | `python -m scripts.docs.new_doc`                                     | Create and register a new SSOT document via control-plane scaffolding.                      | `scripts/docs/new_doc.py`                                                 |
 | `python -m scripts.env.bootstrap_env`                                | Print environment bootstrap commands for common tooling.                                    | `scripts/env/bootstrap_env.py`                                            |
 | `python -m scripts.generate.generate_completions`                    | Generate shell completion scripts for repo CLI apps.                                        | `scripts/generate/generate_completions.py`                                |
@@ -144,6 +153,7 @@ and assumption schema.
 | `python -m scripts.maintenance.normalize_mermaid_spacing`            | Normalize Mermaid flowchart spacing overrides in Markdown files.                            | `scripts/maintenance/normalize_mermaid_spacing.py`                        |
 | `python -m scripts.maintenance.normalize_module_layout`              | Normalize module layout section ordering and divider spacing.                               | `scripts/maintenance/normalize_module_layout.py`                          |
 | `python -m scripts.maintenance.normalize_openspec_archive_layout`    | Normalize legacy OpenSpec archive notes into canonical archive directories.                 | `scripts/maintenance/normalize_openspec_archive_layout.py`                |
+| `python -m scripts.maintenance.normalize_research_legacy_links`      | Normalize legacy documentation links to the current semantic file layout.                   | `scripts/maintenance/normalize_research_legacy_links.py`                  |
 | `python -m scripts.maintenance.normalize_tools_state`                | Normalize tool state from tools/ into var/tools.                                            | `scripts/maintenance/normalize_tools_state.py`                            |
 | `python -m scripts.maintenance.normalize_var_layout`                 | Normalize var/ layout into canonical subdirectories.                                        | `scripts/maintenance/normalize_var_layout.py`                             |
 | `python -m scripts.maintenance.plan_ty_debt_waves`                   | Generate ty baseline remediation wave plans.                                                | `scripts/maintenance/plan_ty_debt_waves.py`                               |
@@ -273,7 +283,7 @@ Use these focused runbooks for exact commands by workflow.
   and dependency/tooling sync tasks.
 - [Runbook: justfile + CI](#runbook-justfile--ci): justfile shortcuts, packaging,
   and CI Docker equivalents.
-- [Runbook: Governance Rollout + Closure](#runbook-governance-rollout--closure): phased
+- [Runbook: Governance Rollout + Closure](#runbook-governance-rollout-closure): phased
   rollout execution, evidence requirements, and hard no-residual closure gate.
 
 ---
@@ -851,7 +861,7 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
 
 ---
 
-## Runbook: Governance Rollout + Closure
+## Runbook Governance Rollout Closure
 
 - **Status**: Active
 - **Last Updated**: 2026-03-06

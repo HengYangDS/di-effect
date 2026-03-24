@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Shim Signal False-Positive Guard
 
+---
+
 ## Summary
 
 - Hardened refactor-opportunity structural profiling to detect module-level

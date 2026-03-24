@@ -7,22 +7,28 @@ Compilation optimization and caching, constructor injection, Lazy[T], lifecycle 
 
 ---
 
-# 04 Compilation Optimization and Caching
+## 04 Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
 - **Previous**: [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)
 - **Next**: [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics)
 - **Reading Time**: 20 minutes
 
+---
+
 ## This Document Covers
 
 - Section 1. Progressive compilation
 - Section 2. Global cache
 
+---
+
 ## Target Audience
 
 Developers focused on performance optimization who want to understand compilation and caching
 strategies.
+
+---
 
 ## Prerequisites
 
@@ -31,6 +37,8 @@ strategies.
 - Understand DI injector basics
 
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
+
+---
 
 ## Document Notes
 
@@ -41,6 +49,8 @@ features are ADR-driven.
 
 - ADR-013: Progressive Execution Plan Compilation
 - ADR-016: Cross-Injector Global Cache Strategy
+
+---
 
 ## Progressive compilation
 
@@ -56,8 +66,10 @@ features are ADR-driven.
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 
+
 def handler(user_id: int) -> Result[Exception, int]:
     return Result.success(user_id)
+
 
 injector = Injector()
 
@@ -82,28 +94,28 @@ for i in range(1000):
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
- subgraph P1["First call"]
+ subgraph FirstCall["First call"]
  direction TB
  S1["Analyze deps"]
  S2["Record profiling"]
  S3["Normal execution"]
  S1 --> S2 --> S3
  end
- subgraph P2["Second call"]
+ subgraph SecondCall["Second call"]
  direction TB
  C1["Check counter"]
  C2["Threshold reached"]
  C3["Generate Plan"]
  C1 --> C2 --> C3
  end
- subgraph P3["P3"]
+ subgraph CompiledPath["Compiled path"]
  direction TB
  F1["Validate version"]
  F2["Use compiled plan"]
  F3["Fast path (target)"]
  F1 --> F2 --> F3
  end
- P1 --> P2 --> P3
+ FirstCall --> SecondCall --> CompiledPath
  classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
  classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
  classDef layer3 fill:#e8eaf6,stroke:#5c6bc0,stroke-width:2px,color:#212121
@@ -130,6 +142,7 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
+
 def _comp_key(
     computation: Computation,
     *,
@@ -145,6 +158,7 @@ def _comp_key(
         graph_token,
         graph_version,
     )
+
 
 @frozen(slots=True)
 class ExecutionPlan:
@@ -198,6 +212,7 @@ class ExecutionPlan:
             )
         return self.computation.effect.run(resolved)
 
+
 @frozen(slots=True)
 class PlanDependency:
     name: str
@@ -206,10 +221,12 @@ class PlanDependency:
     reg: Optional[Registration]
     is_lazy: bool = False
 
+
 @frozen(slots=True)
 class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
+
 
 class Injector:
     """Default injector with built-in progressive compilation."""
@@ -277,11 +294,13 @@ class Injector:
 
 ### Progressive compilation performance comparison
 
-| Phase                    | Time per call              | Target                            |
-| ------------------------ | -------------------------- | --------------------------------- |
-| Not compiled (1-2 calls) | Baseline                   | Baseline                          |
+| Phase                    | Time per call              | Target                         |
+| ------------------------ | -------------------------- | ------------------------------ |
+| Not compiled (1-2 calls) | Baseline                   | Baseline                       |
 | Compiled (3+ calls)      | Faster                     | See`guides/perf/benchmarks.md` |
-| Overhead saved           | Depends on dependency size | -                                 |
+| Overhead saved           | Depends on dependency size | -                              |
+
+---
 
 ## Global cache
 
@@ -302,13 +321,16 @@ class Injector:
 # Scenario: expensive external call
 import requests
 
+
 class Weather(dict):
     pass
+
 
 class WeatherService:
     def get_weather(self, city: str) -> Weather:
         # Slow and costly API call every time
         return requests.get(f"https://api.weather.com/{city}").json()
+
 
 # Solution: GlobalCache (shared across injectors)
 ```
@@ -364,6 +386,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
+
 @frozen(slots=True)
 class DIConfig:
     """DI configuration."""
@@ -371,6 +394,7 @@ class DIConfig:
     use_global_cache: bool = False
     cache_ttl: int = 3600
     cache_maxsize: int = 128
+
 
 class CachingInjector(Injector):
     """Injector with GlobalCache support."""
@@ -415,6 +439,8 @@ class CachingInjector(Injector):
 | Cache miss | Baseline  | 0%                  |
 | Cache hit  | Near O(1) | Depends on I/O cost |
 
+---
+
 ## Performance optimization summary
 
 > **Section Goal**: Summarize compilation and caching optimizations.
@@ -450,6 +476,8 @@ descriptive only.
 | Multi-threaded | `ThreadSafeInjector()`        | Thread safety            |
 | Async          | `AsyncInjector()`             | Concurrency optimization |
 
+---
+
 ## Next Steps
 
 Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
@@ -468,6 +496,8 @@ Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 
 - **Maintenance**: Active Development
 
+---
+
 ## 04 This Document Covers
 
 - Section 3. Constructor injection
@@ -479,6 +509,8 @@ Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 - Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
 
 - Sections 7-9. Completeness checks and health monitoring
+
+---
 
 ## 04 Constructor injection
 
@@ -493,19 +525,24 @@ Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 ## Manual registration example
 from di_effect_core.injector.core import Injector
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
+
 
 ## Problem: manual registration is verbose
 class UserService:
     def __init__(self, db: Databasee, cache: Cache) -> None:
         self.db = db
         self.cache = cache
+
 
 ## Manual wiring
 injector.register(
@@ -577,6 +614,7 @@ from typing import Callable, Type, get_type_hints, Any
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
+
 class Injector:
     def register(
         self,
@@ -629,14 +667,18 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
+
 class Databasee:
     pass
+
 
 class Cache:
     pass
 
+
 injector = Injector()
 di = di.use(injector)
+
 
 @di.register
 class UserService:
@@ -644,9 +686,12 @@ class UserService:
         self.db = db
         self.cache = cache
 
+
 ## Use
 user_service = injector.resolve(UserService)  # db and cache injected automatically
 ```
+
+---
 
 ## 04 Lazy[T] cycle handling
 
@@ -665,6 +710,7 @@ from di_effect_core.markers.injection import Inject
 injector = Injector()
 di = di.use(injector)
 
+
 @di.register
 class UserService:
     def __init__(
@@ -672,10 +718,12 @@ class UserService:
     ) -> None:  # depends on Order
         self.order_service = order_service
 
+
 @di.register
 class OrderService:
     def __init__(self, user_service: Inject[UserService]) -> None:  # depends on User
         self.user_service = user_service
+
 
 ## Resolution fails
 injector.resolve(UserService)
@@ -687,27 +735,27 @@ injector.resolve(UserService)
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
- subgraph P1["Initialization"]
+ subgraph Init["Initialization"]
  direction TB
  I1["UserSvc.__init__"]
  I2["Needs Lazy[Order]"]
  I3["Create Lazy proxy"]
  I1 --> I2 --> I3
  end
- subgraph P2["P2"]
+ subgraph Deferred["Deferred resolve"]
  direction TB
  D1["First .get()"]
  D2["Trigger resolver"]
  D3["Resolve OrderSvc"]
  D1 --> D2 --> D3
  end
- subgraph P3["Results"]
+ subgraph Outcome["Results"]
  direction TB
  R1["No cycles"]
  R2["On-demand loading"]
  R3["Transparent proxy"]
  end
- P1 --> P2 --> P3
+ FirstCall --> SecondCall --> CompiledPath
  classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
  classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
  classDef layer3 fill:#e8eaf6,stroke:#5c6bc0,stroke-width:2px,color:#212121
@@ -734,6 +782,7 @@ from typing import Callable, Generic, Optional, Type, TypeVar, Any
 from lazy_object_proxy import Proxy
 
 T = TypeVar("T")
+
 
 class Lazy(Generic[T]):
     """Deferred dependency proxy."""
@@ -768,6 +817,7 @@ from di_effect_core.markers.injection import Inject
 
 injector = Injector()
 
+
 class UserService:
     def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
         self.order_service = order_service
@@ -775,15 +825,19 @@ class UserService:
     def get_orders(self, user_id: int) -> Any:
         return self.order_service.get().find_by_user(user_id)
 
+
 class OrderService:
     def __init__(self, user_service: Inject[UserService]) -> None:
         self.user_service = user_service
+
 
 ## Cycle detection
 cycles = injector.dependency_graph.detect_cycles()
 ## Caller decides how to emit diagnostics; keep core side-effect free.
 ## Example: cycles == []
 ```
+
+---
 
 ## 04 Lifecycle protocol
 
@@ -843,6 +897,7 @@ flowchart LR
 
 from typing_extensions import Protocol
 
+
 class Lifecycle(Protocol):
     """Lifecycle protocol.
 
@@ -872,6 +927,7 @@ from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.registry.scope import Scope
 
 T = TypeVar("T")
+
 
 class Injector:
     def resolve(self, dep_type: Type[T]) -> T:
@@ -908,6 +964,7 @@ from di_effect_core.injector.core import Injector
 
 injector = Injector()
 
+
 class Connection:
     def __init__(self, connection_string: str) -> None:
         self.connection_string = connection_string
@@ -916,8 +973,10 @@ class Connection:
     def close(self) -> None:
         self.closed = True
 
+
 def create_connection(connection_string: str) -> Connection:
     return Connection(connection_string)
+
 
 class Databasee:
     """Databasee connection with lifecycle hooks."""
@@ -935,11 +994,14 @@ class Databasee:
         if self.conn:
             self.conn.close()
 
+
 ## Lifecycle hooks are called automatically
 
 db = injector.resolve(Databasee)  # triggers __post_init__
 injector.shutdown()  # triggers __pre_destroy__
 ```
+
+---
 
 ## 04 Enhanced error diagnostics
 
@@ -1005,8 +1067,10 @@ flowchart LR
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.core import Injector
 
+
 class Database:
     pass
+
 
 injector = Injector()
 
@@ -1083,6 +1147,8 @@ plan_snapshot = injector.plan_cache_snapshot()
 - `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
 - `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
+---
+
 ## 04 Completeness checks
 
 > **Section Goal**: Confirm all advanced features are implemented and tested.
@@ -1106,6 +1172,8 @@ plan_snapshot = injector.plan_cache_snapshot()
 | `test_constructor.py`  | decorator, signature preservation             |
 | `test_lazy.py`         | cycles, transparent proxy                     |
 | `test_lifecycle.py`    | hook calls, exception handling                |
+
+---
 
 ## 04 Health checks - Runtime tiers
 
@@ -1162,6 +1230,7 @@ flowchart LR
 
 from typing import Any, Dict
 
+
 class HealthCheck:
     """DI injector health check."""
 
@@ -1192,6 +1261,8 @@ class HealthCheck:
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |
 
+---
+
 ## 04 Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
@@ -1207,7 +1278,7 @@ This document is split into focused sections:
 - Target Audience
 - Prerequisites
 - Constructor injection
-- [Lazy[T] cycle handling](02_LIFECYCLE_DIAGNOSTICS/05_4_LAZY_T_CYCLE_HANDLING.md)
+- Lazy[T] cycle handling (see section below)
 - Lifecycle protocol
 - Enhanced error diagnostics (see section below)
 - Completeness checks

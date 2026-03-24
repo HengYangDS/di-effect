@@ -1,5 +1,7 @@
 # OpenSpec Workflow Reference
 
+---
+
 ## Canonical Surfaces
 
 - Live current truth: `openspec/specs/<capability>/spec.md`

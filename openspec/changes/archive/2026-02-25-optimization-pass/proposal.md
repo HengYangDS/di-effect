@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Optimization Pass (Policy + SQL Builder Coverage)
 
+---
+
 ## Summary
 
 - Defaulted policy docs/mypy checks to changed-only (non-scheduled runs) with explicit overrides.

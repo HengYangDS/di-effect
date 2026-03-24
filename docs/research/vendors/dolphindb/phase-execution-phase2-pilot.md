@@ -31,8 +31,8 @@ Gate:
 
 - L1/L2 targets met, availability and recovery drills pass
 - governance and audit checks complete (per GOV-04.07 in
-  `../../../platform/governance/04_release/release_acceptance.md`, GOV-06.07 in
-  `../../../platform/governance/06_sla/sla_baselines.md`)
+  `../../platform/governance/release-release-acceptance.md`, GOV-06.07 in
+  `../../platform/governance/sla-sla-baselines.md`)
 
 Timebox:
 

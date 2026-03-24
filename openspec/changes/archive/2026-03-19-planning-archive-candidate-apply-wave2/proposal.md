@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning archive-candidate apply wave-2
 
+---
+
 ## Summary
 
 - Move full historical content for `07-enterprise-agentic-master-execution-plan.md` into archive path:

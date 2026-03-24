@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Normalize Governance Example Imports
 
+---
+
 ## Summary
 
 Normalize import ordering and remove unused typing imports in governance example helpers.

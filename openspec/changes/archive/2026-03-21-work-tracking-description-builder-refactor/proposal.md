@@ -13,6 +13,8 @@ ssot_refs:
 
 # Work-Tracking Description Builder Refactor
 
+---
+
 ## Summary
 
 Extracted a shared `_build_work_item_description` helper and switched provider-specific wrappers

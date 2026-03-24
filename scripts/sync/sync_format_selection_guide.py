@@ -38,6 +38,11 @@ ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False
 
 FILE_METADATA: Dict[str, Tuple[str, str]] = {
+    'docs/_meta/agent_manifest.json': (
+        'Generated',
+        'DocOS stable-path and machine-doc manifest export.',
+    ),
+    'docs/_meta/catalog.json': ('Generated', 'DocOS registry and collection catalog export.'),
     '.config/tooling/agents/team/role-matrix.template.json': (
         'Tool-bound',
         'Agent team role matrix template.',

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Gate Clearance Sweep
 
+---
+
 ## Summary
 
 - Cleared repository-wide Ruff lint debt that blocked `run_policy --mode full`.

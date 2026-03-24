@@ -12,6 +12,7 @@ Boundary: Does not execute CLI commands directly.
 import importlib
 import importlib.util
 import re
+import sys
 from pathlib import Path
 from typing import Any
 from typing import Dict
@@ -98,6 +99,9 @@ def load_script_app(path: Path) -> object:
     if spec is None or spec.loader is None:
         raise ValueError(f'Unable to load script: {path}')
     module = importlib.util.module_from_spec(spec)
+    # Dataclass/type-introspection during import expects the module to be
+    # visible in sys.modules while decorators execute.
+    sys.modules[module_name] = module
     spec.loader.exec_module(module)
     app = getattr(module, 'app', None)
     if app is None:
@@ -105,11 +109,11 @@ def load_script_app(path: Path) -> object:
     return app
 
 
-def select_command(app: object, command_name: Optional[str]) -> object:
+def select_command(app: Any, command_name: Optional[str]) -> object:
     """Select a Typer command from an app.
 
     Args:
-        app (object): Typer application object.
+        app (Any): Typer application object.
         command_name (Optional[str]): Optional command name to select.
 
     Returns:

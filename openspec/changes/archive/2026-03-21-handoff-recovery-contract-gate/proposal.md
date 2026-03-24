@@ -14,6 +14,8 @@ ssot_refs:
 
 # Handoff Recovery Contract Gate
 
+---
+
 ## Summary
 
 Added a dedicated handoff recovery contract flow with one generator and one checker, and wired both into `run_policy`.

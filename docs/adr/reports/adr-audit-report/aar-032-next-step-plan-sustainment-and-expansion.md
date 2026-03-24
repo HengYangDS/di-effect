@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
+---
+
 ## Phase 0: SSOT continuity
 
 - Snapshot ADR set before further edits.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 MCP pkgdata Access Helper
 
+---
+
 ## Summary
 
 - Extracted duplicated MCP package-data loading logic into

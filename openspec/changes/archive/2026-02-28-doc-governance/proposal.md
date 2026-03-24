@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: governance policy, auto blocks, and freshness gate
 
+---
+
 ## Summary
 
 - Add governance config (.config/tooling/docs/governance.toml) and freshness checks.

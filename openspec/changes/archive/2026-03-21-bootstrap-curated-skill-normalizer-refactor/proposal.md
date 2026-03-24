@@ -13,6 +13,8 @@ ssot_refs:
 
 # Bootstrap Curated Skill Normalizer Refactor
 
+---
+
 ## Summary
 
 Added `_normalize_skill_name_rows` and reused it for both curated-skill file loading and CSV

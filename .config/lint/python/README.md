@@ -2,6 +2,8 @@
 
 Configs for Python-focused linting and architecture checks.
 
+---
+
 ## Role
 
 - **Role**: Source configuration (curated inputs).

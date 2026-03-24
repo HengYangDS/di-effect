@@ -12,6 +12,8 @@ ssot_refs: []
 
 # GitLab Compatibility Profile Retirement
 
+---
+
 ## Summary
 
 - Kept `agentic-team-gitlab` as the only supported GitLab profile path.

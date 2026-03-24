@@ -28,5 +28,5 @@ State model:
 Notes:
 
 - Each degradation emits audit events with start/end times.
-- Align with runbook thresholds per GOV-03.02 in `runbook_template.md` and SLA baselines per
-  GOV-06.07 in `../06_sla/sla_baselines.md`.
+- Align with runbook thresholds per GOV-03.02 in `operations-runbook-template.md` and SLA baselines per
+  GOV-06.07 in `sla-sla-baselines.md`.

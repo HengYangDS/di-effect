@@ -1,0 +1,6 @@
+# Sidecar metadata for py36_compat.toml
+owner = "architecture-committee"
+description = "Python 3.6 compatibility check policy."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

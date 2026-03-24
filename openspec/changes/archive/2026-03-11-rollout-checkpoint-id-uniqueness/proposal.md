@@ -14,6 +14,8 @@ ssot_refs:
 
 # Rollout Checkpoint ID Uniqueness
 
+---
+
 ## Summary
 
 Make default checkpoint and handoff artifact ids stage-aware so multi-stage capture in the same

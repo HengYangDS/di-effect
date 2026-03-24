@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Add Root-Level Skills And MCP Skills Wiring
 
+---
+
 ## Summary
 
 - Added four project-local skills under `skills/` with reusable workflows and references.

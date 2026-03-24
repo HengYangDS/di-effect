@@ -2,9 +2,11 @@
 
 Each change is a **folder** under `openspec/changes/`, not a flat file.
 
+---
+
 ## Folder Structure
 
-```
+```text
 openspec/changes/<slug>/
 ├── .openspec.yaml              # Change metadata (required)
 ├── proposal.md                 # Why and what (required)
@@ -15,16 +17,19 @@ openspec/changes/<slug>/
         └── spec.md             # ADDED / MODIFIED / REMOVED / RENAMED requirements
 ```
 
+---
+
 ## Completeness Requirements
 
 Every active change folder **must** contain at least:
 
 1. `.openspec.yaml` — change metadata (schema, created date)
-2. `proposal.md` — why, what changes, and impacted capabilities
-3. `tasks.md` — implementation checklist with checkboxes
-4. `specs/<capability>/spec.md` — at least one delta spec with requirement/scenario coverage
+1. `proposal.md` — why, what changes, and impacted capabilities
+1. `tasks.md` — implementation checklist with checkboxes
+1. `specs/<capability>/spec.md` — at least one delta spec with requirement/scenario coverage
 
 Additionally, `design.md` is **required** when the change involves:
+
 - Architecture or cross-package boundary changes
 - Control-plane or agent protocol changes
 - New machine-doc schemas or stable-path changes
@@ -35,6 +40,8 @@ changes because `openspec validate <slug>` and the local completeness gate both
 expect at least one delta.
 
 The `check_openspec_change_completeness` gate enforces these rules.
+
+---
 
 ## Change Metadata (.openspec.yaml)
 
@@ -48,6 +55,8 @@ created: 2026-03-21
 The `schema` field determines which artifact workflow applies. If omitted, the
 project default from `openspec/config.yaml` is used.
 
+---
+
 ## Creating a Change
 
 Use the official OpenSpec / Codex flow:
@@ -60,7 +69,7 @@ openspec instructions proposal --change <slug> --json
 
 Or use the generated Codex bridge after `openspec init --tools codex`:
 
-```
+```text
 /opsx:propose <slug>
 /opsx:apply <slug>
 /opsx:archive <slug>
@@ -72,14 +81,19 @@ flow, the local generated `.codex/skills/openspec-*` bridge, the tracked
 `skills/di-effect-openspec-workflow/` guidance, or manual authoring from this
 template set.
 
+---
+
 ## Project Configuration
 
 The project uses `openspec/config.yaml` to set defaults:
+
 - **Default schema**: `spec-driven` (no need for `--schema` on every command)
 - **Context**: Project-specific context injected into all AI prompts
 - **Rules**: Per-artifact rules
 
 See `openspec/config.yaml` for current settings.
+
+---
 
 ## proposal.md Template
 
@@ -111,6 +125,8 @@ Out of scope:
   - <item>
 ```
 
+---
+
 ## tasks.md Pattern
 
 The status block is for humans. The checkbox list is the machine-readable progress
@@ -120,6 +136,8 @@ surface used by `openspec list`.
 - Keep implementation work as checkbox items.
 - If proposal/spec/design scaffolding is already complete, record that in a leading
   checked `Change Preparation` section instead of leaving CLI progress at `0/x`.
+
+---
 
 ## Delta Spec Template
 

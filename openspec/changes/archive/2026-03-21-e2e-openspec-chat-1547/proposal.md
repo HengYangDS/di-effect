@@ -1,13 +1,19 @@
 # Proposal
 
+---
+
 ## Why
 
 Demonstrate that AI Assistant can invoke OpenSpec commands through MCP chat interface.
+
+---
 
 ## What Changes
 
 - Add one demo change driven through chat-based MCP tool calls.
 - Add one minimal delta spec for MCP OpenSpec e2e validation.
+
+---
 
 ## Capabilities
 
@@ -18,6 +24,8 @@ Demonstrate that AI Assistant can invoke OpenSpec commands through MCP chat inte
 ### Modified Capabilities
 
 - None.
+
+---
 
 ## Impact
 

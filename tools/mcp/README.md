@@ -2,6 +2,8 @@
 
 Purpose: Local MCP servers for SSOT search, runbook lookup, and agent coordination.
 
+---
+
 ## Layout
 
 - Template config (placeholders for repo root + Python).

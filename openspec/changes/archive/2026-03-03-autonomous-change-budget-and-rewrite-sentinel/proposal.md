@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Autonomous Change Budget And Rewrite Sentinel
 
+---
+
 ## Summary
 
 - Added an opportunity-engine rewrite sentinel in collaboration hardening that

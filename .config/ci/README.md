@@ -4,6 +4,8 @@ CI templates for policy, tests, and compatibility gates. The repository keeps th
 artifacts and defaults to local CI execution (`just ci`, or
 `python -m scripts.run.run_ci_pipeline --mode full` when task runners are unavailable).
 
+---
+
 ## Role
 
 - **Role**: Source templates (curated).

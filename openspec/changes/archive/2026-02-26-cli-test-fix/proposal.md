@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CLI Test and Script Guard Fixes
 
+---
+
 ## Summary
 
 - Added a CLI format command test for no-repo-root default handling.

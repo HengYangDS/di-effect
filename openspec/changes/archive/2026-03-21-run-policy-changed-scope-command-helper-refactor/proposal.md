@@ -13,6 +13,8 @@ ssot_refs:
 
 # Run Policy Changed Scope Command Helper Refactor
 
+---
+
 ## Summary
 
 Extracted shared helper functions in `run_policy.py` for `--changed-only` plus `--base/--head`

@@ -14,6 +14,8 @@ ssot_refs:
 
 # Test Metadata Step Semantics Split
 
+---
+
 ## Summary
 
 Moved step-level metadata semantics tests from `test_metadata.py` to

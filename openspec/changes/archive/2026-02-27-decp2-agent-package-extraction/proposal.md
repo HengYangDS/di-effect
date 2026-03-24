@@ -12,6 +12,8 @@ ssot_refs: []
 
 # DECP-2 Agent Package Extraction
 
+---
+
 ## Summary
 
 - Moved DECP-2 coordination core and command handlers into `di_effect_cli.agents`.

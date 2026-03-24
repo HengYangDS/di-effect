@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-05 Governance Runtime Rollout Hardening
 
+---
+
 ## Summary
 
 - Pushed existing governance externalization commit to remote branch.

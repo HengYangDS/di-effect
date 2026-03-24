@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Resource URI Migration (SQL/DolphinDB Scripts)
 
+---
+
 ## Summary
 
 - Remove deprecated SQL/DDB path metadata keys in favor of `resource.uri` + `resource.type`.

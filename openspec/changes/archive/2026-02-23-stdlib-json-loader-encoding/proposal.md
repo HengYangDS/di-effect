@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stdlib JSON Loader Encoding Update
 
+---
+
 ## Summary
 
 - updated JSON config loader to read UTF-8 with BOM when present

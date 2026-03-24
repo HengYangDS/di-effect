@@ -1,4 +1,6 @@
-﻿# Delta for Quality
+# Delta for Quality
+
+---
 
 ## ADDED Requirements
 

@@ -3,13 +3,13 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-17
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Put "current facts, target state, conflicting documents, and resolution actions" in the same table to avoid continued reliance on verbal clarification.
 
-______________________________________________________________________
+---
 
 ## Current Authoritative Set (W0)
 
@@ -27,7 +27,7 @@ Conflict resolution rules:
 1. If SSOT historical documents conflict with the above set, the above set takes precedence.
 1. Historical documents may be retained but must be explicitly marked `Deprecated` or `Historical`.
 
-______________________________________________________________________
+---
 
 ## Conflict Matrix (First Batch)
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 | `scripts/README.md`                                              | Key opportunity pipeline description directly bound to historical control-plane task model                                                     | Changed to provider-agnostic terminology with migration note                             | Completed |
 | `tools/README.md`                                                | `tools/agentic` described as the standard main path                                                                                            | Marked as legacy transitional component with target removal declaration                  | Completed |
 
-______________________________________________________________________
+---
 
 ## Terminology Mapping (Prevent Conflation)
 
@@ -54,7 +54,7 @@ ______________________________________________________________________
 | Mode-S                                          | Single worktree pseudo-multi-agents                                      | Must not claim "true parallel multi-worktree"                          |
 | Mode-P                                          | Multi-worktree true multi-agents                                         | Must not omit master controller gates and reconciliation               |
 
-______________________________________________________________________
+---
 
 ## Deletion Window (W0 Freeze)
 
@@ -66,7 +66,7 @@ Unified rules remain in effect:
 
 W0 output only performs "marking + pointing + boundary freeze"; no large-scale destructive deletions in this batch.
 
-______________________________________________________________________
+---
 
 ## W1 Relay Input
 
@@ -76,7 +76,7 @@ W1 (control-plane port abstraction) must directly consume the results of this do
 1. Adding new legacy control-plane direct lifecycle write paths is forbidden.
 1. New check items must be able to recognize "historical documents are allowed to exist but must not masquerade as current authority."
 
-______________________________________________________________________
+---
 
 ## W1 Quick Progress Status (2026-03-17)
 

@@ -2,6 +2,8 @@
 
 Web integration helpers for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_web.adapters`

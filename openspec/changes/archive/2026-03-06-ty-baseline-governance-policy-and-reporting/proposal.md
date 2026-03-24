@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-06 Ty Baseline Governance Policy and Reporting
 
+---
+
 ## Summary
 
 - Added strict governance checks for the tracked `ty` baseline artifact.

@@ -125,6 +125,24 @@ def test_load_script_app_returns_app(tmp_path):
     assert app.__class__.__name__ == 'Demo'
 
 
+def test_load_script_app_supports_dataclass_annotations(tmp_path):
+    script_path = tmp_path / 'dataclass_app.py'
+    _write_script(
+        script_path,
+        (
+            'from dataclasses import dataclass\n'
+            '\n'
+            '@dataclass(frozen=True)\n'
+            'class Demo:\n'
+            '    value: str\n'
+            '\n'
+            'app = Demo("ok")\n'
+        ),
+    )
+    app = scripts.load_script_app(script_path)
+    assert app.value == 'ok'
+
+
 def test_select_command_handles_groups():
     app = typer.Typer()
 

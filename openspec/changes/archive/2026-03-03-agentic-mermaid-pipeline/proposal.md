@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Add Agentic Mermaid Pipeline and CI Gate Wiring
 
+---
+
 ## Summary
 
 - Added `scripts.run.run_agentic_mermaid_pipeline` for end-to-end Mermaid optimization:

@@ -1,5 +1,7 @@
 # Data Ingestion Examples
 
+---
+
 ## Overview
 
 This directory demonstrates **data source integration patterns** for quantitative data platforms.

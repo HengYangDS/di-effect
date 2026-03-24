@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Full Policy Gate: Mypy Scope Default and Baseline Refresh
 
+---
+
 ## Summary
 
 - Updated `run_policy --mode full` default behavior to run `mypy` in changed-only scope unless

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Lint Coverage Expansion
 
+---
+
 ## Summary
 
 - Expand RUN-01 defaults so `full`/`scheduled` modes run repo-wide doc/code lint and mypy.

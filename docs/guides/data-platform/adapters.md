@@ -25,6 +25,8 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
+---
+
 ## Contents
 
 - **Status**: Active
@@ -47,6 +49,8 @@ For cross-links and navigation, use the section index above.
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
+
+---
 
 ## Triggers and Events
 
@@ -80,6 +84,8 @@ Notes:
 - `source` identifies the event system (dataset, kafka, http).
 - Keep `schedule` for cron-like triggers to preserve determinism.
 - Adapters map events to datasets, sensors, or automations.
+
+---
 
 ## Event Trigger Mapping - Adapters
 
@@ -169,6 +175,8 @@ Parity rules:
 - Adapter exports must preserve `inputs/outputs` and step ordering.
 - Retry and timeout defaults are adapter-owned, never implicit in core.
 
+---
+
 ## Adapter Contract and Mapping
 
 - **Status**: Active
@@ -213,6 +221,7 @@ Notes:
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
 
+---
 
 ## Adapter Manifest (Capability Declaration)
 
@@ -232,6 +241,7 @@ assert_manifest(adapter)
 **Capability keys** (non-exhaustive): `export`, `validate`, `policy.mapping`, `runtime.context`,
 `export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
 
+---
 
 ## IR-First Adapter Track (Planned)
 
@@ -309,6 +319,8 @@ Recommended keys by adapter:
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
 | DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
 
+---
+
 ## Local Run Parity
 
 - **Status**: Active
@@ -325,6 +337,7 @@ Key takeaways:
 - Canonical PipelineSpec and AdapterContext examples live in Canonical Examples (see
   [Canonical Examples](appendix.md#canonical-examples)).
 
+---
 
 ## Acceptance Gates - Executable Checklist
 
@@ -335,15 +348,16 @@ Notes:
 - Use [RUN-10](../reference/runbook-registry.md) with `--pytest-args -k <check>` for the
   examples below.
 
-| Gate                          | Evidence                                       | Minimal check (keyword)                           |
-| ----------------------------- | ---------------------------------------------- | ------------------------------------------------- |
-| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                            |
-| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                                 |
-| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                                  |
-| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`                   |
-| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                      |
+| Gate                          | Evidence                                       | Minimal check (keyword)                     |
+| ----------------------------- | ---------------------------------------------- | ------------------------------------------- |
+| Spec determinism              | Stable step/edge order across runs             | `pipeline_determinism`                      |
+| Export ordering               | Stable export identifiers + ordering           | `export_ordering`                           |
+| Adapter parity                | Local Injector vs adapter export equivalence   | `adapter_parity`                            |
+| Runtime context normalization | Canonical run_id/task_id/schedule_time/attempt | `runtime_context_normalization`             |
+| Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                |
 | Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/runbook-registry.md) |
 
+---
 
 ## Integration Acceptance (Minimum)
 
@@ -367,6 +381,7 @@ Notes:
   [Data Platform - Integration Recommendations](integration-recommendations.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
+---
 
 ## Integration Adapter Test Matrix (Minimum)
 
@@ -385,6 +400,7 @@ Notes:
 - Gates are minimal; tighten to org policy as needed.
 - Keep artifacts deterministic and stored in CI evidence.
 
+---
 
 ## CI Evidence Template
 
@@ -445,6 +461,8 @@ Notes:
 - Result objects are returned for full error visibility.
 - Data movement is external; inject data via overrides for local tests.
 
+---
+
 ## Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
 
 - **Status**: Active
@@ -452,6 +470,8 @@ Notes:
 - **Reference map**: [Data Platform - Orchestration Adapters](#data-platform---orchestration-adapters)
 
 > **Goal**: Show minimal optional hooks without coupling core.
+
+---
 
 ## Airflow 3 Notes
 
@@ -479,6 +499,8 @@ Notes:
 
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
+
+---
 
 ## Pipeline Validation - Optional
 
@@ -586,6 +608,8 @@ Notes:
 - Use the returned order for local execution.
 - Place `validate_spec` in a shared module (for example `di_effect_data.validation`).
 
+---
+
 ## Extension Packaging - Proposed
 
 - **Status**: Active
@@ -635,6 +659,8 @@ Notes:
   `di-effect-governance`, or `di-effect-orchestration` (see
   [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md)).
 
+---
+
 ## Adapter Test Matrix - Minimal
 
 - **Status**: Active
@@ -656,6 +682,8 @@ Key takeaways:
 | Data           | quality gating, schema validation, lineage export, observability SLIs | adapters            | edge count match, freshness/volume                     |
 | Connectors     | SQL/DDB execution, source/sink parity                                 | IO/SQL/DDB          | rows/counts, keys resolved                             |
 | Governance     | redaction                                                             | governance adapters | no sensitive logs                                      |
+
+---
 
 ## Integration Test Samples (Minimal)
 

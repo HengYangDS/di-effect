@@ -12,6 +12,8 @@ ssot_refs: []
 
 # LikeC4 Core Layers Model
 
+---
+
 ## Summary
 
 - Add a baseline LikeC4 model for the five-layer core architecture.

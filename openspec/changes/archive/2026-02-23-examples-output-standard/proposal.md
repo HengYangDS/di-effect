@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Standardize Example Output
 
+---
+
 ## Summary
 
 Standardize example output using shared `ConsoleOutput` helper for structured, consistent logs.

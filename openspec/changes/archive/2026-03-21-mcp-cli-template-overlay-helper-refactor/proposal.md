@@ -13,6 +13,8 @@ ssot_refs:
 
 # MCP CLI Template Overlay Helper Refactor
 
+---
+
 ## Summary
 
 Refactored `mcp/cli.py` by adding:

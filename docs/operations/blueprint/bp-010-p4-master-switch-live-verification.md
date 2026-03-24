@@ -3,6 +3,8 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-20
 
+---
+
 ## Purpose
 
 Advance P4 from "script capability available" to "real credentials + real pathways + gate integration runnable."

@@ -5,6 +5,8 @@ description: Run and maintain OpenSpec changes in di-effect with the official CL
 
 # di-effect OpenSpec Workflow
 
+---
+
 ## Overview
 
 Use this skill to keep OpenSpec work aligned with the official artifact graph while

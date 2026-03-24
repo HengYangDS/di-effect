@@ -144,16 +144,19 @@ def _process_auto_blocks(  # noqa: C901
     if not auto_blocks:
         emit_line('No auto blocks configured.')
         return 0
-    updated = []
+    updated: List[str] = []
+    drift_candidates: List[Path] = []
     for block, doc_path in auto_blocks:
         result = _update_doc_block(root, policy, block, doc_path, check=check)
         if result is None:
             continue
         updated.append(result)
+        drift_candidates.append(doc_path)
     if check:
-        if updated:
+        verified = _verify_outdated_paths(root, policy, drift_candidates)
+        if verified:
             emit_line('Auto blocks out of date:')
-            for path in updated:
+            for path in verified:
                 emit_line(f'- {path}')
             return 1
         emit_line('Auto blocks up to date.')
@@ -198,6 +201,36 @@ def _update_doc_block(
     if not check:
         write_text(target, updated, encoding='utf-8', newline='\n')
     return target.relative_to(root).as_posix()
+
+
+def _verify_outdated_paths(root: Path, policy: dict, candidates: Iterable[Path]) -> List[str]:
+    """Return doc paths that still drift after a final verification pass."""
+    verified: List[str] = []
+    seen: Set[Path] = set()
+    for doc_path in candidates:
+        normalized = doc_path.resolve()
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        if _doc_has_auto_block_drift(root, policy, doc_path):
+            verified.append(doc_path.as_posix())
+    return verified
+
+
+def _doc_has_auto_block_drift(root: Path, policy: dict, doc_path: Path) -> bool:
+    """Return True when any configured block for doc_path still differs."""
+    target = (root / doc_path).resolve()
+    if not target.exists():
+        return False
+    content = read_text(target, encoding='utf-8')
+    for block_id, configured_path in _resolve_auto_blocks(policy):
+        if configured_path != doc_path:
+            continue
+        start = AUTO_BLOCK_START.format(block_id)
+        block = _render_block(block_id, root, policy)
+        if _replace_block(content, start, AUTO_BLOCK_END, block) != content:
+            return True
+    return False
 
 
 def _replace_block(content: str, start: str, end: str, block: str) -> str:
@@ -574,22 +607,27 @@ def _render_freshness_table(entries: List[dict]) -> List[str]:
             item['path'],
         )
     )
+    headers = ['Path', 'Class', 'Last Updated', 'Age (days)', 'Issue']
+    rows = [
+        [
+            str(item['path']),
+            str(item['class']),
+            str(item['last_updated']),
+            '' if item['age'] is None else str(item['age']),
+            str(item['issue']),
+        ]
+        for item in entries[:MAX_AUDIT_ROWS]
+    ]
+    widths = [
+        max(len(headers[idx]), *(len(row[idx]) for row in rows)) for idx in range(len(headers))
+    ]
     lines = [
         '',
-        '| Path | Class | Last Updated | Age (days) | Issue |',
-        '| ---- | ----- | ------------ | ---------- | ----- |',
+        _format_markdown_row(headers, widths),
+        _format_markdown_row(['-' * width for width in widths], widths),
     ]
-    for item in entries[:MAX_AUDIT_ROWS]:
-        age = '' if item['age'] is None else str(item['age'])
-        lines.append(
-            '| {0} | {1} | {2} | {3} | {4} |'.format(
-                item['path'],
-                item['class'],
-                item['last_updated'],
-                age,
-                item['issue'],
-            )
-        )
+    for row in rows:
+        lines.append(_format_markdown_row(row, widths))
     if len(entries) > MAX_AUDIT_ROWS:
         lines.append('')
         lines.append(
@@ -598,6 +636,12 @@ def _render_freshness_table(entries: List[dict]) -> List[str]:
             )
         )
     return lines
+
+
+def _format_markdown_row(cells: List[str], widths: List[int]) -> str:
+    """Render a Markdown table row with fixed-width cells."""
+    padded = [cell.ljust(widths[idx]) for idx, cell in enumerate(cells)]
+    return '| {0} |'.format(' | '.join(padded))
 
 
 def _load_doc_classes(policy: dict) -> List[_DocClass]:

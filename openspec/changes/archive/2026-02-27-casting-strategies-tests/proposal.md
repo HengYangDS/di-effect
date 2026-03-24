@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Casting Strategy Tests
 
+---
+
 ## Summary
 
 - Added Result error-chain coverage for cached outcomes refresh and suppressed contexts.

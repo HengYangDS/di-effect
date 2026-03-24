@@ -21,10 +21,13 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 722
+- Governed docs: 356
 - Stale (age): 0
-- Missing metadata: 0
-- All governed docs are within freshness windows.
+- Missing metadata: 1
+
+| Path                                                     | Class | Last Updated | Age (days) | Issue            |
+| -------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
+| docs/research/legacy-control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |
 
 <!-- /DOC-AUTO -->
 
@@ -46,7 +49,7 @@ signals and review obligations across docs, see [Documentation Audit](#00-docume
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 17 total, 0 failed, 0 skipped
+- Tests (latest junit): 1 total, 0 failed, 0 skipped
 - Coverage (line-rate): 86.43% (source: var/reports/tests/coverage.xml)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
@@ -116,7 +119,7 @@ the parent file as the entry point.
 | [Quick Start Guide](#00-quick-start)                                                                                                                                                                                                                                                              | 26                                             |
 | [Examples and FAQ](#00-examples-and-faq)                                                                                                                                                                                                                                                          | 158                                            |
 | [Architecture Layers and DSL](architecture-layers.md) + [Module Dependencies and Extensions](architecture-layers.md#01-module-dependencies-and-extensions)                                                                                                                                        | Architecture, concurrency model, data flow     |
-| [Core Type System Specification](type-system.md) + [Type Constraints and Generics](type-system.md#02-type-constraints-and-generics)                                                                                                                                                               | Type system, five-layer architecture, generics |
+| [Core Type System Specification](type-system.md) + [Supporting Types](type-system.md#02-supporting-types)                                                                                                                                                                                         | Type system, five-layer architecture, generics |
 | [Core Type Implementation](implementation-reference.md#03-core-type-implementation) + [Dependency Injection System Implementation](implementation-reference.md#03-dependency-injection-system-implementation) + [Utility Implementations](implementation-reference.md#03-utility-implementations) | Core implementation modules                    |
 | [Hooks and Plugin System](implementation-reference.md#03-hooks-and-plugin-system) + [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)                                                                                                           | Plugin system, testing standards               |
 | [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#04-lifecycle-and-diagnostics)                                                                                             | Performance and diagnostics implementation     |
@@ -257,7 +260,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 
 - Active milestones and owners live in [Planning Directory](../planning/README.md).
 - Release status and notes live in [Release Hub](../operations/release/README.md) and
-  [Changelog](../operations/release/changelog.md).
+  [Changelog](../operations/release/CHANGELOG.md).
 - Doc freshness and review obligations live in [Documentation Audit](#00-documentation-audit).
 
 ### Appendix
@@ -1212,7 +1215,7 @@ Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
    architecture,
    three-tier concurrency model, DependencyGraph algorithms.
 1. **Type system**: Read [Core Type System Specification](type-system.md) and
-   [Type Constraints and Generics](type-system.md#02-type-constraints-and-generics). Focus: Monad law validation, generic
+   [Supporting Types](type-system.md#02-supporting-types). Focus: Monad law validation, generic
    constraints, variance rules.
 1. **Implementation**: Read
    [Core Type Implementation](implementation-reference.md#03-core-type-implementation) +
@@ -1741,7 +1744,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 **Core architecture**:
 
-- [ADR-001](../adr/current/adr-001-immutability.md) - Core Data Structure Immutability
+- [ADR-001](../adr/current/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
 - [ADR-002](../adr/current/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
 - [ADR-003](../adr/current/adr-003-effect-standardization.md) - Core Effect Type
   Standardization

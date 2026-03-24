@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Introduce Spec Governance Scaffolding
 
+---
+
 ## Summary
 
 Introduce repository-local spec, change, and decision scaffolding with templates.

@@ -99,7 +99,7 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
@@ -116,7 +116,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
 
 - **Dependency Versions**: Version ranges and extras SSOT in
-  [pyproject.toml](../../../../pyproject.toml).
+  [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
 
@@ -287,7 +287,7 @@ hidden behind the compat boundary.
 
 ## Appendix
 
-See adr-029-mapbackend-strategy/APPENDIX.md for the selection sketch, full
+See adr-029-mapbackend-strategy/appendix.md for the selection sketch, full
 semantics contract, diagnostics payload, and performance notes.
 
 ---

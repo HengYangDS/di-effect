@@ -3,6 +3,8 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
 
+---
+
 ## Purpose
 
 Upgrade `master-switch drill` from a one-time exercise to a triggerable, traceable inspection pipeline.

@@ -4,36 +4,38 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### DI+Effect Integration
 
-- **[Alignment Di Effect](alignment_di_effect.md)**
+- **[Alignment di-effect](integration-alignment-di-effect.md)**
 
 ### Security & Catalog
 
-- **[Catalog Security](catalog_security.md)**
+- **[Catalog Security](integration-catalog-security.md)**
 
 ### End-to-End
 
-- **[End To End Path](end_to_end_path.md)**
+- **[End To End Path](integration-end-to-end-path.md)**
 
 ### Checklists
 
-- **[Ops Checklists](ops_checklists.md)**
-- **[Promotion Checklist](promotion_checklist.md)**
+- **[Ops Checklists](integration-ops-checklists.md)**
+- **[Promotion Checklist](integration-promotion-checklist.md)**
 
 **Navigation**:
 
-- [alignment_di_effect](alignment_di_effect.md)
-- [catalog_security](catalog_security.md)
-- [end_to_end_path](end_to_end_path.md)
-- [ops_checklists](ops_checklists.md)
-- [promotion_checklist](promotion_checklist.md)
+- [alignment_di_effect](integration-alignment-di-effect.md)
+- [catalog_security](integration-catalog-security.md)
+- [end_to_end_path](integration-end-to-end-path.md)
+- [ops_checklists](integration-ops-checklists.md)
+- [promotion_checklist](integration-promotion-checklist.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

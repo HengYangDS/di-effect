@@ -25,3 +25,8 @@
 # expires_on = "2026-12-31"
 # profiles = ["config"]
 # rules = ["min_section_blocks"]
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-24"

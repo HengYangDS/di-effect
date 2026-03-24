@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: Refresh monitoring integration and references
 
+---
+
 ## Summary
 
 - Update monitoring integration guidance to match current observability plugins.

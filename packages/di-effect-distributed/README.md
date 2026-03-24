@@ -2,6 +2,8 @@
 
 Distributed compute helpers for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_distributed.clients`

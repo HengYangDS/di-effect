@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
+---
+
 ## Overview
 
 The di-effect framework enforces resource limits to prevent production failures from unbounded

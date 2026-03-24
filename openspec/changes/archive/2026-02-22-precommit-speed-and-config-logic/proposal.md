@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Pre-commit Speedups + Config Organization
 
+---
+
 ## Summary
 
 - Add task-runner commands `precommit-fast`, `test-changed`, and `test-changed-fast` for faster loops.

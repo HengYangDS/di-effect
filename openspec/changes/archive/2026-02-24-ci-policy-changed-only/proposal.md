@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CI Policy Changed-Only Support
 
+---
+
 ## Summary
 
 - Added env-controlled changed-only policy gating in CI templates.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-05 Typing Fastlane Convergence
 
+---
+
 ## Summary
 
 - Fixed `di-effect-compat` typing compatibility guards so changed-file `mypy` and

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 Policy Registry `pkgdata` Migration
 
+---
+
 ## Summary
 
 - Migrated policy registry payload files from code-adjacent path:

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Fast Doc Checks Parallelism
 
+---
+
 ## Summary
 
 - Add `--jobs` to control parallel command workers in `run_doc_checks_fast`.

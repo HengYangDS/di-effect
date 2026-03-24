@@ -1,5 +1,7 @@
 # Foundations Examples
 
+---
+
 ## Core di-effect concepts in optimal learning order.
 
 ---

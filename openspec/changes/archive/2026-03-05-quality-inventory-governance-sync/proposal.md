@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-05 Quality Inventory Governance Sync
 
+---
+
 ## Summary
 
 - Externalized quality-inventory scheduling and artifact paths into repository

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CLI Output and Runtime Refactor
 
+---
+
 ## Summary
 
 - Moved CLI output/runtime helpers into di_effect_cli.

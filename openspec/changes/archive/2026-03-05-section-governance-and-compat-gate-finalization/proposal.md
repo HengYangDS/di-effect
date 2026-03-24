@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Section Governance and Compat Gate Finalization
 
+---
+
 ## Summary
 
 - Finalized full-repo section governance rollout for non-Markdown files under policy gates.

@@ -24,5 +24,5 @@ Notes:
 
 - `health` is a data map extension, not a policy metadata key.
 - `lineage.inputs/outputs` enable replay and audit.
-- Resolve `policy.sla.l1.baseline_*` to the baselines per GOV-06.07 in `../06_sla/sla_baselines.md`
+- Resolve `policy.sla.l1.baseline_*` to the baselines per GOV-06.07 in `sla-sla-baselines.md`
   (convert units as needed).

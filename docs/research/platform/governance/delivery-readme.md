@@ -4,39 +4,41 @@ Project delivery, operations handover, pilot launches, and training
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Deliverables
 
-- **[Deliverables Closeout](deliverables_closeout.md)**
+- **[Deliverables Closeout](delivery-deliverables-closeout.md)**
 
 ### Metrics & Cadence
 
-- **[Metrics Risks Cadence](metrics_risks_cadence.md)**
+- **[Metrics Risks Cadence](delivery-metrics-risks-cadence.md)**
 
 ### Handover
 
-- **[Operations Handover](operations_handover.md)**
+- **[Operations Handover](delivery-operations-handover.md)**
 
 ### Pilot
 
-- **[Pilot Launch](pilot_launch.md)**
+- **[Pilot Launch](delivery-pilot-launch.md)**
 
 ### Training
 
-- **[Training Enablement](training_enablement.md)**
+- **[Training Enablement](delivery-training-enablement.md)**
 
 **Navigation**:
 
-- [deliverables_closeout](deliverables_closeout.md)
-- [metrics_risks_cadence](metrics_risks_cadence.md)
-- [operations_handover](operations_handover.md)
-- [pilot_launch](pilot_launch.md)
-- [training_enablement](training_enablement.md)
+- [deliverables_closeout](delivery-deliverables-closeout.md)
+- [metrics_risks_cadence](delivery-metrics-risks-cadence.md)
+- [operations_handover](delivery-operations-handover.md)
+- [pilot_launch](delivery-pilot-launch.md)
+- [training_enablement](delivery-training-enablement.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

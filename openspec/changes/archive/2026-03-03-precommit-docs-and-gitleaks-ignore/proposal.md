@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Pre-commit docs + gitleaks ignore
 
+---
+
 ## Summary
 
 - Document new pre-commit hook set (gitleaks, nbstripout, schema lint) and CI pre-commit job.

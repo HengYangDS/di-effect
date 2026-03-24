@@ -1,5 +1,7 @@
 # SSOT Doc Governance Reference
 
+---
+
 ## Document Type Decision
 
 - `docs/**`: Normative SSOT. Enforce metadata, naming, registry, and SSOT checks.

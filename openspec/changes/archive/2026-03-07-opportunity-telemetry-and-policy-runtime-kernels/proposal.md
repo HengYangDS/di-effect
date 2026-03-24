@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Opportunity Telemetry And Policy Runtime Kernels
 
+---
+
 ## Summary
 
 - Added a shared telemetry parsing kernel for UTC timestamps, numeric coercion, and clamp logic.

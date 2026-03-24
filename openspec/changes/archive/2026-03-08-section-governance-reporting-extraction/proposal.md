@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Section Governance Reporting Extraction
 
+---
+
 ## Summary
 
 - Split reporting/trend and exception-matching logic out of

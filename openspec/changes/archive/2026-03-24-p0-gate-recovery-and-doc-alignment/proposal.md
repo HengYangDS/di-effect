@@ -1,5 +1,7 @@
 # Proposal: P0 Gate Recovery and Documentation Alignment
 
+---
+
 ## Why
 
 Between 2026-03-21 and 2026-03-24, large-scale documentation governance work
@@ -14,6 +16,8 @@ uncommitted files that exceeded the autonomy budget (60 files), causing:
 1. `run_policy --mode fast --changed-only` degraded the BOM/line-ending check
    to a full-repository scan when changed-file targets grew too large for inline
    argv transport.
+
+---
 
 ## What Changes
 
@@ -35,6 +39,8 @@ Out of scope:
 - Relaxing BOM or CRLF enforcement.
 - Rewriting the broader changed-only execution model.
 - Introducing a new manifest format outside the existing git helper contract.
+
+---
 
 ## Impact
 

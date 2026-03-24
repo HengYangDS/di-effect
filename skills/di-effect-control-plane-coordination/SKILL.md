@@ -5,6 +5,8 @@ description: Coordinate multi-agent task execution in di-effect using control-pl
 
 # di-effect Control-Plane Coordination
 
+---
+
 ## Overview
 
 Use this skill to run reliable task coordination flows with `python -m di_effect_cli.agents.cli`

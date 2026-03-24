@@ -26,10 +26,14 @@ from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_POLICY_APPENDIX_CANDIDATES = (
+    Path('docs/guides/data-platform/appendix.md'),
+    Path('docs/ssot/guides/data-platform/90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md'),
+)
 
 # ============================================================================
 # CLI
@@ -140,6 +144,16 @@ def _update_target(path: Path, table: str, *, config_dir: Optional[Path]) -> str
     return updated
 
 
+def _resolve_policy_appendix_path(root: Path) -> Path:
+    """Resolve the canonical policy appendix path with legacy fallback."""
+    for candidate in _POLICY_APPENDIX_CANDIDATES:
+        resolved = root / candidate
+        if resolved.exists():
+            return resolved
+    checked = ', '.join(str(root / candidate) for candidate in _POLICY_APPENDIX_CANDIDATES)
+    raise FileNotFoundError(f'appendix not found; checked: {checked}')
+
+
 def _run() -> int:
     """Run."""
     _bootstrap_paths()
@@ -151,18 +165,11 @@ def _run() -> int:
 
     root = repo_root()
     config_dir = resolve_mdformat_config_dir(root)
-    guide_path = (
-        root
-        / 'docs'
-        / 'ssot'
-        / 'guides'
-        / 'data-platform'
-        / '90_APPENDIX'
-        / '02_POLICY_DSL_METADATA_KEYS.md'
-    )
-    if not guide_path.exists():
+    try:
+        guide_path = _resolve_policy_appendix_path(root)
+    except FileNotFoundError as exc:
         emit_line(
-            f'ERROR: appendix not found at {guide_path}',
+            f'ERROR: {exc}',
             file=sys.stderr,
         )
         return 1

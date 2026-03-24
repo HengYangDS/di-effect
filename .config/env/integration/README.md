@@ -2,6 +2,8 @@
 
 Runtime env template for the integration stack.
 
+---
+
 ## Files
 
 - `.env.integration.example`: canonical template committed to git.
@@ -9,6 +11,8 @@ Runtime env template for the integration stack.
 
 Keep `.env.integration.example` platform-neutral: no machine-specific absolute paths or
 developer-local secrets.
+
+---
 
 ## Mapping Contract
 

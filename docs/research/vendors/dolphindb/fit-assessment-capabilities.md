@@ -46,4 +46,4 @@
 ### DDB-01.03.07 Clients and ecosystem
 
 - VS Code extension, GUI, and Web clients.
-- Official APIs, connectors, and plugin catalog per DDB-03.09 in `../03_integration/ecosystem.md`.
+- Official APIs, connectors, and plugin catalog per DDB-03.09 in `integration-ecosystem.md`.

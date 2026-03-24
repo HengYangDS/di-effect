@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Agentic Env Single-Track And Legacy Wording Reduction
 
+---
+
 ## Summary
 
 - Removed `legacy context env aliases` compatibility environment export in `run_agentic_workflow`; active context now exports only `DI_EFFECT_AGENTIC_*`.

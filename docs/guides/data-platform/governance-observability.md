@@ -57,6 +57,7 @@ This document is split into focused sections:
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Contents
 
 - **Status**: Active
@@ -100,6 +101,7 @@ For cross-links and navigation, use the section index above.
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
 ---
+
 ## Observability Metric Names - Minimal
 
 - **Status**: Active
@@ -135,6 +137,7 @@ Notes:
 - Metric names are emitted signals (not metadata keys) and do not require registry entries.
 
 ---
+
 ## Signals Registry and Naming - Minimal
 
 - **Status**: Active
@@ -171,6 +174,7 @@ Rules:
 - Keep signal names short and scoped to a clear owner.
 
 ---
+
 ## Hot Path Signal Names - Minimal
 
 - **Status**: Active
@@ -202,6 +206,7 @@ Notes:
   (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
 
 ---
+
 ## Data Quality Profiling and Drift Monitoring - Minimal
 
 - **Status**: Active
@@ -237,6 +242,7 @@ Notes:
 - Gold datasets route drift breaches into the hot path runbook.
 
 ---
+
 ## Multi-Tenant Isolation - Minimal
 
 - **Status**: Active
@@ -265,6 +271,7 @@ Notes:
 - Deny cross-namespace access by default.
 
 ---
+
 ## Cross-Tenant Audit and Reporting
 
 - **Status**: Active
@@ -292,6 +299,7 @@ Notes:
 - No script content access required.
 
 ---
+
 ## Access Control and Visibility - RBAC
 
 - **Status**: Active
@@ -335,6 +343,7 @@ Notes:
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
 ---
+
 ## Data Map Access Control Matrix
 
 - **Status**: Active
@@ -362,6 +371,7 @@ Notes:
 - All data map access is logged and auditable.
 
 ---
+
 ## Access Control Model - RBAC + ABAC
 
 - **Status**: Active
@@ -407,6 +417,7 @@ Notes:
 - Break-glass access is logged with approval metadata.
 
 ---
+
 ## Audit and Compliance - Events, Schema, Retention
 
 - **Status**: Active
@@ -463,6 +474,7 @@ Notes:
 - Redact PII and keep audit exports separate from business data storage.
 
 ---
+
 ## Data Access Control - Dataset-Level
 
 - **Status**: Active
@@ -492,6 +504,7 @@ Notes:
 - Enforce at IO manager and registry; deny by default when unknown.
 
 ---
+
 ## Field-Level Masking Template (Minimal)
 
 - **Status**: Active
@@ -530,6 +543,7 @@ Notes:
 - Audit must record `principal`, `dataset_id`, `fields`, and policy version.
 
 ---
+
 ## Access Request and Policy Lifecycle (Minimal)
 
 - **Status**: Active
@@ -560,6 +574,7 @@ Notes:
 - Use the same audit sink as other governance events.
 
 ---
+
 ## Audit Failure Handling
 
 - **Status**: Active
@@ -587,6 +602,7 @@ Notes:
 - Emit `audit.degraded` signal (metric + event) on fallback.
 
 ---
+
 ## Audit Query Keys - Minimal Indexes
 
 - **Status**: Active
@@ -618,6 +634,7 @@ Notes:
 - Keep canonical names in logs for portability.
 
 ---
+
 ## Data Quality, Observability, Catalog, Lineage
 
 - **Status**: Active
@@ -688,6 +705,7 @@ Catalog + lineage surface:
 | OpenLineage     | emit events                                                                       | cross-platform lineage                              |
 
 ---
+
 ## Data Map and Lineage Visualization
 
 - **Status**: Active
@@ -725,6 +743,7 @@ snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
 
 ---
+
 ## Reference Services (Local)
 
 - **Status**: Active
@@ -760,6 +779,7 @@ Notes:
 - UI credentials are sourced from `tools/datahub/user.props`.
 
 ---
+
 ## Data Map Quality Checks - Minimal
 
 - **Status**: Active
@@ -789,6 +809,7 @@ Notes:
 - Use the same thresholds as the data map SLOs in the runbook.
 
 ---
+
 ## Data Map Health Extensions - Hot Path
 
 - **Status**: Active
@@ -850,8 +871,8 @@ Update rules (minimum):
 - Keep `health_status` aligned with `catalog.status` in the data map.
 - Store raw time-series in monitoring; keep only the latest snapshot in the data map.
 
-
 ---
+
 ## Catalog/Data Map Config Example (Minimal)
 
 > **Goal**: Show where `backlog_limit_rows` and optional health weight overrides live.
@@ -894,6 +915,7 @@ reference: [Data Map Health Extension
 (Optional)](appendix.md#data-map-health-extension-optional).
 
 ---
+
 ## Impact Analysis and Change Blast Radius
 
 - **Status**: Active
@@ -947,6 +969,7 @@ Notes:
 - Store impact reports in the audit sink for traceability.
 
 ---
+
 ## Evidence Bundle
 
 - **Status**: Active

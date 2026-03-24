@@ -5,6 +5,8 @@ description: Run and triage repository quality gates in di-effect with an explic
 
 # di-effect Quality Gate Triage
 
+---
+
 ## Overview
 
 Use this skill to choose the minimum correct gate set, execute in a safe order, and classify

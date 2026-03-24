@@ -13,6 +13,8 @@ ssot_refs:
 
 # MCP Assembly Gate Stage Normalization Helper Refactor
 
+---
+
 ## Summary
 
 Refactored `mcp/runtime/assembly.py` by:

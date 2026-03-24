@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../adr-index.md)
 
+---
+
 ## Section Index
 
 This document is split into focused sections:

@@ -1,5 +1,7 @@
 # Pipeline DSL Examples
 
+---
+
 ## Overview
 
 This directory demonstrates **di-effect's declarative Pipeline DSL** for building data

@@ -13,6 +13,8 @@ ssot_refs:
 
 # Manage Autonomy Runtime CI Probe Refactor
 
+---
+
 ## Summary
 
 Extracted `_docker_ci_not_checked` in `manage_autonomy_runtime.py` and replaced duplicated

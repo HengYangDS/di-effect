@@ -1,0 +1,6 @@
+# Sidecar metadata for lychee.toml
+owner = "architecture-committee"
+description = "Lychee link checker configuration for documentation."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

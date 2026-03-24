@@ -1,5 +1,7 @@
 # Skill Evolution Reference
 
+---
+
 ## Discovery Signals
 
 `discover_skill_opportunities.py` combines these signal sources:

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy non-semantic naming gate
 
+---
+
 ## Summary
 
 - Add `scripts.checks.check_non_semantic_naming`.

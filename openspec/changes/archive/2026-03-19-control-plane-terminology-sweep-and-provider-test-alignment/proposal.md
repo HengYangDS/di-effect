@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Control-Plane Terminology Sweep And Provider Test Alignment
 
+---
+
 ## Summary
 
 - Replaced active `legacy control-plane v2` wording with neutral `control-plane` terminology across

@@ -1,19 +1,29 @@
-﻿## Context
+# Design: Harden OpenSpec capability taxonomy
 
-The repository already uses the official OpenSpec two-surface model: active changes under `openspec/changes/` and accepted current truth under `openspec/specs/`. The remaining drift is semantic and operational: repo-local text still says `domain`, current specs are broad enough to blur MECE boundaries, and the generated local Codex bridge is not clearly separated from tracked repo-owned workflow guidance.
+---
+
+## Context
+
+The repository already uses the official OpenSpec two-surface model: active changes under `openspec/changes/` and accepted current truth under `openspec/specs/`. The remaining drift is semantic and operational: repo-local text still says `domain`, current specs are broad enough to blur MECE boundaries, and the generated local Codex bridge is not separated from tracked repo-owned workflow guidance with an explicit contract.
+
+---
 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - align repository language and validators with the official capability-oriented proposal/spec contract;
 - make capability granularity governable under continuous change without adding non-standard status folders;
 - maximize reuse of official OpenSpec CLI and generated Codex workflow assets;
 - document current capability boundaries so future split and merge decisions are explicit and reviewable.
 
 **Non-Goals:**
+
 - explode every current concern into a new top-level capability immediately;
 - mutate archived change history just to mirror the latest live taxonomy;
 - create a custom schema when the built-in `spec-driven` schema is still sufficient.
+
+---
 
 ## Decisions
 
@@ -34,6 +44,7 @@ Each current top-level capability may carry `openspec/specs/<capability>/design.
 ### 4. Use the proposal Capabilities section as the promotion gate for new top-level capabilities
 
 A new top-level capability is introduced only when a concern has all of the following:
+
 - independent normative requirements;
 - a distinct verification or proof surface;
 - change cadence or ownership that is meaningfully separable from its current parent capability.
@@ -44,19 +55,25 @@ Repository completeness checks will enforce that new capabilities declared in pr
 
 Archived change folders remain historical evidence. Their capability labels are not rewritten merely to mirror the live taxonomy. When there is a conflict between archive labels and current capability structure, `openspec/specs/` is authoritative.
 
+---
+
 ## Risks / Trade-offs
 
 - **Boundary docs can drift from live intent** -> Keep them concise and update them only when ownership or split/merge triggers change.
 - **Current top-level capabilities remain broader than ideal in a few areas** -> Record candidate sub-capabilities now and promote them only when the split criteria are met.
 - **Official generated Codex assets may evolve across CLI versions** -> Re-run `openspec init --tools codex` locally and avoid freezing generated bridge state into repository truth.
 
+---
+
 ## Migration Plan
 
 1. Define `.codex/` as local generated Codex bridge state and add a tracked root workflow skill under `skills/`.
-2. Update OpenSpec config, templates, and docs to capability wording.
-3. Harden repo-local validators and tests around proposal capability contracts.
-4. Add boundary docs for the current live capabilities.
-5. Archive this change so the delta specs become the accepted current truth.
+1. Update OpenSpec config, templates, and docs to capability wording.
+1. Harden repo-local validators and tests around proposal capability contracts.
+1. Add boundary docs for the current live capabilities.
+1. Archive this change so the delta specs become the accepted current truth.
+
+---
 
 ## Open Questions
 

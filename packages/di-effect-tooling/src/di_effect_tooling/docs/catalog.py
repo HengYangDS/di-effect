@@ -17,6 +17,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Exports
@@ -78,14 +79,17 @@ def generate_catalog(
         if not full.is_file():
             full = root / path
         exists = full.is_file()
-        entries.append(
-            {
-                'path': path,
-                'zone': zone,
-                'exists': exists,
-                'size_bytes': full.stat().st_size if exists else 0,
-            }
-        )
+        cat_entry: Dict[str, Any] = {
+            'path': path,
+            'zone': zone,
+            'exists': exists,
+            'size_bytes': full.stat().st_size if exists else 0,
+        }
+        # Propagate v2 registry fields when present.
+        for v2_key in ('knowledge_class', 'authority', 'render', 'portal', 'type'):
+            if v2_key in entry:
+                cat_entry[v2_key] = entry[v2_key]
+        entries.append(cat_entry)
 
     catalog = {
         'generated': True,
@@ -95,9 +99,11 @@ def generate_catalog(
     }
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    out_file.write_text(
+    write_text(
+        out_file,
         json.dumps(catalog, indent=2, ensure_ascii=False) + '\n',
         encoding='utf-8',
+        newline='\n',
     )
     return out_file
 

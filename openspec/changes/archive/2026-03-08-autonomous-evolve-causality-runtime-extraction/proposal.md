@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Autonomous Evolve Causality Runtime Extraction
 
+---
+
 ## Summary
 
 - Split `scripts/maintenance/autonomous_evolve.py` into cohesive submodules:

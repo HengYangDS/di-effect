@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Discover Refactor Opportunities Profile Signals Extraction
 
+---
+
 ## Summary
 
 - Split profile-analysis and structural-signal collection logic out of

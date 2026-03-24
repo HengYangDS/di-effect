@@ -4,34 +4,36 @@ Data export, downstream consumption, and training data pipelines
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Downstream
 
-- **[Downstream Consumption](downstream_consumption.md)**
+- **[Downstream Consumption](export-downstream-consumption.md)**
 
 ### Export Formats
 
-- **[Exchange Formats](exchange_formats.md)**
+- **[Exchange Formats](export-exchange-formats.md)**
 
 ### Training Data
 
-- **[Training Data](training_data.md)**
+- **[Training Data](export-training-data.md)**
 
 ### Governance Notes
 
-- **[Governance Templates Note](governance_templates_note.md)**
+- **[Governance Templates Note](export-governance-templates-note.md)**
 
 **Navigation**:
 
-- [downstream_consumption](downstream_consumption.md)
-- [exchange_formats](exchange_formats.md)
-- [governance_templates_note](governance_templates_note.md)
-- [training_data](training_data.md)
+- [downstream_consumption](export-downstream-consumption.md)
+- [exchange_formats](export-exchange-formats.md)
+- [governance_templates_note](export-governance-templates-note.md)
+- [training_data](export-training-data.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

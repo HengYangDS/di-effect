@@ -1,0 +1,325 @@
+# 01 Module Dependencies and Extensions
+
+- **Status**: Active
+- **Last Updated**: 2026-03-24
+- **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
+- **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
+
+---
+
+## 01 Module Dependencies and Extensions
+
+- **Document Series**: 01 Architecture (Part 2/2)
+- **Previous**: [Architecture Overview](01_architecture-overview.md#01-architecture-overview)
+- **Next**: [Core Type System Specification](../type-system.md)
+- **Reading Time**: 20 minutes
+
+### This Document Covers
+
+- Section 6. Module dependencies
+- Section 7. Extension points
+- Section 8. Design constraints
+
+### Target Audience
+
+Developers who need to understand the internal module layout and extension mechanisms.
+
+### Prerequisites
+
+- Read [Architecture Overview](01_architecture-overview.md#01-architecture-overview)
+- Understand the five-layer architecture and concurrency model
+
+### Module Dependencies
+
+> **Section Goal**: Show internal module structure and external dependencies.
+
+#### Internal module structure
+
+**`packages/di-effect-core/src/di_effect_core/`** modules:
+
+- **`__init__.py`** - public API exports
+- Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
+  `Scope`, `Error`, `Lazy`
+- TypeVars are **not** re-exported; import from `di_effect_core.types` (ADR-009)
+- **`types.py`** - core TypeVar registry (ADR-009)
+- **`typing/`** - typing helpers (see `typing/utils.py`)
+- **`result/`** - Layer 0: Result[E, T]
+- Modules: `base.py`, `safe.py`, `logging.py`, `combinators.py`, `outcomes.py`, `inspectors.py`,
+  `helpers.py`
+- Dependencies: `di_effect_compat` (compat modules), `pyrsistent`
+
+**Continued**:
+
+- **`runtime/`** - Layer 1: Effect[R, E, T]
+- Modules: `effect.py`, `di.py`, `lazy.py`, `wrapping.py`
+- **`computation/`** - Layer 2: Computation[R, E, T]
+- Module: `core.py`
+- **`registry/`** - Layer 3: Registry metadata
+- Modules: `registry.py`, `builder.py`, `registration.py`, `scope.py`
+- **`scope/`** - Layer 3: Scope lifecycle + context
+- Modules: `manager.py`, `state.py`, `context.py`, `builder.py`, `sync_ops.py`, `async_ops.py`
+
+**Continued**:
+
+- **`injector/`** - Layer 4: Injector
+- Modules: `core.py`, `threading.py`, `asyncio.py`, `resolution.py`, `config.py`, `metrics.py`
+- Subpackages: `plan_cache/`, `plan_ops/`, `resolve_ops/`
+- **`graph/`** - DependencyGraph
+- Modules: `core.py`, `models.py`
+- **`exceptions/`** - Exception system (ADR-007)
+- Modules: `base.py`, `missing.py`, `cycle.py`, `resource.py`, `scope.py`, `contract.py`,
+  `injection.py`, `optional.py`, `config.py`
+- **`compiler/`** - ExecutionPlan and spec plan (ADR-013)
+- Modules: `core.py`, `spec_plan.py`
+
+**Support modules**:
+
+- **`hooks/`**, **`keys/`**, **`policy/`**, **`config/`**, **`diagnostics/`**, **`serde/`**,
+  **`optional/`**, **`concurrency/`**, **`collections/`**, **`markers/`**, **`normalize/`**,
+  **`events/`**
+- **OpenTelemetry plugin** - extension-only
+  (`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`)
+
+#### Dependency graph
+
+```mermaid
+%%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 72.0, "padding": 14.0, "rankSpacing": 88.0}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
+flowchart LR
+ subgraph CoreLayers["Core Layers"]
+ direction TB
+ subgraph Layer0["Layer 0"]
+ direction TB
+ result_base["result/base.py"]
+ end
+ subgraph Layer1["Layer 1"]
+ direction TB
+ effect_runtime["runtime/effect.py"]
+ end
+ subgraph Layer2["Layer 2"]
+ direction TB
+ computation_core["comp/core.py"]
+ end
+ subgraph Layer3["Layer 3"]
+ direction TB
+ registry_core["registry/reg.py"]
+ scope_manager["scope/manager.py"]
+ end
+ subgraph Layer4["Layer 4"]
+ direction TB
+ injector_core["injector/core.py"]
+ compiler_core["compiler/core.py"]
+ end
+ end
+ subgraph Support["Support"]
+ direction TB
+ graph_core["graph/core.py"]
+ exceptions_base["exceptions/base.py"]
+ end
+ subgraph External["External"]
+ direction TB
+ compat_attrs["di_effect_compat"]
+ pyrsistent["pyrsistent"]
+ end
+ result_base --> effect_runtime --> computation_core --> injector_core
+ computation_core --> registry_core
+ registry_core --> injector_core
+ scope_manager --> injector_core
+ graph_core --> injector_core
+ exceptions_base --> injector_core
+ effect_runtime --> compat_attrs
+ result_base --> compat_attrs
+ result_base --> pyrsistent
+ graph_mod --> pyrsistent
+ classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
+ classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
+ classDef layer3 fill:#eeeeee,stroke:#757575,stroke-width:2px,color:#212121
+ class result_core,effect,computation layer1
+ class registry,scope layer2
+ class injector,compiler,graph_mod,exceptions layer3
+ class compat_attrs,pyrsistent layer3
+```
+
+Note: Lazy dependencies are recorded as edges but are excluded from topological sort and cycle
+detection; graph exports do not annotate lazy edges.
+
+#### External dependencies - pyproject.toml
+
+**Core dependencies** (design baseline):
+
+| Package                                       | Purpose                                           | ADR             |
+| --------------------------------------------- | ------------------------------------------------- | --------------- |
+| **attrs** (import via di_effect_compat.attrs) | frozen value object; faster than dataclasses      | ADR-001         |
+| **pyrsistent**                                | immutable data structures (pmap, pset)            | ADR-001         |
+| **graphlib** (networkx optional)              | graph algorithms (topological_sort, cycles)       | ADR-018         |
+| **lazy-object-proxy**                         | lazy proxy (Lazy[T])                              | auto-accepted   |
+| **wrapt**                                     | decorator signature preservation                  | auto-accepted   |
+| **makefun**                                   | dynamic function creation (constructor injection) | ADR-006         |
+| **cachetools**                                | global cache (TTLCache)                           | ADR-016         |
+| **pluggy**                                    | hook system (event extension points)              | ADR-011/ADR-015 |
+
+> **Note**: graphlib is the default for topological sort and deterministic cycle detection; networkx
+> is optional for advanced diagnostics (full cycle enumeration). graphlib uses the stdlib import
+> path (older versions depend on graphlib_backport) and is not wrapped by compat modules.
+
+**Internal dependency example**:
+
+```python
+from di_effect_compat.cache import cache, cached_property  # ADR-008
+
+
+class SignatureCache:
+    @cached_property
+    def signature(self) -> str:
+        return "sig"
+
+
+@cache
+def normalize_name(name: str) -> str:
+    return name.strip()
+```
+
+### Extension Points
+
+> **Section Goal**: Explain how to extend the framework via Protocols, Hooks, and decorators.
+
+#### Protocol-based extension
+
+Users can extend functionality by implementing Protocols:
+
+```python
+from typing import Any
+from typing_extensions import Protocol
+from di_effect_core.keys.core import DepKey
+from di_effect_core.computation.core import Computation
+from di_effect_core.compiler.core import ExecutionPlan
+
+
+## Custom scope strategy
+class ScopeStrategy(Protocol):
+    def get_instance(self, dep_key: DepKey) -> Any:
+        raise NotImplementedError("ScopeStrategy.get_instance must be implemented")
+
+    def cache_instance(self, dep_key: DepKey, instance: Any) -> None:
+        raise NotImplementedError("ScopeStrategy.cache_instance must be implemented")
+
+
+## Custom compiler
+class Compiler(Protocol):
+    def compile(self, computation: Computation) -> ExecutionPlan:
+        raise NotImplementedError("Compiler.compile must be implemented")
+
+
+## Custom resolver
+class Resolver(Protocol):
+    def can_resolve(self, dep_key: DepKey) -> bool:
+        raise NotImplementedError("Resolver.can_resolve must be implemented")
+
+    def resolve(self, dep_key: DepKey) -> Any:
+        raise NotImplementedError("Resolver.resolve must be implemented")
+```
+
+#### Hook extension - ADR-027
+
+```python
+## Reuse di_effect_core hook system
+from typing import Any
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.hooks.core import hookimpl
+
+
+class TracingPlugin:
+    @hookimpl
+    def on_event(self, event: EventEnvelope) -> Any:
+        if event.name != "di.resolve.error":
+            return
+        error_message = event.payload.get("error")
+        if error_message:
+            self.tracer.record_error(RuntimeError(str(error_message)))
+```
+
+#### Decorator extension
+
+```python
+from typing import Any
+from di_effect_core.runtime.di import di
+from di_effect_core.result.base import Result
+
+
+def my_decorator(func: Any) -> Any:
+    @di.injectable
+    def wrapper(*args: Any, **kwargs: Any) -> Result[Exception, Any]:
+        # Custom logic
+        result = func(*args, **kwargs)
+        return result
+
+    return wrapper
+```
+
+### Design Constraints
+
+#### Must-follow constraints
+
+1. **One-way dependencies**: Layer N can only depend on Layer N-1
+1. **Immutability**: Result/Effect/Computation are immutable (di_effect_compat.attrs.frozen)
+1. **Type safety**: 100% RUN-90
+1. **No exception leakage**: framework errors inherit from Error
+
+#### Performance constraints - ADR targets
+
+| Metric               | Not compiled         | Compiled              | ADR           |
+| -------------------- | -------------------- | --------------------- | ------------- |
+| DI resolution        | Baseline             | BENCHMARK_SPEC target | ADR-013       |
+| Compilation overhead | -                    | Low (one-time)        | ADR-013       |
+| Memory growth        | < 5%                 | < 5%                  | ADR-001       |
+| Startup time         | Lazy load, no impact | -                     | auto-accepted |
+
+#### Compatibility constraints
+
+1. **Python versions**: 3.6-3.13 (full support via compat modules, ADR-008)
+
+- `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
+- `asyncio.to_thread` uses a local shim (not in compat modules)
+- `@cached_property` -> `di_effect_compat.cache.cached_property`
+- `contextvars` uses same module name (3.6 uses backport)
+
+1. **asyncio**: compatible with 3.6-3.13 event loops (ADR-010)
+1. **typing**: use typing_extensions for generic support
+1. **Backward compatibility**: existing exceptions API preserved (ADR-007)
+
+### Summary
+
+This architecture fully implements the ADR decisions:
+
+1. **Five-layer architecture** (ADR-002)
+
+- Clear responsibility boundaries
+- Composition semantics decoupled from runtime
+
+1. **Three-tier concurrency** (ADR-012, ADR-010)
+
+- Injector -> ThreadSafeInjector -> AsyncInjector
+- Progressive complexity
+
+1. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
+
+- Progressive compilation (speedup targets in `guides/perf/benchmarks.md`)
+- Optional global cache
+- Framework errors inherit Error
+- Unified compat module import path
+
+1. **Performance optimization**
+
+- pyrsistent (immutability + structural sharing)
+- lightweight graph algorithms (Kahn + DFS)
+- cachetools (TTL cache)
+- compat.cache.cache (signature cache)
+
+### Next Steps
+
+Read [Core Type System Specification](../type-system.md) for full type definitions and
+monad
+laws.
+
+- **Copyright**: (c) 2026 di-effect Project
+- **License**: Apache 2.0
+- **Maintenance**: Active Development

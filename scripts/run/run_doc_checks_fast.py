@@ -7,7 +7,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
+from typing import Mapping
 from typing import Optional
+from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -33,6 +35,10 @@ from scripts.run.doc_checks_plan import build_doc_check_steps
 # ============================================================================
 
 EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
+PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
+    'Check markdown line breaks',
+    'Check markdown EOF',
+)
 
 # ============================================================================
 # CLI
@@ -190,7 +196,7 @@ def run(  # noqa: PLR0913 - CLI options surface
         steps,
         cwd=root,
         env=env,
-        primary_count=2,
+        primary_count=_resolve_primary_step_count(steps),
         max_workers=args.jobs,
     )
     if exit_code != 0:
@@ -253,6 +259,19 @@ def _build_auto_optimize_command(rel_paths_input: List[str]) -> List[str]:
     )
     command.extend(rel_paths_input)
     return command
+
+
+def _resolve_primary_step_count(steps: Sequence[Mapping[str, object]]) -> int:
+    """Count the leading serial-only markdown steps, including Windows-safe batches."""
+    count = 0
+    for step in steps:
+        label = str(step.get('label') or '')
+        if label.startswith(PRIMARY_DOC_CHECK_LABEL_PREFIXES):
+            count += 1
+            continue
+        if count > 0:
+            return count
+    return count or min(2, len(steps))
 
 
 # ============================================================================

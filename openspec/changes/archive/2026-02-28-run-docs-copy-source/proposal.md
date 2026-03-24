@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs Copy-Source Guard and Doc Formatting
 
+---
+
 ## Summary
 
 - Added a cross-platform copy-source guard to avoid `_sources` path-length failures in Sphinx builds

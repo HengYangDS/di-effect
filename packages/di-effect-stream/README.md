@@ -2,6 +2,8 @@
 
 Streaming helpers for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_stream.kafka`

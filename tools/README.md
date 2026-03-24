@@ -10,6 +10,8 @@ Migration note (2026-03-17):
 1. Migration authority:
    `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`.
 
+---
+
 ## Rules
 
 - Keep `tools/` config-only; never commit logs, DBs, or caches here.
@@ -28,18 +30,23 @@ Migration note (2026-03-17):
 ## Env
 
 - Tool stacks read from `.config/env/tools/.env.tools.local` (copy from `.env.tools.example`).
+
 - `.config/env/tools/.env.tools.example` is the SSOT for tool env defaults and direct env keys:
   every tracked runtime key used by `tools/**/docker-compose*.yml|yaml`, tool launcher scripts
   under `tools/**/scripts/*.sh`, and direct env consumers such as `tools/dbt/dbt_project.yml` /
   `tools/dbt/profiles.yml` should be declared there.
+
 - Compose paths, compose project names, and shared runtime image tags belong in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`. `justfile`,
   hooks, and scripts should read them from there instead of repeating literals.
+
 - Do not inline defaults in governed tool configs (`${VAR:-default}` / `env_var('VAR', 'default')`).
   If a container needs a different runtime-only alias than the host default, inject that alias in
   compose explicitly instead of adding a second tracked default source.
+
 - Tool launcher scripts should require env values that already live in `.env.tools.example` instead
-  of re-declaring shell-side fallbacks.
+  of redeclaring shell-side fallbacks.
+
 - Keep `.env.tools.local` key order aligned via
   `python -m scripts.maintenance.sync_tools_env_local --apply`.
 
@@ -76,6 +83,7 @@ Layout order follows the same capability-domain SSOT as
 - `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
 
 ### Data and Metadata
+
 - `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
 - `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
 - `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`

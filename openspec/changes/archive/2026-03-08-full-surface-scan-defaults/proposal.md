@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Full Surface Scan Defaults
 
+---
+
 ## Summary
 
 - Switched `include_tests` defaults to `True` in lifecycle/scope scanners

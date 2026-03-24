@@ -1,10 +1,18 @@
 # Tasks: Fix Temporal maintenance cross-layer imports
 
+---
+
 ## Status
 
 - State: archived
 - Progress: 9/9 completed
 - Last Updated: 2026-03-24
+
+---
+
+## Completed Work
+
+---
 
 ## 1. Change Preparation
 
@@ -12,12 +20,16 @@
 - [x] 1.2 Capture delta requirements in `specs/architecture/spec.md`
 - [x] 1.3 Capture technical approach in `design.md`
 
+---
+
 ## 2. Runtime Boundary Fixes
 
 - [x] 2.1 Replace the static governance import with runtime module loading in `manage_temporal_runtime.py`
 - [x] 2.2 Replace the static orchestration import with runtime module loading hooks in `manage_temporal_schedules.py`
 - [x] 2.3 Replace the static orchestration import with runtime module loading in `run_temporal_worker.py`
 - [x] 2.4 Resolve integration env constants in `examples/quant_scenarios/_daily_factor_pipeline/constants.py` through runtime tooling lookup
+
+---
 
 ## 3. Validation
 

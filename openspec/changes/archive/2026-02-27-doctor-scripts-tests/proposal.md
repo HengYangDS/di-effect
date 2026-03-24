@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Doctor Scripts Tests and Docs Formatting
 
+---
+
 ## Summary
 
 - Added doctor script helper tests for command selection and template defaults.

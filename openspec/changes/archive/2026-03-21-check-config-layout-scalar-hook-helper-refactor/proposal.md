@@ -13,6 +13,8 @@ ssot_refs:
 
 # Check Config Layout Scalar And Hook Helper Refactor
 
+---
+
 ## Summary
 
 Refactored repeated scalar comparison branches and pre-commit hook arg validation branches into

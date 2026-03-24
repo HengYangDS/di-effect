@@ -1,5 +1,7 @@
 # di-effect Examples - Quick Reference Card
 
+---
+
 ## Fast lookup for common patterns and concepts
 
 ---

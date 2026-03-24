@@ -1,10 +1,14 @@
 # Proposal: Enforce layered defaults SSOT
 
+---
+
 ## Intent
 
 Turn the ongoing env/path/default cleanup into a reusable repository contract instead of
 script-by-script convention. The target is one clear layering rule for collaboration defaults:
 pkgdata baseline, tracked repo override, optional local/env override, and code-only invariants.
+
+---
 
 ## Scope
 
@@ -23,6 +27,8 @@ Out of scope:
 - Moving code invariants or derived logic blindly into TOML.
 - Introducing tracked local usernames, secrets, or machine-specific paths.
 
+---
+
 ## Approach
 
 Use one registry under `.config/tooling/repo/layered_defaults.toml` to declare each governed
@@ -30,6 +36,8 @@ script, its repo override TOML, its pkgdata baseline TOML, and its env override 
 that the script exposes `_PROFILE_ENV`, `_PROFILE_DEFAULT_REL`, `_PROFILE_PKGDATA_REL`, and loads
 them through `load_toml_pkgdata_profile_strict`. Repo overrides stay tracked and minimal; local
 machine edits remain untracked.
+
+---
 
 ## Affected Specs
 

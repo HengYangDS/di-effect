@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Git Metadata Helpers Consolidation
 
+---
+
 ## Summary
 
 - Centralized git branch/sha/dirty queries in `scripts/_shared/_git_utils.py`.

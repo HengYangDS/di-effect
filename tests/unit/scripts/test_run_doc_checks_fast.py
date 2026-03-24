@@ -96,3 +96,17 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     assert calls['steps'] is not None
     assert len(calls['steps']['steps']) == 1
     assert calls['steps']['max_workers'] == 3
+
+
+def test_resolve_primary_step_count_includes_chunked_leading_batches():
+    steps = [
+        {'label': 'Check markdown line breaks [1/2]', 'command': ['echo', 'line-breaks-1']},
+        {'label': 'Check markdown line breaks [2/2]', 'command': ['echo', 'line-breaks-2']},
+        {'label': 'Check markdown EOF [1/2]', 'command': ['echo', 'eof-1']},
+        {'label': 'Check markdown EOF [2/2]', 'command': ['echo', 'eof-2']},
+        {'label': 'Check markdown lint', 'command': ['echo', 'lint']},
+    ]
+
+    count = run_doc_checks_fast._resolve_primary_step_count(steps)  # noqa: SLF001
+
+    assert count == 4

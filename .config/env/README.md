@@ -3,6 +3,8 @@
 Runtime `.env` templates for applications and integration stacks. Tool environments live under
 `.config/env/tools/`.
 
+---
+
 ## Role
 
 - **Role**: Source templates for runtime envs.

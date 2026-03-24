@@ -10,6 +10,12 @@ Each numbered document is the current SSOT entry point for one capability domain
 domains adjacent in numeric order so the reader can move from contracts -> connectors -> PIT/CDC ->
 governance -> operations without cross-jumping through the tree.
 
+Large capability guides such as `connectors.md`, `operations.md`, and `pit-cdc.md` use same-named
+section folders. Keep the parent Markdown file as the canonical entry point and stable anchor
+surface.
+
+---
+
 ## Index
 
 - [Data Platform - Fast Read](#data-platform---fast-read) - one-page orientation
@@ -140,6 +146,7 @@ surfaces.
 Back: [Guides Index](../README.md)
 
 ---
+
 ## Data Platform - Fast Read
 
 - **Index**: [Data Platform Guide](README.md)
@@ -149,8 +156,8 @@ Back: [Guides Index](../README.md)
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
 
-
 ---
+
 ## Contents
 
 - [What this guide is](#what-this-guide-is)
@@ -160,8 +167,8 @@ Back: [Guides Index](../README.md)
 - [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
 
-
 ---
+
 ## What this guide is
 
 > **Goal**: Provide a one-page orientation without adding new rules.
@@ -173,8 +180,8 @@ Key takeaways:
 - Orchestrators schedule; Injector runs; adapters map.
 - Data platform is the reference scenario for the full di-effect substrate.
 
-
 ---
+
 ## Core idea in 6 lines
 
 1. Define pipeline structure in code (DSL).
@@ -184,8 +191,8 @@ Key takeaways:
 1. Runtime context is normalized; Result semantics are preserved.
 1. Governance + observability are metadata-driven and adapter-emitted.
 
-
 ---
+
 ## Minimal flow
 
 ```mermaid
@@ -211,8 +218,8 @@ Notes:
   and Policy DSL - Metadata Keys.
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
-
 ---
+
 ## Cross-scenario substrate
 
 > **Goal**: Show the shared core for data, ML, research, BI, and AI.
@@ -225,8 +232,8 @@ Key takeaways:
 
 See [Data Platform - Overview](#data-platform---overview) for the full convergence map.
 
-
 ---
+
 ## Priority roadmap (batch-first, PIT required)
 
 1. **Stage 0: Batch functional closure**: SQL/script ingestion, batch reads (RDBMS/MySQL primary,
@@ -246,8 +253,8 @@ Notes:
 - Data map + monitoring are Stage 1 because replay depends on them.
 - Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
 
-
 ---
+
 ## Stage evidence (examples)
 
 | Stage | Example(s)                                                                                                                                                                                                                                                           | Notes                                                               |
@@ -259,8 +266,8 @@ Notes:
 | 4     | `examples/advanced_production/compliance.py`                                                                                                                                                                                                                         | RBAC/ABAC + redaction + cost guardrails                             |
 | 5     | `examples/advanced_production/feature_store.py`                                                                                                                                                                                                                      | Training snapshot -> features -> online publish -> training dataset |
 
-
 ---
+
 ## Evidence bundle (execution)
 
 - Batch runner: RUN-21 in [Runbook Registry](../reference/runbook-registry.md)
@@ -273,8 +280,8 @@ Notes:
 - Snapshot evidence (policy + golden path + examples/e2e):
   `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 
-
 ---
+
 ## Where to go next
 
 - Start with [Data Platform - Overview](#data-platform---overview) for principles and architecture.
@@ -299,7 +306,8 @@ Notes:
   [Data Platform - Integration Recommendations](integration-recommendations.md).
 
 ---
-## Contents
+
+## Overview Contents
 
 - **Status**: Active
 
@@ -348,6 +356,7 @@ Notes:
 - [Resolved Questions - Logic](#resolved-questions---logic)
 
 ---
+
 ## Goals and Non-Goals
 
 - **Status**: Active
@@ -360,6 +369,7 @@ Notes:
 | Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines  |
 
 ---
+
 ## Reader Paths - Fast Track
 
 - **Status**: Active
@@ -415,6 +425,7 @@ end
 ```
 
 ---
+
 ## Terminology Alignment
 
 - **Status**: Active
@@ -433,6 +444,7 @@ end
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
 ---
+
 ## Runtime Semantics Alignment
 
 - **Status**: Active
@@ -454,6 +466,7 @@ end
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
 ---
+
 ## First Principles
 
 - **Status**: Active
@@ -468,6 +481,7 @@ end
 1. Observability and governance are first-class, not afterthoughts.
 
 ---
+
 ## Dao -> Fa -> Shu -> Yong Map
 
 - **Status**: Active
@@ -508,11 +522,12 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [Full Picture and Progress Control](../../planning/00/04-full-picture-progress.md) for
+- See [Full Picture and Progress Control](../../planning/ecosystem/eco-004-full-picture-progress.md) for
   the
   full map.
 
 ---
+
 ## Foundations and Constraints
 
 - **Status**: Active
@@ -542,6 +557,7 @@ Constraints:
 - Async is opt-in; sync remains deterministic (ADR-010/014).
 
 ---
+
 ## Optimal Balance - Under Constraints
 
 - **Status**: Active
@@ -558,6 +574,7 @@ Constraints:
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
 
 ---
+
 ## Integration Strategy
 
 - **Status**: Active
@@ -574,6 +591,7 @@ Key takeaways:
 - Data platform remains the reference scenario for the shared substrate.
 
 ---
+
 ## Integration Surface Matrix
 
 | Domain              | Examples                                                                                           | Integration Surface             | Notes                       |
@@ -607,6 +625,7 @@ Patterns:
 - Governance adapters for access control and redaction.
 
 ---
+
 ## Data Platform Positioning
 
 - **Status**: Active
@@ -629,6 +648,7 @@ Platform scope and boundary:
 - Scheduling, storage, and compute remain delegated to existing systems.
 
 ---
+
 ## Platform Service Map
 
 | Layer         | Service        | Responsibility                    | Extension                                          |
@@ -683,6 +703,7 @@ Key takeaways:
 | Environment promotion   | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
 ---
+
 ## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
 - **Status**: Active
@@ -699,6 +720,7 @@ Key takeaways:
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
 ---
+
 ## Scenario Map (Condensed)
 
 **Data platform (reference)**:
@@ -737,6 +759,7 @@ Key takeaways:
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
 
 ---
+
 ## Unified Substrate (Shared Contracts)
 
 - **Status**: Active
@@ -755,6 +778,7 @@ Shared contracts (SSOT):
 - **Adapter parity**: local run semantics match orchestration exports.
 
 ---
+
 ## Ultimate Form - End-State Architecture
 
 - **Status**: Active
@@ -780,6 +804,7 @@ Operational characteristics:
 - Release and promotion gates are policy-driven and automated.
 
 ---
+
 ## Evolution Path - From Data Platform to Multi-Scenario Fabric
 
 - **Status**: Active
@@ -803,6 +828,7 @@ Notes:
 - The quant platform roadmap below is the concrete instantiation of phase 2+.
 
 ---
+
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
 - **Status**: Active
@@ -831,6 +857,7 @@ flowchart LR
 Legend: Sources = RDBMS/Redis/Kafka/FTP/S3/OSS/files. Downstream = BI/API/files.
 
 ---
+
 ## Stage Priorities
 
 | Stage | Focus                             | Scope (what must exist)                                                                                                                                                                                                                                                                     | Exit Criteria                                                                                                     |
@@ -863,7 +890,7 @@ Notes:
 
 | Stage | Evidence anchor (examples)                                                                                                                                                                                                                                           | Verification                                                                                        |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../reference/runbook-registry.md)                                                 |
+| 0     | `examples/data_ingestion/rdbms_connector.py`, `examples/data_fusion/multi_sink.py`, `examples/data_ingestion/hybrid_storage.py`, `examples/data_ingestion/object_store.py`, `examples/data_ingestion/redis_snapshot.py`, `examples/data_ingestion/memmap_storage.py` | [RUN-21](../reference/runbook-registry.md)                                                          |
 | 1     | `examples/cdc_and_pit/cdc_to_pit.py`, `examples/cdc_and_pit/binlog_realtime.py`, `examples/data_fusion/multi_source_pit.py`, `examples/advanced_production/monitoring.py`                                                                                            | `tests/integration/data_platform/test_data_platform_examples.py` (stage1 + CDC/PIT)                 |
 | 2     | `examples/advanced_production/governance.py`                                                                                                                                                                                                                         | `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`    |
 | 3     | `examples/advanced_production/streaming.py`                                                                                                                                                                                                                          | `tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`     |
@@ -874,6 +901,7 @@ Local evidence artifact:
 `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
 ---
+
 ## BI and Consumption
 
 - **Status**: Active
@@ -892,6 +920,7 @@ See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/sema
 contract.
 
 ---
+
 ## Capability Coverage (Minimum)
 
 - **Status**: Active
@@ -900,12 +929,12 @@ contract.
 
 > **Goal**: Confirm platform completeness without over-designing details.
 
-| Capability                   | Where covered                                   | Boundary |
-| ---------------------------- | ----------------------------------------------- | -------- |
-| Ingestion and IO             | 04_CONNECTORS/                                  | adapters |
-| Orchestration + runtime      | dsl.md + adapters.md                      | adapters |
-| PIT/CDC/backfill             | 05_PIT_CDC/ + 07_OPERATIONS/                    | adapters |
-| Governance/lineage/quality   | governance-observability.md + appendix.md | policy   |
+| Capability                   | Where covered                                | Boundary |
+| ---------------------------- | -------------------------------------------- | -------- |
+| Ingestion and IO             | 04_CONNECTORS/                               | adapters |
+| Orchestration + runtime      | dsl.md + adapters.md                         | adapters |
+| PIT/CDC/backfill             | 05_PIT_CDC/ + 07_OPERATIONS/                 | adapters |
+| Governance/lineage/quality   | governance-observability.md + appendix.md    | policy   |
 | BI/semantic consumption      | bi-consumption.md                            | adapters |
 | Data contracts + schema      | metadata-policy.md + 02_SCHEMA_CHECKPOINT.md | policy   |
 | Streaming ingestion (Kafka)  | streaming-realtime.md                        | adapters |
@@ -913,6 +942,7 @@ contract.
 | Data APIs + sharing          | data-apis-sharing.md                         | adapters |
 
 ---
+
 ## Capability Map (Full)
 
 - **Status**: Active
@@ -950,6 +980,7 @@ Notes:
   integration options.
 
 ---
+
 ## Operating Model
 
 | Mode             | Owner       | Delivery            |
@@ -964,6 +995,7 @@ Notes:
 - Users own scripts and metadata within policy bounds.
 
 ---
+
 ## Platform Architecture - Overview
 
 - **Status**: Active
@@ -1036,6 +1068,7 @@ Notes:
 - Adapters bridge both.
 
 ---
+
 ## Architecture Overview
 
 - **Status**: Active
@@ -1096,6 +1129,7 @@ graph LR
 ```
 
 ---
+
 ## Extensibility Contract
 
 - **Status**: Active
@@ -1118,6 +1152,7 @@ Rules:
 - Optional dependencies load at extension boundaries.
 
 ---
+
 ## Resolved Questions - Logic
 
 - **Status**: Active
@@ -1150,6 +1185,7 @@ Notes:
   are valid drop-in options.
 
 ---
+
 ## Data Platform - Overview
 
 - **Last Updated**: 2026-03-01
@@ -1192,13 +1228,13 @@ Notes:
 - **Back**: [Data Platform Guide](README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 
-
 ---
+
 ## Section Index
 
 This document is split into focused sections:
 
-- [Contents](#contents-1)
+- [Contents](#overview-contents)
 - [Goals and Non-Goals](#goals-and-non-goals)
 - [Reader Paths - Fast Track](#reader-paths---fast-track)
 - [Terminology Alignment](#terminology-alignment)

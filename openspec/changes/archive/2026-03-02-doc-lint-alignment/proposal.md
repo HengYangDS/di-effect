@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Doc Lint Alignment and Core Title Prefixes
 
+---
+
 ## Summary
 
 - Normalize Markdown line wrapping to satisfy markdownlint MD013 across SSOT, examples, and config docs.

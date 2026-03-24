@@ -1,5 +1,7 @@
 # Feature Delivery Reference
 
+---
+
 ## Scope Checklist
 
 - Target paths are mostly under `packages/`, `scripts/`, `tests/`, `examples/`, or `tools/`.

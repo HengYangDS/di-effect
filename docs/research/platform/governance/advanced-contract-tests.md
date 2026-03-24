@@ -25,5 +25,5 @@ Notes:
 
 - Test suite aligns with runbook thresholds.
 - Results update data map version history.
-- Evidence artifacts align with the GOV-04.07 in `../04_release/release_acceptance.md` acceptance
+- Evidence artifacts align with the GOV-04.07 in `release-release-acceptance.md` acceptance
   deliverables.

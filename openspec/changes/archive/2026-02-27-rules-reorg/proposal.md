@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Rules Reorganization and DECP-2 Integration
 
+---
+
 ## Summary
 
 - Added a rules system index and clarified rule placement.

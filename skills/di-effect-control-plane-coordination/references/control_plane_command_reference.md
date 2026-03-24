@@ -1,5 +1,7 @@
 # Control-Plane Command Reference
 
+---
+
 ## Session Bootstrap
 
 ```bash

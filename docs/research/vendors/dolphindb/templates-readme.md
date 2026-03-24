@@ -4,49 +4,51 @@ DDL templates, stream processing examples, and code skeletons
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### DDL Templates
 
-- **[Ddl Cash Corp Actions](ddl_cash_corp_actions.md)**
-- **[Ddl Risk Nav](ddl_risk_nav.md)**
-- **[Ddl Signals](ddl_signals.md)**
+- **[Ddl Cash Corp Actions](templates-ddl-cash-corp-actions.md)**
+- **[Ddl Risk Nav](templates-ddl-risk-nav.md)**
+- **[Ddl Signals](templates-ddl-signals.md)**
 
 ### Streaming Templates
 
-- **[Streaming Ddl Core](streaming_ddl_core.md)**
-- **[Streaming Quality](streaming_quality.md)**
-- **[Streaming Sql Cep](streaming_sql_cep.md)**
+- **[Streaming Ddl Core](templates-streaming-ddl-core.md)**
+- **[Streaming Quality](templates-streaming-quality.md)**
+- **[Streaming Sql Cep](templates-streaming-sql-cep.md)**
 
 ### Stream Examples
 
-- **[Stream Engine Examples](stream_engine_examples.md)**
+- **[Stream Engine Examples](templates-stream-engine-examples.md)**
 
 ### Test Templates
 
-- **[Load Test Skeleton](load_test_skeleton.md)**
+- **[Load Test Skeleton](templates-load-test-skeleton.md)**
 
 ### Pipeline Templates
 
-- **[Pipeline Skeleton](pipeline_skeleton.md)**
-- **[Query Templates](query_templates.md)**
+- **[Pipeline Skeleton](templates-pipeline-skeleton.md)**
+- **[Query Templates](templates-query-templates.md)**
 
 **Navigation**:
 
-- [ddl_cash_corp_actions](ddl_cash_corp_actions.md)
-- [ddl_risk_nav](ddl_risk_nav.md)
-- [ddl_signals](ddl_signals.md)
-- [load_test_skeleton](load_test_skeleton.md)
-- [pipeline_skeleton](pipeline_skeleton.md)
-- [query_templates](query_templates.md)
-- [stream_engine_examples](stream_engine_examples.md)
-- [streaming_ddl_core](streaming_ddl_core.md)
-- [streaming_quality](streaming_quality.md)
-- [streaming_sql_cep](streaming_sql_cep.md)
+- [ddl_cash_corp_actions](templates-ddl-cash-corp-actions.md)
+- [ddl_risk_nav](templates-ddl-risk-nav.md)
+- [ddl_signals](templates-ddl-signals.md)
+- [load_test_skeleton](templates-load-test-skeleton.md)
+- [pipeline_skeleton](templates-pipeline-skeleton.md)
+- [query_templates](templates-query-templates.md)
+- [stream_engine_examples](templates-stream-engine-examples.md)
+- [streaming_ddl_core](templates-streaming-ddl-core.md)
+- [streaming_quality](templates-streaming-quality.md)
+- [streaming_sql_cep](templates-streaming-sql-cep.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

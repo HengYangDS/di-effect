@@ -194,6 +194,81 @@ def test_plan_legacy_archive_tasks_sync_detects_incomplete_archived_tasks(tmp_pa
     )
 
 
+def test_apply_archive_cleanup_preserves_canonical_completed_work_separator(
+    tmp_path: Path,
+):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 2/2 completed',
+                '- Last Updated: 2026-03-24',
+                '- Historical Note: normalized archive',
+                '',
+                '---',
+                '',
+                '## Completed Work',
+                '',
+                '- [x] 1.1 Demo',
+                '- [x] 1.2 Verify cleanup',
+            ]
+        )
+        + '\n',
+    )
+
+    actions = apply_archive_cleanup(archive_root)
+
+    tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
+    assert actions == []
+    assert plan_legacy_archive_tasks_sync(archive_root) == []
+    assert '\n- Historical Note: normalized archive\n\n---\n\n## Completed Work\n' in tasks_text
+
+
+def test_apply_archive_cleanup_dedupes_completed_work_heading(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/1 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '---',
+                '',
+                '## Completed Work',
+                '',
+                '## Completed Work',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+    )
+
+    apply_archive_cleanup(archive_root)
+
+    tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
+    assert tasks_text.count('## Completed Work') == 1
+    assert plan_legacy_archive_tasks_sync(archive_root) == []
+
+
 def test_collect_noncanonical_archive_dirs_detects_root_level_residue(tmp_path: Path):
     archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
     canonical = archive_root / '2026-03-20-demo'
@@ -318,6 +393,7 @@ def test_apply_archive_cleanup_syncs_existing_archive_status(tmp_path: Path):
     assert 'State: archived' in tasks_text
     assert 'Progress: 1/1 completed' in tasks_text
     assert '## Completed Work' in tasks_text
+    assert '\n---\n\n## Completed Work\n' in tasks_text
     assert any('SYNC_STATUS' in action for action in actions)
 
 

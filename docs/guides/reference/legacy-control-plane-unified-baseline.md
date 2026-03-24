@@ -16,10 +16,10 @@ the authoritative target-state design.
 
 Authoritative replacement set:
 
-1. [Local-First Decoupling Blueprint README](../../../operations/blueprint/README.md)
-1. [Target End State Perfect Design](../../../operations/blueprint/bp-002-target-end-state-perfect-design.md)
-1. [Implementation Program And Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-1. [Tool Capability Contract](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+1. [Local-First Decoupling Blueprint README](../../operations/blueprint/README.md)
+1. [Target End State Perfect Design](../../operations/blueprint/bp-002-target-end-state-perfect-design.md)
+1. [Implementation Program And Legacy Erasure](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+1. [Tool Capability Contract](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 Interpretation rule:
 

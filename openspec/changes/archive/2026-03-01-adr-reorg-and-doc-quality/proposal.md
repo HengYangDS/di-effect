@@ -12,6 +12,8 @@ ssot_refs: []
 
 # ADR reorg and doc quality pass (2026-03-01)
 
+---
+
 ## Summary
 
 - Restructure ADRs into per-ADR directories and archive the superseded ADR-019.

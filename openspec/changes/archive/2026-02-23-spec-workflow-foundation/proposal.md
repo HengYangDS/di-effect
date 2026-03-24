@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Spec Workflow Landing
 
+---
+
 ## Summary
 
 - Added a repo-local spec workflow guide and templates.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-07 Cross-Platform Policy and Gate-Zero Closure
 
+---
+
 ## Summary
 
 - Externalized `check_cross_platform_compat` defaults into

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Format Compliance Governance
 
+---
+
 ## Summary
 
 - Added format compliance reporting and pre-commit enforcement.

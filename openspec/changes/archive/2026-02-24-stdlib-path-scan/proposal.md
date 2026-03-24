@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stdlib Path Scan Generalization
 
+---
+
 ## Summary
 
 - Added generic path scanning helpers for glob- and suffix-based file discovery.

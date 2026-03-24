@@ -1,5 +1,7 @@
 # Delta for Governance
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Layered Collaboration Defaults

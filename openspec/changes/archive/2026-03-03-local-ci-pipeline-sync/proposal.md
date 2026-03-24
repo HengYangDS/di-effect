@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Local CI Pipeline Sync
 
+---
+
 ## Summary
 
 - Added a Python-based local CI entrypoint

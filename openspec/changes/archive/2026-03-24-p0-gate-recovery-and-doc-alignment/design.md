@@ -1,3 +1,7 @@
+# Design: P0 gate recovery and doc alignment
+
+---
+
 ## Context
 
 This recovery change spans governance policy wiring, BOM and line-ending
@@ -7,6 +11,8 @@ policy execution still had one correctness gap: when the BOM gate could not
 accept all changed targets as inline argv entries, `run_policy` fell back to a
 full-tree scan and surfaced historical repository debt unrelated to the active
 change set.
+
+---
 
 ## Goals / Non-Goals
 
@@ -25,6 +31,8 @@ change set.
 - Rewrite the general changed-only orchestration model.
 - Introduce a new artifact or manifest format for policy execution.
 
+---
+
 ## Decisions
 
 - Reuse `DI_EFFECT_CHANGED_FILES_MANIFEST` as the contract between
@@ -36,6 +44,8 @@ change set.
   child-process environment so other checks can reuse the same contract later.
 - Add focused regression tests at the script level rather than duplicating the
   behavior in a separate integration harness.
+
+---
 
 ## Risks / Trade-offs
 

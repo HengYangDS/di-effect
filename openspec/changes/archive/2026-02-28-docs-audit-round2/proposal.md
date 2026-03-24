@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: audit counts, install guidance, and notebook setup
 
+---
+
 ## Summary
 
 - Refresh documentation counts and ADR index references.

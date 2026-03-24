@@ -1,12 +1,17 @@
-﻿# Proposal: Harden OpenSpec Capability Taxonomy
+# Proposal: Harden OpenSpec Capability Taxonomy
+
+---
 
 ## Why
 
 The repository still describes OpenSpec current truth as coarse `domain` buckets even though the installed OpenSpec CLI and generated Codex assets operate in terms of `capabilities`. That mismatch weakens capability boundaries, makes dynamic MECE governance harder, and leaves official OpenSpec/Codex workflow surfaces underused.
 
+---
+
 ## What Changes
 
 In scope:
+
 - align repo-local OpenSpec docs, templates, and validators with capability terminology and the official proposal-to-spec contract;
 - add capability boundary design docs beside current-truth specs so granularity can evolve without inventing `active/` or `archive/` layers under `openspec/specs/`;
 - strengthen repo-local validators around proposal capability declarations, delta spec folders, rename semantics, and new-capability design requirements;
@@ -14,19 +19,26 @@ In scope:
 - clarify archive guidance so `openspec/specs/` remains the only authoritative current capability taxonomy.
 
 Out of scope:
+
 - rewriting every historical archived change to match the new live taxonomy;
 - introducing status layers (such as `active` or `archive` subdirectories under specs);
 - replacing the official OpenSpec CLI or generated Codex bridge with custom equivalents.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `governance`: define capability taxonomy governance and official OpenSpec surface reuse rules.
 - `quality`: align repo-local validation gates with the official proposal/spec capability contract.
 - `agentic`: require Codex OpenSpec workflows to reuse official generated assets.
+
+---
 
 ## Impact
 

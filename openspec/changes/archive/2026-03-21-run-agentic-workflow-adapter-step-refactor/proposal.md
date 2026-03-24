@@ -13,6 +13,8 @@ ssot_refs:
 
 # Run Agentic Workflow Adapter-Step Refactor
 
+---
+
 ## Summary
 
 Consolidated duplicated GitLab/YouTrack runtime builders into shared adapter helpers:

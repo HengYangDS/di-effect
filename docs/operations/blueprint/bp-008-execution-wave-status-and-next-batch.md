@@ -1,7 +1,9 @@
-# 执行状态与后续批次（A+B+C+D+E+F+G）
+# Execution Wave Status and Next Batch (A+B+C+D+E+F+G)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
+
+---
 
 ## 当前执行结论
 

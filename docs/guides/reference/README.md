@@ -5,13 +5,15 @@
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
+---
+
 ## Migration Notice (2026-03-17)
 
 Some reference guides are transitional and still legacy control-plane centric. For local-first
 decoupling and tool-boundary authority, use:
 
-1. [Local-First Decoupling Blueprint README](../../../operations/blueprint/README.md)
-1. [Tool Capability Contract](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+1. [Local-First Decoupling Blueprint README](../../operations/blueprint/README.md)
+1. [Tool Capability Contract](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 

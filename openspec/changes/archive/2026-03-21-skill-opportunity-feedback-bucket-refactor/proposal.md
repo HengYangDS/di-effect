@@ -13,6 +13,8 @@ ssot_refs:
 
 # Skill Opportunity Feedback Bucket Refactor
 
+---
+
 ## Summary
 
 Introduced shared helpers for extracting `overall` and `domains` feedback buckets and rewired

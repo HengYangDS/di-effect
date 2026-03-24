@@ -5,6 +5,8 @@ description: Implement and refactor code in the di-effect monorepo with SSOT-fir
 
 # di-effect Feature Delivery
 
+---
+
 ## Overview
 
 Use this skill to deliver package-level changes without drifting from SSOT, runbook commands, and

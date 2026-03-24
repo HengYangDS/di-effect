@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Path Resolution Substrate Refactor
 
+---
+
 ## Summary
 
 - Added shared repo path resolution substrate under `di_effect_tooling.repo.paths.resolution`.

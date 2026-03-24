@@ -2,6 +2,8 @@
 
 API integration helpers for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_api.grpc`

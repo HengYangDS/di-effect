@@ -24,6 +24,8 @@
 `adr-index.md` and `adr-dependency-map.md` with reading order and dependencies. 11. Keep ADRs
 English-only and scoped to core vs extension boundaries.
 
+---
+
 ## ADR Seed Template - Minimal
 
 Use this minimal seed to keep new ADRs consistent and enforce rollback discipline:

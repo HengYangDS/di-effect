@@ -5,16 +5,18 @@
 - **Audience**: Data engineers, product managers
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
-| Document                                   | Description                                  | Read Time |
-| ------------------------------------------ | -------------------------------------------- | --------- |
-| [hot_path.md](hot_path.md)                 | Hot path (real-time/near-real-time) products | 15 min    |
-| [batch.md](batch.md)                       | Batch processing products                    | 15 min    |
-| [consumer_mapping.md](consumer_mapping.md) | Consumer/producer mapping standards          | 10 min    |
-| [pit_semantics.md](pit_semantics.md)       | Point-in-time semantics for data products    | 20 min    |
-| [e2e_example.md](e2e_example.md)           | End-to-end data product example              | 25 min    |
-| [data_map_entity.md](data_map_entity.md)   | Data map entity standards                    | 15 min    |
+| Document                                                     | Description                                  | Read Time |
+| ------------------------------------------------------------ | -------------------------------------------- | --------- |
+| [products-hot-path.md](products-hot-path.md)                 | Hot path (real-time/near-real-time) products | 15 min    |
+| [products-batch.md](products-batch.md)                       | Batch processing products                    | 15 min    |
+| [products-consumer-mapping.md](products-consumer-mapping.md) | Consumer/producer mapping standards          | 10 min    |
+| [products-pit-semantics.md](products-pit-semantics.md)       | Point-in-time semantics for data products    | 20 min    |
+| [products-e2e-example.md](products-e2e-example.md)           | End-to-end data product example              | 25 min    |
+| [products-data-map-entity.md](products-data-map-entity.md)   | Data map entity standards                    | 15 min    |
 
 ---
 
@@ -70,15 +72,15 @@
 
 ## Related Sections
 
-- **Quality**: [Quality](../02_quality/README.md) - Quality gates and lineage
-- **Operations**: [Operations](../03_operations/README.md) - Runbooks and health monitoring
-- **Release**: [Release](../04_release/README.md) - Release management
+- **Quality**: [Quality](quality-readme.md) - Quality gates and lineage
+- **Operations**: [Operations](operations-readme.md) - Runbooks and health monitoring
+- **Release**: [Release](release-readme.md) - Release management
 
 **Navigation**:
 
-- [batch](batch.md)
-- [consumer_mapping](consumer_mapping.md)
-- [data_map_entity](data_map_entity.md)
-- [e2e_example](e2e_example.md)
-- [hot_path](hot_path.md)
-- [pit_semantics](pit_semantics.md)
+- [batch](products-batch.md)
+- [consumer_mapping](products-consumer-mapping.md)
+- [data_map_entity](products-data-map-entity.md)
+- [e2e_example](products-e2e-example.md)
+- [hot_path](products-hot-path.md)
+- [pit_semantics](products-pit-semantics.md)

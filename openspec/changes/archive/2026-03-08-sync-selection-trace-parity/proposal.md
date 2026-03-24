@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Sync Selection Trace Parity
 
+---
+
 ## Summary
 
 - Added `selection_trace` emission for selected skill opportunity sync actions

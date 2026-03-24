@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Safe Stream Logging Handler
 
+---
+
 ## Summary
 
 - Add safe stream guards for stdlib logging and CLI emit helpers to ignore invalid stdout flush

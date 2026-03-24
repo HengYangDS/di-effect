@@ -1,8 +1,8 @@
 # Closed-Loop Checklist (Ecosystem Completion)
 
 - **Document Series**: 00 Planning (Part 3/4)
-- **Previous**: [SSOT Alignment Checklist](02-ssot-alignment-checklist.md)
-- **Next**: [Full Picture and Progress Control](04-full-picture-progress.md)
+- **Previous**: [SSOT Alignment Checklist](eco-002-ssot-alignment-checklist.md)
+- **Next**: [Full Picture and Progress Control](eco-004-full-picture-progress.md)
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-03-01
 - **Status**: Active
@@ -11,14 +11,16 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
+---
+
 ## Executive Summary
 
 > **Section Goal**: Define closed-loop completion and show current status.
 
 This checklist formalizes the "closed loop" definition for each package: contract, implementation,
 verification, observability, and distribution. It does not redefine responsibilities; see
-[Ecosystem Plan (Monorepo + Extensions)](01-ecosystem-plan.md) for scope/tiering and
-[SSOT Alignment Checklist](02-ssot-alignment-checklist.md) for SSOT alignment evidence.
+[Ecosystem Plan (Monorepo + Extensions)](eco-001-ecosystem-plan.md) for scope/tiering and
+[SSOT Alignment Checklist](eco-002-ssot-alignment-checklist.md) for SSOT alignment evidence.
 
 Key points:
 
@@ -162,7 +164,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Keep the checklist current.
 
 - Update this checklist when adding new packages or expanding boundaries.
-- Keep `02-ssot-alignment-checklist.md` aligned with delivery status.
+- Keep `eco-002-ssot-alignment-checklist.md` aligned with delivery status.
 - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
   monitoring baseline).
 - Run the tier dependency gate to enforce SSOT package boundaries.

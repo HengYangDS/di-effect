@@ -15,8 +15,7 @@ This document is split into focused sections:
 
 - `Document Navigation`
 - `Overview`
-- `Application-Layer Minimization
-  Patterns`
+- `Application-Layer Minimization Patterns`
 - `Example ID Index`
 - `Pattern Categories`
 - `Version History`
@@ -24,32 +23,37 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
+---
+
 ## Document Navigation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
-- **Previous**: [Conventions & Types](../conventions-types.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
+- **Previous**: [Conventions & Types](conventions-types.md)
 - **Next**: None (last module)
-- **Parent**: [CODE_EXAMPLES Index](../code-examples.md)
+- **Parent**: [CODE_EXAMPLES Index](code-examples.md)
+
+---
 
 ## Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
 This section provides reusable patterns that reduce application-layer code while preserving
 testability and determinism.
 
 See guides/usage/enterprise-positioning.md §9 for SSOT decisions.
 
+---
+
 ## Registry Module Packs
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-MODULE-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.1
 
@@ -79,12 +83,13 @@ injector = Injector()
 register_data_access(injector, dsn="postgresql://host")
 ```
 
+---
+
 ## Typed Config Adapter Boundary
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONFIG-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.2
 
@@ -112,12 +117,13 @@ injector = Injector()
 injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 ```
 
+---
+
 ## Layered BaseConfig Loader
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONFIG-002`
 - **Document references**: guides/usage/enterprise-positioning.md §9.2
 
@@ -140,12 +146,13 @@ config = load_config(
 )
 ```
 
+---
+
 ## DepKey Alias Map - TypeKey \<-> NameKey
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-ALIAS-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.3
 
@@ -178,12 +185,13 @@ def resolve_with_aliases(
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```
 
+---
+
 ## Provider Template + Lifecycle Protocol
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-PROVIDER-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.4
 
@@ -216,12 +224,13 @@ injector.register(
 )
 ```
 
+---
+
 ## Result Pipeline Composition
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-RESULT-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.5
 
@@ -242,12 +251,13 @@ def load_user(user_id: int) -> Result[Exception, dict]:
 result = validate_user_id(42).flat_map(load_user)
 ```
 
+---
+
 ## Data-Only Hooks for Debugging
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-HOOKS-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.6
 
@@ -271,12 +281,13 @@ global_hooks = get_global_hooks()
 global_hooks.register(DebugHooks())
 ```
 
+---
+
 ## Registry Overlays - Environment/Test
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-OVERLAY-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.7
 
@@ -311,12 +322,13 @@ register_base(injector)
 register_test_overrides(injector)
 ```
 
+---
+
 ## Test Harness Pack
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-TEST-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.11
 
@@ -342,12 +354,13 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
     return injector
 ```
 
+---
+
 ## Optional Adapter Skeleton - Extension-Only
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-ADAPTER-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.9
 
@@ -372,12 +385,13 @@ def build_dataframe_adapter() -> Any:
     return to_frame
 ```
 
+---
+
 ## Dataframe IO Helpers - CSV/Parquet/Feather
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-DF-IO-001`
 - **Document references**: guides/data-platform/04_CONNECTORS/distributed-compute.md
 
@@ -399,12 +413,13 @@ arrow_tbl = read_feather("data.feather")  # falls back to pyarrow if installed
 write_feather(arrow_tbl, "snapshot.feather")
 ```
 
+---
+
 ## Connector Helpers - DB and Streaming
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONNECTOR-001`
 - **Document references**: guides/data-platform/adapters.md
 
@@ -422,12 +437,13 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="host:9092")
 
 - Redis URLs can target Redis-protocol engines (for example, Dragonfly).
 
+---
+
 ## Package Capability Reuse - Curated Dependencies
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-REUSE-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.13
 
@@ -455,12 +471,13 @@ injector = Injector()
 injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```
 
+---
+
 ## Provider Manifest - Data-Driven Registration
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-MANIFEST-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.14
 
@@ -503,12 +520,13 @@ injector = Injector()
 register_manifest(injector, manifest)
 ```
 
+---
+
 ## Hook Pack - Single Registration
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-HOOK-PACK-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.15
 
@@ -533,12 +551,13 @@ class ObservabilityPack:
 get_global_hooks().register(ObservabilityPack())
 ```
 
+---
+
 ## Bootstrap Blueprint - Explicit Assembly
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-BOOT-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.16
 
@@ -587,12 +606,13 @@ spec = BootSpec(
 injector = build_injector(spec)
 ```
 
+---
+
 ## Declarative SystemSpec - Composition Root
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.17
 
@@ -675,12 +695,13 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
+---
+
 ## SystemSpec Validation - Deterministic Checks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-VALID-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.18
 
@@ -708,12 +729,13 @@ filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
+---
+
 ## Spec Pack Builder - Pure Data
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-PACK-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.19
 
@@ -747,12 +769,13 @@ def data_access_spec(dsn: str) -> SystemSpec:
     )
 ```
 
+---
+
 ## Spec Composition Order - Base -> Env -> Test
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-MERGE-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.20
 
@@ -791,12 +814,13 @@ test = SystemSpec(providers=[ProviderSpec("db", lambda: "test", override=True)])
 final_spec = merge_in_order([base, env, test])  # base -> env -> test
 ```
 
+---
+
 ## Validate + Compile - Minimal Pipeline
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-PIPE-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.18
 
@@ -892,12 +916,13 @@ if not is_valid:
 injector = compile_spec(spec)
 ```
 
+---
+
 ## Spec Overlay + Validate + Compile
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-OVERLAY-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.18 and §9.20
 
@@ -1005,12 +1030,13 @@ if not is_valid:
 injector = compile_spec(final_spec)
 ```
 
+---
+
 ## SpecIssue Filter + Format - Minimal Example
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-ISSUE-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.18
 
@@ -1038,12 +1064,13 @@ filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
+---
+
 ## Spec Fingerprint + Injector Cache - Minimal Example
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization
-  Patterns`
+- **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-HASH-001`
 - **Document references**: guides/usage/enterprise-positioning.md §9.21
 
@@ -1126,70 +1153,54 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
+---
+
 ## Application-Layer Minimization Patterns
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
+
+---
 
 ## Section Index
 
 This document is split into focused sections:
 
 - `Registry Module Packs`
-- `Typed Config Adapter
-  Boundary`
-- `Layered BaseConfig
-  Loader`
-- `DepKey Alias Map - TypeKey \<->
-  NameKey`
-- `Provider Template + Lifecycle
-  Protocol`
-- `Result Pipeline
-  Composition`
-- `Data-Only Hooks for
-  Debugging`
-- `Registry Overlays -
-  Environment/Test`
+- `Typed Config Adapter Boundary`
+- `Layered BaseConfig Loader`
+- `DepKey Alias Map - TypeKey \<-> NameKey`
+- `Provider Template + Lifecycle Protocol`
+- `Result Pipeline Composition`
+- `Data-Only Hooks for Debugging`
+- `Registry Overlays - Environment/Test`
 - `Test Harness Pack`
-- `Optional Adapter Skeleton -
-  Extension-Only`
-- `Dataframe IO Helpers -
-  CSV/Parquet/Feather`
-- `Connector Helpers - DB and
-  Streaming`
-- `Package Capability Reuse - Curated
-  Dependencies`
-- `Provider Manifest - Data-Driven
-  Registration`
-- `Hook Pack - Single
-  Registration`
-- `Bootstrap Blueprint - Explicit
-  Assembly`
-- `Declarative SystemSpec - Composition
-  Root`
-- `SystemSpec Validation - Deterministic
-  Checks`
-- `Spec Pack Builder - Pure
-  Data`
-- `Spec Composition Order - Base -> Env ->
-  Test`
-- `Validate + Compile - Minimal
-  Pipeline`
-- `Spec Overlay + Validate +
-  Compile`
-- `SpecIssue Filter + Format - Minimal
-  Example`
-- `Spec Fingerprint + Injector Cache - Minimal
-  Example`
+- `Optional Adapter Skeleton - Extension-Only`
+- `Dataframe IO Helpers - CSV/Parquet/Feather`
+- `Connector Helpers - DB and Streaming`
+- `Package Capability Reuse - Curated Dependencies`
+- `Provider Manifest - Data-Driven Registration`
+- `Hook Pack - Single Registration`
+- `Bootstrap Blueprint - Explicit Assembly`
+- `Declarative SystemSpec - Composition Root`
+- `SystemSpec Validation - Deterministic Checks`
+- `Spec Pack Builder - Pure Data`
+- `Spec Composition Order - Base -> Env -> Test`
+- `Validate + Compile - Minimal Pipeline`
+- `Spec Overlay + Validate + Compile`
+- `SpecIssue Filter + Format - Minimal Example`
+- `Spec Fingerprint + Injector Cache - Minimal Example`
 
 For cross-links and navigation, use the section index above.
+
+---
 
 ## Example ID Index
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
 This module contains 21 Application Pattern Example IDs:
 
@@ -1218,11 +1229,15 @@ This module contains 21 Application Pattern Example IDs:
 - `APP-SPEC-ISSUE-001`: SpecIssue Filter + Format
 - `APP-SPEC-HASH-001`: Spec Fingerprint + Injector Cache
 
+---
+
 ## Pattern Categories
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
+
+---
 
 ## Configuration Management (3 patterns)
 
@@ -1252,21 +1267,25 @@ This module contains 21 Application Pattern Example IDs:
 
 - APP-SPEC-PIPE-001, APP-SPEC-OVERLAY-001, APP-SPEC-HASH-001
 
+---
+
 ## Version History
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
 | Version | Date       | Changes                                                                                        |
 | ------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation; added pattern categories |
 | 1.5     | 2026-02-01 | Original Application-Layer Minimization Patterns section (Section 11)                          |
 
+---
+
 ## Maintenance
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release

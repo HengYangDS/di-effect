@@ -10,6 +10,11 @@
 # - Every entry must declare owner/reason/expiry.
 # - Keep this list small and time-bounded.
 
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-24"
+
 [[exceptions]]
 # Repo-relative file path under exception.
 path = "docs/.size_exemptions.txt"

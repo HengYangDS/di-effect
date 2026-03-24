@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stdlib Text IO Refactor
 
+---
+
 ## Summary
 
 - moved scripts text IO helpers to di_effect_stdlib.io.text

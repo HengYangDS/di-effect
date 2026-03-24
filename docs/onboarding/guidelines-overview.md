@@ -1,15 +1,19 @@
 # Guidelines
 
+- **Last Updated**: 2026-03-24
+
 > SSOT: `rules/guidelines.md` is the canonical entry point. Full content lives under
 > `rules/guidelines/README.md`.
 
-**Docs Mirror Index**: [guidelines/README.md](guidelines/README.md)
+**Canonical Index**: [rules/guidelines/README.md](../../rules/guidelines/README.md)
 
-**Navigation**: [rules/README.md](README.md)
+**Navigation**: [rules/README.md](../../rules/README.md)
+
+---
 
 ## Contents
 
-- [Guidelines index](guidelines/README.md)
-- [Quick reference](guidelines/quick_reference.md)
-- [Implementation reference](guidelines/implementation_reference.md)
-- [Context + rationale](guidelines/context_rationale.md)
+- [Guidelines index](../../rules/guidelines/README.md)
+- [Quick reference](../../rules/guidelines/quick_reference.md)
+- [Implementation reference](../../rules/guidelines/implementation_reference.md)
+- [Context + rationale](../../rules/guidelines/context_rationale.md)

@@ -4,9 +4,7 @@
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
-- **Reference map**: [SSOT Index](README.md)
-
-______________________________________________________________________
+- **Reference map**: [SSOT Index](../README.md)
 
 ## Purpose
 
@@ -15,9 +13,7 @@ ______________________________________________________________________
 The canonical machine-readable source of truth is `docs/_meta/registry.toml`.
 `REGISTRY.md` is a derived view generated from that registry and must not be edited by hand.
 
-______________________________________________________________________
-
-______________________________________________________________________
+---
 
 ## Doc ID Scheme
 
@@ -46,39 +42,35 @@ Rules:
 - File names may change, but Doc IDs remain fixed.
 - Update the TOML registry and regenerate this view instead of editing tables manually.
 
-______________________________________________________________________
-
-______________________________________________________________________
+---
 
 ## Domain Map (Path Prefixes)
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code     | Path Prefix   | Example                             |
-| -------- | ------------- | ----------------------------------- |
-| ARCH     | architecture/ | architecture/README.md              |
-| ADR      | adr/          | adr/README.md                       |
-| DEC      | dec/          | dec/dec-001-open-spec-governance.md |
-| GUIDE    | guides/       | guides/README.md                    |
-| PLAN     | planning/     | planning/README.md                  |
-| OPS      | operations/   | operations/agentic-workspace.md     |
-| ONBOARD  | onboarding/   | onboarding/contributing.md          |
-| RESEARCH | research/     | research/README.md                  |
-| PORTAL   | portal/       | portal/README.md                    |
-| API      | api/          |                                     |
-| RULES    | rules/        |                                     |
-| SKILLS   | skills/       |                                     |
-| OPENSPEC | openspec/     |                                     |
-| PKG      | packages/     |                                     |
+| Code     | Path Prefix   | Example                         |
+| -------- | ------------- | ------------------------------- |
+| ARCH     | architecture/ | architecture/README.md          |
+| ADR      | adr/          | adr/README.md                   |
+| DEC      | dec/          | dec/README.md                   |
+| GUIDE    | guides/       | guides/README.md                |
+| PLAN     | planning/     | planning/README.md              |
+| OPS      | operations/   | operations/agentic-workspace.md |
+| ONBOARD  | onboarding/   | onboarding/contributing.md      |
+| RESEARCH | research/     | research/README.md              |
+| PORTAL   | portal/       | portal/README.md                |
+| API      | api/          |                                 |
+| RULES    | rules/        |                                 |
+| SKILLS   | skills/       |                                 |
+| OPENSPEC | openspec/     |                                 |
+| PKG      | packages/     |                                 |
 
 Rules:
 
 - Longest prefix wins when multiple prefixes match.
 - Domain ownership and prefixes are defined in `docs/_meta/taxonomy.toml`.
 
-______________________________________________________________________
-
-______________________________________________________________________
+---
 
 ## Governance
 
@@ -89,114 +81,136 @@ ______________________________________________________________________
 - Prefer linking to canonical files; use `docs/_meta/redirects.toml` for migration compatibility.
 - Status values in this view are derived from the canonical registry records.
 
-______________________________________________________________________
-
-______________________________________________________________________
+---
 
 ## Registry
 
 ### Architecture
 
-| Doc ID       | Path                                      | Role  | Status | Notes |
-| ------------ | ----------------------------------------- | ----- | ------ | ----- |
-| DOC-ROOT-032 | architecture/README.md                    | Index | Active |       |
-| DOC-ROOT-027 | architecture/architecture-layers.md       | Spec  | Active |       |
-| DOC-ROOT-026 | architecture/framework-overview.md        | Spec  | Active |       |
-| DOC-ROOT-029 | architecture/implementation-reference.md  | Spec  | Active |       |
-| DOC-ROOT-031 | architecture/implementation-roadmap.md    | Spec  | Active |       |
-| DOC-ROOT-030 | architecture/lifecycle-and-diagnostics.md | Spec  | Active |       |
-| DOC-ROOT-028 | architecture/type-system.md               | Spec  | Active |       |
+| Doc ID       | Path                                                                                   | Role  | Status | Notes |
+| ------------ | -------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-ROOT-032 | architecture/README.md                                                                 | Index | Active |       |
+| DOC-ROOT-027 | architecture/architecture-layers.md                                                    | Spec  | Active |       |
+| DOC-ARCH-041 | architecture/architecture-layers/01_architecture-overview.md                           | Spec  | Active |       |
+| DOC-ARCH-042 | architecture/architecture-layers/02_five-layer-architecture.md                         | Spec  | Active |       |
+| DOC-ARCH-043 | architecture/architecture-layers/03_concurrency-model.md                               | Spec  | Active |       |
+| DOC-ARCH-044 | architecture/architecture-layers/04_core-components.md                                 | Spec  | Active |       |
+| DOC-ARCH-045 | architecture/architecture-layers/05_data-flow-and-dsl.md                               | Spec  | Active |       |
+| DOC-ARCH-046 | architecture/architecture-layers/06_module-dependencies-and-extensions.md              | Spec  | Active |       |
+| DOC-ARCH-026 | architecture/framework-overview.md                                                     | Spec  | Active |       |
+| DOC-ROOT-029 | architecture/implementation-reference.md                                               | Spec  | Active |       |
+| DOC-ARCH-027 | architecture/implementation-reference/01_core-type-implementation.md                   | Spec  | Active |       |
+| DOC-ARCH-028 | architecture/implementation-reference/02_dependency-injection-system-implementation.md | Spec  | Active |       |
+| DOC-ARCH-029 | architecture/implementation-reference/03_utility-implementations.md                    | Spec  | Active |       |
+| DOC-ARCH-030 | architecture/implementation-reference/04_hooks-and-plugin-system.md                    | Spec  | Active |       |
+| DOC-ARCH-031 | architecture/implementation-reference/05_testing-and-acceptance-standards.md           | Spec  | Active |       |
+| DOC-ARCH-032 | architecture/implementation-reference/90_core-type-implementation-appendix.md          | Spec  | Active |       |
+| DOC-ROOT-031 | architecture/implementation-roadmap.md                                                 | Spec  | Active |       |
+| DOC-ARCH-033 | architecture/implementation-roadmap/01_phase-1-mvp-implementation.md                   | Spec  | Active |       |
+| DOC-ARCH-034 | architecture/implementation-roadmap/02_phase-2-core-features-implementation.md         | Spec  | Active |       |
+| DOC-ARCH-035 | architecture/implementation-roadmap/03_phase-3-advanced-features-implementation.md     | Spec  | Active |       |
+| DOC-ARCH-036 | architecture/implementation-roadmap/04_observability-implementation-guide.md           | Spec  | Active |       |
+| DOC-ARCH-037 | architecture/implementation-roadmap/05_type-system-implementation-guide.md             | Spec  | Active |       |
+| DOC-ARCH-038 | architecture/implementation-roadmap/06_phase-4-production-ready-implementation.md      | Spec  | Active |       |
+| DOC-ARCH-039 | architecture/implementation-roadmap/07_unified-optimization-strategy.md                | Spec  | Active |       |
+| DOC-ARCH-040 | architecture/implementation-roadmap/08_policy-engine.md                                | Spec  | Active |       |
+| DOC-ROOT-030 | architecture/lifecycle-and-diagnostics.md                                              | Spec  | Active |       |
+| DOC-ROOT-028 | architecture/type-system.md                                                            | Spec  | Active |       |
+| DOC-ARCH-047 | architecture/type-system/01_effect-and-monad-laws.md                                   | Spec  | Active |       |
+| DOC-ARCH-048 | architecture/type-system/02_computation-injector-and-supporting-types.md               | Spec  | Active |       |
+| DOC-ARCH-049 | architecture/type-system/03_core-spec-and-generic-constraints.md                       | Spec  | Active |       |
 
 ### Architecture Decision Records
 
-| Doc ID      | Path                                                                                            | Role      | Status     | Notes                                |
-| ----------- | ----------------------------------------------------------------------------------------------- | --------- | ---------- | ------------------------------------ |
-| DOC-ADR-042 | adr/README.md                                                                                   | Index     | Active     |                                      |
-| DOC-ADR-043 | adr/adr-code-links.md                                                                           | Reference | Active     | ADR/code bidirectional link registry |
-| DOC-ADR-039 | adr/adr-dependency-map.md                                                                       | ADR       | Active     |                                      |
-| DOC-ADR-040 | adr/adr-index.md                                                                                | ADR       | Active     |                                      |
-| DOC-ADR-019 | adr/archives/adr-019-visualization.md                                                           | ADR       | Superseded |                                      |
-| DOC-ADR-001 | adr/current/adr-001-immutability.md                                                             | ADR       | Accepted   |                                      |
-| DOC-ADR-122 | adr/current/adr-001-immutability/appendix.md                                                    | Spec      | Active     |                                      |
-| DOC-ADR-002 | adr/current/adr-002-effect-five-layer.md                                                        | ADR       | Accepted   |                                      |
-| DOC-ADR-003 | adr/current/adr-003-effect-standardization.md                                                   | ADR       | Accepted   |                                      |
-| DOC-ADR-004 | adr/current/adr-004-di-run-return.md                                                            | ADR       | Accepted   |                                      |
-| DOC-ADR-005 | adr/current/adr-005-scope-abstraction.md                                                        | ADR       | Accepted   |                                      |
-| DOC-ADR-006 | adr/current/adr-006-constructor-injection.md                                                    | ADR       | Accepted   |                                      |
-| DOC-ADR-007 | adr/current/adr-007-exceptions-implementation.md                                                | ADR       | Accepted   |                                      |
-| DOC-ADR-008 | adr/current/adr-008-backports-integration.md                                                    | ADR       | Accepted   |                                      |
-| DOC-ADR-009 | adr/current/adr-009-type-variable-management.md                                                 | ADR       | Accepted   |                                      |
-| DOC-ADR-010 | adr/current/adr-010-async-processing.md                                                         | ADR       | Accepted   |                                      |
-| DOC-ADR-011 | adr/current/adr-011-observability-strategy.md                                                   | ADR       | Accepted   |                                      |
-| DOC-ADR-012 | adr/current/adr-012-thread-safety.md                                                            | ADR       | Accepted   |                                      |
-| DOC-ADR-013 | adr/current/adr-013-progressive-compilation.md                                                  | ADR       | Accepted   |                                      |
-| DOC-ADR-014 | adr/current/adr-014-parallel-resolution.md                                                      | ADR       | Accepted   |                                      |
-| DOC-ADR-015 | adr/current/adr-015-opentelemetry.md                                                            | ADR       | Accepted   |                                      |
-| DOC-ADR-016 | adr/current/adr-016-global-cache.md                                                             | ADR       | Accepted   |                                      |
-| DOC-ADR-017 | adr/current/adr-017-hkt-simulation.md                                                           | ADR       | Accepted   |                                      |
-| DOC-ADR-018 | adr/current/adr-018-graph-persistence.md                                                        | ADR       | Accepted   |                                      |
-| DOC-ADR-020 | adr/current/adr-020-enterprise-architecture.md                                                  | ADR       | Accepted   |                                      |
-| DOC-ADR-021 | adr/current/adr-021-config-dsl-syntax-sugar.md                                                  | ADR       | Accepted   |                                      |
-| DOC-ADR-022 | adr/current/adr-022-operator-overloading.md                                                     | ADR       | Accepted   |                                      |
-| DOC-ADR-023 | adr/current/adr-023-result-type-definition.md                                                   | ADR       | Accepted   |                                      |
-| DOC-ADR-024 | adr/current/adr-024-result-extensions.md                                                        | ADR       | Accepted   |                                      |
-| DOC-ADR-025 | adr/current/adr-025-optional-dependencies.md                                                    | ADR       | Accepted   |                                      |
-| DOC-ADR-026 | adr/current/adr-026-serialization-strategy.md                                                   | ADR       | Accepted   |                                      |
-| DOC-ADR-027 | adr/current/adr-027-hook-contracts.md                                                           | ADR       | Accepted   |                                      |
-| DOC-ADR-028 | adr/current/adr-028-error-channel-policy.md                                                     | ADR       | Accepted   |                                      |
-| DOC-ADR-029 | adr/current/adr-029-mapbackend-strategy.md                                                      | ADR       | Accepted   |                                      |
-| DOC-ADR-123 | adr/current/adr-029-mapbackend-strategy/appendix.md                                             | Spec      | Active     |                                      |
-| DOC-ADR-030 | adr/current/adr-030-dependency-key-policy.md                                                    | ADR       | Accepted   |                                      |
-| DOC-ADR-031 | adr/current/adr-031-field-capability-absorption.md                                              | ADR       | Accepted   |                                      |
-| DOC-ADR-032 | adr/current/adr-032-compatibility-base-boundary.md                                              | ADR       | Accepted   |                                      |
-| DOC-ADR-033 | adr/current/adr-033-dependency-cycle-policy.md                                                  | ADR       | Accepted   |                                      |
-| DOC-ADR-034 | adr/current/adr-034-pipeline-dsl-specification.md                                               | ADR       | Accepted   |                                      |
-| DOC-ADR-035 | adr/current/adr-035-orchestration-adapter-contract.md                                           | ADR       | Accepted   |                                      |
-| DOC-ADR-036 | adr/current/adr-036-resource-limits-placement.md                                                | ADR       | Accepted   |                                      |
-| DOC-ADR-037 | adr/current/adr-037-ir-foundation-and-audit-envelope.md                                         | ADR       | Accepted   |                                      |
-| DOC-ADR-038 | adr/reports/adr-audit-report.md                                                                 | ADR       | Active     |                                      |
-| DOC-ADR-085 | adr/reports/adr-audit-report/aar-001-executive-intent.md                                        | Appendix  | Active     |                                      |
-| DOC-ADR-086 | adr/reports/adr-audit-report/aar-002-first-principles-frame.md                                  | Appendix  | Active     |                                      |
-| DOC-ADR-087 | adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives.md            | Appendix  | Active     |                                      |
-| DOC-ADR-088 | adr/reports/adr-audit-report/aar-004-decision-precedence.md                                     | Appendix  | Active     |                                      |
-| DOC-ADR-089 | adr/reports/adr-audit-report/aar-005-optimization-model.md                                      | Appendix  | Active     |                                      |
-| DOC-ADR-090 | adr/reports/adr-audit-report/aar-006-non-goals.md                                               | Appendix  | Active     |                                      |
-| DOC-ADR-091 | adr/reports/adr-audit-report/aar-007-scope-and-inputs.md                                        | Appendix  | Active     |                                      |
-| DOC-ADR-092 | adr/reports/adr-audit-report/aar-008-method-overview.md                                         | Appendix  | Active     |                                      |
-| DOC-ADR-093 | adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough.md                     | Appendix  | Active     |                                      |
-| DOC-ADR-094 | adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs.md            | Appendix  | Active     |                                      |
-| DOC-ADR-095 | adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables.md                         | Appendix  | Active     |                                      |
-| DOC-ADR-096 | adr/reports/adr-audit-report/aar-012-mece-axes.md                                               | Appendix  | Active     |                                      |
-| DOC-ADR-097 | adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics.md                            | Appendix  | Active     |                                      |
-| DOC-ADR-098 | adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment.md                      | Appendix  | Active     |                                      |
-| DOC-ADR-099 | adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates.md                     | Appendix  | Active     |                                      |
-| DOC-ADR-100 | adr/reports/adr-audit-report/aar-016-ci-verification-matrix.md                                  | Appendix  | Active     |                                      |
-| DOC-ADR-101 | adr/reports/adr-audit-report/aar-017-gap-register.md                                            | Appendix  | Active     |                                      |
-| DOC-ADR-102 | adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides.md                             | Appendix  | Active     |                                      |
-| DOC-ADR-103 | adr/reports/adr-audit-report/aar-019-design-corrections.md                                      | Appendix  | Active     |                                      |
-| DOC-ADR-104 | adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md                                    | Appendix  | Active     |                                      |
-| DOC-ADR-105 | adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md                           | Appendix  | Active     |                                      |
-| DOC-ADR-106 | adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md | Appendix  | Active     |                                      |
-| DOC-ADR-107 | adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set.md                    | Appendix  | Active     |                                      |
-| DOC-ADR-108 | adr/reports/adr-audit-report/aar-024-adapter-template-canonical.md                              | Appendix  | Active     |                                      |
-| DOC-ADR-109 | adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns.md                  | Appendix  | Active     |                                      |
-| DOC-ADR-110 | adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md                   | Appendix  | Active     |                                      |
-| DOC-ADR-111 | adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after.md                    | Appendix  | Active     |                                      |
-| DOC-ADR-112 | adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md                                   | Appendix  | Active     |                                      |
-| DOC-ADR-113 | adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md                                 | Appendix  | Active     |                                      |
-| DOC-ADR-114 | adr/reports/adr-audit-report/aar-030-adr-ordering-plan.md                                       | Appendix  | Active     |                                      |
-| DOC-ADR-115 | adr/reports/adr-audit-report/aar-031-future-adr-extension-guide.md                              | Appendix  | Active     |                                      |
-| DOC-ADR-116 | adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion.md                | Appendix  | Active     |                                      |
-| DOC-ADR-117 | adr/reports/adr-audit-report/aar-033-conclusion.md                                              | Appendix  | Active     |                                      |
-| DOC-ADR-118 | adr/reports/adr-audit-report/aar-034-acceptance-summary.md                                      | Appendix  | Active     |                                      |
-| DOC-ADR-119 | adr/reports/adr-audit-report/aar-035-execution-status.md                                        | Appendix  | Active     |                                      |
-| DOC-ADR-041 | adr/templates/adr-template.md                                                                   | Template  | Draft      |                                      |
+| Doc ID      | Path                                                                                            | Role      | Status   | Notes                                |
+| ----------- | ----------------------------------------------------------------------------------------------- | --------- | -------- | ------------------------------------ |
+| DOC-ADR-042 | adr/README.md                                                                                   | Index     | Active   |                                      |
+| DOC-ADR-043 | adr/adr-code-links.md                                                                           | Reference | Active   | ADR/code bidirectional link registry |
+| DOC-ADR-039 | adr/adr-dependency-map.md                                                                       | ADR       | Active   |                                      |
+| DOC-ADR-040 | adr/adr-index.md                                                                                | ADR       | Active   |                                      |
+| DOC-ADR-124 | adr/archives/ADR-019-VISUALIZATION.md                                                           | Spec      | Active   |                                      |
+| DOC-ADR-126 | adr/current/ADR-001-IMMUTABILITY.md                                                             | Spec      | Active   |                                      |
+| DOC-ADR-127 | adr/current/ADR-015-OPENTELEMETRY.md                                                            | Spec      | Active   |                                      |
+| DOC-ADR-128 | adr/current/ADR-025-OPTIONAL-DEPENDENCIES.md                                                    | Spec      | Active   |                                      |
+| DOC-ADR-125 | adr/current/adr-001-immutability/APPENDIX.md                                                    | Spec      | Active   |                                      |
+| DOC-ADR-002 | adr/current/adr-002-effect-five-layer.md                                                        | ADR       | Accepted |                                      |
+| DOC-ADR-003 | adr/current/adr-003-effect-standardization.md                                                   | ADR       | Accepted |                                      |
+| DOC-ADR-004 | adr/current/adr-004-di-run-return.md                                                            | ADR       | Accepted |                                      |
+| DOC-ADR-005 | adr/current/adr-005-scope-abstraction.md                                                        | ADR       | Accepted |                                      |
+| DOC-ADR-006 | adr/current/adr-006-constructor-injection.md                                                    | ADR       | Accepted |                                      |
+| DOC-ADR-007 | adr/current/adr-007-exceptions-implementation.md                                                | ADR       | Accepted |                                      |
+| DOC-ADR-008 | adr/current/adr-008-backports-integration.md                                                    | ADR       | Accepted |                                      |
+| DOC-ADR-009 | adr/current/adr-009-type-variable-management.md                                                 | ADR       | Accepted |                                      |
+| DOC-ADR-010 | adr/current/adr-010-async-processing.md                                                         | ADR       | Accepted |                                      |
+| DOC-ADR-011 | adr/current/adr-011-observability-strategy.md                                                   | ADR       | Accepted |                                      |
+| DOC-ADR-012 | adr/current/adr-012-thread-safety.md                                                            | ADR       | Accepted |                                      |
+| DOC-ADR-013 | adr/current/adr-013-progressive-compilation.md                                                  | ADR       | Accepted |                                      |
+| DOC-ADR-014 | adr/current/adr-014-parallel-resolution.md                                                      | ADR       | Accepted |                                      |
+| DOC-ADR-016 | adr/current/adr-016-global-cache.md                                                             | ADR       | Accepted |                                      |
+| DOC-ADR-017 | adr/current/adr-017-hkt-simulation.md                                                           | ADR       | Accepted |                                      |
+| DOC-ADR-018 | adr/current/adr-018-graph-persistence.md                                                        | ADR       | Accepted |                                      |
+| DOC-ADR-020 | adr/current/adr-020-enterprise-architecture.md                                                  | ADR       | Accepted |                                      |
+| DOC-ADR-021 | adr/current/adr-021-config-dsl-syntax-sugar.md                                                  | ADR       | Accepted |                                      |
+| DOC-ADR-022 | adr/current/adr-022-operator-overloading.md                                                     | ADR       | Accepted |                                      |
+| DOC-ADR-023 | adr/current/adr-023-result-type-definition.md                                                   | ADR       | Accepted |                                      |
+| DOC-ADR-024 | adr/current/adr-024-result-extensions.md                                                        | ADR       | Accepted |                                      |
+| DOC-ADR-026 | adr/current/adr-026-serialization-strategy.md                                                   | ADR       | Accepted |                                      |
+| DOC-ADR-027 | adr/current/adr-027-hook-contracts.md                                                           | ADR       | Accepted |                                      |
+| DOC-ADR-028 | adr/current/adr-028-error-channel-policy.md                                                     | ADR       | Accepted |                                      |
+| DOC-ADR-029 | adr/current/adr-029-mapbackend-strategy.md                                                      | ADR       | Accepted |                                      |
+| DOC-ADR-123 | adr/current/adr-029-mapbackend-strategy/appendix.md                                             | Spec      | Active   |                                      |
+| DOC-ADR-030 | adr/current/adr-030-dependency-key-policy.md                                                    | ADR       | Accepted |                                      |
+| DOC-ADR-031 | adr/current/adr-031-field-capability-absorption.md                                              | ADR       | Accepted |                                      |
+| DOC-ADR-032 | adr/current/adr-032-compatibility-base-boundary.md                                              | ADR       | Accepted |                                      |
+| DOC-ADR-033 | adr/current/adr-033-dependency-cycle-policy.md                                                  | ADR       | Accepted |                                      |
+| DOC-ADR-034 | adr/current/adr-034-pipeline-dsl-specification.md                                               | ADR       | Accepted |                                      |
+| DOC-ADR-035 | adr/current/adr-035-orchestration-adapter-contract.md                                           | ADR       | Accepted |                                      |
+| DOC-ADR-036 | adr/current/adr-036-resource-limits-placement.md                                                | ADR       | Accepted |                                      |
+| DOC-ADR-037 | adr/current/adr-037-ir-foundation-and-audit-envelope.md                                         | ADR       | Accepted |                                      |
+| DOC-ADR-038 | adr/reports/adr-audit-report.md                                                                 | ADR       | Active   |                                      |
+| DOC-ADR-085 | adr/reports/adr-audit-report/aar-001-executive-intent.md                                        | Appendix  | Active   |                                      |
+| DOC-ADR-086 | adr/reports/adr-audit-report/aar-002-first-principles-frame.md                                  | Appendix  | Active   |                                      |
+| DOC-ADR-087 | adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives.md            | Appendix  | Active   |                                      |
+| DOC-ADR-088 | adr/reports/adr-audit-report/aar-004-decision-precedence.md                                     | Appendix  | Active   |                                      |
+| DOC-ADR-089 | adr/reports/adr-audit-report/aar-005-optimization-model.md                                      | Appendix  | Active   |                                      |
+| DOC-ADR-090 | adr/reports/adr-audit-report/aar-006-non-goals.md                                               | Appendix  | Active   |                                      |
+| DOC-ADR-091 | adr/reports/adr-audit-report/aar-007-scope-and-inputs.md                                        | Appendix  | Active   |                                      |
+| DOC-ADR-092 | adr/reports/adr-audit-report/aar-008-method-overview.md                                         | Appendix  | Active   |                                      |
+| DOC-ADR-093 | adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough.md                     | Appendix  | Active   |                                      |
+| DOC-ADR-094 | adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs.md            | Appendix  | Active   |                                      |
+| DOC-ADR-095 | adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables.md                         | Appendix  | Active   |                                      |
+| DOC-ADR-096 | adr/reports/adr-audit-report/aar-012-mece-axes.md                                               | Appendix  | Active   |                                      |
+| DOC-ADR-097 | adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics.md                            | Appendix  | Active   |                                      |
+| DOC-ADR-098 | adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment.md                      | Appendix  | Active   |                                      |
+| DOC-ADR-099 | adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates.md                     | Appendix  | Active   |                                      |
+| DOC-ADR-100 | adr/reports/adr-audit-report/aar-016-ci-verification-matrix.md                                  | Appendix  | Active   |                                      |
+| DOC-ADR-101 | adr/reports/adr-audit-report/aar-017-gap-register.md                                            | Appendix  | Active   |                                      |
+| DOC-ADR-102 | adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides.md                             | Appendix  | Active   |                                      |
+| DOC-ADR-103 | adr/reports/adr-audit-report/aar-019-design-corrections.md                                      | Appendix  | Active   |                                      |
+| DOC-ADR-104 | adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md                                    | Appendix  | Active   |                                      |
+| DOC-ADR-105 | adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md                           | Appendix  | Active   |                                      |
+| DOC-ADR-106 | adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md | Appendix  | Active   |                                      |
+| DOC-ADR-107 | adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set.md                    | Appendix  | Active   |                                      |
+| DOC-ADR-108 | adr/reports/adr-audit-report/aar-024-adapter-template-canonical.md                              | Appendix  | Active   |                                      |
+| DOC-ADR-109 | adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns.md                  | Appendix  | Active   |                                      |
+| DOC-ADR-110 | adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md                   | Appendix  | Active   |                                      |
+| DOC-ADR-111 | adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after.md                    | Appendix  | Active   |                                      |
+| DOC-ADR-112 | adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md                                   | Appendix  | Active   |                                      |
+| DOC-ADR-113 | adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md                                 | Appendix  | Active   |                                      |
+| DOC-ADR-114 | adr/reports/adr-audit-report/aar-030-adr-ordering-plan.md                                       | Appendix  | Active   |                                      |
+| DOC-ADR-115 | adr/reports/adr-audit-report/aar-031-future-adr-extension-guide.md                              | Appendix  | Active   |                                      |
+| DOC-ADR-116 | adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion.md                | Appendix  | Active   |                                      |
+| DOC-ADR-117 | adr/reports/adr-audit-report/aar-033-conclusion.md                                              | Appendix  | Active   |                                      |
+| DOC-ADR-118 | adr/reports/adr-audit-report/aar-034-acceptance-summary.md                                      | Appendix  | Active   |                                      |
+| DOC-ADR-119 | adr/reports/adr-audit-report/aar-035-execution-status.md                                        | Appendix  | Active   |                                      |
+| DOC-ADR-041 | adr/templates/adr-template.md                                                                   | Template  | Draft    |                                      |
 
 ### Tool & Process Decisions
 
 | Doc ID       | Path                                                           | Role  | Status | Notes                                 |
 | ------------ | -------------------------------------------------------------- | ----- | ------ | ------------------------------------- |
-| DOC-ROOT-016 | dec/dec-001-open-spec-governance.md                            | ADR   | Active | DEC-001 OpenSpec governance           |
+| DOC-ROOT-015 | dec/README.md                                                  | Index | Active | DEC index and navigation              |
+| DOC-DEC-001  | dec/dec-001-open-spec-governance.md                            | ADR   | Active | DEC-001 OpenSpec governance           |
 | DOC-ROOT-017 | dec/dec-002-architecture-tooling-structurizr.md                | ADR   | Active | DEC-002 Structurizr tooling decision  |
 | DOC-ROOT-018 | dec/dec-003-architecture-tooling-likec4.md                     | ADR   | Active | DEC-003 LikeC4 tooling decision       |
 | DOC-ROOT-019 | dec/dec-004-architecture-checks-python.md                      | ADR   | Active | DEC-004 Python checks decision        |
@@ -204,7 +218,6 @@ ______________________________________________________________________
 | DOC-ROOT-021 | dec/dec-006-enterprise-agentic-control-plane.md                | ADR   | Active | DEC-006 enterprise control plane      |
 | DOC-ROOT-022 | dec/dec-007-provider-boundary-and-single-master-enforcement.md | ADR   | Active | DEC-007 provider boundary enforcement |
 | DOC-ROOT-023 | dec/dec-008-openspec-only-sdd-toolchain.md                     | ADR   | Active | DEC-008 OpenSpec-only SDD toolchain   |
-| DOC-ROOT-015 | dec/README.md                                                  | Index | Active | DEC index and navigation              |
 
 ### Guides
 
@@ -216,6 +229,18 @@ ______________________________________________________________________
 | DOC-DATA-039  | guides/data-platform/appendix.md                                                   | Guide | Active |                                                     |
 | DOC-DATA-034  | guides/data-platform/bi-consumption.md                                             | Guide | Active |                                                     |
 | DOC-DATA-289  | guides/data-platform/connectors.md                                                 | Spec  | Active |                                                     |
+| DOC-GUIDE-183 | guides/data-platform/connectors/01_distributed-compute.md                          | Spec  | Active |                                                     |
+| DOC-GUIDE-184 | guides/data-platform/connectors/02_sql-and-dolphindb.md                            | Spec  | Active |                                                     |
+| DOC-GUIDE-185 | guides/data-platform/connectors/03_source-resilience-cheatsheet.md                 | Spec  | Active |                                                     |
+| DOC-GUIDE-186 | guides/data-platform/connectors/04_fusion-acceptance-use-cases.md                  | Spec  | Active |                                                     |
+| DOC-GUIDE-187 | guides/data-platform/connectors/05_multi-sink-fan-out-poc.md                       | Spec  | Active |                                                     |
+| DOC-GUIDE-188 | guides/data-platform/connectors/06_db-and-object-store-poc.md                      | Spec  | Active |                                                     |
+| DOC-GUIDE-189 | guides/data-platform/connectors/07_redis-snapshot-poc.md                           | Spec  | Active |                                                     |
+| DOC-GUIDE-210 | guides/data-platform/connectors/08_rdbms-to-dolphindb.md                           | Spec  | Active |                                                     |
+| DOC-GUIDE-191 | guides/data-platform/connectors/09_multi-source-fusion-poc.md                      | Spec  | Active |                                                     |
+| DOC-GUIDE-192 | guides/data-platform/connectors/10_quant-daily-e2e.md                              | Spec  | Active |                                                     |
+| DOC-GUIDE-193 | guides/data-platform/connectors/11_memmap-io-poc.md                                | Spec  | Active |                                                     |
+| DOC-GUIDE-194 | guides/data-platform/connectors/12_a-share-mid-low-frequency-quant-scenario.md     | Spec  | Active |                                                     |
 | DOC-DATA-037  | guides/data-platform/data-apis-sharing.md                                          | Guide | Active |                                                     |
 | DOC-DATA-045  | guides/data-platform/domain-modeling.md                                            | Guide | Active |                                                     |
 | DOC-DATA-003  | guides/data-platform/dsl.md                                                        | Guide | Active |                                                     |
@@ -225,7 +250,23 @@ ______________________________________________________________________
 | DOC-DATA-051  | guides/data-platform/ir-execution-architecture.md                                  | Guide | Active | IR execution architecture                           |
 | DOC-DATA-004  | guides/data-platform/metadata-policy.md                                            | Guide | Active |                                                     |
 | DOC-DATA-291  | guides/data-platform/operations.md                                                 | Spec  | Active |                                                     |
+| DOC-GUIDE-195 | guides/data-platform/operations/01_platform-baseline.md                            | Spec  | Active |                                                     |
+| DOC-GUIDE-196 | guides/data-platform/operations/02_governance-and-compliance.md                    | Spec  | Active |                                                     |
+| DOC-GUIDE-211 | guides/data-platform/operations/03_delivery-and-finops.md                          | Spec  | Active |                                                     |
+| DOC-GUIDE-212 | guides/data-platform/operations/04_reliability-and-integration.md                  | Spec  | Active |                                                     |
+| DOC-GUIDE-213 | guides/data-platform/operations/05_operational-checklist.md                        | Spec  | Active |                                                     |
+| DOC-GUIDE-214 | guides/data-platform/operations/06_incident-template.md                            | Spec  | Active |                                                     |
+| DOC-GUIDE-215 | guides/data-platform/operations/07_hot-path-sla-5s.md                              | Spec  | Active |                                                     |
 | DOC-DATA-290  | guides/data-platform/pit-cdc.md                                                    | Spec  | Active |                                                     |
+| DOC-GUIDE-201 | guides/data-platform/pit-cdc/01_foundations.md                                     | Spec  | Active |                                                     |
+| DOC-GUIDE-202 | guides/data-platform/pit-cdc/02_operations-and-recovery.md                         | Spec  | Active |                                                     |
+| DOC-GUIDE-203 | guides/data-platform/pit-cdc/03_cdc-merge-and-checkpointing.md                     | Spec  | Active |                                                     |
+| DOC-GUIDE-204 | guides/data-platform/pit-cdc/04_query-and-failure-handling.md                      | Spec  | Active |                                                     |
+| DOC-GUIDE-205 | guides/data-platform/pit-cdc/05_rdbms-cdc-to-pit-poc.md                            | Spec  | Active |                                                     |
+| DOC-GUIDE-206 | guides/data-platform/pit-cdc/06_multi-source-pit-poc.md                            | Spec  | Active |                                                     |
+| DOC-GUIDE-207 | guides/data-platform/pit-cdc/07_binlog-cdc-to-pit-poc.md                           | Spec  | Active |                                                     |
+| DOC-GUIDE-208 | guides/data-platform/pit-cdc/08_pit-for-a-share-fundamentals-three-statements.md   | Spec  | Active |                                                     |
+| DOC-GUIDE-209 | guides/data-platform/pit-cdc/90_cdc-merge-and-checkpointing-appendix.md            | Spec  | Active |                                                     |
 | DOC-DATA-048  | guides/data-platform/quant-platform-blueprint.md                                   | Guide | Active |                                                     |
 | DOC-DATA-047  | guides/data-platform/reference-services.md                                         | Guide | Active |                                                     |
 | DOC-DATA-041  | guides/data-platform/spec-plan-runner.md                                           | Guide | Active |                                                     |
@@ -286,6 +327,7 @@ ______________________________________________________________________
 | Doc ID       | Path                                                                            | Role     | Status | Notes                                                        |
 | ------------ | ------------------------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------ |
 | DOC-PLAN-005 | planning/README.md                                                              | Index    | Active |                                                              |
+| DOC-PLAN-037 | planning/cutover/README.md                                                      | Index    | Active | Enterprise cutover index                                     |
 | DOC-PLAN-038 | planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md         | Planning | Active | Docker-first cutover plan                                    |
 | DOC-PLAN-039 | planning/cutover/co-002-cross-dialog-continuity-protocol.md                     | Planning | Active | Cross-dialog recovery contract                               |
 | DOC-PLAN-040 | planning/cutover/co-003-execution-checkpoint-log-template.md                    | Template | Active | Checkpoint log template                                      |
@@ -297,16 +339,19 @@ ______________________________________________________________________
 | DOC-PLAN-047 | planning/cutover/co-009-cutover-stage-orchestration-protocol.md                 | Spec     | Active | Semantic unattended stage orchestration protocol             |
 | DOC-PLAN-055 | planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md                | Planning | Active | OpenSpec inventory baseline and deterministic cutover matrix |
 | DOC-PLAN-056 | planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md     | Planning | Active | Operational closeout pilot checklist and dry-run protocol    |
-| DOC-PLAN-037 | planning/cutover/README.md                                                      | Index    | Active | Enterprise cutover index                                     |
+| DOC-PLAN-059 | planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md          | Spec     | Active |                                                              |
+| DOC-PLAN-060 | planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md         | Spec     | Active |                                                              |
+| DOC-PLAN-061 | planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md          | Spec     | Active |                                                              |
+| DOC-PLAN-062 | planning/ecosystem/archive/information-architecture-canonicalization-plan.md    | Spec     | Active |                                                              |
 | DOC-PLAN-001 | planning/ecosystem/eco-001-ecosystem-plan.md                                    | Planning | Active |                                                              |
 | DOC-PLAN-002 | planning/ecosystem/eco-002-ssot-alignment-checklist.md                          | Planning | Active |                                                              |
 | DOC-PLAN-003 | planning/ecosystem/eco-003-closed-loop-checklist.md                             | Planning | Active |                                                              |
 | DOC-PLAN-004 | planning/ecosystem/eco-004-full-picture-progress.md                             | Planning | Active |                                                              |
 | DOC-PLAN-006 | planning/ecosystem/eco-005-ecosystem-plan-appendix.md                           | Appendix | Active | Ecosystem plan appendix                                      |
-| DOC-PLAN-059 | planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md          | Spec     | Active |                                                              |
-| DOC-PLAN-060 | planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md         | Spec     | Active |                                                              |
-| DOC-PLAN-061 | planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md          | Spec     | Active |                                                              |
-| DOC-PLAN-062 | planning/ecosystem/archive/information-architecture-canonicalization-plan.md    | Spec     | Active |                                                              |
+| DOC-PLAN-063 | planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md           | Spec     | Active |                                                              |
+| DOC-PLAN-064 | planning/ecosystem/ecosystem-plan/core-architecture-overview.md                 | Spec     | Active |                                                              |
+| DOC-PLAN-065 | planning/ecosystem/ecosystem-plan/core-dependency-policy.md                     | Spec     | Active |                                                              |
+| DOC-PLAN-066 | planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md                  | Spec     | Active |                                                              |
 | DOC-PLAN-017 | planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md       | Planning | Active |                                                              |
 | DOC-PLAN-018 | planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md             | Planning | Active |                                                              |
 | DOC-PLAN-019 | planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md | Planning | Active |                                                              |
@@ -319,10 +364,6 @@ ______________________________________________________________________
 | DOC-PLAN-026 | planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md                     | Planning | Active |                                                              |
 | DOC-PLAN-027 | planning/ecosystem/ecosystem-plan/eco-020-next-actions.md                       | Planning | Active |                                                              |
 | DOC-PLAN-028 | planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md       | Planning | Active |                                                              |
-| DOC-PLAN-063 | planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md           | Spec     | Active |                                                              |
-| DOC-PLAN-064 | planning/ecosystem/ecosystem-plan/core-architecture-overview.md                 | Spec     | Active |                                                              |
-| DOC-PLAN-065 | planning/ecosystem/ecosystem-plan/core-dependency-policy.md                     | Spec     | Active |                                                              |
-| DOC-PLAN-066 | planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md                  | Spec     | Active |                                                              |
 | DOC-PLAN-067 | planning/ecosystem/ecosystem-plan/executive-summary.md                          | Spec     | Active |                                                              |
 | DOC-PLAN-068 | planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md          | Spec     | Active |                                                              |
 | DOC-PLAN-069 | planning/ecosystem/ecosystem-plan/goals.md                                      | Spec     | Active |                                                              |
@@ -342,39 +383,40 @@ ______________________________________________________________________
 
 ### Operations
 
-| Doc ID       | Path                                                                                     | Role  | Status | Notes |
-| ------------ | ---------------------------------------------------------------------------------------- | ----- | ------ | ----- |
-| DOC-ROOT-039 | operations/agentic-workspace.md                                                          | Spec  | Active |       |
-| DOC-ROOT-040 | operations/blueprint/bp-001-current-state-full-picture-plain-language.md                 | Spec  | Active |       |
-| DOC-ROOT-041 | operations/blueprint/bp-002-target-end-state-perfect-design.md                           | Spec  | Active |       |
-| DOC-ROOT-042 | operations/blueprint/bp-003-docos-design.md                                              | Spec  | Active |       |
-| DOC-ROOT-043 | operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md                 | Spec  | Active |       |
-| DOC-ROOT-044 | operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md                       | Spec  | Active |       |
-| DOC-ROOT-045 | operations/blueprint/bp-006-tool-capability-contract-openspec.md                         | Spec  | Active |       |
-| DOC-ROOT-046 | operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md                        | Spec  | Active |       |
-| DOC-ROOT-047 | operations/blueprint/bp-008-execution-wave-status-and-next-batch.md                      | Spec  | Active |       |
-| DOC-ROOT-048 | operations/blueprint/bp-009-p2-p3-stability-window-and-doc-governance-playbook.md        | Spec  | Active |       |
-| DOC-ROOT-049 | operations/blueprint/bp-010-p4-master-switch-live-verification.md                        | Spec  | Active |       |
-| DOC-ROOT-050 | operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md                         | Spec  | Active |       |
-| DOC-ROOT-051 | operations/blueprint/bp-012-p4-ops-cycle-live-verification.md                            | Spec  | Active |       |
-| DOC-ROOT-052 | operations/blueprint/bp-013-p5-p6-active-scope-guard-and-provider-contract-decoupling.md | Spec  | Active |       |
-| DOC-ROOT-053 | operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md                           | Spec  | Active |       |
-| DOC-ROOT-054 | operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md                         | Spec  | Active |       |
-| DOC-ROOT-055 | operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md                   | Spec  | Active |       |
-| DOC-ROOT-056 | operations/blueprint/bp-017-run-mode-operations-and-slo.md                               | Spec  | Frozen |       |
-| DOC-ROOT-058 | operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md                      | Spec  | Frozen |       |
-| DOC-ROOT-059 | operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md              | Spec  | Active |       |
-| DOC-ROOT-060 | operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md    | Spec  | Active |       |
-| DOC-ROOT-061 | operations/blueprint/README.md                                                           | Index | Active |       |
-| DOC-ROOT-062 | operations/ci-checklist.md                                                               | Spec  | Active |       |
-| DOC-ROOT-063 | operations/ci-contract.md                                                                | Spec  | Active |       |
-| DOC-ROOT-064 | operations/deployment-checklist.md                                                       | Spec  | Active |       |
-| DOC-ROOT-065 | operations/notice.md                                                                     | Spec  | Active |       |
-| DOC-ROOT-066 | operations/registry-guide.md                                                             | Spec  | Active |       |
-| DOC-ROOT-069 | operations/release/README.md                                                             | Index | Active |       |
-| DOC-OPS-001  | operations/release/changelog.md                                                          | Spec  | Active |       |
-| DOC-ROOT-068 | operations/release/gitlab-release-guide.md                                               | Spec  | Active |       |
-| DOC-OPS-002  | operations/release/release-notes-v030.md                                                 | Spec  | Active |       |
+| Doc ID       | Path                                                                                  | Role  | Status | Notes |
+| ------------ | ------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-ROOT-039 | operations/agentic-workspace.md                                                       | Spec  | Active |       |
+| DOC-ROOT-061 | operations/blueprint/README.md                                                        | Index | Active |       |
+| DOC-ROOT-040 | operations/blueprint/bp-001-current-state-full-picture-plain-language.md              | Spec  | Active |       |
+| DOC-ROOT-041 | operations/blueprint/bp-002-target-end-state-perfect-design.md                        | Spec  | Active |       |
+| DOC-ROOT-042 | operations/blueprint/bp-003-docos-design.md                                           | Spec  | Active |       |
+| DOC-ROOT-043 | operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md              | Spec  | Active |       |
+| DOC-ROOT-044 | operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md                    | Spec  | Active |       |
+| DOC-ROOT-045 | operations/blueprint/bp-006-tool-capability-contract-openspec.md                      | Spec  | Active |       |
+| DOC-ROOT-046 | operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md                     | Spec  | Active |       |
+| DOC-ROOT-047 | operations/blueprint/bp-008-execution-wave-status-and-next-batch.md                   | Spec  | Active |       |
+| DOC-ROOT-048 | operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md           | Spec  | Active |       |
+| DOC-ROOT-049 | operations/blueprint/bp-010-p4-master-switch-live-verification.md                     | Spec  | Active |       |
+| DOC-ROOT-050 | operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md                      | Spec  | Active |       |
+| DOC-ROOT-051 | operations/blueprint/bp-012-p4-ops-cycle-live-verification.md                         | Spec  | Active |       |
+| DOC-ROOT-052 | operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md    | Spec  | Active |       |
+| DOC-ROOT-053 | operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md                        | Spec  | Active |       |
+| DOC-ROOT-054 | operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md                      | Spec  | Active |       |
+| DOC-ROOT-055 | operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md                | Spec  | Active |       |
+| DOC-ROOT-056 | operations/blueprint/bp-017-run-mode-operations-and-slo.md                            | Spec  | Active |       |
+| DOC-ROOT-057 | operations/blueprint/bp-018-weekly-run-mode-report-template.md                        | Spec  | Active |       |
+| DOC-ROOT-058 | operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md                   | Spec  | Active |       |
+| DOC-ROOT-059 | operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md           | Spec  | Active |       |
+| DOC-ROOT-060 | operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md | Spec  | Active |       |
+| DOC-ROOT-062 | operations/ci-checklist.md                                                            | Spec  | Active |       |
+| DOC-ROOT-063 | operations/ci-contract.md                                                             | Spec  | Active |       |
+| DOC-ROOT-064 | operations/deployment-checklist.md                                                    | Spec  | Active |       |
+| DOC-ROOT-065 | operations/notice.md                                                                  | Spec  | Active |       |
+| DOC-ROOT-066 | operations/registry-guide.md                                                          | Spec  | Active |       |
+| DOC-OPS-003  | operations/release/CHANGELOG.md                                                       | Spec  | Active |       |
+| DOC-ROOT-069 | operations/release/README.md                                                          | Index | Active |       |
+| DOC-ROOT-068 | operations/release/gitlab-release-guide.md                                            | Spec  | Active |       |
+| DOC-OPS-002  | operations/release/release-notes-v030.md                                              | Spec  | Active |       |
 
 ### Onboarding
 
@@ -655,9 +697,7 @@ ______________________________________________________________________
 | ------------ | ---------------- | ----- | ------ | ----- |
 | DOC-ROOT-071 | portal/README.md | Index | Active |       |
 
-______________________________________________________________________
-
-______________________________________________________________________
+---
 
 ## Version History
 

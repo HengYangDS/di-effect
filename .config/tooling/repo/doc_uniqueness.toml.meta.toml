@@ -1,0 +1,6 @@
+# Sidecar metadata for doc_uniqueness.toml
+owner = "architecture-committee"
+description = "Document uniqueness (near-duplicate) detection policy."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

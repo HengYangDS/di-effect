@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Refactor Task Sync Stale-Prune
 
+---
+
 ## Summary
 
 - Extended refactor task sync with optional stale-task pruning:

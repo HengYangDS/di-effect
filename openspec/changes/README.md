@@ -3,17 +3,21 @@
 Changes are proposed modifications to the system, packaged as **folders** following
 the [OpenSpec change model](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md#changes).
 
+---
+
 ## When To Create A Change
 
-- Any non-trivial behavior, contract, or workflow modification.
+- Any behavior, contract, or workflow modification that is more than a one-line correction.
 - Cross-module refactors that change ownership, dependency direction, or proof surfaces.
 - Any work that benefits from explicit proposal, design, or capability delta artifacts.
+
+---
 
 ## Structure
 
 Each change is a folder, **not a flat file**:
 
-```
+```text
 openspec/changes/<slug>/
 ├── .openspec.yaml           # Change metadata — schema and created date (required)
 ├── proposal.md              # Why, what changes, and impacted capabilities (required)
@@ -28,35 +32,42 @@ The `check_openspec_change_completeness` gate enforces that every active change
 folder contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one
 delta spec under `specs/<capability>/spec.md`.
 
+---
+
 ## Configuration
 
 The project-level `openspec/config.yaml` sets:
+
 - **Default schema** (`spec-driven`) — applied to new changes automatically.
 - **Context** — project conventions injected into all AI artifact generation.
 - **Rules** — per-artifact generation rules (proposal, specs, design, tasks).
 
 Each change folder's `.openspec.yaml` can override the default schema.
 
+---
+
 ## Schema Resolution Order
 
 When OpenSpec resolves which schema to use for a change:
 
 1. CLI flag: `--schema <name>`
-2. Change metadata: `.openspec.yaml` in the change folder
-3. Project config: `openspec/config.yaml`
-4. Built-in default: `spec-driven`
+1. Change metadata: `.openspec.yaml` in the change folder
+1. Project config: `openspec/config.yaml`
+1. Built-in default: `spec-driven`
+
+---
 
 ## Workflow
 
 ### Quick Path (official Codex profile)
 
-```
+```text
 /opsx:propose <slug>  →  /opsx:apply  →  /opsx:archive
 ```
 
 ### Expanded Path
 
-```
+```text
 /opsx:explore  →  /opsx:new  →  /opsx:continue  →  /opsx:ff  →  /opsx:apply  →  /opsx:verify  →  /opsx:archive
 ```
 
@@ -110,6 +121,8 @@ and it extends the official artifact graph instead of replacing it.
 - Archive integrity is enforced separately by
   `python -m scripts.maintenance.normalize_openspec_archive_layout --check`; use the existing
   normalizer instead of hand-editing archive folder names or status blocks.
+
+---
 
 ## Writing Quality
 

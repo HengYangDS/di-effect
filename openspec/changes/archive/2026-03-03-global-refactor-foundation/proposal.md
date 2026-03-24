@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Tooling: global refactor foundation (timed command runner)
 
+---
+
 ## Summary
 
 - Add a timed, output-capturing subprocess helper to the tooling package.

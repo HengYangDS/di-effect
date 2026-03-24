@@ -2,6 +2,8 @@
 
 All notable changes to `di-effect-dataeng` will be documented in this file.
 
+---
+
 ## [0.3.0] - Unreleased
 
 ### Added

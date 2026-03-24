@@ -1,5 +1,7 @@
 # CDC and Point-in-Time (PIT) Examples
 
+---
+
 ## Overview
 
 This directory demonstrates **Change Data Capture (CDC) and Point-in-Time (PIT) data processing

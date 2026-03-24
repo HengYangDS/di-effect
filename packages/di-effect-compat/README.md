@@ -2,6 +2,8 @@
 
 Cross-version adapters for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_compat.attrs`

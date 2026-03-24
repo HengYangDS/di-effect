@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 Package `pkgdata` Naming Standard
 
+---
+
 ## Summary
 
 - Standardized package-scoped static payload directory naming to `pkgdata`.

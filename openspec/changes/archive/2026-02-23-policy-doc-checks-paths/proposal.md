@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Scope SSOT Doc Checks to Changed Paths
 
+---
+
 ## Summary
 
 - Added path-aware SSOT doc checks using shared markdown path expansion.

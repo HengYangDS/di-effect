@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Harden MCP Memory DB Path and Root Artifact Guard
 
+---
+
 ## Summary
 
 - Added a default `MEMORY_DB_PATH` template variable so rendered MCP configs resolve

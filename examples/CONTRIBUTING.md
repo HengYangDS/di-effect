@@ -1,5 +1,7 @@
 # Contributing Examples to di-effect
 
+---
+
 ## Guidelines for creating, improving, and maintaining examples
 
 ---

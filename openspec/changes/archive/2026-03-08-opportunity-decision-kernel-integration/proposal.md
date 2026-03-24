@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Opportunity Decision Kernel Integration
 
+---
+
 ## Summary
 
 - Added a shared workflow decision kernel for opportunity scoring and trace emission.

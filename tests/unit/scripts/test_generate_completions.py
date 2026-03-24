@@ -4,11 +4,18 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
 from scripts.generate import generate_completions
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _write_script(path: Path, content: str) -> None:
+    """Write one temporary script."""
+    path.write_text(content, encoding='utf-8')
 
 
 def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
@@ -42,3 +49,22 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
     rendered = generate_completions._render_completion(object(), 'bash', 'demo')  # noqa: SLF001
     assert observed['inside_lock'] is True
     assert rendered == 'demo:bash_source\n'
+
+
+def test_load_script_app_supports_dataclass_annotations(tmp_path):
+    script_path = tmp_path / 'dataclass_app.py'
+    _write_script(
+        script_path,
+        (
+            'from dataclasses import dataclass\n'
+            '\n'
+            '@dataclass(frozen=True)\n'
+            'class Demo:\n'
+            '    value: str\n'
+            '\n'
+            'app = Demo("ok")\n'
+        ),
+    )
+
+    app = generate_completions._load_script_app(script_path)  # noqa: SLF001
+    assert app.value == 'ok'

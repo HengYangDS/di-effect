@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
+---
+
 ## Section Index
 
 This document is split into focused sections:
@@ -20,21 +22,27 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
+---
+
 ## Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
 The `MetricsAggregator` provides statistical analysis of resolution metrics across multiple
 operations. Use it to monitor batch resolutions, analyze performance patterns, and identify
 outliers.
 
+---
+
 ## Quick Start
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## Basic Usage
 
@@ -64,11 +72,15 @@ logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 logger.info("Cache hit rate: %.1f%%", summary.avg_cache_hit_rate * 100)
 ```
 
+---
+
 ## Use Cases
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## Batch Resolution Monitoring
 
@@ -223,11 +235,15 @@ def handle_request(request):
         end_request_metrics()
 ```
 
+---
+
 ## API Reference
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## MetricsAggregator
 
@@ -342,11 +358,13 @@ Example output:
 }
 ```
 
+---
+
 ## Percentile Calculation
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
 Percentiles use linear interpolation between closest ranks:
 
@@ -354,6 +372,8 @@ Percentiles use linear interpolation between closest ranks:
 rank = (percentile / 100) * (n - 1)
 value = lower + fraction * (upper - lower)
 ```
+
+---
 
 ## Example
 
@@ -363,11 +383,15 @@ For values `[1.0, 2.0, 5.0, 10.0, 20.0]`:
 - **P95**: rank = 0.95 * 4 = 3.8 -> `10.0 + 0.8 * (20.0 - 10.0)` = `18.0`
 - **P99**: rank = 0.99 * 4 = 3.96 -> `10.0 + 0.96 * (20.0 - 10.0)` = `19.6`
 
+---
+
 ## Best Practices
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## Aggregate at Appropriate Scope
 
@@ -455,11 +479,15 @@ def check_anomalies(summary, baseline):
         send_alerts(alerts)
 ```
 
+---
+
 ## Testing
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## Unit Tests
 
@@ -511,11 +539,15 @@ def test_batch_resolution_metrics(injector):
     assert 0.0 <= summary.avg_cache_hit_rate <= 1.0
 ```
 
+---
+
 ## Performance Considerations
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
+
+---
 
 ## Memory Usage
 
@@ -538,15 +570,17 @@ aggregator = MetricsAggregator()
 
 **Recommendation**: Call `summary()` infrequently (e.g., once per time window).
 
+---
+
 ## See Also
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Metrics Aggregation Guide](../metrics-aggregation.md)
+- **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-- [Resource Limits Tuning Guide](../resource-limits-tuning.md)
+- [Resource Limits Tuning Guide](resource-limits-tuning.md)
 
 - ResolutionMetrics API: `packages/di-effect-core/src/di_effect_core/injector/config.py`
 

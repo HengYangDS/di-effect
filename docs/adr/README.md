@@ -23,7 +23,7 @@ ADR audit materials and supporting analysis live under `reports/`.
 
 | ADR                                                       | Title                                    | Topic                | Status   |
 | --------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
-| [ADR-001](current/adr-001-immutability.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
+| [ADR-001](current/ADR-001-IMMUTABILITY.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
 | [ADR-002](current/adr-002-effect-five-layer.md)           | Five-Layer Effect Architecture           | Core architecture    | Accepted |
 | [ADR-004](current/adr-004-di-run-return.md)               | Injector.run Return Semantics            | Dependency injection | Accepted |
 | [ADR-005](current/adr-005-scope-abstraction.md)           | Scope Lifecycle Abstraction              | Lifecycle            | Accepted |
@@ -49,7 +49,7 @@ ADR audit materials and supporting analysis live under `reports/`.
 | [ADR-012](current/adr-012-thread-safety.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
 | [ADR-013](current/adr-013-progressive-compilation.md)          | Progressive Execution Plan Compilation       | Performance           | Accepted |
 | [ADR-020](current/adr-020-enterprise-architecture.md)          | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
-| [ADR-025](current/adr-025-optional-dependencies.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
+| [ADR-025](current/ADR-025-OPTIONAL-DEPENDENCIES.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
 | [ADR-027](current/adr-027-hook-contracts.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
 | [ADR-034](current/adr-034-pipeline-dsl-specification.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
 | [ADR-037](current/adr-037-ir-foundation-and-audit-envelope.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
@@ -59,11 +59,11 @@ ADR audit materials and supporting analysis live under `reports/`.
 | ADR                                                          | Title                                                 | Topic                  | Status     |
 | ------------------------------------------------------------ | ----------------------------------------------------- | ---------------------- | ---------- |
 | [ADR-014](current/adr-014-parallel-resolution.md)            | Synchronous Parallel Dependency Resolution            | Concurrency            | Accepted   |
-| [ADR-015](current/adr-015-opentelemetry.md)                  | Optional OpenTelemetry Integration                    | Observability          | Accepted   |
+| [ADR-015](current/ADR-015-OPENTELEMETRY.md)                  | Optional OpenTelemetry Integration                    | Observability          | Accepted   |
 | [ADR-016](current/adr-016-global-cache.md)                   | Cross-Injector Global Cache Strategy                  | Performance            | Accepted   |
 | [ADR-017](current/adr-017-hkt-simulation.md)                 | Higher-Kinded Types Simulation                        | Type system            | Accepted   |
 | [ADR-018](current/adr-018-graph-persistence.md)              | Dependency Graph Export Format                        | Tooling                | Accepted   |
-| [ADR-019](archives/adr-019-visualization.md)                 | Dependency Graph Visualization                        | Tooling                | Superseded |
+| [ADR-019](archives/ADR-019-VISUALIZATION.md)                 | Dependency Graph Visualization                        | Tooling                | Superseded |
 | [ADR-021](current/adr-021-config-dsl-syntax-sugar.md)        | Configuration Adapter and Syntax Sugar Specification  | Developer experience   | Accepted   |
 | [ADR-022](current/adr-022-operator-overloading.md)           | Operator Overloading and Algebraic Laws Specification | API syntax             | Accepted   |
 | [ADR-024](current/adr-024-result-extensions.md)              | Optional Result Combinator Extensions                 | API ergonomics         | Accepted   |

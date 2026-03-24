@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Autonomous Daily Doc-Step Guard And Mermaid Label Breaks
 
+---
+
 ## Summary
 
 - Guarded `autonomous_evolve` sync-stage doc mutation steps behind

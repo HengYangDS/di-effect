@@ -1,0 +1,6 @@
+# Sidecar metadata for markdown_lint.toml
+owner = "architecture-committee"
+description = "Markdown lint rule policy."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

@@ -3,6 +3,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-17
 
+---
+
 ## One-Sentence Conclusion
 
 The current repository is not a "single architecture" but rather "multiple mechanisms layered together":
@@ -18,20 +20,20 @@ This leads to three consequences:
 
 ## Mechanism Layer Full Picture (Beyond DI-Effect Core Code)
 
-| Mechanism Domain                                                                   | Current Implementation (Facts)                                                    | Key Evidence Files                                                                                                          | Current Issues                                                                                             |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Work Control Plane                                                                 | Policy defaults to `gitlab` single master, but allows `youtrack`/`control_plane`  | `.config/tooling/repo/work_tracking.toml`                                                                                   | "Single master" and "multi-provider coexistence" exist simultaneously, causing cognitive fragmentation      |
-| Provider Lock                                                                      | Has single-master validation and adapter-only mechanism                           | `scripts/checks/check_work_tracking_control_plane_lock.py`                                                                  | Rules are stable, but historical control-plane narrative residuals still need cleanup                       |
-| Process Main Entry                                                                 | `run_agentic_workflow` uses provider/runtime decoupled orchestration              | `scripts/run/run_agentic_workflow.py`                                                                                       | Main path is neutralized; historical descriptions and compatibility traces still need ongoing cleanup       |
-| Legacy Control Plane Core Implementation                                           | Independent CLI + state + event + task board system                               | `packages/di-effect-cli/src/di_effect_cli/agents/*`                                                                         | Conflicts with "eliminate reinvented wheels" direction; maintenance surface is too large                    |
-| Opportunity Discovery                                                              | Discovery scripts read `var/tools/agents/events.log` and land via unified task adapter port | `scripts/maintenance/discover_*`, `sync_*`                                                                           | Auto-evolution pipeline still influenced by historical event model; needs further decoupling                |
-| OpenSpec Constraints                                                               | Defined by custom check scripts for front matter/section/layout rules             | `scripts/checks/check_spec_deltas.py`                                                                                       | Conflates "OpenSpec tooling capability" with "repo directory conventions"                                  |
-| OpenSpec Tool Runtime                                                              | Installs `@fission-ai/openspec` in `tools/agentic` container                     | `tools/agentic/Dockerfile`                                                                                                  | Tool exists, but governance logic primarily in local custom scripts                                        |
-| Legacy parallel spec runner / legacy task orchestrator / legacy goal synthesis adapter | Exists as agentic runtime components in compose and checkers                    | `tools/agentic/docker-compose.agentic-tools.yml`, `scripts/checks/check_agentic_toolchain_runtime.py`                       | Conflicts with "ultimately no legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter residuals" goal |
-| Docker-first Runtime                                                               | Self-governed scheduling, gating, and execution boundaries are institutionalized  | `.config/tooling/repo/execution_boundary.toml`, `scripts/checks/check_execution_boundary.py`                                | Boundaries are strong, but coupling points with work control plane and doc governance plane remain          |
-| DocOS Document Governance                                                          | Has batch-based rollout, registry sync, contracts/uniqueness checks               | `scripts/run/run_docos_rollout.py`, `scripts/docs/generate_ssot_views.py`                                                   | Governance capability is strong, but long-running parallel planning documents create narrative noise        |
-| Multi-Agent Role Orchestration                                                     | Has 6+2 seat template (1 human + 1 coordinator + 6 core + 2 expansion)           | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | Role model is mature, but binding with legacy coordination skill remains heavy                              |
-| YouTrack Localization                                                              | Has local docker compose, MCP overlay, bootstrap scripts                          | `tools/youtrack/docker-compose.youtrack.yml`, `mcp.youtrack.shared.json`, `scripts/ops/bootstrap_agentic_team_workspace.py` | Works end-to-end, but is not yet the sole master-controller path                                           |
+| Mechanism Domain                                                                       | Current Implementation (Facts)                                                              | Key Evidence Files                                                                                                          | Current Issues                                                                                                                   |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Work Control Plane                                                                     | Policy defaults to `gitlab` single master, but allows `youtrack`/`control_plane`            | `.config/tooling/repo/work_tracking.toml`                                                                                   | "Single master" and "multi-provider coexistence" exist simultaneously, causing cognitive fragmentation                           |
+| Provider Lock                                                                          | Has single-master validation and adapter-only mechanism                                     | `scripts/checks/check_work_tracking_control_plane_lock.py`                                                                  | Rules are stable, but historical control-plane narrative residuals still need cleanup                                            |
+| Process Main Entry                                                                     | `run_agentic_workflow` uses provider/runtime decoupled orchestration                        | `scripts/run/run_agentic_workflow.py`                                                                                       | Main path is neutralized; historical descriptions and compatibility traces still need ongoing cleanup                            |
+| Legacy Control Plane Core Implementation                                               | Independent CLI + state + event + task board system                                         | `packages/di-effect-cli/src/di_effect_cli/agents/*`                                                                         | Conflicts with "eliminate reinvented wheels" direction; maintenance surface is too large                                         |
+| Opportunity Discovery                                                                  | Discovery scripts read `var/tools/agents/events.log` and land via unified task adapter port | `scripts/maintenance/discover_*`, `sync_*`                                                                                  | Auto-evolution pipeline still influenced by historical event model; needs further decoupling                                     |
+| OpenSpec Constraints                                                                   | Defined by custom check scripts for front matter/section/layout rules                       | `scripts/checks/check_spec_deltas.py`                                                                                       | Conflates "OpenSpec tooling capability" with "repo directory conventions"                                                        |
+| OpenSpec Tool Runtime                                                                  | Installs `@fission-ai/openspec` in `tools/agentic` container                                | `tools/agentic/Dockerfile`                                                                                                  | Tool exists, but governance logic primarily in local custom scripts                                                              |
+| Legacy parallel spec runner / legacy task orchestrator / legacy goal synthesis adapter | Exists as agentic runtime components in compose and checkers                                | `tools/agentic/docker-compose.agentic-tools.yml`, `scripts/checks/check_agentic_toolchain_runtime.py`                       | Conflicts with "ultimately no legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter residuals" goal |
+| Docker-first Runtime                                                                   | Self-governed scheduling, gating, and execution boundaries are institutionalized            | `.config/tooling/repo/execution_boundary.toml`, `scripts/checks/check_execution_boundary.py`                                | Boundaries are strong, but coupling points with work control plane and doc governance plane remain                               |
+| DocOS Document Governance                                                              | Has batch-based rollout, registry sync, contracts/uniqueness checks                         | `scripts/run/run_docos_rollout.py`, `scripts/docs/generate_ssot_views.py`                                                   | Governance capability is strong, but long-running parallel planning documents create narrative noise                             |
+| Multi-Agent Role Orchestration                                                         | Has 6+2 seat template (1 human + 1 coordinator + 6 core + 2 expansion)                      | `.config/tooling/agents/team/role-matrix.template.json`                                                                     | Role model is mature, but binding with legacy coordination skill remains heavy                                                   |
+| YouTrack Localization                                                                  | Has local docker compose, MCP overlay, bootstrap scripts                                    | `tools/youtrack/docker-compose.youtrack.yml`, `mcp.youtrack.shared.json`, `scripts/ops/bootstrap_agentic_team_workspace.py` | Works end-to-end, but is not yet the sole master-controller path                                                                 |
 
 ---
 
@@ -90,19 +92,19 @@ Prerequisites for master switch (all must be satisfied simultaneously):
 
 Statistics date: 2026-03-17 (`git grep` full repo)
 
-| Keyword                                   | Files Hit  |
-| ----------------------------------------- | ---------- |
-| `legacy control-plane token family`       | 104        |
-| `legacy task orchestrator/task-master-ai` | 26         |
-| `legacy parallel spec runner token family`| 20         |
-| `OpenSpec/openspec`                       | 43         |
-| `DocOS/docos`                             | 28         |
-| `legacy projection token`                 | 29         |
-| `legacy goal-synthesis token family`      | 13         |
-| `YouTrack/youtrack`                       | 47         |
-| `GitLab/gitlab`                           | 143        |
-| `autonomy`                                | 100        |
-| `Docker-first`                            | 46         |
+| Keyword                                    | Files Hit |
+| ------------------------------------------ | --------- |
+| `legacy control-plane token family`        | 104       |
+| `legacy task orchestrator/task-master-ai`  | 26        |
+| `legacy parallel spec runner token family` | 20        |
+| `OpenSpec/openspec`                        | 43        |
+| `DocOS/docos`                              | 28        |
+| `legacy projection token`                  | 29        |
+| `legacy goal-synthesis token family`       | 13        |
+| `YouTrack/youtrack`                        | 47        |
+| `GitLab/gitlab`                            | 143       |
+| `autonomy`                                 | 100       |
+| `Docker-first`                             | 46        |
 
 Supplementary observations:
 
@@ -139,4 +141,4 @@ To move toward the required end state (local-first, pluggable, switchable master
 
 1. This is not a "replace one task board" problem but rather "decoupling and rearranging six mechanism surfaces."
 1. A brief dual-track period is acceptable, but the dual-track window must have strict boundaries and explicit residual-deletion deadlines.
-1. Build the abstraction ports first (port/provider/event contract), then do tool replacement; otherwise it is simply swapping one hard-coded dependency for another.
+1. Build the abstraction ports first (port/provider/event contract), then do tool replacement; otherwise it is only swapping one hard-coded dependency for another.

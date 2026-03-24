@@ -39,4 +39,4 @@ Notes:
 - Metric changes require gate approvals and version bumps.
 - Map metrics to serving tables or materialized views.
 - Resolve `policy.metric.window.default` via the observability window policy per GOV-09.01 in
-  `../09_observability/sla_metrics.md`.
+  `observability-sla-metrics.md`.

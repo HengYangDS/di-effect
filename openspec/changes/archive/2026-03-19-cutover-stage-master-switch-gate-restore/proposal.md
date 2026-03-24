@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Restore cutover-stage master-switch gate
 
+---
+
 ## Summary
 
 - Restore optional `master-switch drill gate` wiring in

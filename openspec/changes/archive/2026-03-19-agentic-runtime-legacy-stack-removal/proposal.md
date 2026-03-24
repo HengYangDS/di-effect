@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Agentic runtime legacy stack removal
 
+---
+
 ## Summary
 
 - Remove legacy task/decomposition/goal-synthesis build stages from

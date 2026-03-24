@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Resource Script Guard and Release Hub
 
+---
+
 ## Summary
 
 - Added a resource script location check to enforce SQL/DDB scripts under resource packs.

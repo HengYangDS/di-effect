@@ -2,6 +2,8 @@
 
 Generated dependency snapshots derived from `pyproject.toml`.
 
+---
+
 ## Role
 
 - **Role**: Generated outputs (do not edit by hand).

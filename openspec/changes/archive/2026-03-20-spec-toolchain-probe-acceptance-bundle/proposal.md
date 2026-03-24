@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Spec toolchain probe acceptance bundle
 
+---
+
 ## Summary
 
 - Upgrade `scripts.run.run_spec_toolchain_probe` output to schema v2.

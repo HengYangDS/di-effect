@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docker Boundary Lock Governance and Fast-Policy Pre-Push Optimization
 
+---
+
 ## Summary
 
 - Added a new execution-boundary gate (`check_execution_boundary`) and wired it into lint and pre-commit.

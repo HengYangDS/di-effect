@@ -1,8 +1,12 @@
 # Proposal: Raise Documentation Size Thresholds to 800/1200
 
+---
+
 ## Why
 
 Adjust documentation size governance to reduce soft-threshold noise while keeping a hard cap for oversized docs.
+
+---
 
 ## What Changes
 
@@ -21,6 +25,8 @@ Out of scope:
 - Doc splitting/rebalancing work.
 - Changes to exemption lists.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -32,6 +38,8 @@ Out of scope:
   - `tests/unit/di_effect_tooling/test_doc_metrics_policy.py`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

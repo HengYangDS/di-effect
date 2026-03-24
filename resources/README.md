@@ -2,6 +2,8 @@
 
 This directory hosts non-code artifacts consumed by di-effect pipelines and examples.
 
+---
+
 ## Structure
 
 - `packs/`: versioned resource packs (scripts, data samples, schemas, templates).

@@ -1,9 +1,13 @@
-﻿# Quality Capability Boundary
+# Quality Capability Boundary
+
+---
 
 ## Role
 
 `quality` owns executable proof: test, lint, build, and repo-local OpenSpec validation
 contracts that demonstrate changes are safe and complete.
+
+---
 
 ## Owns
 
@@ -12,11 +16,15 @@ contracts that demonstrate changes are safe and complete.
 - execution-mode safety for hook and validator workflows;
 - proof-oriented thresholds that establish quality completion.
 
+---
+
 ## Excludes
 
 - the meaning of the workflow itself (`governance`);
 - static dependency direction and package shape (`architecture`);
 - runtime coordination behavior (`agentic`).
+
+---
 
 ## Candidate Sub-capabilities
 
@@ -24,11 +32,15 @@ contracts that demonstrate changes are safe and complete.
 - `openspec-validation`
 - `hook-execution`
 
+---
+
 ## Split Triggers
 
 Promote a candidate when it gains its own gate lane, proof artifacts, and change cadence,
 for example if OpenSpec validation or hook execution starts evolving independently from the
 broader quality baseline.
+
+---
 
 ## Merge Triggers
 

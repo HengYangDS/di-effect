@@ -3,6 +3,8 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
 
+---
+
 ## Goal
 
 1. Converge `docs/planning/02` from "mixed historical and current narrative" to "executable entry points + historical archive boundary."

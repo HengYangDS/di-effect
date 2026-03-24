@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy Runtime Step Env Kernel Followup
 
+---
+
 ## Summary
 
 - Refined policy-step runtime abstraction by moving shared step-env shaping logic into

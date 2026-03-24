@@ -8,6 +8,7 @@ import importlib.util
 import os
 import sys
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -113,36 +114,25 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
     Returns:
         List[Dict[str, List[str]]]: Ordered list of step descriptors.
     """
-    if _should_expand_scope(rel_all):
-        rel_all = []
-        rel_docs = []
-        rel_ssot = []
-        path_limited = False
     steps = _build_markdown_steps(rel_all)
 
     if not path_limited or rel_docs or rel_all:
-        steps.append(
-            _make_step(
-                'Check Mermaid render',
-                _build_mermaid_command(
-                    rel_docs,
-                    rel_all=rel_all,
-                    mermaid_jobs=mermaid_jobs,
-                    mermaid_cache=mermaid_cache,
-                    mermaid_config=mermaid_config,
-                    path_limited=path_limited,
-                ),
+        steps.extend(
+            _build_mermaid_steps(
+                rel_docs=rel_docs,
+                rel_all=rel_all,
+                mermaid_jobs=mermaid_jobs,
+                mermaid_cache=mermaid_cache,
+                mermaid_config=mermaid_config,
+                path_limited=path_limited,
             )
         )
     if not path_limited or rel_docs:
-        steps.append(
-            _make_step(
-                'Check markdown links',
-                _build_doc_links_command(
-                    rel_docs,
-                    doc_jobs=doc_jobs,
-                    markdown_root=markdown_root,
-                ),
+        steps.extend(
+            _build_doc_links_steps(
+                rel_docs=rel_docs,
+                doc_jobs=doc_jobs,
+                markdown_root=markdown_root,
             )
         )
 
@@ -152,18 +142,23 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
         else:
             steps.extend(_build_ssot_steps(rel_ssot, doc_jobs=doc_jobs))
 
-    lychee_external_command = _build_lychee_command(rel_docs=rel_docs, rel_all=rel_all)
-    if lychee_external_command:
-        steps.append(_make_step('Check external links (lychee)', lychee_external_command))
-    if DOC_CHECKS_LOCAL_ANCHORS_ENABLED:
-        lychee_fragment_command = _build_lychee_command(
+    steps.extend(
+        _build_lychee_steps(
+            label='Check external links (lychee)',
             rel_docs=rel_docs,
             rel_all=rel_all,
-            include_fragments=DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS,
-            file_only=DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY,
         )
-        if lychee_fragment_command:
-            steps.append(_make_step('Check local anchors (lychee)', lychee_fragment_command))
+    )
+    if DOC_CHECKS_LOCAL_ANCHORS_ENABLED:
+        steps.extend(
+            _build_lychee_steps(
+                label='Check local anchors (lychee)',
+                rel_docs=rel_docs,
+                rel_all=rel_all,
+                include_fragments=DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS,
+                file_only=DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY,
+            )
+        )
 
     if include_linkcheck:
         if docs_linkcheck_output is None:
@@ -186,82 +181,166 @@ def _make_step(label: str, command: List[str]) -> Dict[str, List[str]]:
     return {'label': label, 'command': command}
 
 
-def _should_expand_scope(rel_all: Sequence[str]) -> bool:
+def _should_chunk_scope(paths: Sequence[str]) -> bool:
     """Return True when Windows command length limits are at risk."""
     if os.name != 'nt':
         return False
-    if not rel_all:
+    if not paths:
         return False
-    total_chars = sum(len(item) for item in rel_all)
+    total_chars = sum(len(item) + 1 for item in paths)
     # Windows command-line length limit is ~8191; stay comfortably below.
-    return total_chars > MAX_INLINE_DOC_CHARS or len(rel_all) > MAX_INLINE_DOC_COUNT
+    return total_chars > MAX_INLINE_DOC_CHARS or len(paths) > MAX_INLINE_DOC_COUNT
+
+
+def _iter_scope_chunks(paths: Sequence[str]) -> List[List[str]]:
+    """Split one path scope into deterministic Windows-safe batches."""
+    items = list(paths)
+    if not items:
+        return [[]]
+    if not _should_chunk_scope(items):
+        return [items]
+
+    chunks: List[List[str]] = []
+    chunk: List[str] = []
+    chunk_chars = 0
+    for item in items:
+        item_chars = len(item) + 1
+        if chunk and (
+            len(chunk) >= MAX_INLINE_DOC_COUNT or chunk_chars + item_chars > MAX_INLINE_DOC_CHARS
+        ):
+            chunks.append(chunk)
+            chunk = []
+            chunk_chars = 0
+        chunk.append(item)
+        chunk_chars += item_chars
+    if chunk:
+        chunks.append(chunk)
+    return chunks
+
+
+def _build_chunked_steps(
+    label: str,
+    scope: Sequence[str],
+    command_builder: Callable[[List[str]], List[str]],
+) -> List[Dict[str, List[str]]]:
+    """Build one or more steps for a scope, preserving path-limited semantics."""
+    chunks = _iter_scope_chunks(scope)
+    total = len(chunks)
+    return [
+        _make_step(
+            label if total == 1 else '{0} [{1}/{2}]'.format(label, index, total),
+            command_builder(chunk),
+        )
+        for index, chunk in enumerate(chunks, start=1)
+    ]
 
 
 def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     """Build markdown-related check steps."""
     suffix = list(rel_all) if rel_all else []
-    steps = [
-        _make_step(
+    steps: List[Dict[str, List[str]]] = []
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown line breaks',
-            build_module_command(MARKDOWN_LINE_BREAKS, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_LINE_BREAKS, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown EOF',
-            build_module_command(MARKDOWN_EOF, '--check', *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_EOF, '--check', *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown format (mdformat)',
-            _build_mdformat_command(suffix),
-        ),
-        _make_step(
+            suffix,
+            _build_mdformat_command,
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown format idempotence',
-            build_module_command(MARKDOWN_FORMAT_IDEMPOTENCE, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_FORMAT_IDEMPOTENCE, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown math formulas',
-            build_module_command(MARKDOWN_MATH_FORMULAS, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_MATH_FORMULAS, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown format',
-            build_module_command(MARKDOWN_FORMAT, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_FORMAT, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown structure',
-            build_module_command(MARKDOWN_STRUCTURE, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_STRUCTURE, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown native syntax',
-            build_module_command(MARKDOWN_NATIVE, *suffix),
-        ),
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_NATIVE, *chunk),
+        )
+    )
+    steps.append(
         _make_step(
             'Check doc auto blocks',
             build_module_command(DOC_AUTO_BLOCKS, '--check'),
-        ),
+        )
+    )
+    steps.append(
         _make_step(
             'Check reference breaks',
             build_module_command(DOC_REFERENCE_BREAKS, '--check'),
-        ),
-        _make_step(
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check compact metric lines',
-            build_module_command(DOC_COMPACT_METRICS, '--check', *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_COMPACT_METRICS, '--check', *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check doc freshness',
-            build_module_command(DOC_FRESHNESS, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_FRESHNESS, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check doc module commands',
-            build_module_command(DOC_MODULES, *suffix),
-        ),
+            suffix,
+            lambda chunk: build_module_command(DOC_MODULES, *chunk),
+        )
+    )
+    steps.append(
         _make_step(
             'Check opaque stage markers',
             build_module_command(OPAQUE_STAGE_MARKERS),
-        ),
-        _make_step(
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check markdown lint',
-            _build_markdownlint_command(suffix),
-        ),
-    ]
+            suffix,
+            _build_markdownlint_command,
+        )
+    )
     steps.extend(_build_prose_steps(suffix))
     return steps
 
@@ -287,12 +366,22 @@ def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
 def _build_prose_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     """Build prose checking steps."""
     steps: List[Dict[str, List[str]]] = []
-    codespell_command = _build_codespell_command(rel_all)
-    if codespell_command:
-        steps.append(_make_step('Check spelling (codespell)', codespell_command))
-    vale_command = _build_vale_command(rel_all)
-    if vale_command:
-        steps.append(_make_step('Check prose lint (vale)', vale_command))
+    if _has_codespell():
+        steps.extend(
+            _build_chunked_steps(
+                'Check spelling (codespell)',
+                rel_all,
+                _build_codespell_command,
+            )
+        )
+    if _has_vale():
+        steps.extend(
+            _build_chunked_steps(
+                'Check prose lint (vale)',
+                rel_all,
+                _build_vale_command,
+            )
+        )
     return steps
 
 
@@ -359,6 +448,24 @@ def _build_doc_links_command(
     return command
 
 
+def _build_doc_links_steps(
+    *,
+    rel_docs: Sequence[str],
+    doc_jobs: Optional[int],
+    markdown_root: Optional[str],
+) -> List[Dict[str, List[str]]]:
+    """Build doc link steps, chunking explicit path scopes when needed."""
+    return _build_chunked_steps(
+        'Check markdown links',
+        rel_docs,
+        lambda chunk: _build_doc_links_command(
+            chunk,
+            doc_jobs=doc_jobs,
+            markdown_root=markdown_root,
+        ),
+    )
+
+
 def _build_lychee_command(
     *,
     rel_docs: Sequence[str],
@@ -387,6 +494,28 @@ def _build_lychee_command(
         command.append('--include-fragments')
     command.extend(targets)
     return command
+
+
+def _build_lychee_steps(
+    *,
+    label: str,
+    rel_docs: Sequence[str],
+    rel_all: Sequence[str],
+    include_fragments: bool = False,
+    file_only: bool = False,
+) -> List[Dict[str, List[str]]]:
+    """Build lychee steps with Windows-safe path batching."""
+    targets = list(rel_docs) if rel_docs else list(rel_all)
+    return _build_chunked_steps(
+        label,
+        targets,
+        lambda chunk: _build_lychee_command(
+            rel_docs=chunk if rel_docs else [],
+            rel_all=chunk if not rel_docs else [],
+            include_fragments=include_fragments,
+            file_only=file_only,
+        ),
+    )
 
 
 def _build_mermaid_command(
@@ -418,6 +547,44 @@ def _build_mermaid_command(
     return command
 
 
+def _build_mermaid_steps(
+    *,
+    rel_docs: Sequence[str],
+    rel_all: Sequence[str],
+    mermaid_jobs: Optional[int],
+    mermaid_cache: Optional[bool],
+    mermaid_config: Optional[str],
+    path_limited: bool,
+) -> List[Dict[str, List[str]]]:
+    """Build Mermaid render steps with Windows-safe batching."""
+    if path_limited:
+        targets = list(rel_all) if rel_all else list(rel_docs)
+        return _build_chunked_steps(
+            'Check Mermaid render',
+            targets,
+            lambda chunk: _build_mermaid_command(
+                [] if rel_all else chunk,
+                rel_all=chunk if rel_all else [],
+                mermaid_jobs=mermaid_jobs,
+                mermaid_cache=mermaid_cache,
+                mermaid_config=mermaid_config,
+                path_limited=path_limited,
+            ),
+        )
+    return _build_chunked_steps(
+        'Check Mermaid render',
+        rel_docs,
+        lambda chunk: _build_mermaid_command(
+            chunk,
+            rel_all=[],
+            mermaid_jobs=mermaid_jobs,
+            mermaid_cache=mermaid_cache,
+            mermaid_config=mermaid_config,
+            path_limited=path_limited,
+        ),
+    )
+
+
 def _build_ssot_steps(
     rel_ssot: Sequence[str],
     *,
@@ -426,44 +593,83 @@ def _build_ssot_steps(
     """Build full SSOT doc-check steps."""
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     suffix = list(rel_ssot) if rel_ssot else []
-    return [
-        _make_step(
+    steps: List[Dict[str, List[str]]] = []
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT doc format',
-            build_module_command(DOC_FORMAT, *job_args, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_FORMAT, *job_args, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT metadata',
-            build_module_command(SSOT_METADATA, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(SSOT_METADATA, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT naming',
-            build_module_command(DOC_NAMING, '--root', SSOT_ROOT, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_NAMING, '--root', SSOT_ROOT, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT registry',
-            build_module_command(DOC_REGISTRY, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_REGISTRY, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT size',
-            build_module_command(DOC_SIZE, *job_args, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_SIZE, *job_args, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check SSOT anchors',
-            build_module_command(DOC_ANCHORS, '--root', SSOT_ROOT, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_ANCHORS, '--root', SSOT_ROOT, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check CJK in SSOT docs',
-            build_module_command(NO_CJK, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(NO_CJK, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check DocOS contracts (warn-only)',
-            build_module_command(DOC_CONTRACTS, '--root', DOCS_DIRNAME, '--warn-only', *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(
+                DOC_CONTRACTS,
+                '--root',
+                DOCS_DIRNAME,
+                '--warn-only',
+                *chunk,
+            ),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'Check DocOS uniqueness (warn-only)',
-            build_module_command(DOC_UNIQUENESS, '--root', DOCS_DIRNAME, '--warn-only', *suffix),
-        ),
-    ]
+            suffix,
+            lambda chunk: build_module_command(
+                DOC_UNIQUENESS,
+                '--root',
+                DOCS_DIRNAME,
+                '--warn-only',
+                *chunk,
+            ),
+        )
+    )
+    return steps
 
 
 def _build_ssot_fast_steps(
@@ -474,16 +680,22 @@ def _build_ssot_fast_steps(
     """Build fast SSOT doc-check steps."""
     job_args = ['--jobs', str(doc_jobs)] if doc_jobs is not None else []
     suffix = list(rel_ssot) if rel_ssot else []
-    return [
-        _make_step(
+    steps: List[Dict[str, List[str]]] = []
+    steps.extend(
+        _build_chunked_steps(
             'SSOT doc format (warn-only)',
-            build_module_command(DOC_FORMAT, '--warn-only', *job_args, *suffix),
-        ),
-        _make_step(
+            suffix,
+            lambda chunk: build_module_command(DOC_FORMAT, '--warn-only', *job_args, *chunk),
+        )
+    )
+    steps.extend(
+        _build_chunked_steps(
             'SSOT doc size (warn-only)',
-            build_module_command(DOC_SIZE, '--warn-only', *job_args, *suffix),
-        ),
-    ]
+            suffix,
+            lambda chunk: build_module_command(DOC_SIZE, '--warn-only', *job_args, *chunk),
+        )
+    )
+    return steps
 
 
 def _build_linkcheck_command(output_dir: str) -> List[str]:

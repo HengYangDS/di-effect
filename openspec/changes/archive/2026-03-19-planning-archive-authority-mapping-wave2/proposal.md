@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning/02 wave-2 authority/archive labeling
 
+---
+
 ## Summary
 
 - Add `Current Authority` and `Archive Candidate` metadata to:

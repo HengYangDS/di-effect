@@ -13,6 +13,8 @@ ssot_refs:
 
 # Discover Refactor Opportunities Signal Batch Helper Refactor
 
+---
+
 ## Summary
 
 Refactored `discover_refactor_opportunities.py` to:

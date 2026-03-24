@@ -3,6 +3,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-17
 
+---
+
 ## End-State Definition (Conclusion First)
 
 The end state is not "replacing one tool" but rather "a stable pluggable system":
@@ -17,6 +19,8 @@ The end state is not "replacing one tool" but rather "a stable pluggable system"
 ---
 
 ## End-State Architecture (Six Planes)
+
+---
 
 ## 1 Control Plane
 
@@ -104,13 +108,13 @@ Goal: preserve Docker-first determinism advantages while decoupling from the tas
 
 Host vs. Docker responsibility matrix:
 
-| Surface                          | Host-native (allowed)                           | Docker-first (required)                   | Notes                                                                  |
-| -------------------------------- | ----------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
-| Control-plane API adaptation     | Provider SDK config, connectivity checks        | Gate-level pipeline execution and policy validation | Host side for dev integration; gates still go through Docker  |
-| OpenSpec authoring flow          | CLI init, spec iteration, IDE triggers          | Unified pre-release check chain           | Balances development efficiency and release determinism                |
-| Quality gates & CI-equivalent    | Explicit exemptions only                        | Mandatory by default                      | Per `execution_boundary.toml`                                          |
-| Document governance (DocOS)      | Local preview and incremental fixes             | Batch validation and release checks       | Prevents "passes locally, fails in pipeline"                           |
-| Opportunity evolution pipeline   | Local exploration and dry-run                   | Formal apply and evidence archival        | Reduces risk of accidental writes to master controller                 |
+| Surface                        | Host-native (allowed)                    | Docker-first (required)                             | Notes                                                        |
+| ------------------------------ | ---------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| Control-plane API adaptation   | Provider SDK config, connectivity checks | Gate-level pipeline execution and policy validation | Host side for dev integration; gates still go through Docker |
+| OpenSpec authoring flow        | CLI init, spec iteration, IDE triggers   | Unified pre-release check chain                     | Balances development efficiency and release determinism      |
+| Quality gates & CI-equivalent  | Explicit exemptions only                 | Mandatory by default                                | Per `execution_boundary.toml`                                |
+| Document governance (DocOS)    | Local preview and incremental fixes      | Batch validation and release checks                 | Prevents "passes locally, fails in pipeline"                 |
+| Opportunity evolution pipeline | Local exploration and dry-run            | Formal apply and evidence archival                  | Reduces risk of accidental writes to master controller       |
 
 ---
 
@@ -145,17 +149,17 @@ Key points:
 
 ## Tool Capability Reuse Matrix (Avoid Reinventing Wheels)
 
-| Capability                     | Reused Tool                                     | End-State Role     | Notes                                                                  |
-| ------------------------------ | ----------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
-| Spec modeling / validation     | OpenSpec                                        | Primary capability | Handles spec semantics and structure; no longer re-implemented by repo scripts |
-| Spec draft initialization      | OpenSpec (CLI/init + templates)                 | Primary capability | Uses official flow to generate spec skeleton and land in repo contract |
-| Spec-implementation drift detection | Repo-native drift gate                     | Primary capability | Handles drift reports and evidence; no longer scattered across scripts |
-| Document structure governance  | DocOS                                           | Primary capability | Unified registry/contracts/uniqueness/rollout                          |
-| Work control master            | YouTrack or GitLab                              | Switchable primary | Master switched by policy without modifying upper-layer process scripts |
-| Critical execution boundary    | Docker-first runtime                            | Primary capability | Retained and decoupled from the work control plane                     |
-| Task orchestration (legacy)    | legacy control-plane / legacy task orchestrator | Decommission       | Remove residuals in end state; avoid dual-system coexistence           |
-| Parallel execution (legacy)    | legacy parallel spec runner                     | Decommission       | Replace with standard work tree + policy scheduling; retain capability, not brand residuals |
-| Goal synthesis (legacy)        | legacy goal synthesis adapter                   | Decommission       | Functionality merged into Opportunity/Planning pipeline                |
+| Capability                          | Reused Tool                                     | End-State Role     | Notes                                                                                       |
+| ----------------------------------- | ----------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| Spec modeling / validation          | OpenSpec                                        | Primary capability | Handles spec semantics and structure; no longer re-implemented by repo scripts              |
+| Spec draft initialization           | OpenSpec (CLI/init + templates)                 | Primary capability | Uses official flow to generate spec skeleton and land in repo contract                      |
+| Spec-implementation drift detection | Repo-native drift gate                          | Primary capability | Handles drift reports and evidence; no longer scattered across scripts                      |
+| Document structure governance       | DocOS                                           | Primary capability | Unified registry/contracts/uniqueness/rollout                                               |
+| Work control master                 | YouTrack or GitLab                              | Switchable primary | Master switched by policy without modifying upper-layer process scripts                     |
+| Critical execution boundary         | Docker-first runtime                            | Primary capability | Retained and decoupled from the work control plane                                          |
+| Task orchestration (legacy)         | legacy control-plane / legacy task orchestrator | Decommission       | Remove residuals in end state; avoid dual-system coexistence                                |
+| Parallel execution (legacy)         | legacy parallel spec runner                     | Decommission       | Replace with standard work tree + policy scheduling; retain capability, not brand residuals |
+| Goal synthesis (legacy)             | legacy goal synthesis adapter                   | Decommission       | Functionality merged into Opportunity/Planning pipeline                                     |
 
 ---
 
@@ -174,7 +178,7 @@ If the master controller is switched to GitLab in the future, only the provider 
 
 ## End-State Repository Structure (Recommended)
 
-Recommended to form clearly layered packages (schematic):
+Recommended to form explicitly layered packages (schematic):
 
 ```text
 packages/di-effect-tooling/src/di_effect_tooling/

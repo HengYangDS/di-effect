@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Skill Weight Tuner Sync Feedback Coupling
 
+---
+
 ## Summary
 
 - Added closed-loop coupling from task-sync execution back into opportunity-weight tuning.

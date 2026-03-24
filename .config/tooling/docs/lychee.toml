@@ -1,2 +1,3 @@
 # Lychee configuration for documentation link checks.
+# Updated: 2026-03-24
 exclude_path = [".git", ".venv", "venv", "var", "node_modules", "dist", "build", ".tox", "docs/_generated"]

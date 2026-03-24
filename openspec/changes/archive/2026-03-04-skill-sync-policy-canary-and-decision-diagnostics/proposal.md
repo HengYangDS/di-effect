@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Skill Sync Policy Canary And Decision Diagnostics
 
+---
+
 ## Summary
 
 - Added sync decision diagnostics to skill task sync, including `planning.skip_reasons` and capped

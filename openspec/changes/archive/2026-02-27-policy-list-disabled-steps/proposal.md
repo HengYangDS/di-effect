@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy List Keeps Disabled Steps
 
+---
+
 ## Summary
 
 - Keep policy steps in list output when doc checks are disabled.

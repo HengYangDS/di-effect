@@ -3,6 +3,8 @@
 Purpose: Define the durable orchestration protocol for multi-agent work when Human interacts in the
 IDE, `OpenSpec` owns normative change modeling, and `YouTrack` owns executable task state.
 
+---
+
 ## Goals
 
 - Keep a single orchestration owner (`coordinator`) and prevent parallel PM/control loops.
@@ -54,21 +56,21 @@ The coordinator does **not** own any professional closure artifact. It owns orch
 
 ### 6 Core Worker Seats (always available)
 
-| Seat | Closure Artifact | Primary System | Not Responsible For |
-|------|-----------------|----------------|---------------------|
-| `spec` | `proposal.md` + delta spec + acceptance semantics | OpenSpec | Architecture design, code |
-| `design` | `design.md` + ADR/DEC impact + boundary decisions | OpenSpec | Priority, implementation |
-| `build` | Code / config patch set | GitLab (branch) | Spec authority, test authority |
-| `verify` | Test evidence + acceptance verdict | CI / runtime | Code changes, release ops |
-| `ship` | MR + pipeline + merge + release linkage | GitLab | Runtime verification, docs |
-| `knowledge` | DocOS diff + canonical docs + registry/catalog | DocOS | Spec authority, execution |
+| Seat        | Closure Artifact                                  | Primary System  | Not Responsible For            |
+| ----------- | ------------------------------------------------- | --------------- | ------------------------------ |
+| `spec`      | `proposal.md` + delta spec + acceptance semantics | OpenSpec        | Architecture design, code      |
+| `design`    | `design.md` + ADR/DEC impact + boundary decisions | OpenSpec        | Priority, implementation       |
+| `build`     | Code / config patch set                           | GitLab (branch) | Spec authority, test authority |
+| `verify`    | Test evidence + acceptance verdict                | CI / runtime    | Code changes, release ops      |
+| `ship`      | MR + pipeline + merge + release linkage           | GitLab          | Runtime verification, docs     |
+| `knowledge` | DocOS diff + canonical docs + registry/catalog    | DocOS           | Spec authority, execution      |
 
 ### 2 Expansion Seats (activated by risk/complexity)
 
-| Seat | Closure Artifact | Activation Condition |
-|------|-----------------|---------------------|
-| `guard` | Policy / risk / compliance verdict | Cross-boundary, security, compliance, risk |
-| `run` | Runtime evidence / smoke / operational report | Production-facing, runtime-sensitive changes |
+| Seat    | Closure Artifact                              | Activation Condition                         |
+| ------- | --------------------------------------------- | -------------------------------------------- |
+| `guard` | Policy / risk / compliance verdict            | Cross-boundary, security, compliance, risk   |
+| `run`   | Runtime evidence / smoke / operational report | Production-facing, runtime-sensitive changes |
 
 ### Activation rules
 
@@ -84,11 +86,13 @@ The coordinator does **not** own any professional closure artifact. It owns orch
 When `OpenSpec` change reaches executable-ready state (proposal + tasks + at least one delta spec):
 
 1. Coordinator creates a **YouTrack parent issue** linked to the `OpenSpec` change:
+
    - Title: `[OpenSpec] <change-name>`
    - Custom field `openspec_change_id`: folder name from `openspec/changes/`
    - Description links to the `proposal.md`
 
-2. Coordinator creates **role-scoped subtasks** under the parent for each activated seat:
+1. Coordinator creates **role-scoped subtasks** under the parent for each activated seat:
+
    - Each subtask carries: `role`, `seat`, `artifact_type`, `depends_on`, `done_evidence_required`
    - Dependency graph follows natural ordering:
      - `spec` → unblocked (first)
@@ -100,7 +104,7 @@ When `OpenSpec` change reaches executable-ready state (proposal + tasks + at lea
      - `run` → depends on `ship` (when activated)
      - `knowledge` → depends on `spec` (can run in parallel with build)
 
-3. Each subtask is only claimable by the matching seat role.
+1. Each subtask is only claimable by the matching seat role.
 
 ---
 
@@ -134,7 +138,7 @@ Each worker seat follows a uniform claim lifecycle:
 
 ## End-to-end closure flow
 
-```
+```text
 Human (IDE) ──► Coordinator
   │
   ├─► OpenSpec: create change (proposal + tasks + spec delta)

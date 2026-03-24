@@ -2,6 +2,8 @@
 
 Purpose: define the repo rules surface, authority, placement, and entrypoints.
 
+---
+
 ## First Principles
 
 - Rules guide behavior; SSOT governs policy and operations.

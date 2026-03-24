@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning archive-candidate apply wave-1
 
+---
+
 ## Summary
 
 - Move full historical content for three thematic planning docs into archive path:

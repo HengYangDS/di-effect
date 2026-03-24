@@ -12,6 +12,8 @@ ssot_refs: []
 
 # State Projection Terminology Neutralization
 
+---
+
 ## Summary
 
 - Renamed active control-plane projection APIs from legacy-prefixed symbols to `state_projection*`.

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stdlib Logging Bandit Cleanup
 
+---
+
 ## Summary
 
 - Replace try/except/pass blocks in stdlib logging with explicit fallbacks to satisfy Bandit.

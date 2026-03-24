@@ -1,8 +1,10 @@
 # Merge Request Checklist
 
+---
+
 ## Summary
 
-- [ ] Scope and intent are described clearly.
+- [ ] Scope and intent are described explicitly.
 - [ ] Spec delta is documented in `openspec/changes/` or `openspec/specs/` when required.
 
 ---

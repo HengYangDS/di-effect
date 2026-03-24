@@ -2,6 +2,8 @@
 
 Config-only home for LikeC4 models and configuration. Runtime state installs in `var/tools/likec4`.
 
+---
+
 ## Usage
 
 - Node version: see `.node-version` (LikeC4 requires Node >= 22.22; baseline is 24 LTS).

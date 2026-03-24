@@ -1,10 +1,18 @@
 # Tasks: Optimize hook batching and artifact path defaults
 
+---
+
 ## Status
 
 - State: archived
 - Progress: 8/8 completed
 - Last Updated: 2026-03-24
+
+---
+
+## Completed Work
+
+---
 
 ## 1. Change Preparation
 
@@ -12,12 +20,16 @@
 - [x] 1.2 Capture delta requirements in `specs/quality/spec.md`
 - [x] 1.3 Capture technical approach in `design.md`
 
+---
+
 ## 2. Hook and Policy Updates
 
 - [x] 2.1 Batch changed Python targets by `packages/<name>` in `target_batches.py`
 - [x] 2.2 Honor manifest-scoped changed-file sets in `check_package_data_layout.py` and `check_config_layout.py`
 - [x] 2.3 Enforce migrated scripts use shared artifact-path defaults in `check_artifact_path_defaults.py`
 - [x] 2.4 Update `run_policy.py` to enforce the artifact-path policy gate
+
+---
 
 ## 3. Validation
 

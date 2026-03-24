@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Format Selection Policy Enforcement
 
+---
+
 ## Summary
 
 - Formalize format selection rules (JSON/TOML/YAML + conditional formats) in SSOT.

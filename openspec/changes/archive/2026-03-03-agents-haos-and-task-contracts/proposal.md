@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Strengthen legacy control-plane v2 Agent Contracts and HAOS Projection
 
+---
+
 ## Summary
 
 - Expanded legacy control-plane v2 task contract fields with explicit `goal`, `acceptance`, `risk_budget`, and

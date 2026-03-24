@@ -4,6 +4,8 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
+---
+
 ## Identity and Keying
 
 - **DepKey** = `TypeKey | NameKey` (explicit wrappers).

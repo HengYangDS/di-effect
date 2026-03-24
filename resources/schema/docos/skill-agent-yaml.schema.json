@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-agent-yaml",
+  "title": "Skill Agent YAML Config",
+  "description": "Schema for skills/*/agents/openai.yaml files.",
+  "type": "object",
+  "required": [
+    "interface"
+  ],
+  "properties": {
+    "interface": {
+      "type": "object",
+      "required": [
+        "display_name",
+        "short_description",
+        "default_prompt"
+      ],
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable skill name."
+        },
+        "short_description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One-line description of the skill."
+        },
+        "default_prompt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Default invocation prompt for the agent."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,3 +1,8 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-24"
+
 [rollout]
 mode = "apply"
 from = "batch-00"

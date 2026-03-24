@@ -1,0 +1,6 @@
+# Sidecar metadata for script_private_access.toml
+owner = "architecture-committee"
+description = "Script private access guard policy."
+doc_type = "machine-policy"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

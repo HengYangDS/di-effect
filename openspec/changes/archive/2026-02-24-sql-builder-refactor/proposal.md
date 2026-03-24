@@ -12,6 +12,8 @@ ssot_refs: []
 
 # SQL Builder Refactor
 
+---
+
 ## Summary
 
 - Expanded `di_effect_db.sql_builder` with literal SELECT support, WHERE clause helpers, and literal

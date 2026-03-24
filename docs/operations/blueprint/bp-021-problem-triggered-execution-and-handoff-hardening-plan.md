@@ -1,9 +1,11 @@
-# 触发式执行入口与 Handoff 硬化方案
+# Trigger-Based Execution Entry and Handoff Hardening Plan
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
 最后更新：2026-03-21
+
+---
 
 ## 目标
 

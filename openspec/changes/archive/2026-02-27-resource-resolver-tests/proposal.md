@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Resource Resolver Tests
 
+---
+
 ## Summary
 
 - Added unit coverage for resource resolver path handling and pack source normalization.

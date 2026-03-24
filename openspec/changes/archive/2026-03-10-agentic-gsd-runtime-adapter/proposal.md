@@ -13,6 +13,8 @@ ssot_refs:
 
 # Agentic legacy goal synthesis adapter Runtime Adapter
 
+---
+
 ## Summary
 
 Added optional legacy goal synthesis adapter runtime integration to the Docker-first agentic toolchain stack. The adapter is

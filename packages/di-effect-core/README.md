@@ -2,6 +2,8 @@
 
 Core runtime for di-effect.
 
+---
+
 ## Modules
 
 - `di_effect_core.collections`

@@ -2,6 +2,8 @@
 
 Tracked IDE templates for consistent, cross-platform settings.
 
+---
+
 ## Role
 
 - **Role**: Template inputs (synced from SSOT).

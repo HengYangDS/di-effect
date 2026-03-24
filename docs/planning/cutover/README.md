@@ -34,8 +34,8 @@ Legacy terms found in this folder (for example `legacy task orchestrator`, `lega
 
 This table is the active mapping baseline for the current pruning wave.
 
-| Legacy File Name                                       | Final Location in This Section                                          | Current Authority                                      | Final Status         |
-| ------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------ | -------------------- |
+| Legacy File Name                                       | Final Location in This Section                                           | Current Authority                          | Final Status         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------ | -------------------- |
 | `04-enterprise-agentic-full-picture-blueprint.md`      | `../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`      | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
 | `07-enterprise-agentic-master-execution-plan.md`       | `../ecosystem/archive/enterprise-agentic-master-execution-plan.md`       | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
 | `10-authority-lock-gitlab-single-master-plan.md`       | `../ecosystem/archive/authority-lock-gitlab-single-master-plan.md`       | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
@@ -48,7 +48,7 @@ The migration-window pointer files have been removed from `planning/02`; only ar
 ## Documents
 
 - Canonical single-entry master plan:
-  - [Target End State Perfect Design](../../../operations/blueprint/bp-002-target-end-state-perfect-design.md)
+  - [Target End State Perfect Design](../../operations/blueprint/bp-002-target-end-state-perfect-design.md)
 - Required execution companions:
   - [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
   - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)

@@ -17,5 +17,5 @@ Principles:
 - L1 hot path requires dual-source or switchable backups.
 - Map vendor SLA to internal runbooks.
 - Vendor incidents logged in `vendor_incident_log`.
-- SLA values use baseline placeholders; align to GOV-06.07 in `sla_baselines.md` baselines and
+- SLA values use baseline placeholders; align to GOV-06.07 in `sla-sla-baselines.md` baselines and
   vendor contracts.

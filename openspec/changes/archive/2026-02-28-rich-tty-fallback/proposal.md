@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Rich Console Fallback for Non-TTY Streams
 
+---
+
 ## Summary
 
 - Disable Rich handler when output is non-interactive or when `RICH_DISABLE` is set.

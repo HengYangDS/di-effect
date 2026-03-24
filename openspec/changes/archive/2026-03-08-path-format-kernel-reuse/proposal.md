@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Path Format Kernel Reuse
 
+---
+
 ## Summary
 
 - Replaced duplicated repo-relative path formatters in `packages/` and `scripts/`

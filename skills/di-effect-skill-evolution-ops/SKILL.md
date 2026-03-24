@@ -5,6 +5,8 @@ description: Continuously discover, prioritize, and evolve skill opportunities i
 
 # di-effect Skill Evolution Ops
 
+---
+
 ## Overview
 
 Use this skill to run a closed-loop process: detect opportunity signals, rank them with explicit

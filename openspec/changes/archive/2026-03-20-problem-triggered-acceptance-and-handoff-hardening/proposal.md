@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Problem-triggered acceptance and handoff hardening
 
+---
+
 ## Summary
 
 - Add `scripts.run.run_problem_triggered_acceptance` as one trigger-based acceptance entrypoint.

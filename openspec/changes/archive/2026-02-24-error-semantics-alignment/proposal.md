@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Adapter Error Semantics Alignment
 
+---
+
 ## Summary
 
 - Aligned IO manager registration helpers and observability contracts to raise AttributeError for

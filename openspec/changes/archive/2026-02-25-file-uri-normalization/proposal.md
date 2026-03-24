@@ -12,6 +12,8 @@ ssot_refs: []
 
 # File URI Path Normalization (Windows)
 
+---
+
 ## Summary
 
 - Normalize file URI resolution for Windows paths.

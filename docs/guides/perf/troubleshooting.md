@@ -18,11 +18,15 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
+---
+
 ## Common Issues
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](../troubleshooting.md)
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
+
+---
 
 ## Slow Resolution Performance
 
@@ -444,11 +448,15 @@ def test_resolution(benchmark):
     benchmark.pedantic(lambda inj: inj.resolve(Service), setup=setup, rounds=100)
 ```
 
+---
+
 ## Debugging Tools
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](../troubleshooting.md)
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
+
+---
 
 ## Enable Debug Logging
 
@@ -519,11 +527,13 @@ def resolve_many():
 resolve_many()
 ```
 
+---
+
 ## Performance Checklist
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](../troubleshooting.md)
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
 Before deploying to production:
 
@@ -537,11 +547,15 @@ Before deploying to production:
 - [ ] **Monitoring**: Metrics exported
 - [ ] **Alerts**: Performance alerts configured
 
+---
+
 ## Getting Help
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Performance Troubleshooting Guide](../troubleshooting.md)
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
+
+---
 
 ## Gather Information
 
@@ -585,20 +599,22 @@ injector.register(SlowService, SlowService)
 service = injector.resolve(SlowService)
 ```
 
+---
+
 ## See Also
 
 - **Status**: Active
 
 - **Last Updated**: 2026-03-01
 
-- **Reference map**: [Performance Troubleshooting Guide](../troubleshooting.md)
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
-- [Benchmark Guide](../benchmarks.md)
+- [Benchmark Guide](benchmarks.md)
 
-- [Resource Limits](../resource-limits-tuning.md)
+- [Resource Limits](resource-limits-tuning.md)
 
-- [Metrics Aggregation](../metrics-aggregation.md)
+- [Metrics Aggregation](metrics-aggregation.md)
 
-- [CI Integration](../ci-integration.md)
+- [CI Integration](ci-integration.md)
 
-- [Monitoring](../monitoring-integration.md)
+- [Monitoring](monitoring-integration.md)

@@ -383,7 +383,7 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
         '- **Status**: Active',
         '- **Role**: SSOT registry view',
         '- **Owner**: Architecture Committee',
-        '- **Reference map**: [SSOT Index](README.md)',
+        '- **Reference map**: [SSOT Index](../README.md)',
         '',
         '## Purpose',
         '',

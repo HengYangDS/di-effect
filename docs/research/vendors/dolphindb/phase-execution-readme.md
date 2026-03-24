@@ -1,22 +1,24 @@
 # Closeout Phase Plan: Detailed
 
-**Up:** [..](../README.md)
+**Up:** [..](README.md)
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## DDB-17.09 Detailed Phase Plan (0-4)
 
-Use this as the execution plan for the adoption phases per DDB-17.06 in `roadmap.md`. It expands
+Use this as the execution plan for the adoption phases per DDB-17.06 in `phase-execution-roadmap.md`. It expands
 scope, deliverables, and gates while keeping evidence and acceptance anchored to DDB-07.05 in
-`../02_poc_planning/acceptance_metrics.md` and DDB-09.01 in `../02_poc_planning/evidence_pack.md`.
+`poc-planning-acceptance-metrics.md` and DDB-09.01 in `poc-planning-evidence-pack.md`.
 
 **Navigation**:
 
-- [phase0_assess](phase0_assess.md)
-- [phase1_evidence](phase1_evidence.md)
-- [phase1_execution](phase1_execution.md)
-- [phase1_poc](phase1_poc.md)
-- [phase2_pilot](phase2_pilot.md)
-- [phase3_scale](phase3_scale.md)
-- [phase4_optimize](phase4_optimize.md)
-- [roadmap](roadmap.md)
+- [phase0_assess](phase-execution-phase0-assess.md)
+- [phase1_evidence](phase-execution-phase1-evidence.md)
+- [phase1_execution](phase-execution-phase1-execution.md)
+- [phase1_poc](phase-execution-phase1-poc.md)
+- [phase2_pilot](phase-execution-phase2-pilot.md)
+- [phase3_scale](phase-execution-phase3-scale.md)
+- [phase4_optimize](phase-execution-phase4-optimize.md)
+- [roadmap](phase-execution-roadmap.md)

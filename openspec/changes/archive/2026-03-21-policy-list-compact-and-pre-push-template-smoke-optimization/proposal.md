@@ -16,6 +16,8 @@ ssot_refs:
 
 # Policy Output And Pre-Push Smoke Optimization
 
+---
+
 ## Summary
 
 Reduced gate noise and tightened hook cost based on changed scope.

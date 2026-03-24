@@ -12,6 +12,8 @@ ssot_refs: []
 
 # 2026-03-03 Agents Config Loader Dedup
 
+---
+
 ## Summary
 
 - Removed duplicated score/git config loading flow by introducing `_load_agent_config`.

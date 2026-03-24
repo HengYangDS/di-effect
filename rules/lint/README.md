@@ -3,6 +3,8 @@
 This folder stores versioned lint policy artifacts (baselines and custom rules) that are not tool
 configs.
 
+---
+
 ## Layout
 
 - `baselines/ty-baseline.json`: ty static type-check baseline for fail-on-new governance.

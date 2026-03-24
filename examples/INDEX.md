@@ -1,5 +1,7 @@
 # di-effect Examples - Interactive Index
 
+---
+
 ## Smart navigation for all 39+ examples organized by use case, difficulty, and time investment
 
 ---

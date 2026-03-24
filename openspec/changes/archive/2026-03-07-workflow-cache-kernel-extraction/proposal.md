@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Workflow Cache Kernel Extraction
 
+---
+
 ## Summary
 
 - Extracted a reusable cache kernel under `di_effect_tooling.workflow.cache` for:

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Split Stage 4 Compliance Example
 
+---
+
 ## Summary
 
 Split the stage 4 compliance example into focused helper modules and keep the entrypoint thin.

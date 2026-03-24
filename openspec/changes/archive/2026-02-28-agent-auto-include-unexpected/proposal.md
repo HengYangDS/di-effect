@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Agents: auto-include unexpected changes
 
+---
+
 ## Summary
 
 - Add DECP-2 git config support for auto-including unrelated and untracked changes during commit

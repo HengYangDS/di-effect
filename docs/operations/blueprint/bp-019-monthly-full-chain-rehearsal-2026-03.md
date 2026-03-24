@@ -1,4 +1,4 @@
-# 历史月度全链路演练记录（2026-03，已封存）
+# Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)
 
 - **Status**: Frozen
 - **Last Updated**: 2026-03-24

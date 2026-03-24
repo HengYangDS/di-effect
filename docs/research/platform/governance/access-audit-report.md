@@ -25,5 +25,5 @@ Notes:
 
 - Monthly reports archived for retention compliance.
 - High-risk datasets may require weekly reporting.
-- `audit_report.json` aligns with the GOV-04.07 in `../04_release/release_acceptance.md`
+- `audit_report.json` aligns with the GOV-04.07 in `release-release-acceptance.md`
   deliverables list.

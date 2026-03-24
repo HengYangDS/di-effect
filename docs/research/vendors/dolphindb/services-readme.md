@@ -4,43 +4,45 @@ Service contracts, APIs, quality standards, and testing
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Contracts & Versioning
 
-- **[Contracts Versioning](contracts_versioning.md)**
-- **[Service Interfaces](service_interfaces.md)**
+- **[Contracts Versioning](services-contracts-versioning.md)**
+- **[Service Interfaces](services-service-interfaces.md)**
 
 ### Quality & Testing
 
-- **[Quality Dictionary](quality_dictionary.md)**
-- **[Testing Gates](testing_gates.md)**
+- **[Quality Dictionary](services-quality-dictionary.md)**
+- **[Testing Gates](services-testing-gates.md)**
 
 ### Audit & Isolation
 
-- **[Audit Isolation](audit_isolation.md)**
+- **[Audit Isolation](services-audit-isolation.md)**
 
 ### Serving & Views
 
-- **[Serving Views](serving_views.md)**
+- **[Serving Views](services-serving-views.md)**
 
 ### People & Process
 
-- **[People Improvement](people_improvement.md)**
+- **[People Improvement](services-people-improvement.md)**
 
 **Navigation**:
 
-- [audit_isolation](audit_isolation.md)
-- [contracts_versioning](contracts_versioning.md)
-- [people_improvement](people_improvement.md)
-- [quality_dictionary](quality_dictionary.md)
-- [service_interfaces](service_interfaces.md)
-- [serving_views](serving_views.md)
-- [testing_gates](testing_gates.md)
+- [audit_isolation](services-audit-isolation.md)
+- [contracts_versioning](services-contracts-versioning.md)
+- [people_improvement](services-people-improvement.md)
+- [quality_dictionary](services-quality-dictionary.md)
+- [service_interfaces](services-service-interfaces.md)
+- [serving_views](services-serving-views.md)
+- [testing_gates](services-testing-gates.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

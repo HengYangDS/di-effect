@@ -212,6 +212,8 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `.ai/mcp/mcp.json`                                                                           | file   | Tool-bound     | Local MCP client configuration.                                     |
 | `.config/lint/markdown/mermaid.json`                                                         | file   | Tool-bound     | Mermaid CLI config.                                                 |
 | `.config/tooling/agents/team/role-matrix.template.json`                                      | file   | Tool-bound     | Agent team role matrix template.                                    |
+| `docs/_meta/agent_manifest.json`                                                             | file   | Generated      | DocOS stable-path and machine-doc manifest export.                  |
+| `docs/_meta/catalog.json`                                                                    | file   | Generated      | DocOS registry and collection catalog export.                       |
 | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`                    | file   | Generated      | Export from TOML registry.                                          |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json` | file   | Tool-bound     | Data-platform MCP segment overlay.                                  |
 | `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`          | file   | Tool-bound     | Docs MCP segment overlay.                                           |

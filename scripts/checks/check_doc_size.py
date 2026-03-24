@@ -82,7 +82,7 @@ class _DocSizeChecker:
         self.docs_root = docs_root
         self.scan_root = docs_root
         self.paths = paths or []
-        self.path_exemptions = _load_path_exemptions(self.docs_root / 'ssot')
+        self.path_exemptions = _load_path_exemptions(self.docs_root)
         self.warnings: List[Tuple[Path, int]] = []
         self.errors: List[Tuple[Path, int]] = []
         self.checked_files = 0

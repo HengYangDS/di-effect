@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CI benchmark baseline + observability quickstart
 
+---
+
 ## Summary
 
 - Added scheduled benchmark regression gating in CI templates with baseline caching.

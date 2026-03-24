@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs Anchor Integrity and Section Governance Hardening
 
+---
+
 ## Summary
 
 - Corrected stale Markdown anchor links in research and examples documentation.

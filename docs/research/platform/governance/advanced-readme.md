@@ -1,18 +1,18 @@
 # Advanced Topics
 
-**Up:** [..](../README.md)
+**Up:** [..](README.md)
 
 - **Last Updated**: 2026-02-20 **Category**: 08 - Advanced Topics **Documents**:
-  backtest_traceability.md, calendars.md, event_orchestration.md, market_structure.md,
-  calendar_alignment.md, feature_service.md
+  advanced-backtest-traceability.md, advanced-calendars.md, advanced-event-orchestration.md, advanced-market-structure.md,
+  advanced-calendar-alignment.md, advanced-feature-service.md
 
 Advanced governance topics for specialized use cases.
 
 **Navigation**:
 
-- [backtest_traceability](backtest_traceability.md)
-- [calendar_alignment](calendar_alignment.md)
-- [calendars](calendars.md)
-- [event_orchestration](event_orchestration.md)
-- [feature_service](feature_service.md)
-- [market_structure](market_structure.md)
+- [backtest_traceability](advanced-backtest-traceability.md)
+- [calendar_alignment](advanced-calendar-alignment.md)
+- [calendars](advanced-calendars.md)
+- [event_orchestration](advanced-event-orchestration.md)
+- [feature_service](advanced-feature-service.md)
+- [market_structure](advanced-market-structure.md)

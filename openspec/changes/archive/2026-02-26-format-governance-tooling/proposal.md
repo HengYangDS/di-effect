@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Add Format Governance Tooling
 
+---
+
 ## Summary
 
 Add shared format selection policy helpers, template schema validation, migration audit, and a

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy master-switch snapshot gate
 
+---
+
 ## Summary
 
 - Add optional `run_policy` gate to execute

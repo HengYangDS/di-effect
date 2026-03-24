@@ -29,5 +29,5 @@ Notes:
 
 - Security baseline maps to `governance.classification`.
 - Audit scripts integrate with orchestration and gates.
-- Export logging follows GOV-07.05 in `../07_compliance/export_compliance.md`; audit reports follow
-  GOV-05.08 in `../05_access/audit_report.md`.
+- Export logging follows GOV-07.05 in `compliance-export-compliance.md`; audit reports follow
+  GOV-05.08 in `access-audit-report.md`.

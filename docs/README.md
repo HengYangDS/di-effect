@@ -10,14 +10,14 @@ research archive, and provides role-based entry points.
 
 ## Start Here
 
-| Role                | Start Here                                                       | Time   | Next Steps                                                                                                                |
-| ------------------- | ---------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)                            | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md)   |
-| Technical Architect | [Core Design](architecture/README.md)                               | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                                     |
-| Product Manager     | [Project Status](architecture/framework-overview.md)                      | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)           |
-| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md) |
-| Release Manager     | [Release Hub](operations/release/README.md)                                 | 10 min | [CHANGELOG](operations/release/changelog.md) -> [Release Guide](operations/release/gitlab-release-guide.md)                                     |
-| Researcher          | [Research Index](research/README.md)                             | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md)      |
+| Role                | Start Here                                               | Time   | Next Steps                                                                                                           |
+| ------------------- | -------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| New Developer       | [Getting Started](onboarding/getting-started.md)         | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md)  |
+| Technical Architect | [Core Design](architecture/README.md)                    | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                               |
+| Product Manager     | [Project Status](architecture/framework-overview.md)     | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)    |
+| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md)                |
+| Release Manager     | [Release Hub](operations/release/README.md)              | 10 min | [CHANGELOG](operations/release/CHANGELOG.md) -> [Release Guide](operations/release/gitlab-release-guide.md)          |
+| Researcher          | [Research Index](research/README.md)                     | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md) |
 
 ---
 
@@ -66,9 +66,9 @@ flowchart LR
 
 ### Core Documentation (Normative)
 
-| Section          | Purpose                             | Entry Point                                                    |
-| ---------------- | ----------------------------------- | -------------------------------------------------------------- |
-| Core Design      | Architecture, types, implementation | [core/README.md](architecture/README.md)                          |
+| Section          | Purpose                             | Entry Point                                               |
+| ---------------- | ----------------------------------- | --------------------------------------------------------- |
+| Core Design      | Architecture, types, implementation | [core/README.md](architecture/README.md)                  |
 | ADRs             | Architecture decisions              | [adr-index.md](adr/adr-index.md)                          |
 | Reference Guides | Cheatsheets, glossary, runbooks     | [reference/README.md](guides/reference/README.md)         |
 | Usage Guides     | Code examples, migration            | [usage/README.md](guides/usage/README.md)                 |
@@ -202,4 +202,3 @@ Contribution workflow:
 1. Update relevant indexes
 
 See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.
-

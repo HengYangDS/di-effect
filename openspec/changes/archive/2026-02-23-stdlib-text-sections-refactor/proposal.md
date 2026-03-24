@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Stdlib Text Sections Refactor
 
+---
+
 ## Summary
 
 - moved section parsing helpers to di_effect_stdlib.text.sections

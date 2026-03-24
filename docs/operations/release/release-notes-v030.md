@@ -1,12 +1,16 @@
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
+
 - **Last Updated**: 2026-03-24
 
-
 - **Release Date**: 2026-02-20
+
 - **Git Tag**: v0.3.0
+
 - **Merge Commit**: caa78c5
+
+---
 
 ## 🎉 Overview
 
@@ -15,7 +19,7 @@ establishing a production-ready dependency injection and effect system with 30 p
 tiers.
 
 This is a **breaking release** requiring migration from previous versions. See
-[Migration Guide](../guides/usage/migration-guide.md) for details.
+[Migration Guide](../../guides/usage/migration-guide.md) for details.
 
 ---
 
@@ -165,21 +169,13 @@ All packages use new structure. Update imports:
 
 ```python
 # Before (old structure)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 from di_effect import Effect, Injector, Result
 
 # After (new structure)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_data import pipeline, StepSpec
+from di_effect_data import StepSpec, pipeline
 ```
 
 ### DI DSL Binding
@@ -188,10 +184,6 @@ Explicit binding now required:
 
 ```python
 # Before (implicit global)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 from di_effect import di
 
 
@@ -200,15 +192,11 @@ class Service: ...
 
 
 # After (explicit binding)
-
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
 from di_effect_core.injector.core import Injector
 from di_effect_core.runtime.di import di
 
 injector = Injector()
-di = di.use(injector)  # ← Required!
+di = di.use(injector)  # Required.
 
 
 @di.register

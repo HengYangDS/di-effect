@@ -4,7 +4,7 @@ Capability specifications are organized as current-truth behavioral surfaces. Ea
 live top-level capability owns exactly one normative `spec.md` and may carry an
 optional sibling `design.md` boundary map.
 
-______________________________________________________________________
+---
 
 ## Structure
 

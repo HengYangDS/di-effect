@@ -1,10 +1,12 @@
-﻿# Delta for Governance
+# Delta for Governance
+
+---
 
 ## MODIFIED Requirements
 
 ### Requirement: Spec-Driven Change Process
 
-Every non-trivial change to the system MUST be captured as an OpenSpec change folder before implementation begins, and accepted current truth MUST remain at `openspec/specs/<capability>/spec.md`.
+Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec change folder before implementation begins, and accepted current truth MUST remain at `openspec/specs/<capability>/spec.md`.
 
 #### Scenario: New feature proposal
 
@@ -27,6 +29,8 @@ Every non-trivial change to the system MUST be captured as an OpenSpec change fo
 - THEN contributors update `tasks.md` checkboxes to reflect actual state
 - AND the change remains active until `openspec archive <slug>` or `/opsx:archive` runs
 - AND no custom status folders are introduced under `openspec/changes/` or `openspec/specs/`
+
+---
 
 ## ADDED Requirements
 

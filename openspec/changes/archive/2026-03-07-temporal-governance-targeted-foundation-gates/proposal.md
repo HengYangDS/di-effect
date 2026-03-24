@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Temporal Governance Targeted Foundation Gates
 
+---
+
 ## Summary
 
 - Replaced broad policy invocation in the Temporal governance shortest path rollout with targeted

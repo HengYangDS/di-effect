@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Consolidate Console Output Helpers
 
+---
+
 ## Summary
 
 - Added `di_effect_stdlib.logging.output.ConsoleOutput` to provide structured console output with

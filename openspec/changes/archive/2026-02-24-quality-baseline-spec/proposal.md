@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Quality Baseline Spec and Bench Runner
 
+---
+
 ## Summary
 
 - Added OpenSPEC quality tooling baseline spec.

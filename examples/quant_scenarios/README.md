@@ -1,5 +1,7 @@
 # Quantitative Scenarios Examples
 
+---
+
 ## Overview
 
 This directory contains **complete end-to-end quantitative data platform scenarios** demonstrating

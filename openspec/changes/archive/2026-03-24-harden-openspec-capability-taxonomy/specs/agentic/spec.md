@@ -1,4 +1,6 @@
-﻿# Delta for Agentic
+# Delta for Agentic
+
+---
 
 ## ADDED Requirements
 

@@ -2,6 +2,8 @@
 
 All notable changes to `di-effect-system` will be documented in this file.
 
+---
+
 ## [0.3.0] - Unreleased
 
 ### Added

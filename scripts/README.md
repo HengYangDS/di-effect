@@ -17,6 +17,8 @@ Migration note (2026-03-17):
    `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md` and
    `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`.
 
+---
+
 ## Environment + maintenance
 
 - `scripts/env/bootstrap_env.py` (ENV-00): print environment bootstrap commands

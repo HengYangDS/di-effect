@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Agent coordination terminology normalization
 
+---
+
 ## Summary
 
 - Rename active profile docs/comments from `legacy control-plane v2` to neutral `agentic` wording under

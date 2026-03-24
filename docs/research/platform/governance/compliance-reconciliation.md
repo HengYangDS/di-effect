@@ -16,8 +16,8 @@ Metrics:
 
 Checklist:
 
-| Check          | Grain    | Threshold source                 |
-| -------------- | -------- | -------------------------------- |
+| Check          | Grain    | Threshold source              |
+| -------------- | -------- | ----------------------------- |
 | row_count_diff | date+sym | SSOT governance-compliance.md |
 | checksum_diff  | date     | SSOT governance-compliance.md |
 | quantile_diff  | date+sym | SSOT governance-compliance.md |
@@ -27,6 +27,6 @@ Notes:
 - Thresholds are defined in SSOT:
   `../../../../guides/data-platform/07_OPERATIONS/governance-compliance.md`.
 - Results write to `quality_report.json` and data map snapshots (per GOV-04.07 in
-  `../04_release/release_acceptance.md`).
+  `release-release-acceptance.md`).
 - Failures go to quarantine and trigger replay.
 - Use SSOT as the canonical reconciliation baseline; this table is an index.

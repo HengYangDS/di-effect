@@ -47,6 +47,7 @@ This document is split into focused sections:
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Contents
 
 - **Status**: Active
@@ -101,6 +102,7 @@ For cross-links and navigation, use the section index above.
 - [Evolution Path Matrix](#evolution-path-matrix)
 
 ---
+
 ## Policy DSL - Metadata Keys
 
 - **Status**: Active
@@ -121,6 +123,7 @@ Key takeaways:
 - Registry parsing is fail-fast: wrong shapes raise TypeError; content issues raise ValueError.
 
 ---
+
 ## Naming Conventions - Events vs Metrics vs Metadata
 
 > **Goal**: Keep names unambiguous across policies, signals, and logs.
@@ -203,7 +206,7 @@ exports.
 | Step     | `cache.store`                               | str       | Cache store identifier.                                     | `redis`                                                                         |
 | Step     | `cache.ttl_s`                               | int       | Cache TTL in seconds.                                       | `3600`                                                                          |
 | Step     | `source.type`                               | enum      | Source type.                                                | `rdbms`                                                                         |
-| Step     | `source.path`                               | str       | Source path.                                                | `var/data/examples/orders.csv`                                                              |
+| Step     | `source.path`                               | str       | Source path.                                                | `/data/orders.csv`                                                              |
 | Step     | `source.uri`                                | str       | Source URI.                                                 | `s3://raw/orders`                                                               |
 | Step     | `source.table`                              | str       | Source table.                                               | `orders`                                                                        |
 | Step     | `source.url`                                | str       | Source URL.                                                 | `https://api.example.com/orders`                                                |
@@ -233,7 +236,7 @@ exports.
 | Step     | `resource.pack`                             | str       | Resolved resource pack name.                                | `examples`                                                                      |
 | Step     | `resource.cid`                              | str       | Resolved resource content id (sha256).                      | `sha256:...`                                                                    |
 | Step     | `sink.type`                                 | enum      | Sink type.                                                  | `file`                                                                          |
-| Step     | `sink.path`                                 | str       | Sink path.                                                  | `var/data/examples/orders_snapshot.parquet`                                                 |
+| Step     | `sink.path`                                 | str       | Sink path.                                                  | `/data/orders_snapshot.parquet`                                                 |
 | Step     | `sink.uri`                                  | str       | Sink URI.                                                   | `s3://curated/orders_snapshot.parquet`                                          |
 | Step     | `sink.format`                               | enum      | Sink format.                                                | `parquet`                                                                       |
 | Step     | `sink.table`                                | str       | Sink table.                                                 | `orders_detail`                                                                 |
@@ -361,6 +364,7 @@ Notes:
   `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
 ---
+
 ## Policy Validation - Metadata Lint
 
 - **Status**: Active
@@ -375,6 +379,7 @@ Key takeaways:
 - Semantic rules prevent invalid combinations.
 
 ---
+
 ## Type/Key Validation and Workflow - SSOT
 
 The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Policy DSL -
@@ -484,6 +489,7 @@ Notes:
 - `sink.mode` in {append,overwrite,merge}.
 
 ---
+
 ## Policy Compatibility Matrix
 
 - **Status**: Active
@@ -501,6 +507,7 @@ Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter map
 via extension services.
 
 ---
+
 ## Orchestrator Policies
 
 | Policy            | Airflow  | Dagster  | Prefect  | DolphinScheduler |
@@ -525,6 +532,7 @@ Notes:
 - Mapped policies translate to native constructs where available.
 
 ---
+
 ## Adapter Policy Implementation
 
 - **Status**: Active
@@ -570,6 +578,7 @@ Notes:
 - `backfill.dedup_key` and `backfill.late_policy` are enforced in adapter logic.
 
 ---
+
 ## Metadata Example - Full ETL
 
 - **Status**: Active
@@ -640,6 +649,7 @@ Notes:
 - DolphinDB fields can live in the same step metadata or a separate `ddb_step_meta`.
 
 ---
+
 ## Policy Enforcement Flow
 
 - **Status**: Active
@@ -682,6 +692,7 @@ Notes:
 - Quality checks may run after execution and write audit artifacts.
 
 ---
+
 ## Adapter Policy Snippets
 
 - **Status**: Active
@@ -708,6 +719,7 @@ Notes:
 - Keep core and PipelineSpec immutable.
 
 ---
+
 ## End-to-End Metadata Threading
 
 - **Status**: Active
@@ -774,6 +786,7 @@ Notes:
 - Adapters map policies during build or export.
 
 ---
+
 ## Policy Conflict Resolution
 
 - **Status**: Active
@@ -831,6 +844,7 @@ Notes:
   heuristic fallback when it is not installed.
 
 ---
+
 ## Policy Validation Workflow
 
 - **Status**: Active
@@ -841,6 +855,7 @@ See Type/Key Validation and Workflow - SSOT for the combined type/key + semantic
 and `policy_mode` example.
 
 ---
+
 ## Policy Compliance Checklist
 
 - **Status**: Active
@@ -865,6 +880,7 @@ Checklist:
 - `source.*` + `sink.*` are set for external IO; `governance.*` is set when PII is processed.
 
 ---
+
 ## Canonical Examples
 
 - **Status**: Active
@@ -877,6 +893,7 @@ Reader guide: Use these as the canonical reference for contract examples; other 
 illustrative only.
 
 ---
+
 ## PipelineSpec + StepSpec - Minimal
 
 ```python
@@ -936,6 +953,7 @@ Notes:
 - Runtime context normalization rules live in the Adapter contract (ADR-035).
 
 ---
+
 ## Data Map Exports and Examples
 
 - **Status**: Active
@@ -1009,6 +1027,7 @@ Notes:
 - Store snapshots in the audit sink for reproducible governance queries.
 
 ---
+
 ## Impact Analysis Report Template
 
 - **Status**: Active
@@ -1083,6 +1102,7 @@ Notes:
   reproducibility.
 
 ---
+
 ## Data Map Snapshot Schema (Minimal)
 
 > **Goal**: Provide a minimal JSON schema for data map snapshots.
@@ -1156,6 +1176,7 @@ Notes:
 - `health.*` fields are computed and should not be manually edited.
 
 ---
+
 ## Data Map Health Extension (Optional)
 
 - **Status**: Active
@@ -1205,6 +1226,7 @@ Notes:
   (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
 
 ---
+
 ## Access Review Template (Minimal)
 
 - **Status**: Active
@@ -1250,6 +1272,7 @@ Notes:
 - Keep the review scope dataset-centric; no script content required.
 
 ---
+
 ## Ops Report Template (Minimal)
 
 - **Status**: Active
@@ -1277,6 +1300,7 @@ Notes:
 - Keep report access scoped by role.
 
 ---
+
 ## Data Map Health Panel (Minimal)
 
 > **Goal**: Summarize health status in the weekly ops report.
@@ -1322,6 +1346,7 @@ Notes:
 - Leadership views stay aggregated; ops views retain drill-down.
 
 ---
+
 ## Integration Acceptance Checklist (Minimum)
 
 - **Status**: Active
@@ -1348,6 +1373,7 @@ Notes:
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 ---
+
 ## Signal Dictionary (Minimal)
 
 - **Status**: Active
@@ -1374,6 +1400,7 @@ Notes:
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
 
 ---
+
 ## Default Thresholds (Minimal)
 
 - **Status**: Active
@@ -1400,6 +1427,7 @@ Notes:
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
 
 ---
+
 ## Data-Type Quality Thresholds (Minimal)
 
 > **Goal**: Provide starting thresholds by data type.
@@ -1419,6 +1447,7 @@ Notes:
 - Tighten thresholds for gold datasets; relax only with approval.
 
 ---
+
 ## Tier-to-Threshold Matrix (Minimal)
 
 - **Status**: Active
@@ -1441,6 +1470,7 @@ Notes:
 - Template checklist mapping is in Template-to-Acceptance Mapping (Minimal).
 
 ---
+
 ## Template-to-Acceptance Mapping (Minimal)
 
 - **Status**: Active
@@ -1466,6 +1496,7 @@ Notes:
 - Use Signal Dictionary (Minimal) signals as the verification mechanism.
 
 ---
+
 ## Operational Evidence Mapping (Minimal)
 
 > **Goal**: Tie acceptance artifacts to Integration Acceptance Checklist (Minimum) checks.
@@ -1485,6 +1516,7 @@ Notes:
 - Keep dataset ids and `release.version` in filenames where possible.
 
 ---
+
 ## Canary and Rollback Template (Minimal)
 
 - **Status**: Active
@@ -1525,6 +1557,7 @@ Notes:
 - Store canary decisions in the audit sink.
 
 ---
+
 ## Source Failover Audit Payload (Minimal)
 
 - **Status**: Active
@@ -1578,6 +1611,7 @@ Notes:
   Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet).
 
 ---
+
 ## CSV Params (File/Object Store)
 
 - **Status**: Active
@@ -1617,6 +1651,7 @@ Notes:
   `csv.escapechar` unless required.
 
 ---
+
 ## Unified Substrate Matrix
 
 - **Status**: Active
@@ -1644,6 +1679,7 @@ Notes:
   `rag.*`/`prompt.*` for AI.
 
 ---
+
 ## Evolution Path Matrix
 
 - **Status**: Active
@@ -1652,10 +1688,10 @@ Notes:
 
 > **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
 
-| Phase | Focus                                                               | Anchor                                                                  |
-| ----- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1     | Kernel stabilization (core + policy registry)                       | core docs + ADR-034/035                                                 |
-| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | README.md#data-platform---overview + pit-cdc.md                                   |
-| 3     | Governance hardening (lineage + catalog + audit sinks)              | governance-observability.md                                          |
+| Phase | Focus                                                               | Anchor                                                         |
+| ----- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1     | Kernel stabilization (core + policy registry)                       | core docs + ADR-034/035                                        |
+| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | README.md#data-platform---overview + pit-cdc.md                |
+| 3     | Governance hardening (lineage + catalog + audit sinks)              | governance-observability.md                                    |
 | 4     | Scenario expansion (ML/BI/AI/research overlays)                     | feature-store-ml.md + bi-consumption.md + data-apis-sharing.md |
-| 5     | Fabric convergence (cross-domain workflows)                         | integration-recommendations.md + spec-plan-runner.md              |
+| 5     | Fabric convergence (cross-domain workflows)                         | integration-recommendations.md + spec-plan-runner.md           |

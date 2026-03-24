@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Relocate Agent Guidance And Layout Schema
 
+---
+
 ## Summary
 
 - Moved agent guidance from `.codex/` to `rules/agents/`.

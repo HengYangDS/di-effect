@@ -1,8 +1,12 @@
 # Proposal: Optimize pre-commit file-scoped execution
 
+---
+
 ## Why
 
 Reduce pre-commit wall-clock time for staged changes by preferring explicit file-scoped execution when it is safe, while preserving staged-index correctness when staged and unstaged paths overlap.
+
+---
 
 ## What Changes
 
@@ -21,6 +25,8 @@ Out of scope:
 - Pre-push scheduling or CI pipeline redesign.
 - Relaxing repository policy gates.
 
+---
+
 ## Impact
 
 - Affected specs:
@@ -30,6 +36,8 @@ Out of scope:
   - `tests/unit/scripts/test_pre_commit_hook.py`
 - Validation:
   - Keep the targeted checks for this change green before archive.
+
+---
 
 ## Design Notes
 

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Adopt LikeC4 for Architecture Modeling
 
+---
+
 ## Summary
 
 Adopt LikeC4 CLI as the repo-level architecture modeling tool with Mermaid export and a pinned Node

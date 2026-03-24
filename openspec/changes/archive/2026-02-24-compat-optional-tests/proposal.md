@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Compat Optional Tests and Baseline Update
 
+---
+
 ## Summary
 
 Added unit coverage for di_effect_compat optional helpers and documented OptionalProxy accessors.

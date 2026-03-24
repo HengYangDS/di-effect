@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Script Public Alias Contract Alignment
 
+---
+
 ## Summary
 
 - Aligned script helper exposure with module-layout intent:

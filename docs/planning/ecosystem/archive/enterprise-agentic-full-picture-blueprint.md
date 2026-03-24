@@ -6,7 +6,7 @@
 - **Current Authority**: `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/05_TOOL_CAPABILITY_CONTRACT_OPENSPEC_SPECFACT.md`
 - **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active references with runbook and evidence links.
 - **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../02/README.md)
+- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ---
@@ -125,7 +125,7 @@ This blueprint is complete only when every stage in
 remains.
 
 Execution authority and stream-level closure criteria are defined in
-`07-enterprise-agentic-master-execution-plan.md`.
+`enterprise-agentic-master-execution-plan.md`.
 
 ---
 

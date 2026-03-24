@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Work tracking: cutover hardening and gate alignment
 
+---
+
 ## Summary
 
 - Add fallback wiring to derive `DI_EFFECT_YOUTRACK_TOKEN` and `DI_EFFECT_YOUTRACK_URL`

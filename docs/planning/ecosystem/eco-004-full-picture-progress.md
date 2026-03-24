@@ -1,7 +1,7 @@
 # Full Picture and Progress Control
 
 - **Document Series**: 00 Planning (Part 4/4)
-- **Previous**: [Closed-Loop Checklist (Ecosystem Completion)](03-closed-loop-checklist.md)
+- **Previous**: [Closed-Loop Checklist (Ecosystem Completion)](eco-003-closed-loop-checklist.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-03-01
@@ -12,6 +12,8 @@
 - **Scope**: First-principles architecture map, DSL/graph SSOT, progress ledger
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
+
+---
 
 ## Executive Summary
 
@@ -203,8 +205,8 @@ Update order:
 1. Update this progress snapshot and the alignment checklist.
 1. Refresh doc counts.
 
-**Source of truth**: `02-ssot-alignment-checklist.md` for alignment and
-`03-closed-loop-checklist.md` for closure evidence.
+**Source of truth**: `eco-002-ssot-alignment-checklist.md` for alignment and
+`eco-003-closed-loop-checklist.md` for closure evidence.
 
 ---
 

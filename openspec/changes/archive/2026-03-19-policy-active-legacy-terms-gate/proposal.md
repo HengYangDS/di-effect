@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Policy active-scope legacy terms gate
 
+---
+
 ## Summary
 
 - Add policy env switch:

@@ -6,13 +6,13 @@
 
 Goal: convert evaluation into an executable rollout plan.
 
-| Phase                       | Goal                  | Key deliverables                      | Gate                                                                                                                                                                    |
-| --------------------------- | --------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase 0 - Assess and Design | scope and baselines   | data inventory, SLA, license decision | scope frozen                                                                                                                                                            |
-| Phase 1 - POC               | capability validation | POC evidence pack, performance checks | per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`, DDB-09.01 in `../02_poc_planning/evidence_pack.md`                                                         |
-| Phase 2 - Pilot             | small production      | HA/monitoring/access ready            | L1/L2 meet targets (per DDB-07.05 in `../02_poc_planning/acceptance_metrics.md`)                                                                                        |
-| Phase 3 - Scale             | scaled operations     | multi-tenant, cost, runbooks          | governance loop (per GOV-04.07 in `../../../platform/governance/04_release/release_acceptance.md`, GOV-06.07 in `../../../platform/governance/06_sla/sla_baselines.md`) |
-| Phase 4 - Optimize          | value maximization    | ROI and performance tuning            | KPI targets                                                                                                                                                             |
+| Phase                       | Goal                  | Key deliverables                      | Gate                                                                                                                                                        |
+| --------------------------- | --------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 - Assess and Design | scope and baselines   | data inventory, SLA, license decision | scope frozen                                                                                                                                                |
+| Phase 1 - POC               | capability validation | POC evidence pack, performance checks | per DDB-07.05 in `poc-planning-acceptance-metrics.md`, DDB-09.01 in `poc-planning-evidence-pack.md`                                                         |
+| Phase 2 - Pilot             | small production      | HA/monitoring/access ready            | L1/L2 meet targets (per DDB-07.05 in `poc-planning-acceptance-metrics.md`)                                                                                  |
+| Phase 3 - Scale             | scaled operations     | multi-tenant, cost, runbooks          | governance loop (per GOV-04.07 in `../../platform/governance/release-release-acceptance.md`, GOV-06.07 in `../../platform/governance/sla-sla-baselines.md`) |
+| Phase 4 - Optimize          | value maximization    | ROI and performance tuning            | KPI targets                                                                                                                                                 |
 
 Note: phases are internal adoption gates; scope and status guidance live in
 `docs/research/vendors/dolphindb/README.md`.

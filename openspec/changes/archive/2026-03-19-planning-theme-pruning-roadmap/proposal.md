@@ -12,6 +12,8 @@ ssot_refs: []
 
 # planning/02 theme-pruning roadmap
 
+---
+
 ## Summary
 
 - Add blueprint document:

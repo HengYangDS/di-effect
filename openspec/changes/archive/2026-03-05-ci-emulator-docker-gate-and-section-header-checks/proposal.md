@@ -12,6 +12,8 @@ ssot_refs: []
 
 # CI Emulator Docker-Gate Enforcement and Root Section Header Checks
 
+---
+
 ## Summary
 
 - Enforced Docker-gate-only execution for local CI emulator orchestration.

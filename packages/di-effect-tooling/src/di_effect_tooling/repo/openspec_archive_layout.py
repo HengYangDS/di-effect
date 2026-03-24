@@ -602,6 +602,12 @@ def render_legacy_archive_tasks(*, title: str) -> str:
                 '- Last Updated: {0}'.format(_today_utc()),
                 '- Historical Note: This archive entry was normalized from a legacy flat proposal note; original task and design artifacts were not preserved in the source layout.',
                 '',
+                '---',
+                '',
+                '## Completed Work',
+                '',
+                '---',
+                '',
                 '## 1. Historical Record Preservation',
                 '',
                 '- [x] 1.1 Preserve the archived proposal artifact as the primary historical record.',
@@ -799,9 +805,9 @@ def _archive_tasks_need_sync(text: str) -> bool:
     if status_index < 0:
         return True
     body_lines = list(lines[_status_block_end_index(lines, status_index) :])
-    while body_lines and not body_lines[0].strip():
-        body_lines = body_lines[1:]
-    return bool(body_lines and not body_lines[0].startswith('## '))
+    return _trim_trailing_blank_lines(body_lines) != _trim_trailing_blank_lines(
+        _canonical_archive_task_body(body_lines)
+    )
 
 
 def _sync_archive_tasks_status(text: str) -> str:
@@ -833,7 +839,7 @@ def _sync_archive_tasks_status(text: str) -> str:
         (index for index, line in enumerate(lines) if line.strip() == '## Status'), -1
     )
     if status_index >= 0:
-        body_lines = _normalize_archive_task_body(
+        body_lines = _canonical_archive_task_body(
             lines[_status_block_end_index(lines, status_index) :]
         )
         new_lines = lines[:status_index] + status_lines + body_lines
@@ -843,11 +849,26 @@ def _sync_archive_tasks_status(text: str) -> str:
         body_index = 1
         while body_index < len(lines) and not lines[body_index].strip():
             body_index += 1
-        body_lines = _normalize_archive_task_body(lines[body_index:])
+        body_lines = _canonical_archive_task_body(lines[body_index:])
         new_lines = [lines[0], '', *status_lines, *body_lines]
         return '\n'.join(new_lines).rstrip() + '\n'
 
-    return '\n'.join(status_lines + _normalize_archive_task_body(lines)).rstrip() + '\n'
+    return '\n'.join(status_lines + _canonical_archive_task_body(lines)).rstrip() + '\n'
+
+
+def _canonical_archive_task_body(lines: List[str]) -> List[str]:
+    """Return canonical archive task body lines after the status block.
+
+    Args:
+        lines (List[str]): Existing archive task body lines.
+
+    Returns:
+        List[str]: Canonical body lines with stable thematic breaks and headings.
+    """
+    normalized_body = _normalize_archive_task_body(lines)
+    if not normalized_body:
+        return []
+    return ['---', '', *normalized_body]
 
 
 def _normalize_archive_task_body(lines: List[str]) -> List[str]:
@@ -862,11 +883,49 @@ def _normalize_archive_task_body(lines: List[str]) -> List[str]:
     body = list(lines)
     while body and not body[0].strip():
         body = body[1:]
+    while body and body[0].strip() == '---':
+        body = body[1:]
+        while body and not body[0].strip():
+            body = body[1:]
     if not body:
         return []
+    if body[0].strip() == '## Completed Work':
+        return ['## Completed Work', '', *_normalize_archive_completed_work_tail(body[1:])]
     if body[0].startswith('## '):
-        return body
+        return ['## Completed Work', '', '---', '', *body]
     return ['## Completed Work', '', *body]
+
+
+def _normalize_archive_completed_work_tail(lines: List[str]) -> List[str]:
+    """Return canonical tail lines that follow ``## Completed Work``.
+
+    Args:
+        lines (List[str]): Existing lines after the completed-work heading.
+
+    Returns:
+        List[str]: Canonical completed-work tail lines.
+    """
+    tail = list(lines)
+    while True:
+        changed = False
+        while tail and not tail[0].strip():
+            tail = tail[1:]
+            changed = True
+        if tail and tail[0].strip() == '## Completed Work':
+            tail = tail[1:]
+            changed = True
+            continue
+        if tail and tail[0].strip() == '---':
+            tail = tail[1:]
+            changed = True
+            continue
+        if not changed:
+            break
+    if not tail:
+        return []
+    if tail[0].startswith('## '):
+        return ['---', '', *tail]
+    return tail
 
 
 def _mark_archive_tasks_complete(text: str) -> str:
@@ -913,6 +972,21 @@ def _status_block_end_index(lines: List[str], status_index: int) -> int:
             continue
         return index
     return index
+
+
+def _trim_trailing_blank_lines(lines: List[str]) -> List[str]:
+    """Return lines without trailing blank rows.
+
+    Args:
+        lines (List[str]): Lines to normalize.
+
+    Returns:
+        List[str]: Lines without trailing blank rows.
+    """
+    trimmed = list(lines)
+    while trimmed and not trimmed[-1].strip():
+        trimmed.pop()
+    return trimmed
 
 
 def _normalize_archive_markdown(text: str, *, root: Path) -> str:

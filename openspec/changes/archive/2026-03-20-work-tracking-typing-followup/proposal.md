@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Work-tracking typing followup
 
+---
+
 ## Summary
 
 - Refine dictionary payload coercion in `work_tracking.tasks` list-processing paths.

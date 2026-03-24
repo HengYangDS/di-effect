@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Non-Code Format Selection Standard Tightening
 
+---
+
 ## Summary
 
 - Tightened non-code format selection policy for `.txt`, `.log`, and `.jsonl`.

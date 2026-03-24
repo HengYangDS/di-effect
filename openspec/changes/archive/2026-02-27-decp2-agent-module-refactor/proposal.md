@@ -12,6 +12,8 @@ ssot_refs: []
 
 # DECP-2 Agent Module Refactor
 
+---
+
 ## Summary
 
 - Split DECP-2 agent CLI into focused modules under

@@ -4,39 +4,41 @@ Audit trails, data masking, compliance reporting, and accountability
 
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Documents
 
 ### Access & Accountability
 
-- **[Accountability Access](accountability_access.md)**
+- **[Accountability Access](audit-accountability-access.md)**
 
 ### API & Retention
 
-- **[Api Compat Retention](api_compat_retention.md)**
+- **[Api Compat Retention](audit-api-compat-retention.md)**
 
 ### Data Map & Export
 
-- **[Data Map Export](data_map_export.md)**
+- **[Data Map Export](audit-data-map-export.md)**
 
 ### Error Budgets
 
-- **[Error Budget Lineage](error_budget_lineage.md)**
+- **[Error Budget Lineage](audit-error-budget-lineage.md)**
 
 ### Masking & Sampling
 
-- **[Masking Sampling](masking_sampling.md)**
+- **[Masking Sampling](audit-masking-sampling.md)**
 
 **Navigation**:
 
-- [accountability_access](accountability_access.md)
-- [api_compat_retention](api_compat_retention.md)
-- [data_map_export](data_map_export.md)
-- [error_budget_lineage](error_budget_lineage.md)
-- [masking_sampling](masking_sampling.md)
+- [accountability_access](audit-accountability-access.md)
+- [api_compat_retention](audit-api-compat-retention.md)
+- [data_map_export](audit-data-map-export.md)
+- [error_budget_lineage](audit-error-budget-lineage.md)
+- [masking_sampling](audit-masking-sampling.md)
 
 ---
 
 ## Navigation
 
-- [← Back to parent](../README.md)
-- [← Back to research](../../../README.md)
+- [← Back to parent](README.md)
+- [← Back to research](../../README.md)

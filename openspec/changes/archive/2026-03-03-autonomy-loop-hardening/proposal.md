@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Harden Unattended Autonomy Loop
 
+---
+
 ## Summary
 
 Harden unattended repository automation to reduce human intervention and push-time race conditions.

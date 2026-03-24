@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Format Governance Rollout Foundation Stage
 
+---
+
 ## Summary
 
 - Implemented foundation-stage CI policy for format selection:

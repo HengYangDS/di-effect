@@ -43,6 +43,7 @@ This document is split into focused sections:
 For cross-links and navigation, use the section index above.
 
 ---
+
 ## Usage Notes
 
 - **Status**: Active
@@ -58,6 +59,7 @@ This document defines the standard terminology used across all design docs and c
 - **Extensibility over purity**: reserve all extension points for the future
 
 ---
+
 ## Naming Principles
 
 Follow the classic translation triad:
@@ -73,6 +75,7 @@ Follow the classic translation triad:
 1. Prefer English terms in code; keep comments in English for consistency
 
 ---
+
 ## Quick Index
 
 - **Status**: Active
@@ -83,6 +86,7 @@ Follow the classic translation triad:
 > confusions
 
 ---
+
 ## Core Terms - learn first
 
 | Term                | Gloss (EN)  | Section  | Notes                                          |
@@ -125,6 +129,7 @@ Follow the classic translation triad:
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
 
 ---
+
 ## Core Concepts
 
 - **Status**: Active
@@ -134,6 +139,7 @@ Follow the classic translation triad:
 > **Section goal**: define standard terms for DI, lifecycle, and lazy evaluation
 
 ---
+
 ## Dependency Injection
 
 > **Core**: standardize Injector/Registry/injectable; avoid IoC/Container/bean
@@ -282,6 +288,7 @@ class ConsumerPrior:
 ```
 
 ---
+
 ## Effect System
 
 - **Status**: Active
@@ -289,6 +296,7 @@ class ConsumerPrior:
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Effect Monad
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms          | Notes                   |
@@ -496,6 +504,7 @@ value. **See** Section 8.1, FAQ Q2
 **Reference**: ADR-002, ADR-004
 
 ---
+
 ## Architecture Concepts
 
 - **Status**: Active
@@ -503,6 +512,7 @@ value. **See** Section 8.1, FAQ Q2
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Dependency Graph
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms  | Notes                       |
@@ -575,6 +585,7 @@ registry.get(UserService)  # confused with dict
 ```
 
 ---
+
 ## Concurrency Model
 
 - **Status**: Active
@@ -582,6 +593,7 @@ registry.get(UserService)  # confused with dict
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Thread Safety
 
 | Standard term (EN) | Gloss (EN)   | Forbidden terms             | Notes          |
@@ -658,6 +670,7 @@ async def run_flow() -> Any:
 ```
 
 ---
+
 ## Error Handling
 
 - **Status**: Active
@@ -665,6 +678,7 @@ async def run_flow() -> Any:
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Exception Types
 
 | Standard term (EN)      | Gloss (EN)                 | Forbidden terms                                | Notes           |
@@ -697,6 +711,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 ```
 
 ---
+
 ## ADR Terminology
 
 - **Status**: Active
@@ -704,6 +719,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Architectural Decision Records
 
 | Standard term (EN) | Gloss (EN)                    | Forbidden terms       | Notes                 |
@@ -724,6 +740,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 ```
 
 ---
+
 ## ADR-007: Exceptions Implementation Strategy
 
 - **Status**: Active
@@ -733,15 +750,17 @@ raise MissingDependencyError("Database")  # less precise semantics
 All framework errors inherit from Error; tests verify context and fingerprint.
 
 ---
+
 ## Incorrect
 
-## Architecture Decision 030 # use ADR
+### Architecture Decision 030 # use ADR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Performance Terminology
 
 - **Status**: Active
@@ -749,6 +768,7 @@ All framework errors inherit from Error; tests verify context and fingerprint.
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Optimization
 
 | Standard term (EN) | Gloss (EN)        | Forbidden terms      | Notes                        |
@@ -780,6 +800,7 @@ build_time = 10  # compilation is not build
 ```
 
 ---
+
 ## Type System
 
 - **Status**: Active
@@ -787,6 +808,7 @@ build_time = 10  # compilation is not build
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Generic Types - single-letter scheme
 
 > **Core**: R = Requirement, E = Error, T = Type (initial-letter convention)
@@ -849,6 +871,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 **Reference**: ADR-002
 
 ---
+
 ## Testing Terminology
 
 - **Status**: Active
@@ -856,6 +879,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Testing Tools
 
 | Standard term (EN) | Gloss (EN) | Forbidden terms | Notes              |
@@ -900,6 +924,7 @@ test_injector = Injector()
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
 
 ---
+
 ## Documentation Terminology
 
 - **Status**: Active
@@ -907,6 +932,7 @@ test_injector = Injector()
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Document Types
 
 | Standard term (EN)   | Gloss (EN)             | Forbidden terms        | Notes                  |
@@ -923,6 +949,7 @@ test_injector = Injector()
 | Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
 
 ---
+
 ## Forbidden Abbreviations
 
 - **Status**: Active
@@ -930,6 +957,7 @@ test_injector = Injector()
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Variable Naming
 
 | Full name       | Forbidden abbreviation | Notes           |
@@ -994,6 +1022,7 @@ for i in range(10):
 ```
 
 ---
+
 ## Terminology Quick Map - EN Gloss
 
 - **Status**: Active
@@ -1001,6 +1030,7 @@ for i in range(10):
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Core Concepts
 
 | Term                 | Gloss (EN)                      | Category                                 |
@@ -1039,6 +1069,7 @@ for i in range(10):
 | with_audit   | add audit     | Result operation (enterprise extension) |
 
 ---
+
 ## FAQ
 
 - **Status**: Active
@@ -1048,6 +1079,7 @@ for i in range(10):
 > **Section goal**: answer 10 key questions (dep/R/ctx/Success naming decisions)
 
 ---
+
 ## Why use `dep` instead of `dependencies`?
 
 **A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See**
@@ -1102,6 +1134,7 @@ scheme. **See** Section 8.1, ADR-002
 navigation.
 
 ---
+
 ## Version History
 
 - **Status**: Active
@@ -1117,6 +1150,7 @@ navigation.
 | 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                             |
 
 ---
+
 ## Terminology Review Process
 
 - **Status**: Active
@@ -1124,11 +1158,12 @@ navigation.
 - **Reference map**: [Glossary](glossary.md)
 
 ---
+
 ## Adding a term
 
 1. Submit a term proposal (English term, gloss, rationale)
 1. Team review (consistency, necessity)
-1. Update GLOSSARY.md
+1. Update glossary.md
 1. Global search/replace old terms
 
 ### Deprecating a term

@@ -7,6 +7,8 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 - **Reference map**: [Release Index](README.md)
 
+---
+
 ## [Unreleased]
 
 ### Breaking

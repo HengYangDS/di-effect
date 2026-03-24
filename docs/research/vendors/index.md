@@ -6,6 +6,8 @@
 
 Curated index of vendor evaluation research. All documents are exploratory — not normative.
 
+---
+
 ## DolphinDB (145 documents)
 
 Primary evaluation of DolphinDB as time-series / analytics database for quantitative finance.

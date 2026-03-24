@@ -3,8 +3,10 @@
 - **Category**: 05 - Access & Security
 - **Purpose**: Access controls, security policies, audit standards, and data governance
 - **Audience**: Security teams, compliance officers, data stewards
-- **Parent**: [../README.md](../README.md)
+- **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
+
+---
 
 ## Overview
 
@@ -16,13 +18,13 @@ enforced at multiple layers from authentication to data masking.
 
 ## Documents
 
-| Document                                   | Description                             | Read Time |
-| ------------------------------------------ | --------------------------------------- | --------- |
-| [access_masking.md](access_masking.md)     | Data masking and anonymization policies | 15 min    |
-| [isolation.md](isolation.md)               | Multi-tenant isolation strategies       | 15 min    |
-| [audit_report.md](audit_report.md)         | Audit reporting and compliance          | 10 min    |
-| [job_governance.md](job_governance.md)     | Job submission and resource governance  | 15 min    |
-| [query_governance.md](query_governance.md) | Query limits and access control         | 15 min    |
+| Document                                                 | Description                             | Read Time |
+| -------------------------------------------------------- | --------------------------------------- | --------- |
+| [access-access-masking.md](access-access-masking.md)     | Data masking and anonymization policies | 15 min    |
+| [access-isolation.md](access-isolation.md)               | Multi-tenant isolation strategies       | 15 min    |
+| [access-audit-report.md](access-audit-report.md)         | Audit reporting and compliance          | 10 min    |
+| [access-job-governance.md](access-job-governance.md)     | Job submission and resource governance  | 15 min    |
+| [access-query-governance.md](access-query-governance.md) | Query limits and access control         | 15 min    |
 
 ---
 
@@ -55,19 +57,19 @@ enforced at multiple layers from authentication to data masking.
 
 ### For Security Teams
 
-1. Define access policies: [isolation.md](isolation.md)
-1. Implement masking: [access_masking.md](access_masking.md)
-1. Configure audit logging: [audit_report.md](audit_report.md)
+1. Define access policies: [access-isolation.md](access-isolation.md)
+1. Implement masking: [access-access-masking.md](access-access-masking.md)
+1. Configure audit logging: [access-audit-report.md](access-audit-report.md)
 
 ### For Platform Engineers
 
-1. Set up query limits: [query_governance.md](query_governance.md)
-1. Configure job queues: [job_governance.md](job_governance.md)
+1. Set up query limits: [access-query-governance.md](access-query-governance.md)
+1. Configure job queues: [access-job-governance.md](access-job-governance.md)
 1. Implement isolation boundaries
 
 ### For Compliance Officers
 
-1. Review audit reports: [audit_report.md](audit_report.md)
+1. Review audit reports: [access-audit-report.md](access-audit-report.md)
 1. Verify data masking compliance
 1. Validate access controls
 
@@ -90,18 +92,18 @@ enforced at multiple layers from authentication to data masking.
 
 ## Related Sections
 
-- **Quality**: [Quality](../02_quality/README.md) - Data quality validation
-- **Compliance**: [Compliance](../07_compliance/README.md) - Regulatory compliance
-- **Audit**: [Audit](../12_audit/README.md) - Audit trails and accountability
-- **Observability**: [Observability](../09_observability/README.md) - Security monitoring
+- **Quality**: [Quality](quality-readme.md) - Data quality validation
+- **Compliance**: [Compliance](compliance-readme.md) - Regulatory compliance
+- **Audit**: [Audit](audit-readme.md) - Audit trails and accountability
+- **Observability**: [Observability](observability-readme.md) - Security monitoring
 
 ---
 
 ## Navigation
 
-- [← Back to Governance](../README.md)
-- [→ Next: SLA Management](../06_sla/README.md)
-- [↑ Research Index](../../../README.md)
+- [← Back to Governance](README.md)
+- [→ Next: SLA Management](sla-readme.md)
+- [↑ Research Index](../../README.md)
 
 ---
 
@@ -113,8 +115,8 @@ enforced at multiple layers from authentication to data masking.
 
 **Navigation**:
 
-- [access_masking](access_masking.md)
-- [audit_report](audit_report.md)
-- [isolation](isolation.md)
-- [job_governance](job_governance.md)
-- [query_governance](query_governance.md)
+- [access_masking](access-access-masking.md)
+- [audit_report](access-audit-report.md)
+- [isolation](access-isolation.md)
+- [job_governance](access-job-governance.md)
+- [query_governance](access-query-governance.md)

@@ -12,6 +12,8 @@ ssot_refs: []
 
 # ADR structure rebuild and doc tooling follow-up (2026-03-01)
 
+---
+
 ## Summary
 
 - Reorganize ADRs into per-ADR directories, archive the superseded ADR-019, and refresh ADR

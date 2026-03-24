@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: simplify markdown checks
 
+---
+
 ## Summary
 
 - Drop strict thematic break canonicalization and setext heading checks.

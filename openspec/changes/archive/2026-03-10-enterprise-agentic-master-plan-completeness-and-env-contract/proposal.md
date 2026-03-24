@@ -15,6 +15,8 @@ ssot_refs:
 
 # Enterprise Agentic Master Plan Completeness And Env Contract
 
+---
+
 ## Summary
 
 Strengthen the enterprise agentic master plan into a single authoritative execution entry, align

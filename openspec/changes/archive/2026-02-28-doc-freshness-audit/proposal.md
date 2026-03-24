@@ -12,6 +12,8 @@ ssot_refs: []
 
 # Docs: add freshness audit auto block
 
+---
+
 ## Summary
 
 - Add a doc freshness audit auto block and report.

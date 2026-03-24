@@ -2,6 +2,8 @@
 
 Centralized linting and formatting configs used by repo tooling and pre-commit hooks.
 
+---
+
 ## Role
 
 - **Role**: Source configuration (curated inputs).

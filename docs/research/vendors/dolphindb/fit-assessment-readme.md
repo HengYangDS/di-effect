@@ -5,6 +5,8 @@
 - **Audience**: Architects, decision makers
 - **Last Updated**: 2026-02-20
 
+---
+
 ## Overview
 
 This category contains assessment documents for evaluating DolphinDB against platform requirements,
@@ -16,21 +18,21 @@ including capability analysis, compatibility risks, and version baselines.
 
 ### Core Assessment
 
-| Document                           | Description                   | Read Time |
-| ---------------------------------- | ----------------------------- | --------- |
-| [overview.md](overview.md)         | High-level capability summary | 5 min     |
-| [capabilities.md](capabilities.md) | Detailed capability landscape | 15 min    |
-| [assessment.md](assessment.md)     | Comprehensive fit assessment  | 20 min    |
+| Document                                                         | Description                   | Read Time |
+| ---------------------------------------------------------------- | ----------------------------- | --------- |
+| [fit-assessment-overview.md](fit-assessment-overview.md)         | High-level capability summary | 5 min     |
+| [fit-assessment-capabilities.md](fit-assessment-capabilities.md) | Detailed capability landscape | 15 min    |
+| [fit-assessment-assessment.md](fit-assessment-assessment.md)     | Comprehensive fit assessment  | 20 min    |
 
 ### Technical Details
 
-| Document                                         | Description                                 | Read Time |
-| ------------------------------------------------ | ------------------------------------------- | --------- |
-| [compatibility_risks.md](compatibility_risks.md) | Known compatibility issues and risks        | 10 min    |
-| [version_facts.md](version_facts.md)             | Baseline versions, limits, configurations   | 10 min    |
-| [release_highlights.md](release_highlights.md)   | Recent release features                     | 10 min    |
-| [sdk_plugins.md](sdk_plugins.md)                 | SDK and plugin ecosystem                    | 10 min    |
-| [streaming_batch.md](streaming_batch.md)         | Streaming and batch processing capabilities | 15 min    |
+| Document                                                                       | Description                                 | Read Time |
+| ------------------------------------------------------------------------------ | ------------------------------------------- | --------- |
+| [fit-assessment-compatibility-risks.md](fit-assessment-compatibility-risks.md) | Known compatibility issues and risks        | 10 min    |
+| [fit-assessment-version-facts.md](fit-assessment-version-facts.md)             | Baseline versions, limits, configurations   | 10 min    |
+| [fit-assessment-release-highlights.md](fit-assessment-release-highlights.md)   | Recent release features                     | 10 min    |
+| [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md)                 | SDK and plugin ecosystem                    | 10 min    |
+| [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md)         | Streaming and batch processing capabilities | 15 min    |
 
 ---
 
@@ -38,21 +40,21 @@ including capability analysis, compatibility risks, and version baselines.
 
 ### For Decision Makers
 
-1. Read [overview.md](overview.md) - 5 minute summary
-1. Review [compatibility_risks.md](compatibility_risks.md) - Understand risks
-1. Check [Executive Summary](../executive_summary.md) - Final decision guide
+1. Read [fit-assessment-overview.md](fit-assessment-overview.md) - 5 minute summary
+1. Review [fit-assessment-compatibility-risks.md](fit-assessment-compatibility-risks.md) - Understand risks
+1. Check [Executive Summary](executive-summary.md) - Final decision guide
 
 ### For Architects
 
-1. Read [capabilities.md](capabilities.md) - Full capability matrix
-1. Review [assessment.md](assessment.md) - Detailed technical fit
-1. Check [version_facts.md](version_facts.md) - Technical constraints
+1. Read [fit-assessment-capabilities.md](fit-assessment-capabilities.md) - Full capability matrix
+1. Review [fit-assessment-assessment.md](fit-assessment-assessment.md) - Detailed technical fit
+1. Check [fit-assessment-version-facts.md](fit-assessment-version-facts.md) - Technical constraints
 
 ### For Developers
 
-1. Review [sdk_plugins.md](sdk_plugins.md) - Integration APIs
-1. Check [streaming_batch.md](streaming_batch.md) - Processing patterns
-1. See [DolphinDB POC Planning](../02_poc_planning/README.md) - Next steps
+1. Review [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md) - Integration APIs
+1. Check [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md) - Processing patterns
+1. See [DolphinDB POC Planning](poc-planning-readme.md) - Next steps
 
 ---
 
@@ -68,9 +70,9 @@ including capability analysis, compatibility risks, and version baselines.
 
 ## Related Sections
 
-- **Next**: [POC Planning](../02_poc_planning/README.md) - Validation planning
-- **Integration**: [Integration](../03_integration/README.md) - Architecture patterns
-- **Execution**: [Phase Execution](../04_phase_execution/README.md) - Rollout plan
+- **Next**: [POC Planning](poc-planning-readme.md) - Validation planning
+- **Integration**: [Integration](integration-readme-03.md) - Architecture patterns
+- **Execution**: [Phase Execution](phase-execution-readme.md) - Rollout plan
 
 ---
 
@@ -81,11 +83,11 @@ including capability analysis, compatibility risks, and version baselines.
 
 **Navigation**:
 
-- [assessment](assessment.md)
-- [capabilities](capabilities.md)
-- [compatibility_risks](compatibility_risks.md)
-- [overview](overview.md)
-- [release_highlights](release_highlights.md)
-- [sdk_plugins](sdk_plugins.md)
-- [streaming_batch](streaming_batch.md)
-- [version_facts](version_facts.md)
+- [assessment](fit-assessment-assessment.md)
+- [capabilities](fit-assessment-capabilities.md)
+- [compatibility_risks](fit-assessment-compatibility-risks.md)
+- [overview](fit-assessment-overview.md)
+- [release_highlights](fit-assessment-release-highlights.md)
+- [sdk_plugins](fit-assessment-sdk-plugins.md)
+- [streaming_batch](fit-assessment-streaming-batch.md)
+- [version_facts](fit-assessment-version-facts.md)
