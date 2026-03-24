@@ -1,17 +1,4 @@
-"""Enforce OpenSpec change folder completeness.
-
-Every active (non-archive) change folder under ``openspec/changes/`` must
-contain at least ``.openspec.yaml``, ``proposal.md``, and ``tasks.md``.
-When the change touches architecture, cross-package boundaries, or
-control-plane surfaces, a ``design.md`` is also expected - but that rule
-is advisory (warning) rather than blocking. The ``tasks.md`` status block
-must stay synchronized with the checklist, and fully complete active
-changes must be archived instead of remaining under ``openspec/changes/``.
-
-Exit codes:
-    0  all active changes are complete
-    1  one or more active changes are missing required artifacts
-"""
+"""Enforce OpenSpec active change completeness and proposal-capability consistency."""
 
 # ============================================================================
 # Imports
@@ -20,6 +7,7 @@ Exit codes:
 import re
 from pathlib import Path
 from typing import List
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
@@ -35,12 +23,18 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 CHANGES_DIR = 'openspec/changes'
-CONTROL_FILES = {'README.md', 'template.md'}
 REQUIRED_ARTIFACTS = ('.openspec.yaml', 'proposal.md', 'tasks.md')
 CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
 CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
 PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
 STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
+CAPABILITY_SECTION_RE = re.compile(
+    r'(?ms)^#{2,3}\s+(?P<title>New Capabilities|Modified Capabilities)\s*$'
+    r'(?P<body>.*?)(?=^#{2,3}\s+|\Z)'
+)
+CAPABILITY_BULLET_RE = re.compile(
+    r'(?m)^-\s+(?:`(?P<quoted>[a-z0-9][a-z0-9-]*)`|(?P<plain>[a-z0-9][a-z0-9-]*))(?:\s*:\s*.*)?$'
+)
 
 # ============================================================================
 # Helpers
@@ -56,41 +50,147 @@ def _active_change_folders(root: Path) -> List[Path]:
     for child in sorted(changes_root.iterdir()):
         if not child.is_dir():
             continue
-        if child.name in ('archive',):
+        if child.name == 'archive':
             continue
         folders.append(child)
     return folders
 
 
-def _check_folder(folder: Path) -> Tuple[List[str], List[str]]:
-    """Check a single change folder for required and advisory artifacts.
 
-    Args:
-        folder: Path to the change folder.
+def _infer_repo_root(folder: Path) -> Path:
+    """Infer repo root from a real or test change folder path."""
+    if folder.parent.name == 'changes' and folder.parent.parent.name == 'openspec':
+        return folder.parent.parent.parent
+    return folder.parent
 
-    Returns:
-        Tuple of (errors, warnings).
-    """
-    rel = normalize_slash_path(str(folder))
+
+
+def _existing_capabilities(root: Path) -> Set[str]:
+    """Return live capability names under openspec/specs/."""
+    specs_root = root / 'openspec' / 'specs'
+    if not specs_root.is_dir():
+        return set()
+    capabilities: Set[str] = set()
+    for child in specs_root.iterdir():
+        if not child.is_dir():
+            continue
+        if (child / 'spec.md').is_file():
+            capabilities.add(child.name)
+    return capabilities
+
+
+
+def _delta_capabilities(folder: Path) -> Set[str]:
+    """Return capability names referenced by delta specs in one change."""
+    specs_root = folder / 'specs'
+    if not specs_root.is_dir():
+        return set()
+    capabilities: Set[str] = set()
+    for path in specs_root.rglob('spec.md'):
+        try:
+            rel = path.relative_to(specs_root)
+        except ValueError:
+            continue
+        if len(rel.parts) >= 2:
+            capabilities.add(rel.parts[0])
+    return capabilities
+
+
+
+def _parse_capability_section(body: str) -> Tuple[Set[str], List[str]]:
+    """Parse one capability bullet list."""
+    capabilities: Set[str] = set()
     errors: List[str] = []
-    warnings: List[str] = []
-    for artifact in REQUIRED_ARTIFACTS:
-        if not (folder / artifact).exists():
-            errors.append(f'{rel}: missing required {artifact}')
-    if not _has_delta_specs(folder):
-        errors.append(f'{rel}: missing required spec delta under specs/<domain>/spec.md')
-    if not (folder / 'design.md').exists():
-        warnings.append(f'{rel}: no design.md (advisory - required for cross-boundary changes)')
-    errors.extend(_check_tasks_status(folder))
-    return errors, warnings
+    stripped = body.strip()
+    if not stripped or stripped.lower().startswith('none'):
+        return capabilities, errors
+
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if not line.startswith('- '):
+            continue
+        match = CAPABILITY_BULLET_RE.match(line)
+        if match is None:
+            errors.append(f'invalid capability bullet: {line}')
+            continue
+        capabilities.add(match.group('quoted') or match.group('plain'))
+    return capabilities, errors
+
+
+
+def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]:
+    """Return (new, modified, errors) capability sets from proposal.md."""
+    proposal_path = folder / 'proposal.md'
+    if not proposal_path.is_file():
+        return set(), set(), []
+
+    text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
+    sections = {'New Capabilities': set(), 'Modified Capabilities': set()}
+    errors: List[str] = []
+    seen_titles = set()
+
+    for match in CAPABILITY_SECTION_RE.finditer(text):
+        title = match.group('title')
+        seen_titles.add(title)
+        parsed, parse_errors = _parse_capability_section(match.group('body'))
+        sections[title] = parsed
+        for issue in parse_errors:
+            errors.append(f'proposal.md {title}: {issue}')
+
+    for title in ('New Capabilities', 'Modified Capabilities'):
+        if title not in seen_titles:
+            errors.append(f'proposal.md missing {title} section')
+
+    return sections['New Capabilities'], sections['Modified Capabilities'], errors
+
+
+
+def _check_proposal_capabilities(folder: Path) -> List[str]:
+    """Check proposal capability declarations against delta folders and live specs."""
+    rel = normalize_slash_path(str(folder))
+    root = _infer_repo_root(folder)
+    live_capabilities = _existing_capabilities(root)
+    new_capabilities, modified_capabilities, proposal_errors = _proposal_capabilities(folder)
+    errors = [f'{rel}: {issue}' for issue in proposal_errors]
+    delta_capabilities = _delta_capabilities(folder)
+
+    for capability in sorted(new_capabilities):
+        if capability in live_capabilities:
+            errors.append(
+                f'{rel}: proposal marks existing capability `{capability}` as new'
+            )
+    for capability in sorted(modified_capabilities):
+        if capability not in live_capabilities:
+            errors.append(
+                f'{rel}: proposal marks unknown capability `{capability}` as modified'
+            )
+
+    declared = new_capabilities | modified_capabilities
+    for capability in sorted(delta_capabilities - declared):
+        errors.append(
+            f'{rel}: delta capability `{capability}` is not declared in proposal.md'
+        )
+    for capability in sorted(declared - delta_capabilities):
+        errors.append(
+            f'{rel}: proposal capability `{capability}` has no matching delta spec folder'
+        )
+
+    if new_capabilities and not (folder / 'design.md').is_file():
+        errors.append(
+            f'{rel}: design.md is required when introducing new capabilities '
+            f'({", ".join(sorted(new_capabilities))})'
+        )
+
+    return errors
+
 
 
 def _has_delta_specs(folder: Path) -> bool:
     """Return whether the change folder contains at least one delta spec file."""
-    specs_root = folder / 'specs'
-    if not specs_root.is_dir():
-        return False
-    return any(path.is_file() for path in specs_root.rglob('spec.md'))
+    return bool(_delta_capabilities(folder))
+
 
 
 def _check_tasks_status(folder: Path) -> List[str]:
@@ -116,7 +216,8 @@ def _check_tasks_status(folder: Path) -> List[str]:
         progress_total = int(progress_match.group('total'))
         if progress_done != checked or progress_total != total:
             errors.append(
-                f'{rel}: tasks.md progress {progress_done}/{progress_total} does not match checklist {checked}/{total}'
+                f'{rel}: tasks.md progress {progress_done}/{progress_total} '
+                f'does not match checklist {checked}/{total}'
             )
 
     state_match = STATE_RE.search(text)
@@ -131,6 +232,24 @@ def _check_tasks_status(folder: Path) -> List[str]:
         )
 
     return errors
+
+
+
+def _check_folder(folder: Path) -> Tuple[List[str], List[str]]:
+    """Check a single change folder for required and advisory artifacts."""
+    rel = normalize_slash_path(str(folder))
+    errors: List[str] = []
+    warnings: List[str] = []
+    for artifact in REQUIRED_ARTIFACTS:
+        if not (folder / artifact).exists():
+            errors.append(f'{rel}: missing required {artifact}')
+    if not _has_delta_specs(folder):
+        errors.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md')
+    errors.extend(_check_proposal_capabilities(folder))
+    if not (folder / 'design.md').exists() and not _proposal_capabilities(folder)[0]:
+        warnings.append(f'{rel}: no design.md (advisory - required for cross-boundary changes)')
+    errors.extend(_check_tasks_status(folder))
+    return errors, warnings
 
 
 # ============================================================================
@@ -167,7 +286,8 @@ def main() -> int:
         emit_line(
             'Each active change folder must contain at least: '
             + ', '.join(REQUIRED_ARTIFACTS)
-            + ', one delta spec under specs/<domain>/spec.md, and a synchronized tasks.md status block.'
+            + ', one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
+            'and a synchronized tasks.md status block.'
         )
         return 1
 
@@ -177,3 +297,4 @@ def main() -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

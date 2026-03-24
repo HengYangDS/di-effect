@@ -78,4 +78,5 @@ ignores:
 - dist/**
 - build/**
 - .tox/**
+- .codex/**
 - docs/_generated/**

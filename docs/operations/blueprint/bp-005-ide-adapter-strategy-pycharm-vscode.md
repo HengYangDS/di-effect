@@ -1,9 +1,7 @@
 # IDE 交互平面适配策略（PyCharm / VS Code / 其他）
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
-
-最后更新：2026-03-21
+- **Last Updated**: 2026-03-21
 
 ## 结论先行
 

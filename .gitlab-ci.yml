@@ -196,6 +196,8 @@ docs:
     fi
   - python -m scripts.checks.check_doc_metrics
   - python -m scripts.checks.check_doc_contracts
+  - python -m scripts.checks.check_doc_depth
+  - python -m scripts.checks.check_doc_orphan
   - python -m scripts.checks.check_openspec_change_completeness
   artifacts:
     when: always
@@ -205,7 +207,7 @@ docs:
 sphinx-build:
   stage: docs
   script:
-  - python -m pip install sphinx sphinx-rtd-theme myst-parser
+  - python -m pip install sphinx furo myst-parser
   - python -m sphinx docs docs/_build -b html
   artifacts:
     when: always

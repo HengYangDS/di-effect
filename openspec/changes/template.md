@@ -6,13 +6,13 @@ Each change is a **folder** under `openspec/changes/`, not a flat file.
 
 ```
 openspec/changes/<slug>/
-├── .openspec.yaml        # Change metadata (required)
-├── proposal.md           # Why and what (required)
-├── tasks.md              # Implementation checklist (required)
-├── design.md             # How — technical approach (required for cross-boundary changes)
-└── specs/                # Delta specs (required for valid active changes)
-    └── <domain>/
-        └── spec.md       # ADDED / MODIFIED / REMOVED requirements
+├── .openspec.yaml              # Change metadata (required)
+├── proposal.md                 # Why and what (required)
+├── tasks.md                    # Implementation checklist (required)
+├── design.md                   # How — technical approach (required for cross-boundary or new-capability work)
+└── specs/                      # Delta specs (required for valid active changes)
+    └── <capability>/
+        └── spec.md             # ADDED / MODIFIED / REMOVED / RENAMED requirements
 ```
 
 ## Completeness Requirements
@@ -20,16 +20,17 @@ openspec/changes/<slug>/
 Every active change folder **must** contain at least:
 
 1. `.openspec.yaml` — change metadata (schema, created date)
-2. `proposal.md` — why, what changes, and impact
+2. `proposal.md` — why, what changes, and impacted capabilities
 3. `tasks.md` — implementation checklist with checkboxes
-4. `specs/<domain>/spec.md` — at least one delta spec with requirement/scenario coverage
+4. `specs/<capability>/spec.md` — at least one delta spec with requirement/scenario coverage
 
 Additionally, `design.md` is **required** when the change involves:
 - Architecture or cross-package boundary changes
-- Control-plane or Agent protocol changes
+- Control-plane or agent protocol changes
 - New machine-doc schemas or stable-path changes
+- A new top-level OpenSpec capability
 
-Delta specs under `specs/<domain>/spec.md` are required for repo-local active
+Delta specs under `specs/<capability>/spec.md` are required for repo-local active
 changes because `openspec validate <slug>` and the local completeness gate both
 expect at least one delta.
 
@@ -49,46 +50,32 @@ project default from `openspec/config.yaml` is used.
 
 ## Creating a Change
 
-Use the OpenSpec slash commands (OPSX):
-
-```
-/opsx:propose <slug>      # Repo-local scaffold for proposal + follow-on artifacts
-/opsx:apply               # Implements tasks
-/opsx:archive             # Merges deltas into specs, moves to archive
-```
-
-Or use the expanded workflow for more control:
-
-```
-/opsx:explore             # Research before proposing
-/opsx:new <artifact>      # Create a specific artifact
-/opsx:continue            # Resume work on an artifact
-/opsx:ff                  # Fast-forward: generate remaining artifacts
-/opsx:verify              # Verify completeness before archive
-/opsx:sync                # Sync specs after implementation
-```
-
-Or use CLI equivalents:
+Use the official OpenSpec / Codex flow:
 
 ```bash
-openspec new change <slug>           # Create change folder and .openspec.yaml
-openspec new change <slug> --schema <name>  # Create with an explicit schema
-openspec instructions proposal --change <slug>  # Show proposal authoring instructions
-openspec show <slug>                 # Show change details
-openspec validate <slug>             # Validate artifact completeness
-openspec archive <slug>              # Archive completed change
+openspec new change <slug>
+openspec status --change <slug> --json
+openspec instructions proposal --change <slug> --json
+```
+
+Or use the generated Codex skills after `openspec init --tools codex`:
+
+```
+/opsx:propose <slug>
+/opsx:apply <slug>
+/opsx:archive <slug>
 ```
 
 On the current CLI, `openspec new change <slug>` only seeds the folder and
-metadata. The remaining artifacts are filled in through `/opsx:*` flows or by
-creating files manually from this template set.
+metadata. The remaining artifacts are filled in through the official instructions
+flow, the generated Codex skills, or manual authoring from this template set.
 
 ## Project Configuration
 
 The project uses `openspec/config.yaml` to set defaults:
 - **Default schema**: `spec-driven` (no need for `--schema` on every command)
 - **Context**: Project-specific context injected into all AI prompts
-- **Rules**: Per-artifact generation rules
+- **Rules**: Per-artifact rules
 
 See `openspec/config.yaml` for current settings.
 
@@ -107,16 +94,19 @@ In scope:
 Out of scope:
 - <item>
 
+## Capabilities
+
+### New Capabilities
+- `<name>`: <brief description>
+
+### Modified Capabilities
+- `<existing-name>`: <what requirement is changing>
+
 ## Impact
-- Affected specs:
-  - `openspec/specs/<domain>/spec.md`
 - Affected code/tests:
   - <path>
 - Risks or migrations:
   - <item>
-
-## Design Notes
-<High-level technical approach>
 ```
 
 ## tasks.md Pattern
@@ -132,7 +122,7 @@ surface used by `openspec list`.
 ## Delta Spec Template
 
 ```markdown
-# Delta for <Domain>
+# Delta for <Capability>
 
 ## ADDED Requirements
 
@@ -149,8 +139,15 @@ The system MUST <behavior>.
 ### Requirement: <Name>
 <Updated behavior> (Previously: <old behavior>)
 
+## RENAMED Requirements
+
+### Requirement: <Old Name>
+- FROM: <old name>
+- TO: <new name>
+
 ## REMOVED Requirements
 
 ### Requirement: <Name>
-(Reason for removal)
+- Reason: <why removed>
+- Migration: <what to use instead>
 ```

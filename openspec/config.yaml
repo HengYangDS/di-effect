@@ -1,11 +1,8 @@
 # OpenSpec Project Configuration
 # See: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
 
-# Default schema for new changes (resolves before built-in default)
 schema: spec-driven
 
-# Project context injected into ALL artifact generation requests.
-# Keep concise — this is included in every AI planning prompt.
 context: |
   Project: di-effect — a local-first, docs-as-code Python monorepo.
   Tech stack: Python 3.12+, Hatch, Sphinx/MyST, Docker, GitLab CI.
@@ -15,17 +12,19 @@ context: |
     GitLab (delivery truth), DocOS (knowledge truth), Docker (runtime truth).
   Testing: pytest, 86%+ coverage target, property-based where applicable.
   Style: Ruff-enforced, strict type hints, SSOT/MECE/DRY/SOLID principles.
+  OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;
+    active changes sit at openspec/changes/<slug>/; archive history sits at
+    openspec/changes/archive/<date-slug>/.
 
-# Per-artifact rules injected only when generating that artifact type.
 rules:
   proposal:
     - Lead with intent and scope before technical detail.
-    - Identify affected domain specs under openspec/specs/.
-    - Include out-of-scope section to prevent creep.
+    - Identify affected capability specs under openspec/specs/.
+    - Include out-of-scope lines to prevent creep.
   specs:
     - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
-    - One domain spec per bounded context.
-    - Delta specs must use ADDED/MODIFIED/REMOVED sections.
+    - One capability spec per bounded behavioral surface.
+    - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
   design:
     - Required for cross-package, cross-control-plane, or runtime-contract changes.
     - Reference existing architecture patterns before introducing new ones.

@@ -20,7 +20,7 @@
 | `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
 | `docs/`                   | Documentation      | SSOT lives in `docs/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
 | `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                     |
-| `openspec/specs/`         | Specs              | Domain-organized behavior specs (`<domain>/spec.md`), source of truth for system behavior.                                                                                                                        |
+| `openspec/specs/`         | Specs              | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior.                                                                                                                        |
 | `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs).                                                                                               |
 | `docs/adr/`          | ADR                | Architecture Decision Records (`current/ADR-NNN-TITLE.md`).                                                                                                                                                       |
 | `docs/dec/`          | DEC                | Tooling and process decisions (`DEC-NN-slug.md`). Separate from ADR.                                                                                                                                              |
@@ -47,7 +47,7 @@
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
 - ADR files: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
 - DEC files: `DEC-NN-slug.md` under `docs/dec/`.
-- `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<domain>/spec.md`.
+- `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<capability>/spec.md` plus optional sibling `design.md`.
 
 ### Markdown Files
 
@@ -62,7 +62,7 @@
 - ADR docs: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
 - DEC docs: `DEC-NN-slug.md` under `docs/dec/`.
 - `openspec/changes/`: folder-per-change with `.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`.
-- `openspec/specs/`: `<domain>/spec.md` using Requirements/Scenarios format.
+- `openspec/specs/`: `<capability>/spec.md` using Requirements/Scenarios format; optional `design.md` documents capability boundaries.
 - `openspec/config.yaml`: project-level configuration (schema, context, rules).
 - Templates: `template.md` in `openspec/changes/` and `openspec/specs/`.
 
@@ -177,3 +177,4 @@ regenerate with RUN-16 or `just docs`.
 - Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
 - `scripts.maintenance.clean_artifacts` leaves `var/` untouched unless `--include-var` is set; use
   that flag only when intentional cleanup is required.
+

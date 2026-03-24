@@ -1,9 +1,7 @@
 # P6 Document Governance: planning/02 Theme Pruning Roadmap
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
-Last Updated: 2026-03-19
+- **Status**: Frozen
+- **Last Updated**: 2026-03-19
 
 ## Goal
 

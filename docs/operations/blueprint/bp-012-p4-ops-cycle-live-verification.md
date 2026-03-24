@@ -1,9 +1,7 @@
 # P4 Ops-Cycle Live Verification
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
-Last Updated: 2026-03-19
+- **Status**: Frozen
+- **Last Updated**: 2026-03-19
 
 ## Goal
 

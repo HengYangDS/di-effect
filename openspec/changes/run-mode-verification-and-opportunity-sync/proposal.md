@@ -1,31 +1,30 @@
-# Proposal: Run-Mode Verification and Opportunity Sync
+﻿# Proposal: Run-Mode Verification and Opportunity Sync
 
-## Summary
+## Why
 
 Validate the run-mode operational posture after P0 gate recovery by executing
 the full opportunity sync pipeline and multi-agent coordination verification.
 
-## Motivation
+## What Changes
 
-After the P0 gate recovery (664 uncommitted files cleared, policy gates restored),
-the project needs to confirm that:
+In scope:
+- opportunity pipeline verification for the refactor and skill channels via `sync_*_opportunity_tasks`;
+- multi-agent coordination checks for heartbeat, claim, board, and release lifecycle;
+- problem-triggered acceptance verification for the `code_change` trigger.
 
-1. Opportunity sync can execute a real collect→score→select→sync→verify cycle
-   through the control-plane provider.
-1. Multi-agent coordination (Phase 1-3) works with shared state isolation.
-1. Problem-triggered acceptance passes under the restored gate baseline.
+Out of scope:
+- changes to core framework packages or runtime behavior;
+- introducing new OpenSpec capabilities.
 
-## Scope
+## Capabilities
 
-- Opportunity pipeline: refactor and skill channels via `sync_*_opportunity_tasks`.
-- Agent coordination: heartbeat, claim, board, release lifecycle.
-- Problem-triggered acceptance: `code_change` trigger validation.
+### New Capabilities
+None.
 
-## Modified Capabilities
-
-- quality
+### Modified Capabilities
+- `quality`: record and verify the remaining run-mode evidence for opportunity sync and problem-triggered acceptance.
 
 ## Impact
 
-Quality assurance and governance tooling only. No changes to core framework
-packages or runtime behavior.
+- Affected systems: quality assurance and governance tooling only.
+- Evidence focus: opportunity sync execution, multi-agent coordination, and problem-triggered acceptance.

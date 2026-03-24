@@ -48,6 +48,7 @@ suppress_warnings = [
     'myst.xref_missing',
     'myst.unknown',
     'autosummary',
+    'misc.highlighting_failure',
 ]
 linkcheck_report_timeouts_as_broken = True
 linkcheck_ignore = [

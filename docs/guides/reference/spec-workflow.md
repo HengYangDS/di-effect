@@ -36,7 +36,7 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 
 Boundary notes:
 
-1. OpenSpec official layout: `openspec/specs/` (domain-organized) and
+1. OpenSpec official layout: `openspec/specs/` (capability-organized) and
    `openspec/changes/` (folder-per-change).
 1. `openspec/` is the only accepted spec-delta root.
 1. Decisions are **not** part of the OpenSpec surface — they live in `docs/adr/` and
@@ -71,7 +71,7 @@ context: |
 rules:
   proposal:
     - Lead with why and what changes before deep technical detail.
-    - Identify affected domain specs under openspec/specs/.
+    - Identify affected capability specs under openspec/specs/.
   specs:
     - Use Requirements/Scenarios format (MUST/SHALL + GIVEN/WHEN/THEN).
   design:
@@ -171,7 +171,7 @@ Full CLI commands for terminal-driven workflows:
 
 ```bash
 # Project setup
-openspec init                        # Initialize OpenSpec in a project
+openspec init                        # Initialize OpenSpec in a project\nopenspec init --tools codex          # Generate official Codex OpenSpec skills
 openspec update                      # Update tools and migrate legacy files
 
 # Change management
@@ -195,7 +195,7 @@ openspec schema which --all          # List all available schemas
 openspec config profile              # Manage workflow profiles (core/expanded/custom)
 ```
 
-Measured against the installed `openspec` CLI (`1.2.0` in this workspace),
+Measured against the installed openspec CLI (1.2.0 in this workspace),
 `openspec new change <slug>` creates the directory plus `.openspec.yaml`; it does
 not create `proposal.md`, `tasks.md`, `design.md`, or delta specs on its own. This
 repository treats those as implementation-ready completeness requirements enforced by
@@ -229,7 +229,7 @@ specs        design
      tasks
 ```
 
-Dependencies are enablers, not gates. You can skip `design` if not needed.
+Dependencies are enablers, not gates. You can skip `design` if not needed for the change, but new top-level capabilities and cross-boundary work should include it.
 
 ### Change Metadata (.openspec.yaml)
 
@@ -247,15 +247,15 @@ Repository-local note: the metadata file is the only artifact guaranteed by
 `openspec new change`. Proposal, tasks, design, and delta spec files are added
 afterward through `/opsx:*` flows or manual authoring from the OpenSpec templates.
 
-### Spec Format (Domain Specs)
+### Spec Format (Capability Specs)
 
-Domain specs live at `openspec/specs/<domain>/spec.md` and use Requirements/Scenarios:
+Capability specs live at `openspec/specs/<capability>/spec.md` and use Requirements/Scenarios:
 
 ```markdown
-# <Domain> Specification
+# <Capability> Specification
 
 ## Purpose
-High-level description of the domain.
+High-level description of the capability.
 
 ## Requirements
 
@@ -270,10 +270,10 @@ The system MUST/SHALL <behavior>.
 
 ### Delta Spec Format
 
-Delta specs inside change folders use sections to indicate the type of change:
+Delta specs inside change folders use sections to indicate the type of change. `RENAMED Requirements` is valid for name-only changes:
 
 ```markdown
-# Delta for <Domain>
+# Delta for <Capability>
 
 ## ADDED Requirements
 ### Requirement: <Name>
@@ -305,7 +305,7 @@ Most changes should stay in Lite mode.
 
 ## Templates
 
-- `openspec/specs/template.md` — domain spec structure (Requirements/Scenarios).
+- `openspec/specs/template.md` — capability spec structure (Requirements/Scenarios).
 - `openspec/changes/template.md` — change folder structure, artifact templates, and
   completeness requirements.
 
@@ -317,18 +317,18 @@ Most changes should stay in Lite mode.
 
 | Check                                       | What it validates                                                                                                                                          |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_spec_deltas`                         | Code changes include spec artifacts; domain spec format; delta spec format; change folder has proposal.md                                                  |
-| `check_openspec_change_completeness`        | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<domain>/spec.md`; advisory warning for missing `design.md` |
+| `check_spec_deltas`                         | Code changes include OpenSpec artifacts; capability spec format; delta spec format; change folder completeness and boundary-doc layout |
+| `check_openspec_change_completeness`        | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<capability>/spec.md`; proposal capability contract is enforced; `design.md` is mandatory for new capabilities |
 | `normalize_openspec_archive_layout --check` | Archived changes keep canonical folder naming, synchronized archive tasks, and normalized archive-local references                                         |
 | `openspec validate <slug>`                  | Official CLI validation of artifact completeness against schema                                                                                            |
 
 ### Validation Rules
 
-- Domain specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
+- Capability specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
   `#### Scenario:` sections.
 - Requirement text must use `MUST` or `SHALL`; `SHOULD` is too weak for the strict
   OpenSpec validator used in this repository.
-- Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, and at least one delta spec under `specs/<domain>/spec.md`.
+- Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, at least one delta spec under `specs/<capability>/spec.md`, and a proposal capability declaration that matches the delta folders.
 - `design.md` is required for architecture-affecting, cross-boundary, control-plane,
   or runtime-contract changes.
 - Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
@@ -362,7 +362,7 @@ work-tracking or runtime responsibilities.
 ## Storage Rules
 
 - Project config: `openspec/config.yaml`.
-- Domain specs: `openspec/specs/<domain>/spec.md` (one per domain).
+- Capability specs: `openspec/specs/<capability>/spec.md` (one per live capability).
 - Active changes: `openspec/changes/<slug>/` (folder per change).
 - Archived changes: `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are transitional residue and must be cleaned out.
 - Custom schemas: `openspec/schemas/<name>/` (if needed).
@@ -405,3 +405,4 @@ python -m scripts.checks.check_spec_deltas
 - [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
 - [OpenSpec Customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md)
 - [OpenSpec Migration Guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md)
+

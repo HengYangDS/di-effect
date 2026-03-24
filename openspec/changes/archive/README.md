@@ -16,7 +16,7 @@ Rules:
   decision references to the current canonical paths;
 - deduplicate stale `Spec Delta` bullets when legacy path rewrites collapse multiple historical
   references onto one current canonical spec path;
-- do not place active work items in this directory.
+- do not place active work items in this directory;
 - do not recreate the removed active subdirectory under `openspec/changes/`.
 
 Historical note:
@@ -24,7 +24,9 @@ Historical note:
 - some archived `proposal.md` files preserve legacy frontmatter review status (`draft`,
   `in_review`, `accepted`) from the pre-normalization workflow;
 - archive lifecycle is represented by directory placement plus `tasks.md` `State: archived`, not by
-  adding extra archive status folders under `openspec/`.
+  adding extra archive status folders under `openspec/`;
+- archived capability labels are historical evidence, but the live taxonomy is always defined by
+  `openspec/specs/<capability>/spec.md` and any sibling live boundary docs.
 
 Use `python -m scripts.maintenance.normalize_openspec_archive_layout` to plan or apply full archive
 cleanup of legacy flat notes, residual bucket redirects, missing canonical archive tasks, and

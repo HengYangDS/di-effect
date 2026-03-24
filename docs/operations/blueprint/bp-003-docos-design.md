@@ -1,11 +1,7 @@
 # DocOS 仓库落地蓝图（Repo-Wide / Agent-Ready）
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24 (revised: bug-fixes + status audit)
-
-Status: partially-complete
-Last Updated: 2026-03-24
-Owner: architecture-committee
+- **Last Updated**: 2026-03-24
 
 ## 问题定义
 

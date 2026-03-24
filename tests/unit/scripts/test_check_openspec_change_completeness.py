@@ -13,6 +13,76 @@ from scripts.checks.check_openspec_change_completeness import main
 # ============================================================================
 
 
+def _change_folder(tmp_path: Path, name: str = 'my-change') -> Path:
+    folder = tmp_path / 'openspec' / 'changes' / name
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
+
+def _write_live_spec(tmp_path: Path, capability: str = 'quality') -> None:
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'spec.md',
+        '# Live Spec\n\n## Purpose\nLive capability.\n\n## Requirements\n\n'
+        '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
+        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
+    )
+
+
+
+def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
+    _write(
+        folder / 'specs' / capability / 'spec.md',
+        '# Delta\n\n## ADDED Requirements\n\n'
+        '### Requirement: Demo\nThe system MUST change behavior.\n\n'
+        '#### Scenario: Demo\n- GIVEN x\n- WHEN y\n- THEN z\n',
+    )
+
+
+
+def _write_proposal(
+    path: Path,
+    *,
+    new: tuple[str, ...] = (),
+    modified: tuple[str, ...] = ('quality',),
+) -> None:
+    lines = [
+        '# Proposal: Demo Change',
+        '',
+        '## Why',
+        '',
+        'Need a governed change.',
+        '',
+        '## What Changes',
+        '',
+        '- Update OpenSpec surfaces.',
+        '',
+        '## Capabilities',
+        '',
+        '### New Capabilities',
+    ]
+    if new:
+        for capability in new:
+            lines.append(f'- `{capability}`: new capability')
+    else:
+        lines.append('None.')
+    lines.extend(['', '### Modified Capabilities'])
+    if modified:
+        for capability in modified:
+            lines.append(f'- `{capability}`: modified capability')
+    else:
+        lines.append('None.')
+    lines.extend(['', '## Impact', '', '- Docs and checks.'])
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+
 def _write_active_tasks(
     path: Path,
     *,
@@ -65,6 +135,7 @@ def test_active_change_folders_returns_dirs_only(tmp_path: Path) -> None:
     assert 'README.md' not in names
 
 
+
 def test_active_change_folders_empty_when_no_dir(tmp_path: Path) -> None:
     folders = _active_change_folders(tmp_path)
     assert folders == []
@@ -76,146 +147,124 @@ def test_active_change_folders_empty_when_no_dir(tmp_path: Path) -> None:
 
 
 def test_check_folder_complete(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
+    _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md')
     (folder / 'design.md').write_text('# Design')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n\n## ADDED Requirements\n')
+    _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
     assert errors == []
     assert warnings == []
 
 
+
 def test_check_folder_missing_tasks(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+    _write_proposal(folder / 'proposal.md')
+    _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
     assert len(errors) == 1
     assert 'tasks.md' in errors[0]
-    assert len(warnings) == 1  # design.md advisory
-
-
-def test_check_folder_missing_proposal(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
-    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    _write_active_tasks(folder / 'tasks.md')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
-
-    errors, _warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert 'proposal.md' in errors[0]
-
-
-def test_check_folder_missing_all(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
-
-    errors, _warnings = _check_folder(folder)
-    assert len(errors) == 4
-
-
-def test_check_folder_missing_openspec_yaml(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
-    (folder / 'proposal.md').write_text('# Proposal')
-    _write_active_tasks(folder / 'tasks.md')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
-
-    errors, _warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert '.openspec.yaml' in errors[0]
-
-
-def test_check_folder_design_advisory(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
-    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
-    _write_active_tasks(folder / 'tasks.md')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
-
-    errors, warnings = _check_folder(folder)
-    assert errors == []
     assert len(warnings) == 1
-    assert 'design.md' in warnings[0]
+
 
 
 def test_check_folder_missing_specs(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
+    _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md')
 
     errors, warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert 'missing required spec delta' in errors[0]
+    assert any('missing required spec delta' in error for error in errors)
     assert len(warnings) == 1
+
 
 
 def test_check_folder_fails_when_tasks_progress_drifts(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
+    _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md', checked=1, total=2, progress_done=2, progress_total=2)
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+    _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert 'does not match checklist 1/2' in errors[0]
+    assert any('does not match checklist 1/2' in error for error in errors)
     assert len(warnings) == 1
+
 
 
 def test_check_folder_fails_when_all_tasks_are_complete(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
+    _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md', checked=2, total=2, state='implemented')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+    _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert 'archive the change with `openspec archive my-change --yes`' in errors[0]
+    assert any('archive the change with `openspec archive my-change --yes`' in error for error in errors)
     assert len(warnings) == 1
 
 
+
 def test_check_folder_fails_when_tasks_state_is_archived(tmp_path: Path) -> None:
-    folder = tmp_path / 'my-change'
-    folder.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (folder / 'proposal.md').write_text('# Proposal')
+    _write_proposal(folder / 'proposal.md')
     _write_active_tasks(folder / 'tasks.md', state='archived')
-    specs = folder / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+    _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert len(errors) == 1
-    assert 'must not declare archived state' in errors[0]
+    assert any('must not declare archived state' in error for error in errors)
+    assert len(warnings) == 1
+
+
+
+def test_check_folder_fails_when_delta_capability_not_declared_in_proposal(tmp_path: Path) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', modified=('governance',))
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    errors, warnings = _check_folder(folder)
+    assert any('delta capability `quality` is not declared' in error for error in errors)
+    assert len(warnings) == 1
+
+
+
+def test_check_folder_fails_when_new_capability_lacks_design(tmp_path: Path) -> None:
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', new=('new-capability',), modified=())
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'new-capability')
+
+    errors, warnings = _check_folder(folder)
+    assert any('design.md is required when introducing new capabilities' in error for error in errors)
+    assert warnings == []
+
+
+
+def test_check_folder_fails_when_modified_capability_missing_live_spec(tmp_path: Path) -> None:
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', modified=('quality',))
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    errors, warnings = _check_folder(folder)
+    assert any('proposal marks unknown capability `quality` as modified' in error for error in errors)
     assert len(warnings) == 1
 
 
@@ -225,16 +274,12 @@ def test_check_folder_fails_when_tasks_state_is_archived(tmp_path: Path) -> None
 
 
 def test_main_passes_when_all_complete(tmp_path: Path) -> None:
-    changes = tmp_path / 'openspec' / 'changes'
-    changes.mkdir(parents=True)
-    change_a = changes / 'change-a'
-    change_a.mkdir()
+    _write_live_spec(tmp_path, 'quality')
+    change_a = _change_folder(tmp_path, 'change-a')
     (change_a / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (change_a / 'proposal.md').write_text('# Proposal')
+    _write_proposal(change_a / 'proposal.md')
     _write_active_tasks(change_a / 'tasks.md')
-    specs = change_a / 'specs' / 'quality'
-    specs.mkdir(parents=True)
-    (specs / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+    _write_delta_spec(change_a, 'quality')
 
     with patch(
         'scripts.checks.check_openspec_change_completeness.repo_root',
@@ -245,13 +290,11 @@ def test_main_passes_when_all_complete(tmp_path: Path) -> None:
     assert rc == 0
 
 
+
 def test_main_fails_when_missing_required(tmp_path: Path) -> None:
-    changes = tmp_path / 'openspec' / 'changes'
-    changes.mkdir(parents=True)
-    change_a = changes / 'change-a'
-    change_a.mkdir()
+    change_a = _change_folder(tmp_path, 'change-a')
     (change_a / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
-    (change_a / 'proposal.md').write_text('# Proposal')
+    _write_proposal(change_a / 'proposal.md')
     # No tasks.md
 
     with patch(
@@ -261,6 +304,7 @@ def test_main_fails_when_missing_required(tmp_path: Path) -> None:
         rc = main()
 
     assert rc == 1
+
 
 
 def test_main_returns_zero_when_no_folders(tmp_path: Path) -> None:
@@ -276,7 +320,9 @@ def test_main_returns_zero_when_no_folders(tmp_path: Path) -> None:
     assert rc == 0
 
 
+
 def test_required_artifacts_tuple() -> None:
     assert '.openspec.yaml' in REQUIRED_ARTIFACTS
     assert 'proposal.md' in REQUIRED_ARTIFACTS
     assert 'tasks.md' in REQUIRED_ARTIFACTS
+

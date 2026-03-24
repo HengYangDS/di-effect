@@ -55,6 +55,7 @@ DEFAULT_SKIP_ROOTS: FrozenSet[str] = frozenset(
 
 DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
     {
+        '.codex',
         '.git',
         '.hypothesis',
         '.idea',

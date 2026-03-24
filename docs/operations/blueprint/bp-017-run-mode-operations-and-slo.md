@@ -1,104 +1,140 @@
-# 触发式运维与 SLO（非节奏目标）
+# Problem-Triggered Operations and SLO (Non-Cadence Targets)
 
-- **Status**: Active
+- **Status**: Frozen
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-20
+Last Updated: 2026-03-20
 
-## 目的
+______________________________________________________________________
 
-蓝图迁移阶段（P0-P8）已完成。
+## Purpose
 
-本文件定义的是“问题导向”的运行约束，而不是新的周期目标：
+The blueprint migration phase (P0-P8) is complete.
 
-1. 哪些事件会触发验收链路。
-1. 触发后必须执行哪些命令。
-1. 失败时如何止损和回滚。
+This file defines "problem-driven" operational constraints, not new periodic targets:
 
----
+1. Which events trigger the acceptance pipeline.
+1. Which commands must be executed after triggering.
+1. How to stop the bleeding and roll back on failure.
 
-## 触发条件（唯一入口）
+______________________________________________________________________
 
-出现以下任一情况才执行运维验收：
+______________________________________________________________________
 
-1. 主控相关变更：YouTrack/GitLab provider、任务适配层、主控锁逻辑有改动。
-1. 运行时相关变更：runtime provider、workflow builder、MCP profile 选择逻辑有改动。
-1. 文档治理相关变更：DocOS 批次、权威索引、legacy 清理规则有改动。
-1. 线上异常：drift 非零、主控切换失败、关键 gate 失败。
+## Trigger Conditions (Sole Entry Point)
 
-不触发则不执行，不新增周报/月报型目标。
+Operational acceptance is executed only when any of the following occurs:
 
----
+1. Master controller related changes: YouTrack/GitLab
+   provider, task adapter layer, or master lock logic
+   modified.
+1. Runtime related changes: runtime provider, workflow
+   builder, or MCP profile selection logic modified.
+1. Document governance related changes: DocOS batches,
+   authoritative index, or legacy cleanup rules modified.
+1. Production anomalies: non-zero drift, master controller
+   switch failure, or critical gate failure.
 
-## 触发后执行矩阵
+If not triggered, do not execute; no new weekly/monthly report targets are added.
 
-### 1 代码或脚本变更触发
+______________________________________________________________________
 
-```powershell
+______________________________________________________________________
+
+## Post-Trigger Execution Matrix
+
+### 1 Code or Script Change Trigger
+
+````powershell
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
-```
+```text
 
-### 2 主控与对账风险触发
-
-```powershell
-python -m scripts.run.run_work_tracking_cutover_dry_run --stage plan --mirror-dry-run
-python -m scripts.run.run_work_tracking_master_switch_drill --mirror-dry-run --run-cutover-dry-run --cutover-stage release
-python -m scripts.run.run_work_tracking_dual_track_reconcile --allow-drift
-```
-
-### 3 终局级风险触发（高风险或异常复发）
+### 2 Master Controller and Reconciliation Risk Trigger
 
 ```powershell
-python -m scripts.run.run_work_tracking_ops_cycle --run-master-switch-snapshot
-python -m scripts.run.run_work_tracking_stability_window --run-daily-reconcile --required-runs 5 --max-allowed-drift 0 --require-ok-status
-python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints
-```
+python -m scripts.run.run_work_tracking_cutover_dry_run \
+  --stage plan --mirror-dry-run
+python -m scripts.run.run_work_tracking_master_switch_drill \
+  --mirror-dry-run --run-cutover-dry-run \
+  --cutover-stage release
+python -m scripts.run.run_work_tracking_dual_track_reconcile \
+  --allow-drift
+```text
+
+### 3 End-State Level Risk Trigger (High Risk or Anomaly Recurrence)
+
+```powershell
+python -m scripts.run.run_work_tracking_ops_cycle \
+  --run-master-switch-snapshot
+python -m scripts.run.run_work_tracking_stability_window \
+  --run-daily-reconcile --required-runs 5 \
+  --max-allowed-drift 0 --require-ok-status
+python -m scripts.maintenance.run_cutover_stage_rollout \
+  --fast --keep-going --capture-checkpoints
+```text
+
+______________________________________________________________________
 
 ---
 
-## SLO 与阻断阈值
+## SLO and Blocking Thresholds
 
-| 指标                       | SLO    | 告警阈值 | 阻断阈值        |
-| -------------------------- | ------ | -------- | --------------- |
-| ops-cycle 通过率（触发批） | >= 99% | < 99%    | < 95%           |
-| stability peak drift       | 0      | > 0      | > 0（立即阻断） |
-| master-switch failed_count | 0      | > 0      | > 0（立即阻断） |
-| cutover failed_stages      | 0      | > 0      | > 0（立即阻断） |
-| doc/policy fast gate       | 100%   | 单次失败 | 连续 2 次失败   |
+| Metric             | SLO    | Alert  | Block          |
+| ------------------ | ------ | ------ | -------------- |
+| ops-cycle pass     | >= 99% | < 99%  | < 95%          |
+| stability drift    | 0      | > 0    | > 0 (block)    |
+| master-switch fail | 0      | > 0    | > 0 (block)    |
+| cutover fail       | 0      | > 0    | > 0 (block)    |
+| doc/policy gate    | 100%   | 1 fail | 2 consec fails |
 
----
-
-## 失败止损与回滚
-
-### 1 一般失败（P1/P2）
-
-1. 立即重跑同一命令并保留新旧 run-id。
-1. 若仍失败，记录阻塞并切换人工修复。
-
-### 2 阻断失败（P0）
-
-1. 立即暂停后续发布路径。
-1. 主控配置回退到最近稳定 provider。
-1. 使用最近 checkpoint/handoff 恢复上下文。
-1. 修复后必须重跑：
-   `stability_window + master_switch_drill + cutover_stage_rollout`。
+______________________________________________________________________
 
 ---
 
-## 证据与留痕
+## Failure Mitigation and Rollback
 
-1. 每次触发执行都必须输出 JSON 报告并写入 `archive/latest/index`。
-1. checkpoint/handoff 必须落在：
+### 1 General Failure (P1/P2)
+
+1. Immediately re-run the same command and preserve both old and new run-ids.
+1. If still failing, record the blocker and switch to manual repair.
+
+### 2 Blocking Failure (P0)
+
+1. Immediately pause subsequent release paths.
+1. Roll back master controller configuration to the most recent stable provider.
+1. Use the most recent checkpoint/handoff to recover context.
+1. After fix, must re-run:
+   `stability_window + master_switch_drill + cutover_stage_rollout`.
+
+______________________________________________________________________
+
+---
+
+## Evidence and Audit Trail
+
+1. Every triggered execution must output a JSON report
+   and write to `archive/latest/index`.
+1. Checkpoint/handoff must land in:
    - `var/evidence/rollout/checkpoints/`
    - `var/evidence/rollout/handoffs/`
-1. 历史节奏文档只留档，不再作为任务规划输入。
+1. Historical cadence documents are retained for the
+   record only; they are no longer used as task planning
+   inputs.
+
+______________________________________________________________________
 
 ---
 
-## 禁止事项
+## Prohibited Actions
 
-1. 禁止把“按周/按月执行”写成新的目标要求。
-1. 禁止用口头结论替代证据文件。
-1. 禁止把“平台差异导致的跳过执行”标记为“已通过实机验收”。
-1. 禁止绕过 `ControlPlanePort`、DocOS 或策略门禁直接宣告完成。
+1. Writing "execute weekly/monthly" as a new target
+   requirement is forbidden.
+1. Substituting verbal conclusions for evidence files
+   is forbidden.
+1. Marking "skipped execution due to platform
+   differences" as "passed real-machine acceptance"
+   is forbidden.
+1. Bypassing `ControlPlanePort`, DocOS, or policy gates
+   to directly declare completion is forbidden.
+````

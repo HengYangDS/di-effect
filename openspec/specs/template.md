@@ -1,8 +1,12 @@
-# <Domain> Specification
+# <Capability> Specification
+
+______________________________________________________________________
 
 ## Purpose
 
-High-level description of this spec's domain.
+High-level description of this capability.
+
+______________________________________________________________________
 
 ## Requirements
 

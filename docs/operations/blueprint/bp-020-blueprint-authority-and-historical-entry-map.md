@@ -46,7 +46,6 @@ The following documents are retained as historical evidence and are not used as 
 1. `bp-014-p6-legacy-theme-pruning-roadmap.md`
 1. `bp-015-p6-legacy-archive-candidate-queue.md`
 1. `bp-017-run-mode-operations-and-slo.md`
-1. `bp-018-weekly-run-mode-report-template.md`
 1. `bp-019-monthly-full-chain-rehearsal-2026-03.md`
 
 ---

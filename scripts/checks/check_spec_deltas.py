@@ -1,4 +1,4 @@
-"""Require spec deltas when code changes."""
+"""Require OpenSpec capability deltas when code changes."""
 
 # ============================================================================
 # Imports
@@ -27,6 +27,22 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 OPEN_SPEC_PREFIXES = ('openspec/specs/', 'openspec/changes/')
 OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
+VALID_DELTA_SECTIONS = {
+    'ADDED Requirements',
+    'MODIFIED Requirements',
+    'REMOVED Requirements',
+    'RENAMED Requirements',
+}
+RENAMED_SECTION_RE = re.compile(
+    r'^##\s+RENAMED Requirements\s*$'
+    r'(?P<body>.*?)(?=^##\s+|\Z)',
+    flags=re.MULTILINE | re.DOTALL,
+)
+RENAMED_BLOCK_RE = re.compile(
+    r'^###\s+Requirement:\s+.+?$'  # heading
+    r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
+    flags=re.MULTILINE | re.DOTALL,
+)
 
 # ============================================================================
 # Helpers
@@ -36,6 +52,7 @@ OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
 def _normalize_paths(paths: Iterable[str]) -> List[str]:
     """Normalize paths."""
     return [normalize_slash_path(path).lstrip('./') for path in paths]
+
 
 
 def _has_prefix(
@@ -54,13 +71,24 @@ def _has_prefix(
     return False
 
 
+
+def _has_delta_specs(folder: Path) -> bool:
+    """Return whether a change folder contains at least one delta spec."""
+    specs_root = folder / 'specs'
+    if not specs_root.is_dir():
+        return False
+    return any(path.is_file() for path in specs_root.rglob('spec.md'))
+
+
+
 def _is_archive_path(path: str) -> bool:
     """Return whether path is inside an archive directory."""
     return '/archive/' in path
 
 
-def _validate_domain_spec(path: str, text: str) -> List[str]:
-    """Validate a domain spec file uses the official Requirements/Scenarios format."""
+
+def _validate_capability_spec(path: str, text: str) -> List[str]:
+    """Validate a live capability spec uses the official Requirements/Scenarios format."""
     issues: List[str] = []
     h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
     if 'Purpose' not in h2_headings:
@@ -77,6 +105,11 @@ def _validate_domain_spec(path: str, text: str) -> List[str]:
     return issues
 
 
+# Backward-compatible alias for older imports/tests.
+_validate_domain_spec = _validate_capability_spec
+
+
+
 def _validate_change_folder(folder: Path) -> List[str]:
     """Validate a change folder has the required artifacts."""
     issues: List[str] = []
@@ -84,19 +117,53 @@ def _validate_change_folder(folder: Path) -> List[str]:
     for artifact in ('.openspec.yaml', 'proposal.md', 'tasks.md'):
         if not (folder / artifact).exists():
             issues.append(f'{rel}: missing required {artifact} artifact.')
+    if not _has_delta_specs(folder):
+        issues.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md.')
     return issues
 
 
+
 def _validate_delta_spec(path: str, text: str) -> List[str]:
-    """Validate a delta spec inside a change folder uses ADDED/MODIFIED/REMOVED sections."""
+    """Validate a delta spec inside a change folder."""
     h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
-    valid_sections = {'ADDED Requirements', 'MODIFIED Requirements', 'REMOVED Requirements'}
-    found_delta = any(h in valid_sections for h in h2_headings)
+    found_delta = any(h in VALID_DELTA_SECTIONS for h in h2_headings)
     if not found_delta:
         return [
-            f'{path}: delta spec should contain ## ADDED/MODIFIED/REMOVED Requirements sections.'
+            (
+                f'{path}: delta spec should contain '
+                '## ADDED/MODIFIED/REMOVED/RENAMED Requirements sections.'
+            )
         ]
-    return _requirement_issues(path, text)
+
+    issues = _renamed_requirement_issues(path, text)
+    text_without_renamed = RENAMED_SECTION_RE.sub('', text)
+    issues.extend(_requirement_issues(path, text_without_renamed))
+    return issues
+
+
+
+def _renamed_requirement_issues(path: str, text: str) -> List[str]:
+    """Return rename-block issues for delta specs."""
+    issues: List[str] = []
+    for match in RENAMED_SECTION_RE.finditer(text):
+        body = match.group('body')
+        blocks = list(RENAMED_BLOCK_RE.finditer(body))
+        if not blocks:
+            issues.append(f'{path}: renamed requirements section must include a requirement block.')
+            continue
+        for block in blocks:
+            block_body = block.group('body')
+            from_match = re.search(r'(?m)^-\s+FROM:\s+(.+?)\s*$', block_body)
+            to_match = re.search(r'(?m)^-\s+TO:\s+(.+?)\s*$', block_body)
+            if from_match is None or to_match is None:
+                issues.append(
+                    f'{path}: renamed requirements must provide both - FROM: and - TO: lines.'
+                )
+                continue
+            if not from_match.group(1).strip() or not to_match.group(1).strip():
+                issues.append(f'{path}: renamed requirement names must not be blank.')
+    return issues
+
 
 
 def _requirement_issues(path: str, text: str) -> List[str]:
@@ -127,6 +194,7 @@ def _requirement_issues(path: str, text: str) -> List[str]:
     return issues
 
 
+
 def _layout_issue(path: str) -> Optional[str]:
     """Return a layout issue when OpenSpec markdown is in an invalid location."""
     if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
@@ -136,11 +204,12 @@ def _layout_issue(path: str) -> Optional[str]:
     if len(parts) == 3 and name in OPEN_SPEC_CONTROL_NAMES:
         return None
     if path.startswith('openspec/specs/'):
-        if len(parts) == 4 and name == 'spec.md' and parts[2] != 'archive':
+        if len(parts) == 4 and name in {'spec.md', 'design.md'} and parts[2] != 'archive':
             return None
         return (
             f'{path}: invalid spec location. '
-            f'Domain specs must be at openspec/specs/<domain>/spec.md.'
+            'Capability specs must be at openspec/specs/<capability>/spec.md and '
+            'optional boundary docs at openspec/specs/<capability>/design.md.'
         )
     if path.startswith('openspec/changes/'):
         if _is_archive_path(path):
@@ -148,8 +217,8 @@ def _layout_issue(path: str) -> Optional[str]:
         if len(parts) >= 4 and parts[2] == 'active':
             return (
                 f'{path}: invalid change location. '
-                f'Active changes must be at openspec/changes/<slug>/, not '
-                f'openspec/changes/active/<slug>/.'
+                'Active changes must be at openspec/changes/<slug>/, not '
+                'openspec/changes/active/<slug>/.'
             )
         if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
             return None
@@ -198,7 +267,7 @@ def main() -> int:
             text = abs_path.read_text(encoding='utf-8')
 
             if path.startswith('openspec/specs/') and path.endswith('/spec.md'):
-                issues.extend(_validate_domain_spec(path, text))
+                issues.extend(_validate_capability_spec(path, text))
             elif path.startswith('openspec/changes/') and '/specs/' in path:
                 issues.extend(_validate_delta_spec(path, text))
 
@@ -224,8 +293,9 @@ def main() -> int:
 
     emit_line('Spec delta required for code changes.')
     emit_line(
-        'Create a change folder under openspec/changes/<slug>/ with proposal.md, '
-        'or update a domain spec at openspec/specs/<domain>/spec.md.'
+        'Create a change folder under openspec/changes/<slug>/ with proposal.md, tasks.md, '
+        'and a delta spec under specs/<capability>/spec.md, or update a live capability spec at '
+        'openspec/specs/<capability>/spec.md.'
     )
     return 1
 

@@ -1,9 +1,7 @@
 # P6 planning/02 归档候选队列与执行清单
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
-最后更新：2026-03-19
+- **Status**: Frozen
+- **Last Updated**: 2026-03-19
 
 ## 目标
 

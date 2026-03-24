@@ -1,9 +1,7 @@
 # P2/P3 落地手册（稳定窗口 + 文档深治）
 
-- **Status**: Active
-- **Last Updated**: 2026-03-24
-
-最后更新：2026-03-20
+- **Status**: Frozen
+- **Last Updated**: 2026-03-20
 
 ## 目标
 
