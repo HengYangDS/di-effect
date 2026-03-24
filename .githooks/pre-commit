@@ -536,6 +536,13 @@ def _run_with_index_lock_retry(
     return 1
 
 
+def _is_windows_argv_limit_error(exc: OSError) -> bool:
+    """Return whether a Windows process launch failed because argv is too long."""
+    if os.name != 'nt':
+        return False
+    return int(getattr(exc, 'winerror', -1) or -1) == 206
+
+
 def _pre_commit_command() -> Optional[List[str]]:
     """Return a pre-commit invocation command if available."""
     if util.find_spec('pre_commit') is not None:
@@ -709,12 +716,26 @@ def _run_pre_commit_with_autofix(
                 '[pre-commit] falling back to staged-index pre-commit run '
                 '(staged/unstaged overlap detected).\n'
             )
-        hook_code = _run_pre_commit(
-            repo_root,
-            host_mode=host_mode,
-            manifest_rel_path=active_manifest_rel_path,
-            target_paths=scoped_paths,
-        )
+        try:
+            hook_code = _run_pre_commit(
+                repo_root,
+                host_mode=host_mode,
+                manifest_rel_path=active_manifest_rel_path,
+                target_paths=scoped_paths,
+            )
+        except OSError as exc:
+            if not scoped_paths or not _is_windows_argv_limit_error(exc):
+                raise
+            sys.stdout.write(
+                '[pre-commit] falling back to staged-index pre-commit run '
+                '(Windows argv limit exceeded for file-scoped mode).\n'
+            )
+            hook_code = _run_pre_commit(
+                repo_root,
+                host_mode=host_mode,
+                manifest_rel_path=active_manifest_rel_path,
+                target_paths=[],
+            )
         if hook_code == 0:
             return 0
         if round_index >= max_rounds:

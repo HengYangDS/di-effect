@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 from typing import Iterable
 from typing import List
@@ -19,12 +20,29 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+ARCHIVE_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
 
-LEGACY_PATH_MARKERS = (
-    'artifacts/spec_toolchain_probe.live.json',
-    'var/artifacts/specs/spec_toolchain_probe',
-    'openspec/changes/active/',
-    'openspec/specs/active/',
+LEGACY_PATH_PATTERNS = (
+    (
+        'artifacts/spec_toolchain_probe.live.json',
+        re.compile(r'artifacts/spec_toolchain_probe\.live\.json'),
+    ),
+    (
+        'var/artifacts/specs/spec_toolchain_probe',
+        re.compile(r'var/artifacts/specs/spec_toolchain_probe'),
+    ),
+    (
+        'openspec/changes/active/',
+        re.compile(r'openspec/changes/active(?=/|`|\s|[),.;:!?]|$)'),
+    ),
+    (
+        'openspec/specs/active/',
+        re.compile(r'openspec/specs/active(?=/|`|\s|[),.;:!?]|$)'),
+    ),
+    (
+        'openspec/changes/archive/YYYY-MM/',
+        re.compile(r'openspec/changes/archive/\d{4}-\d{2}(?=/|`|\s|[),.;:!?]|$)'),
+    ),
 )
 
 SCAN_GLOBS = (
@@ -70,21 +88,40 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
             continue
         rel = path.relative_to(root).as_posix()
         for idx, line in enumerate(lines, 1):
-            for marker in LEGACY_PATH_MARKERS:
-                if marker not in line:
+            for marker, pattern in LEGACY_PATH_PATTERNS:
+                if pattern.search(line) is None:
                     continue
                 if _is_historical_marker(rel, marker):
                     continue
                 issues.append("{0}:{1} contains legacy marker '{2}'".format(rel, idx, marker))
+    issues.extend(_collect_noncanonical_archive_structure_issues(root))
     return issues
 
 
 def _is_historical_marker(rel_path: str, marker: str) -> bool:
     """Return whether one legacy marker is tolerated in a historical archive path."""
-    if marker not in ('openspec/changes/active/', 'openspec/specs/active/'):
+    if marker not in (
+        'openspec/changes/active/',
+        'openspec/specs/active/',
+        'openspec/changes/archive/YYYY-MM/',
+    ):
         return False
     normalized = '/' + str(rel_path or '').strip('/')
     return '/archive/' in normalized
+
+
+def _collect_noncanonical_archive_structure_issues(root: Path) -> List[str]:
+    """Return issues for legacy monthly archive bucket directories."""
+    archive_root = root / 'openspec' / 'changes' / 'archive'
+    if not archive_root.is_dir():
+        return []
+    issues: List[str] = []
+    for bucket in sorted(archive_root.iterdir()):
+        if not bucket.is_dir() or not ARCHIVE_BUCKET_RE.match(bucket.name):
+            continue
+        rel = bucket.relative_to(root).as_posix()
+        issues.append('{0} uses legacy OpenSpec archive bucket layout'.format(rel))
+    return issues
 
 
 # ============================================================================

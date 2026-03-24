@@ -30,6 +30,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.workflow.collections import normalize_and_dedupe_strings
@@ -65,11 +66,25 @@ def _load_temporal_domain_module():
     return import_module('di_effect_orchestration.temporal_autonomy')
 
 
+def _load_temporal_governance_module():
+    """Load Temporal governance metadata lazily for CLI execution."""
+    return import_module('di_effect_governance.temporal_namespace')
+
+
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/manage_temporal_schedules.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'manage_temporal_schedules.toml',
+)
 temporal_domain = _load_temporal_domain_module()
+temporal_governance = _load_temporal_governance_module()
 KNOWN_JOB_NAMES = temporal_domain.KNOWN_JOB_NAMES
 UNSUPPORTED_JOB_NAMES = temporal_domain.UNSUPPORTED_JOB_NAMES
-DEFAULT_ENABLED_JOB_NAMES = temporal_domain.DEFAULT_ENABLED_JOB_NAMES
+ENABLED_JOB_NAMES = temporal_domain.DEFAULT_ENABLED_JOB_NAMES
 _JOB_NAME_ALIASES = temporal_domain.JOB_NAME_ALIASES
 _JOB_WORKFLOW_NAMES = temporal_domain.JOB_WORKFLOW_NAMES
 _JOB_METADATA = temporal_domain.JOB_METADATA
@@ -77,30 +92,58 @@ _JOB_TEMPORAL_CONTRACTS = temporal_domain.JOB_TEMPORAL_CONTRACTS
 _DEFAULT_WORKFLOW_TEMPLATE = temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
 
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+_default_namespace = (
+    _optional_profile_text(_PROFILE['defaults']['namespace'])
+    or temporal_governance.CANONICAL_NAMESPACE
+)
+_default_workflow_name = (
+    _optional_profile_text(_PROFILE['defaults']['workflow_name']) or _DEFAULT_WORKFLOW_TEMPLATE
+)
+_default_schedule_prefix = (
+    _optional_profile_text(_PROFILE['defaults']['schedule_prefix']) or AUTONOMY_COMPOSE_PROJECT_NAME
+)
+_default_temporal_jobs = _optional_profile_text(_PROFILE['defaults']['temporal_jobs']) or ','.join(
+    ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES
+)
+
 _DEFAULTS = SimpleNamespace(
-    action='status',
-    address='host.docker.internal:7233',
-    namespace='di-effect',
-    task_queue='di-effect-command',
-    workflow_name=_DEFAULT_WORKFLOW_TEMPLATE,
-    schedule_prefix=AUTONOMY_COMPOSE_PROJECT_NAME,
-    temporal_jobs=','.join(DEFAULT_ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
-    profile='daily',
-    cycle_stage='full',
-    verify_mode='fast',
-    cycle_executor_mode='scheduled',
-    cycle_dry_run=False,
-    interval_minutes=30,
-    enable_learning=True,
-    discovery_minutes=180,
-    learning_minutes=180,
-    execution_timeout_seconds=3600,
-    start_timeout_seconds=10,
-    overlap_policy='skip',
-    catchup_window_seconds=0,
-    report_path=AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON,
-    require_present=True,
-    require_active=True,
+    action=str(_PROFILE['defaults']['action']),
+    address=str(_PROFILE['defaults']['address']),
+    namespace=_default_namespace,
+    task_queue=str(_PROFILE['defaults']['task_queue']),
+    workflow_name=_default_workflow_name,
+    schedule_prefix=_default_schedule_prefix,
+    temporal_jobs=_default_temporal_jobs,
+    profile=str(_PROFILE['defaults']['profile']),
+    cycle_stage=str(_PROFILE['defaults']['cycle_stage']),
+    verify_mode=str(_PROFILE['defaults']['verify_mode']),
+    cycle_executor_mode=str(_PROFILE['defaults']['cycle_executor_mode']),
+    cycle_dry_run=bool(_PROFILE['defaults']['cycle_dry_run']),
+    interval_minutes=int(_PROFILE['defaults']['interval_minutes']),
+    enable_learning=bool(_PROFILE['defaults']['enable_learning']),
+    discovery_minutes=int(_PROFILE['defaults']['discovery_minutes']),
+    learning_minutes=int(_PROFILE['defaults']['learning_minutes']),
+    execution_timeout_seconds=int(_PROFILE['defaults']['execution_timeout_seconds']),
+    start_timeout_seconds=int(_PROFILE['defaults']['start_timeout_seconds']),
+    overlap_policy=str(_PROFILE['defaults']['overlap_policy']),
+    catchup_window_seconds=int(_PROFILE['defaults']['catchup_window_seconds']),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
+    require_present=bool(_PROFILE['defaults']['require_present']),
+    require_active=bool(_PROFILE['defaults']['require_active']),
 )
 _VALID_OVERLAP_POLICIES = frozenset(
     {'skip', 'buffer_one', 'buffer_all', 'cancel_other', 'terminate_other', 'allow_all'}

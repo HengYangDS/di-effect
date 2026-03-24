@@ -19,7 +19,7 @@ Quick Start Paths
 -----------------
 
 - **New Developer**: :doc:`onboarding/getting-started`
-- **Technical Architect**: :doc:`architecture/01_ARCHITECTURE_LAYERS`
+- **Technical Architect**: :doc:`architecture/architecture-layers`
 - **Researcher**: :doc:`research/README` → Explore findings
 
 .. toctree::
@@ -56,6 +56,8 @@ Quick Start Paths
    :caption: Research (Exploratory)
 
    research/README
+   research/platform/index
+   research/vendors/index
 
 .. toctree::
    :maxdepth: 2

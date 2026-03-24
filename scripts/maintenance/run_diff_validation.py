@@ -25,6 +25,7 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DIFF_VALIDATION_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -32,16 +33,36 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_diff_validation.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'run_diff_validation.toml')
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
 _DEFAULTS = SimpleNamespace(
-    run_policy=True,
-    run_tests=True,
-    tests_fast=True,
-    tests_workers=4,
-    tests_fallback='none',
-    tests_working_tree_scope=True,
-    tests_changed_files_manifest=None,
-    changed_only=True,
-    report_path=AUTONOMY_DIFF_VALIDATION_REPORT_JSON,
+    run_policy=bool(_PROFILE['defaults']['run_policy']),
+    run_tests=bool(_PROFILE['defaults']['run_tests']),
+    tests_fast=bool(_PROFILE['defaults']['tests_fast']),
+    tests_workers=int(_PROFILE['defaults']['tests_workers']),
+    tests_fallback=str(_PROFILE['defaults']['tests_fallback']),
+    tests_working_tree_scope=bool(_PROFILE['defaults']['tests_working_tree_scope']),
+    tests_changed_files_manifest=_optional_profile_text(
+        _PROFILE['defaults']['tests_changed_files_manifest']
+    ),
+    changed_only=bool(_PROFILE['defaults']['changed_only']),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_DIFF_VALIDATION_REPORT_JSON),
 )
 
 # ============================================================================

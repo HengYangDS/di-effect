@@ -1,9 +1,7 @@
-"""Shared defaults for tool-stack paths, project names, and env-governed configs.
+"""Shared defaults for tool-stack paths and project names.
 
-Responsibility: Provide canonical tool-stack identifiers instead of repeating
-compose paths, project names, and env-governed config locations across the repo.
-Usage: Import these constants from scripts/checks rather than hard-coding
-`tools/...` paths or Docker project names.
+Responsibility: Provide canonical tool-stack identifiers across the repo.
+Usage: Import these constants instead of hard-coding compose paths or project names.
 Boundary: Pure constants; no filesystem, process, or network access.
 """
 
@@ -48,6 +46,7 @@ __all__ = [
     'TEMPORAL_COMPOSE_PROJECT_NAME',
     'TEMPORAL_COMPOSE_REL',
     'TEMPORAL_COMPOSE_REL_PATH',
+    'TEMPORAL_REQUIRED_SERVICES',
     'TOOLS_COMPOSE_GLOBS',
     'TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS',
     'TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS',
@@ -59,7 +58,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Root and Discovery
+# Types and Constants
 # ============================================================================
 
 TOOLS_ROOT_REL_PATH = Path('tools')
@@ -84,10 +83,6 @@ LINEAGE_MARQUEZ_CONFIG_REL_PATH = TOOLS_ROOT_REL_PATH / 'lineage' / 'marquez.yml
 LINEAGE_MARQUEZ_CONFIG_REL = LINEAGE_MARQUEZ_CONFIG_REL_PATH.as_posix()
 TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS = (LINEAGE_MARQUEZ_CONFIG_REL_PATH,)
 
-# ============================================================================
-# Tool Stack Defaults
-# ============================================================================
-
 AGENTIC_COMPOSE_REL_PATH = TOOLS_ROOT_REL_PATH / 'agentic' / 'docker-compose.agentic-tools.yml'
 AGENTIC_COMPOSE_REL = AGENTIC_COMPOSE_REL_PATH.as_posix()
 AGENTIC_COMPOSE_PROJECT_NAME = 'di-effect-agentic-tools'
@@ -108,8 +103,16 @@ AUTONOMY_CI_GATE_SERVICE = 'gate-ci'
 TEMPORAL_COMPOSE_REL_PATH = TOOLS_ROOT_REL_PATH / 'autonomy' / 'docker-compose.temporal.yml'
 TEMPORAL_COMPOSE_REL = TEMPORAL_COMPOSE_REL_PATH.as_posix()
 TEMPORAL_COMPOSE_PROJECT_NAME = 'di-effect-temporal'
+TEMPORAL_REQUIRED_SERVICES = (
+    'temporal-postgres',
+    'temporal',
+    'temporal-ui',
+    'temporal-worker',
+)
 
-INTEGRATION_COMPOSE_REL_PATH = TOOLS_ROOT_REL_PATH / 'integration' / 'docker-compose.integration.yml'
+INTEGRATION_COMPOSE_REL_PATH = (
+    TOOLS_ROOT_REL_PATH / 'integration' / 'docker-compose.integration.yml'
+)
 INTEGRATION_COMPOSE_REL = INTEGRATION_COMPOSE_REL_PATH.as_posix()
 INTEGRATION_COMPOSE_PROJECT_NAME = 'di-effect-integration'
 

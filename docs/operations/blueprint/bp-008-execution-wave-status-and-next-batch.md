@@ -28,7 +28,7 @@
 
 ### A：active pool decongestion（完成）
 
-1. 113 个 `openspec/changes/active` 已接受项批量归档到 `openspec/changes/archive/2026-03`。
+1. 113 个已接受项已批量规范归档到 canonical `openspec/changes/archive/<date-slug>/` 目录。
 1. 同批修复文档门禁噪声（外链稳定化、规划文档结构/格式修复）。
 1. 提交并推送：`3c288d87`。
 

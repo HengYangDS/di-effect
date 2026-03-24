@@ -61,6 +61,6 @@ registry/lock, then re-run policy.
 
 ## References
 
-- `openspec/changes/archive/2026-02/2026-02-25-resource-uri-migration.md`
+- `openspec/changes/archive/2026-02-25-resource-uri-migration/proposal.md`
 - `docs/guides/data-platform/metadata-policy.md`
 - docs/guides/data-platform/04_CONNECTORS/sql-dolphindb.md

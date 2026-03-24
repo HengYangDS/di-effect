@@ -674,7 +674,3 @@ Notes:
 - Store evidence snapshots in CI artifacts.
 - Tier gates align with Tier-to-Threshold Matrix (Minimal) (see
   [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal)).
-
-
-
-

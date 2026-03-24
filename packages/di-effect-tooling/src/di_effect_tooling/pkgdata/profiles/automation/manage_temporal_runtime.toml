@@ -1,0 +1,39 @@
+[defaults]
+# Tool stack identity; blank values fall back to tool_stack_defaults SSOT.
+compose_file = ""
+env_file = ""
+project_name = ""
+required_services = ""
+
+# Reports and namespace SSOT; blank values fall back to deeper authorities.
+report_path = ""
+dispatch_report_path = ""
+temporal_namespace = ""
+
+# Action and Docker behavior
+action = "status"
+docker_timeout_seconds = 120
+require_running = true
+require_healthy = true
+
+# Temporal runtime governance thresholds
+max_dispatch_rows = 50
+max_dispatch_age_hours = 24
+max_running_workflows = 5
+max_timed_out_workflows = 0
+max_submission_failure_rate = 0.20
+
+# Temporal runtime probes and namespace metadata
+temporal_address = "temporal:7233"
+temporal_task_queue = "di-effect-command"
+temporal_namespace_retention = "168h"
+temporal_namespace_description = "di-effect autonomous runtime namespace"
+temporal_namespace_owner_email = "platform@di-effect.local"
+temporal_namespace_data = "managed_by:di-effect,runtime:autonomy,scope:service"
+probe_task_queue_pollers = true
+min_workflow_pollers = 1
+min_activity_pollers = 1
+allow_noncanonical_namespace = false
+probe_default_namespace = true
+probe_cluster_health = true
+probe_workflow_status = true

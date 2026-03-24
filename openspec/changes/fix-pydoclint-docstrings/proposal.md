@@ -1,12 +1,10 @@
 # Proposal: Fix Pydoclint Docstring Compliance
 
-## Intent
+## Why
 
 Align helper-function docstrings with repository pydoclint rules so full policy can pass without baseline drift.
 
-______________________________________________________________________
-
-## Scope
+## What Changes
 
 In scope:
 
@@ -20,8 +18,16 @@ Out of scope:
 - Public API changes.
 - Additional refactors beyond docstring shape compliance.
 
-______________________________________________________________________
+## Impact
 
-## Approach
+- Affected specs:
+  - `openspec/specs/quality/spec.md`
+- Affected code/tests:
+  - `packages/di-effect-tooling/src/di_effect_tooling/git/commands.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`
+- Validation:
+  - Keep the targeted checks for this change green before archive.
+
+## Design Notes
 
 Update only docstring content for the reported functions, keep signatures and logic unchanged, then validate with pydoclint and full policy.

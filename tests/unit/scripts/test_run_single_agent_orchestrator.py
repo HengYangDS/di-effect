@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -238,14 +239,17 @@ def test_role_verifier_runs_diff_validation_before_ci(tmp_path: Path):
     first = str(commands[0].get('command', []))
     second = str(commands[1].get('command', []))
     assert 'scripts.maintenance.run_diff_validation' in first
-    assert '--tests-workers' in first
-    assert '--tests-fallback' in first
-    assert '--tests-working-tree-scope' in first
+    assert '--tests-workers' not in first
+    assert '--tests-fallback' not in first
+    assert '--tests-working-tree-scope' not in first
     assert 'scripts.run.run_ci_pipeline' in second
     assert '--skip-policy' in second
     assert '--skip-tests' in second
     assert '--auto-discover-refactor-opportunities' not in second
     assert '--auto-sync-refactor-tasks' not in second
+    assert (
+        payload.get('diff_validation_report') == orchestrator.diff_validation._DEFAULTS.report_path
+    )
 
 
 def test_role_verifier_scheduled_mode_skips_ci_pipeline(monkeypatch, tmp_path: Path):
@@ -405,3 +409,66 @@ def test_role_governor_fails_when_decision_spec_coverage_missing(monkeypatch, tm
     result = orchestrator._role_governor(context)  # noqa: SLF001
     assert result['status'] == 'failed'
     assert 'decision_spec_coverage_missing' in result['reasons']
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'run_single_agent_orchestrator.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'profile = "weekly"',
+                'stage = "verifier"',
+                'verify_mode = "full"',
+                'executor_mode = "scheduled"',
+                'artifact_root = "var/artifacts/autonomy/custom_cycle"',
+                'decision_specs_path = "var/artifacts/autonomy/custom_cycle/decision_specs.json"',
+                'verify_report_path = "var/artifacts/autonomy/custom_cycle/verify_report.json"',
+                'cycle_report_path = "var/artifacts/autonomy/custom_cycle/latest_cycle.json"',
+                'events_log_path = "var/artifacts/autonomy/custom_cycle/events.jsonl"',
+                'memory_db_path = "var/tools/autonomy/custom/autonomy_memory.sqlite"',
+                'memory_log_path = "var/artifacts/autonomy/custom_cycle/memory_log.jsonl"',
+                'max_decisions = 7',
+                'max_changed_files = 15',
+                'max_added_lines = 500',
+                'max_removed_lines = 400',
+                'failure_budget = 1',
+                'require_decision_spec_coverage = true',
+                'auto_rollback_on_governor_failure = true',
+                'rollback_command_timeout_seconds = 45',
+                'enable_opportunity_discovery = false',
+                'disable_scout_role = true',
+                'disable_curator_role = true',
+                'continue_on_failure = false',
+                'commit = true',
+                'commit_message = "chore: custom single-agent cycle"',
+                'commit_retries = 3',
+                'commit_no_verify_fallback = false',
+                'dry_run = true',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(orchestrator)
+    try:
+        assert reloaded._DEFAULTS.profile == 'weekly'  # noqa: SLF001
+        assert reloaded._DEFAULTS.stage == 'verifier'  # noqa: SLF001
+        assert reloaded._DEFAULTS.verify_mode == 'full'  # noqa: SLF001
+        assert reloaded._DEFAULTS.executor_mode == 'scheduled'  # noqa: SLF001
+        assert reloaded._DEFAULTS.artifact_root == 'var/artifacts/autonomy/custom_cycle'  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_decisions == 7  # noqa: SLF001
+        assert reloaded._DEFAULTS.failure_budget == 1  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_decision_spec_coverage is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.enable_opportunity_discovery is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.disable_scout_role is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.disable_curator_role is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.commit is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.commit_message == 'chore: custom single-agent cycle'  # noqa: SLF001
+        assert reloaded._DEFAULTS.commit_retries == 3  # noqa: SLF001
+        assert reloaded._DEFAULTS.commit_no_verify_fallback is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.dry_run is True  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

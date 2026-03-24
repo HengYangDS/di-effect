@@ -641,7 +641,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-085"
-path = "adr/reports/adr-audit-report/01-executive-intent.md"
+path = "adr/reports/adr-audit-report/aar-001-executive-intent.md"
 title = "ADR Audit Report: Executive Intent"
 type = "appendix"
 domain = "ADR"
@@ -653,7 +653,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-086"
-path = "adr/reports/adr-audit-report/02-first-principles-frame.md"
+path = "adr/reports/adr-audit-report/aar-002-first-principles-frame.md"
 title = "ADR Audit Report: First-Principles Frame"
 type = "appendix"
 domain = "ADR"
@@ -665,7 +665,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-087"
-path = "adr/reports/adr-audit-report/03-hard-constraints-and-optimization-objectives.md"
+path = "adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives.md"
 title = "ADR Audit Report: Hard Constraints and Optimization Objectives"
 type = "appendix"
 domain = "ADR"
@@ -677,7 +677,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-088"
-path = "adr/reports/adr-audit-report/04-decision-precedence.md"
+path = "adr/reports/adr-audit-report/aar-004-decision-precedence.md"
 title = "ADR Audit Report: Decision Precedence"
 type = "appendix"
 domain = "ADR"
@@ -689,7 +689,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-089"
-path = "adr/reports/adr-audit-report/05-optimization-model.md"
+path = "adr/reports/adr-audit-report/aar-005-optimization-model.md"
 title = "ADR Audit Report: Optimization Model"
 type = "appendix"
 domain = "ADR"
@@ -701,7 +701,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-090"
-path = "adr/reports/adr-audit-report/06-non-goals.md"
+path = "adr/reports/adr-audit-report/aar-006-non-goals.md"
 title = "ADR Audit Report: Non-Goals"
 type = "appendix"
 domain = "ADR"
@@ -713,7 +713,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-091"
-path = "adr/reports/adr-audit-report/07-scope-and-inputs.md"
+path = "adr/reports/adr-audit-report/aar-007-scope-and-inputs.md"
 title = "ADR Audit Report: Scope and Inputs"
 type = "appendix"
 domain = "ADR"
@@ -725,7 +725,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-092"
-path = "adr/reports/adr-audit-report/08-method-overview.md"
+path = "adr/reports/adr-audit-report/aar-008-method-overview.md"
 title = "ADR Audit Report: Method Overview"
 type = "appendix"
 domain = "ADR"
@@ -737,7 +737,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-093"
-path = "adr/reports/adr-audit-report/09-analysis-trace-evidence-walkthrough.md"
+path = "adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough.md"
 title = "ADR Audit Report: Analysis Trace - Evidence Walkthrough"
 type = "appendix"
 domain = "ADR"
@@ -749,7 +749,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-094"
-path = "adr/reports/adr-audit-report/10-archive-adr-delta-analysis-historical-inputs.md"
+path = "adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs.md"
 title = "ADR Audit Report: Archive ADR Delta Analysis (Historical Inputs)"
 type = "appendix"
 domain = "ADR"
@@ -761,7 +761,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-095"
-path = "adr/reports/adr-audit-report/11-core-invariants-non-negotiables.md"
+path = "adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables.md"
 title = "ADR Audit Report: Core Invariants - Non-Negotiables"
 type = "appendix"
 domain = "ADR"
@@ -773,7 +773,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-096"
-path = "adr/reports/adr-audit-report/12-mece-axes.md"
+path = "adr/reports/adr-audit-report/aar-012-mece-axes.md"
 title = "ADR Audit Report: MECE Axes"
 type = "appendix"
 domain = "ADR"
@@ -785,7 +785,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-097"
-path = "adr/reports/adr-audit-report/13-mece-and-overlap-diagnostics.md"
+path = "adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics.md"
 title = "ADR Audit Report: MECE and Overlap Diagnostics"
 type = "appendix"
 domain = "ADR"
@@ -797,7 +797,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-098"
-path = "adr/reports/adr-audit-report/14-merge-split-and-new-adr-assessment.md"
+path = "adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment.md"
 title = "ADR Audit Report: Merge, Split, and New ADR Assessment"
 type = "appendix"
 domain = "ADR"
@@ -809,7 +809,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-099"
-path = "adr/reports/adr-audit-report/15-proof-obligations-and-quality-gates.md"
+path = "adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates.md"
 title = "ADR Audit Report: Proof Obligations and Quality Gates"
 type = "appendix"
 domain = "ADR"
@@ -821,7 +821,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-100"
-path = "adr/reports/adr-audit-report/16-ci-verification-matrix.md"
+path = "adr/reports/adr-audit-report/aar-016-ci-verification-matrix.md"
 title = "ADR Audit Report: CI Verification Matrix"
 type = "appendix"
 domain = "ADR"
@@ -833,7 +833,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-101"
-path = "adr/reports/adr-audit-report/17-gap-register.md"
+path = "adr/reports/adr-audit-report/aar-017-gap-register.md"
 title = "ADR Audit Report: Gap Register"
 type = "appendix"
 domain = "ADR"
@@ -845,7 +845,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-102"
-path = "adr/reports/adr-audit-report/18-ssot-drift-scan-core-guides.md"
+path = "adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides.md"
 title = "ADR Audit Report: SSOT Drift Scan (Core + Guides)"
 type = "appendix"
 domain = "ADR"
@@ -857,7 +857,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-103"
-path = "adr/reports/adr-audit-report/19-design-corrections.md"
+path = "adr/reports/adr-audit-report/aar-019-design-corrections.md"
 title = "ADR Audit Report: Design Corrections"
 type = "appendix"
 domain = "ADR"
@@ -869,7 +869,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-104"
-path = "adr/reports/adr-audit-report/20-field-metaphor-audit.md"
+path = "adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md"
 title = "ADR Audit Report: Field Metaphor Audit"
 type = "appendix"
 domain = "ADR"
@@ -881,7 +881,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-105"
-path = "adr/reports/adr-audit-report/21-target-end-state-final-design.md"
+path = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"
 title = "ADR Audit Report: Target End State - Final Design"
 type = "appendix"
 domain = "ADR"
@@ -893,7 +893,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-106"
-path = "adr/reports/adr-audit-report/22-pipeline-dsl-and-orchestration-alignment-extension-only.md"
+path = "adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md"
 title = "ADR Audit Report: Pipeline DSL and Orchestration Alignment - Extension-only"
 type = "appendix"
 domain = "ADR"
@@ -905,7 +905,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-107"
-path = "adr/reports/adr-audit-report/23-integration-architecture-pattern-set.md"
+path = "adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set.md"
 title = "ADR Audit Report: Integration Architecture Pattern Set"
 type = "appendix"
 domain = "ADR"
@@ -917,7 +917,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-108"
-path = "adr/reports/adr-audit-report/24-adapter-template-canonical.md"
+path = "adr/reports/adr-audit-report/aar-024-adapter-template-canonical.md"
 title = "ADR Audit Report: Adapter Template - Canonical"
 type = "appendix"
 domain = "ADR"
@@ -929,7 +929,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-109"
-path = "adr/reports/adr-audit-report/25-minimal-app-workflow-and-anti-patterns.md"
+path = "adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns.md"
 title = "ADR Audit Report: Minimal App Workflow and Anti-Patterns"
 type = "appendix"
 domain = "ADR"
@@ -941,7 +941,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-110"
-path = "adr/reports/adr-audit-report/26-constraint-to-adr-traceability-matrix.md"
+path = "adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md"
 title = "ADR Audit Report: Constraint to ADR Traceability Matrix"
 type = "appendix"
 domain = "ADR"
@@ -953,7 +953,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-111"
-path = "adr/reports/adr-audit-report/27-optimization-mapping-before-to-after.md"
+path = "adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after.md"
 title = "ADR Audit Report: Optimization Mapping - Before to After"
 type = "appendix"
 domain = "ADR"
@@ -965,7 +965,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-112"
-path = "adr/reports/adr-audit-report/28-post-029-adrs-current.md"
+path = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"
 title = "ADR Audit Report: Post-029 ADRs - Current"
 type = "appendix"
 domain = "ADR"
@@ -977,7 +977,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-113"
-path = "adr/reports/adr-audit-report/29-final-adr-shape-current.md"
+path = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
 title = "ADR Audit Report: Final ADR Shape - Current"
 type = "appendix"
 domain = "ADR"
@@ -989,7 +989,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-114"
-path = "adr/reports/adr-audit-report/30-adr-ordering-plan.md"
+path = "adr/reports/adr-audit-report/aar-030-adr-ordering-plan.md"
 title = "ADR Ordering Plan"
 type = "appendix"
 domain = "ADR"
@@ -1001,7 +1001,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-115"
-path = "adr/reports/adr-audit-report/31-future-adr-extension-guide.md"
+path = "adr/reports/adr-audit-report/aar-031-future-adr-extension-guide.md"
 title = "ADR Audit Report: Future ADR Extension Guide"
 type = "appendix"
 domain = "ADR"
@@ -1013,7 +1013,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-116"
-path = "adr/reports/adr-audit-report/32-next-step-plan-sustainment-and-expansion.md"
+path = "adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion.md"
 title = "ADR Audit Report: Next Step Plan - Sustainment and Expansion"
 type = "appendix"
 domain = "ADR"
@@ -1025,7 +1025,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-117"
-path = "adr/reports/adr-audit-report/33-conclusion.md"
+path = "adr/reports/adr-audit-report/aar-033-conclusion.md"
 title = "ADR Audit Report: Conclusion"
 type = "appendix"
 domain = "ADR"
@@ -1037,7 +1037,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-118"
-path = "adr/reports/adr-audit-report/34-acceptance-summary.md"
+path = "adr/reports/adr-audit-report/aar-034-acceptance-summary.md"
 title = "ADR Audit Report: Acceptance Summary"
 type = "appendix"
 domain = "ADR"
@@ -1049,7 +1049,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-119"
-path = "adr/reports/adr-audit-report/35-execution-status.md"
+path = "adr/reports/adr-audit-report/aar-035-execution-status.md"
 title = "ADR Audit Report: Execution Status"
 type = "appendix"
 domain = "ADR"

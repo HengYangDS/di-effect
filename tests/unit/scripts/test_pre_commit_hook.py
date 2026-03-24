@@ -74,4 +74,34 @@ def test_has_unstaged_overlap_ignores_disjoint_paths():
 
 def test_hook_uses_shared_tool_stack_defaults():
     assert pre_commit_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
-    assert pre_commit_hook.DOCKER_GATE_COMPOSE_RELATIVE == Path(AUTONOMY_COMPOSE_REL)
+    assert Path(AUTONOMY_COMPOSE_REL) == pre_commit_hook.DOCKER_GATE_COMPOSE_RELATIVE
+
+
+def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
+    monkeypatch,
+    tmp_path,
+):
+    calls = []
+
+    monkeypatch.setattr(pre_commit_hook, '_unstaged_files', lambda _repo_root: [])
+    monkeypatch.setattr(pre_commit_hook, '_env_int', lambda *_a, **_kw: 0)
+
+    def fake_run_pre_commit(repo_root, *, host_mode, manifest_rel_path=None, target_paths=None):
+        calls.append(list(target_paths or []))
+        if target_paths:
+            exc = OSError('argv too long')
+            exc.winerror = 206
+            raise exc
+        return 0
+
+    monkeypatch.setattr(pre_commit_hook, '_run_pre_commit', fake_run_pre_commit)
+
+    result = pre_commit_hook._run_pre_commit_with_autofix(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        staged_paths=['pkg/a.py', 'pkg/b.py'],
+        manifest_rel_path=None,
+    )
+
+    assert result == 0
+    assert calls == [['pkg/a.py', 'pkg/b.py'], []]

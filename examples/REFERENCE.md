@@ -401,5 +401,3 @@ result = effect.run(context)
 - **Last Updated**: 2026-02-21
 - **Version**: 1.0
 - **Coverage**: 39 examples, 4 notebooks, ~9400+ lines
-
-

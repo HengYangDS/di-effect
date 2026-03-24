@@ -33,9 +33,11 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_REQUIRED_SERVICES
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
 
 # ============================================================================
@@ -49,49 +51,87 @@ def _load_temporal_governance_module():
 
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/manage_temporal_runtime.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'manage_temporal_runtime.toml',
+)
 temporal_governance = _load_temporal_governance_module()
 VALID_ACTIONS = frozenset({'start', 'stop', 'restart', 'status', 'doctor', 'recover'})
-_DEFAULT_REQUIRED_SERVICES = (
-    'temporal-postgres',
-    'temporal',
-    'temporal-ui',
-    'temporal-worker',
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+_default_compose_file = (
+    _optional_profile_text(_PROFILE['defaults']['compose_file']) or TEMPORAL_COMPOSE_REL
+)
+_default_env_file = _optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL
+_default_project_name = (
+    _optional_profile_text(_PROFILE['defaults']['project_name']) or TEMPORAL_COMPOSE_PROJECT_NAME
+)
+_default_required_services = _optional_profile_text(
+    _PROFILE['defaults']['required_services']
+) or ','.join(TEMPORAL_REQUIRED_SERVICES)
+_default_report_path = (
+    _optional_profile_text(_PROFILE['defaults']['report_path'])
+    or AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
+)
+_default_dispatch_report_path = (
+    _optional_profile_text(_PROFILE['defaults']['dispatch_report_path'])
+    or AUTONOMY_TEMPORAL_DISPATCH_NDJSON
+)
+_CANONICAL_TEMPORAL_NAMESPACE = temporal_governance.CANONICAL_NAMESPACE
+_DEFAULT_TEMPORAL_NAMESPACE = temporal_governance.DEFAULT_NAMESPACE
+_default_temporal_namespace = (
+    _optional_profile_text(_PROFILE['defaults']['temporal_namespace'])
+    or _CANONICAL_TEMPORAL_NAMESPACE
 )
 
 _DEFAULTS = SimpleNamespace(
-    action='status',
-    compose_file=TEMPORAL_COMPOSE_REL,
-    env_file=TOOLS_ENV_LOCAL_REL,
-    project_name=TEMPORAL_COMPOSE_PROJECT_NAME,
-    required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
-    report_path=AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
-    dispatch_report_path=AUTONOMY_TEMPORAL_DISPATCH_NDJSON,
-    max_dispatch_rows=50,
-    max_dispatch_age_hours=24,
-    max_running_workflows=5,
-    max_timed_out_workflows=0,
-    max_submission_failure_rate=0.20,
-    temporal_address='temporal:7233',
-    temporal_namespace='di-effect',
-    temporal_task_queue='di-effect-command',
-    temporal_namespace_retention='168h',
-    temporal_namespace_description='di-effect autonomous runtime namespace',
-    temporal_namespace_owner_email='platform@di-effect.local',
-    temporal_namespace_data='managed_by:di-effect,runtime:autonomy,scope:service',
-    probe_task_queue_pollers=True,
-    min_workflow_pollers=1,
-    min_activity_pollers=1,
-    allow_noncanonical_namespace=False,
-    probe_default_namespace=True,
-    docker_timeout_seconds=120,
-    require_running=True,
-    require_healthy=True,
-    probe_cluster_health=True,
-    probe_workflow_status=True,
+    action=str(_PROFILE['defaults']['action']),
+    compose_file=_default_compose_file,
+    env_file=_default_env_file,
+    project_name=_default_project_name,
+    required_services=_default_required_services,
+    report_path=_default_report_path,
+    dispatch_report_path=_default_dispatch_report_path,
+    max_dispatch_rows=int(_PROFILE['defaults']['max_dispatch_rows']),
+    max_dispatch_age_hours=int(_PROFILE['defaults']['max_dispatch_age_hours']),
+    max_running_workflows=int(_PROFILE['defaults']['max_running_workflows']),
+    max_timed_out_workflows=int(_PROFILE['defaults']['max_timed_out_workflows']),
+    max_submission_failure_rate=float(_PROFILE['defaults']['max_submission_failure_rate']),
+    temporal_address=str(_PROFILE['defaults']['temporal_address']),
+    temporal_namespace=_default_temporal_namespace,
+    temporal_task_queue=str(_PROFILE['defaults']['temporal_task_queue']),
+    temporal_namespace_retention=str(_PROFILE['defaults']['temporal_namespace_retention']),
+    temporal_namespace_description=str(_PROFILE['defaults']['temporal_namespace_description']),
+    temporal_namespace_owner_email=str(_PROFILE['defaults']['temporal_namespace_owner_email']),
+    temporal_namespace_data=str(_PROFILE['defaults']['temporal_namespace_data']),
+    probe_task_queue_pollers=bool(_PROFILE['defaults']['probe_task_queue_pollers']),
+    min_workflow_pollers=int(_PROFILE['defaults']['min_workflow_pollers']),
+    min_activity_pollers=int(_PROFILE['defaults']['min_activity_pollers']),
+    allow_noncanonical_namespace=bool(_PROFILE['defaults']['allow_noncanonical_namespace']),
+    probe_default_namespace=bool(_PROFILE['defaults']['probe_default_namespace']),
+    docker_timeout_seconds=int(_PROFILE['defaults']['docker_timeout_seconds']),
+    require_running=bool(_PROFILE['defaults']['require_running']),
+    require_healthy=bool(_PROFILE['defaults']['require_healthy']),
+    probe_cluster_health=bool(_PROFILE['defaults']['probe_cluster_health']),
+    probe_workflow_status=bool(_PROFILE['defaults']['probe_workflow_status']),
 )
 _ANSI_ESCAPE_RE = re.compile(r'\x1B\[[0-?]*[ -/]*[@-~]')
-_CANONICAL_TEMPORAL_NAMESPACE = temporal_governance.CANONICAL_NAMESPACE
-_DEFAULT_TEMPORAL_NAMESPACE = temporal_governance.DEFAULT_NAMESPACE
 
 # ============================================================================
 # CLI
@@ -1816,13 +1856,13 @@ def _resolve_required_services(*, raw: object) -> List[str]:
         for item in raw:
             candidates.extend(str(item).strip().split(','))
     if not candidates:
-        candidates = list(_DEFAULT_REQUIRED_SERVICES)
+        candidates = list(TEMPORAL_REQUIRED_SERVICES)
     ordered: List[str] = []
     for candidate in candidates:
         normalized = str(candidate).strip()
         if normalized and normalized not in ordered:
             ordered.append(normalized)
-    for service in _DEFAULT_REQUIRED_SERVICES:
+    for service in TEMPORAL_REQUIRED_SERVICES:
         if service not in ordered:
             ordered.append(service)
     return ordered

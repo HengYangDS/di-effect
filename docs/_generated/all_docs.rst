@@ -47,41 +47,41 @@ All Docs
    ../adr/current/adr-036-resource-limits-placement
    ../adr/current/adr-037-ir-foundation-and-audit-envelope
    ../adr/README
-   ../adr/reports/adr-audit-report/01-executive-intent
-   ../adr/reports/adr-audit-report/02-first-principles-frame
-   ../adr/reports/adr-audit-report/03-hard-constraints-and-optimization-objectives
-   ../adr/reports/adr-audit-report/04-decision-precedence
-   ../adr/reports/adr-audit-report/05-optimization-model
-   ../adr/reports/adr-audit-report/06-non-goals
-   ../adr/reports/adr-audit-report/07-scope-and-inputs
-   ../adr/reports/adr-audit-report/08-method-overview
-   ../adr/reports/adr-audit-report/09-analysis-trace-evidence-walkthrough
-   ../adr/reports/adr-audit-report/10-archive-adr-delta-analysis-historical-inputs
-   ../adr/reports/adr-audit-report/11-core-invariants-non-negotiables
-   ../adr/reports/adr-audit-report/12-mece-axes
-   ../adr/reports/adr-audit-report/13-mece-and-overlap-diagnostics
-   ../adr/reports/adr-audit-report/14-merge-split-and-new-adr-assessment
-   ../adr/reports/adr-audit-report/15-proof-obligations-and-quality-gates
-   ../adr/reports/adr-audit-report/16-ci-verification-matrix
-   ../adr/reports/adr-audit-report/17-gap-register
-   ../adr/reports/adr-audit-report/18-ssot-drift-scan-core-guides
-   ../adr/reports/adr-audit-report/19-design-corrections
-   ../adr/reports/adr-audit-report/20-field-metaphor-audit
-   ../adr/reports/adr-audit-report/21-target-end-state-final-design
-   ../adr/reports/adr-audit-report/22-pipeline-dsl-and-orchestration-alignment-extension-only
-   ../adr/reports/adr-audit-report/23-integration-architecture-pattern-set
-   ../adr/reports/adr-audit-report/24-adapter-template-canonical
-   ../adr/reports/adr-audit-report/25-minimal-app-workflow-and-anti-patterns
-   ../adr/reports/adr-audit-report/26-constraint-to-adr-traceability-matrix
-   ../adr/reports/adr-audit-report/27-optimization-mapping-before-to-after
-   ../adr/reports/adr-audit-report/28-post-029-adrs-current
-   ../adr/reports/adr-audit-report/29-final-adr-shape-current
-   ../adr/reports/adr-audit-report/30-adr-ordering-plan
-   ../adr/reports/adr-audit-report/31-future-adr-extension-guide
-   ../adr/reports/adr-audit-report/32-next-step-plan-sustainment-and-expansion
-   ../adr/reports/adr-audit-report/33-conclusion
-   ../adr/reports/adr-audit-report/34-acceptance-summary
-   ../adr/reports/adr-audit-report/35-execution-status
+   ../adr/reports/adr-audit-report/aar-001-executive-intent
+   ../adr/reports/adr-audit-report/aar-002-first-principles-frame
+   ../adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives
+   ../adr/reports/adr-audit-report/aar-004-decision-precedence
+   ../adr/reports/adr-audit-report/aar-005-optimization-model
+   ../adr/reports/adr-audit-report/aar-006-non-goals
+   ../adr/reports/adr-audit-report/aar-007-scope-and-inputs
+   ../adr/reports/adr-audit-report/aar-008-method-overview
+   ../adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough
+   ../adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs
+   ../adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables
+   ../adr/reports/adr-audit-report/aar-012-mece-axes
+   ../adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics
+   ../adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment
+   ../adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates
+   ../adr/reports/adr-audit-report/aar-016-ci-verification-matrix
+   ../adr/reports/adr-audit-report/aar-017-gap-register
+   ../adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides
+   ../adr/reports/adr-audit-report/aar-019-design-corrections
+   ../adr/reports/adr-audit-report/aar-020-field-metaphor-audit
+   ../adr/reports/adr-audit-report/aar-021-target-end-state-final-design
+   ../adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only
+   ../adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set
+   ../adr/reports/adr-audit-report/aar-024-adapter-template-canonical
+   ../adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns
+   ../adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix
+   ../adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after
+   ../adr/reports/adr-audit-report/aar-028-post-029-adrs-current
+   ../adr/reports/adr-audit-report/aar-029-final-adr-shape-current
+   ../adr/reports/adr-audit-report/aar-030-adr-ordering-plan
+   ../adr/reports/adr-audit-report/aar-031-future-adr-extension-guide
+   ../adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion
+   ../adr/reports/adr-audit-report/aar-033-conclusion
+   ../adr/reports/adr-audit-report/aar-034-acceptance-summary
+   ../adr/reports/adr-audit-report/aar-035-execution-status
    ../adr/reports/adr-audit-report
    ../adr/templates/adr-template
    ../architecture/architecture-layers

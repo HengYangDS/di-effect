@@ -31,11 +31,11 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_AUX_SERVICES
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_REQUIRED_SERVICES
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_RUNTIME_SERVICE
 from di_effect_tooling.workflow.collections import dedupe_preserve_order
 from scripts.maintenance import manage_autonomy_service
@@ -45,37 +45,73 @@ from scripts.maintenance import manage_autonomy_service
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/manage_autonomy_runtime.toml')
+_PROFILE_PKGDATA_REL = ('pkgdata', 'profiles', 'automation', 'manage_autonomy_runtime.toml')
 _CORE_ACTIONS = {'start', 'stop', 'restart', 'status', 'doctor', 'recover', 'reap-orphans'}
 VALID_ACTIONS = frozenset(_CORE_ACTIONS)
 VALID_RUNTIMES = frozenset({'auto', 'docker'})
 _DEFAULT_GATE_SERVICES = AUTONOMY_GATE_AUX_SERVICES
-_DEFAULT_REQUIRED_SERVICES = AUTONOMY_REQUIRED_SERVICES
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+def _default_required_services_csv(primary_service: str) -> str:
+    """Build default required-services CSV from the primary service SSOT."""
+    services = dedupe_preserve_order([primary_service, *_DEFAULT_GATE_SERVICES])
+    return ','.join(str(item) for item in services if str(item).strip())
+
+
+_default_compose_file = (
+    _optional_profile_text(_PROFILE['defaults']['compose_file']) or AUTONOMY_COMPOSE_REL
+)
+_default_env_file = _optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL
+_default_project_name = (
+    _optional_profile_text(_PROFILE['defaults']['project_name']) or AUTONOMY_COMPOSE_PROJECT_NAME
+)
+_default_service_name = (
+    _optional_profile_text(_PROFILE['defaults']['service_name']) or AUTONOMY_RUNTIME_SERVICE
+)
+_default_required_services = _optional_profile_text(
+    _PROFILE['defaults']['required_services']
+) or _default_required_services_csv(_default_service_name)
 
 _DEFAULTS = SimpleNamespace(
-    action='status',
-    runtime='auto',
-    compose_file=AUTONOMY_COMPOSE_REL,
-    env_file=TOOLS_ENV_LOCAL_REL,
-    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
-    service_name=AUTONOMY_RUNTIME_SERVICE,
-    required_services=','.join(_DEFAULT_REQUIRED_SERVICES),
-    report_path=AUTONOMY_RUNTIME_REPORT_JSON,
-    state_path='var/tools/autonomy/runtime/runtime_state.json',
-    max_heartbeat_age_seconds=300,
-    require_running=False,
-    require_healthy=False,
-    require_orphan_free=True,
-    require_ci_emulation=True,
-    require_startup=False,
-    strict_audit=False,
-    cleanup_mcp=False,
-    force=True,
-    exclusive=True,
-    build=False,
-    docker_timeout_seconds=60,
-    scheduler_args='--profile daily --cycle-stage full --verify-mode fast',
-    python_executable='',
-    platform='auto',
+    action=str(_PROFILE['defaults']['action']),
+    runtime=str(_PROFILE['defaults']['runtime']),
+    compose_file=_default_compose_file,
+    env_file=_default_env_file,
+    project_name=_default_project_name,
+    service_name=_default_service_name,
+    required_services=_default_required_services,
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_RUNTIME_REPORT_JSON),
+    state_path=str(_PROFILE['defaults']['state_path']),
+    max_heartbeat_age_seconds=int(_PROFILE['defaults']['max_heartbeat_age_seconds']),
+    require_running=bool(_PROFILE['defaults']['require_running']),
+    require_healthy=bool(_PROFILE['defaults']['require_healthy']),
+    require_orphan_free=bool(_PROFILE['defaults']['require_orphan_free']),
+    require_ci_emulation=bool(_PROFILE['defaults']['require_ci_emulation']),
+    require_startup=bool(_PROFILE['defaults']['require_startup']),
+    strict_audit=bool(_PROFILE['defaults']['strict_audit']),
+    cleanup_mcp=bool(_PROFILE['defaults']['cleanup_mcp']),
+    force=bool(_PROFILE['defaults']['force']),
+    exclusive=bool(_PROFILE['defaults']['exclusive']),
+    build=bool(_PROFILE['defaults']['build']),
+    docker_timeout_seconds=int(_PROFILE['defaults']['docker_timeout_seconds']),
+    scheduler_args=str(_PROFILE['defaults']['scheduler_args']),
+    python_executable=_optional_profile_text(_PROFILE['defaults']['python_executable']) or '',
+    platform=str(_PROFILE['defaults']['platform']),
 )
 
 # ============================================================================
@@ -116,7 +152,11 @@ def run(  # noqa: PLR0913
         _DEFAULTS.require_ci_emulation,
         '--require-ci-emulation/--allow-missing-ci-emulation',
     ),
-    require_startup: bool = typer.Option(_DEFAULTS.require_startup, '--require-startup'),
+    require_startup: bool = typer.Option(
+        _DEFAULTS.require_startup,
+        '--require-startup',
+        help='Deprecated under Docker FIRST; when set, doctor fails.',
+    ),
     strict_audit: bool = typer.Option(_DEFAULTS.strict_audit, '--strict-audit'),
     cleanup_mcp: bool = typer.Option(_DEFAULTS.cleanup_mcp, '--cleanup-mcp'),
     force: bool = typer.Option(_DEFAULTS.force, '--force/--no-force'),
@@ -127,9 +167,21 @@ def run(  # noqa: PLR0913
         '--docker-timeout-seconds',
         min=5,
     ),
-    scheduler_args: str = typer.Option(_DEFAULTS.scheduler_args, '--scheduler-args'),
-    python_executable: str = typer.Option(_DEFAULTS.python_executable, '--python-executable'),
-    platform: str = typer.Option(_DEFAULTS.platform, '--platform'),
+    scheduler_args: str = typer.Option(
+        _DEFAULTS.scheduler_args,
+        '--scheduler-args',
+        help='Deprecated compatibility option.',
+    ),
+    python_executable: str = typer.Option(
+        _DEFAULTS.python_executable,
+        '--python-executable',
+        help='Deprecated compatibility option.',
+    ),
+    platform: str = typer.Option(
+        _DEFAULTS.platform,
+        '--platform',
+        help='Deprecated compatibility option.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -1142,7 +1194,7 @@ def _resolve_required_services(*, primary_service: str, raw: object) -> List[str
         for item in raw:
             candidates.extend(str(item).strip().split(','))
     if not candidates:
-        candidates = list(_DEFAULT_REQUIRED_SERVICES)
+        candidates = list(_DEFAULT_GATE_SERVICES)
 
     ordered: List[str] = []
 

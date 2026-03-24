@@ -28,7 +28,6 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_ARTIFACTS_ROOT
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DECISION_SPECS_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_DIFF_VALIDATION_REPORT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_EVENTS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LATEST_CYCLE_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_MEMORY_LOG_JSONL
@@ -42,13 +41,31 @@ from di_effect_tooling.repo.opportunity_defaults import REFACTOR_GRAPH_INDEX_JSO
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import run_diff_validation as diff_validation
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_single_agent_orchestrator.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'run_single_agent_orchestrator.toml',
+)
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
 VALID_PROFILES = {'daily', 'weekly', 'full'}
 VALID_VERIFY_MODES = {'fast', 'full'}
 VALID_EXECUTOR_MODES = {'full', 'scheduled'}
@@ -57,34 +74,40 @@ ROLE_SEQUENCE = ('scout', 'architect', 'executor', 'verifier', 'governor', 'cura
 MAX_OUTPUT_CHARS = 4000
 
 _DEFAULTS = SimpleNamespace(
-    profile='daily',
-    stage='full',
-    verify_mode='fast',
-    executor_mode='full',
-    artifact_root=AUTONOMY_ARTIFACTS_ROOT,
-    decision_specs_path=AUTONOMY_DECISION_SPECS_JSON,
-    verify_report_path=AUTONOMY_VERIFY_REPORT_JSON,
-    cycle_report_path=AUTONOMY_LATEST_CYCLE_JSON,
-    events_log_path=AUTONOMY_EVENTS_JSONL,
-    memory_db_path='var/tools/autonomy/memory/autonomy_memory.sqlite',
-    memory_log_path=AUTONOMY_MEMORY_LOG_JSONL,
-    max_decisions=20,
-    max_changed_files=60,
-    max_added_lines=1200,
-    max_removed_lines=1200,
-    failure_budget=2,
-    require_decision_spec_coverage=False,
-    auto_rollback_on_governor_failure=False,
-    rollback_command_timeout_seconds=30,
-    enable_opportunity_discovery=True,
-    disable_scout_role=False,
-    disable_curator_role=False,
-    continue_on_failure=True,
-    commit=False,
-    commit_message='chore(autonomous): single-agent cycle',
-    commit_retries=2,
-    commit_no_verify_fallback=True,
-    dry_run=False,
+    profile=str(_PROFILE['defaults']['profile']),
+    stage=str(_PROFILE['defaults']['stage']),
+    verify_mode=str(_PROFILE['defaults']['verify_mode']),
+    executor_mode=str(_PROFILE['defaults']['executor_mode']),
+    artifact_root=str(_PROFILE['defaults']['artifact_root'] or AUTONOMY_ARTIFACTS_ROOT),
+    decision_specs_path=str(
+        _PROFILE['defaults']['decision_specs_path'] or AUTONOMY_DECISION_SPECS_JSON
+    ),
+    verify_report_path=str(
+        _PROFILE['defaults']['verify_report_path'] or AUTONOMY_VERIFY_REPORT_JSON
+    ),
+    cycle_report_path=str(_PROFILE['defaults']['cycle_report_path'] or AUTONOMY_LATEST_CYCLE_JSON),
+    events_log_path=str(_PROFILE['defaults']['events_log_path'] or AUTONOMY_EVENTS_JSONL),
+    memory_db_path=str(_PROFILE['defaults']['memory_db_path']),
+    memory_log_path=str(_PROFILE['defaults']['memory_log_path'] or AUTONOMY_MEMORY_LOG_JSONL),
+    max_decisions=int(_PROFILE['defaults']['max_decisions']),
+    max_changed_files=int(_PROFILE['defaults']['max_changed_files']),
+    max_added_lines=int(_PROFILE['defaults']['max_added_lines']),
+    max_removed_lines=int(_PROFILE['defaults']['max_removed_lines']),
+    failure_budget=int(_PROFILE['defaults']['failure_budget']),
+    require_decision_spec_coverage=bool(_PROFILE['defaults']['require_decision_spec_coverage']),
+    auto_rollback_on_governor_failure=bool(
+        _PROFILE['defaults']['auto_rollback_on_governor_failure']
+    ),
+    rollback_command_timeout_seconds=int(_PROFILE['defaults']['rollback_command_timeout_seconds']),
+    enable_opportunity_discovery=bool(_PROFILE['defaults']['enable_opportunity_discovery']),
+    disable_scout_role=bool(_PROFILE['defaults']['disable_scout_role']),
+    disable_curator_role=bool(_PROFILE['defaults']['disable_curator_role']),
+    continue_on_failure=bool(_PROFILE['defaults']['continue_on_failure']),
+    commit=bool(_PROFILE['defaults']['commit']),
+    commit_message=str(_PROFILE['defaults']['commit_message']),
+    commit_retries=int(_PROFILE['defaults']['commit_retries']),
+    commit_no_verify_fallback=bool(_PROFILE['defaults']['commit_no_verify_fallback']),
+    dry_run=bool(_PROFILE['defaults']['dry_run']),
 )
 
 # ============================================================================
@@ -558,6 +581,7 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
     root = context['root']
     verify_report_path = context['verify_report_path']
     skip_ci_pipeline = str(context.get('executor_mode') or '').strip().lower() == 'scheduled'
+    diff_validation_report = str(diff_validation._DEFAULTS.report_path)
     diff_command = [
         sys.executable,
         '-m',
@@ -565,11 +589,6 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         '--run-policy',
         '--run-tests',
         '--changed-only',
-        '--tests-workers',
-        '4',
-        '--tests-fallback',
-        'none',
-        '--tests-working-tree-scope',
     ]
     if skip_ci_pipeline:
         manifest_path = _write_verifier_changed_files_manifest(context)
@@ -602,7 +621,7 @@ def _role_verifier(context: Dict[str, object]) -> Dict[str, object]:
         'ci_pipeline_skipped': bool(skip_ci_pipeline),
         'tests_changed_files_manifest': str(context.get('verifier_changed_files_manifest') or ''),
         'tests_changed_files_count': int(context.get('verifier_changed_files_count') or 0),
-        'diff_validation_report': AUTONOMY_DIFF_VALIDATION_REPORT_JSON,
+        'diff_validation_report': diff_validation_report,
     }
     _write_json(verify_report_path, payload)
     context['verifier_exit_code'] = int(exit_code)

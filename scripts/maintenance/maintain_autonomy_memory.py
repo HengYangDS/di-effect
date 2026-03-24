@@ -24,6 +24,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_MEMORY_MAINTENANCE_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -31,13 +32,27 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/maintain_autonomy_memory.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'maintain_autonomy_memory.toml',
+)
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
 _DEFAULTS = SimpleNamespace(
-    autonomy_db_path='var/tools/autonomy/memory/autonomy_memory.sqlite',
-    learning_db_path='var/tools/autonomy/memory/learning_memory.sqlite',
-    autonomy_retention_days=30,
-    learning_retention_days=45,
-    vacuum=True,
-    report_path=AUTONOMY_MEMORY_MAINTENANCE_REPORT_JSON,
+    autonomy_db_path=str(_PROFILE['defaults']['autonomy_db_path']),
+    learning_db_path=str(_PROFILE['defaults']['learning_db_path']),
+    autonomy_retention_days=int(_PROFILE['defaults']['autonomy_retention_days']),
+    learning_retention_days=int(_PROFILE['defaults']['learning_retention_days']),
+    vacuum=bool(_PROFILE['defaults']['vacuum']),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_MEMORY_MAINTENANCE_REPORT_JSON),
 )
 
 # ============================================================================

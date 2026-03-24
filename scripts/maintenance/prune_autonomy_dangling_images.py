@@ -20,6 +20,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
@@ -29,12 +30,37 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/prune_autonomy_dangling_images.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'prune_autonomy_dangling_images.toml',
+)
 VALID_MODES = frozenset({'list', 'prune'})
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
 _DEFAULTS = SimpleNamespace(
-    mode='prune',
-    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
-    runtime_image=AUTONOMY_GATE_IMAGE,
-    fail_on_error=False,
+    mode=str(_PROFILE['defaults']['mode']),
+    project_name=_optional_profile_text(_PROFILE['defaults']['project_name'])
+    or AUTONOMY_COMPOSE_PROJECT_NAME,
+    runtime_image=_optional_profile_text(_PROFILE['defaults']['runtime_image'])
+    or AUTONOMY_GATE_IMAGE,
+    fail_on_error=bool(_PROFILE['defaults']['fail_on_error']),
 )
 
 # ============================================================================

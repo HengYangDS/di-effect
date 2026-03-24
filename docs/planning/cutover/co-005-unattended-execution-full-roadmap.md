@@ -50,10 +50,10 @@ This file is retained as migration guidance. Current authority is:
 ## Stage Companion Documents
 
 - `provider_readiness`: [Provider Readiness Boundary Productionization Plan](co-007-provider-readiness-boundary-productionization-plan.md)
-- `authority_lock`: [Archive: Authority Lock GitLab Single-Master Plan](../00/archive/10-authority-lock-gitlab-single-master-plan.md)
+- `authority_lock`: [Archive: Authority Lock GitLab Single-Master Plan](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)
 - Shared gates: [Provider-Authority Acceptance Gate Catalog](co-008-provider-authority-acceptance-gate-catalog.md)
 - Full orchestration: [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
-- Full-picture stream contract: [Archive: Enterprise Agentic Master Execution Plan](../00/archive/07-enterprise-agentic-master-execution-plan.md)
+- Full-picture stream contract: [Archive: Enterprise Agentic Master Execution Plan](../ecosystem/archive/enterprise-agentic-master-execution-plan.md)
 - Tool runtime substrate: [Agentic Toolchain Runtime Stack](co-006-agentic-toolchain-runtime-stack.md)
 - Closeout pilot checklist: [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)
 

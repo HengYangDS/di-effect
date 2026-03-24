@@ -281,6 +281,3 @@ Notes:
 - Rotate credentials and audit access outside the pipeline.
 - Source resilience patterns: see
   [Data Platform - Source Resilience Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet).
-
-
-

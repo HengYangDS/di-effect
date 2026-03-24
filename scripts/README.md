@@ -34,7 +34,7 @@ Migration note (2026-03-17):
   canonical layout.
 - `scripts/maintenance/normalize_openspec_archive_layout.py`: convert legacy flat OpenSpec archive
   notes into canonical `openspec/changes/archive/<date-slug>/` directories; dry-run by default, `--apply` executes
-  moves and leaves stable-path redirect notes.
+  moves, materializes canonical archive tasks for migrated legacy entries, and removes residual monthly bucket redirects.
 - `scripts/maintenance/normalize_tools_state.py` (RUN-52): move tool state from `tools/` into
   `var/tools/`.
 - `scripts/maintenance/discover_skill_opportunities.py`: mine runtime events (including control-plane

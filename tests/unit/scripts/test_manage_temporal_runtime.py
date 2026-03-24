@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -681,3 +682,80 @@ def test_probe_default_namespace_isolation_not_healthy_when_default_active(monke
     assert payload['healthy'] is False
     assert payload['schedule_count'] == 1
     assert payload['open_workflow_count'] == 1
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'manage_temporal_runtime.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'action = "doctor"',
+                'compose_file = ""',
+                'env_file = ""',
+                'project_name = ""',
+                'required_services = ""',
+                'report_path = ""',
+                'dispatch_report_path = ""',
+                'max_dispatch_rows = 75',
+                'max_dispatch_age_hours = 12',
+                'max_running_workflows = 8',
+                'max_timed_out_workflows = 2',
+                'max_submission_failure_rate = 0.5',
+                'temporal_address = "temporal:8233"',
+                'temporal_namespace = ""',
+                'temporal_task_queue = "di-effect-custom"',
+                'temporal_namespace_retention = "240h"',
+                'temporal_namespace_description = "custom namespace"',
+                'temporal_namespace_owner_email = "owner@example.com"',
+                'temporal_namespace_data = "managed_by:test,runtime:temporal"',
+                'probe_task_queue_pollers = false',
+                'min_workflow_pollers = 2',
+                'min_activity_pollers = 3',
+                'allow_noncanonical_namespace = true',
+                'probe_default_namespace = false',
+                'docker_timeout_seconds = 45',
+                'require_running = false',
+                'require_healthy = false',
+                'probe_cluster_health = false',
+                'probe_workflow_status = false',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.action == 'doctor'  # noqa: SLF001
+        assert reloaded._DEFAULTS.compose_file == reloaded.TEMPORAL_COMPOSE_REL  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == reloaded.TOOLS_ENV_LOCAL_REL  # noqa: SLF001
+        assert reloaded._DEFAULTS.project_name == reloaded.TEMPORAL_COMPOSE_PROJECT_NAME  # noqa: SLF001
+        assert reloaded._DEFAULTS.required_services == ','.join(reloaded.TEMPORAL_REQUIRED_SERVICES)  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON  # noqa: SLF001
+        assert reloaded._DEFAULTS.dispatch_report_path == reloaded.AUTONOMY_TEMPORAL_DISPATCH_NDJSON  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_dispatch_rows == 75  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_dispatch_age_hours == 12  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_running_workflows == 8  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_timed_out_workflows == 2  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_submission_failure_rate == 0.5  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_address == 'temporal:8233'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace == reloaded._CANONICAL_TEMPORAL_NAMESPACE  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_task_queue == 'di-effect-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_retention == '240h'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_description == 'custom namespace'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_owner_email == 'owner@example.com'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_data == 'managed_by:test,runtime:temporal'  # noqa: SLF001
+        assert reloaded._DEFAULTS.probe_task_queue_pollers is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.min_workflow_pollers == 2  # noqa: SLF001
+        assert reloaded._DEFAULTS.min_activity_pollers == 3  # noqa: SLF001
+        assert reloaded._DEFAULTS.allow_noncanonical_namespace is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.probe_default_namespace is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.docker_timeout_seconds == 45  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_running is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_healthy is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.probe_cluster_health is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.probe_workflow_status is False  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

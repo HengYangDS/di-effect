@@ -28,7 +28,7 @@ High-level description of the domain.
 ## Requirements
 
 ### Requirement: <Name>
-The system MUST/SHALL/SHOULD <behavior>.
+The system MUST/SHALL <behavior>.
 
 #### Scenario: <Name>
 - GIVEN <precondition>
@@ -62,6 +62,7 @@ Domain specs are validated by `check_spec_deltas` for:
 - `## Purpose` section present
 - `## Requirements` section present
 - At least one `### Requirement:` entry
+- Requirement text uses `MUST` or `SHALL`
 - At least one `#### Scenario:` entry
 
 ## Configuration

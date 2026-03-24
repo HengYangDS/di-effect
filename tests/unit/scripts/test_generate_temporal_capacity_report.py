@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 from scripts.maintenance import generate_temporal_capacity_report as module
 
 # ============================================================================
@@ -55,3 +57,58 @@ def test_collect_issues_flags_health_and_threshold_regressions():
     assert 'autonomy_required_services_unhealthy' in issues
     assert 'temporal_running_workflows_exceeded' in issues
     assert 'temporal_submission_failure_rate_exceeded' in issues
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'generate_temporal_capacity_report.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'temporal_report_path = "var/artifacts/autonomy/custom_temporal_runtime_report.json"',
+                'autonomy_report_path = "var/artifacts/autonomy/custom_autonomy_runtime_report.json"',
+                'dispatch_path = "var/artifacts/autonomy/custom_temporal_dispatch.jsonl"',
+                'process_inventory_path = "var/artifacts/autonomy/custom_runtime_process_inventory.json"',
+                'report_path = "var/artifacts/autonomy/custom_temporal_capacity_report.json"',
+                'max_dispatch_rows = 250',
+                'max_running_workflows = 9',
+                'max_submission_failure_rate = 0.35',
+                'require_process_inventory = true',
+                'strict = false',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_GENERATE_TEMPORAL_CAPACITY_REPORT_PROFILE_PATH',
+        str(profile_path),
+    )
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.temporal_report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_temporal_runtime_report.json'
+        )
+        assert reloaded._DEFAULTS.autonomy_report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_autonomy_runtime_report.json'
+        )
+        assert reloaded._DEFAULTS.dispatch_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_temporal_dispatch.jsonl'
+        )
+        assert reloaded._DEFAULTS.process_inventory_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_runtime_process_inventory.json'
+        )
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_temporal_capacity_report.json'
+        )
+        assert reloaded._DEFAULTS.max_dispatch_rows == 250  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_running_workflows == 9  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_submission_failure_rate == 0.35  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_process_inventory is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.strict is False  # noqa: SLF001
+    finally:
+        monkeypatch.delenv(
+            'DI_EFFECT_GENERATE_TEMPORAL_CAPACITY_REPORT_PROFILE_PATH',
+            raising=False,
+        )
+        importlib.reload(reloaded)

@@ -52,6 +52,15 @@ def test_registry_includes_run_policy_profile():
     ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
 
 
+def test_registry_includes_run_diff_validation_profile():
+    assert (
+        'scripts/maintenance/run_diff_validation.py',
+        'DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH',
+        '.config/tooling/automation/run_diff_validation.toml',
+        ('pkgdata', 'profiles', 'automation', 'run_diff_validation.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
 def test_registry_includes_run_autonomy_foundation_rollout_profile():
     assert (
         'scripts/maintenance/run_autonomy_foundation_rollout.py',
@@ -67,6 +76,96 @@ def test_registry_includes_run_autonomy_full_rollout_profile():
         'DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH',
         '.config/tooling/automation/run_autonomy_full_rollout.toml',
         ('pkgdata', 'profiles', 'automation', 'run_autonomy_full_rollout.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_run_single_agent_orchestrator_profile():
+    assert (
+        'scripts/maintenance/run_single_agent_orchestrator.py',
+        'DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH',
+        '.config/tooling/automation/run_single_agent_orchestrator.toml',
+        ('pkgdata', 'profiles', 'automation', 'run_single_agent_orchestrator.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_maintain_autonomy_memory_profile():
+    assert (
+        'scripts/maintenance/maintain_autonomy_memory.py',
+        'DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH',
+        '.config/tooling/automation/maintain_autonomy_memory.toml',
+        ('pkgdata', 'profiles', 'automation', 'maintain_autonomy_memory.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_manage_autonomy_runtime_profile():
+    assert (
+        'scripts/maintenance/manage_autonomy_runtime.py',
+        'DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH',
+        '.config/tooling/automation/manage_autonomy_runtime.toml',
+        ('pkgdata', 'profiles', 'automation', 'manage_autonomy_runtime.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_manage_temporal_runtime_profile():
+    assert (
+        'scripts/maintenance/manage_temporal_runtime.py',
+        'DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH',
+        '.config/tooling/automation/manage_temporal_runtime.toml',
+        ('pkgdata', 'profiles', 'automation', 'manage_temporal_runtime.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_manage_temporal_schedules_profile():
+    assert (
+        'scripts/maintenance/manage_temporal_schedules.py',
+        'DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH',
+        '.config/tooling/automation/manage_temporal_schedules.toml',
+        ('pkgdata', 'profiles', 'automation', 'manage_temporal_schedules.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_run_temporal_governance_cycle_profile():
+    assert (
+        'scripts/maintenance/run_temporal_governance_cycle.py',
+        'DI_EFFECT_RUN_TEMPORAL_GOVERNANCE_CYCLE_PROFILE_PATH',
+        '.config/tooling/automation/run_temporal_governance_cycle.toml',
+        ('pkgdata', 'profiles', 'automation', 'run_temporal_governance_cycle.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_generate_temporal_capacity_report_profile():
+    assert (
+        'scripts/maintenance/generate_temporal_capacity_report.py',
+        'DI_EFFECT_GENERATE_TEMPORAL_CAPACITY_REPORT_PROFILE_PATH',
+        '.config/tooling/automation/generate_temporal_capacity_report.toml',
+        ('pkgdata', 'profiles', 'automation', 'generate_temporal_capacity_report.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_capture_runtime_process_inventory_profile():
+    assert (
+        'scripts/maintenance/capture_runtime_process_inventory.py',
+        'DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH',
+        '.config/tooling/automation/capture_runtime_process_inventory.toml',
+        ('pkgdata', 'profiles', 'automation', 'capture_runtime_process_inventory.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_prune_autonomy_dangling_images_profile():
+    assert (
+        'scripts/maintenance/prune_autonomy_dangling_images.py',
+        'DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH',
+        '.config/tooling/automation/prune_autonomy_dangling_images.toml',
+        ('pkgdata', 'profiles', 'automation', 'prune_autonomy_dangling_images.toml'),
+    ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
+
+
+def test_registry_includes_cleanup_host_runtime_residue_profile():
+    assert (
+        'scripts/maintenance/cleanup_host_runtime_residue.py',
+        'DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH',
+        '.config/tooling/automation/cleanup_host_runtime_residue.toml',
+        ('pkgdata', 'profiles', 'automation', 'cleanup_host_runtime_residue.toml'),
     ) in layered_defaults_policy.LAYERED_DEFAULTS_PROFILE_ROWS
 
 

@@ -163,4 +163,3 @@ Automation targets:
 | ------- | ---------- | ----------------------------------------- |
 | 0.2     | 2026-02-05 | Add market registry and FX/crypto regimes |
 | 0.1     | 2026-02-05 | Initial reference services baseline       |
-

@@ -21,13 +21,10 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_DISPATCH_NDJSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -35,17 +32,31 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_GENERATE_TEMPORAL_CAPACITY_REPORT_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/generate_temporal_capacity_report.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'generate_temporal_capacity_report.toml',
+)
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
 _DEFAULTS = SimpleNamespace(
-    temporal_report_path=AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
-    autonomy_report_path=AUTONOMY_RUNTIME_REPORT_JSON,
-    dispatch_path=AUTONOMY_TEMPORAL_DISPATCH_NDJSON,
-    process_inventory_path=AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON,
-    report_path=AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON,
-    max_dispatch_rows=500,
-    max_running_workflows=5,
-    max_submission_failure_rate=0.20,
-    require_process_inventory=False,
-    strict=True,
+    temporal_report_path=str(_PROFILE['defaults']['temporal_report_path']),
+    autonomy_report_path=str(_PROFILE['defaults']['autonomy_report_path']),
+    dispatch_path=str(_PROFILE['defaults']['dispatch_path']),
+    process_inventory_path=str(_PROFILE['defaults']['process_inventory_path']),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_TEMPORAL_CAPACITY_REPORT_JSON),
+    max_dispatch_rows=int(_PROFILE['defaults']['max_dispatch_rows']),
+    max_running_workflows=int(_PROFILE['defaults']['max_running_workflows']),
+    max_submission_failure_rate=float(_PROFILE['defaults']['max_submission_failure_rate']),
+    require_process_inventory=bool(_PROFILE['defaults']['require_process_inventory']),
+    strict=bool(_PROFILE['defaults']['strict']),
 )
 
 # ============================================================================

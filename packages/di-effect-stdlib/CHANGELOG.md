@@ -15,4 +15,3 @@ All notable changes to `di-effect-stdlib` will be documented in this file.
 ### Fixed
 
 - N/A
-

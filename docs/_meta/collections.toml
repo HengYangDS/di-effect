@@ -83,5 +83,5 @@ description = "DocOS design, operating model, and adoption"
 entries = [
   "docs/guides/reference/documentation-operating-model.md",
   "docs/guides/reference/documentation-system-adoption.md",
-  "docs/operations/blueprint/03-docos-design.md",
+  "docs/operations/blueprint/bp-003-docos-design.md",
 ]

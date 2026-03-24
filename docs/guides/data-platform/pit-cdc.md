@@ -2143,5 +2143,3 @@ Notes:
 
 - Bound the window to `min_ts..max_ts` to avoid full rewrites.
 - If deletes are present, ensure tombstones are rebuilt correctly.
-
-

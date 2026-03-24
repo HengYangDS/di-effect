@@ -270,4 +270,3 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 1. Run `python -m scripts.run.run_doc_checks`.
 1. Fix any SSOT-specific warnings from `check_doc_format`.
 1. Keep links relative and avoid directory links.
-

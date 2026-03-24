@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from types import SimpleNamespace
 
 from scripts.maintenance import capture_runtime_process_inventory as module
@@ -62,3 +63,45 @@ def test_run_falls_back_to_tools_example_env_file(monkeypatch, tmp_path):
 
     assert code == 0
     assert captured == [example_env]
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'capture_runtime_process_inventory.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'compose_file = "tools/autonomy/docker-compose.custom.yml"',
+                'env_file = ".config/env/tools/.env.custom.local"',
+                'project_name = "di-effect-autonomy-custom"',
+                'services = "runtime-custom,gate-ci"',
+                'report_path = "var/artifacts/autonomy/custom/runtime_process_inventory.json"',
+                'docker_timeout_seconds = 45',
+                'max_processes_per_service = 99',
+                'require_running = false',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv(
+        'DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH', str(profile_path)
+    )
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.compose_file == 'tools/autonomy/docker-compose.custom.yml'  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == '.config/env/tools/.env.custom.local'  # noqa: SLF001
+        assert reloaded._DEFAULTS.project_name == 'di-effect-autonomy-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.services == 'runtime-custom,gate-ci'  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom/runtime_process_inventory.json'
+        )
+        assert reloaded._DEFAULTS.docker_timeout_seconds == 45  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_processes_per_service == 99  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_running is False  # noqa: SLF001
+    finally:
+        monkeypatch.delenv(
+            'DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH',
+            raising=False,
+        )
+        importlib.reload(reloaded)

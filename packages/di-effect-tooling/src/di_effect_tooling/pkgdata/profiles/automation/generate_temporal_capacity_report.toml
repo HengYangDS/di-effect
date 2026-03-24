@@ -1,0 +1,14 @@
+[defaults]
+# Input artifact paths
+temporal_report_path = "var/artifacts/autonomy/temporal_runtime_report.json"
+autonomy_report_path = "var/artifacts/autonomy/autonomy_runtime_report.json"
+dispatch_path = "var/artifacts/autonomy/temporal_dispatch.jsonl"
+process_inventory_path = "var/artifacts/autonomy/runtime_process_inventory.json"
+
+# Output and thresholds
+report_path = "var/artifacts/autonomy/temporal_capacity_report.json"
+max_dispatch_rows = 500
+max_running_workflows = 5
+max_submission_failure_rate = 0.20
+require_process_inventory = false
+strict = true

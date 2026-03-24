@@ -71,6 +71,7 @@ def _validate_domain_spec(path: str, text: str) -> List[str]:
     has_scenario = bool(re.search(r'^####\s+Scenario:', text, flags=re.MULTILINE))
     if not has_requirement:
         issues.append(f'{path}: no ### Requirement: entries found.')
+    issues.extend(_requirement_issues(path, text))
     if not has_scenario:
         issues.append(f'{path}: no #### Scenario: entries found.')
     return issues
@@ -95,7 +96,35 @@ def _validate_delta_spec(path: str, text: str) -> List[str]:
         return [
             f'{path}: delta spec should contain ## ADDED/MODIFIED/REMOVED Requirements sections.'
         ]
-    return []
+    return _requirement_issues(path, text)
+
+
+def _requirement_issues(path: str, text: str) -> List[str]:
+    """Return issues for requirement text that lacks MUST/SHALL language."""
+    issues: List[str] = []
+    requirement_pattern = re.compile(
+        r'^###\s+Requirement:\s+.+?$'  # heading
+        r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    for match in requirement_pattern.finditer(text):
+        body = match.group('body')
+        requirement_text = ''
+        for raw_line in body.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith('#### '):
+                continue
+            requirement_text = line
+            break
+        if not requirement_text:
+            issues.append(f'{path}: requirement is missing descriptive text after the heading.')
+            continue
+        if 'MUST' not in requirement_text and 'SHALL' not in requirement_text:
+            issues.append(
+                f'{path}: requirement text must contain MUST or SHALL '
+                f'(found: {requirement_text!r}).'
+            )
+    return issues
 
 
 def _layout_issue(path: str) -> Optional[str]:

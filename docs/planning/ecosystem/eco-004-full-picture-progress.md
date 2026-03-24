@@ -325,4 +325,3 @@ Path (single runtime truth throughout):
 | 0.4     | 2026-02-06 | Add policy gate evidence after doc count refresh                                                  |
 | 0.3     | 2026-02-06 | Add integration + data platform example evidence                                                  |
 | 0.1     | 2026-02-03 | Add full-picture map + progress ledger                                                            |
-

@@ -1,12 +1,10 @@
 # Proposal: Fix run_policy doc naming scope
 
-## Intent
+## Why
 
 Align `run_policy` SSOT doc naming behavior with SSOT-02 by validating under `docs/ssot` instead of scanning `docs/` globally.
 
----
-
-## Scope
+## What Changes
 
 In scope:
 
@@ -19,8 +17,15 @@ Out of scope:
 - Renaming non-SSOT legacy documents.
 - Any cadence or recurring task workflow updates.
 
----
+## Impact
 
-## Approach
+- Affected specs:
+  - `openspec/specs/governance/spec.md`
+- Affected code/tests:
+  - `scripts/run/run_policy.py`
+- Validation:
+  - Keep the targeted checks for this change green before archive.
+
+## Design Notes
 
 Use a minimal command-construction patch in policy step wiring so the existing `check_doc_naming` rule stays unchanged while execution root is fixed to SSOT.

@@ -66,7 +66,7 @@ Final alignment to the official OpenSpec layout:
 | `openspec/decisions/archive/000x-*.md`      | `docs/dec/DEC-0x-*.md`       | completed |
 | `specs/active/000x-*.md` (legacy numbered)  | `openspec/specs/<domain>/spec.md`    | completed |
 | `specs/active/` (flat numbered)             | `openspec/specs/<domain>/spec.md`    | completed |
-| `openspec/changes/*.md` (flat files) | `openspec/changes/archive/2026-03/`  | completed |
+| `openspec/changes/*.md` (flat files) | `openspec/changes/archive/<date-slug>/`  | completed |
 
 Batch-3 completed actions:
 
@@ -114,6 +114,6 @@ Rollback rule:
 
 ## Related Documents
 
-- [Archive: Information Architecture Canonicalization Plan](../00/archive/13-information-architecture-canonicalization-plan.md)
-- [Archive: Enterprise Agentic Master Execution Plan](../00/archive/07-enterprise-agentic-master-execution-plan.md)
+- [Archive: Information Architecture Canonicalization Plan](../ecosystem/archive/information-architecture-canonicalization-plan.md)
+- [Archive: Enterprise Agentic Master Execution Plan](../ecosystem/archive/enterprise-agentic-master-execution-plan.md)
 - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)

@@ -15,4 +15,3 @@ All notable changes to `di-effect-data` will be documented in this file.
 ### Fixed
 
 - N/A
-

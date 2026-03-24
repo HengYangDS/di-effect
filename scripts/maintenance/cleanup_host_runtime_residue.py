@@ -23,6 +23,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from scripts.maintenance import manage_autonomy_service
 
@@ -31,12 +32,30 @@ from scripts.maintenance import manage_autonomy_service
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/cleanup_host_runtime_residue.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'cleanup_host_runtime_residue.toml',
+)
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
 _DEFAULTS = SimpleNamespace(
-    apply=False,
-    strict=True,
-    max_heartbeat_age_seconds=300,
-    force=True,
-    report_path=AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON,
+    apply=bool(_PROFILE['defaults']['apply']),
+    strict=bool(_PROFILE['defaults']['strict']),
+    max_heartbeat_age_seconds=int(_PROFILE['defaults']['max_heartbeat_age_seconds']),
+    force=bool(_PROFILE['defaults']['force']),
+    report_path=str(
+        _PROFILE['defaults']['report_path'] or AUTONOMY_HOST_RUNTIME_RESIDUE_CLEANUP_JSON
+    ),
 )
 
 # ============================================================================

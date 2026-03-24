@@ -1,7 +1,7 @@
 # Spec Workflow (OpenSpec)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-03-24
 - **Decision**: `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
@@ -69,10 +69,10 @@ context: |
 
 rules:
   proposal:
-    - Lead with intent and scope before technical detail.
+    - Lead with why and what changes before deep technical detail.
     - Identify affected domain specs under openspec/specs/.
   specs:
-    - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
+    - Use Requirements/Scenarios format (MUST/SHALL + GIVEN/WHEN/THEN).
   design:
     - Required for cross-package, cross-control-plane, or runtime-contract changes.
   tasks:
@@ -202,9 +202,9 @@ Each change lives in its own folder under `openspec/changes/<change-name>/`:
 | Artifact | File | Purpose | Required |
 | --- | --- | --- | --- |
 | Metadata | `.openspec.yaml` | Schema and created date | Yes |
-| Proposal | `proposal.md` | Why and what — intent, scope, approach | Yes |
+| Proposal | `proposal.md` | Why, what changes, and impact | Yes |
 | Tasks | `tasks.md` | Implementation checklist with checkboxes | Yes |
-| Delta Specs | `specs/**/*.md` | What's changing — ADDED/MODIFIED/REMOVED | Recommended |
+| Delta Specs | `specs/**/*.md` | What's changing — ADDED/MODIFIED/REMOVED | Required for valid active changes |
 | Design | `design.md` | How — technical approach and architecture | Conditional |
 
 Artifact dependency graph (from the `spec-driven` schema):
@@ -248,7 +248,7 @@ High-level description of the domain.
 ## Requirements
 
 ### Requirement: <Name>
-The system MUST/SHALL/SHOULD <behavior>.
+The system MUST/SHALL <behavior>.
 
 #### Scenario: <Name>
 - GIVEN <precondition>
@@ -306,20 +306,27 @@ Most changes should stay in Lite mode.
 | Check | What it validates |
 | --- | --- |
 | `check_spec_deltas` | Code changes include spec artifacts; domain spec format; delta spec format; change folder has proposal.md |
-| `check_openspec_change_completeness` | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md`; advisory warning for missing `design.md` |
+| `check_openspec_change_completeness` | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<domain>/spec.md`; advisory warning for missing `design.md` |
 | `openspec validate <slug>` | Official CLI validation of artifact completeness against schema |
 
 ### Validation Rules
 
 - Domain specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
   `#### Scenario:` sections.
-- Change folders must have `.openspec.yaml`, `proposal.md`, and `tasks.md`.
+- Requirement text must use `MUST` or `SHALL`; `SHOULD` is too weak for the strict
+  OpenSpec validator used in this repository.
+- Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, and at least one delta spec under `specs/<domain>/spec.md`.
 - `design.md` is required for architecture-affecting, cross-boundary, control-plane,
   or runtime-contract changes.
 - Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
-- `tasks.md` items use checkbox format (`- [ ]` / `- [x]`).
+- `tasks.md` items use checkbox format (`- [ ]` / `- [x]`); `openspec list` reads the checkboxes,
+  while any `## Status` block is advisory only.
+- If proposal/spec/design scaffolding is already complete, represent that progress with checked
+  `Change Preparation` items instead of relying only on the status summary.
 - A change stays active at `openspec/changes/<slug>/` until `openspec archive <slug>` runs;
   do not represent status by adding custom `active/` or `archive/` subfolders.
+- `openspec/specs/` is the accepted source-of-truth surface; do not create `active/` or `archive/`
+  subfolders under `openspec/specs/`.
 
 ### System Boundary Alignment
 
@@ -341,7 +348,7 @@ work-tracking or runtime responsibilities.
 - Project config: `openspec/config.yaml`.
 - Domain specs: `openspec/specs/<domain>/spec.md` (one per domain).
 - Active changes: `openspec/changes/<slug>/` (folder per change).
-- Archived changes: `openspec/changes/archive/<date-slug>/` (preserves full context).
+- Archived changes: `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are transitional residue and must be cleaned out.
 - Custom schemas: `openspec/schemas/<name>/` (if needed).
 - Decisions: `docs/adr/` (not in `openspec/`).
 

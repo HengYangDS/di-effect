@@ -23,24 +23,44 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
+from scripts.maintenance import manage_temporal_runtime
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_RUN_TEMPORAL_GOVERNANCE_CYCLE_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/run_temporal_governance_cycle.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'run_temporal_governance_cycle.toml',
+)
 _AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 _AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
+_TEMPORAL_RUNTIME_REPORT_PATH = str(manage_temporal_runtime._DEFAULTS.report_path)
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
 _DEFAULTS = SimpleNamespace(
-    profile='unattended',
-    fail_fast=True,
-    report_path=AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON,
+    profile=str(_PROFILE['defaults']['profile']),
+    fail_fast=bool(_PROFILE['defaults']['fail_fast']),
+    report_path=str(
+        _PROFILE['defaults']['report_path'] or AUTONOMY_TEMPORAL_GOVERNANCE_CYCLE_REPORT_JSON
+    ),
 )
 
 # ============================================================================
@@ -218,7 +238,7 @@ def _stage_commands(*, profile: str) -> List[Dict[str, object]]:
                 '--max-dispatch-rows',
                 '500',
                 '--report-path',
-                AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON,
+                _TEMPORAL_RUNTIME_REPORT_PATH,
             ],
         },
         {

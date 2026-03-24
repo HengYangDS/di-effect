@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import sqlite3
 from datetime import datetime
 from datetime import timedelta
@@ -98,3 +99,40 @@ def test_maintain_db_supports_vacuum_true(tmp_path):
         vacuum=True,
     )
     assert int(result['deleted_rows']) == 1
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'maintain_autonomy_memory.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'autonomy_db_path = "var/tools/autonomy/memory/custom_autonomy.sqlite"',
+                'learning_db_path = "var/tools/autonomy/memory/custom_learning.sqlite"',
+                'autonomy_retention_days = 14',
+                'learning_retention_days = 21',
+                'vacuum = false',
+                'report_path = "var/artifacts/autonomy/custom_memory_maintenance_report.json"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(memory_maintenance)
+    try:
+        assert reloaded._DEFAULTS.autonomy_db_path == (  # noqa: SLF001
+            'var/tools/autonomy/memory/custom_autonomy.sqlite'
+        )
+        assert reloaded._DEFAULTS.learning_db_path == (  # noqa: SLF001
+            'var/tools/autonomy/memory/custom_learning.sqlite'
+        )
+        assert reloaded._DEFAULTS.autonomy_retention_days == 14  # noqa: SLF001
+        assert reloaded._DEFAULTS.learning_retention_days == 21  # noqa: SLF001
+        assert reloaded._DEFAULTS.vacuum is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom_memory_maintenance_report.json'
+        )
+    finally:
+        monkeypatch.delenv('DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from types import SimpleNamespace
 
 import pytest
@@ -89,3 +90,33 @@ def test_run_prune_dispatches_to_prune_handler(monkeypatch) -> None:
         'project_name': 'demo',
         'fail_on_error': True,
     }
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'prune_autonomy_dangling_images.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'mode = "list"',
+                'project_name = "di-effect-autonomy-custom"',
+                'runtime_image = "di-effect-autonomy-gate:custom"',
+                'fail_on_error = true',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.mode == 'list'  # noqa: SLF001
+        assert reloaded._DEFAULTS.project_name == 'di-effect-autonomy-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime_image == 'di-effect-autonomy-gate:custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.fail_on_error is True  # noqa: SLF001
+    finally:
+        monkeypatch.delenv(
+            'DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH',
+            raising=False,
+        )
+        importlib.reload(reloaded)

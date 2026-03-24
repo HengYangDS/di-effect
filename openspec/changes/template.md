@@ -10,7 +10,7 @@ openspec/changes/<slug>/
 ├── proposal.md           # Why and what (required)
 ├── tasks.md              # Implementation checklist (required)
 ├── design.md             # How — technical approach (required for cross-boundary changes)
-└── specs/                # Delta specs (recommended)
+└── specs/                # Delta specs (required for valid active changes)
     └── <domain>/
         └── spec.md       # ADDED / MODIFIED / REMOVED requirements
 ```
@@ -20,16 +20,18 @@ openspec/changes/<slug>/
 Every active change folder **must** contain at least:
 
 1. `.openspec.yaml` — change metadata (schema, created date)
-2. `proposal.md` — intent, scope, approach
+2. `proposal.md` — why, what changes, and impact
 3. `tasks.md` — implementation checklist with checkboxes
+4. `specs/<domain>/spec.md` — at least one delta spec with requirement/scenario coverage
 
 Additionally, `design.md` is **required** when the change involves:
 - Architecture or cross-package boundary changes
 - Control-plane or Agent protocol changes
 - New machine-doc schemas or stable-path changes
 
-Delta specs under `specs/<domain>/spec.md` are **recommended** when domain
-requirements are affected.
+Delta specs under `specs/<domain>/spec.md` are required for repo-local active
+changes because `openspec validate <slug>` and the local completeness gate both
+expect at least one delta.
 
 The `check_openspec_change_completeness` gate enforces these rules.
 
@@ -90,22 +92,37 @@ See `openspec/config.yaml` for current settings.
 ```markdown
 # Proposal: <Title>
 
-## Intent
+## Why
 <Why this change is needed>
 
-## Scope
+## What Changes
 In scope:
 - <item>
 
 Out of scope:
 - <item>
 
-## Approach
-<High-level technical approach>
+## Impact
+- Affected specs:
+  - `openspec/specs/<domain>/spec.md`
+- Affected code/tests:
+  - <path>
+- Risks or migrations:
+  - <item>
 
-## Affected Specs
-- `openspec/specs/<domain>/spec.md`
+## Design Notes
+<High-level technical approach>
 ```
+
+## tasks.md Pattern
+
+The status block is for humans. The checkbox list is the machine-readable progress
+surface used by `openspec list`.
+
+- Add a short `## Status` summary.
+- Keep implementation work as checkbox items.
+- If proposal/spec/design scaffolding is already complete, record that in a leading
+  checked `Change Preparation` section instead of leaving CLI progress at `0/x`.
 
 ## Delta Spec Template
 

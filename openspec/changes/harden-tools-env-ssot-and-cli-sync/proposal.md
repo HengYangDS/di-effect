@@ -1,14 +1,12 @@
 # Proposal: Harden tools env SSOT and CLI sync boundaries
 
-## Intent
+## Why
 
 Reduce collaboration drift by centralizing tracked tool defaults in SSOT-backed env sources, aligning
 CLI surfaces with the repo-standard framework, and narrowing CLI inventory sync to its generated
 boundary.
 
----
-
-## Scope
+## What Changes
 
 In scope:
 
@@ -27,9 +25,17 @@ Out of scope:
 - Introducing tracked local secrets, usernames, or machine-specific paths.
 - Renaming existing public CLI commands.
 
----
+## Impact
 
-## Approach
+- Affected specs:
+  - `openspec/specs/governance/spec.md`
+- Affected code/tests:
+  - `scripts/`
+  - `tools/`
+- Validation:
+  - Keep the targeted checks for this change green before archive.
+
+## Design Notes
 
 Use canonical env/default mappings as the single tracked source of truth for tool defaults, keep
 local-only values in `.local` overlays, and treat generated CLI artifacts as boundary-scoped

@@ -2,30 +2,26 @@
 """Check for orphan markdown files not registered in the DocOS registry.
 
 Scans all ``.md`` files under specified documentation zones and verifies that
-each file has a corresponding entry in the registry TOML.  Files that exist on
+each file has a corresponding entry in the registry TOML. Files that exist on
 disk but are absent from the registry are reported as orphans.
 
 Exit codes:
-    0 – no orphans found
-    1 – at least one orphan detected
+    0 - no orphans found
+    1 - at least one orphan detected
 """
+
 # ============================================================================
 # Imports
 # ============================================================================
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
 
-try:
-    import tomllib  # Python 3.11+
-except ModuleNotFoundError:  # pragma: no cover
-    import tomli as tomllib  # type: ignore[no-redef]
-
+from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -66,12 +62,24 @@ app = typer.Typer(
     add_completion=False,
 )
 
+REGISTRY_OPTION = typer.Option(
+    DEFAULT_REGISTRY,
+    '--registry',
+    help='Path to registry TOML.',
+)
+
+ZONES_OPTION = typer.Option(
+    None,
+    '--zones',
+    help='Documentation zones to scan.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
-    registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Path to registry TOML.'),
-    zones: Optional[List[str]] = typer.Option(None, '--zones', help='Documentation zones to scan.'),
+    registry: str = REGISTRY_OPTION,
+    zones: Optional[List[str]] = ZONES_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -90,32 +98,31 @@ def run(
 
 
 # ============================================================================
-# Core logic
+# Helpers
 # ============================================================================
 
 
-def load_registry_paths(registry_path: Path) -> Set[str]:
+def _load_registry_paths(registry_path: Path) -> Set[str]:
     """Load registered document paths from the registry TOML."""
     if not registry_path.is_file():
         return set()
-    with open(registry_path, 'rb') as fh:
-        data = tomllib.load(fh)
+    data = load_toml_file(str(registry_path))
     docs_root = _registry_docs_root(registry_path)
     paths: Set[str] = set()
     for entry in iter_registry_documents(data):
-        p = entry.get('path', '')
-        if p:
-            paths.add((docs_root / str(p).replace('\\', '/')).as_posix())
+        path_text = entry.get('path', '')
+        if path_text:
+            paths.add((docs_root / str(path_text).replace('\\', '/')).as_posix())
     return paths
 
 
-def find_orphans(
+def _find_orphans(
     zones: Tuple[str, ...],
     registered: Set[str],
     exempt_prefixes: Tuple[str, ...] = EXEMPT_PREFIXES,
     exempt_names: Tuple[str, ...] = EXEMPT_NAMES,
 ) -> List[str]:
-    """Return list of markdown file paths that are not in *registered*."""
+    """Return markdown file paths that are not in ``registered``."""
     orphans: List[str] = []
     for zone in zones:
         zone_path = Path(zone)
@@ -125,16 +132,11 @@ def find_orphans(
             rel = md.as_posix()
             if md.name in exempt_names:
                 continue
-            if any(rel.startswith(pfx) for pfx in exempt_prefixes):
+            if any(rel.startswith(prefix) for prefix in exempt_prefixes):
                 continue
             if rel not in registered:
                 orphans.append(rel)
     return orphans
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -144,17 +146,17 @@ def _run(args: SimpleNamespace) -> int:
         emit_line(f'WARNING: registry not found at {registry_path}, skipping check')
         return 0
 
-    registered = load_registry_paths(registry_path)
+    registered = _load_registry_paths(registry_path)
     zones = tuple(args.zones) if args.zones else DEFAULT_ZONES
-    orphans = find_orphans(zones, registered)
+    orphans = _find_orphans(zones, registered)
 
     if not orphans:
         emit_line(f'OK: all markdown files are registered ({len(registered)} entries)')
         return 0
 
     emit_line(f'FAIL: {len(orphans)} orphan file(s) not in registry:')
-    for o in orphans[:50]:
-        emit_line(f'  {o}')
+    for orphan in orphans[:50]:
+        emit_line(f'  {orphan}')
     if len(orphans) > 50:
         emit_line(f'  ... and {len(orphans) - 50} more')
     return 1
@@ -166,6 +168,11 @@ def _registry_docs_root(registry_path: Path) -> Path:
     if parent.name == '_meta':
         return parent.parent
     return parent
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main(argv: Optional[List[str]] = None) -> int:

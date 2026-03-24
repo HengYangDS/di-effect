@@ -16,16 +16,17 @@ Each change is a folder, **not a flat file**:
 ```
 openspec/changes/<slug>/
 ├── .openspec.yaml        # Change metadata — schema and created date (required)
-├── proposal.md           # Intent, scope, approach (required)
+├── proposal.md           # Why, what changes, impact (required)
 ├── tasks.md              # Implementation checklist (required)
 ├── design.md             # Technical decisions (required for cross-boundary changes)
-└── specs/<domain>/spec.md  # Delta specs (recommended)
+└── specs/<domain>/spec.md  # Delta specs (required for valid active changes)
 ```
 
 See `template.md` for detailed artifact templates and completeness requirements.
 
 The `check_openspec_change_completeness` gate enforces that every active change
-folder contains at least `.openspec.yaml`, `proposal.md`, and `tasks.md`.
+folder contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one
+delta spec under `specs/<domain>/spec.md`.
 
 ## Configuration
 
@@ -71,9 +72,16 @@ openspec archive <slug>         # Archive completed change
 
 - **Active changes** live directly under `openspec/changes/`.
 - **Archived changes** move to `openspec/changes/archive/<date-slug>/` on completion.
+- **Accepted domain specs** stay under `openspec/specs/<domain>/spec.md`; do **not** add
+  status-based layers such as `active/` or `archive/` beneath `openspec/specs/`.
 - Do **not** create a nested `active/` directory inside `openspec/changes/`; the parent
   directory is already the active surface.
-- Update `tasks.md` checkboxes as implementation progresses; status lives in the change folder.
+- Update `tasks.md` checkboxes as implementation progresses; `openspec list` reads checkbox state,
+  not the human-readable status block.
+- Keep a small completed `Change Preparation` section when proposal/spec/design scaffolding is
+  already in place so CLI progress matches the real change state.
+- Keep a human-readable status block in the change-local `tasks.md` so the current state is visible
+  without external trackers.
 - A change remains active until `openspec archive <slug>` runs; do **not** invent extra status
   folders to represent “non-active” work.
 

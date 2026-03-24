@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 from types import SimpleNamespace
 
@@ -80,3 +81,44 @@ def test_run_diff_validation_handles_no_steps(monkeypatch, tmp_path):
     )
     code = diff_validation._run(args)  # noqa: SLF001
     assert code == 0
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'run_diff_validation.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'run_policy = false',
+                'run_tests = true',
+                'tests_fast = false',
+                'tests_workers = 6',
+                'tests_fallback = "unit"',
+                'tests_working_tree_scope = false',
+                'tests_changed_files_manifest = "var/artifacts/autonomy/custom/changed.txt"',
+                'changed_only = false',
+                'report_path = "var/artifacts/autonomy/custom/diff_validation_report.json"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(diff_validation)
+    try:
+        assert reloaded._DEFAULTS.run_policy is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.run_tests is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.tests_fast is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.tests_workers == 6  # noqa: SLF001
+        assert reloaded._DEFAULTS.tests_fallback == 'unit'  # noqa: SLF001
+        assert reloaded._DEFAULTS.tests_working_tree_scope is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.tests_changed_files_manifest == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom/changed.txt'
+        )
+        assert reloaded._DEFAULTS.changed_only is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom/diff_validation_report.json'
+        )
+    finally:
+        monkeypatch.delenv('DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

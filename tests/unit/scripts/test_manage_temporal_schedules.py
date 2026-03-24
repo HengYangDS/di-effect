@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -212,3 +213,70 @@ def test_schedule_spec_embeds_temporal_contract():
     assert int(contract.get('task_timeout_seconds', 0)) > 0
     retry = dict(contract.get('retry') or {})
     assert int(retry.get('maximum_attempts', 0)) >= 1
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'manage_temporal_schedules.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'action = "doctor"',
+                'address = "localhost:8233"',
+                'namespace = ""',
+                'task_queue = "di-effect-custom"',
+                'workflow_name = ""',
+                'schedule_prefix = ""',
+                'temporal_jobs = ""',
+                'profile = "weekly"',
+                'cycle_stage = "architect"',
+                'verify_mode = "full"',
+                'cycle_executor_mode = "full"',
+                'cycle_dry_run = true',
+                'interval_minutes = 45',
+                'enable_learning = false',
+                'discovery_minutes = 240',
+                'learning_minutes = 300',
+                'execution_timeout_seconds = 2400',
+                'start_timeout_seconds = 15',
+                'overlap_policy = "buffer_one"',
+                'catchup_window_seconds = 120',
+                'report_path = ""',
+                'require_present = false',
+                'require_active = false',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.action == 'doctor'  # noqa: SLF001
+        assert reloaded._DEFAULTS.address == 'localhost:8233'  # noqa: SLF001
+        assert reloaded._DEFAULTS.namespace == 'di-effect'  # noqa: SLF001
+        assert reloaded._DEFAULTS.task_queue == 'di-effect-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.workflow_name == reloaded._DEFAULT_WORKFLOW_TEMPLATE  # noqa: SLF001
+        assert reloaded._DEFAULTS.schedule_prefix == reloaded.AUTONOMY_COMPOSE_PROJECT_NAME  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_jobs == ','.join(  # noqa: SLF001
+            reloaded.ENABLED_JOB_NAMES + reloaded.UNSUPPORTED_JOB_NAMES
+        )
+        assert reloaded._DEFAULTS.profile == 'weekly'  # noqa: SLF001
+        assert reloaded._DEFAULTS.cycle_stage == 'architect'  # noqa: SLF001
+        assert reloaded._DEFAULTS.verify_mode == 'full'  # noqa: SLF001
+        assert reloaded._DEFAULTS.cycle_executor_mode == 'full'  # noqa: SLF001
+        assert reloaded._DEFAULTS.cycle_dry_run is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.interval_minutes == 45  # noqa: SLF001
+        assert reloaded._DEFAULTS.enable_learning is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.discovery_minutes == 240  # noqa: SLF001
+        assert reloaded._DEFAULTS.learning_minutes == 300  # noqa: SLF001
+        assert reloaded._DEFAULTS.execution_timeout_seconds == 2400  # noqa: SLF001
+        assert reloaded._DEFAULTS.start_timeout_seconds == 15  # noqa: SLF001
+        assert reloaded._DEFAULTS.overlap_policy == 'buffer_one'  # noqa: SLF001
+        assert reloaded._DEFAULTS.catchup_window_seconds == 120  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == reloaded.AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_present is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_active is False  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

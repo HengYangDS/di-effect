@@ -372,4 +372,3 @@ IR-first adapters are gated by parity tests and audit envelope validation.
 - [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../../planning/ir/ir-001-execution-plan.md)
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
-

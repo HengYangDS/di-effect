@@ -137,4 +137,3 @@ Canonical references:
 - Keep reference scenario framing aligned with 00_04 and README.md#data-platform---overview.
 - Keep policy registry and Policy DSL - Metadata Keys aligned; validate with SSOT-11 in
   [Runbook Registry](../reference/runbook-registry.md).
-

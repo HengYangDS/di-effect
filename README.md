@@ -138,7 +138,7 @@ See [docs/QUICKSTART.md](docs/QUICKSTART.md) for more examples.
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
 
-See `docs/planning/00/01-ecosystem-plan.md` for planned extension packages.
+See `docs/planning/ecosystem/eco-001-ecosystem-plan.md` for planned extension packages.
 
 ---
 
@@ -250,4 +250,4 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - See `examples/README.md` for a minimal pipeline-to-orchestration adapter flow.
 
-See `docs/planning/00/01-ecosystem-plan.md` for the ecosystem plan.
+See `docs/planning/ecosystem/eco-001-ecosystem-plan.md` for the ecosystem plan.

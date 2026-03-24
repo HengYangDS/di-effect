@@ -63,11 +63,11 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 
 ## Companion Documents
 
-- [Archive: Enterprise Agentic Full Picture Blueprint](../00/archive/04-enterprise-agentic-full-picture-blueprint.md)
+- [Archive: Enterprise Agentic Full Picture Blueprint](../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)
 - [Toolchain Integration and Replacement Matrix](co-004-toolchain-integration-and-replacement-matrix.md)
 - [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
 - [Provider Readiness Boundary Productionization Plan](co-007-provider-readiness-boundary-productionization-plan.md)
-- [Archive: Authority Lock GitLab Single-Master Plan](../00/archive/10-authority-lock-gitlab-single-master-plan.md)
+- [Archive: Authority Lock GitLab Single-Master Plan](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)
 - [Provider-Authority Acceptance Gate Catalog](co-008-provider-authority-acceptance-gate-catalog.md)
 - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
 - [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)

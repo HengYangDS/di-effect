@@ -208,9 +208,9 @@ Evidence paths must remain under repository-controlled directories.
 ## References
 
 - [Enterprise Agentic Master Execution Plan](07-enterprise-agentic-master-execution-plan.md)
-- [Agentic Toolchain Runtime Stack](../../02/08-agentic-toolchain-runtime-stack.md)
+- [Agentic Toolchain Runtime Stack](../../cutover/co-006-agentic-toolchain-runtime-stack.md)
 - [Authority Lock GitLab Single-Master Plan](10-authority-lock-gitlab-single-master-plan.md)
-- [Cutover Stage Orchestration Protocol](../../02/12-cutover-stage-orchestration-protocol.md)
+- [Cutover Stage Orchestration Protocol](../../cutover/co-009-cutover-stage-orchestration-protocol.md)
 
 ---
 

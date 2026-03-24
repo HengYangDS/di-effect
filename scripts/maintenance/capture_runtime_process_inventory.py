@@ -27,6 +27,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
@@ -37,15 +38,41 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_REQUIRED_SERVICE
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_PROFILE_ENV = 'DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH'
+_PROFILE_DEFAULT_REL = Path('.config/tooling/automation/capture_runtime_process_inventory.toml')
+_PROFILE_PKGDATA_REL = (
+    'pkgdata',
+    'profiles',
+    'automation',
+    'capture_runtime_process_inventory.toml',
+)
+
+_PROFILE = load_toml_pkgdata_profile_strict(
+    package='di_effect_tooling',
+    pkgdata_rel=_PROFILE_PKGDATA_REL,
+    default_rel=_PROFILE_DEFAULT_REL,
+    env_key=_PROFILE_ENV,
+)
+
+
+def _optional_profile_text(value: object) -> Optional[str]:
+    """Normalize one profile string field to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
 _DEFAULTS = SimpleNamespace(
-    compose_file=AUTONOMY_COMPOSE_REL,
-    env_file=TOOLS_ENV_LOCAL_REL,
-    project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
-    services=','.join(AUTONOMY_REQUIRED_SERVICES),
-    report_path=AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON,
-    docker_timeout_seconds=30,
-    max_processes_per_service=200,
-    require_running=True,
+    compose_file=_optional_profile_text(_PROFILE['defaults']['compose_file'])
+    or AUTONOMY_COMPOSE_REL,
+    env_file=_optional_profile_text(_PROFILE['defaults']['env_file']) or TOOLS_ENV_LOCAL_REL,
+    project_name=_optional_profile_text(_PROFILE['defaults']['project_name'])
+    or AUTONOMY_COMPOSE_PROJECT_NAME,
+    services=_optional_profile_text(_PROFILE['defaults']['services'])
+    or ','.join(AUTONOMY_REQUIRED_SERVICES),
+    report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_RUNTIME_PROCESS_INVENTORY_JSON),
+    docker_timeout_seconds=int(_PROFILE['defaults']['docker_timeout_seconds']),
+    max_processes_per_service=int(_PROFILE['defaults']['max_processes_per_service']),
+    require_running=bool(_PROFILE['defaults']['require_running']),
 )
 
 # ============================================================================

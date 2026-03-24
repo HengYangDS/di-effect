@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -190,6 +191,19 @@ def test_resolve_required_services_always_includes_gate_set() -> None:
     assert 'gate-security' in services
 
 
+def test_resolve_required_services_uses_primary_service_ssot_when_raw_missing() -> None:
+    services = module._resolve_required_services(  # noqa: SLF001
+        primary_service='custom-runtime',
+        raw='',
+    )
+    assert services[0] == 'custom-runtime'
+    assert 'runtime' not in services
+    assert 'gate-dev' in services
+    assert 'gate-ci' in services
+    assert 'gate-docs' in services
+    assert 'gate-security' in services
+
+
 def test_dispatch_docker_doctor_fails_when_required_gate_not_running(
     monkeypatch, tmp_path: Path
 ) -> None:
@@ -368,3 +382,64 @@ def test_dispatch_docker_recover_fails_when_runtime_exec_not_ready(
     )
     assert payload['exit_code'] == 1
     assert payload['issues'] == ['docker_recover_runtime_exec_not_ready']
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'manage_autonomy_runtime.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'action = "doctor"',
+                'runtime = "docker"',
+                'compose_file = "tools/autonomy/docker-compose.custom.yml"',
+                'env_file = ".config/env/tools/.env.custom.local"',
+                'project_name = "di-effect-autonomy-custom"',
+                'service_name = "runtime-custom"',
+                'required_services = "runtime-custom,gate-ci"',
+                'report_path = "var/artifacts/autonomy/custom/runtime_report.json"',
+                'state_path = "var/tools/autonomy/custom/runtime_state.json"',
+                'max_heartbeat_age_seconds = 120',
+                'require_running = true',
+                'require_healthy = true',
+                'require_orphan_free = false',
+                'require_ci_emulation = false',
+                'require_startup = false',
+                'strict_audit = true',
+                'cleanup_mcp = true',
+                'force = false',
+                'exclusive = false',
+                'build = true',
+                'docker_timeout_seconds = 90',
+                'scheduler_args = "--profile weekly"',
+                'python_executable = "python-custom"',
+                'platform = "docker"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.action == 'doctor'  # noqa: SLF001
+        assert reloaded._DEFAULTS.runtime == 'docker'  # noqa: SLF001
+        assert reloaded._DEFAULTS.compose_file == 'tools/autonomy/docker-compose.custom.yml'  # noqa: SLF001
+        assert reloaded._DEFAULTS.env_file == '.config/env/tools/.env.custom.local'  # noqa: SLF001
+        assert reloaded._DEFAULTS.project_name == 'di-effect-autonomy-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.service_name == 'runtime-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.required_services == 'runtime-custom,gate-ci'  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_heartbeat_age_seconds == 120  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_running is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.require_orphan_free is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.cleanup_mcp is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.force is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.exclusive is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.build is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.docker_timeout_seconds == 90  # noqa: SLF001
+        assert reloaded._DEFAULTS.scheduler_args == '--profile weekly'  # noqa: SLF001
+        assert reloaded._DEFAULTS.python_executable == 'python-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.platform == 'docker'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

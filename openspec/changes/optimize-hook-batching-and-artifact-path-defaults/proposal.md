@@ -1,13 +1,11 @@
 # Proposal: Optimize hook batching and artifact path defaults
 
-## Intent
+## Why
 
 Reduce local hook latency without weakening coverage, and replace hard-coded artifact paths in
 autonomy/opportunity workflows with shared defaults plus an explicit policy gate.
 
----
-
-## Scope
+## What Changes
 
 In scope:
 
@@ -33,9 +31,24 @@ Out of scope:
 - Relaxing policy gates or skipping required spec deltas.
 - Reworking the Docker gate architecture itself.
 
----
+## Impact
 
-## Approach
+- Affected specs:
+  - `openspec/specs/quality/spec.md`
+- Affected code/tests:
+  - `scripts/run/run_mypy.py`
+  - `scripts/run/run_pydoclint.py`
+  - `scripts/run/run_ty.py`
+  - `scripts/run/target_batches.py`
+  - `scripts/checks/check_package_data_layout.py`
+  - `scripts/checks/check_config_layout.py`
+  - `scripts/checks/check_artifact_path_defaults.py`
+  - `scripts/run/run_policy.py`
+  - `var/artifacts/...`
+- Validation:
+  - Keep the targeted checks for this change green before archive.
+
+## Design Notes
 
 Introduce stable package-batch execution for type/doc hooks so pre-commit does not depend on
 pre-commit’s internal file chunking heuristics. In parallel, codify artifact-path defaults behind a

@@ -1,0 +1,15 @@
+[defaults]
+# Scope
+run_policy = true
+run_tests = true
+changed_only = true
+
+# Changed-tests behavior
+tests_fast = true
+tests_workers = 4
+tests_fallback = "none"
+tests_working_tree_scope = true
+tests_changed_files_manifest = ""
+
+# Artifacts
+report_path = "var/artifacts/autonomy/diff_validation_report.json"

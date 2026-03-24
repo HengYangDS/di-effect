@@ -15,4 +15,3 @@ All notable changes to `di-effect-text` will be documented in this file.
 ### Fixed
 
 - N/A
-

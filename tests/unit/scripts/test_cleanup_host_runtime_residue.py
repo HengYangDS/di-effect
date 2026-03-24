@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 from scripts.maintenance import cleanup_host_runtime_residue
 
 # ============================================================================
@@ -48,3 +50,34 @@ def test_has_residue_detects_legacy_files():
         'windows_scheduler_tasks': {'supported': False, 'query_exit_code': 0, 'detected': []},
     }
     assert cleanup_host_runtime_residue._has_residue(state)  # noqa: SLF001
+
+
+def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
+    profile_path = tmp_path / 'cleanup_host_runtime_residue.toml'
+    profile_path.write_text(
+        '\n'.join(
+            [
+                '[defaults]',
+                'apply = true',
+                'strict = false',
+                'max_heartbeat_age_seconds = 120',
+                'force = false',
+                'report_path = "var/artifacts/autonomy/custom/cleanup_runtime_residue.json"',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH', str(profile_path))
+    reloaded = importlib.reload(cleanup_host_runtime_residue)
+    try:
+        assert reloaded._DEFAULTS.apply is True  # noqa: SLF001
+        assert reloaded._DEFAULTS.strict is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.max_heartbeat_age_seconds == 120  # noqa: SLF001
+        assert reloaded._DEFAULTS.force is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.report_path == (  # noqa: SLF001
+            'var/artifacts/autonomy/custom/cleanup_runtime_residue.json'
+        )
+    finally:
+        monkeypatch.delenv('DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)

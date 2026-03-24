@@ -3680,5 +3680,3 @@ extract_step(
 | Version | Date       | Notes                            |
 | ------- | ---------- | -------------------------------- |
 | 0.1     | 2026-02-05 | Initial CSVOptions SSOT baseline |
-
-

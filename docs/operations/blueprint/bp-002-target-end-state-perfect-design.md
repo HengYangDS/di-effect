@@ -1,30 +1,30 @@
-# 终局完美设计（本地优先 + 可插拔 + 深度解耦）
+# Target End-State Perfect Design (Local-First + Pluggable + Deep Decoupling)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-17
+Last Updated: 2026-03-17
 
-## 终局定义（先给结论）
+## End-State Definition (Conclusion First)
 
-终局不是“换一个工具”，而是“稳定的可插拔系统”：
+The end state is not "replacing one tool" but rather "a stable pluggable system":
 
-1. 本地优先：开发、治理、验证、恢复都可在本地完整闭环。
-1. 单主控可切换：`As-Is` 默认 `GitLab`，`To-Be` 可切为 `YouTrack(local)`，且不改业务脚本。
-1. 能力复用优先：OpenSpec/DocOS 负责各自专长，不再重复造轮子。
-1. 运行时治理独立：Docker-first 负责关键执行边界，不与任务主控强绑定。
-1. 机会演进独立：发现、评分、同步、修复是通用流水线，不依赖 legacy control-plane 数据结构。
-1. 最终零残留：仓库内无 legacy control-plane、legacy task orchestrator、legacy parallel spec runner、legacy goal synthesis adapter 的活跃代码与活跃文档。
+1. Local-first: development, governance, verification, and recovery can all be completed locally in a closed loop.
+1. Switchable single master: `As-Is` defaults to `GitLab`; `To-Be` can switch to `YouTrack (local)` without modifying business scripts.
+1. Capability reuse first: OpenSpec/DocOS each handle their specialty; no more reinventing wheels.
+1. Runtime governance is independent: Docker-first handles critical execution boundaries without tight binding to the task master controller.
+1. Opportunity evolution is independent: discover, score, sync, and fix form a generic pipeline that does not depend on legacy control-plane data structures.
+1. Ultimate zero residuals: no active code or active documents for legacy control-plane, legacy task orchestrator, legacy parallel spec runner, or legacy goal synthesis adapter remain in the repository.
 
 ---
 
-## 终局架构（六平面）
+## End-State Architecture (Six Planes)
 
-## 1 控制面（Control Plane）
+## 1 Control Plane
 
-目标：把“任务生命周期”从具体平台解耦。
+Goal: decouple "task lifecycle" from specific platforms.
 
-统一端口（示意）：
+Unified port (schematic):
 
 ```text
 ControlPlanePort
@@ -35,148 +35,148 @@ ControlPlanePort
   - query_backlog()
 ```
 
-provider 插件：
+Provider plugins:
 
-1. `youtrack`（目标默认主控，本地部署优先）
-1. `gitlab`（当前默认主控，可切换为镜像/协作端）
+1. `youtrack` (target default master controller, local deployment preferred)
+1. `gitlab` (current default master controller, switchable to mirror/collaboration endpoint)
 
-硬规则：
+Hard rules:
 
-1. 任一时刻只允许一个 `master_provider`。
-1. 非 master provider 只允许 adapter/mirror 行为。
-1. 所有写操作走 `ControlPlanePort`，禁止脚本直连具体 API。
+1. Only one `master_provider` is allowed at any given time.
+1. Non-master providers are restricted to adapter/mirror behavior only.
+1. All write operations go through `ControlPlanePort`; scripts are forbidden from directly connecting to specific APIs.
 
-默认主控切换规则：
+Default master switch rules:
 
-1. 在迁移完成前，沿用仓库现状：`[defaults].provider = "gitlab"` 与 `single_master = "gitlab"`。
-1. 达到切换门禁后，才可把默认改为 `youtrack` 并将 `gitlab` 置为 adapter/mirror。
-1. 任何“默认主控”调整都必须通过配置发布，不允许在脚本里写死。
-
----
-
-## 2 规范与决策面（Spec Plane）
-
-目标：把“规范内容”与“工具实现”分层。
-
-1. `OpenSpec`：规范语义校验、结构化建模、CLI 自动化（含草案初始化）。
-1. `Repo-native drift gate`：规范-实现漂移检测与证据输出（仓库内门禁链路）。
-1. `openspec/{specs,changes,decisions}`：仓库内规范存储契约（本仓治理约定，不等于 OpenSpec 官方目录）。
-
-OpenSpec 官方目录与仓库目录的边界：
-
-1. OpenSpec 官方目录默认在 `openspec/` 下，包含 `openspec/specs/...` 与 `openspec/changes/...`（`proposal.md/design.md/tasks.md` 等）。
-1. 本仓当前 `openspec/{specs,changes,decisions}` 是 repo-local contract，不得把这套命名称为 OpenSpec 官方目录。
-1. “工具能力（OpenSpec CLI）”与“仓库治理目录（repo contract）”必须在文档和脚本中显式分层。
-
-硬规则：
-
-1. “OpenSpec 工具能力”与“仓库目录约定”必须显式分层描述。
-1. 目录规范校验优先复用 OpenSpec 能力；仓库自定义校验仅补差，不重复实现整套语义。
-
-调用路径规则（OpenSpec）：
-
-1. `CLI-first`：主自动化路径使用 OpenSpec CLI 与仓库标准检查脚本。
-1. `MCP-thin-bridge`：MCP/IDE 仅做桥接，不重新定义工具语义。
-1. `No semantic re-implementation`：仓库脚本只补仓库特定约束，不重写完整上游语义。
-
-IDE 交互边界：
-
-1. OpenSpec 与 repo-native drift gate 的可审计入口必须是 CLI 或仓库脚本。
-1. slash/MCP 仅是交互桥接层，不构成新的规范语义来源。
-1. 若 IDE 不支持 slash 工具，必须回退到 CLI 路径，禁止重造并行流程。
+1. Before migration is complete, follow the repository status quo: `[defaults].provider = "gitlab"` and `single_master = "gitlab"`.
+1. Only after the switch gate criteria are met can the default be changed to `youtrack` with `gitlab` set to adapter/mirror.
+1. Any "default master" adjustment must go through configuration release; hard-coding in scripts is forbidden.
 
 ---
 
-## 3 漂移治理面（Drift Plane）
+## 2 Spec & Decision Plane
 
-目标：把“规范-实现一致性”交给专门工具，减少脚本拼接。
+Goal: layer "specification content" separately from "tool implementation."
 
-1. `Repo-native drift gate` 负责 drift 检测和证据输出。
-1. 输出统一进入 `Opportunity Hub`（而不是直接写某个任务板格式）。
+1. `OpenSpec`: specification semantic validation, structured modeling, CLI automation (including draft initialization).
+1. `Repo-native drift gate`: specification-implementation drift detection and evidence output (in-repo gating pipeline).
+1. `openspec/{specs,changes,decisions}`: in-repo specification storage contract (local governance convention; not equivalent to the OpenSpec official directory).
 
----
+Boundary between OpenSpec official directory and repo directory:
 
-## 4 运行时治理面（Runtime Plane）
+1. The OpenSpec official directory defaults to under `openspec/`, containing `openspec/specs/...` and `openspec/changes/...` (`proposal.md/design.md/tasks.md`, etc.).
+1. This repository's current `openspec/{specs,changes,decisions}` is a repo-local contract; this naming must not be referred to as the OpenSpec official directory.
+1. "Tool capability (OpenSpec CLI)" and "repo governance directory (repo contract)" must be explicitly layered in documents and scripts.
 
-目标：保留 Docker-first 的确定性优势，但与任务系统解耦。
+Hard rules:
 
-1. 关键门禁和发布路径继续 Docker-first。
-1. 运行时健康、调度、恢复仍由 `manage_autonomy_*` 系列承担。
-1. 控制面切换（YouTrack/GitLab）不影响 Docker 边界规则。
+1. "OpenSpec tool capability" and "repo directory conventions" must be described with explicit layering.
+1. Directory specification validation should preferentially reuse OpenSpec capabilities; repo-custom validation only fills gaps rather than re-implementing the full semantic set.
 
-Host 与 Docker 的职责矩阵：
+Invocation path rules (OpenSpec):
 
-| 面                     | Host-native（允许）            | Docker-first（必须）        | 备注                                 |
-| ---------------------- | ------------------------------ | --------------------------- | ------------------------------------ |
-| 控制面 API 适配        | provider SDK 配置、连通性校验  | gate 级流水线执行与策略校验 | Host 侧可做开发联调，门禁仍走 Docker |
-| OpenSpec 作者流        | CLI 初始化、规范迭代、IDE 触发 | 发布前统一检查链            | 保证开发效率与发布确定性兼顾         |
-| 质量门禁与 CI 等价执行 | 仅限显式豁免                   | 默认强制                    | 以 `execution_boundary.toml` 为准    |
-| 文档治理（DocOS）      | 本地预览与增量修复             | 批次校验与发布检查          | 防止“本地过、流水线不过”             |
-| 机会演进流水线         | 本地探索与 dry-run             | 正式 apply 与证据留档       | 降低误写主控风险                     |
+1. `CLI-first`: the primary automation path uses the OpenSpec CLI and standard repo check scripts.
+1. `MCP-thin-bridge`: MCP/IDE serves only as a bridge; it does not redefine tool semantics.
+1. `No semantic re-implementation`: repo scripts only supplement repo-specific constraints and do not rewrite the full upstream semantics.
 
----
+IDE interaction boundary:
 
-## 5 文档治理面（Doc Governance Plane）
-
-目标：DocOS 成为单一文档控制面。
-
-1. `run_docos_rollout` / `generate_ssot_views` / `check_doc_*` 构成统一治理链。
-1. 文档必须有：权威级别、状态、来源、废弃策略、冲突裁决规则。
-1. 删除“平行叙事”文档，保留可执行和可验证的单一口径。
+1. The auditable entry point for OpenSpec and repo-native drift gate must be CLI or repo scripts.
+1. Slash/MCP is only an interaction bridge layer; it does not constitute a new specification semantic source.
+1. If the IDE does not support slash tools, it must fall back to the CLI path; creating parallel processes is forbidden.
 
 ---
 
-## 6 自动演进面（Opportunity & Evolution Plane）
+## 3 Drift Governance Plane
 
-目标：机会发现和任务落地从 legacy control-plane 解耦。
+Goal: hand "specification-implementation consistency" to dedicated tools; reduce script stitching.
 
-统一流水线：
-
-1. `collect`：采集事件、质量、漂移、运行时信号。
-1. `score`：统一评分模型。
-1. `select`：策略筛选（可追溯）。
-1. `sync`：通过 `ControlPlanePort` 写入主控系统。
-1. `verify`：执行后回写效果指标。
-
-关键点：
-
-1. 输入不再假定 `var/tools/agents/events.log` 是唯一真相。
-1. 输出不再调用 legacy control-plane task API，而是 provider-agnostic 的控制面端口。
+1. `Repo-native drift gate` handles drift detection and evidence output.
+1. Output enters the `Opportunity Hub` uniformly (rather than writing directly in a specific task board format).
 
 ---
 
-## 工具能力复用矩阵（避免重复造轮子）
+## 4 Runtime Governance Plane (Runtime Plane)
 
-| 能力              | 复用工具                                        | 终局角色   | 说明                                               |
-| ----------------- | ----------------------------------------------- | ---------- | -------------------------------------------------- |
-| 规范建模/验证     | OpenSpec                                        | 主能力     | 负责规范语义与结构，不再由仓库脚本重复实现整套语义 |
-| 规范草案初始化    | OpenSpec（CLI/init + templates）                | 主能力     | 使用官方流程生成规范骨架并落入 repo contract       |
-| 规范-实现漂移检测 | Repo-native drift gate                          | 主能力     | 负责 drift 报告与证据，不再散落在多脚本            |
-| 文档结构治理      | DocOS                                           | 主能力     | 统一 registry/contracts/uniqueness/rollout         |
-| 工作控制主控      | YouTrack 或 GitLab                              | 可切主能力 | 由策略切换主控，不改上层流程脚本                   |
-| 关键执行边界      | Docker-first runtime                            | 主能力     | 保留，且与工作控制面解耦                           |
-| 任务编排（旧）    | legacy control-plane / legacy task orchestrator | 下线       | 终局删除残留，避免双体系并存                       |
-| 并行执行（旧）    | legacy parallel spec runner                     | 下线       | 用标准工作树+策略调度替代，保留能力不保留品牌残留  |
-| 目标合成（旧）    | legacy goal synthesis adapter                   | 下线       | 其功能并入 Opportunity/Planning pipeline           |
+Goal: preserve Docker-first determinism advantages while decoupling from the task system.
 
----
+1. Critical gates and release paths remain Docker-first.
+1. Runtime health, scheduling, and recovery are still handled by the `manage_autonomy_*` series.
+1. Control-plane switching (YouTrack/GitLab) does not affect Docker boundary rules.
 
-## 10 席位模型在终局中的定位
+Host vs. Docker responsibility matrix:
 
-YouTrack 免费版 10 席位方案可作为终局默认组织形态：
-
-1. `1` human admin（最终裁决 + 风险豁免）
-1. `1` 项目管理 agent（协调其他 agent）
-1. `8` 专业 agent（architect/dev/qa/sre/security/doc/data/intelligence）
-
-这个模型与平台无关：角色是业务抽象，不绑定 YouTrack API 细节。
-未来切换到 GitLab 主控，只替换 provider 插件和字段映射，不改角色责任模型。
+| Surface                          | Host-native (allowed)                           | Docker-first (required)                   | Notes                                                                  |
+| -------------------------------- | ----------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| Control-plane API adaptation     | Provider SDK config, connectivity checks        | Gate-level pipeline execution and policy validation | Host side for dev integration; gates still go through Docker  |
+| OpenSpec authoring flow          | CLI init, spec iteration, IDE triggers          | Unified pre-release check chain           | Balances development efficiency and release determinism                |
+| Quality gates & CI-equivalent    | Explicit exemptions only                        | Mandatory by default                      | Per `execution_boundary.toml`                                          |
+| Document governance (DocOS)      | Local preview and incremental fixes             | Batch validation and release checks       | Prevents "passes locally, fails in pipeline"                           |
+| Opportunity evolution pipeline   | Local exploration and dry-run                   | Formal apply and evidence archival        | Reduces risk of accidental writes to master controller                 |
 
 ---
 
-## 终局仓库形态（建议）
+## 5 Document Governance Plane (Doc Governance Plane)
 
-建议形成明确分层包（示意）：
+Goal: DocOS becomes the single document control plane.
+
+1. `run_docos_rollout` / `generate_ssot_views` / `check_doc_*` form the unified governance chain.
+1. Documents must have: authority level, status, source, deprecation policy, and conflict resolution rules.
+1. Remove "parallel narrative" documents; retain only executable and verifiable single-source-of-truth content.
+
+---
+
+## 6 Opportunity & Evolution Plane
+
+Goal: decouple opportunity discovery and task landing from legacy control-plane.
+
+Unified pipeline:
+
+1. `collect`: gather events, quality signals, drift, and runtime signals.
+1. `score`: unified scoring model.
+1. `select`: policy-based selection (traceable).
+1. `sync`: write to the master controller system via `ControlPlanePort`.
+1. `verify`: post-execution write-back of effectiveness metrics.
+
+Key points:
+
+1. Input no longer assumes `var/tools/agents/events.log` is the sole source of truth.
+1. Output no longer calls legacy control-plane task API but uses the provider-agnostic control-plane port.
+
+---
+
+## Tool Capability Reuse Matrix (Avoid Reinventing Wheels)
+
+| Capability                     | Reused Tool                                     | End-State Role     | Notes                                                                  |
+| ------------------------------ | ----------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
+| Spec modeling / validation     | OpenSpec                                        | Primary capability | Handles spec semantics and structure; no longer re-implemented by repo scripts |
+| Spec draft initialization      | OpenSpec (CLI/init + templates)                 | Primary capability | Uses official flow to generate spec skeleton and land in repo contract |
+| Spec-implementation drift detection | Repo-native drift gate                     | Primary capability | Handles drift reports and evidence; no longer scattered across scripts |
+| Document structure governance  | DocOS                                           | Primary capability | Unified registry/contracts/uniqueness/rollout                          |
+| Work control master            | YouTrack or GitLab                              | Switchable primary | Master switched by policy without modifying upper-layer process scripts |
+| Critical execution boundary    | Docker-first runtime                            | Primary capability | Retained and decoupled from the work control plane                     |
+| Task orchestration (legacy)    | legacy control-plane / legacy task orchestrator | Decommission       | Remove residuals in end state; avoid dual-system coexistence           |
+| Parallel execution (legacy)    | legacy parallel spec runner                     | Decommission       | Replace with standard work tree + policy scheduling; retain capability, not brand residuals |
+| Goal synthesis (legacy)        | legacy goal synthesis adapter                   | Decommission       | Functionality merged into Opportunity/Planning pipeline                |
+
+---
+
+## 10-Seat Model Positioning in the End State
+
+The YouTrack free-tier 10-seat plan can serve as the default organizational form in the end state:
+
+1. `1` human admin (final adjudication + risk exemption)
+1. `1` project management agent (coordinates other agents)
+1. `8` specialist agents (architect/dev/qa/sre/security/doc/data/intelligence)
+
+This model is platform-agnostic: roles are business abstractions and not bound to YouTrack API details.
+If the master controller is switched to GitLab in the future, only the provider plugin and field mappings are replaced; the role responsibility model does not change.
+
+---
+
+## End-State Repository Structure (Recommended)
+
+Recommended to form clearly layered packages (schematic):
 
 ```text
 packages/di-effect-tooling/src/di_effect_tooling/
@@ -198,51 +198,51 @@ packages/di-effect-tooling/src/di_effect_tooling/
     docos_runtime.py
 ```
 
-策略单一入口：
+Single policy entry points:
 
-1. `.config/tooling/repo/control_plane.toml`（主控选择、adapter 策略、字段映射）
-1. `.config/tooling/repo/opportunity.toml`（机会评分与同步策略）
-1. `.config/tooling/repo/doc_governance.toml`（DocOS 严格度与治理范围）
-
----
-
-## 终局硬约束（不可谈判）
-
-1. 活跃代码与活跃文档中，`legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 关键词为 `0`。
-1. 主控切换只改配置，不改业务流程脚本。
-1. 规范治理以 OpenSpec+DocOS+repo-native drift gate 的组合能力为主，不再重写同类能力。
-1. Docker-first 关键边界持续生效。
-1. 所有自动演进任务由统一 Opportunity Pipeline 驱动。
+1. `.config/tooling/repo/control_plane.toml` (master selection, adapter policy, field mappings)
+1. `.config/tooling/repo/opportunity.toml` (opportunity scoring and sync policy)
+1. `.config/tooling/repo/doc_governance.toml` (DocOS strictness and governance scope)
 
 ---
 
-## “完美设计”不是空想的原因
+## End-State Hard Constraints (Non-Negotiable)
 
-当前仓库已经具备实现该终局的主要前提资产：
-
-1. 有 provider policy 与 lock check 基础。
-1. 有 YouTrack 本地部署、MCP overlay、角色矩阵与 bootstrap 脚本。
-1. 有 Docker-first 边界治理与自治运行时。
-1. 有 DocOS 批次治理链路。
-1. 有机会挖掘与自动优化脚本体系。
-
-缺的是“统一抽象口 + 严格去残留执行”，而不是从零重建。
+1. In active code and active documents, keyword count for `legacy control-plane/legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` is `0`.
+1. Master controller switching changes only configuration, not business process scripts.
+1. Specification governance uses the combined capabilities of OpenSpec + DocOS + repo-native drift gate as primary; no more rewriting equivalent capabilities.
+1. Docker-first critical boundaries remain in effect.
+1. All auto-evolution tasks are driven by the unified Opportunity Pipeline.
 
 ---
 
-## 参考来源（官方 + 仓库事实）
+## Why "Perfect Design" Is Not Wishful Thinking
 
-官方来源：
+The current repository already possesses the major prerequisite assets to achieve this end state:
 
-1. OpenSpec 站点：[openspec.dev](https://openspec.dev/)
-1. OpenSpec 仓库：[Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
-1. OpenSpec Getting Started：[getting-started.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
-1. OpenSpec CLI：[cli.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
-1. OpenSpec Supported Tools：[supported-tools.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md)
+1. Has provider policy and lock check foundations.
+1. Has YouTrack local deployment, MCP overlay, role matrix, and bootstrap scripts.
+1. Has Docker-first boundary governance and autonomous runtime.
+1. Has DocOS batch governance pipeline.
+1. Has opportunity discovery and auto-optimization script systems.
 
-仓库事实来源：
+What is missing is "unified abstraction ports + strict residual elimination execution," not building from scratch.
 
-1. `.config/tooling/repo/work_tracking.toml`（当前默认与单主控锁定）
-1. `.config/tooling/repo/execution_boundary.toml`（Docker-first 运行边界）
-1. `scripts/run/run_agentic_workflow.py`（工作流仍有 legacy-control-plane 中心化历史）
-1. `scripts/checks/check_spec_deltas.py`（repo-local 规范校验补差脚本）
+---
+
+## Reference Sources (Official + Repository Facts)
+
+Official sources:
+
+1. OpenSpec site: [openspec.dev](https://openspec.dev/)
+1. OpenSpec repository: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
+1. OpenSpec Getting Started: [getting-started.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
+1. OpenSpec CLI: [cli.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
+1. OpenSpec Supported Tools: [supported-tools.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md)
+
+Repository fact sources:
+
+1. `.config/tooling/repo/work_tracking.toml` (current defaults and single-master lock)
+1. `.config/tooling/repo/execution_boundary.toml` (Docker-first execution boundary)
+1. `scripts/run/run_agentic_workflow.py` (workflow still has legacy-control-plane centralized history)
+1. `scripts/checks/check_spec_deltas.py` (repo-local specification validation gap-filling script)

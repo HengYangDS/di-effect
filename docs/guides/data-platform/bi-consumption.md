@@ -215,4 +215,3 @@ Example:
 - BI tool choice, UI conventions, or semantic engine implementations.
 - OLAP engine internals or query optimizer design.
 - Vendor-specific caching or dashboard runtime behavior.
-

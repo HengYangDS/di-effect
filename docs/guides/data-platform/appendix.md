@@ -1659,5 +1659,3 @@ Notes:
 | 3     | Governance hardening (lineage + catalog + audit sinks)              | governance-observability.md                                          |
 | 4     | Scenario expansion (ML/BI/AI/research overlays)                     | feature-store-ml.md + bi-consumption.md + data-apis-sharing.md |
 | 5     | Fabric convergence (cross-domain workflows)                         | integration-recommendations.md + spec-plan-runner.md              |
-
-

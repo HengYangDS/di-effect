@@ -8,7 +8,7 @@ High-level description of this spec's domain.
 
 ### Requirement: <Name>
 
-The system MUST/SHALL/SHOULD <behavior description>.
+The system MUST/SHALL <behavior description>.
 
 #### Scenario: <Happy path>
 

@@ -81,7 +81,7 @@
       "entries": [
         "docs/guides/reference/documentation-operating-model.md",
         "docs/guides/reference/documentation-system-adoption.md",
-        "docs/operations/blueprint/03-docos-design.md"
+        "docs/operations/blueprint/bp-003-docos-design.md"
       ]
     }
   ],
@@ -366,214 +366,214 @@
       "path": "adr/reports/adr-audit-report.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 3232
+      "size_bytes": 3407
     },
     {
-      "path": "adr/reports/adr-audit-report/01-executive-intent.md",
+      "path": "adr/reports/adr-audit-report/aar-001-executive-intent.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1169
     },
     {
-      "path": "adr/reports/adr-audit-report/02-first-principles-frame.md",
+      "path": "adr/reports/adr-audit-report/aar-002-first-principles-frame.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 735
     },
     {
-      "path": "adr/reports/adr-audit-report/03-hard-constraints-and-optimization-objectives.md",
+      "path": "adr/reports/adr-audit-report/aar-003-hard-constraints-and-optimization-objectives.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1877
     },
     {
-      "path": "adr/reports/adr-audit-report/04-decision-precedence.md",
+      "path": "adr/reports/adr-audit-report/aar-004-decision-precedence.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1826
     },
     {
-      "path": "adr/reports/adr-audit-report/05-optimization-model.md",
+      "path": "adr/reports/adr-audit-report/aar-005-optimization-model.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2709
     },
     {
-      "path": "adr/reports/adr-audit-report/06-non-goals.md",
+      "path": "adr/reports/adr-audit-report/aar-006-non-goals.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 929
     },
     {
-      "path": "adr/reports/adr-audit-report/07-scope-and-inputs.md",
+      "path": "adr/reports/adr-audit-report/aar-007-scope-and-inputs.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1448
     },
     {
-      "path": "adr/reports/adr-audit-report/08-method-overview.md",
+      "path": "adr/reports/adr-audit-report/aar-008-method-overview.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 574
     },
     {
-      "path": "adr/reports/adr-audit-report/09-analysis-trace-evidence-walkthrough.md",
+      "path": "adr/reports/adr-audit-report/aar-009-analysis-trace-evidence-walkthrough.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1043
     },
     {
-      "path": "adr/reports/adr-audit-report/10-archive-adr-delta-analysis-historical-inputs.md",
+      "path": "adr/reports/adr-audit-report/aar-010-archive-adr-delta-analysis-historical-inputs.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 6493
     },
     {
-      "path": "adr/reports/adr-audit-report/11-core-invariants-non-negotiables.md",
+      "path": "adr/reports/adr-audit-report/aar-011-core-invariants-non-negotiables.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 4060
     },
     {
-      "path": "adr/reports/adr-audit-report/12-mece-axes.md",
+      "path": "adr/reports/adr-audit-report/aar-012-mece-axes.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1277
     },
     {
-      "path": "adr/reports/adr-audit-report/13-mece-and-overlap-diagnostics.md",
+      "path": "adr/reports/adr-audit-report/aar-013-mece-and-overlap-diagnostics.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 7649
     },
     {
-      "path": "adr/reports/adr-audit-report/14-merge-split-and-new-adr-assessment.md",
+      "path": "adr/reports/adr-audit-report/aar-014-merge-split-and-new-adr-assessment.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 4398
     },
     {
-      "path": "adr/reports/adr-audit-report/15-proof-obligations-and-quality-gates.md",
+      "path": "adr/reports/adr-audit-report/aar-015-proof-obligations-and-quality-gates.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2593
     },
     {
-      "path": "adr/reports/adr-audit-report/16-ci-verification-matrix.md",
+      "path": "adr/reports/adr-audit-report/aar-016-ci-verification-matrix.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 5180
     },
     {
-      "path": "adr/reports/adr-audit-report/17-gap-register.md",
+      "path": "adr/reports/adr-audit-report/aar-017-gap-register.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 13114
     },
     {
-      "path": "adr/reports/adr-audit-report/18-ssot-drift-scan-core-guides.md",
+      "path": "adr/reports/adr-audit-report/aar-018-ssot-drift-scan-core-guides.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1383
     },
     {
-      "path": "adr/reports/adr-audit-report/19-design-corrections.md",
+      "path": "adr/reports/adr-audit-report/aar-019-design-corrections.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2159
     },
     {
-      "path": "adr/reports/adr-audit-report/20-field-metaphor-audit.md",
+      "path": "adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2902
     },
     {
-      "path": "adr/reports/adr-audit-report/21-target-end-state-final-design.md",
+      "path": "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 6158
     },
     {
-      "path": "adr/reports/adr-audit-report/22-pipeline-dsl-and-orchestration-alignment-extension-only.md",
+      "path": "adr/reports/adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 3602
     },
     {
-      "path": "adr/reports/adr-audit-report/23-integration-architecture-pattern-set.md",
+      "path": "adr/reports/adr-audit-report/aar-023-integration-architecture-pattern-set.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1496
     },
     {
-      "path": "adr/reports/adr-audit-report/24-adapter-template-canonical.md",
+      "path": "adr/reports/adr-audit-report/aar-024-adapter-template-canonical.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1329
     },
     {
-      "path": "adr/reports/adr-audit-report/25-minimal-app-workflow-and-anti-patterns.md",
+      "path": "adr/reports/adr-audit-report/aar-025-minimal-app-workflow-and-anti-patterns.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 855
     },
     {
-      "path": "adr/reports/adr-audit-report/26-constraint-to-adr-traceability-matrix.md",
+      "path": "adr/reports/adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 7109
     },
     {
-      "path": "adr/reports/adr-audit-report/27-optimization-mapping-before-to-after.md",
+      "path": "adr/reports/adr-audit-report/aar-027-optimization-mapping-before-to-after.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 7455
     },
     {
-      "path": "adr/reports/adr-audit-report/28-post-029-adrs-current.md",
+      "path": "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1912
     },
     {
-      "path": "adr/reports/adr-audit-report/29-final-adr-shape-current.md",
+      "path": "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 815
     },
     {
-      "path": "adr/reports/adr-audit-report/30-adr-ordering-plan.md",
+      "path": "adr/reports/adr-audit-report/aar-030-adr-ordering-plan.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 740
     },
     {
-      "path": "adr/reports/adr-audit-report/31-future-adr-extension-guide.md",
+      "path": "adr/reports/adr-audit-report/aar-031-future-adr-extension-guide.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2212
     },
     {
-      "path": "adr/reports/adr-audit-report/32-next-step-plan-sustainment-and-expansion.md",
+      "path": "adr/reports/adr-audit-report/aar-032-next-step-plan-sustainment-and-expansion.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1305
     },
     {
-      "path": "adr/reports/adr-audit-report/33-conclusion.md",
+      "path": "adr/reports/adr-audit-report/aar-033-conclusion.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 596
     },
     {
-      "path": "adr/reports/adr-audit-report/34-acceptance-summary.md",
+      "path": "adr/reports/adr-audit-report/aar-034-acceptance-summary.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 1176
     },
     {
-      "path": "adr/reports/adr-audit-report/35-execution-status.md",
+      "path": "adr/reports/adr-audit-report/aar-035-execution-status.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 2081
@@ -1026,13 +1026,13 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 196167
+      "size_bytes": 196166
     },
     {
       "path": "guides/reference/spec-workflow.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 12993
+      "size_bytes": 13160
     },
     {
       "path": "guides/reference/temporal-migration-playbook.md",
@@ -1302,7 +1302,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 53940
+      "size_bytes": 54115
     },
     {
       "path": "operations/release/README.md",
@@ -1338,7 +1338,7 @@
       "path": "planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 3828
+      "size_bytes": 3836
     },
     {
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
@@ -1362,7 +1362,7 @@
       "path": "planning/cutover/co-005-unattended-execution-full-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 6200
+      "size_bytes": 6208
     },
     {
       "path": "planning/cutover/co-006-agentic-toolchain-runtime-stack.md",
@@ -1392,7 +1392,7 @@
       "path": "planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5397
+      "size_bytes": 5412
     },
     {
       "path": "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
@@ -1458,133 +1458,133 @@
       "path": "planning/ecosystem/archive/information-architecture-canonicalization-plan.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9100
+      "size_bytes": 9118
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 506
+      "size_bytes": 511
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 417
+      "size_bytes": 422
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 926
+      "size_bytes": 931
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 563
+      "size_bytes": 568
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 465
+      "size_bytes": 470
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-015-migration-guidance.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 557
+      "size_bytes": 562
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-016-risk-register.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 877
+      "size_bytes": 882
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1251
+      "size_bytes": 1256
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1674
+      "size_bytes": 1679
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 257
+      "size_bytes": 262
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-020-next-actions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 989
+      "size_bytes": 999
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 251
+      "size_bytes": 261
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 867
+      "size_bytes": 872
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/core-architecture-overview.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 690
+      "size_bytes": 695
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/core-dependency-policy.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 991
+      "size_bytes": 996
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4484
+      "size_bytes": 4489
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/executive-summary.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1595
+      "size_bytes": 1600
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9169
+      "size_bytes": 9174
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/goals.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 502
+      "size_bytes": 507
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/non-goals.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 317
+      "size_bytes": 322
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1218
+      "size_bytes": 1223
     },
     {
       "path": "planning/ir/ir-001-execution-plan.md",

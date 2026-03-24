@@ -17,8 +17,12 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_archive_layout import OPENSPEC_ARCHIVE_ROOT
+from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 from di_effect_tooling.repo.openspec_archive_layout import apply_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_layout import collect_archive_bucket_dirs
+from di_effect_tooling.repo.openspec_archive_layout import collect_legacy_archive_redirect_files
 from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_normalization
+from di_effect_tooling.repo.openspec_archive_layout import plan_legacy_archive_tasks_sync
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -73,18 +77,27 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     archive_root = root / OPENSPEC_ARCHIVE_ROOT
     plans, skipped = plan_legacy_archive_normalization(archive_root)
-    if not plans and not skipped:
-        emit_line('No legacy flat OpenSpec archive notes found.')
+    task_plans = plan_legacy_archive_tasks_sync(archive_root)
+    redirect_paths = collect_legacy_archive_redirect_files(archive_root)
+    bucket_dirs = collect_archive_bucket_dirs(archive_root)
+    if not plans and not skipped and not task_plans and not redirect_paths and not bucket_dirs:
+        emit_line('OpenSpec archive layout is fully canonical.')
         return 0
     if bool(getattr(args, 'check', False)):
-        emit_line('Legacy flat OpenSpec archive notes still require normalization.')
+        emit_line('OpenSpec archive layout still requires cleanup.')
         for plan in plans:
             emit_line('- MIGRATE {0} -> {1}'.format(plan['source'], plan['proposal_path']))
+        for plan in task_plans:
+            emit_line('- MATERIALIZE {0}'.format(plan['tasks_path']))
+        for path in redirect_paths:
+            emit_line('- REMOVE {0}'.format(path.as_posix()))
+        for bucket in bucket_dirs:
+            emit_line('- RMDIR {0}'.format(bucket.as_posix()))
         for issue in skipped:
             emit_line('- {0}'.format(issue))
         return 1
     if not args.apply:
-        emit_line('Planned OpenSpec archive normalization actions (use --apply to execute):')
+        emit_line('Planned OpenSpec archive cleanup actions (use --apply to execute):')
         for plan in plans:
             emit_line(
                 '- MIGRATE {0} -> {1}'.format(
@@ -92,11 +105,18 @@ def _run(args: SimpleNamespace) -> int:
                     plan['proposal_path'],
                 )
             )
+        for plan in task_plans:
+            emit_line('- MATERIALIZE {0}'.format(plan['tasks_path']))
+        for path in redirect_paths:
+            emit_line('- REMOVE {0}'.format(path.as_posix()))
+        for bucket in bucket_dirs:
+            emit_line('- RMDIR {0}'.format(bucket.as_posix()))
         for issue in skipped:
             emit_line('- {0}'.format(issue))
         return 0
     actions = apply_legacy_archive_normalization(plans)
-    emit_line('Applied OpenSpec archive normalization actions:')
+    actions.extend(apply_archive_cleanup(archive_root))
+    emit_line('Applied OpenSpec archive cleanup actions:')
     for action in actions:
         emit_line('- {0}'.format(action))
     for issue in skipped:
