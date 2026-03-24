@@ -34,7 +34,7 @@ from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import ensure_duckdb_path
-from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -909,18 +909,25 @@ def _normalize_paths(args: SimpleNamespace, root: Path) -> None:
     args.junit_xml = _absolute_path(root, args.junit_xml)
 
 
-def _load_env_file(
+def _load_runtime_env(
     args: SimpleNamespace,
     root: Path,
     env: dict,
     evidence: EvidenceSession,
 ) -> None:
-    """Load env file."""
+    """Load runtime env."""
+    merged_env, env_file = load_runtime_env(
+        root=root,
+        base_env=env,
+        env_file=args.env_file,
+        no_env_file=bool(args.no_env_file),
+        resolver=resolve_env_file,
+    )
+    env.clear()
+    env.update(merged_env)
     if args.no_env_file:
         return
-    env_file = resolve_env_file(root, args.env_file)
     if env_file:
-        env.update(load_env_file(env_file))
         ensure_duckdb_path(env, root)
         if args.verbose_output:
             evidence.emit(f'E2E env loaded from {env_file}')
@@ -999,7 +1006,7 @@ def _run(args, remainder: List[str]) -> int:
     _normalize_paths(args, root)
     env = apply_pythonpath()
     env.setdefault('DI_EFFECT_RESOURCE_STRICT', '1')
-    _load_env_file(args, root, env, evidence)
+    _load_runtime_env(args, root, env, evidence)
     report_root = _prepare_report_env(args, env, root)
 
     try:

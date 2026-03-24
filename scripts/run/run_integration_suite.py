@@ -28,7 +28,7 @@ from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import ensure_duckdb_path
-from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -148,9 +148,13 @@ def run(  # noqa: PLR0913
         log_name='integration-suite.log',
         metadata={'tool': 'run_integration_suite'},
     )
-    env_file = resolve_env_file(root, args.env_file)
+    env, env_file = load_runtime_env(
+        root=root,
+        base_env=env,
+        env_file=args.env_file,
+        resolver=resolve_env_file,
+    )
     if env_file:
-        env.update(load_env_file(env_file))
         ensure_duckdb_path(env, root)
     else:
         record_assumption(

@@ -25,7 +25,7 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import TimedCommandResult
 from di_effect_tooling.process.commands import run_timed_command
-from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
@@ -372,13 +372,17 @@ def _prepare_pytest_args(args: SimpleNamespace, remainder: List[str]) -> List[st
 
 def _prepare_base_env(args: SimpleNamespace, root: Path, evidence: EvidenceSession) -> dict:
     """Prepare base env."""
-    base_env = dict(os.environ)
+    base_env, env_file = load_runtime_env(
+        root=root,
+        base_env=os.environ,
+        env_file=args.env_file,
+        no_env_file=bool(args.no_env_file),
+        resolver=resolve_env_file,
+    )
     base_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if args.no_env_file:
         return base_env
-    env_file = resolve_env_file(root, args.env_file)
     if env_file:
-        base_env.update(load_env_file(env_file))
         if args.verbose_output:
             evidence.emit(f'E2E env loaded from {env_file}')
         return base_env

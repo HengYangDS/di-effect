@@ -21,7 +21,7 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.integration.compose import build_compose_base_args
 from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -135,9 +135,12 @@ def run(  # noqa: PLR0913 - CLI options surface
     env = dict(os.environ)
     if args.parallel_limit:
         env['COMPOSE_PARALLEL_LIMIT'] = str(args.parallel_limit)
-    resolved_env_file = resolve_env_file(root, args.env_file)
-    if resolved_env_file:
-        env.update(load_env_file(resolved_env_file))
+    env, resolved_env_file = load_runtime_env(
+        root=root,
+        base_env=env,
+        env_file=args.env_file,
+        resolver=resolve_env_file,
+    )
 
     evidence = EvidenceSession.from_args(
         root=root,

@@ -27,7 +27,7 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
-from di_effect_tooling.repo.env import load_env_file
+from di_effect_tooling.repo.env import load_runtime_env
 from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.pythonpath import apply_sys_path
@@ -118,12 +118,13 @@ def run(
         metadata={'tool': 'run_data_platform_examples', 'include_e2e': args.include_e2e},
     )
     summary_entries = []
+    resolved_e2e_env_file = None
 
     if args.include_e2e:
-        _prepare_e2e_env(root, args, env, evidence)
+        resolved_e2e_env_file = _prepare_e2e_env(root, args, env, evidence)
 
     if args.verbose_output:
-        _emit_verbose_output(args, env, evidence)
+        _emit_verbose_output(args, env, evidence, resolved_e2e_env_file)
 
     examples = _example_paths(root, args.include_e2e)
 
@@ -226,11 +227,19 @@ def _wait_for_dolphindb(env: dict) -> None:
 
 def _prepare_e2e_env(
     root: Path, args: SimpleNamespace, env: dict, evidence: EvidenceSession
-) -> None:
+) -> Optional[Path]:
     """Prepare e2e env."""
-    env_file = resolve_env_file(root, args.env_file)
+    merged_env, env_file = load_runtime_env(
+        root=root,
+        base_env=env,
+        env_file=args.env_file,
+        resolver=resolve_env_file,
+    )
+    env.clear()
+    env.update(merged_env)
     if env_file:
-        env.update(load_env_file(env_file))
+        if evidence.log_handle:
+            evidence.write(f'resolved_e2e_env_file={env_file}')
     else:
         record_assumption(
             evidence.evidence_dir,
@@ -243,18 +252,27 @@ def _prepare_e2e_env(
     if env.get('DI_EFFECT_IT_DOLPHINDB_URL') and not env.get('DI_EFFECT_E2E_USE_DOLPHINDB'):
         env['DI_EFFECT_E2E_USE_DOLPHINDB'] = '1'
     _wait_for_dolphindb(env)
+    return env_file
 
 
-def _emit_verbose_output(args: SimpleNamespace, env: dict, evidence: EvidenceSession) -> None:
+def _emit_verbose_output(
+    args: SimpleNamespace,
+    env: dict,
+    evidence: EvidenceSession,
+    resolved_e2e_env_file: Optional[Path],
+) -> None:
     """Emit verbose output."""
     evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
     if args.include_e2e:
-        evidence.emit(
-            'E2E env loaded from {0} then {1} (override via --env-file).'.format(
-                INTEGRATION_ENV_LOCAL_REL,
-                INTEGRATION_ENV_EXAMPLE_REL,
+        if resolved_e2e_env_file is not None:
+            evidence.emit(f'E2E env resolved from {resolved_e2e_env_file}.')
+        else:
+            evidence.emit(
+                'E2E env not resolved; checked {0} then {1} unless overridden by --env-file.'.format(
+                    INTEGRATION_ENV_LOCAL_REL,
+                    INTEGRATION_ENV_EXAMPLE_REL,
+                )
             )
-        )
     if evidence.evidence_dir:
         evidence.emit(f'Evidence log dir: {evidence.evidence_dir}')
 

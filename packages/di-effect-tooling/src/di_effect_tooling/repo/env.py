@@ -1,7 +1,7 @@
 """Repository runtime environment helpers.
 
 Responsibility: Resolve .env files and runtime env paths for repo scripts.
-Usage: Call load_env_file/resolve_env_file/resolve_tools_env_file in repo scripts.
+Usage: Call load_env_file/load_runtime_env/resolve_env_file/resolve_tools_env_file in repo scripts.
 Boundary: No network access; local filesystem I/O only.
 """
 
@@ -10,8 +10,11 @@ Boundary: No network access; local filesystem I/O only.
 # ============================================================================
 
 from pathlib import Path
+from typing import Callable
 from typing import Dict
+from typing import Mapping
 from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 
@@ -40,6 +43,7 @@ __all__ = [
     'TOOLS_ENV_REL_DIR_PATH',
     'ensure_duckdb_path',
     'load_env_file',
+    'load_runtime_env',
     'resolve_env_file',
     'resolve_tools_env_file',
 ]
@@ -225,6 +229,38 @@ def load_env_file(path: Path) -> Dict[str, str]:
     return values
 
 
+def load_runtime_env(
+    *,
+    root: Path,
+    base_env: Optional[Mapping[str, str]] = None,
+    env_file: Optional[str] = None,
+    no_env_file: bool = False,
+    resolver: Optional[Callable[[Path, Optional[str]], Optional[Path]]] = None,
+) -> Tuple[Dict[str, str], Optional[Path]]:
+    """Merge one resolved repo env file into a runtime env mapping.
+
+    Args:
+        root (Path): Repository root.
+        base_env (Optional[Mapping[str, str]]): Existing runtime env mapping.
+        env_file (Optional[str]): Explicit env file override.
+        no_env_file (bool): Skip env file resolution and loading.
+        resolver (Optional[Callable[[Path, Optional[str]], Optional[Path]]]):
+            Env-file resolution strategy; defaults to ``resolve_env_file``.
+
+    Returns:
+        Tuple[Dict[str, str], Optional[Path]]: Merged env mapping and resolved env file path.
+    """
+    env = _string_env_map(base_env)
+    if no_env_file:
+        return env, None
+    resolve = resolver or resolve_env_file
+    resolved_path = resolve(root, env_file)
+    if resolved_path is None:
+        return env, None
+    env.update(load_env_file(resolved_path))
+    return env, resolved_path
+
+
 def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
     """Resolve the integration env file path.
 
@@ -236,7 +272,7 @@ def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Pat
         Optional[Path]: Resolved env file path.
     """
     if env_file:
-        return Path(env_file).expanduser().resolve()
+        return _resolve_override_path(root, env_file)
     candidate = root / INTEGRATION_ENV_LOCAL_REL_PATH
     if candidate.exists():
         return candidate
@@ -257,7 +293,7 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
         Optional[Path]: Resolved tools env file path.
     """
     if env_file:
-        return Path(env_file).expanduser().resolve()
+        return _resolve_override_path(root, env_file)
     candidate = root / TOOLS_ENV_LOCAL_REL_PATH
     if candidate.exists():
         return candidate
@@ -311,3 +347,21 @@ def _load_env_file_stdlib(path: Path) -> Optional[Dict[str, str]]:
     except ImportError:
         return None
     return load_env_file_fallback(str(path))
+
+
+def _resolve_override_path(root: Path, env_file: str) -> Path:
+    """Resolve one explicit env-file override relative to repo root when needed."""
+    path = Path(str(env_file)).expanduser()
+    if path.is_absolute():
+        return path.resolve()
+    return (root / path).resolve()
+
+
+def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
+    """Normalize one env mapping to string keys and values."""
+    env: Dict[str, str] = {}
+    if raw is None:
+        return env
+    for key, value in raw.items():
+        env[str(key)] = str(value)
+    return env
