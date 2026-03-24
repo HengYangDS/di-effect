@@ -487,6 +487,7 @@ Rules:
 | DOC-RESEARCH-042 | research/platform/governance/sla-sla-contracts.md | Spec | Active |  |
 | DOC-RESEARCH-043 | research/platform/governance/sla-trading-sessions.md | Spec | Active |  |
 | DOC-RESEARCH-044 | research/platform/governance/sla-vendor-failover.md | Spec | Active |  |
+| DOC-RESEARCH-252 | research/platform/index.md | Spec | Active |  |
 | DOC-ROOT-177 | research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md | Spec | Active |  |
 | DOC-ROOT-178 | research/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md | Spec | Active |  |
 | DOC-ROOT-179 | research/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md | Spec | Active |  |
@@ -637,6 +638,7 @@ Rules:
 | DOC-RESEARCH-173 | research/vendors/dolphindb/templates-streaming-ddl-core.md | Spec | Active |  |
 | DOC-RESEARCH-174 | research/vendors/dolphindb/templates-streaming-quality.md | Spec | Active |  |
 | DOC-RESEARCH-175 | research/vendors/dolphindb/templates-streaming-sql-cep.md | Spec | Active |  |
+| DOC-RESEARCH-253 | research/vendors/index.md | Spec | Active |  |
 
 ### Portal
 

@@ -4480,6 +4480,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-RESEARCH-252"
+path = "research/platform/index.md"
+title = "Platform Research Index"
+type = "spec"
+domain = "RESEARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-177"
 path = "research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
 title = "美国股票统计套利：数据侧子项目方案（规划稿）"
@@ -6271,6 +6283,18 @@ notes = ""
 doc_id = "DOC-RESEARCH-175"
 path = "research/vendors/dolphindb/templates-streaming-sql-cep.md"
 title = "Streaming Templates: Streaming SQL and CEP"
+type = "spec"
+domain = "RESEARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-RESEARCH-253"
+path = "research/vendors/index.md"
+title = "Vendor Research Index"
 type = "spec"
 domain = "RESEARCH"
 status = "active"

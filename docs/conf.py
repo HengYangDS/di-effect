@@ -39,7 +39,7 @@ source_suffix = {
 root_doc = 'index'
 master_doc = 'index'
 
-html_theme = 'sphinx_rtd_theme'
+html_theme = 'furo'
 html_static_path = ['_static']
 html_permalinks_icon = '#'
 
@@ -69,8 +69,4 @@ def setup(app):
 
     lexers['mermaid'] = MermaidLexer()
 
-    def _force_permalink_icon(app):  # type: ignore[no-untyped-def]
-        # Override RTD's FontAwesome permalink icon so it renders without special fonts.
-        app.config.html_permalinks_icon = '#'
-
-    app.connect('builder-inited', _force_permalink_icon)
+    pass  # Furo handles permalink icons natively
