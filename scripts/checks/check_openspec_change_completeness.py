@@ -65,13 +65,11 @@ def _active_change_folders(root: Path) -> List[Path]:
     return folders
 
 
-
 def _infer_repo_root(folder: Path) -> Path:
     """Infer repo root from a real or test change folder path."""
     if folder.parent.name == 'changes' and folder.parent.parent.name == 'openspec':
         return folder.parent.parent.parent
     return folder.parent
-
 
 
 def _existing_capabilities(root: Path) -> Set[str]:
@@ -86,7 +84,6 @@ def _existing_capabilities(root: Path) -> Set[str]:
         if (child / 'spec.md').is_file():
             capabilities.add(child.name)
     return capabilities
-
 
 
 def _delta_capabilities(folder: Path) -> Set[str]:
@@ -105,26 +102,17 @@ def _delta_capabilities(folder: Path) -> Set[str]:
     return capabilities
 
 
-
-def _validate_capability_metadata(
-    *, title: str, capability: str, metadata: str
-) -> List[str]:
+def _validate_capability_metadata(*, title: str, capability: str, metadata: str) -> List[str]:
     """Validate structured routing metadata for one proposal capability bullet."""
     errors: List[str] = []
     metadata_text = str(metadata or '').strip()
     if not metadata_text:
-        errors.append(
-            f'capability `{capability}` missing routing metadata after colon'
-        )
+        errors.append(f'capability `{capability}` missing routing metadata after colon')
         return errors
     if PRIMARY_INVARIANT_RE.search(metadata_text) is None:
-        errors.append(
-            f'capability `{capability}` missing `primary invariant=` metadata'
-        )
+        errors.append(f'capability `{capability}` missing `primary invariant=` metadata')
     if title == 'Modified Capabilities' and VIA_RE.search(metadata_text) is None:
-        errors.append(
-            f'modified capability `{capability}` missing `via=` sub-capability metadata'
-        )
+        errors.append(f'modified capability `{capability}` missing `via=` sub-capability metadata')
     return errors
 
 
@@ -157,7 +145,6 @@ def _parse_capability_section(title: str, body: str) -> Tuple[Set[str], List[str
     return capabilities, errors
 
 
-
 def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]:
     """Return (new, modified, errors) capability sets from proposal.md."""
     proposal_path = folder / 'proposal.md'
@@ -184,7 +171,6 @@ def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]
     return sections['New Capabilities'], sections['Modified Capabilities'], errors
 
 
-
 def _check_proposal_capabilities(folder: Path) -> List[str]:
     """Check proposal capability declarations against delta folders and live specs."""
     rel = normalize_slash_path(str(folder))
@@ -196,20 +182,14 @@ def _check_proposal_capabilities(folder: Path) -> List[str]:
 
     for capability in sorted(new_capabilities):
         if capability in live_capabilities:
-            errors.append(
-                f'{rel}: proposal marks existing capability `{capability}` as new'
-            )
+            errors.append(f'{rel}: proposal marks existing capability `{capability}` as new')
     for capability in sorted(modified_capabilities):
         if capability not in live_capabilities:
-            errors.append(
-                f'{rel}: proposal marks unknown capability `{capability}` as modified'
-            )
+            errors.append(f'{rel}: proposal marks unknown capability `{capability}` as modified')
 
     declared = new_capabilities | modified_capabilities
     for capability in sorted(delta_capabilities - declared):
-        errors.append(
-            f'{rel}: delta capability `{capability}` is not declared in proposal.md'
-        )
+        errors.append(f'{rel}: delta capability `{capability}` is not declared in proposal.md')
     for capability in sorted(declared - delta_capabilities):
         errors.append(
             f'{rel}: proposal capability `{capability}` has no matching delta spec folder'
@@ -224,11 +204,9 @@ def _check_proposal_capabilities(folder: Path) -> List[str]:
     return errors
 
 
-
 def _has_delta_specs(folder: Path) -> bool:
     """Return whether the change folder contains at least one delta spec file."""
     return bool(_delta_capabilities(folder))
-
 
 
 def _check_tasks_status(folder: Path) -> List[str]:
@@ -266,11 +244,12 @@ def _check_tasks_status(folder: Path) -> List[str]:
 
     if total > 0 and checked == total:
         errors.append(
-            f'{rel}: all tasks are complete; archive the change with `openspec archive {folder.name} --yes`'
+            f'{rel}: all tasks are complete; archive the change with '
+            f'`python -m scripts.maintenance.archive_openspec_change {folder.name} --yes` '
+            '(wraps official `openspec archive`)'
         )
 
     return errors
-
 
 
 def _check_folder(folder: Path) -> Tuple[List[str], List[str]]:

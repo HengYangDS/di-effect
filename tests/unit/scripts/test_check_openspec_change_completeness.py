@@ -19,11 +19,9 @@ def _change_folder(tmp_path: Path, name: str = 'my-change') -> Path:
     return folder
 
 
-
 def _write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding='utf-8')
-
 
 
 def _write_live_spec(tmp_path: Path, capability: str = 'quality') -> None:
@@ -35,7 +33,6 @@ def _write_live_spec(tmp_path: Path, capability: str = 'quality') -> None:
     )
 
 
-
 def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
     _write(
         folder / 'specs' / capability / 'spec.md',
@@ -45,7 +42,6 @@ def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
     )
 
 
-
 def _write_proposal(
     path: Path,
     *,
@@ -53,8 +49,7 @@ def _write_proposal(
     modified: tuple[str, ...] = ('quality',),
     new_metadata: str = 'primary invariant=demo top-level concern; reason=demo routing',
     modified_metadata: str = (
-        'primary invariant=demo proof behavior; via=proof-baseline; '
-        'change=demo requirement update'
+        'primary invariant=demo proof behavior; via=proof-baseline; change=demo requirement update'
     ),
 ) -> None:
     lines = [
@@ -85,7 +80,6 @@ def _write_proposal(
         lines.append('None.')
     lines.extend(['', '## Impact', '', '- Docs and checks.'])
     path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-
 
 
 def _write_active_tasks(
@@ -140,7 +134,6 @@ def test_active_change_folders_returns_dirs_only(tmp_path: Path) -> None:
     assert 'README.md' not in names
 
 
-
 def test_active_change_folders_empty_when_no_dir(tmp_path: Path) -> None:
     folders = _active_change_folders(tmp_path)
     assert folders == []
@@ -165,7 +158,6 @@ def test_check_folder_complete(tmp_path: Path) -> None:
     assert warnings == []
 
 
-
 def test_check_folder_missing_tasks(tmp_path: Path) -> None:
     _write_live_spec(tmp_path, 'quality')
     folder = _change_folder(tmp_path)
@@ -179,7 +171,6 @@ def test_check_folder_missing_tasks(tmp_path: Path) -> None:
     assert len(warnings) == 1
 
 
-
 def test_check_folder_missing_specs(tmp_path: Path) -> None:
     folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
@@ -189,7 +180,6 @@ def test_check_folder_missing_specs(tmp_path: Path) -> None:
     errors, warnings = _check_folder(folder)
     assert any('missing required spec delta' in error for error in errors)
     assert len(warnings) == 1
-
 
 
 def test_check_folder_fails_when_tasks_progress_drifts(tmp_path: Path) -> None:
@@ -205,7 +195,6 @@ def test_check_folder_fails_when_tasks_progress_drifts(tmp_path: Path) -> None:
     assert len(warnings) == 1
 
 
-
 def test_check_folder_fails_when_all_tasks_are_complete(tmp_path: Path) -> None:
     _write_live_spec(tmp_path, 'quality')
     folder = _change_folder(tmp_path)
@@ -215,9 +204,12 @@ def test_check_folder_fails_when_all_tasks_are_complete(tmp_path: Path) -> None:
     _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert any('archive the change with `openspec archive my-change --yes`' in error for error in errors)
+    assert any(
+        'archive the change with `python -m scripts.maintenance.archive_openspec_change '
+        'my-change --yes`' in error
+        for error in errors
+    )
     assert len(warnings) == 1
-
 
 
 def test_check_folder_fails_when_tasks_state_is_archived(tmp_path: Path) -> None:
@@ -233,7 +225,6 @@ def test_check_folder_fails_when_tasks_state_is_archived(tmp_path: Path) -> None
     assert len(warnings) == 1
 
 
-
 def test_check_folder_fails_when_delta_capability_not_declared_in_proposal(tmp_path: Path) -> None:
     _write_live_spec(tmp_path, 'quality')
     folder = _change_folder(tmp_path)
@@ -247,7 +238,6 @@ def test_check_folder_fails_when_delta_capability_not_declared_in_proposal(tmp_p
     assert len(warnings) == 1
 
 
-
 def test_check_folder_fails_when_new_capability_lacks_design(tmp_path: Path) -> None:
     folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
@@ -256,9 +246,10 @@ def test_check_folder_fails_when_new_capability_lacks_design(tmp_path: Path) -> 
     _write_delta_spec(folder, 'new-capability')
 
     errors, warnings = _check_folder(folder)
-    assert any('design.md is required when introducing new capabilities' in error for error in errors)
+    assert any(
+        'design.md is required when introducing new capabilities' in error for error in errors
+    )
     assert warnings == []
-
 
 
 def test_check_folder_fails_when_modified_capability_missing_live_spec(tmp_path: Path) -> None:
@@ -269,11 +260,15 @@ def test_check_folder_fails_when_modified_capability_missing_live_spec(tmp_path:
     _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert any('proposal marks unknown capability `quality` as modified' in error for error in errors)
+    assert any(
+        'proposal marks unknown capability `quality` as modified' in error for error in errors
+    )
     assert len(warnings) == 1
 
 
-def test_check_folder_fails_when_modified_capability_lacks_primary_invariant(tmp_path: Path) -> None:
+def test_check_folder_fails_when_modified_capability_lacks_primary_invariant(
+    tmp_path: Path,
+) -> None:
     _write_live_spec(tmp_path, 'quality')
     folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
@@ -329,7 +324,6 @@ def test_main_passes_when_all_complete(tmp_path: Path) -> None:
     assert rc == 0
 
 
-
 def test_main_fails_when_missing_required(tmp_path: Path) -> None:
     change_a = _change_folder(tmp_path, 'change-a')
     (change_a / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
@@ -345,7 +339,6 @@ def test_main_fails_when_missing_required(tmp_path: Path) -> None:
     assert rc == 1
 
 
-
 def test_main_returns_zero_when_no_folders(tmp_path: Path) -> None:
     changes = tmp_path / 'openspec' / 'changes'
     changes.mkdir(parents=True)
@@ -357,7 +350,6 @@ def test_main_returns_zero_when_no_folders(tmp_path: Path) -> None:
         rc = main()
 
     assert rc == 0
-
 
 
 def test_required_artifacts_tuple() -> None:

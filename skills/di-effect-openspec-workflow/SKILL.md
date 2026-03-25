@@ -19,15 +19,21 @@ preserving repo-local guardrails and agent-agnostic reuse.
 1. Start from official OpenSpec surfaces.
 1. Use `openspec list`, `openspec status --change <slug> --json`,
    `openspec instructions <artifact> --change <slug> --json`, `openspec validate`,
-   `openspec archive`, and `openspec update` before inventing custom flows.
+   `openspec archive`, `openspec schema which di-effect-spec-driven`,
+   `openspec schema validate di-effect-spec-driven`, and `openspec update`
+   before inventing custom flows.
 1. Keep live truth and change state in the canonical locations.
 1. Treat `openspec/specs/<capability>/spec.md` as the only live current truth.
 1. Keep active work under `openspec/changes/<slug>/` and archive only via
-   `openspec archive <slug>`.
+   official `openspec archive <slug>` semantics.
+1. For canonical repo closeout, prefer
+   `python -m scripts.maintenance.archive_openspec_change <slug> --yes`; it wraps
+   official archive and then applies the existing archive cleanup routines.
 1. Separate local bridge state from repo-owned workflow guidance.
 1. Treat `.codex/` as local generated Codex bridge state.
 1. If official Codex OpenSpec skills are missing or stale, regenerate them locally with
    `openspec init --tools codex`.
+1. Treat `openspec/schemas/di-effect-spec-driven/` as the canonical repo-owned schema layer.
 1. Keep repository-owned reusable workflow guidance under `skills/`.
 1. Use this skill as the cross-agent entry point and extend official bridge behavior
    instead of replacing it.
@@ -48,6 +54,8 @@ preserving repo-local guardrails and agent-agnostic reuse.
   `tools/`, hand off to `$di-effect-feature-delivery` after the OpenSpec context is in place.
 - If Codex bridge assets are stale, regenerate `.codex/` locally instead of editing generated
   files into the repository.
+- If the generated archive bridge still describes manual folder moves, treat it as stale and use
+  the official CLI archive command or the repo closeout wrapper instead.
 - If archive layout drifts, use the existing normalizer and artifact-path checks instead of
   hand-editing archive folders.
 - If capability boundaries feel too coarse, update the boundary map first and only promote a new

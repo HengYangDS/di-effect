@@ -8,7 +8,7 @@ optional sibling `design.md` boundary map.
 
 ## Structure
 
-````text
+```text
 openspec/specs/
 ├── README.md                  # This file
 ├── template.md                # Capability spec template
@@ -24,7 +24,7 @@ openspec/specs/
 └── agentic/
     ├── spec.md
     └── design.md
-```text
+```
 
 ---
 
@@ -144,7 +144,7 @@ The system MUST/SHALL <behavior>.
 - GIVEN <precondition>
 - WHEN <action>
 - THEN <expected result>
-```text
+```
 
 See `template.md` for the full template.
 
@@ -187,7 +187,7 @@ validated by `check_spec_deltas` for:
 
 The project-level `openspec/config.yaml` provides:
 
-- Default schema for new changes affecting these specs
+- Default schema (`di-effect-spec-driven`) for new changes affecting these specs
 - Context and rules injected into AI-driven spec generation
 - Per-artifact rules for the `specs` artifact type
 
@@ -201,4 +201,3 @@ The project-level `openspec/config.yaml` provides:
 1. Create `openspec/changes/<slug>/specs/<capability>/spec.md` using `template.md`.
 1. Add `design.md` to the change with the split evidence and boundary map.
 1. Archive the change to materialize `openspec/specs/<capability>/spec.md`.
-````

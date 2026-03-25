@@ -5,7 +5,9 @@ Canonical archived changes live as folder-based change snapshots under
 
 Rules:
 
-- use `openspec archive <slug>` for new archives;
+- use official `openspec archive <slug>` as the lifecycle authority for new archives;
+- prefer `python -m scripts.maintenance.archive_openspec_change <slug> --yes` when you also
+  need repo-local canonical closeout in one step;
 - keep the top-level `archive/<date-slug>/` directory as the canonical unit;
 - remove legacy monthly bucket files and directories after normalization;
 - materialize or synchronize canonical `tasks.md` status blocks so archived changes read as
@@ -31,3 +33,7 @@ Historical note:
 Use `python -m scripts.maintenance.normalize_openspec_archive_layout` to plan or apply full archive
 cleanup of legacy flat notes, residual bucket redirects, missing canonical archive tasks, and
 stale archive-local path references.
+
+Use `python -m scripts.maintenance.archive_openspec_change <slug> --yes` when the goal is not
+legacy repair but normal closeout of a fresh active change: it shells through official
+`openspec archive` first and then reuses the same cleanup routines.

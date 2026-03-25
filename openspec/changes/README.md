@@ -38,11 +38,14 @@ delta spec under `specs/<capability>/spec.md`.
 
 The project-level `openspec/config.yaml` sets:
 
-- **Default schema** (`spec-driven`) — applied to new changes automatically.
+- **Default schema** (`di-effect-spec-driven`) — a project-local official schema under
+  `openspec/schemas/di-effect-spec-driven/`.
 - **Context** — project conventions injected into all AI artifact generation.
-- **Rules** — per-artifact generation rules (proposal, specs, design, tasks).
+- **Rules** — per-artifact generation rules layered on top of the default schema.
 
-Each change folder's `.openspec.yaml` can override the default schema.
+Each change folder's `.openspec.yaml` can override the default schema. Use
+`openspec schema which di-effect-spec-driven` to confirm resolution and
+`openspec schema validate di-effect-spec-driven` to validate the project-local schema.
 
 ---
 
@@ -59,11 +62,16 @@ When OpenSpec resolves which schema to use for a change:
 
 ## Workflow
 
-### Quick Path (official Codex profile)
+### Quick Path
 
 ```text
-/opsx:propose <slug>  →  /opsx:apply  →  /opsx:archive
+/opsx:propose <slug>  →  /opsx:apply  →  python -m scripts.maintenance.archive_openspec_change <slug> --yes
 ```
+
+Use `/opsx:archive` only after verifying that the generated local bridge delegates to
+`openspec archive`. In this workspace with `openspec 1.2.0`, the generated local
+archive skill still describes manual folder moves, so CLI archive remains the
+lifecycle authority.
 
 ### Expanded Path
 
@@ -74,18 +82,26 @@ When OpenSpec resolves which schema to use for a change:
 ### CLI Equivalents
 
 ```bash
-openspec new change <slug>      # Create change folder and .openspec.yaml
-openspec list                   # List active changes
-openspec show <slug>            # Show change details and artifact status
-openspec validate --changes     # Validate active changes
-openspec archive <slug>         # Archive completed change
+openspec new change <slug>                  # Create change folder and .openspec.yaml
+openspec list                               # List active changes
+openspec show <slug>                        # Show change details and artifact status
+openspec schema which di-effect-spec-driven # Resolve the project-local default schema
+openspec schema validate di-effect-spec-driven
+openspec validate --changes                 # Validate active changes
+openspec archive <slug> --yes               # Official archive merge + move
+python -m scripts.maintenance.archive_openspec_change <slug> --yes
 ```
 
 Current CLI behavior matters here: `openspec new change <slug>` seeds the change
 directory plus `.openspec.yaml`, but it does **not** auto-create `proposal.md`,
 `tasks.md`, `design.md`, or delta specs. In this repository those artifacts are
 added through the official `openspec status` / `openspec instructions` flow,
-through the local generated Codex bridge, or created manually from templates.
+through the project-local `di-effect-spec-driven` schema templates, through the
+local generated Codex bridge, or created manually from templates.
+
+The repo-local `archive_openspec_change` helper is a closeout wrapper, not a new
+lifecycle authority: it runs official `openspec archive` first and then applies the
+existing archive cleanup routines.
 
 ---
 
@@ -103,12 +119,16 @@ Use official OpenSpec surfaces first:
 Repository-local layers are additive only:
 
 - `openspec/config.yaml` adds project context and generation rules.
+- `openspec/schemas/di-effect-spec-driven/` is a project-local official schema fork;
+  it customizes templates and instructions without replacing OpenSpec lifecycle semantics.
 - `check_openspec_change_completeness` adds repository policy on proposal capability
   declarations, structured routing metadata, `design.md` requirements for new capabilities,
   and synchronized `tasks.md` status lines.
 - `check_openspec_artifact_paths` rejects legacy path residue or invented status trees.
 - `normalize_openspec_archive_layout` cleans up legacy archive residue; it does **not**
   replace `openspec archive <slug>` as the lifecycle authority.
+- `archive_openspec_change` composes official `openspec archive` with the existing archive
+  cleanup routines so repo-local archive closeout stays canonical.
 
 Do not create a second workflow dialect around these local checks. They extend the official
 artifact graph; they do not replace it.
@@ -125,9 +145,16 @@ openspec init --tools codex
 
 The repository does **not** track `.codex/`, because those assets are local generated
 bridge state. Codex users should regenerate the official `.codex/skills/openspec-*`
-assets locally with `openspec init --tools codex` when needed. The tracked,
-agent-agnostic workflow entry point lives under `skills/di-effect-openspec-workflow/`,
-and it extends the official artifact graph instead of replacing it.
+assets locally with `openspec init --tools codex` when needed.
+
+Observed in this workspace with `openspec 1.2.0`: the generated local
+`openspec-archive-change` skill still describes manual folder moves. Until the generated
+archive skill delegates to `openspec archive`, prefer the CLI archive command or
+`python -m scripts.maintenance.archive_openspec_change <slug> --yes` for closeout.
+
+The tracked, agent-agnostic workflow entry point lives under
+`skills/di-effect-openspec-workflow/`, and it extends the official artifact graph
+instead of replacing it.
 
 ---
 
@@ -151,8 +178,11 @@ and it extends the official artifact graph instead of replacing it.
   are already in place so CLI progress matches the real change state.
 - Keep a human-readable status block in the change-local `tasks.md` so the current state is visible
   without external trackers.
-- A change remains active until `openspec archive <slug>` runs; do **not** invent extra status
-  folders to represent non-active work.
+- A change remains active until official `openspec archive <slug>` runs; do **not** invent extra
+  status folders to represent non-active work.
+- For repo-local canonical closeout, prefer
+  `python -m scripts.maintenance.archive_openspec_change <slug> --yes`; it wraps official
+  archive semantics and then applies the existing archive cleanup routines.
 - Archive integrity is enforced separately by
   `python -m scripts.maintenance.normalize_openspec_archive_layout --check`; use the existing
   normalizer instead of hand-editing archive folder names or status blocks.

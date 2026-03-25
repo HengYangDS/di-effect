@@ -1,7 +1,7 @@
 # OpenSpec Project Configuration
 # See: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
 
-schema: spec-driven
+schema: di-effect-spec-driven
 
 context: |
   Project: di-effect — a local-first, docs-as-code Python monorepo.
@@ -17,24 +17,27 @@ context: |
     openspec/changes/archive/<date-slug>/.
   Taxonomy policy: route each requirement by primary invariant to one
     sub-capability first, then to one parent capability.
+  Default schema: di-effect-spec-driven under openspec/schemas/; it keeps
+    official spec-driven semantics while adding repo-local routing and tasks
+    status conventions.
 
 rules:
   proposal:
-    - Lead with intent and scope before technical detail.
-    - Identify affected capability specs under openspec/specs/.
-    - Use structured capability metadata: `primary invariant=<...>` for every capability bullet, plus `via=<sub-capability>` for modified capabilities.
-    - Include out-of-scope lines to prevent creep.
+  - Lead with intent and scope before technical detail.
+  - Identify affected capability specs under openspec/specs/.
+  - "Use structured capability metadata: `primary invariant=<...>` for every capability bullet, plus `via=<sub-capability>` for modified capabilities."
+  - Include out-of-scope lines to prevent creep.
   specs:
-    - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
-    - One capability spec per bounded behavioral surface.
-    - Route each requirement to exactly one parent capability; record secondary impacts outside the normative requirement.
-    - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
+  - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
+  - One capability spec per bounded behavioral surface.
+  - Route each requirement to exactly one parent capability; record secondary impacts outside the normative requirement.
+  - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
   design:
-    - Required for cross-package, cross-control-plane, or runtime-contract changes.
-    - Reference existing architecture patterns before introducing new ones.
-    - For taxonomy or workflow changes, include the official-vs-local boundary and split scorecard.
-    - Include rollback strategy for risky changes.
+  - Required for cross-package, cross-control-plane, or runtime-contract changes.
+  - Reference existing architecture patterns before introducing new ones.
+  - For taxonomy or workflow changes, include the official-vs-local boundary and split scorecard.
+  - Include rollback strategy for risky changes.
   tasks:
-    - Use checkbox format for trackable implementation steps.
-    - Group tasks by phase when order matters.
-    - Keep granularity at pull-request level.
+  - Use checkbox format for trackable implementation steps.
+  - Group tasks by phase when order matters.
+  - Keep granularity at pull-request level.
