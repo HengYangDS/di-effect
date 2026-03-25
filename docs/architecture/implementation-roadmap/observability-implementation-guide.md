@@ -1,13 +1,11 @@
-# 05 Observability Implementation Guide - ADR-011
+# Observability Implementation Guide - ADR-011
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
----
-
-## 05 Observability Implementation Guide - ADR-011
+## Observability Implementation Guide - ADR-011
 
 ### Core Principles
 
@@ -26,7 +24,7 @@ flowchart LR
 
 #### Implementation Patterns
 
-##### Pattern 1: Development/Debug - Simple Formatting
+**Pattern 1: Development/Debug - Simple Formatting**
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -47,7 +45,7 @@ stats = graph.get_statistics()
 formatted = format_statistics_text(stats)
 ```
 
-##### Pattern 2: Production - Structured Logging
+**Pattern 2: Production - Structured Logging**
 
 ```python
 import structlog
@@ -60,7 +58,7 @@ stats = graph.get_statistics()
 logger.info("graph_statistics", **stats.to_dict())
 ```
 
-##### Pattern 3: Monitoring/APM Integration - extension-only
+**Pattern 3: Monitoring/APM Integration - extension-only**
 
 ```python
 ## extension-only: di-effect-observability
