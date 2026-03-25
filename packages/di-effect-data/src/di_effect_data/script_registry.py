@@ -22,7 +22,7 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_stdlib.resources import resolve_resource_path
+from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 # ============================================================================
 # Exports

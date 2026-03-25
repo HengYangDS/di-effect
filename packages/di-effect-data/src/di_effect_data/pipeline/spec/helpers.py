@@ -192,12 +192,15 @@ def _step_computation(fn: StepCallable) -> Computation:
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):
-        effect = fn
+        effect_value = fn
 
-        def _effect_run(ctx: Mapping[str, object]) -> Result:
-            return effect.run(ctx)
+        def _effect_run(
+            ctx: Mapping[str, object],
+            _effect: Effect = effect_value,
+        ) -> Result:
+            return _effect.run(ctx)
 
-        return Computation(fn=_effect_run, effect=effect)
+        return Computation(_effect_run, effect_value)
     if not callable(fn):
         raise TypeError('Step fn must be callable, Effect, or Computation')
     callable_fn: Callable[..., object] = fn
@@ -208,4 +211,4 @@ def _step_computation(fn: StepCallable) -> Computation:
             return cast(Result, value)
         return Result.success(value)
 
-    return Computation(fn=callable_fn, effect=Effect(_run))
+    return Computation(callable_fn, Effect(_run))

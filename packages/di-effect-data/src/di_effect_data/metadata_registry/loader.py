@@ -36,6 +36,9 @@ def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
         with open(path, 'rb') as handle:
             data = tomllib.load(handle)
     else:
-        with files(_REGISTRY_PACKAGE).joinpath(*_REGISTRY_PATH).open('rb') as handle:
+        resource = files(_REGISTRY_PACKAGE)
+        for part in _REGISTRY_PATH:
+            resource = resource.joinpath(part)
+        with resource.open('rb') as handle:
             data = tomllib.load(handle)
     return MetadataRegistry.from_mapping(data)

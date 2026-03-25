@@ -79,16 +79,20 @@ def step(
     """Decorate a function as a pipeline step."""
     from di_effect_data.pipeline.spec.core import StepSpec
 
+    normalized_inputs = _normalize_optional_names(inputs, field='step inputs')
+    normalized_outputs = _normalize_optional_names(outputs, field='step outputs')
+    normalized_tags = _normalize_optional_names(tags, field='step tags')
+
     def decorator(fn: Callable[..., object]) -> Callable[..., object]:
         spec = StepSpec(
             name=name or getattr(fn, '__name__', 'step'),
             fn=fn,
             deps=deps,
-            inputs=inputs,
-            outputs=outputs,
+            inputs=normalized_inputs,
+            outputs=normalized_outputs,
             retries=retries,
             timeout_s=timeout_s,
-            tags=tags,
+            tags=normalized_tags,
             metadata=metadata,
             run_context=run_context,
         )
@@ -137,6 +141,9 @@ def extract_step(
 
     if not isinstance(source, Mapping):
         raise TypeError('source must be a mapping')
+    normalized_inputs = _normalize_optional_names(inputs, field='extract inputs')
+    normalized_outputs = _normalize_optional_names(outputs, field='extract outputs')
+    normalized_tags = _normalize_optional_names(tags, field='extract tags')
     normalized, invalid = _validate_namespaced_keys(source)
     if invalid:
         raise ValueError(_format_namespaced_key_error('source', invalid))
@@ -144,11 +151,11 @@ def extract_step(
     return StepSpec(
         name=name,
         fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
+        inputs=normalized_inputs,
+        outputs=normalized_outputs,
         retries=retries,
         timeout_s=timeout_s,
-        tags=tags,
+        tags=normalized_tags,
         metadata=merged,
         run_context=run_context,
     )
@@ -191,6 +198,9 @@ def load_step(
 
     if not isinstance(sink, Mapping):
         raise TypeError('sink must be a mapping')
+    normalized_inputs = _normalize_optional_names(inputs, field='load inputs')
+    normalized_outputs = _normalize_optional_names(outputs, field='load outputs')
+    normalized_tags = _normalize_optional_names(tags, field='load tags')
     normalized, invalid = _validate_namespaced_keys(sink)
     if invalid:
         raise ValueError(_format_namespaced_key_error('sink', invalid))
@@ -198,11 +208,11 @@ def load_step(
     return StepSpec(
         name=name,
         fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
+        inputs=normalized_inputs,
+        outputs=normalized_outputs,
         retries=retries,
         timeout_s=timeout_s,
-        tags=tags,
+        tags=normalized_tags,
         metadata=merged,
         run_context=run_context,
     )
@@ -247,9 +257,12 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
         ValueError: If dialect is missing for non-resource URIs or conflicts with resource_uri.
     """
     from di_effect_data.pipeline.spec.core import StepSpec
-    from di_effect_stdlib.resources import is_resource_uri
-    from di_effect_stdlib.resources import parse_resource_uri
+    from di_effect_stdlib.resources.resolver import is_resource_uri
+    from di_effect_stdlib.resources.resolver import parse_resource_uri
 
+    normalized_inputs = _normalize_optional_names(inputs, field='sql inputs')
+    normalized_outputs = _normalize_optional_names(outputs, field='sql outputs')
+    normalized_tags = _normalize_optional_names(tags, field='sql tags')
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
     merged[RESOURCE_URI] = resolved_uri
@@ -276,11 +289,11 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
     return StepSpec(
         name=name,
         fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
+        inputs=normalized_inputs,
+        outputs=normalized_outputs,
         retries=retries,
         timeout_s=timeout_s,
-        tags=tags,
+        tags=normalized_tags,
         metadata=merged,
         run_context=run_context,
     )
@@ -325,6 +338,9 @@ def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     """
     from di_effect_data.pipeline.spec.core import StepSpec
 
+    normalized_inputs = _normalize_optional_names(inputs, field='ddb inputs')
+    normalized_outputs = _normalize_optional_names(outputs, field='ddb outputs')
+    normalized_tags = _normalize_optional_names(tags, field='ddb tags')
     resolved_uri = normalize_non_empty_str(resource_uri, field=RESOURCE_URI)
     merged = dict(metadata or {})
     merged[RESOURCE_URI] = resolved_uri
@@ -343,11 +359,11 @@ def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     return StepSpec(
         name=name,
         fn=_noop_step,
-        inputs=inputs,
-        outputs=outputs,
+        inputs=normalized_inputs,
+        outputs=normalized_outputs,
         retries=retries,
         timeout_s=timeout_s,
-        tags=tags,
+        tags=normalized_tags,
         metadata=merged,
         run_context=run_context,
     )
@@ -363,9 +379,13 @@ def pipeline(
     """Create a pipeline builder."""
     from di_effect_data.pipeline.builder import PipelineBuilder
 
-    builder = PipelineBuilder(name=name, metadata=metadata or {}, run_context=run_context)
+    builder = PipelineBuilder(name=name)
+    if metadata is not None:
+        builder.metadata(metadata)
+    if run_context is not None:
+        builder.run_context(run_context)
     if require_run_context:
-        builder.metadata({'run.context.required': True})
+        builder.require_run_context()
     return builder
 
 
@@ -419,6 +439,19 @@ def _step_name(value: object) -> str:
 
 def _noop_step() -> None:
     return None
+
+
+def _normalize_optional_names(values: Optional[Sequence[str]], *, field: str) -> Tuple[str, ...]:
+    """Return normalized string values as a tuple.
+
+    Args:
+        values (Optional[Sequence[str]]): Raw values to normalize.
+        field (str): Field name used in validation errors.
+
+    Returns:
+        Tuple[str, ...]: Normalized string tuple.
+    """
+    return normalize_str_sequence(values or (), field=field)
 
 
 def _validate_namespaced_keys(
