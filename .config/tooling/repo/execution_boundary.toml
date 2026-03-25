@@ -67,6 +67,8 @@ docker_required = [
   "agentic-quick",
   "agentic-standard",
   "agentic-hardening",
+  "agentic-docs-governance-batch",
+  "agentic-docs-governance-batch-execute",
   "markdown-compact-metrics-check",
   "markdown-compact-metrics-fix",
   "style-opportunities",

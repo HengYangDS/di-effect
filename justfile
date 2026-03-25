@@ -322,15 +322,23 @@ data-platform:
 
 agentic-quick:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile quick"
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile quick --git-config .config/tooling/agents/profiles/interactive.toml"
 
 agentic-standard:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile standard"
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile standard --git-config .config/tooling/agents/profiles/supervised.toml"
 
 agentic-hardening:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile hardening"
+    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile hardening --git-config .config/tooling/agents/profiles/unattended.toml"
+
+agentic-docs-governance-batch:
+    just docker-gate-up
+    just docker-gate-exec args="python -m di_effect_cli.agents.cli commit --plan --git-config .config/tooling/agents/profiles/docs-governance-batch.toml"
+
+agentic-docs-governance-batch-execute:
+    just docker-gate-up
+    just docker-gate-exec args="python -m di_effect_cli.agents.cli commit --git-config .config/tooling/agents/profiles/docs-governance-batch.toml"
 
 markdown-compact-metrics-check:
     just docker-gate-up
