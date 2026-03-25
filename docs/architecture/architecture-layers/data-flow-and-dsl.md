@@ -1,13 +1,11 @@
-# 01 Data Flow and Architecture Layers DSL
+# Data Flow and Architecture Layers DSL
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
----
-
-## 01 Data Flow
+## Data Flow
 
 > **Section Goal**: Show the full data flow for registration, execution, and async resolution.
 
@@ -91,11 +89,11 @@ you stay within core Redis commands.
 
 ---
 
-## 01 Architecture Layers and DSL
+## Architecture Layers and DSL
 
 - **Document Series**: 01 Architecture (Part 1/2)
-- **Previous**: [Examples and FAQ](../framework-overview.md#00-examples-and-faq)
-- **Next**: [Module Dependencies and Extensions](06_module-dependencies-and-extensions.md#01-module-dependencies-and-extensions)
+- **Previous**: [Examples and FAQ](../framework-overview.md#examples-and-faq)
+- **Next**: [Module Dependencies and Extensions](06_module-dependencies-and-extensions.md#module-dependencies-and-extensions)
 - **Reading Time**: 25 minutes
 
 ### Section Index

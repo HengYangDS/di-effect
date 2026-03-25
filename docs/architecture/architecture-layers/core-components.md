@@ -1,13 +1,11 @@
-# 01 Core Components
+# Core Components
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
----
-
-## 01 Core Components
+## Core Components
 
 > **Section Goal**: Detail the design and implementation of DependencyGraph, ScopeManager,
 > ExecutionPlan, and more.
