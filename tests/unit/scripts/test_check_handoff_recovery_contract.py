@@ -90,3 +90,19 @@ def test_collect_issues_reports_integrity_and_latest_batch_violations(tmp_path: 
     issues = module._collect_issues(payload, root=tmp_path)  # noqa: SLF001
     assert any('tier_counts_consistent' in issue for issue in issues)
     assert any('batch id is not latest' in issue for issue in issues)
+
+
+def test_collect_issues_accepts_empty_contract_when_no_batches_exist(tmp_path: Path):
+    payload = _valid_payload()
+    payload['batch']['id'] = ''
+    payload['batch']['path'] = ''
+    payload['required_files'] = []
+    payload['manifest']['path'] = ''
+    payload['manifest']['session_count'] = 0
+    payload['manifest']['tier_counts'] = {'A': 0, 'B': 0, 'C': 0, 'unknown': 0}
+    payload['sessions']['directory'] = ''
+    payload['sessions']['file_count'] = 0
+
+    issues = module._collect_issues(payload, root=tmp_path)  # noqa: SLF001
+
+    assert issues == []

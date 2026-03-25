@@ -1,16 +1,8 @@
 """Tests for scripts.checks.check_agent_backend_contract."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 from pathlib import Path
 
 from scripts.checks import check_agent_backend_contract as module
-
-# ============================================================================
-# Tests
-# ============================================================================
 
 
 def test_collect_issues_reports_vendor_root_marker(tmp_path: Path):
@@ -48,7 +40,7 @@ def test_collect_issues_reports_backend_specific_skill_path_reference(tmp_path: 
 
 
 def test_collect_issues_allows_negative_backend_constraints(tmp_path: Path):
-    spec_path = tmp_path / 'openspec' / 'specs' / 'agentic' / 'spec.md'
+    spec_path = tmp_path / 'openspec' / 'specs' / 'proof-baseline' / 'spec.md'
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(
         'Tracked workflow MUST NOT require `.codex/`, `.claude/`, or another vendor root.\n',
@@ -61,7 +53,7 @@ def test_collect_issues_allows_negative_backend_constraints(tmp_path: Path):
 
 
 def test_collect_issues_allows_quality_scenario_examples(tmp_path: Path):
-    spec_path = tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md'
+    spec_path = tmp_path / 'openspec' / 'specs' / 'proof-baseline' / 'spec.md'
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(
         'WHEN a maintainer adds `.codex/`, `.claude/`, or another vendor root as a canonical workflow dependency.\n',
@@ -94,11 +86,10 @@ def test_collect_issues_reports_backend_specific_skill_filename_path(tmp_path: P
     assert 'must use "interface.yaml"' in issues[0]
 
 
-def test_scan_paths_includes_skill_agent_yaml(tmp_path: Path):
-    metadata = tmp_path / 'skills' / 'openspec-propose' / 'agents' / 'interface.yaml'
-    metadata.parent.mkdir(parents=True, exist_ok=True)
-    metadata.write_text('interface:\n  default_prompt: "Use shared skills"\n', encoding='utf-8')
+def test_scan_paths_includes_root_agents(tmp_path: Path):
+    agents = tmp_path / 'AGENTS.md'
+    agents.write_text('# root\n', encoding='utf-8')
 
     paths = module._scan_paths(tmp_path)  # noqa: SLF001
 
-    assert metadata in paths
+    assert agents in paths

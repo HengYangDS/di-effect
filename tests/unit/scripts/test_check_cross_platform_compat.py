@@ -45,6 +45,17 @@ def test_collect_file_issues_flags_machine_specific_absolute_paths(tmp_path: Pat
     assert any('machine-specific absolute path' in issue for issue in issues)
 
 
+def test_collect_file_issues_flags_environment_specific_service_reference(tmp_path: Path):
+    path = tmp_path / 'README.md'
+    path.write_text(
+        'pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0\n',
+        encoding='utf-8',
+    )
+
+    issues = check_cross_platform_compat._collect_file_issues(path, tmp_path)  # noqa: SLF001
+    assert any('environment-specific service endpoint' in issue for issue in issues)
+
+
 def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_path: Path):
     path = tmp_path / '.config' / 'ci' / 'cross-platform-compat.toml'
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -56,9 +67,7 @@ def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_pa
 
 
 def test_collect_issues_ignores_generated_prefixes(tmp_path: Path):
-    path = (
-        tmp_path / 'docs' / '_build' / '_sources' / 'operations/blueprint' / 'note.md.txt'
-    )
+    path = tmp_path / 'docs' / '_build' / '_sources' / 'operations/blueprint' / 'note.md.txt'
     path.parent.mkdir(parents=True, exist_ok=True)
     windows_path = 'C:/' + 'Users/alice/projects/di-effect'
     path.write_text(f'Generated note contains: {windows_path}\n', encoding='utf-8')
