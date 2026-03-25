@@ -108,7 +108,10 @@ def _generate_toctree(
     catalog_path: Path = _DEFAULT_CATALOG,
     output_path: Path = _DEFAULT_OUTPUT,
 ) -> Dict[str, Any]:
-    """Generate RST toctree from catalog.json. Returns summary dict."""
+    """Generate RST toctree from catalog.json.
+
+    Returns summary dict.
+    """
     catalog = json.loads(catalog_path.read_text('utf-8'))
     entries = catalog.get('entries', [])
 

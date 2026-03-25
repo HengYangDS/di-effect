@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Fast-forward master from dev with guardrails.
+"""Fast-forward a target branch from an integration branch with guardrails.
 
 Responsibility: Enforce fast-forward-only sync from a source ref to target ref.
-Usage: python -m scripts.git.fast_forward_master --source origin/dev --target origin/master
+Usage: python -m scripts.git.fast_forward_master --source origin/develop --target origin/<default-branch>
 Boundary: Performs git fetch and optional push; no merge commits.
 """
 
@@ -23,6 +23,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_ref_exists
+from di_effect_tooling.git.commands import resolve_remote_default_branch
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -32,8 +34,10 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-DEFAULT_SOURCE = 'origin/dev'
-DEFAULT_TARGET = 'origin/master'
+DEFAULT_SOURCE: Optional[str] = None
+DEFAULT_TARGET: Optional[str] = None
+_DEFAULT_SOURCE_CANDIDATES = ('origin/dev', 'origin/develop', 'dev', 'develop')
+_DEFAULT_TARGET_CANDIDATES = ('origin/main', 'origin/master', 'main', 'master')
 
 # ============================================================================
 # CLI
@@ -41,8 +45,16 @@ DEFAULT_TARGET = 'origin/master'
 
 app = typer.Typer(help='Fast-forward a target branch from a source ref.', add_completion=False)
 
-_SOURCE_OPTION = typer.Option(DEFAULT_SOURCE, '--source', help='Source ref to fast-forward from.')
-_TARGET_OPTION = typer.Option(DEFAULT_TARGET, '--target', help='Target ref to fast-forward.')
+_SOURCE_OPTION = typer.Option(
+    DEFAULT_SOURCE,
+    '--source',
+    help='Source ref to fast-forward from (default: auto-detect dev/develop branch).',
+)
+_TARGET_OPTION = typer.Option(
+    DEFAULT_TARGET,
+    '--target',
+    help='Target ref to fast-forward (default: remote default branch).',
+)
 _PUSH_OPTION = typer.Option(True, '--push/--no-push', help='Push target update to remote.')
 
 
@@ -143,23 +155,59 @@ def _resolve_push_url() -> Optional[str]:
     return None
 
 
+def _resolve_default_source_ref(root: Path) -> Optional[str]:
+    """Resolve default source ref from common integration branch names."""
+    for candidate in _DEFAULT_SOURCE_CANDIDATES:
+        if git_ref_exists(root, candidate):
+            return candidate
+    return None
+
+
+def _resolve_default_target_ref(root: Path) -> Optional[str]:
+    """Resolve default target ref from remote default branch or common branch names."""
+    remote_default = resolve_remote_default_branch(root)
+    if remote_default and git_ref_exists(root, remote_default):
+        return remote_default
+    for candidate in _DEFAULT_TARGET_CANDIDATES:
+        if git_ref_exists(root, candidate):
+            return candidate
+    return None
+
+
 def _run(args: SimpleNamespace, *, root: Path) -> int:
     """Run."""
-    emit_line(f'Fetching refs to sync {args.source} -> {args.target}...')
+    emit_line('Fetching refs before fast-forward sync...')
     result = _run_git(['fetch', '--prune', 'origin'], root=root)
     if result.returncode != 0:
         emit_line('git fetch failed; cannot sync branches.', file=sys.stderr)
         return 1
 
-    source_sha = _rev_parse(root, args.source)
-    target_sha = _rev_parse(root, args.target)
+    source_ref = str(getattr(args, 'source', '') or '').strip() or _resolve_default_source_ref(root)
+    target_ref = str(getattr(args, 'target', '') or '').strip() or _resolve_default_target_ref(root)
+    if not source_ref:
+        emit_line(
+            'Unable to resolve source ref automatically; pass --source (for example origin/dev or origin/develop).',
+            file=sys.stderr,
+        )
+        return 2
+    if not target_ref:
+        emit_line(
+            'Unable to resolve target ref automatically; pass --target (for example origin/<default-branch>).',
+            file=sys.stderr,
+        )
+        return 2
+
+    emit_line(f'Resolved fast-forward sync: {source_ref} -> {target_ref}')
+
+    source_sha = _rev_parse(root, source_ref)
+    target_sha = _rev_parse(root, target_ref)
     if not source_sha or not target_sha:
         emit_line('Unable to resolve source/target refs.', file=sys.stderr)
         return 1
     if source_sha == target_sha:
         emit_line('Target already aligned with source; no update needed.')
         return 0
-    if not _is_ancestor(root, args.target, args.source):
+    if not _is_ancestor(root, target_ref, source_ref):
         emit_line('Target is not an ancestor of source; fast-forward blocked.', file=sys.stderr)
         return 1
 
@@ -175,9 +223,9 @@ def _run(args: SimpleNamespace, *, root: Path) -> int:
         )
         return 2
 
-    target_branch = _strip_remote(args.target)
-    push_ref = f'{args.source}:refs/heads/{target_branch}'
-    emit_line(f'Pushing {args.source} -> {target_branch}...')
+    target_branch = _strip_remote(target_ref)
+    push_ref = f'{source_ref}:refs/heads/{target_branch}'
+    emit_line(f'Pushing {source_ref} -> {target_branch}...')
     result = _run_git(['push', push_url, push_ref], root=root)
     if result.returncode != 0:
         emit_line('git push failed; branch sync incomplete.', file=sys.stderr)

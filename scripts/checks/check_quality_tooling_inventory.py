@@ -10,6 +10,8 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Set
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -19,10 +21,14 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS,
+)
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS
+from di_effect_tooling.lint.gate_policy import (
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS,
+)
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
@@ -68,9 +74,7 @@ _UNCOVERED_RUN_GROUP_MEMBERS = {
 }
 
 _GROUP_OVERRIDES = {
-    path: group
-    for group, members in _UNCOVERED_RUN_GROUP_MEMBERS.items()
-    for path in members
+    path: group for group, members in _UNCOVERED_RUN_GROUP_MEMBERS.items() for path in members
 }
 
 _GROUP_ORDER = (
@@ -208,7 +212,7 @@ def _group_paths(paths: List[str]) -> Dict[str, List[str]]:
     return grouped
 
 
-def _group_sort_key(group: str) -> tuple[int, str]:
+def _group_sort_key(group: str) -> Tuple[int, str]:
     """Return a stable, capability-oriented sort key for grouped output."""
     try:
         return (_GROUP_ORDER.index(group), group)
@@ -232,8 +236,8 @@ def _emit_grouped(label: str, paths: List[str]) -> None:
 def _find_unknown_paths(
     paths: List[str],
     *,
-    allowed_paths: set[str],
-    allowed_groups: set[str],
+    allowed_paths: Set[str],
+    allowed_groups: Set[str],
 ) -> List[str]:
     """Return uncovered paths not allowed by explicit path or semantic group."""
     unknown: List[str] = []

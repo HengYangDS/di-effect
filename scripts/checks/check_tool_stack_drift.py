@@ -1,4 +1,4 @@
-"""Fail when canonical tool-stack identifiers drift into executable repo surfaces."""
+"""Fail when tool-stack literals or posture registry drift from canonical surfaces."""
 
 # ============================================================================
 # Imports
@@ -35,6 +35,9 @@ from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_PROJECT_
 from di_effect_tooling.repo.tool_stack_defaults import TEMPORAL_COMPOSE_REL
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL
+from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
+from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY_POLICY_PATH
+from di_effect_tooling.repo.tool_stack_registry_policy import validate_tool_stack_registry
 
 # ============================================================================
 # Config
@@ -83,15 +86,12 @@ PROJECT_NAME_LITERALS = (
     ('youtrack compose project name', YOUTRACK_COMPOSE_PROJECT_NAME),
 )
 LITERAL_PATTERNS = tuple(
-    (label, re.compile(re.escape(literal)))
-    for label, literal in PATH_LITERALS
+    (label, re.compile(re.escape(literal))) for label, literal in PATH_LITERALS
 )
 PROJECT_PATTERNS = tuple(
     (
         label,
-        re.compile(
-            r'(?<![A-Za-z0-9_./-]){0}(?![A-Za-z0-9_./-])'.format(re.escape(literal))
-        ),
+        re.compile(r'(?<![A-Za-z0-9_./-]){0}(?![A-Za-z0-9_./-])'.format(re.escape(literal))),
     )
     for label, literal in PROJECT_NAME_LITERALS
 )
@@ -108,6 +108,14 @@ WHOLE_FILE_PATTERNS = (
         ),
     ),
 )
+REGISTRY_CANONICAL_COMPOSES = {
+    'agentic': (AGENTIC_COMPOSE_REL,),
+    'airflow': (AIRFLOW_COMPOSE_REL,),
+    'autonomy': (AUTONOMY_COMPOSE_REL, TEMPORAL_COMPOSE_REL),
+    'integration': (INTEGRATION_COMPOSE_REL,),
+    'lineage': (LINEAGE_COMPOSE_REL,),
+    'youtrack': (YOUTRACK_COMPOSE_REL,),
+}
 
 # ============================================================================
 # Helpers
@@ -248,11 +256,62 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
         for idx, line in enumerate(lines, 1):
             for label, pattern in PATTERNS:
                 if pattern.search(line):
-                    issues.append(f"{rel}:{idx} contains hard-coded {label}")
+                    issues.append(f'{rel}:{idx} contains hard-coded {label}')
     for label, pattern in WHOLE_FILE_PATTERNS:
         for match in pattern.finditer(text):
             line_number = text.count('\n', 0, match.start()) + 1
-            issues.append(f"{rel}:{line_number} contains {label}")
+            issues.append(f'{rel}:{line_number} contains {label}')
+    return issues
+
+
+def _iter_tool_stack_dirs(root: Path) -> List[str]:
+    """Return sorted declared tool stack directories."""
+    tools_root = root / 'tools'
+    if not tools_root.is_dir():
+        return []
+    return sorted(child.name for child in tools_root.iterdir() if child.is_dir())
+
+
+def _collect_registry_issues(root: Path) -> List[str]:
+    """Collect tool stack registry issues against current repo layout."""
+    registry_rel = TOOL_STACK_REGISTRY_POLICY_PATH
+    issues = [
+        f'{registry_rel}: {issue}' for issue in validate_tool_stack_registry(TOOL_STACK_REGISTRY)
+    ]
+    by_name = {entry.name: entry for entry in TOOL_STACK_REGISTRY}
+    tool_dirs = set(_iter_tool_stack_dirs(root))
+    declared = set(by_name)
+
+    for name in sorted(tool_dirs - declared):
+        issues.append(f'{registry_rel}: tools/{name}/ exists but is not declared')
+
+    for name in sorted(declared - tool_dirs):
+        issues.append(f'{registry_rel}: stack `{name}` is declared but tools/{name}/ is missing')
+
+    for name, entry in by_name.items():
+        stack_prefix = f'tools/{name}/'
+        if entry.readme:
+            if not entry.readme.startswith(stack_prefix):
+                issues.append(
+                    f'{registry_rel}: stack `{name}` readme must stay under {stack_prefix}'
+                )
+            elif not (root / entry.readme).is_file():
+                issues.append(f'{registry_rel}: stack `{name}` readme not found: {entry.readme}')
+        for compose_path in entry.compose:
+            if not compose_path.startswith(stack_prefix):
+                issues.append(
+                    f'{registry_rel}: stack `{name}` compose path must stay under {stack_prefix}: {compose_path}'
+                )
+            elif not (root / compose_path).is_file():
+                issues.append(
+                    f'{registry_rel}: stack `{name}` compose file not found: {compose_path}'
+                )
+        expected_compose = REGISTRY_CANONICAL_COMPOSES.get(name)
+        if expected_compose is not None and entry.compose != expected_compose:
+            issues.append(
+                f'{registry_rel}: stack `{name}` compose {entry.compose!r} '
+                f'!= canonical {expected_compose!r}'
+            )
     return issues
 
 
@@ -270,6 +329,7 @@ def main(argv: Sequence[str] = ()) -> int:
         if _is_allowed(path, root):
             continue
         offenders.extend(_collect_path_issues(path, root))
+    offenders.extend(_collect_registry_issues(root))
 
     if offenders:
         emit_line('Tool-stack drift detected:')
@@ -277,7 +337,8 @@ def main(argv: Sequence[str] = ()) -> int:
             emit_line(f'- {item}')
         emit_line(
             'Import tool-stack defaults from di_effect_tooling.repo.tool_stack_defaults '
-            'or read them via di_effect_tooling.repo.print_tool_stack_default.'
+            'or read them via di_effect_tooling.repo.print_tool_stack_default. '
+            'Keep .config/tooling/repo/tool_stack_registry.toml aligned with tools/.'
         )
         return 1
 

@@ -269,7 +269,7 @@ def _run_policy_list(root: Path, mode: str) -> dict:
         cwd=str(root),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
+        universal_newlines=True,
         check=False,
     )
     if completed.returncode != 0:
@@ -593,7 +593,9 @@ def _extract_script_refs_from_python(
                     for alias in node.names:
                         if alias.name == '*':
                             continue
-                        joined = _module_token_to_script_path('{0}.{1}'.format(node.module, alias.name))
+                        joined = _module_token_to_script_path(
+                            '{0}.{1}'.format(node.module, alias.name)
+                        )
                         if joined in known_paths:
                             refs.add(joined)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -1045,8 +1047,16 @@ def _write_artifacts(
 ) -> None:
     """Write inventory artifacts."""
     active_root = repo_root() if root is None else root
-    json_path = _ensure_parent(output_json) if root is None else _resolve_artifact_path(output_json, root=active_root)
-    md_path = _ensure_parent(output_md) if root is None else _resolve_artifact_path(output_md, root=active_root)
+    json_path = (
+        _ensure_parent(output_json)
+        if root is None
+        else _resolve_artifact_path(output_json, root=active_root)
+    )
+    md_path = (
+        _ensure_parent(output_md)
+        if root is None
+        else _resolve_artifact_path(output_md, root=active_root)
+    )
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
     write_text(json_path, json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8')

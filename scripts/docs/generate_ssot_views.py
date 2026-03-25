@@ -389,7 +389,7 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
         '',
         '> **Section Goal**: Provide a single human-readable registry view for SSOT docs.',
         '',
-        'The canonical machine-readable source of truth is `docs/_meta/registry.toml`.',
+        'The canonical machine-readable source of truth is [`docs/_meta/registry.toml`](../_meta/registry.toml).',
         '`REGISTRY.md` is a derived view generated from that registry and must not be edited by hand.',
         '',
         '---',
@@ -441,7 +441,7 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
             'Rules:',
             '',
             '- Longest prefix wins when multiple prefixes match.',
-            '- Domain ownership and prefixes are defined in `docs/_meta/taxonomy.toml`.',
+            '- Domain ownership and prefixes are defined in [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml).',
             '',
             '---',
             '',
@@ -449,9 +449,9 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
             '',
             '> **Section Goal**: Enforce SSOT, MECE, and deterministic updates.',
             '',
-            '- Every document under `docs/ssot` must appear in the TOML registry.',
+            '- Every active managed document in the governed docs surface must appear in the TOML registry.',
             '- Index files are views; they must not introduce new sources of truth.',
-            '- Prefer linking to canonical files; use `docs/_meta/redirects.toml` for migration compatibility.',
+            '- Prefer linking to canonical files; use [`docs/_meta/redirects.toml`](../_meta/redirects.toml) for migration compatibility.',
             '- Status values in this view are derived from the canonical registry records.',
             '',
             '---',
@@ -493,7 +493,7 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
             '',
             '| Version | Date | Summary |',
             '| ------- | ---- | ------- |',
-            '| 1.0 | {0} | Regenerated from `docs/_meta/registry.toml` and `taxonomy.toml`. |'.format(
+            '| 1.0 | {0} | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |'.format(
                 utc_today_iso()
             ),
         ]

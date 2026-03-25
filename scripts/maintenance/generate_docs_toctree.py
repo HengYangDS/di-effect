@@ -34,7 +34,7 @@ OUTPUT_PATH = DOCS_ROOT / '_generated' / 'all_docs.rst'
 EXCLUDE_DIRS = {'_build', '_static', '_templates', '_generated'}
 EXCLUDE_FILES = {
     Path('index.rst'),
-    Path('research/creative_mode_template.md'),
+    Path('studies/creative_mode_template.md'),
 }
 
 # ============================================================================
