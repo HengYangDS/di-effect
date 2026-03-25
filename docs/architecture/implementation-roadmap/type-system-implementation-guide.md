@@ -1,13 +1,11 @@
-# 05 Type System Implementation Guide
+# Type System Implementation Guide
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
----
-
-## 05 Type System Implementation Guide
+## Type System Implementation Guide
 
 ### Overview
 
@@ -126,7 +124,7 @@ convention and update `__all__`.
 
 ---
 
-## 05 Summary
+## Summary
 
 Phase 4 completes the production readiness with:
 

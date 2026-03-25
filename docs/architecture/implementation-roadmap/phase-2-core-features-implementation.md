@@ -1,22 +1,20 @@
-# 05 Phase 2: Core Features Implementation - 15 Days
+# Phase 2: Core Features Implementation - 15 Days
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
----
-
-## 05 Phase 2: Core Features Implementation - 15 Days
+## Phase 2: Core Features Implementation - 15 Days
 
 - **Version**: 6.3 Final
-- **Parent**: [Implementation Guide](../implementation-roadmap.md#05-implementation-guide)
+- **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 
 ### Navigation
 
 - **Previous**: [Phase 1: MVP Implementation - 10 Days](01_phase-1-mvp-implementation.md)
 - **Next**: [Phase 3: Advanced Features Implementation - 8 Days](03_phase-3-advanced-features-implementation.md)
-- **Parent**: [Implementation Guide](../implementation-roadmap.md#05-implementation-guide)
+- **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
   - [ADR-003](../../adr/current/adr-003-effect-standardization.md) - Effect system decisions
   - [ADR-002](../../adr/current/adr-002-effect-five-layer.md) - Computation layer
@@ -80,7 +78,7 @@ flowchart LR
 
 #### Week 1: Five-Layer Architecture Core - L0-L2
 
-##### Day 1-2: Effect (ADR-003)
+**Day 1-2: Effect (ADR-003)**
 
 **Purpose**: Implement the Effect monad for pure function composition with context and Result
 handling.
@@ -118,7 +116,7 @@ class Effect(Generic[R, E, T]):
 - [OK] Type signatures correct with generic parameters
 - [OK] Integration with Result[E, T] works correctly
 
-##### Day 3-4: Computation (ADR-002)
+**Day 3-4: Computation (ADR-002)**
 
 **Purpose**: Policy wrapper over Effect that carries dependency metadata and extension hooks.
 
@@ -195,7 +193,7 @@ class Computation(Generic[R, E, T]):
 - [OK] Metadata preserved through composition
 - [OK] Integration with Effect layer complete
 
-##### Day 5: AsyncInjector (ADR-010)
+**Day 5: AsyncInjector (ADR-010)**
 
 **Purpose**: Extend Injector with async resolution and parallel dependency gathering.
 
@@ -237,7 +235,7 @@ class AsyncInjector(Injector):
 
 #### Week 2: Concurrency Support
 
-##### Day 6-8: ThreadSafeInjector (ADR-012)
+**Day 6-8: ThreadSafeInjector (ADR-012)**
 
 **Purpose**: Ensure thread-safe operations with proper locking.
 
@@ -311,7 +309,7 @@ def test_thread_safety() -> Any:
 - [OK] No race conditions detected
 - [OK] Singleton scope maintains identity across threads
 
-##### Day 9-10: REQUEST/SESSION Scopes (ADR-005)
+**Day 9-10: REQUEST/SESSION Scopes (ADR-005)**
 
 **Purpose**: Implement web-friendly scoping with context isolation.
 
