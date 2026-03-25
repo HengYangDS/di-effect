@@ -5,8 +5,6 @@
 
 Last Updated: 2026-03-20
 
----
-
 ## Purpose
 
 The blueprint migration phase (P0-P8) is complete.
@@ -34,14 +32,14 @@ If not triggered, do not execute; no new weekly/monthly report targets are added
 
 ## Post-Trigger Execution Matrix
 
-### 1 Code or Script Change Trigger
+### Code or Script Change Trigger
 
 ```powershell
 python -m scripts.run.run_doc_checks_fast
 python -m scripts.run.run_policy --mode fast --changed-only
 ```
 
-### 2 Master Controller and Reconciliation Risk Trigger
+### Master Controller and Reconciliation Risk Trigger
 
 ```powershell
 python -m scripts.run.run_work_tracking_cutover_dry_run `
@@ -53,7 +51,7 @@ python -m scripts.run.run_work_tracking_dual_track_reconcile `
   --allow-drift
 ```
 
-### 3 End-State Level Risk Trigger (High Risk or Anomaly Recurrence)
+### End-State Level Risk Trigger (High Risk or Anomaly Recurrence)
 
 ```powershell
 python -m scripts.run.run_work_tracking_ops_cycle `
@@ -81,12 +79,12 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 
 ## Failure Mitigation and Rollback
 
-### 1 General Failure (P1/P2)
+### General Failure (P1/P2)
 
 1. Immediately re-run the same command and preserve both old and new run-ids.
 1. If still failing, record the blocker and switch to manual repair.
 
-### 2 Blocking Failure (P0)
+### Blocking Failure (P0)
 
 1. Immediately pause subsequent release paths.
 1. Roll back master controller configuration to the most recent stable provider.

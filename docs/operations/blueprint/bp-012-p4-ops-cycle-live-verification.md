@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
 
----
-
 ## Goal
 
 Verify that the unified operations orchestrator `run_work_tracking_ops_cycle` can stably connect in a real local environment:

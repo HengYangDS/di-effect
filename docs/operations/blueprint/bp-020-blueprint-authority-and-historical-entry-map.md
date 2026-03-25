@@ -5,8 +5,6 @@
 
 Last Updated: 2026-03-21
 
----
-
 ## Purpose
 
 Resolve the conflation problem in the blueprint directory of "which documents define current execution and which are merely historical evidence."

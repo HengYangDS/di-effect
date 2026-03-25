@@ -4,8 +4,6 @@
 - **Last Updated**: 2026-03-23
 - **Reference map**: [Docs Index](../README.md)
 
----
-
 ## Goal
 
 Keep one CI behavior contract that works in three modes:

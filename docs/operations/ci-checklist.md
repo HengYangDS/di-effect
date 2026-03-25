@@ -4,8 +4,6 @@
 - **Last Updated**: 2026-03-23
 - **Reference map**: [CI Contract](ci-contract.md)
 
----
-
 ## Scope
 
 This checklist is the day-to-day execution companion for [CI Contract](ci-contract.md).
