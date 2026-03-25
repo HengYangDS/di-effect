@@ -10,10 +10,13 @@ Boundary: Pure AST analysis only; no filesystem or policy loading.
 # ============================================================================
 
 import ast
+from typing import Dict
 from typing import Iterable
 from typing import Iterator
+from typing import List
 from typing import NamedTuple
 from typing import Optional
+from typing import Tuple
 
 # ============================================================================
 # Exports
@@ -21,13 +24,16 @@ from typing import Optional
 
 __all__ = [
     'ImportTarget',
+    'InlinePythonCommand',
     'SymbolDefinition',
     'TypeVarDefinition',
     'has_future_annotations_import',
     'iter_annotation_nodes',
+    'iter_inline_python_commands',
     'iter_import_targets',
     'iter_typevar_definitions',
     'iter_top_level_symbol_definitions',
+    'map_inline_script_lineno',
 ]
 
 # ============================================================================
@@ -57,6 +63,20 @@ class TypeVarDefinition(NamedTuple):
 
     name: str
     lineno: int
+
+
+class InlinePythonCommand(NamedTuple):
+    """Static ``python -c`` payload extracted from an AST.
+
+    Attributes:
+        script_text (str): Resolved inline Python source text.
+        line_map (Tuple[int, ...]): Outer-source line mapping for each script line.
+        call_lineno (int): Source line for the enclosing Python call.
+    """
+
+    script_text: str
+    line_map: Tuple[int, ...]
+    call_lineno: int
 
 
 # ============================================================================
@@ -211,9 +231,235 @@ def has_future_annotations_import(tree: ast.AST) -> bool:
     return False
 
 
+def iter_inline_python_commands(tree: ast.AST) -> Iterator[InlinePythonCommand]:
+    """Yield static ``python -c`` payloads discovered in a parsed module.
+
+    Args:
+        tree (ast.AST): Parsed module tree.
+
+    Yields:
+        InlinePythonCommand: Resolved inline Python source plus outer-source mapping.
+    """
+    bindings = _collect_static_string_bindings(tree)
+    for node in sorted(ast.walk(tree), key=_node_lineno):
+        if not isinstance(node, ast.Call):
+            continue
+        candidate_nodes = list(node.args) + [keyword.value for keyword in node.keywords]
+        for candidate in candidate_nodes:
+            payload = _inline_script_payload(candidate, bindings)
+            if payload is None:
+                continue
+            script_text, line_map = payload
+            yield InlinePythonCommand(
+                script_text=script_text,
+                line_map=line_map,
+                call_lineno=_node_lineno(node),
+            )
+
+
+def map_inline_script_lineno(
+    inner_lineno: Optional[int],
+    line_map: Tuple[int, ...],
+    fallback: int,
+) -> int:
+    """Return the outer-source line for an inline-script line number.
+
+    Args:
+        inner_lineno (Optional[int]): Inline-script line number from an inner parse result.
+        line_map (Tuple[int, ...]): Outer-source line mapping for each inner line.
+        fallback (int): Outer-source line to use when no mapping exists.
+
+    Returns:
+        int: Outer-source line number that best matches the inline line.
+    """
+    if inner_lineno is None or inner_lineno <= 0:
+        return fallback
+    if inner_lineno <= len(line_map):
+        return int(line_map[inner_lineno - 1])
+    return fallback
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _node_lineno(node: ast.AST) -> int:
+    """Return a stable 1-based line number for one AST node.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+
+    Returns:
+        int: Best-effort source line number for the node.
+    """
+    return int(getattr(node, 'lineno', 1))
+
+
+def _line_map_for_text(text: str, lineno: int) -> Tuple[int, ...]:
+    """Return a best-effort outer-source line map for one static string.
+
+    Args:
+        text (str): Static source text.
+        lineno (int): Outer-source line where the text originates.
+
+    Returns:
+        Tuple[int, ...]: Outer-source line number for each line in ``text``.
+    """
+    count = max(1, str(text).count('\n') + 1)
+    return tuple(lineno for _ in range(count))
+
+
+def _resolve_static_string_binding(
+    name: str,
+    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
+    *,
+    before_line: int,
+) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    """Return the nearest static string binding before a source line.
+
+    Args:
+        name (str): Binding name to resolve.
+        bindings (Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]): Static string
+            bindings indexed by local name.
+        before_line (int): Source line upper bound for the binding lookup.
+
+    Returns:
+        Optional[Tuple[str, Tuple[int, ...]]]: Resolved string payload when available.
+    """
+    candidates = bindings.get(name)
+    if not candidates:
+        return None
+    for lineno, payload in reversed(candidates):
+        if lineno <= before_line:
+            return payload
+    return None
+
+
+def _resolve_static_join_call(
+    node: ast.Call,
+    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
+) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    """Resolve a static ``separator.join([...])`` call when possible.
+
+    Args:
+        node (ast.Call): Candidate call node.
+        bindings (Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]): Static string
+            bindings indexed by local name.
+
+    Returns:
+        Optional[Tuple[str, Tuple[int, ...]]]: Joined static payload when resolution succeeds.
+    """
+    if node.keywords or len(node.args) != 1:
+        return None
+    func = node.func
+    if not isinstance(func, ast.Attribute) or func.attr != 'join':
+        return None
+    separator_payload = _resolve_static_string(func.value, bindings)
+    if separator_payload is None:
+        return None
+    sequence = node.args[0]
+    if not isinstance(sequence, (ast.List, ast.Tuple)):
+        return None
+
+    part_payloads = []
+    for item in sequence.elts:
+        payload = _resolve_static_string(item, bindings)
+        if payload is None:
+            return None
+        part_payloads.append(payload)
+
+    separator = separator_payload[0]
+    value = separator.join(part for part, _ in part_payloads)
+    if separator == '\n':
+        line_map = tuple(line for _, lines in part_payloads for line in lines)
+        return value, line_map or _line_map_for_text(value, _node_lineno(node))
+    return value, _line_map_for_text(value, _node_lineno(node))
+
+
+def _resolve_static_string(
+    node: ast.AST,
+    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
+) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    """Resolve one AST node to a static string payload when possible.
+
+    Args:
+        node (ast.AST): AST node to resolve.
+        bindings (Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]): Static string
+            bindings indexed by local name.
+
+    Returns:
+        Optional[Tuple[str, Tuple[int, ...]]]: Static string payload when resolution succeeds.
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        value = str(node.value)
+        return value, _line_map_for_text(value, _node_lineno(node))
+    if isinstance(node, ast.Name):
+        return _resolve_static_string_binding(node.id, bindings, before_line=_node_lineno(node))
+    if isinstance(node, ast.Call):
+        return _resolve_static_join_call(node, bindings)
+    return None
+
+
+def _collect_static_string_bindings(
+    tree: ast.AST,
+) -> Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]:
+    """Collect simple static string bindings in source order.
+
+    Args:
+        tree (ast.AST): Parsed module tree.
+
+    Returns:
+        Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]: Resolved bindings grouped
+            by local name.
+    """
+    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]] = {}
+    for node in sorted(ast.walk(tree), key=_node_lineno):
+        target_name = None
+        value_node = None
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name):
+                target_name = target.id
+                value_node = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            target_name = node.target.id
+            value_node = node.value
+        if target_name is None or value_node is None:
+            continue
+        payload = _resolve_static_string(value_node, bindings)
+        if payload is None:
+            continue
+        bindings.setdefault(target_name, []).append((_node_lineno(node), payload))
+    return bindings
+
+
+def _inline_script_payload(
+    node: ast.AST,
+    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
+) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    """Return static inline Python passed via ``-c`` when resolvable.
+
+    Args:
+        node (ast.AST): Candidate argument node.
+        bindings (Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]): Static string
+            bindings indexed by local name.
+
+    Returns:
+        Optional[Tuple[str, Tuple[int, ...]]]: Resolved inline Python payload when available.
+    """
+    if not isinstance(node, (ast.List, ast.Tuple)):
+        return None
+    for index, item in enumerate(node.elts):
+        payload = _resolve_static_string(item, bindings)
+        if payload is None:
+            continue
+        if payload[0] != '-c':
+            continue
+        if index + 1 >= len(node.elts):
+            return None
+        return _resolve_static_string(node.elts[index + 1], bindings)
+    return None
 
 
 def _iter_target_names(target: ast.AST) -> Iterable[str]:
