@@ -1,13 +1,11 @@
-# 01 Concurrency Model
+# Concurrency Model
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
----
-
-## 01 Concurrency Model
+## Concurrency Model
 
 > **Section Goal**: Introduce the three-tier concurrency design from single-threaded to
 > multi-threaded to async.
@@ -20,14 +18,14 @@
 - No lock overhead
 - Use for CLI tools and single-request scripts
 
-##### Tier 2: ThreadSafeInjector (multi-threaded)
+**Tier 2: ThreadSafeInjector (multi-threaded)**
 
 - Lock-free reads, Scope writes locked
 - ScopeManager uses `threading.Lock`
 - ~5% overhead (depends on write ratio)
 - Use for Flask/Django, thread-pool jobs
 
-##### Tier 3: AsyncInjector (async)
+**Tier 3: AsyncInjector (async)**
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks

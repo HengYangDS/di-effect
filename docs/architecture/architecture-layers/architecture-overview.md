@@ -1,13 +1,11 @@
-# 01 Architecture Overview
+# Architecture Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
----
-
-## 01 Architecture Overview
+## Architecture Overview
 
 > **Section Goal**: Present the full layered architecture from user code down to dependencies.
 

@@ -1,13 +1,11 @@
-# 01 Five-Layer Architecture - User View, Three Segments
+# Five-Layer Architecture - User View, Three Segments
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Architecture Layers and Concurrency](../architecture-layers.md)
 - **Back**: [Architecture Layers and Concurrency](../architecture-layers.md)
 
----
-
-## 01 Five-Layer Architecture - User View, Three Segments
+## Five-Layer Architecture - User View, Three Segments
 
 > **Section Goal**: Explain the five-layer model and the user-facing path.
 

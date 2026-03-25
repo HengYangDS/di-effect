@@ -4,8 +4,6 @@
 - **Scope**: current core design documents
 - **Status**: Active
 
----
-
 ## Documents
 
 Large architecture references may use same-named section folders. Always use the parent Markdown
