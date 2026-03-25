@@ -1,4 +1,4 @@
-# 03 Core Type Implementation Appendix
+# Core Type Implementation Appendix
 
 - **Status**: Active
 
@@ -11,8 +11,6 @@
 - **Document Series**: 03 Implementation Guide (Appendix)
 
 - **Parent**: [Core Type Implementation](01_core-type-implementation.md)
-
----
 
 ## result/base.py
 

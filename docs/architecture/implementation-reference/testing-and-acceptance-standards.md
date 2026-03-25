@@ -1,4 +1,4 @@
-# 03 Testing and Acceptance Standards
+# Testing and Acceptance Standards
 
 - **Status**: Active
 
@@ -12,11 +12,9 @@
 
 - **Previous**: [Hooks and Plugin System](04_hooks-and-plugin-system.md)
 
-- **Next**: [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching)
+- **Next**: [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
 
 - **Reading Time**: 30 minutes
-
----
 
 ## Document Notes
 
@@ -384,7 +382,6 @@ Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```bash
 RUN-90
 
----
 
 ## Expected: 0 errors
 ```
@@ -393,7 +390,7 @@ RUN-90
 
 ## Next Steps
 
-Read [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching) for:
+Read [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching) for:
 
 - Progressive compilation (ADR-013)
 - Global cache (ADR-016)

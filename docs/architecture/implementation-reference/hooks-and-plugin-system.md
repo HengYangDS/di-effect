@@ -1,4 +1,4 @@
-# 03 Hooks and Plugin System
+# Hooks and Plugin System
 
 - **Status**: Active
 
@@ -15,8 +15,6 @@
 - **Next**: [Testing and Acceptance Standards](05_testing-and-acceptance-standards.md)
 
 - **Reading Time**: 25 minutes
-
----
 
 ## Document Notes
 
