@@ -1,13 +1,11 @@
-# 02 Layer 1: Effect and Monad Laws
+# Layer 1: Effect and Monad Laws
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Type System Specification](../type-system.md)
 - **Back**: [Type System Specification](../type-system.md)
 
----
-
-## 02 Layer 1: Effect - pure composition
+## Layer 1: Effect - pure composition
 
 > **Section Goal**: Define the pure functional Effect type, implement monad laws, and avoid
 > dependency on the DI injector.
