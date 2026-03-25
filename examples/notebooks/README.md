@@ -38,7 +38,7 @@ pip install jupyter ipykernel
 jupyter notebook --notebook-dir=examples/notebooks
 ```
 
-Your browser will open to `http://host:8888`
+Your browser will open to `http://localhost:8888`
 
 ### Open a Notebook
 
@@ -198,7 +198,7 @@ This is a **proof of concept**. We want your input!
 - Which topics need notebooks most?
 - What's missing from the current notebook?
 
-**Open an issue**: `http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues`
+**Open an issue**: `<your-issue-tracker-url>`
 
 ### 🤝 Contribute:
 
@@ -382,8 +382,8 @@ examples, not replace them.
 **Q: Which Python version is required?** A: Python 3.12+ recommended for notebooks. Core library
 supports 3.6-3.13.
 
-**Q: Can I run notebooks in Google Colab?** A: Yes, but Colab cannot reach the internal GitLab repo.
-Use a public fork or a wheel:
+**Q: Can I run notebooks in Google Colab?** A: Yes, but Colab usually cannot reach private
+repository endpoints directly. Use a public fork or a wheel:
 
 ```bash
 # Public fork example
@@ -400,5 +400,5 @@ Use a public fork or a wheel:
 
 **Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks) **Status**: Active
 
-Feedback: open a GitLab issue and add the `notebook` label:
-`http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/issues`
+Feedback: open an issue in your tracker and add the `notebook` label:
+`<your-issue-tracker-url>`

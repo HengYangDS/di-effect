@@ -11,7 +11,7 @@ from typing import Mapping
 from di_effect_data.script_registry import ScriptArtifact
 from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
-from di_effect_stdlib.resources import resolve_resource_path
+from di_effect_stdlib.resources.resolver import resolve_resource_path
 from examples.quant_scenarios._daily_factor_pipeline.constants import DOS_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME

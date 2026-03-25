@@ -28,7 +28,7 @@ Before submitting a new example:
 - [ ] **Documented**: Inline comments for complex logic
 - [ ] **Tested**: Works as described
 - [ ] **Categorized**: Fits into existing directory structure
-- [ ] **Cross-referenced**: Added to INDEX.md
+- [ ] **Cross-referenced**: Added to index.md
 - [ ] **README updated**: Listed in appropriate README
 - [ ] **Type hints**: Complete type annotations
 - [ ] **Guidelines compliant**: Follows [rules/guidelines.md](../rules/guidelines.md)
@@ -328,9 +328,9 @@ Directory purpose:
 
 ## 🔗 Cross-Reference Integration
 
-### Add to INDEX.md
+### Add to index.md
 
-Update `examples/INDEX.md` in appropriate sections:
+Update `examples/index.md` in appropriate sections:
 
 ```markdown
 ### By Difficulty Level
@@ -620,7 +620,7 @@ When improving an existing example:
 - [ ] Type hints complete
 - [ ] Manual testing passed
 - [ ] Cross-references updated
-- [ ] INDEX.md updated
+- [ ] index.md updated
 - [ ] README updated
 
 ---
@@ -639,7 +639,7 @@ Follow all checklists and templates above.
 
 ### Update Documentation
 
-- Add to `INDEX.md`
+- Add to `index.md`
 - Update category README
 - Add Related Examples footer
 - Update main `examples/README.md` if adding new category
@@ -654,7 +654,7 @@ Follow all checklists and templates above.
 - [ ] Output is clear and pedagogical
 - [ ] No magic numbers (constants used)
 - [ ] No secrets in code
-- [ ] Added to INDEX.md
+- [ ] Added to index.md
 - [ ] Category README updated
 - [ ] Related Examples footer added
 - [ ] Guidelines compliant ([rules/guidelines.md](../rules/guidelines.md))
@@ -700,7 +700,7 @@ Brief description of the example
 - [ ] Function docstrings complete
 - [ ] Type hints on all functions
 - [ ] Manually tested
-- [ ] Added to INDEX.md
+- [ ] Added to index.md
 - [ ] Category README updated
 - [ ] Related Examples footer added
 - [ ] English only
@@ -719,8 +719,8 @@ Before contributing, review:
 
 1. **Existing Examples**: Study `foundations/` directory
 1. **Guidelines**: Read [rules/guidelines.md](../rules/guidelines.md)
-1. **INDEX**: Review `examples/INDEX.md` for organization
-1. **Quick Reference**: Check `REFERENCE.md` for patterns
+1. **INDEX**: Review `examples/index.md` for organization
+1. **Quick Reference**: Check `reference.md` for patterns
 
 ---
 
@@ -757,7 +757,7 @@ Expect feedback on:
 
 - ✅ All Bronze criteria
 - ✅ Complete docstrings (Google style)
-- ✅ Added to INDEX.md
+- ✅ Added to index.md
 - ✅ Clear pedagogical output
 - ✅ Related Examples footer
 
@@ -817,7 +817,7 @@ Before submitting:
 - [ ] Completed all docstrings
 - [ ] Added type hints
 - [ ] Tested manually
-- [ ] Updated INDEX.md
+- [ ] Updated index.md
 - [ ] Updated category README
 - [ ] Added Related Examples footer
 - [ ] Verified all cross-references work

@@ -365,7 +365,7 @@ result = effect.run(context)
 | **Zipper**        | SCD Type 2 table tracking all historical versions                |
 | **Pipeline**      | Declarative data transformation workflow                         |
 
-**Full glossary**: See `examples/README.md` section "📖 Glossary"
+**Full glossary**: See [`examples/README.md`](README.md) section "📖 Glossary"
 
 ---
 
@@ -389,7 +389,7 @@ result = effect.run(context)
 1. **Run examples**: All examples are runnable with `python -m examples.path.to.file`
 1. **Read docstrings**: Each file has detailed module and function documentation
 1. **Try notebooks**: Interactive learning at `notebooks/quickstart/`
-1. **Review ADRs**: Architecture decisions at `docs/ssot/adr/adr-index.md`
+1. **Review ADRs**: Architecture decisions at [`docs/adr/adr-index.md`](../docs/adr/adr-index.md)
 
 ---
 
@@ -398,7 +398,7 @@ result = effect.run(context)
 1. Run `python -m examples.foundations.injector_basics`
 1. Work through notebooks `hello_di.ipynb` → `production_patterns.ipynb`
 1. Study `daily_factor_pipeline.py` for complete E2E example
-1. Read full documentation at `examples/README.md`
+1. Read full documentation at [`examples/README.md`](README.md)
 
 - **Last Updated**: 2026-02-21
 - **Version**: 1.0

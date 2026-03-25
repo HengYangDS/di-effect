@@ -525,11 +525,11 @@ pytest tests/integration/examples/ -v
 
 ### Documentation
 
-- [Architecture Overview](../docs/ssot/guides/data-platform/README.md#data-platform---overview)
-- [Spec/Plan/Runner Protocol](../docs/ssot/guides/data-platform/spec-plan-runner.md)
-- [ADR-034: Pipeline DSL](../docs/ssot/adr/current/adr-034-pipeline-dsl-specification.md)
+- [Architecture Overview](../docs/guides/data-platform/README.md#data-platform---overview)
+- [Spec/Plan/Runner Protocol](../docs/guides/data-platform/spec-plan-runner.md)
+- [ADR-034: Pipeline DSL](../docs/adr/current/adr-034-pipeline-dsl-specification.md)
 - [ADR-035: Orchestration Adapter
-  Contract](../docs/ssot/adr/current/adr-035-orchestration-adapter-contract.md)
+  Contract](../docs/adr/current/adr-035-orchestration-adapter-contract.md)
 
 ### External Resources
 
@@ -547,7 +547,7 @@ When adding new examples:
 1. Include comprehensive docstrings
 1. Add quantitative finance context where applicable
 1. Update this README with new examples
-1. Add tests to `tests/integration/examples/`
+1. Add tests under the tests/integration/examples suite
 
 - **Total Examples**: 39 Python files (~9400 lines)
 - **Test Coverage**: 8/8 integration tests passing (100%)

@@ -307,14 +307,14 @@ from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
     metadata={
         "source.type": "kafka",
         "source.params": {
-            "bootstrap_servers": "host:9092",
+            "bootstrap_servers": "localhost:9092",
             "topics": ["a_share_ticks"],
             "max_messages": 100,  # Micro-batch size
             "timeout_s": 1.0,
             "value.format": "json",
         },
         "checkpoint.store.type": "redis",
-        "checkpoint.store.uri": "redis://host:6379/0",
+        "checkpoint.store.uri": "redis://localhost:6379/0",
         "checkpoint.key": "a_share_ticks:offset",
     },
 )
@@ -370,7 +370,7 @@ python -m examples.advanced_production.streaming
 # watermark: {'job': 'stream', 'table': 'a_share_ticks', 'high_watermark': 4}
 
 # Production mode (with Kafka)
-DI_EFFECT_IT_KAFKA_BOOTSTRAP=host:9092 \
+DI_EFFECT_IT_KAFKA_BOOTSTRAP=localhost:9092 \
 python -m examples.advanced_production.streaming
 ```
 
@@ -929,7 +929,7 @@ policy = AccessPolicy(
 
 ```bash
 # Check Kafka
-nc -zv host 9092
+nc -zv localhost 9092
 
 # Use mock mode (no Kafka required)
 python -m examples.advanced_production.streaming
