@@ -6,8 +6,6 @@
 - **Reference map**: [PIT and CDC](../pit-cdc.md)
 - **Back**: [PIT and CDC](../pit-cdc.md)
 
----
-
 ## Contents
 
 - [Purpose](#purpose)
