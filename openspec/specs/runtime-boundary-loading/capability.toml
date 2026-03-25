@@ -1,0 +1,13 @@
+family = "runtime"
+owner_object = "runtime-loading-patterns"
+primary_invariant = "approved runtime loading across static boundaries"
+routing_question = "Is the change about allowed runtime loading techniques used to preserve static architecture boundaries?"
+decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["runtime", "validation"]
+surface = ["schema", "docs"]
+execution = ["host", "container"]
+consumer = ["agent", "hybrid"]
+authority = ["repo-local"]

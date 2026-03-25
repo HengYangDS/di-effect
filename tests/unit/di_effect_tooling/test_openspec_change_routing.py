@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import List
 
 from di_effect_tooling.repo import openspec_change_routing as module
 
@@ -18,52 +19,17 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding='utf-8')
 
 
-def _write_live_capability(
-    tmp_path: Path,
-    *,
-    capability: str,
-    subcapabilities: tuple[str, ...],
-    aliases_by_canonical: dict[str, tuple[str, ...]] | None = None,
-) -> None:
+def _write_live_capability(tmp_path: Path, *, capability: str, purpose: str = 'demo') -> None:
     _write(
         tmp_path / 'openspec' / 'specs' / capability / 'spec.md',
-        '# Spec\n\n## Purpose\nLive capability.\n\n## Requirements\n\n'
-        '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
-        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
-    )
-    alias_map = aliases_by_canonical or {}
-    uses_alias_column = any(alias_map.values())
-    if uses_alias_column:
-        header = '| Sub-capability | Owns when... | Hand off when... | Historical Aliases |'
-        divider = '| --- | --- | --- | --- |'
-        rows = '\n'.join(
-            '| `{0}` | x | y | {1} |'.format(
-                name,
-                ', '.join('`{0}`'.format(alias) for alias in alias_map.get(name, ())) or '-',
-            )
-            for name in subcapabilities
-        )
-    else:
-        header = '| Sub-capability | Owns when... | Hand off when... |'
-        divider = '| --- | --- | --- |'
-        rows = '\n'.join('| `{0}` | x | y |'.format(name) for name in subcapabilities)
-    _write(
-        tmp_path / 'openspec' / 'specs' / capability / 'design.md',
-        '# Boundary\n\n'
-        '## Role\nx\n\n'
-        '## Primary Invariant\nx\n\n'
-        '## Routing Question\nx\n\n'
-        '## Sub-capability Registry\n\n'
-        '{0}\n'
-        '{1}\n'
-        '{2}\n\n'
-        '## Excludes\nx\n\n'
-        '## Promotion Guidance\nx\n\n'
-        '## Merge Guidance\nx\n'.format(header, divider, rows),
+        '# Spec\n\n## Purpose\n\n{0}\n\n## Requirements\n\n'
+        '### Requirement: Existing\n'
+        'The system MUST keep behavior.\n\n'
+        '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n'.format(purpose),
     )
 
 
-def _write_proposal(path: Path, modified_lines: list[str]) -> None:
+def _write_proposal(path: Path, modified_lines: List[str]) -> None:
     _write(
         path,
         '\n'.join(
@@ -110,7 +76,7 @@ def test_parse_proposal_capability_sections_returns_structured_entries() -> None
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof; via=proof-baseline; change=demo',
+                '- `openspec-validation`: change=demo proof; facet:surface=docs,schema; facet:lifecycle=validation',
                 '',
             ]
         )
@@ -119,110 +85,132 @@ def test_parse_proposal_capability_sections_returns_structured_entries() -> None
     assert errors == ()
     assert seen_titles == ('New Capabilities', 'Modified Capabilities')
     entry = sections['Modified Capabilities'][0]
-    assert entry.capability == 'quality'
-    assert entry.primary_invariant == 'demo proof'
-    assert entry.via == 'proof-baseline'
-    assert entry.reason is None
+    assert entry.capability == 'openspec-validation'
+    assert entry.change == 'demo proof'
+    assert entry.dynamic_facets == {
+        'surface': ('docs', 'schema'),
+        'lifecycle': ('validation',),
+    }
 
 
-def test_build_routing_signal_snapshot_counts_resolved_and_unresolved_routes(tmp_path: Path) -> None:
-    _write_live_capability(
-        tmp_path,
-        capability='governance',
-        subcapabilities=('taxonomy-governance', 'change-lifecycle'),
-    )
-    _write_live_capability(
-        tmp_path,
-        capability='quality',
-        subcapabilities=('proof-baseline',),
-    )
+def test_build_routing_signal_snapshot_counts_direct_and_legacy_routes(tmp_path: Path) -> None:
+    _write_live_capability(tmp_path, capability='openspec-validation')
+    _write_live_capability(tmp_path, capability='proof-baseline')
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-active' / 'proposal.md',
-        [
-            '- `quality`: primary invariant=demo proof; via=proof-baseline; change=demo',
-        ],
+        ['- `openspec-validation`: change=demo proof; facet:surface=schema'],
     )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
-        [
-            '- `governance`: primary invariant=demo taxonomy; via=taxonomy-governance; change=demo',
-            '- `quality`: primary invariant=demo proof; via=unknown-route; change=demo',
-        ],
+        ['- `quality`: change=legacy proof; via=proof-baseline'],
     )
 
     snapshot = module.build_routing_signal_snapshot(tmp_path)
 
     assert snapshot['summary']['live_capabilities'] == 2
     assert snapshot['summary']['resolved_entries'] == 2
+    assert snapshot['summary']['legacy_via_normalized_entries'] == 1
     assert snapshot['summary']['alias_normalized_entries'] == 0
-    assert snapshot['summary']['entries_without_via'] == 0
-    assert snapshot['summary']['unresolved_routes'] == 1
-    assert snapshot['summary']['used_live_subcapabilities'] == 2
-    assert snapshot['history_gaps']['live_subcapabilities_without_history'] == ['change-lifecycle']
-    signals = {item['subcapability']: item for item in snapshot['signals']}
-    assert signals['proof-baseline']['active_count'] == 1
-    assert signals['taxonomy-governance']['archived_count'] == 1
-    assert signals['taxonomy-governance']['alias_normalized_count'] == 0
-    assert signals['change-lifecycle']['total_count'] == 0
-    assert snapshot['unresolved_routes'][0]['via'] == 'unknown-route'
+    assert snapshot['summary']['entries_without_change'] == 0
+    assert snapshot['summary']['unresolved_routes'] == 0
+    assert snapshot['summary']['used_live_capabilities'] == 2
+    signals = {item['capability']: item for item in snapshot['signals']}
+    assert signals['openspec-validation']['active_count'] == 1
+    assert signals['openspec-validation']['family'] == 'spec-governance'
+    assert signals['openspec-validation']['decision_axes'] == [
+        'lifecycle',
+        'surface',
+        'consumer',
+        'authority',
+    ]
+    assert signals['proof-baseline']['archived_count'] == 1
+    assert signals['proof-baseline']['legacy_via_normalized_count'] == 1
 
 
-def test_build_routing_signal_snapshot_normalizes_archived_aliases_and_tracks_missing_via(
+def test_build_routing_signal_snapshot_tracks_metadata_gaps_and_unresolved_routes(
     tmp_path: Path,
 ) -> None:
-    _write_live_capability(
-        tmp_path,
-        capability='quality',
-        subcapabilities=('openspec-validation', 'proof-baseline'),
-        aliases_by_canonical={
-            'openspec-validation': ('workflow-validation',),
-        },
+    _write_live_capability(tmp_path, capability='openspec-validation')
+    _write_proposal(
+        tmp_path / 'openspec' / 'changes' / 'demo-gap' / 'proposal.md',
+        ['- `openspec-validation`: facet:surface=schema'],
     )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
-        [
-            '- `quality`: primary invariant=demo validation; via=workflow-validation; change=demo',
-        ],
+        ['- `quality`: change=legacy proof; via=unknown-capability'],
     )
+
+    snapshot = module.build_routing_signal_snapshot(tmp_path)
+
+    assert snapshot['summary']['entries_without_change'] == 1
+    assert snapshot['summary']['unresolved_routes'] == 1
+    assert snapshot['history_gaps']['entries_without_change'] == [
+        {
+            'change_name': 'demo-gap',
+            'state': 'active',
+            'capability': 'openspec-validation',
+            'normalized_capability': 'openspec-validation',
+            'primary_invariant': None,
+            'proposal_path': 'openspec/changes/demo-gap/proposal.md',
+        }
+    ]
+
+
+def test_build_routing_signal_snapshot_normalizes_declared_aliases(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _write_live_capability(tmp_path, capability='openspec-validation')
     _write_proposal(
-        tmp_path / 'openspec' / 'changes' / 'demo-metadata-gap' / 'proposal.md',
+        tmp_path / 'openspec' / 'changes' / 'demo-alias' / 'proposal.md',
+        ['- `legacy-validation`: change=demo proof'],
+    )
+    monkeypatch.setattr(
+        module,
+        'capability_alias_map',
+        lambda registry: {'legacy-validation': 'openspec-validation'},
+    )
+    monkeypatch.setattr(module, 'load_openspec_capability_registry', dict)
+    monkeypatch.setattr(module, 'load_capability_families', dict)
+
+    snapshot = module.build_routing_signal_snapshot(tmp_path)
+
+    assert snapshot['summary']['alias_normalized_entries'] == 1
+    signal = snapshot['signals'][0]
+    assert signal['capability'] == 'openspec-validation'
+    assert signal['alias_normalized_count'] == 1
+
+
+def test_build_routing_signal_snapshot_applies_historical_route_rules_and_facet_normalization(
+    tmp_path: Path,
+) -> None:
+    _write_live_capability(tmp_path, capability='agent-surface-contracts')
+    _write_proposal(
+        tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
         [
-            '- `quality`: primary invariant=demo proof; change=demo',
+            '- `agentic`: change=legacy workflow; via=workflow-skills; '
+            'facet:mode=local,container; facet:surface=cli,docker',
         ],
     )
 
     snapshot = module.build_routing_signal_snapshot(tmp_path)
 
     assert snapshot['summary']['resolved_entries'] == 1
-    assert snapshot['summary']['alias_normalized_entries'] == 1
-    assert snapshot['summary']['entries_without_via'] == 1
-    assert snapshot['summary']['unresolved_routes'] == 0
-    signals = {item['subcapability']: item for item in snapshot['signals']}
-    assert signals['openspec-validation']['archived_count'] == 1
-    assert signals['openspec-validation']['alias_normalized_count'] == 1
-    assert signals['proof-baseline']['total_count'] == 0
-    assert snapshot['history_gaps']['entries_without_via'] == [
-        {
-            'change_name': 'demo-metadata-gap',
-            'state': 'active',
-            'capability': 'quality',
-            'primary_invariant': 'demo proof',
-            'proposal_path': 'openspec/changes/demo-metadata-gap/proposal.md',
-        }
-    ]
+    assert snapshot['summary']['historical_rule_normalized_entries'] == 1
+    assert snapshot['summary']['historical_facet_normalized_entries'] == 1
+    assert snapshot['summary']['invalid_facet_entries'] == 0
+    signal = snapshot['signals'][0]
+    assert signal['capability'] == 'agent-surface-contracts'
+    assert signal['historical_rule_normalized_count'] == 1
+    facet_axes = {row['axis']: row for row in snapshot['facet_coverage']['axes']}
+    assert {row['value'] for row in facet_axes['execution']['used_values']} == {'host', 'container'}
 
 
-def test_render_routing_signal_markdown_includes_coverage_and_unresolved_sections(tmp_path: Path) -> None:
-    _write_live_capability(
-        tmp_path,
-        capability='quality',
-        subcapabilities=('proof-baseline',),
-    )
+def test_render_routing_signal_markdown_includes_coverage_and_facets(tmp_path: Path) -> None:
+    _write_live_capability(tmp_path, capability='openspec-validation')
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-active' / 'proposal.md',
-        [
-            '- `quality`: primary invariant=demo proof; via=proof-baseline; change=demo',
-        ],
+        ['- `openspec-validation`: change=demo proof; facet:surface=schema'],
     )
 
     snapshot = module.build_routing_signal_snapshot(tmp_path)
@@ -230,9 +218,13 @@ def test_render_routing_signal_markdown_includes_coverage_and_unresolved_section
 
     assert '# OpenSpec Routing Signals' in rendered
     assert (
-        '| Capability | Sub-capability | Active | Archived | Total | Alias-Normalized |'
-        ' Last Seen |'
-    ) in rendered
-    assert '`proof-baseline`' in rendered
-    assert '## Pre-routing Metadata Gaps' in rendered
-    assert '## Unresolved Routes' in rendered
+        '| Capability | Family | Owner Object | Active | Archived | Total | Legacy-Via | Alias | Historical | Last Seen |'
+        in rendered
+    )
+    assert '## Capability Routing Aids' in rendered
+    assert '## Family Coverage' in rendered
+    assert '## Facet Coverage' in rendered
+    assert '## Topology Health' in rendered
+    assert '## Facet Issues' in rendered
+    assert '`surface`' in rendered
+    assert '`openspec-validation`' in rendered

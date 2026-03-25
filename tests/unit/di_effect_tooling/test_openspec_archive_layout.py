@@ -306,7 +306,7 @@ def test_plan_archive_reference_sync_detects_legacy_archive_paths(tmp_path: Path
     assert len(plans) == 1
     assert plans[0]['path'].endswith('2026-03-20-demo/proposal.md')
     assert 'openspec/specs/quality/spec.md' in plans[0]['content']
-    assert 'docs/dec/dec-004-architecture-checks-python.md' in plans[0]['content']
+    assert 'docs/dec/current/dec-004-architecture-checks-python.md' in plans[0]['content']
     assert 'openspec/changes/archive/2026-03-19-demo/' in plans[0]['content']
 
 
@@ -323,7 +323,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
                 '',
                 '- `openspec/specs/active/0003-architecture-tooling-likec4.md`',
                 '- Supersedes `openspec/specs/active/0002-architecture-tooling-structurizr.md`',
-                '- Supersedes `docs/dec/dec-002-architecture-tooling-structurizr.md`',
+                '- Supersedes `docs/dec/current/dec-002-architecture-tooling-structurizr.md`',
             ]
         )
         + '\n',
@@ -335,7 +335,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
     assert len(plans) == 1
     content = plans[0]['content']
     assert content.count('openspec/specs/architecture/spec.md') == 1
-    assert '- Supersedes `docs/dec/dec-002-architecture-tooling-structurizr.md`' in content
+    assert '- Supersedes `docs/dec/current/dec-002-architecture-tooling-structurizr.md`' in content
 
 
 def test_plan_archive_reference_sync_preserves_nested_spec_delta_bullets(tmp_path: Path):

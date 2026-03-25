@@ -13,6 +13,7 @@ from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
+from di_effect_tooling.mcp.runtime.config import sanitize_local_client_mcp_payload
 
 # ============================================================================
 # Tests
@@ -89,14 +90,14 @@ def test_build_template_vars_loads_memory_backend_urls_from_tools_env_file(
         '\n'.join(
             (
                 'DATABASE_URL=sqlite:///tmp/memory.db',
-                'REDIS_URL=redis://127.0.0.1:6379/0',
+                'REDIS_URL=redis://localhost:6379/0',
             )
         ),
         encoding='utf-8',
     )
     mapping = _build_template_vars(str(tmp_path), 'python')
     assert mapping['DATABASE_URL'] == 'sqlite:///tmp/memory.db'
-    assert mapping['REDIS_URL'] == 'redis://127.0.0.1:6379/0'
+    assert mapping['REDIS_URL'] == 'redis://localhost:6379/0'
 
 
 def test_build_template_vars_resolves_repo_relative_mcp_paths_from_tools_env_file(
@@ -230,3 +231,44 @@ def test_merge_mcp_config_rejects_invalid_existing_mcpservers():
 def test_merge_mcp_config_rejects_non_string_server_names():
     with pytest.raises(TypeError, match='server names must be non-empty strings'):
         merge_mcp_config({}, {'mcpServers': {1: {'command': 'python'}}})
+
+
+def test_sanitize_local_client_mcp_payload_replaces_semantic_memory_and_omits_desktop_commander():
+    payload = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                'env': {'DATABASE_URL': 'sqlite:///var/tools/mcp/memory/memory.db'},
+            },
+            'memory-lite': {
+                'command': 'npx',
+                'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
+                '_meta': {'description': 'Fallback memory', 'priority': 'P2'},
+            },
+            'desktop-commander': {
+                'command': 'npx',
+                'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+            },
+            'filesystem': {'command': 'npx'},
+        }
+    }
+
+    sanitized = sanitize_local_client_mcp_payload(payload)
+
+    assert sanitized is not None
+    assert sanitized['mcpServers']['memory']['args'] == [
+        '-y',
+        '@modelcontextprotocol/server-memory@2026.1.26',
+    ]
+    assert sanitized['mcpServers']['memory']['_meta'] == {
+        'description': 'Local-client fallback memory endpoint replacing semantic memory.',
+        'priority': 'P1',
+    }
+    assert 'env' not in sanitized['mcpServers']['memory']
+    assert 'desktop-commander' not in sanitized['mcpServers']
+    assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
+
+
+def test_sanitize_local_client_mcp_payload_returns_none_for_none():
+    assert sanitize_local_client_mcp_payload(None) is None

@@ -18,22 +18,22 @@ from pathlib import Path
 import pytest
 
 import di_effect_stdlib.resources.resolver as resolver_module
-from di_effect_stdlib.resources import ResourceRecord
-from di_effect_stdlib.resources import ResourceRegistry
-from di_effect_stdlib.resources import ResourceResolver
-from di_effect_stdlib.resources import ResourceResolverConfig
-from di_effect_stdlib.resources import build_ddb_relpath
-from di_effect_stdlib.resources import build_generic_relpath
-from di_effect_stdlib.resources import build_resource_relpath_from_uri
-from di_effect_stdlib.resources import build_sql_relpath
-from di_effect_stdlib.resources import is_cid
-from di_effect_stdlib.resources import is_resource_uri
-from di_effect_stdlib.resources import parse_resource_uri
-from di_effect_stdlib.resources import resolve_resource_path
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import SCRIPTS_DIR
 from di_effect_stdlib.resources.paths import SQL_EXTENSION
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
+from di_effect_stdlib.resources.paths import build_ddb_relpath
+from di_effect_stdlib.resources.paths import build_generic_relpath
+from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
+from di_effect_stdlib.resources.paths import build_sql_relpath
+from di_effect_stdlib.resources.registry import ResourceRegistry
+from di_effect_stdlib.resources.resolver import ResourceResolver
+from di_effect_stdlib.resources.resolver import ResourceResolverConfig
+from di_effect_stdlib.resources.resolver import is_cid
+from di_effect_stdlib.resources.resolver import is_resource_uri
+from di_effect_stdlib.resources.resolver import parse_resource_uri
+from di_effect_stdlib.resources.resolver import resolve_resource_path
+from di_effect_stdlib.resources.types import ResourceRecord
 from di_effect_stdlib.resources.types import ResourceUri
 
 # ============================================================================

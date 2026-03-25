@@ -5,14 +5,9 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
-
-from di_effect_tooling.repo.pythonpath import (
-    apply_pythonpath,
-    apply_sys_path,
-    build_pythonpath,
-)
-
+from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.pythonpath import apply_sys_path
+from di_effect_tooling.repo.pythonpath import build_pythonpath
 
 # ============================================================================
 # build_pythonpath
@@ -98,7 +93,7 @@ class TestApplyPythonpath:
     def test_hypothesis_override_when_default_location(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
         env = apply_pythonpath(
-            env={'HYPOTHESIS_STORAGE_DIRECTORY': '/home/user/.hypothesis'},
+            env={'HYPOTHESIS_STORAGE_DIRECTORY': '/var/lib/.hypothesis'},
             root=tmp_path,
         )
         # Should override because path ends with .hypothesis
@@ -123,12 +118,12 @@ class TestNeedsHypothesisOverride:
     def test_dotdir_needs_override(self) -> None:
         from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override
 
-        assert _needs_hypothesis_override('/home/user/.hypothesis')
+        assert _needs_hypothesis_override('/var/lib/.hypothesis')
 
     def test_nested_dotdir_needs_override(self) -> None:
         from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override
 
-        assert _needs_hypothesis_override('C:\\Users\\test\\.hypothesis\\db')
+        assert _needs_hypothesis_override('D:\\cache\\.hypothesis\\db')
 
     def test_custom_path_no_override(self) -> None:
         from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override

@@ -39,6 +39,15 @@ def _patch_assembly_loader(monkeypatch) -> None:
     monkeypatch.setattr(cli_module, '_load_mcp_assembly_or_exit', lambda **_kwargs: assembly)
 
 
+def _valid_mcp_config() -> dict:
+    return {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
+
+
+def _write_mcp_config(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding='utf-8')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -95,6 +104,20 @@ def test_resolve_shared_overlay_default_profile_includes_memory_base():
     assert 'memory' in servers
 
 
+def test_resolve_shared_overlay_default_profile_uses_official_everything_server():
+    root = _repo_root()
+    payload = cli_module._resolve_shared_overlay(
+        str(root),
+        'python',
+        shared_config=None,
+        skip_shared=False,
+        profile='default',
+    )
+    args = payload['mcpServers']['everything']['args']
+    assert any('@modelcontextprotocol/server-everything@2026.1.26' in item for item in args)
+    assert all('mcp-server-everything@0.0.1-security' not in item for item in args)
+
+
 def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
     root = _repo_root()
     payload = cli_module._resolve_shared_overlay(
@@ -109,6 +132,8 @@ def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
     assert 'context7' in servers
     assert 'memory' in servers
     assert any('mcp-ai-memory' in item for item in servers['memory']['args'])
+    memory_env = payload['mcpServers']['memory']['env']
+    assert memory_env['MEMORY_DB_URL'] == memory_env['DATABASE_URL']
 
 
 def test_resolve_shared_overlay_agentic_memory_profile_adds_skills():
@@ -220,7 +245,6 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
         'resolve_clients',
         lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(tmp_path / 'mcp.json')}],
     )
-    monkeypatch.setattr(cli_module, 'merge_mcp_config_file', lambda *args, **kwargs: None)
     monkeypatch.setattr(
         cli_module,
         '_resolve_pycharm_servers',
@@ -249,6 +273,196 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
         == 0
     )
     assert captured['pycharm_servers'] == 'all'
+
+
+def test_install_sanitizes_local_client_configs(monkeypatch, tmp_path):
+    ai_config = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    ai_config.parent.mkdir(parents=True)
+    ai_config.write_text(
+        json.dumps(
+            {
+                'mcpServers': {
+                    'desktop-commander': {
+                        'command': 'npx',
+                        'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                    }
+                }
+            }
+        ),
+        encoding='utf-8',
+    )
+
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: '{"mcpServers":{"di-effect-ssot":{"command":"python"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'memory': {
+                    'command': 'npx',
+                    'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                    'env': {
+                        'DATABASE_URL': 'sqlite:///var/tools/mcp/memory/memory.db',
+                        'REDIS_URL': 'redis://127.0.0.1:6379/0',
+                    },
+                },
+                'memory-lite': {
+                    'command': 'npx',
+                    'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
+                },
+                'desktop-commander': {
+                    'command': 'npx',
+                    'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                },
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'ai', 'config_path': str(ai_config)}],
+    )
+
+    assert (
+        cli_module.install(
+            None,
+            clients='ai',
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=True,
+            junie_config=None,
+            ai_config=str(ai_config),
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='agentic-memory',
+        )
+        == 0
+    )
+
+    payload = json.loads(ai_config.read_text(encoding='utf-8'))
+    servers = payload['mcpServers']
+    assert 'desktop-commander' not in servers
+    assert servers['memory']['args'] == ['-y', '@modelcontextprotocol/server-memory@2026.1.26']
+    assert 'env' not in servers['memory']
+    assert servers['di-effect-ssot']['command'] == 'python'
+
+
+def test_install_refreshes_managed_servers_and_preserves_custom_servers(monkeypatch, tmp_path):
+    junie_config = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    _write_mcp_config(
+        junie_config,
+        {
+            '_comment': 'stale local Junie config',
+            'mcpServers': {
+                'filesystem': {
+                    'command': 'npx.cmd',
+                    'args': ['-y', '@modelcontextprotocol/server-filesystem', '.', '.junie'],
+                },
+                'everything': {
+                    'command': 'npx.cmd',
+                    'args': ['-y', 'mcp-server-everything@0.0.1-security'],
+                },
+                'github': {
+                    'command': 'npx.cmd',
+                    'args': ['-y', '@modelcontextprotocol/server-github@2024.1.0'],
+                    'env': {'GITHUB_PERSONAL_ACCESS_TOKEN': 'hard-coded-token'},
+                },
+                'youtrack': {
+                    'command': 'npx.cmd',
+                    'args': ['-y', 'mcp-remote@0.1.0', 'http://localhost:8081/mcp'],
+                },
+                'jetbrains': {
+                    'command': 'java',
+                    'args': ['-jar', 'custom-jetbrains.jar'],
+                },
+            },
+        },
+    )
+
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: '{"mcpServers":{"di-effect-ssot":{"command":"python"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'filesystem': {
+                    'command': 'npx',
+                    'args': ['-y', '@modelcontextprotocol/server-filesystem@2026.1.14', 'C:/repo'],
+                },
+                'everything': {
+                    'command': 'npx',
+                    'args': ['-y', '@modelcontextprotocol/server-everything@2026.1.26'],
+                },
+                'github': {
+                    'command': 'npx',
+                    'args': ['-y', '@modelcontextprotocol/server-github@2025.4.8'],
+                    'env': {
+                        'GITHUB_PERSONAL_ACCESS_TOKEN': '${GITHUB_PERSONAL_ACCESS_TOKEN}',
+                    },
+                },
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(junie_config)}],
+    )
+
+    assert (
+        cli_module.install(
+            None,
+            clients='junie',
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=True,
+            junie_config=str(junie_config),
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='default',
+        )
+        == 0
+    )
+
+    payload = json.loads(junie_config.read_text(encoding='utf-8'))
+    servers = payload['mcpServers']
+    assert '_comment' not in payload
+    assert servers['filesystem']['args'] == [
+        '-y',
+        '@modelcontextprotocol/server-filesystem@2026.1.14',
+        'C:/repo',
+    ]
+    assert servers['everything']['args'] == [
+        '-y',
+        '@modelcontextprotocol/server-everything@2026.1.26',
+    ]
+    assert servers['github']['env'] == {
+        'GITHUB_PERSONAL_ACCESS_TOKEN': '${GITHUB_PERSONAL_ACCESS_TOKEN}'
+    }
+    assert 'youtrack' not in servers
+    assert servers['jetbrains']['args'] == ['-jar', 'custom-jetbrains.jar']
+    assert servers['di-effect-ssot']['command'] == 'python'
 
 
 def test_install_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
@@ -373,8 +587,8 @@ def test_render_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path
 
 
 def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
-    config_parent = tmp_path / '.junie' / 'mcp'
-    config_parent.mkdir(parents=True)
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
@@ -392,15 +606,15 @@ def test_doctor_returns_success_when_checks_pass(monkeypatch, tmp_path):
         cli_module,
         'resolve_clients',
         lambda *_args, **_kwargs: [
-            {'key': 'junie', 'config_path': str(config_parent / 'mcp.json')},
+            {'key': 'junie', 'config_path': str(config_path)},
         ],
     )
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 0
 
 
 def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_path):
-    config_parent = tmp_path / '.junie' / 'mcp'
-    config_parent.mkdir(parents=True)
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    _write_mcp_config(config_path, _valid_mcp_config())
     _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
@@ -422,10 +636,102 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
         cli_module,
         'resolve_clients',
         lambda *_args, **_kwargs: [
-            {'key': 'junie', 'config_path': str(config_parent / 'mcp.json')},
+            {'key': 'junie', 'config_path': str(config_path)},
         ],
     )
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True, strict=True) == 1
+
+
+def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, tmp_path):
+    config_path = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(
+        config_path,
+        {
+            'mcpServers': {
+                'di-effect-ssot': {'command': 'python'},
+                'desktop-commander': {
+                    'command': 'npx',
+                    'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                },
+            }
+        },
+    )
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [
+            {'key': 'ai', 'config_path': str(config_path)},
+        ],
+    )
+
+    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
+
+    payload = json.loads(emitted[-1])
+    failed = next(item for item in payload['checks'] if item['name'] == 'client_ai_config')
+    assert failed['ok'] is False
+    assert 'desktop-commander' in failed['detail']
+
+
+def test_doctor_fails_when_repo_local_ai_config_is_empty(monkeypatch, tmp_path):
+    client_config = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    repo_local_config = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(client_config, _valid_mcp_config())
+    repo_local_config.parent.mkdir(parents=True, exist_ok=True)
+    repo_local_config.write_text('', encoding='utf-8')
+
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [
+            {'key': 'junie', 'config_path': str(client_config)},
+        ],
+    )
+
+    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 1
+
+    payload = json.loads(emitted[-1])
+    failed = next(item for item in payload['checks'] if item['name'] == 'repo_local_ai_config')
+    assert failed['ok'] is False
+    assert failed['required'] is True
+    assert 'is empty' in failed['detail']
 
 
 def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
