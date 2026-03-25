@@ -6,6 +6,7 @@
 
 import asyncio
 import json
+import os
 import sys
 from datetime import datetime
 from datetime import timedelta
@@ -20,6 +21,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -29,6 +32,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
@@ -91,6 +95,24 @@ _JOB_METADATA = temporal_domain.JOB_METADATA
 _JOB_TEMPORAL_CONTRACTS = temporal_domain.JOB_TEMPORAL_CONTRACTS
 _DEFAULT_WORKFLOW_TEMPLATE = temporal_domain.DEFAULT_WORKFLOW_TEMPLATE
 VALID_ACTIONS = frozenset({'apply', 'status', 'doctor', 'remove'})
+_AUTONOMY_PROFILE_ENV = 'AUTONOMY_PROFILE'
+_AUTONOMY_CYCLE_STAGE_ENV = 'AUTONOMY_CYCLE_STAGE'
+_AUTONOMY_VERIFY_MODE_ENV = 'AUTONOMY_VERIFY_MODE'
+_AUTONOMY_CYCLE_EXECUTOR_MODE_ENV = 'AUTONOMY_CYCLE_EXECUTOR_MODE'
+_AUTONOMY_INTERVAL_MINUTES_ENV = 'AUTONOMY_INTERVAL_MINUTES'
+_AUTONOMY_DISCOVERY_MINUTES_ENV = 'AUTONOMY_DISCOVERY_MINUTES'
+_AUTONOMY_LEARNING_MINUTES_ENV = 'AUTONOMY_LEARNING_MINUTES'
+_AUTONOMY_ENABLE_LEARNING_ENV = 'AUTONOMY_ENABLE_LEARNING'
+_AUTONOMY_TEMPORAL_JOBS_ENV = 'AUTONOMY_TEMPORAL_JOBS'
+_AUTONOMY_TEMPORAL_ADDRESS_ENV = 'AUTONOMY_TEMPORAL_ADDRESS'
+_AUTONOMY_TEMPORAL_NAMESPACE_ENV = 'AUTONOMY_TEMPORAL_NAMESPACE'
+_AUTONOMY_TEMPORAL_TASK_QUEUE_ENV = 'AUTONOMY_TEMPORAL_TASK_QUEUE'
+_AUTONOMY_TEMPORAL_WORKFLOW_NAME_ENV = 'AUTONOMY_TEMPORAL_WORKFLOW_NAME'
+_AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS_ENV = 'AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS'
+_AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS_ENV = 'AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS'
+_AUTONOMY_TEMPORAL_OVERLAP_POLICY_ENV = 'AUTONOMY_TEMPORAL_OVERLAP_POLICY'
+_AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS_ENV = 'AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS'
+_DEFAULT_TEMPORAL_ADDRESS = 'localhost:7233'
 
 _PROFILE = load_toml_pkgdata_profile_strict(
     package='di_effect_tooling',
@@ -106,41 +128,213 @@ def _optional_profile_text(value: object) -> Optional[str]:
     return text or None
 
 
-_default_namespace = (
-    _optional_profile_text(_PROFILE['defaults']['namespace'])
-    or temporal_governance.CANONICAL_NAMESPACE
+def _load_repo_env_defaults() -> Dict[str, str]:
+    """Load tracked repo env defaults for schedule runtime fallbacks."""
+    try:
+        loaded = load_repo_env_values(repo_root())
+    except Exception:
+        return {}
+    return {str(key): str(value) for key, value in loaded.items()}
+
+
+def _resolve_profile_override_path() -> Optional[Path]:
+    """Resolve the active schedule profile override path, if any."""
+    raw = str(os.environ.get(_PROFILE_ENV, '')).strip()
+    if raw:
+        candidate = Path(raw).expanduser()
+        if not candidate.is_absolute():
+            candidate = Path.cwd().resolve() / candidate
+        return candidate.resolve()
+    candidate = (repo_root() / _PROFILE_DEFAULT_REL).resolve()
+    return candidate if candidate.is_file() else None
+
+
+def _load_profile_override_defaults() -> Dict[str, object]:
+    """Load only the override defaults table for precedence decisions."""
+    path = _resolve_profile_override_path()
+    if path is None or not path.is_file():
+        return {}
+    try:
+        payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
+    except Exception:
+        return {}
+    defaults = payload.get('defaults')
+    return defaults if isinstance(defaults, dict) else {}
+
+
+_REPO_ENV_DEFAULTS = _load_repo_env_defaults()
+_PROFILE_OVERRIDE_DEFAULTS = _load_profile_override_defaults()
+
+
+def _profile_override_has(name: str) -> bool:
+    """Return whether the active override file explicitly sets one default key."""
+    return str(name) in _PROFILE_OVERRIDE_DEFAULTS
+
+
+def _env_default_value(env_key: Optional[str]) -> Optional[str]:
+    """Resolve one env-backed default from process env or tracked repo env."""
+    if not env_key:
+        return None
+    env_value = _optional_profile_text(os.environ.get(env_key))
+    if env_value:
+        return env_value
+    return _optional_profile_text(_REPO_ENV_DEFAULTS.get(env_key))
+
+
+def _parse_bool_text(value: str) -> Optional[bool]:
+    """Parse one relaxed boolean token from text."""
+    token = str(value or '').strip().lower()
+    if token in {'1', 'true', 'yes', 'on'}:
+        return True
+    if token in {'0', 'false', 'no', 'off'}:
+        return False
+    return None
+
+
+def _resolve_profile_string_default(
+    profile_key: str, *, env_key: Optional[str], fallback: str
+) -> str:
+    """Resolve one string default with override profile taking precedence."""
+    if _profile_override_has(profile_key):
+        return _optional_profile_text(_PROFILE['defaults'][profile_key]) or fallback
+    env_value = _env_default_value(env_key)
+    if env_value:
+        return env_value
+    return _optional_profile_text(_PROFILE['defaults'][profile_key]) or fallback
+
+
+def _resolve_profile_int_default(
+    profile_key: str,
+    *,
+    env_key: Optional[str],
+    minimum: int,
+) -> int:
+    """Resolve one integer default with env fallback when profile does not override."""
+    if _profile_override_has(profile_key):
+        return int(_PROFILE['defaults'][profile_key])
+    env_value = _env_default_value(env_key)
+    if env_value is not None:
+        try:
+            parsed = int(env_value)
+        except (TypeError, ValueError):
+            parsed = None
+        if parsed is not None and parsed >= minimum:
+            return parsed
+    return int(_PROFILE['defaults'][profile_key])
+
+
+def _resolve_profile_bool_default(profile_key: str, *, env_key: Optional[str]) -> bool:
+    """Resolve one boolean default with env fallback when profile does not override."""
+    if _profile_override_has(profile_key):
+        return bool(_PROFILE['defaults'][profile_key])
+    env_value = _env_default_value(env_key)
+    if env_value is not None:
+        parsed = _parse_bool_text(env_value)
+        if parsed is not None:
+            return parsed
+    return bool(_PROFILE['defaults'][profile_key])
+
+
+def _resolve_default_address() -> str:
+    """Resolve the default Temporal address from profile/env/repo env contract."""
+    return _resolve_profile_string_default(
+        'address',
+        env_key=_AUTONOMY_TEMPORAL_ADDRESS_ENV,
+        fallback=_DEFAULT_TEMPORAL_ADDRESS,
+    )
+
+
+_default_namespace = _resolve_profile_string_default(
+    'namespace',
+    env_key=_AUTONOMY_TEMPORAL_NAMESPACE_ENV,
+    fallback=temporal_governance.CANONICAL_NAMESPACE,
 )
-_default_workflow_name = (
-    _optional_profile_text(_PROFILE['defaults']['workflow_name']) or _DEFAULT_WORKFLOW_TEMPLATE
+_default_workflow_name = _resolve_profile_string_default(
+    'workflow_name',
+    env_key=_AUTONOMY_TEMPORAL_WORKFLOW_NAME_ENV,
+    fallback=_DEFAULT_WORKFLOW_TEMPLATE,
 )
 _default_schedule_prefix = (
     _optional_profile_text(_PROFILE['defaults']['schedule_prefix']) or AUTONOMY_COMPOSE_PROJECT_NAME
 )
-_default_temporal_jobs = _optional_profile_text(_PROFILE['defaults']['temporal_jobs']) or ','.join(
-    ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES
+_default_temporal_jobs = _resolve_profile_string_default(
+    'temporal_jobs',
+    env_key=_AUTONOMY_TEMPORAL_JOBS_ENV,
+    fallback=','.join(ENABLED_JOB_NAMES + UNSUPPORTED_JOB_NAMES),
 )
 
 _DEFAULTS = SimpleNamespace(
     action=str(_PROFILE['defaults']['action']),
-    address=str(_PROFILE['defaults']['address']),
+    address=_resolve_default_address(),
     namespace=_default_namespace,
-    task_queue=str(_PROFILE['defaults']['task_queue']),
+    task_queue=_resolve_profile_string_default(
+        'task_queue',
+        env_key=_AUTONOMY_TEMPORAL_TASK_QUEUE_ENV,
+        fallback='di-effect-command',
+    ),
     workflow_name=_default_workflow_name,
     schedule_prefix=_default_schedule_prefix,
     temporal_jobs=_default_temporal_jobs,
-    profile=str(_PROFILE['defaults']['profile']),
-    cycle_stage=str(_PROFILE['defaults']['cycle_stage']),
-    verify_mode=str(_PROFILE['defaults']['verify_mode']),
-    cycle_executor_mode=str(_PROFILE['defaults']['cycle_executor_mode']),
+    profile=_resolve_profile_string_default(
+        'profile',
+        env_key=_AUTONOMY_PROFILE_ENV,
+        fallback=str(_PROFILE['defaults']['profile']),
+    ),
+    cycle_stage=_resolve_profile_string_default(
+        'cycle_stage',
+        env_key=_AUTONOMY_CYCLE_STAGE_ENV,
+        fallback=str(_PROFILE['defaults']['cycle_stage']),
+    ),
+    verify_mode=_resolve_profile_string_default(
+        'verify_mode',
+        env_key=_AUTONOMY_VERIFY_MODE_ENV,
+        fallback=str(_PROFILE['defaults']['verify_mode']),
+    ),
+    cycle_executor_mode=_resolve_profile_string_default(
+        'cycle_executor_mode',
+        env_key=_AUTONOMY_CYCLE_EXECUTOR_MODE_ENV,
+        fallback=str(_PROFILE['defaults']['cycle_executor_mode']),
+    ),
     cycle_dry_run=bool(_PROFILE['defaults']['cycle_dry_run']),
-    interval_minutes=int(_PROFILE['defaults']['interval_minutes']),
-    enable_learning=bool(_PROFILE['defaults']['enable_learning']),
-    discovery_minutes=int(_PROFILE['defaults']['discovery_minutes']),
-    learning_minutes=int(_PROFILE['defaults']['learning_minutes']),
-    execution_timeout_seconds=int(_PROFILE['defaults']['execution_timeout_seconds']),
-    start_timeout_seconds=int(_PROFILE['defaults']['start_timeout_seconds']),
-    overlap_policy=str(_PROFILE['defaults']['overlap_policy']),
-    catchup_window_seconds=int(_PROFILE['defaults']['catchup_window_seconds']),
+    interval_minutes=_resolve_profile_int_default(
+        'interval_minutes',
+        env_key=_AUTONOMY_INTERVAL_MINUTES_ENV,
+        minimum=1,
+    ),
+    enable_learning=_resolve_profile_bool_default(
+        'enable_learning',
+        env_key=_AUTONOMY_ENABLE_LEARNING_ENV,
+    ),
+    discovery_minutes=_resolve_profile_int_default(
+        'discovery_minutes',
+        env_key=_AUTONOMY_DISCOVERY_MINUTES_ENV,
+        minimum=1,
+    ),
+    learning_minutes=_resolve_profile_int_default(
+        'learning_minutes',
+        env_key=_AUTONOMY_LEARNING_MINUTES_ENV,
+        minimum=1,
+    ),
+    execution_timeout_seconds=_resolve_profile_int_default(
+        'execution_timeout_seconds',
+        env_key=_AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS_ENV,
+        minimum=30,
+    ),
+    start_timeout_seconds=_resolve_profile_int_default(
+        'start_timeout_seconds',
+        env_key=_AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS_ENV,
+        minimum=1,
+    ),
+    overlap_policy=_resolve_profile_string_default(
+        'overlap_policy',
+        env_key=_AUTONOMY_TEMPORAL_OVERLAP_POLICY_ENV,
+        fallback=str(_PROFILE['defaults']['overlap_policy']),
+    ),
+    catchup_window_seconds=_resolve_profile_int_default(
+        'catchup_window_seconds',
+        env_key=_AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS_ENV,
+        minimum=0,
+    ),
     report_path=str(_PROFILE['defaults']['report_path'] or AUTONOMY_TEMPORAL_SCHEDULES_REPORT_JSON),
     require_present=bool(_PROFILE['defaults']['require_present']),
     require_active=bool(_PROFILE['defaults']['require_active']),

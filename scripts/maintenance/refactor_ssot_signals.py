@@ -19,7 +19,7 @@ from di_effect_tooling.docs.paths import is_ssot_doc_path
 # Config
 # ============================================================================
 
-SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'INDEX.md'}
+SSOT_SHADOW_DOC_EXCLUDE = {'README.md', 'index.md'}
 MARKDOWN_H1_RE = re.compile(r'^\s*#\s+(.+?)\s*$')
 
 # ============================================================================

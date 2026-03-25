@@ -99,7 +99,7 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         'docs_ssot_md': any(
             is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
             and path.endswith('.md')
-            and not path.startswith(f'{DOCS_DIRNAME}/research/')
+            and not path.startswith(f'{DOCS_DIRNAME}/studies/')
             for path in normalized
         ),
         'docs_ssot_adr': any(

@@ -6,6 +6,7 @@
 
 import json
 import math
+import os
 import re
 import time
 from datetime import datetime
@@ -18,6 +19,8 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_compat.toml import tomllib
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -31,6 +34,7 @@ from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_DISPATCH_
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
@@ -61,6 +65,20 @@ _PROFILE_PKGDATA_REL = (
 )
 temporal_governance = _load_temporal_governance_module()
 VALID_ACTIONS = frozenset({'start', 'stop', 'restart', 'status', 'doctor', 'recover'})
+_TEMPORAL_ADDRESS_ENV = 'TEMPORAL_ADDRESS'
+_TEMPORAL_WORKER_ADDRESS_ENV = 'TEMPORAL_WORKER_ADDRESS'
+_TEMPORAL_NAMESPACE_ENV = 'TEMPORAL_NAMESPACE'
+_TEMPORAL_TASK_QUEUE_ENV = 'TEMPORAL_TASK_QUEUE'
+_TEMPORAL_NAMESPACE_RETENTION_ENV = 'TEMPORAL_NAMESPACE_RETENTION'
+_TEMPORAL_NAMESPACE_DESCRIPTION_ENV = 'TEMPORAL_NAMESPACE_DESCRIPTION'
+_TEMPORAL_NAMESPACE_OWNER_EMAIL_ENV = 'TEMPORAL_NAMESPACE_OWNER_EMAIL'
+_TEMPORAL_NAMESPACE_DATA_ENV = 'TEMPORAL_NAMESPACE_DATA'
+_DEFAULT_TEMPORAL_ADDRESS = 'temporal:7233'
+_DEFAULT_TEMPORAL_TASK_QUEUE = 'di-effect-command'
+_DEFAULT_TEMPORAL_NAMESPACE_RETENTION = '168h'
+_DEFAULT_TEMPORAL_NAMESPACE_DESCRIPTION = 'di-effect autonomous runtime namespace'
+_DEFAULT_TEMPORAL_NAMESPACE_OWNER_EMAIL = 'platform@di-effect.local'
+_DEFAULT_TEMPORAL_NAMESPACE_DATA = 'managed_by:di-effect,runtime:autonomy,scope:service'
 _PROFILE = load_toml_pkgdata_profile_strict(
     package='di_effect_tooling',
     pkgdata_rel=_PROFILE_PKGDATA_REL,
@@ -73,6 +91,82 @@ def _optional_profile_text(value: object) -> Optional[str]:
     """Normalize one profile string field to ``None`` when blank."""
     text = str(value or '').strip()
     return text or None
+
+
+def _load_repo_env_defaults() -> Dict[str, str]:
+    """Load tracked repo env defaults for Temporal runtime fallbacks."""
+    try:
+        loaded = load_repo_env_values(repo_root())
+    except Exception:
+        return {}
+    return {str(key): str(value) for key, value in loaded.items()}
+
+
+def _resolve_profile_override_path() -> Optional[Path]:
+    """Resolve the active runtime profile override path, if any."""
+    raw = str(os.environ.get(_PROFILE_ENV, '')).strip()
+    if raw:
+        candidate = Path(raw).expanduser()
+        if not candidate.is_absolute():
+            candidate = Path.cwd().resolve() / candidate
+        return candidate.resolve()
+    candidate = (repo_root() / _PROFILE_DEFAULT_REL).resolve()
+    return candidate if candidate.is_file() else None
+
+
+def _load_profile_override_defaults() -> Dict[str, object]:
+    """Load only the override defaults table for precedence decisions."""
+    path = _resolve_profile_override_path()
+    if path is None or not path.is_file():
+        return {}
+    try:
+        payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
+    except Exception:
+        return {}
+    defaults = payload.get('defaults')
+    return defaults if isinstance(defaults, dict) else {}
+
+
+_REPO_ENV_DEFAULTS = _load_repo_env_defaults()
+_PROFILE_OVERRIDE_DEFAULTS = _load_profile_override_defaults()
+
+
+def _profile_override_has(name: str) -> bool:
+    """Return whether the active override file explicitly sets one default key."""
+    return str(name) in _PROFILE_OVERRIDE_DEFAULTS
+
+
+def _env_default_value(
+    *env_keys: Optional[str],
+    repo_env: Optional[Dict[str, str]] = None,
+) -> Optional[str]:
+    """Resolve one env-backed default from process env or tracked repo env."""
+    active_keys = [str(key) for key in env_keys if key]
+    for env_key in active_keys:
+        env_value = _optional_profile_text(os.environ.get(env_key))
+        if env_value:
+            return env_value
+    active_repo_env = _REPO_ENV_DEFAULTS if repo_env is None else repo_env
+    for env_key in active_keys:
+        repo_value = _optional_profile_text(active_repo_env.get(env_key))
+        if repo_value:
+            return repo_value
+    return None
+
+
+def _resolve_profile_string_default(
+    profile_key: str,
+    *,
+    env_keys: Sequence[Optional[str]],
+    fallback: str,
+) -> str:
+    """Resolve one string default with profile override taking precedence."""
+    if _profile_override_has(profile_key):
+        return _optional_profile_text(_PROFILE['defaults'][profile_key]) or fallback
+    env_value = _env_default_value(*env_keys)
+    if env_value:
+        return env_value
+    return _optional_profile_text(_PROFILE['defaults'][profile_key]) or fallback
 
 
 _default_compose_file = (
@@ -95,9 +189,40 @@ _default_dispatch_report_path = (
 )
 _CANONICAL_TEMPORAL_NAMESPACE = temporal_governance.CANONICAL_NAMESPACE
 _DEFAULT_TEMPORAL_NAMESPACE = temporal_governance.DEFAULT_NAMESPACE
-_default_temporal_namespace = (
-    _optional_profile_text(_PROFILE['defaults']['temporal_namespace'])
-    or _CANONICAL_TEMPORAL_NAMESPACE
+_default_temporal_address = _resolve_profile_string_default(
+    'temporal_address',
+    env_keys=(_TEMPORAL_ADDRESS_ENV, _TEMPORAL_WORKER_ADDRESS_ENV),
+    fallback=_DEFAULT_TEMPORAL_ADDRESS,
+)
+_default_temporal_namespace = _resolve_profile_string_default(
+    'temporal_namespace',
+    env_keys=(_TEMPORAL_NAMESPACE_ENV,),
+    fallback=_CANONICAL_TEMPORAL_NAMESPACE,
+)
+_default_temporal_task_queue = _resolve_profile_string_default(
+    'temporal_task_queue',
+    env_keys=(_TEMPORAL_TASK_QUEUE_ENV,),
+    fallback=_DEFAULT_TEMPORAL_TASK_QUEUE,
+)
+_default_temporal_namespace_retention = _resolve_profile_string_default(
+    'temporal_namespace_retention',
+    env_keys=(_TEMPORAL_NAMESPACE_RETENTION_ENV,),
+    fallback=_DEFAULT_TEMPORAL_NAMESPACE_RETENTION,
+)
+_default_temporal_namespace_description = _resolve_profile_string_default(
+    'temporal_namespace_description',
+    env_keys=(_TEMPORAL_NAMESPACE_DESCRIPTION_ENV,),
+    fallback=_DEFAULT_TEMPORAL_NAMESPACE_DESCRIPTION,
+)
+_default_temporal_namespace_owner_email = _resolve_profile_string_default(
+    'temporal_namespace_owner_email',
+    env_keys=(_TEMPORAL_NAMESPACE_OWNER_EMAIL_ENV,),
+    fallback=_DEFAULT_TEMPORAL_NAMESPACE_OWNER_EMAIL,
+)
+_default_temporal_namespace_data = _resolve_profile_string_default(
+    'temporal_namespace_data',
+    env_keys=(_TEMPORAL_NAMESPACE_DATA_ENV,),
+    fallback=_DEFAULT_TEMPORAL_NAMESPACE_DATA,
 )
 
 _DEFAULTS = SimpleNamespace(
@@ -113,13 +238,13 @@ _DEFAULTS = SimpleNamespace(
     max_running_workflows=int(_PROFILE['defaults']['max_running_workflows']),
     max_timed_out_workflows=int(_PROFILE['defaults']['max_timed_out_workflows']),
     max_submission_failure_rate=float(_PROFILE['defaults']['max_submission_failure_rate']),
-    temporal_address=str(_PROFILE['defaults']['temporal_address']),
+    temporal_address=_default_temporal_address,
     temporal_namespace=_default_temporal_namespace,
-    temporal_task_queue=str(_PROFILE['defaults']['temporal_task_queue']),
-    temporal_namespace_retention=str(_PROFILE['defaults']['temporal_namespace_retention']),
-    temporal_namespace_description=str(_PROFILE['defaults']['temporal_namespace_description']),
-    temporal_namespace_owner_email=str(_PROFILE['defaults']['temporal_namespace_owner_email']),
-    temporal_namespace_data=str(_PROFILE['defaults']['temporal_namespace_data']),
+    temporal_task_queue=_default_temporal_task_queue,
+    temporal_namespace_retention=_default_temporal_namespace_retention,
+    temporal_namespace_description=_default_temporal_namespace_description,
+    temporal_namespace_owner_email=_default_temporal_namespace_owner_email,
+    temporal_namespace_data=_default_temporal_namespace_data,
     probe_task_queue_pollers=bool(_PROFILE['defaults']['probe_task_queue_pollers']),
     min_workflow_pollers=int(_PROFILE['defaults']['min_workflow_pollers']),
     min_activity_pollers=int(_PROFILE['defaults']['min_activity_pollers']),

@@ -73,6 +73,9 @@ _LABEL_RE = re.compile(r'label:\s*"([^"]+)"')
 _GRAPHVIZ_BIN_CANDIDATES = (
     Path('C:/Program Files/Graphviz/bin'),
     Path('C:/Program Files (x86)/Graphviz/bin'),
+    Path('/opt/homebrew/bin'),
+    Path('/usr/local/bin'),
+    Path('/opt/local/bin'),
 )
 
 _CANDIDATE_TIE_PREFERENCE = {
@@ -252,7 +255,10 @@ def _run(args: SimpleNamespace) -> int:
             if dot_code == 0 and _count_mmd_files(dot_dir) > 0:
                 candidate_dirs['likec4-dot'] = dot_dir
         elif args.use_dot:
-            emit_line('Graphviz dot/unflatten not found; skipping dot layout candidate.')
+            emit_line(
+                'Graphviz dot/unflatten not found on PATH or DI_EFFECT_GRAPHVIZ_BIN; '
+                'skipping dot layout candidate.'
+            )
 
         if not candidate_dirs:
             emit_line('No LikeC4 Mermaid candidates were generated.')
@@ -418,13 +424,17 @@ def _graphviz_ready() -> bool:
 
 def _resolve_graphviz_bin_dir() -> Optional[Path]:
     """Resolve Graphviz bin directory from PATH or common install locations."""
+    override = _resolve_graphviz_bin_override(os.getenv('DI_EFFECT_GRAPHVIZ_BIN', ''))
+    if override is not None:
+        return override
     dot_from_path = find_executable('dot')
     unflatten_from_path = find_executable('unflatten')
     if dot_from_path and unflatten_from_path:
         return Path(dot_from_path).resolve().parent
     for candidate in _GRAPHVIZ_BIN_CANDIDATES:
-        if (candidate / 'dot.exe').exists() and (candidate / 'unflatten.exe').exists():
-            return candidate
+        resolved = _resolve_graphviz_bin_override(str(candidate))
+        if resolved is not None:
+            return resolved
     return None
 
 
@@ -437,6 +447,37 @@ def _build_env_with_graphviz_bin(graphviz_bin: Path) -> Dict[str, str]:
     if graphviz_text not in path_parts:
         env['PATH'] = graphviz_text + os.pathsep + current_path
     return env
+
+
+def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
+    """Resolve a Graphviz override directory when it contains dot and unflatten."""
+    token = str(raw or '').strip()
+    if not token:
+        return None
+    resolved = _resolve_graphviz_bin_candidate(Path(token).expanduser())
+    if resolved is not None:
+        return resolved
+    resolved_command = find_executable(token)
+    if resolved_command:
+        return _resolve_graphviz_bin_candidate(Path(resolved_command))
+    return None
+
+
+def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:
+    """Resolve a Graphviz bin directory from one candidate path."""
+    if candidate.is_file():
+        candidate = candidate.parent
+    try:
+        resolved = candidate.resolve()
+    except OSError:
+        return None
+    if not resolved.is_dir():
+        return None
+    suffix = '.exe' if os.name == 'nt' else ''
+    required = (resolved / f'dot{suffix}', resolved / f'unflatten{suffix}')
+    if all(path.exists() and path.is_file() for path in required):
+        return resolved
+    return None
 
 
 def _score_candidate(path: Path) -> Dict[str, object]:

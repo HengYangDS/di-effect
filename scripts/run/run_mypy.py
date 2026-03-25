@@ -24,6 +24,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.process.commands import run_timed_command
 from di_effect_tooling.python.policy import load_python_config
@@ -41,8 +42,10 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
+MYPY_CONDA_ENVS_ENV = 'DI_EFFECT_MYPY_CONDA_ENVS'
 MYPY_ENV_ROOT = '.conda/envs'
 MYPY_TYPED_AST_FALLBACK_ENV = 'DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK'
+MYPY_HOME_ENV_ROOTS = ('miniconda3/envs', 'anaconda3/envs', 'miniforge3/envs', 'mambaforge/envs')
 PREFERRED_ENV_NAMES = (
     'py312',
     'py311',
@@ -240,11 +243,114 @@ def _python_env_executable(env_root: Path, name: str) -> Path:
     return env_root / name / 'bin' / 'python'
 
 
+def _normalize_root(value: Optional[Path]) -> Optional[Path]:
+    """Normalize one existing root path."""
+    if value is None:
+        return None
+    try:
+        resolved = value.expanduser().resolve()
+    except OSError:
+        return None
+    return resolved if resolved.exists() else None
+
+
+def _conda_root_from_exe(path: Path) -> Optional[Path]:
+    """Return conda/mamba root from one executable path."""
+    name = path.name.lower()
+    if not name.startswith(('conda', 'mamba', 'micromamba')):
+        return None
+    root = path.parent
+    if root.name.lower() in ('scripts', 'condabin', 'bin'):
+        root = root.parent
+    return _normalize_root(root)
+
+
+def _append_unique_root(roots: List[Path], candidate: Path) -> None:
+    """Append one candidate root when not already present."""
+    if candidate not in roots:
+        roots.append(candidate)
+
+
+def _candidate_env_roots_from_process_env() -> Tuple[Path, ...]:
+    """Return candidate env roots derived from active conda-related env vars."""
+    roots: List[Path] = []
+    for key in ('CONDA_EXE', 'MAMBA_EXE', 'MICROMAMBA_EXE'):
+        value = os.environ.get(key, '').strip()
+        if not value:
+            continue
+        base = _conda_root_from_exe(Path(value))
+        if base is not None:
+            _append_unique_root(roots, base / 'envs')
+
+    prefix = os.environ.get('CONDA_PREFIX', '').strip()
+    if prefix:
+        prefix_path = _normalize_root(Path(prefix))
+        if prefix_path is not None:
+            if prefix_path.parent.name.lower() == 'envs':
+                _append_unique_root(roots, prefix_path.parent)
+            else:
+                _append_unique_root(roots, prefix_path / 'envs')
+
+    mamba_root = os.environ.get('MAMBA_ROOT_PREFIX', '').strip()
+    if mamba_root:
+        root = _normalize_root(Path(mamba_root))
+        if root is not None:
+            _append_unique_root(roots, root / 'envs')
+    return tuple(roots)
+
+
+def _candidate_env_roots_from_cmd() -> Tuple[Path, ...]:
+    """Return candidate env roots discovered from conda-like CLIs on PATH."""
+    roots: List[Path] = []
+    for exe in ('conda', 'mamba', 'micromamba'):
+        if not find_executable(exe):
+            continue
+        try:
+            result = run_timed_command([exe, 'info', '--base'])
+        except OSError:
+            continue
+        if result.returncode != 0:
+            continue
+        output = str(result.stdout or '').strip()
+        if not output:
+            continue
+        root = _normalize_root(Path(output))
+        if root is not None:
+            _append_unique_root(roots, root / 'envs')
+    return tuple(roots)
+
+
+def _candidate_env_roots() -> Tuple[Path, ...]:
+    """Return candidate conda env roots for mypy interpreter discovery."""
+    roots = []
+    raw = os.environ.get(MYPY_CONDA_ENVS_ENV, '').strip()
+    if raw:
+        for token in raw.split(os.pathsep):
+            candidate = token.strip()
+            if not candidate:
+                continue
+            resolved = _normalize_root(Path(candidate))
+            if resolved is not None:
+                _append_unique_root(roots, resolved)
+
+    for candidate in _candidate_env_roots_from_process_env():
+        _append_unique_root(roots, candidate)
+
+    _append_unique_root(roots, Path.home() / MYPY_ENV_ROOT)
+    for rel_path in MYPY_HOME_ENV_ROOTS:
+        _append_unique_root(roots, Path.home() / rel_path)
+
+    for candidate in _candidate_env_roots_from_cmd():
+        _append_unique_root(roots, candidate)
+    return tuple(roots)
+
+
 def _candidate_python_paths() -> Tuple[Path, ...]:
     """Return candidate python paths."""
     candidates = [Path(sys.executable)]
-    env_root = Path.home() / MYPY_ENV_ROOT
-    if env_root.exists():
+    for env_root in _candidate_env_roots():
+        if not env_root.exists():
+            continue
         for name in PREFERRED_ENV_NAMES:
             candidate = _python_env_executable(env_root, name)
             if candidate.exists():
@@ -256,11 +362,20 @@ def _select_python_exe() -> Path:
     """Select python exe."""
     override = os.environ.get(MYPY_ENV_OVERRIDE)
     if override:
-        path = Path(override).expanduser()
-        if not path.exists():
-            emit_line(f'{MYPY_ENV_OVERRIDE}={override} does not exist', file=sys.stderr)
-            raise SystemExit(1)
-        return path
+        if os.path.isabs(override) or os.path.sep in override:
+            path = Path(override).expanduser()
+            if not path.exists():
+                emit_line(f'{MYPY_ENV_OVERRIDE}={override} does not exist', file=sys.stderr)
+                raise SystemExit(1)
+            return path
+        resolved = find_executable(override)
+        if resolved:
+            return Path(resolved)
+        emit_line(
+            f'{MYPY_ENV_OVERRIDE}={override} does not exist and is not on PATH',
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
     return Path(sys.executable)
 
 

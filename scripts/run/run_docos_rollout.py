@@ -56,8 +56,8 @@ app = typer.Typer(help='Run DocOS rollout batches.', add_completion=False)
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     mode: str = typer.Option('apply', '--mode', help='Mode: apply, check, or list.'),
-    from_batch: str = typer.Option('batch-00', '--from', help='Start batch id.'),
-    to_batch: str = typer.Option('batch-06', '--to', help='End batch id.'),
+    from_batch: str = typer.Option('baseline', '--from', help='Start batch id.'),
+    to_batch: str = typer.Option('cleanup', '--to', help='End batch id.'),
     defaults: str = typer.Option(DEFAULT_DEFAULTS, '--defaults', help='Defaults TOML path.'),
     non_interactive: bool = typer.Option(
         True,
@@ -185,17 +185,17 @@ def _run(args: SimpleNamespace) -> int:
 def _batch_handlers() -> Dict[str, Callable[[dict], int]]:
     """Return rollout batch handler mapping."""
     return {
-        'batch-00': _batch_00_baseline,
-        'batch-01': _batch_01_plan,
-        'batch-02': _batch_02_control_plane,
-        'batch-03': _batch_03_scaffold,
-        'batch-04': _batch_04_quality,
-        'batch-05': _batch_05_rebalance,
-        'batch-06': _batch_06_cleanup,
+        'baseline': _run_baseline,
+        'plan': _run_plan,
+        'control-plane': _run_control_plane,
+        'scaffold': _run_scaffold,
+        'quality': _run_quality,
+        'rebalance': _run_rebalance,
+        'cleanup': _run_cleanup,
     }
 
 
-def _batch_00_baseline(context: dict) -> int:
+def _run_baseline(context: dict) -> int:
     """Capture baseline documentation metrics artifact."""
     root = context['root']
     report_root = context['report_root']
@@ -209,7 +209,7 @@ def _batch_00_baseline(context: dict) -> int:
     if not source.exists():
         emit_line('metrics output not found: {0}'.format(source), file=sys.stderr)
         return 1
-    metrics_path = ensure_output_file(report_root / 'batch-00-metrics.json')
+    metrics_path = ensure_output_file(report_root / 'baseline-metrics.json')
     write_text(
         metrics_path,
         read_text(source, encoding='utf-8'),
@@ -219,7 +219,7 @@ def _batch_00_baseline(context: dict) -> int:
     return 0
 
 
-def _batch_01_plan(context: dict) -> int:
+def _run_plan(context: dict) -> int:
     """Write rollout plan/change note artifact."""
     root = context['root']
     note_path = root / 'changes' / '2026-03-03-docos-rollout.md'
@@ -238,7 +238,7 @@ def _batch_01_plan(context: dict) -> int:
             '',
             '## Applied Defaults',
             '',
-            '- Batch range: batch-00 -> batch-06',
+            '- Batch range: baseline -> cleanup',
             '- Contracts check: warn-only',
             '- Uniqueness check: warn-only',
             '- Cleanup enabled: true',
@@ -253,7 +253,7 @@ def _batch_01_plan(context: dict) -> int:
     return 0
 
 
-def _batch_02_control_plane(context: dict) -> int:
+def _run_control_plane(context: dict) -> int:
     """Sync control-plane registry from canonical filesystem source."""
     root = context['root']
     command = build_module_command(
@@ -267,7 +267,7 @@ def _batch_02_control_plane(context: dict) -> int:
     return run_command(command, cwd=root).returncode
 
 
-def _batch_03_scaffold(context: dict) -> int:
+def _run_scaffold(context: dict) -> int:
     """Run new-doc scaffold smoke check."""
     root = context['root']
     command = build_module_command(
@@ -281,8 +281,8 @@ def _batch_03_scaffold(context: dict) -> int:
     return run_command(command, cwd=root).returncode
 
 
-def _batch_04_quality(context: dict) -> int:
-    """Run DocOS quality checks for contracts and uniqueness."""
+def _run_quality(context: dict) -> int:
+    """Run DocOS quality checks: contracts, uniqueness, and registry integrity."""
     root = context['root']
     quality_root = str(context.get('quality_root', '.'))
     strict_paths = coerce_string_list(context.get('contracts_strict_paths', []))
@@ -318,10 +318,27 @@ def _batch_04_quality(context: dict) -> int:
         code = run_command(command, cwd=root).returncode
         if code != 0:
             return code
+
+    # Registry integrity checks: completeness, machine doc schema,
+    # stable path integrity, sidecar validation, filename/path guidance,
+    # and heading numbering.
+    integrity_checks = [
+        build_module_command('scripts.checks.check_doc_registry_completeness'),
+        build_module_command('scripts.checks.check_machine_doc_schema'),
+        build_module_command('scripts.checks.check_stable_path_integrity'),
+        build_module_command('scripts.checks.check_doc_sidecars'),
+        build_module_command('scripts.checks.check_doc_filename_casing'),
+        build_module_command('scripts.checks.check_doc_path_guidance'),
+        build_module_command('scripts.checks.check_doc_heading_numbering'),
+    ]
+    for command in integrity_checks:
+        code = run_command(command, cwd=root).returncode
+        if code != 0:
+            return code
     return 0
 
 
-def _batch_05_rebalance(context: dict) -> int:
+def _run_rebalance(context: dict) -> int:
     """Generate DocOS rebalance report artifacts."""
     root = context['root']
     command = build_module_command(
@@ -334,14 +351,28 @@ def _batch_05_rebalance(context: dict) -> int:
     return run_command(command, cwd=root).returncode
 
 
-def _batch_06_cleanup(context: dict) -> int:
-    """Apply cleanup tasks and final control-plane consistency check."""
+def _run_cleanup(context: dict) -> int:
+    """Apply cleanup tasks, generate reports, and final consistency check."""
     if not context.get('with_cleanup', True):
         return 0
     root = context['root']
     report_root = context['report_root']
     _cleanup_reports(report_root)
     _cleanup_redirects(root / 'docs' / 'ssot' / '_meta' / 'redirects.toml')
+
+    # Generate health and stale reports.
+    for report_module in [
+        'scripts.docs.generate_health_report',
+        'scripts.docs.generate_stale_report',
+    ]:
+        code = run_command(
+            build_module_command(report_module),
+            cwd=root,
+        ).returncode
+        if code != 0:
+            emit_line('Report generation failed: {0}'.format(report_module), file=sys.stderr)
+            return code
+
     command = build_module_command(
         'scripts.docs.generate_ssot_views',
         '--source',
@@ -379,7 +410,7 @@ def _cleanup_redirects(path: Path) -> None:
 def _write_batch_status(report_root: Path, batch: str, status: int) -> None:
     """Persist per-batch rollout status JSON artifact."""
     payload = {
-        'batch': batch,
+        'stage': batch,
         'status': status,
         'timestamp': utc_now_timestamp(),
     }
