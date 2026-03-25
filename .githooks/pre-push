@@ -113,9 +113,9 @@ def _run_capture(
         cwd=str(cwd),
         env=env,
         check=False,
-        # Python 3.6 compatibility: `text` was added in 3.7.
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         universal_newlines=True,
-        capture_output=True,
     )
     return int(result.returncode), result.stdout or '', result.stderr or ''
 
@@ -129,9 +129,9 @@ def _repo_root() -> Path:
     result = subprocess.run(  # noqa: S603
         [_git_executable(), 'rev-parse', '--show-toplevel'],
         check=False,
-        # Python 3.6 compatibility: `text` was added in 3.7.
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         universal_newlines=True,
-        capture_output=True,
     )
     if result.returncode != 0:
         return Path.cwd()
@@ -311,9 +311,9 @@ def _is_docker_gate_running(root: Path) -> bool:
         [*_compose_base_command(root), 'ps', '--status', 'running', '--services'],
         cwd=str(root),
         check=False,
-        # Python 3.6 compatibility: `text` was added in 3.7.
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         universal_newlines=True,
-        capture_output=True,
     )
     if result.returncode != 0:
         return False

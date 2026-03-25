@@ -1,0 +1,6 @@
+# Sidecar metadata for tool_stack_registry.toml
+owner = "architecture-committee"
+description = "Tool stack posture registry."
+doc_type = "machine-policy"
+last_validated = "2026-03-26"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

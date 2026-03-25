@@ -85,7 +85,8 @@ Section order (including DAG adjacency) is enforced by
 ## Portability Rules
 
 - Do not commit machine-specific absolute paths (for example, user-profile absolute paths).
-- Prefer host aliases (`host`, `localhost`) and repo-relative artifact paths (`var/...`).
+- Prefer `localhost` for host-published endpoints, service names for in-container addresses, and
+  repo-relative artifact paths (`var/...`).
 - Keep secrets as placeholders (`__SET_ME__`) in `.env.tools.example`; set real values only in
   `.env.tools.local`.
 

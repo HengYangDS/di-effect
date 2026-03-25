@@ -54,8 +54,9 @@ def _run_git(
         [git_executable, *args],
         cwd=str(REPO_ROOT),
         check=check,
-        text=True,
-        capture_output=capture,
+        stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.PIPE if capture else None,
+        universal_newlines=True,
     )
 
 

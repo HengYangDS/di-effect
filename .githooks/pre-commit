@@ -108,7 +108,7 @@ def _run(
     """Run a subprocess command with optional output capture."""
     kwargs = {}
     if text:
-        kwargs['text'] = True
+        kwargs['universal_newlines'] = True
     if capture:
         kwargs['stdout'] = subprocess.PIPE
         kwargs['stderr'] = subprocess.PIPE

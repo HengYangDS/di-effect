@@ -1,0 +1,17 @@
+# ============================================================================
+# Package Init Boundaries Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+
+[scan]
+exempt_paths = []
+
+[rules]
+forbid_same_package_imports = true
+forbid_public_definitions = true
+forbid_module_getattr = true
+forbid_nonempty_all = true

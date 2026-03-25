@@ -1,0 +1,167 @@
+# ============================================================================
+# Tool Stack Registry
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+
+[[stack]]
+name = "agentic"
+area = "runtime_foundations"
+tier = "primary"
+proof_lane = "default"
+default_enabled = true
+readme = "tools/agentic/README.md"
+compose = ["tools/agentic/docker-compose.agentic-tools.yml"]
+
+[[stack]]
+name = "autonomy"
+area = "runtime_foundations"
+tier = "primary"
+proof_lane = "default"
+default_enabled = true
+readme = "tools/autonomy/README.md"
+compose = [
+  "tools/autonomy/docker-compose.autonomy-dev.yml",
+  "tools/autonomy/docker-compose.temporal.yml",
+]
+
+[[stack]]
+name = "mcp"
+area = "runtime_foundations"
+tier = "primary"
+proof_lane = "default"
+default_enabled = true
+readme = "tools/mcp/README.md"
+compose = []
+
+[[stack]]
+name = "integration"
+area = "shared_integrations"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/integration/docker-compose.integration.yml"]
+
+[[stack]]
+name = "airflow"
+area = "dag_scheduler_tools"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/airflow/docker-compose.airflow.yml"]
+
+[[stack]]
+name = "dagster"
+area = "dag_scheduler_tools"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/dagster/docker-compose.dagster.yml"]
+
+[[stack]]
+name = "prefect"
+area = "dag_scheduler_tools"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/prefect/docker-compose.prefect.yml"]
+
+[[stack]]
+name = "dolphinscheduler"
+area = "dag_scheduler_tools"
+tier = "exploratory"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/dolphinscheduler/docker-compose.dolphinscheduler.yml"]
+
+[[stack]]
+name = "dbt"
+area = "data_and_metadata"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/dbt/docker-compose.dbt.yml"]
+
+[[stack]]
+name = "datahub"
+area = "data_and_metadata"
+tier = "exploratory"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/datahub/docker-compose.datahub.yml"]
+
+[[stack]]
+name = "data_map"
+area = "data_and_metadata"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = "tools/data_map/README.md"
+compose = ["tools/data_map/docker-compose.data-map.yml"]
+
+[[stack]]
+name = "dolphindb"
+area = "data_and_metadata"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = []
+
+[[stack]]
+name = "lineage"
+area = "data_and_metadata"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/lineage/docker-compose.marquez.yml"]
+
+[[stack]]
+name = "bi"
+area = "analytics_and_observability"
+tier = "exploratory"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = [
+  "tools/bi/docker-compose.metabase.yml",
+  "tools/bi/docker-compose.superset.yml",
+]
+
+[[stack]]
+name = "monitoring"
+area = "analytics_and_observability"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = ""
+compose = ["tools/monitoring/docker-compose.monitoring.yml"]
+
+[[stack]]
+name = "youtrack"
+area = "work_tracking_coordination"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = "tools/youtrack/README.md"
+compose = ["tools/youtrack/docker-compose.youtrack.yml"]
+
+[[stack]]
+name = "likec4"
+area = "supporting_tooling"
+tier = "extended"
+proof_lane = "manual"
+default_enabled = false
+readme = "tools/likec4/README.md"
+compose = []

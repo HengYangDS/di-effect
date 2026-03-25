@@ -13,7 +13,7 @@
       "worker_seat_capacity": 8,
       "core_worker_seats": 6,
       "optional_expansion_seats": 2,
-      "human_login": "yheng"
+      "human_login": "human"
     }
   },
   "first_principles_design": {
@@ -39,7 +39,7 @@
   },
   "control_plane": {
     "human_admin": {
-      "login": "yheng",
+      "login": "human",
       "persona": "Human principal operating through IDE Agent chat",
       "responsibilities": [
         "Define goals, constraints, and final trade-off decisions.",

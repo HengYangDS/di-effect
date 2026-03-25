@@ -1,0 +1,25 @@
+---
+apply: always
+---
+
+# Repo Baseline
+
+Canonical repo instructions live in `AGENTS.md`. Use this rule as a thin adapter for AI Assistant,
+not as an additional source of truth.
+
+## Required baseline
+
+- Read and follow `AGENTS.md` first.
+- Treat `docs/`, `docs/adr/`, and `rules/` as the authority order described there.
+- Keep package boundaries intact. Extension-only behavior belongs in extension packages unless SSOT
+  says otherwise.
+- Prefer tracked runbooks and repo scripts over ad-hoc commands.
+- Ignore generated or local-only state unless the task explicitly targets it: `.idea/`, `var/`,
+  `.gitlab-ci-local/`, caches, build outputs.
+
+## Working focus
+
+- For code changes, prefer `packages/*/src`, `scripts/`, `tests/`, `docs/`, and `tools/`.
+- When changing APIs or architecture contracts, update SSOT/ADR first.
+- Do not treat vendor-specific roots such as `.codex/`, `.claude/`, or `.aiassistant/` as
+  canonical repo truth.
