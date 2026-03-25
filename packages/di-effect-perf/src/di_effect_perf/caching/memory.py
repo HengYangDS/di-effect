@@ -18,10 +18,9 @@ from typing import Callable
 from typing import Optional
 from typing import cast
 
-from cachetools import LFUCache
-from cachetools import LRUCache
-from cachetools import TTLCache
-
+from di_effect_compat.cachetools import LFUCache
+from di_effect_compat.cachetools import LRUCache
+from di_effect_compat.cachetools import TTLCache
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_perf.async_utils import get_loop_resource
 from di_effect_perf.caching.kernel import _MISSING
@@ -130,11 +129,14 @@ def cached(
             feature=None,
         )
 
-        wrapper = wraps_async_or_sync(
-            func,
-            async_handler=async_handler,
-            sync_handler=sync_handler,
-            feature='perf.cached',
+        wrapper = cast(
+            Any,
+            wraps_async_or_sync(
+                func,
+                async_handler=async_handler,
+                sync_handler=sync_handler,
+                feature='perf.cached',
+            ),
         )
 
         # Add cache control methods
@@ -142,7 +144,7 @@ def cached(
         wrapper.cache_clear = cache.clear
         wrapper.cache_info = _cache_info
 
-        return wrapper
+        return cast(Callable[..., Any], wrapper)
 
     return decorator
 

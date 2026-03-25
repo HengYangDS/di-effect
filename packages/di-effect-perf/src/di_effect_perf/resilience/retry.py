@@ -14,17 +14,18 @@ from typing import Callable
 from typing import Optional
 from typing import Tuple
 from typing import Union
-
-from tenacity import AsyncRetrying
-from tenacity import Retrying
-from tenacity import retry_if_exception_type
-from tenacity import stop_after_attempt
-from tenacity import wait_exponential
-from tenacity import wait_fixed
+from typing import cast
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
+from di_effect_compat.tenacity import AsyncRetrying
+from di_effect_compat.tenacity import Retrying
+from di_effect_compat.tenacity import retry_if_exception_type
+from di_effect_compat.tenacity import stop_after_attempt
+from di_effect_compat.tenacity import wait_exponential
+from di_effect_compat.tenacity import wait_fixed
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.outcomes import Failure
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
@@ -89,35 +90,37 @@ def retry(
     retry_on: Optional[Tuple[type, ...]] = None,
 ) -> Callable:
     """Retry decorator for callables or core Effect."""
+    retry_on_types = (Exception,) if retry_on is None else retry_on
     strategy = RetryStrategy(
         attempts=attempts,
         wait_strategy=wait_strategy,
         wait_min=wait_min,
         wait_max=wait_max,
         wait_multiplier=wait_multiplier,
-        retry_on=retry_on,
+        retry_on=retry_on_types,
     )
 
     def decorator(func: Union[Callable[..., Any], Effect]) -> Union[Callable[..., Any], Effect]:
         if isinstance(func, Effect):
             return _wrap_effect(func, strategy)
+        callable_func = _require_retry_callable(func)
 
         tenacity_kwargs = strategy.to_tenacity_kwargs()
 
-        async def async_handler(*args, **kwargs):
+        async def async_handler(*args: Any, **kwargs: Any) -> Any:
             async for attempt in AsyncRetrying(**tenacity_kwargs):
                 with attempt:
-                    return await func(*args, **kwargs)
+                    return await callable_func(*args, **kwargs)
             return None
 
-        def sync_handler(*args, **kwargs):
+        def sync_handler(*args: Any, **kwargs: Any) -> Any:
             for attempt in Retrying(**tenacity_kwargs):
                 with attempt:
-                    return func(*args, **kwargs)
+                    return callable_func(*args, **kwargs)
             return None
 
         return wraps_async_or_sync(
-            func,
+            callable_func,
             async_handler=async_handler,
             sync_handler=sync_handler,
             feature='perf.retry',
@@ -131,6 +134,25 @@ def retry(
 # ============================================================================
 
 
+def _require_retry_callable(func: object) -> Callable[..., Any]:
+    """Return a callable retry target after excluding ``Effect`` values.
+
+    Args:
+        func (object): Retry target candidate.
+
+    Returns:
+        Callable[..., Any]: Callable retry target.
+
+    Raises:
+        TypeError: Raised when ``func`` is an ``Effect`` instance.
+    """
+    if isinstance(func, Effect):
+        raise TypeError('retry decorator expected a callable target')
+    if not callable(func):
+        raise TypeError('retry decorator expected a callable target')
+    return cast(Callable[..., Any], func)
+
+
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
     """Wrap effect."""
 
@@ -141,11 +163,11 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
                 result = effect.run(ctx)
                 if (
                     is_result_instance(result)
-                    and result.is_failure()
+                    and isinstance(result, Failure)
                     and isinstance(result.error, strategy.retry_on)
                 ):
                     raise result.error
                 return result
-        return result  # pragma: no cover
+        raise RuntimeError('Retrying yielded no attempts')  # pragma: no cover
 
     return Effect(runner)

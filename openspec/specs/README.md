@@ -1,8 +1,8 @@
 # Specs
 
 Capability specifications are organized as current-truth behavioral surfaces. Each
-live top-level capability owns exactly one normative `spec.md` and may carry an
-optional sibling `design.md` boundary map.
+live top-level capability owns exactly one normative `spec.md` at
+`openspec/specs/<capability>/spec.md`.
 
 ---
 
@@ -12,18 +12,15 @@ optional sibling `design.md` boundary map.
 openspec/specs/
 ├── README.md                  # This file
 ├── template.md                # Capability spec template
-├── governance/
-│   ├── spec.md                # Current truth requirements
-│   └── design.md              # Boundary map, split/merge scorecard (optional)
-├── architecture/
-│   ├── spec.md
-│   └── design.md
-├── quality/
-│   ├── spec.md
-│   └── design.md
-└── agentic/
-    ├── spec.md
-    └── design.md
+├── change-lifecycle/
+│   └── spec.md
+├── taxonomy-governance/
+│   └── spec.md
+├── official-surface-reuse/
+│   └── spec.md
+├── ...
+└── openspec-validation/
+    └── spec.md
 ```
 
 ---
@@ -33,155 +30,220 @@ openspec/specs/
 - Current truth lives only at `openspec/specs/<capability>/spec.md`.
 - There is no `active/` or `archive/` split under `openspec/specs/`.
 - Active and archived state belong to change folders under `openspec/changes/`.
-- Official OpenSpec treats `design.md` as optional and non-normative. In this repository,
-  each live capability MUST also publish a sibling `design.md` boundary doc as the
-  machine-checked repo-local routing registry. It records boundary ownership, exclusions,
-  sub-capability routing, and split or merge scorecards without changing official
-  lifecycle semantics.
-- Official OpenSpec CLI and generated local bridges define artifact lifecycle semantics.
-  Repo-local docs and checks may add policy, compatibility, or migration help, but must
-  not redefine locations, states, or archive behavior.
+- Official OpenSpec organizes specs directly by capability. This repository follows that
+  model directly: one live capability equals one live spec file owner.
+- Optional `design.md` files may live beside a capability spec when extra implementation
+  or migration context helps, but they are supporting docs only. `spec.md` remains the
+  only normative requirements surface.
 
 ---
 
-## Two-Level Taxonomy
+## Direct Capability Model
 
-This repository keeps taxonomy at two levels:
+This repository keeps ownership single-layered:
 
-- **Top-level capability**: the stable current-truth file boundary under
-  `openspec/specs/<capability>/spec.md`.
-- **Sub-capability**: the finer-grained routing unit used to keep the taxonomy MECE
-  without exploding top-level folders.
+- A live requirement belongs to exactly one live capability.
+- The containing `openspec/specs/<capability>/spec.md` path is the normative owner.
+- The tracked capability registry may clarify routing with boundary distinctions, but it
+  never becomes a second owner layer.
+- If work spans multiple independent capability invariants, split it into multiple
+  changes or separately classified change units.
+- Dynamic context such as lifecycle stage, semantic surface, execution packaging,
+  authority layer, or consumer belongs in optional proposal facets, not in the owner tree.
+- A new capability is justified only when the owner object, primary invariant, or
+  authoritative semantic layer changes. Facet-only variation stays inside the existing
+  capability.
+- Archived history interpretation stays in the derived layer only. Historical route and
+  facet normalization live in `.config/tooling/repo/openspec_history_normalization.toml`
+  and support evidence generation without changing live ownership.
 
-Every live requirement is assigned to exactly one sub-capability first, then rolled up
-to exactly one parent top-level capability. Cross-capability effects are recorded in the
-change proposal, design, tests, or tasks as secondary impacts; they are not duplicated as
-multiple live owners.
+The former broad concern buckets (`governance`, `architecture`, `agentic`, `quality`)
+may still be used in docs as navigation groupings, but they are not capability owners.
 
-Sub-capability is the mandatory routing granularity for active changes in this
-repository. Top-level capability remains the live `spec.md` merge boundary; it is not
-the only unit of classification.
-Historical aliases published in a live boundary doc are advisory only for derived
-routing evidence; they never make a deprecated label valid for a new active `via=`
-proposal route.
+Tracked routing metadata lives in
+`.config/tooling/repo/openspec_capability_registry.toml`.
 
 ---
 
-## Live Capability Map
+## Live Capability Overview
 
-The table below is a derived projection of the live capability boundary docs under
-`openspec/specs/<capability>/design.md`. Edit those boundary docs first, then refresh this
+The table below is a derived projection of the live capability specs under
+`openspec/specs/<capability>/spec.md`. Edit the live specs first, then refresh this
 block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 
 <!-- BEGIN GENERATED: openspec-taxonomy-overview -->
-| Capability | Primary Invariant | Routing Question | Owned Sub-capabilities |
-| --- | --- | --- | --- |
-| `agentic` | `agentic` answers questions about runtime orchestration: who coordinates work, how provider adapters stay isolated, how MCP bridges behave at runtime, and when an agentic system is ready to operate. | Use `agentic` when the main rule is about control-plane coordination, provider boundaries, MCP bridge behavior, runtime readiness, or schedule-maintenance semantics. | `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance` |
-| `architecture` | `architecture` answers questions about compile-time shape: what may depend on what, which packages remain isolated, how the system is modeled, and which runtime-loading escape hatches are allowed to protect static boundaries. | Use `architecture` when the main rule is about static dependency direction, package shape, architecture modeling, or approved boundary-sensitive loading patterns. | `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading` |
-| `governance` | `governance` answers questions about who owns truth, lifecycle, and repository-level policy. It does not own static code structure, executable proof lanes, or runtime orchestration behavior. | Use `governance` when the primary rule is about change lifecycle, capability ownership, live routing registries, official OpenSpec surface reuse, tracked defaults policy, or document lifecycle. | `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle` |
-| `quality` | `quality` answers questions about executable proof: which evidence must exist, which lanes must run, and how validation proves that a change is safe and complete. | Use `quality` when the main rule is about tests, lint, builds, repository-local OpenSpec validation, gate execution, or evidence thresholds. | `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds` |
+### Family Catalog
+
+| Family | Description | Capabilities |
+| --- | --- | --- |
+| `agent-surfaces` | Capabilities that govern neutral agent entrypoints, shared skills, and coordination surfaces. | `agent-surface-contracts`, `control-plane-coordination` |
+| `architecture` | Capabilities that govern static structure, package boundaries, and modeling surfaces. | `architecture-modeling`, `layer-direction`, `package-isolation` |
+| `interop` | Capabilities that govern provider and bridge contracts between repository truth and external tooling. | `mcp-bridge-contracts`, `provider-boundaries` |
+| `proof` | Capabilities that govern proof thresholds, proof lanes, and retained evidence. | `evidence-thresholds`, `proof-baseline`, `proof-lane-execution` |
+| `repo-governance` | Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces. | `defaults-governance`, `document-lifecycle` |
+| `runtime` | Capabilities that govern runtime loading, readiness, and scheduled execution behavior. | `runtime-boundary-loading`, `runtime-readiness`, `schedule-maintenance` |
+| `spec-governance` | Capabilities that govern OpenSpec lifecycle authority, topology, and validation. | `change-lifecycle`, `official-surface-reuse`, `openspec-validation`, `taxonomy-governance` |
+
+### Capability Catalog
+
+| Capability | Family | Owner Object | Primary Invariant | Purpose |
+| --- | --- | --- | --- | --- |
+| `agent-surface-contracts` | `agent-surfaces` | `repo-agent-entrypoints` | backend-neutral repository agent surface contract | Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces, and neutral agent defaults. |
+| `architecture-modeling` | `architecture` | `architecture-model-sources` | model ownership and modeling truth | Architecture model ownership and modeling-tool truth surfaces. |
+| `change-lifecycle` | `spec-governance` | `openspec-change-folders` | change state transition and active-to-archive semantics | OpenSpec change lifecycle semantics: when a change is required, where active work lives, how tasks stay change-local, and when archive becomes authoritative. |
+| `control-plane-coordination` | `agent-surfaces` | `multi-agent-control-plane-state` | coordination state and mastership | Multi-agent coordination state, claim isolation, and master-provider rules. |
+| `defaults-governance` | `repo-governance` | `tracked-default-sources` | defaults precedence and tracked override policy | Tracked defaults source-of-truth order and override policy for repository tooling. |
+| `document-lifecycle` | `repo-governance` | `governed-documents` | document freshness, naming, and authored-content integrity | Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents. |
+| `evidence-thresholds` | `proof` | `retained-proof-artifacts` | evidence visibility and retention threshold | Evidence visibility, retained drill artifacts, and completeness thresholds. |
+| `layer-direction` | `architecture` | `layer-dependency-graph` | allowed dependency direction | Static layer direction and allowed dependency edges. |
+| `mcp-bridge-contracts` | `interop` | `openspec-mcp-bridge` | thin CLI-delegated bridge behavior | Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bridge through the real OpenSpec surface. |
+| `official-surface-reuse` | `spec-governance` | `openspec-lifecycle-authority` | official OpenSpec semantic authority | Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while repo-local lifecycle extensions stay additive. |
+| `openspec-validation` | `spec-governance` | `repo-openspec-validation-layer` | repo-local validation over live OpenSpec truth | Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules. |
+| `package-isolation` | `architecture` | `package-boundary-contracts` | package isolation and allowed package shape | Package shape, package boundaries, and isolated dependency contracts. |
+| `proof-baseline` | `proof` | `baseline-proof-gates` | minimum proof thresholds | Baseline proof requirements such as tests, lint, builds, and coverage. |
+| `proof-lane-execution` | `proof` | `proof-lane-composition` | how proof lanes execute and compose | How proof lanes execute safely, batch work, and verify end-to-end operational flows. |
+| `provider-boundaries` | `interop` | `provider-adapter-boundaries` | provider isolation across neutral ports | Provider adapter boundary contracts across neutral ports. |
+| `runtime-boundary-loading` | `runtime` | `runtime-loading-patterns` | approved runtime loading across static boundaries | Approved runtime loading patterns used to preserve static architecture boundaries. |
+| `runtime-readiness` | `runtime` | `tool-runtime-readiness` | runtime health and readiness controls | Runtime readiness, Docker-first assumptions, and doctor or probe controls. |
+| `schedule-maintenance` | `runtime` | `scheduled-runtime-operations` | schedule and maintenance semantics | Runtime schedule semantics and maintenance operations. |
+| `taxonomy-governance` | `spec-governance` | `openspec-capability-topology` | single-owner routing and topology evolution | OpenSpec capability topology, routing, split and merge rules, explicit boundary distinctions, and how live ownership stays MECE. |
+
+### Routing Questions
+
+- `agent-surface-contracts`: Is the change about the root agent entrypoint, shared OpenSpec workflow skills, canonical skill interfaces, or backend-neutral agent defaults?
+- `architecture-modeling`: Is the change about architecture model ownership, modeling artifacts, or the tool-specific truth used to render them?
+- `change-lifecycle`: Is the change about when a change is required, what belongs in an active change folder, how tasks advance, or when archive becomes authoritative?
+- `control-plane-coordination`: Is the change about how multiple agents coordinate, claim work, or enforce single-master provider rules?
+- `defaults-governance`: Is the change about where tracked defaults come from, how overrides resolve, or which default source is authoritative?
+- `document-lifecycle`: Is the change about lifecycle, freshness, naming, or authored-content protection for governed documents?
+- `evidence-thresholds`: Is the change about what evidence must exist, how it is retained, or how proof completeness is judged?
+- `layer-direction`: Is the change about which layers may depend on which other layers?
+- `mcp-bridge-contracts`: Is the change about the local OpenSpec MCP bridge, its delegation to the CLI, or the proof that the bridge works through MCP rather than only through helpers?
+- `official-surface-reuse`: Is the change about whether official OpenSpec CLI, schema, or template semantics remain primary and whether repo-local helpers stay additive?
+- `openspec-validation`: Is the change about repository validation of OpenSpec artifacts, taxonomy projections, routing metadata, or other additive policy checks?
+- `package-isolation`: Is the change about what belongs inside a package boundary or how packages may depend on one another?
+- `proof-baseline`: Is the change about baseline proof thresholds such as tests, lint, builds, or other minimum acceptance gates?
+- `proof-lane-execution`: Is the change about how proof lanes batch work, choose execution paths, or compose end-to-end verification flows?
+- `provider-boundaries`: Is the change about how provider-specific adapters stop at the neutral port boundary?
+- `runtime-boundary-loading`: Is the change about allowed runtime loading techniques used to preserve static architecture boundaries?
+- `runtime-readiness`: Is the change about Docker-first runtime assumptions, doctor checks, probes, or readiness gating?
+- `schedule-maintenance`: Is the change about scheduled execution behavior, maintenance windows, or backfill and catchup semantics?
+- `taxonomy-governance`: Is the change about how live capabilities are split, merged, routed, or kept MECE?
+
+### Decision Axis Catalog
+
+| Axis | Description | Allowed Values |
+| --- | --- | --- |
+| `authority` | Which layer is authoritative for the behavior. | `official`, `repo-local`, `derived` |
+| `consumer` | Who primarily consumes the affected behavior. | `human`, `agent`, `hybrid` |
+| `execution` | Where the relevant execution or packaging runs. | `host`, `container` |
+| `lifecycle` | Where the change pressure manifests in the OpenSpec lifecycle. | `authoring`, `activation`, `implementation`, `validation`, `archive`, `runtime` |
+| `surface` | Which semantic surface carries the change pressure. | `cli`, `mcp`, `skills`, `docs`, `schema` |
+
+### Decision Axes
+
+- `agent-surface-contracts`: `lifecycle`, `surface`, `consumer`, `authority`
+- `architecture-modeling`: `lifecycle`, `surface`, `consumer`, `authority`
+- `change-lifecycle`: `lifecycle`, `surface`, `consumer`, `authority`
+- `control-plane-coordination`: `lifecycle`, `surface`, `consumer`, `authority`
+- `defaults-governance`: `lifecycle`, `surface`, `consumer`, `authority`
+- `document-lifecycle`: `lifecycle`, `surface`, `consumer`, `authority`
+- `evidence-thresholds`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
+- `layer-direction`: `lifecycle`, `surface`, `consumer`, `authority`
+- `mcp-bridge-contracts`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
+- `official-surface-reuse`: `lifecycle`, `surface`, `consumer`, `authority`
+- `openspec-validation`: `lifecycle`, `surface`, `consumer`, `authority`
+- `package-isolation`: `lifecycle`, `surface`, `consumer`, `authority`
+- `proof-baseline`: `lifecycle`, `surface`, `consumer`, `authority`
+- `proof-lane-execution`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
+- `provider-boundaries`: `lifecycle`, `surface`, `consumer`, `authority`
+- `runtime-boundary-loading`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
+- `runtime-readiness`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
+- `schedule-maintenance`: `lifecycle`, `surface`, `consumer`, `authority`
+- `taxonomy-governance`: `lifecycle`, `surface`, `consumer`, `authority`
+
+### Recommended Facets
+
+- `agent-surface-contracts`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=activation,authoring,runtime`; `surface=skills,docs,schema`
+- `architecture-modeling`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=docs,schema`
+- `change-lifecycle`: `authority=official,repo-local`; `consumer=human,agent`; `lifecycle=authoring,implementation,archive`; `surface=cli,docs,schema`
+- `control-plane-coordination`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=implementation,runtime`; `surface=docs,schema`
+- `defaults-governance`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=schema,docs`
+- `document-lifecycle`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation,archive`; `surface=docs,schema`
+- `evidence-thresholds`: `authority=repo-local`; `consumer=human,hybrid`; `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
+- `layer-direction`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=docs,schema`
+- `mcp-bridge-contracts`: `authority=official,repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=runtime,validation`; `surface=mcp,cli`
+- `official-surface-reuse`: `authority=official,repo-local`; `consumer=human,agent`; `lifecycle=authoring,validation,archive`; `surface=cli,docs`
+- `openspec-validation`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation,authoring`; `surface=schema,docs,cli`
+- `package-isolation`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=schema,docs`
+- `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation`; `surface=cli,docs,schema`
+- `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
+- `provider-boundaries`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=implementation,validation`; `surface=docs,schema`
+- `runtime-boundary-loading`: `authority=repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=runtime,validation`; `surface=schema,docs`
+- `runtime-readiness`: `authority=repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=runtime,validation`; `surface=cli,docs`
+- `schedule-maintenance`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=runtime`; `surface=schema,docs`
+- `taxonomy-governance`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=authoring,validation`; `surface=schema,docs`
 <!-- END GENERATED: openspec-taxonomy-overview -->
+
+---
+
+## Navigational Concern Groups
+
+These groups are for human navigation only. They do not create a second ownership layer.
+
+- Governance-oriented: `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle`
+- Architecture-oriented: `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading`
+- Agentic-oriented: `agent-surface-contracts`, `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance`
+- Quality-oriented: `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds`
 
 ---
 
 ## Routing Algorithm
 
-1. State the **primary invariant** being changed.
-1. Choose the one **sub-capability** whose failure mode best matches that invariant.
-1. Verify that the chosen sub-capability exists in the live parent capability boundary
-   doc at `openspec/specs/<capability>/design.md`.
-1. If the work spans more than one independent primary invariant, split it into separate
-   changes or separately classified change units before implementation.
-1. Roll the requirement up to the sub-capability's **parent top-level capability**.
-1. Encode that routing in the active change proposal with structured metadata:
-   `primary invariant=<...>` and, for modified capabilities, `via=<sub-capability>`.
-1. Record any other affected areas as **secondary impacts** in proposal, design, tests, or tasks.
-1. If no existing sub-capability owns the invariant cleanly, run the **split scorecard**
-   before creating a new top-level capability.
+1. State the primary invariant being changed.
+1. Choose the one live capability whose failure mode best matches that invariant.
+1. Check the registry boundary distinctions if neighboring capabilities look similar.
+1. Put the change under `openspec/changes/<slug>/specs/<capability>/spec.md`.
+1. Record any orthogonal dynamic context with optional `facet:<axis>=<value>` metadata in
+   the proposal.
+1. Do not create a new capability for facet-only variation; create one only when the
+   owner object, primary invariant, or authoritative semantic layer changes.
+1. Record secondary impacts in proposal, design, or tasks instead of duplicating owners.
 
-This is the practical MECE rule for dynamic change load: one primary invariant, one
-sub-capability, one live owner.
+One live requirement, one live capability owner.
 
 ---
 
-## Boundary Doc Contract
+## Dynamic Facets
 
-Each live `openspec/specs/<capability>/design.md` boundary doc is repo-local current
-routing metadata and MUST:
+Optional proposal metadata may add dynamic context without changing ownership:
 
-- include `Role`, `Primary Invariant`, `Routing Question`, `Sub-capability Registry`,
-  `Excludes`, `Promotion Guidance`, and `Merge Guidance` sections;
-- declare every live sub-capability owned by that capability in the registry table;
-- keep the first `Sub-capability` column canonical and globally unique across all live
-  capability boundary docs; and
-- treat any optional `Historical Aliases` column as historical-only advisory metadata
-  for derived routing evidence, with each alias resolving to exactly one canonical live
-  sub-capability and never colliding with another live canonical or historical label.
-- avoid sharing a sub-capability label with any other live capability.
+- Syntax: `facet:<axis>=<value[,value]>`
+- Example: `facet:surface=mcp; facet:execution=container; facet:authority=repo-local`
+- Registry: `.config/tooling/repo/openspec_dynamic_facets.toml`
 
-These docs remain non-normative. `spec.md` is still the only normative requirements file.
+Facet metadata is additive only. Omission remains valid.
 
----
-
-## Dynamic MECE Maintenance
-
-The repository keeps the taxonomy effective under ongoing change load by combining five
-loops:
-
-- authoring: proposals route every modified capability through a registered `via=` label;
-- scoping: work with more than one independent primary invariant is split before apply;
-- validation: repo-local OpenSpec checks verify boundary-doc structure, live sub-capability
-  uniqueness, proposal-to-registry resolution, historical-alias uniqueness, and published
-  overview sync; and
-- telemetry: derived routing-signal evidence summarizes active or archived route history,
-  normalizes archived aliases through live boundary docs, and keeps missing `via=`
-  metadata explicit so split or merge reviews use tracked signals instead of anecdotal
-  recall; and
-- promotion: new top-level capabilities are created only after the split scorecard passes.
-
----
-
-## Split Scorecard
-
-Promote a sub-capability into a new top-level capability only when it has:
-
-- an independent invariant that is no longer just a special case of its parent;
-- an independent proof surface or gate lane;
-- an independent owner or materially separate change cadence;
-- and at least one of:
-  - a separate external interface or consumer contract;
-  - a separate failure mode, migration path, or rollback story.
-
-The first three are mandatory. The final bullet is a differentiator. If this bar is not
-met, keep the concern as a sub-capability inside its parent.
-
----
-
-## Merge Scorecard
-
-Keep or merge a concern inside an existing capability when any of the following remain true:
-
-- the same proof lane still verifies it together with the parent;
-- the same owner and cadence still change it together with the parent;
-- it has no distinct public contract or migration story;
-- a split would mostly mirror package names, team structure, or temporary project scope.
+Archived history may use the tracked history-normalization policy to translate older
+facet axes or values into the current registry for evidence purposes. Active proposals
+must still use the current facet registry directly.
 
 ---
 
 ## Anti-Patterns
 
-- Splitting capabilities to mirror package names, directories, or current teams.
-- Creating top-level capabilities for temporary migrations or projects.
+- Reintroducing a second normative owner layer under capability specs.
+- Splitting capabilities to mirror packages, teams, or temporary migration waves.
 - Duplicating the same live requirement across multiple capabilities.
 - Encoding `active/` or `archive/` state under `openspec/specs/`.
-- Treating historical alias metadata as valid active `via=` labels.
+- Treating dynamic facet metadata as ownership truth.
 - Treating repo-local validators as an alternate OpenSpec dialect.
 
 ---
 
 ## Capability Spec Format
 
-Capability specs use the official OpenSpec **Requirements/Scenarios** format:
+Capability specs use the official OpenSpec Requirements/Scenarios format:
 
 ```markdown
 # <Capability> Specification
@@ -210,17 +272,17 @@ See `template.md` for the full template.
 
 ## How Specs Evolve
 
-Specs change through the **delta spec** mechanism in change folders:
+Specs change through the delta spec mechanism in change folders:
 
-1. A change at `openspec/changes/<slug>/specs/<capability>/spec.md` proposes
-   ADDED, MODIFIED, REMOVED, or RENAMED requirements.
-1. On archive (`openspec archive <slug>` or `/opsx:archive`), deltas merge
-   into the main spec here.
-1. Implementation status stays in the change-local `tasks.md`; specs themselves do
-   not carry `active/` or `archive/` state.
+1. A change at `openspec/changes/<slug>/specs/<capability>/spec.md` proposes ADDED,
+   MODIFIED, REMOVED, or RENAMED requirements.
+1. On archive (`openspec archive <slug>` or `/opsx:archive`), deltas merge into the
+   main spec here.
+1. Implementation status stays in the change-local `tasks.md`; specs themselves do not
+   carry `active/` or `archive/` state.
 
-Direct edits to live capability specs are allowed for minor corrections but should
-generally go through a change folder for traceability.
+Direct edits to live capability specs should be rare, but current truth still belongs in
+`openspec/specs/` rather than in a parallel registry.
 
 ---
 
@@ -229,6 +291,8 @@ generally go through a change folder for traceability.
 Use official validation first:
 
 - `openspec validate --specs`
+- `openspec schema validate di-effect-spec-driven`
+- `openspec templates --schema di-effect-spec-driven --json`
 
 Repository-local checks may add policy on top of that. Live capability specs are also
 validated by `check_spec_deltas` for:
@@ -237,7 +301,16 @@ validated by `check_spec_deltas` for:
 - `## Requirements` section present
 - At least one `### Requirement:` entry
 - Requirement text uses `MUST` or `SHALL`
-- At least one `#### Scenario:` entry
+- At least one `#### Scenario:` entry for live or delta requirements that are not removals or renames
+
+Derived routing evidence is generated by
+`python -m scripts.maintenance.generate_openspec_routing_signals`, which now distinguishes:
+
+- direct live-history coverage,
+- archived-history normalization through tracked rules,
+- ambiguous or out-of-taxonomy historical entries,
+- invalid archived facet metadata,
+- and objective topology-health review signals.
 
 ---
 
@@ -253,9 +326,11 @@ The project-level `openspec/config.yaml` provides:
 
 ## Adding a New Capability
 
-1. Prove that no existing sub-capability can own the primary invariant.
-1. Pass the split scorecard.
-1. Add the capability to a proposal under `### New Capabilities`.
-1. Create `openspec/changes/<slug>/specs/<capability>/spec.md` using `template.md`.
-1. Add `design.md` to the change with the split evidence and boundary map.
+1. Prove that no existing live capability can own the primary invariant cleanly.
+1. Capture the invariant and reason in `proposal.md` under `### New Capabilities`.
+1. Add `openspec/changes/<slug>/specs/<capability>/spec.md` using `template.md`.
+1. Add `design.md` to the change when the new capability needs boundary, migration, or
+   rollout rationale.
+1. Update `.config/tooling/repo/openspec_capability_registry.toml` with boundary
+   distinctions and recommended facets for the new capability.
 1. Archive the change to materialize `openspec/specs/<capability>/spec.md`.
