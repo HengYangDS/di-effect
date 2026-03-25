@@ -6,8 +6,6 @@
 - **Reference map**: [Operations](../operations.md)
 - **Back**: [Operations](../operations.md)
 
----
-
 ## Contents
 
 - **Status**: Active
