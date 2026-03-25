@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import importlib
 import json
 import subprocess
 from types import SimpleNamespace
@@ -32,13 +33,36 @@ def test_truncate_appends_marker_when_needed() -> None:
     assert '...[truncated]...' in output
 
 
+def test_resolve_string_default_uses_repo_env_fallback(monkeypatch) -> None:
+    monkeypatch.delenv('TEMPORAL_WORKER_ADDRESS', raising=False)
+    value = module._resolve_string_default(  # noqa: SLF001
+        'TEMPORAL_WORKER_ADDRESS',
+        'temporal:7233',
+        repo_env={'TEMPORAL_WORKER_ADDRESS': 'temporal.internal:8233'},
+    )
+    assert value == 'temporal.internal:8233'
+
+
+def test_resolve_int_default_uses_repo_env_fallback(monkeypatch) -> None:
+    monkeypatch.delenv('TEMPORAL_WORKER_HEARTBEAT_SECONDS', raising=False)
+    value = module._resolve_int_default(  # noqa: SLF001
+        'TEMPORAL_WORKER_HEARTBEAT_SECONDS',
+        15,
+        minimum=5,
+        repo_env={'TEMPORAL_WORKER_HEARTBEAT_SECONDS': '20'},
+    )
+    assert value == 20
+
+
 def test_run_shell_command_activity_impl_timeout(monkeypatch, tmp_path) -> None:
     monkeypatch.setitem(module._WORKER_RUNTIME, 'work_root', tmp_path)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'activity_timeout_seconds', 60)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'execution_result_char_limit', 3000)  # noqa: SLF001
 
     def _fake_run_command(*_args, **_kwargs):
-        raise subprocess.TimeoutExpired(cmd=['python', '-V'], timeout=60, output='out', stderr='err')
+        raise subprocess.TimeoutExpired(
+            cmd=['python', '-V'], timeout=60, output='out', stderr='err'
+        )
 
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
     payload = {'command': ['python', '-V']}
@@ -103,3 +127,34 @@ def test_build_retryable_failure_exception_ignores_non_retryable_reason() -> Non
         {'status': 'failed', 'reason': 'command_failed'}
     )
     assert exc is None
+
+
+def test_module_defaults_can_load_worker_env(monkeypatch) -> None:
+    monkeypatch.setenv('TEMPORAL_WORKER_ADDRESS', 'temporal.example:7233')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE', 'di-effect-dev')
+    monkeypatch.setenv('TEMPORAL_TASK_QUEUE', 'di-effect-custom')
+    monkeypatch.setenv('TEMPORAL_ACTIVITY_TIMEOUT_SECONDS', '4200')
+    monkeypatch.setenv(
+        'TEMPORAL_WORKER_HEARTBEAT_PATH',
+        'var/artifacts/autonomy/custom_temporal_worker_heartbeat.json',
+    )
+    monkeypatch.setenv('TEMPORAL_WORKER_HEARTBEAT_SECONDS', '20')
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.address == 'temporal.example:7233'  # noqa: SLF001
+        assert reloaded._DEFAULTS.namespace == 'di-effect-dev'  # noqa: SLF001
+        assert reloaded._DEFAULTS.task_queue == 'di-effect-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.activity_timeout_seconds == 4200  # noqa: SLF001
+        assert (  # noqa: SLF001
+            reloaded._DEFAULTS.heartbeat_path
+            == 'var/artifacts/autonomy/custom_temporal_worker_heartbeat.json'
+        )
+        assert reloaded._DEFAULTS.heartbeat_seconds == 20  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('TEMPORAL_WORKER_ADDRESS', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE', raising=False)
+        monkeypatch.delenv('TEMPORAL_TASK_QUEUE', raising=False)
+        monkeypatch.delenv('TEMPORAL_ACTIVITY_TIMEOUT_SECONDS', raising=False)
+        monkeypatch.delenv('TEMPORAL_WORKER_HEARTBEAT_PATH', raising=False)
+        monkeypatch.delenv('TEMPORAL_WORKER_HEARTBEAT_SECONDS', raising=False)
+        importlib.reload(reloaded)

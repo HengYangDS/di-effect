@@ -7,6 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.cli.inventory import CliEntry
 from scripts.sync import sync_cli_inventory
 
 # ============================================================================
@@ -27,7 +28,11 @@ def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
     monkeypatch.setattr(
         sync_cli_inventory,
         '_build_formatted_table',
-        lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |', '| `python -m demo` | Demo | `demo.py` |'],
+        lambda **_kwargs: [
+            '| Command | Purpose | Source |',
+            '| --- | --- | --- |',
+            '| `python -m demo` | Demo | `demo.py` |',
+        ],
     )
     updated = sync_cli_inventory._render_updated_runbook(  # noqa: SLF001
         content=content,
@@ -93,7 +98,11 @@ def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, m
     monkeypatch.setattr(
         sync_cli_inventory,
         '_build_formatted_table',
-        lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |', '| `python -m demo` | Demo | `demo.py` |'],
+        lambda **_kwargs: [
+            '| Command | Purpose | Source |',
+            '| --- | --- | --- |',
+            '| `python -m demo` | Demo | `demo.py` |',
+        ],
     )
 
     code = sync_cli_inventory._run(  # noqa: SLF001
@@ -121,3 +130,27 @@ def test_resolve_runbook_registry_falls_back_to_legacy_path(tmp_path: Path):
     resolved = sync_cli_inventory._resolve_runbook_registry(tmp_path)  # noqa: SLF001
 
     assert resolved == legacy
+
+
+def test_build_table_renders_source_paths_as_markdown_links(tmp_path: Path, monkeypatch):
+    runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
+    source = tmp_path / 'scripts' / 'checks' / 'demo.py'
+    runbook.parent.mkdir(parents=True, exist_ok=True)
+    source.parent.mkdir(parents=True, exist_ok=True)
+    runbook.write_text('# Runbook\n', encoding='utf-8')
+    source.write_text('print("ok")\n', encoding='utf-8')
+
+    monkeypatch.setattr(sync_cli_inventory, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync_cli_inventory.cli_inventory,
+        'build_cli_inventory',
+        lambda _root: [CliEntry('python -m demo', 'Demo', 'scripts/checks/demo.py')],
+    )
+
+    lines = sync_cli_inventory._build_table(runbook=runbook)  # noqa: SLF001
+
+    assert lines == [
+        '| Command | Purpose | Source |',
+        '| --- | --- | --- |',
+        '| `python -m demo` | Demo | [`scripts/checks/demo.py`](../../../scripts/checks/demo.py) |',
+    ]

@@ -440,6 +440,8 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'ci_templates',
     ]
     assert by_label['Check agent backend contract']['requires'] == ['markdown']
+    assert by_label['Check doc filename casing']['requires'] == ['markdown']
+    assert by_label['Check doc path guidance']['requires'] == ['markdown']
     assert by_label['Check OpenSpec archive layout']['requires'] == []
     assert by_label['Check layered defaults']['requires'] == ['scripts', 'config']
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
@@ -814,14 +816,14 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
 
 def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
     guide = tmp_path / 'docs' / 'guides' / 'reference' / 'spec-workflow.md'
-    dec = tmp_path / 'docs' / 'dec' / 'dec-001-open-spec-governance.md'
+    dec = tmp_path / 'docs' / 'dec' / 'current' / 'dec-001-open-spec-governance.md'
     guide.parent.mkdir(parents=True, exist_ok=True)
     dec.parent.mkdir(parents=True, exist_ok=True)
     guide.write_text('# guide\n', encoding='utf-8')
     dec.write_text('# dec\n', encoding='utf-8')
     changed_files = [
         'docs/guides/reference/spec-workflow.md',
-        'docs/dec/dec-001-open-spec-governance.md',
+        'docs/dec/current/dec-001-open-spec-governance.md',
     ]
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
@@ -843,6 +845,8 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
     )
     by_label = {step['label']: step for step in steps}
     doc_naming_step = by_label['Check doc naming']
+    doc_filename_step = by_label['Check doc filename casing']
+    doc_path_guidance_step = by_label['Check doc path guidance']
     doc_registry_step = by_label['Check doc registry']
 
     assert doc_naming_step['command'][:4] == [
@@ -852,11 +856,95 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
         'docs',
     ]
     assert doc_naming_step['command'][4:] == changed_files
+    assert doc_filename_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_filename_casing.py',
+    ]
+    assert doc_path_guidance_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_path_guidance.py',
+    ]
     assert doc_registry_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_doc_registry.py',
         *changed_files,
     ]
+
+
+def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path):
+    agents = tmp_path / 'AGENTS.md'
+    agents.write_text('# Agent Entry Points\n', encoding='utf-8')
+    changed_files = ['AGENTS.md']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    casing_step = by_label['Check doc filename casing']
+
+    assert flags['markdown'] is True
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            casing_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
+def test_policy_steps_run_doc_path_guidance_for_root_markdown_changes(tmp_path):
+    agents = tmp_path / 'AGENTS.md'
+    agents.write_text('# Agent Entry Points\n', encoding='utf-8')
+    changed_files = ['AGENTS.md']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    guidance_step = by_label['Check doc path guidance']
+
+    assert flags['markdown'] is True
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            guidance_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
 
 
 def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):

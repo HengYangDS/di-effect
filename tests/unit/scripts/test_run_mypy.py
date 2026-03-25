@@ -113,3 +113,94 @@ def test_run_mypy_targets_batches_changed_files_by_package(monkeypatch, tmp_path
             (3, 8),
         ),
     ]
+
+
+def test_candidate_env_roots_prefers_explicit_override(tmp_path: Path, monkeypatch):
+    home = tmp_path / 'home'
+    explicit_root = tmp_path / 'shared-envs'
+    home.mkdir()
+    explicit_root.mkdir()
+    monkeypatch.delenv('CONDA_EXE', raising=False)
+    monkeypatch.delenv('MAMBA_EXE', raising=False)
+    monkeypatch.delenv('MICROMAMBA_EXE', raising=False)
+    monkeypatch.delenv('CONDA_PREFIX', raising=False)
+    monkeypatch.delenv('MAMBA_ROOT_PREFIX', raising=False)
+    monkeypatch.setenv(run_mypy.MYPY_CONDA_ENVS_ENV, str(explicit_root))
+    monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
+    monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
+
+    roots = run_mypy._candidate_env_roots()  # noqa: SLF001
+
+    assert roots == (
+        explicit_root.resolve(),
+        home / run_mypy.MYPY_ENV_ROOT,
+        home / 'miniconda3' / 'envs',
+        home / 'anaconda3' / 'envs',
+        home / 'miniforge3' / 'envs',
+        home / 'mambaforge' / 'envs',
+    )
+
+
+def test_candidate_python_paths_uses_explicit_env_roots_before_default(tmp_path: Path, monkeypatch):
+    home = tmp_path / 'home'
+    explicit_root = tmp_path / 'shared-envs'
+    current_python = tmp_path / 'current-python'
+    home.mkdir()
+    explicit_root.mkdir()
+    monkeypatch.delenv('CONDA_EXE', raising=False)
+    monkeypatch.delenv('MAMBA_EXE', raising=False)
+    monkeypatch.delenv('MICROMAMBA_EXE', raising=False)
+    monkeypatch.delenv('CONDA_PREFIX', raising=False)
+    monkeypatch.delenv('MAMBA_ROOT_PREFIX', raising=False)
+    current_python.write_text('', encoding='utf-8')
+    explicit_python = run_mypy._python_env_executable(explicit_root, 'py312')  # noqa: SLF001
+    default_python = run_mypy._python_env_executable(  # noqa: SLF001
+        home / run_mypy.MYPY_ENV_ROOT,
+        'py311',
+    )
+    explicit_python.parent.mkdir(parents=True, exist_ok=True)
+    default_python.parent.mkdir(parents=True, exist_ok=True)
+    explicit_python.write_text('', encoding='utf-8')
+    default_python.write_text('', encoding='utf-8')
+    monkeypatch.setenv(run_mypy.MYPY_CONDA_ENVS_ENV, str(explicit_root))
+    monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
+    monkeypatch.setattr(run_mypy.sys, 'executable', str(current_python))
+    monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
+
+    candidates = run_mypy._candidate_python_paths()  # noqa: SLF001
+
+    assert candidates[:3] == (
+        current_python,
+        explicit_python,
+        default_python,
+    )
+
+
+def test_candidate_env_roots_include_active_conda_base(monkeypatch, tmp_path: Path):
+    home = tmp_path / 'home'
+    conda_root = tmp_path / 'miniforge3'
+    conda_exe = conda_root / 'condabin' / 'conda'
+    home.mkdir()
+    conda_exe.parent.mkdir(parents=True, exist_ok=True)
+    conda_exe.write_text('', encoding='utf-8')
+    monkeypatch.delenv(run_mypy.MYPY_CONDA_ENVS_ENV, raising=False)
+    monkeypatch.setenv('CONDA_EXE', str(conda_exe))
+    monkeypatch.delenv('MAMBA_EXE', raising=False)
+    monkeypatch.delenv('MICROMAMBA_EXE', raising=False)
+    monkeypatch.delenv('CONDA_PREFIX', raising=False)
+    monkeypatch.delenv('MAMBA_ROOT_PREFIX', raising=False)
+    monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
+    monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
+
+    roots = run_mypy._candidate_env_roots()  # noqa: SLF001
+
+    assert conda_root.resolve() / 'envs' in roots
+
+
+def test_select_python_exe_accepts_path_command(monkeypatch):
+    monkeypatch.setenv(run_mypy.MYPY_ENV_OVERRIDE, 'python3.12')
+    monkeypatch.setattr(run_mypy, 'find_executable', lambda name: '/opt/py/bin/' + name)
+
+    resolved = run_mypy._select_python_exe()  # noqa: SLF001
+
+    assert resolved == Path('/opt/py/bin/python3.12')

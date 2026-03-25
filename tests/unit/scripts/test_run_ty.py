@@ -301,3 +301,48 @@ def test_run_ty_command_with_target_batches_groups_by_package(monkeypatch, tmp_p
             'packages/di-effect-tooling/src/di_effect_tooling/repo/more.py',
         ],
     ]
+
+
+def test_parse_concise_diagnostics_supports_current_ty_output():
+    output = (
+        'warning[redundant-cast] packages\\\\demo.py:3:14: Value is already of type `object`\n'
+        'error[unknown-argument] packages\\\\other.py:9:2: Argument `x` does not match any known parameter\n'
+    )
+
+    diagnostics = run_ty._parse_concise_diagnostics(output)  # noqa: SLF001
+
+    assert diagnostics == [
+        {
+            'path': 'packages/demo.py',
+            'line': 3,
+            'column': 14,
+            'severity': 'warning',
+            'rule': 'redundant-cast',
+            'message': 'Value is already of type `object`',
+        },
+        {
+            'path': 'packages/other.py',
+            'line': 9,
+            'column': 2,
+            'severity': 'error',
+            'rule': 'unknown-argument',
+            'message': 'Argument `x` does not match any known parameter',
+        },
+    ]
+
+
+def test_parse_concise_diagnostics_supports_legacy_ty_output():
+    output = 'packages/demo.py:3:14: warning[redundant-cast] Value is already of type `object`\n'
+
+    diagnostics = run_ty._parse_concise_diagnostics(output)  # noqa: SLF001
+
+    assert diagnostics == [
+        {
+            'path': 'packages/demo.py',
+            'line': 3,
+            'column': 14,
+            'severity': 'warning',
+            'rule': 'redundant-cast',
+            'message': 'Value is already of type `object`',
+        }
+    ]
