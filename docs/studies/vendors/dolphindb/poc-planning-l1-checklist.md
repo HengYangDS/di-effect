@@ -13,7 +13,7 @@
 
 ### DDB-07.04.02 Resources and isolation
 
-- Dedicated compute and write paths for hot path; avoid contention with research/backfills.
+- Dedicated compute and write paths for hot path; avoid contention with studies/backfills.
 - Compute nodes for high concurrency; data nodes protect ingest and storage.
 - HA for critical stream tables and resilient subscriptions.
 
