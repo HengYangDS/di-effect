@@ -9,7 +9,6 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
-from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
@@ -93,15 +92,24 @@ class OrchestrationAdapter(Protocol):
         self,
         spec: PipelineSpec,
         context: Optional[AdapterContext] = None,
-    ) -> Mapping[str, object]:  # pragma: no cover
+        *,
+        strict: bool = True,
+        profile: Optional[str] = 'base',
+        export_format: Optional[str] = None,
+        policy_engine: Optional[PolicyEngine] = None,
+    ) -> object:  # pragma: no cover
         """Export a pipeline spec into orchestration artifacts.
 
         Args:
-            spec: Pipeline specification.
-            context: Optional adapter context.
+            spec (PipelineSpec): Pipeline specification.
+            context (Optional[AdapterContext]): Optional adapter context.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            export_format (Optional[str]): Export format override.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            Mapping of export artifacts.
+            object: Adapter-specific export artifact.
         """
         ...
 

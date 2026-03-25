@@ -21,6 +21,7 @@ from typing import Optional
 import di_effect_core.config.env as env_module
 from di_effect_core.exceptions.config import ConfigError as _ConfigError
 from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
 from di_effect_stdlib.casting.core import cast
 from di_effect_stdlib.casting.core import cast_result
@@ -474,7 +475,8 @@ def _cast_env_value(
             exc=result.error,
         )
 
-    return result.value
+    success = typing.cast(Success[Exception, Any], result)
+    return success.value
 
 
 def _get_env_value(
@@ -546,7 +548,7 @@ def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any
                 key=key,
                 value=item,
                 target_type=type_name,
-                exc=exc,
+                exc=typing.cast(Exception, exc),
                 item=True,
             )
     return casted

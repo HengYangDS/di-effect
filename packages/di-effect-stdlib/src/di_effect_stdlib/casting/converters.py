@@ -25,6 +25,7 @@ from typing import cast
 
 from typing_extensions import Final
 
+from di_effect_compat.datetime import parse_isoformat
 from di_effect_core.config.parsing import parse_json_safe
 from di_effect_core.config.parsing import parse_list_from_str
 from di_effect_core.config.parsing import strip_or_none
@@ -151,19 +152,10 @@ def _stdlib_isoparse(value: str) -> Any:
     raw = value.strip()
     if not raw:
         raise ValueError('Invalid isoformat: empty')
-
-    normalized = _normalize_iso(raw)
-
-    if hasattr(datetime.datetime, 'fromisoformat'):
-        try:
-            return datetime.datetime.fromisoformat(normalized)
-        except ValueError:
-            try:
-                return datetime.date.fromisoformat(normalized)
-            except ValueError as exc:
-                raise ValueError(f'Invalid isoformat: {value!r}') from exc
-
-    return _parse_iso_manual(normalized)
+    try:
+        return parse_isoformat(raw)
+    except ValueError as exc:
+        raise ValueError(f'Invalid isoformat: {value!r}') from exc
 
 
 @lru_cache(maxsize=1)

@@ -16,6 +16,7 @@ from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_compat.toml import tomllib
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -148,7 +149,8 @@ def _open_file(*args: Any, **kwargs: Any) -> Any:
     Returns:
         Any: File handle returned by ``builtins.open``.
     """
-    return builtins.open(*args, **kwargs)
+    opener = cast(Callable[..., Any], builtins.open)
+    return opener(*args, **kwargs)
 
 
 def _load_mapping_file(
@@ -164,10 +166,10 @@ def _load_mapping_file(
     """Load mapping file."""
     try:
         if encoding is None:
-            with open(path, mode) as handle:
+            with _open_file(path, mode) as handle:
                 data = loader(handle)
         else:
-            with open(path, mode, encoding=encoding) as handle:
+            with _open_file(path, mode, encoding=encoding) as handle:
                 data = loader(handle)
     except OSError as exc:
         raise _ConfigError(read_error, path=path) from exc
@@ -182,7 +184,7 @@ def _parse_env_fallback(path: str) -> Dict[str, str]:
     """Parse a .env file using a minimal parser."""
     values: Dict[str, str] = {}
     try:
-        with open(path, 'r', encoding=DEFAULT_ENCODING) as handle:
+        with _open_file(path, 'r', encoding=DEFAULT_ENCODING) as handle:
             lines = handle.read().splitlines()
     except FileNotFoundError:
         return values

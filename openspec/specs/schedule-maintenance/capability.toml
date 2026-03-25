@@ -1,0 +1,12 @@
+family = "runtime"
+owner_object = "scheduled-runtime-operations"
+primary_invariant = "schedule and maintenance semantics"
+routing_question = "Is the change about scheduled execution behavior, maintenance windows, or backfill and catchup semantics?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["runtime"]
+surface = ["schema", "docs"]
+consumer = ["agent", "hybrid"]
+authority = ["repo-local"]
