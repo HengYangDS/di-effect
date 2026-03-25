@@ -299,8 +299,12 @@ class Result(Generic[E, T]):
             tracing = _merge(tracing, result.tracing_context)
             audit = _merge(audit, result.audit_metadata)
             if isinstance(result, failure_type):
-                return failure_type(result.error, tracing_context=tracing, audit_metadata=audit)
-            values.append(result.value)
+                return failure_type(
+                    cast(Any, result).error,
+                    tracing_context=tracing,
+                    audit_metadata=audit,
+                )
+            values.append(cast(T, cast(Any, result).value))
         return success_type(values, tracing_context=tracing, audit_metadata=audit)
 
     @staticmethod

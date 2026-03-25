@@ -16,9 +16,8 @@ from typing import List
 from typing import Optional
 from typing import cast
 
-from cachetools import LRUCache
-
 from di_effect_compat import attrs
+from di_effect_compat.cachetools import LRUCache
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.exceptions.contract import ContractError
 
@@ -107,13 +106,15 @@ def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
     """
     if not share:
         return _PlanCache(maxsize=maxsize)
-    if _PLAN_CACHE_STATE.cache is None:
-        _PLAN_CACHE_STATE.cache = _PlanCache(maxsize=maxsize)
+    cache = _PLAN_CACHE_STATE.cache
+    if cache is None:
+        cache = _PlanCache(maxsize=maxsize)
+        _PLAN_CACHE_STATE.cache = cache
         _PLAN_CACHE_STATE.maxsize = maxsize
-        return _PLAN_CACHE_STATE.cache
+        return cache
     if maxsize != _PLAN_CACHE_STATE.maxsize:
         raise ContractError('Plan cache already initialized with different maxsize')
-    return _PLAN_CACHE_STATE.cache
+    return cache
 
 
 # ============================================================================
