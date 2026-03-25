@@ -1,4 +1,4 @@
-# 03 Core Type Implementation
+# Core Type Implementation
 
 - **Status**: Active
 
@@ -10,13 +10,11 @@
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 
-- **Previous**: [Type Constraints and Generics](../type-system.md#02-type-constraints-and-generics)
+- **Previous**: [Type Constraints and Generics](../type-system.md#type-constraints-and-generics)
 
 - **Next**: [Dependency Injection System Implementation](02_dependency-injection-system-implementation.md)
 
 - **Reading Time**: 25 minutes
-
----
 
 ## Document Notes
 

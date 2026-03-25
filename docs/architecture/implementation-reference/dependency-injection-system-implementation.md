@@ -1,4 +1,4 @@
-# 03 Dependency Injection System Implementation
+# Dependency Injection System Implementation
 
 - **Status**: Active
 
@@ -15,8 +15,6 @@
 - **Next**: [Utility Implementations](03_utility-implementations.md)
 
 - **Reading Time**: 35 minutes
-
----
 
 ## Document Notes
 

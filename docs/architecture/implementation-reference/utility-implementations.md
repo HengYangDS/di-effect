@@ -1,4 +1,4 @@
-# 03 Utility Implementations
+# Utility Implementations
 
 - **Status**: Active
 
@@ -15,8 +15,6 @@
 - **Next**: [Hooks and Plugin System](04_hooks-and-plugin-system.md)
 
 - **Reading Time**: 20 minutes
-
----
 
 ## Document Notes
 

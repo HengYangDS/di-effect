@@ -5,51 +5,25 @@
 
 Core type implementation, dependency injection system, utilities, hooks and plugin system, testing standards.
 
----
-
 ## Section Index
 
 This entry point keeps stable anchors and links to focused section files under the same-named section folder.
 
-- [03 Core Type Implementation](implementation-reference/01_core-type-implementation.md)
-- [03 Dependency Injection System Implementation](implementation-reference/02_dependency-injection-system-implementation.md)
-- [03 Utility Implementations](implementation-reference/03_utility-implementations.md)
-- [03 Hooks and Plugin System](implementation-reference/04_hooks-and-plugin-system.md)
-- [03 Testing and Acceptance Standards](implementation-reference/05_testing-and-acceptance-standards.md)
-- [03 Core Type Implementation Appendix](implementation-reference/90_core-type-implementation-appendix.md)
+- [Core Type Implementation](implementation-reference/core-type-implementation.md)
+- [Dependency Injection System](implementation-reference/dependency-injection-system-implementation.md)
+- [Utility Implementations](implementation-reference/utility-implementations.md)
+- [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md)
+- [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)
+- [Core Type Implementation Appendix](implementation-reference/core-type-implementation-appendix.md)
 
----
+```{toctree}
+:hidden:
+:maxdepth: 1
 
-## 03 Core Type Implementation
-
-Complete section: [03 Core Type Implementation](implementation-reference/01_core-type-implementation.md).
-
----
-
-## 03 Dependency Injection System Implementation
-
-Complete section: [03 Dependency Injection System Implementation](implementation-reference/02_dependency-injection-system-implementation.md).
-
----
-
-## 03 Utility Implementations
-
-Complete section: [03 Utility Implementations](implementation-reference/03_utility-implementations.md).
-
----
-
-## 03 Hooks and Plugin System
-
-Complete section: [03 Hooks and Plugin System](implementation-reference/04_hooks-and-plugin-system.md).
-
----
-
-## 03 Testing and Acceptance Standards
-
-Complete section: [03 Testing and Acceptance Standards](implementation-reference/05_testing-and-acceptance-standards.md).
-
----
-
-## 03 Core Type Implementation Appendix
-
-Complete section: [03 Core Type Implementation Appendix](implementation-reference/90_core-type-implementation-appendix.md).
+implementation-reference/core-type-implementation
+implementation-reference/dependency-injection-system-implementation
+implementation-reference/utility-implementations
+implementation-reference/hooks-and-plugin-system
+implementation-reference/testing-and-acceptance-standards
+implementation-reference/core-type-implementation-appendix
+```

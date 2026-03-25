@@ -5,9 +5,7 @@
 
 Project status, quick start concepts, examples, FAQ, and glossary for the DI + Effect framework.
 
----
-
-## 00 Documentation Audit
+## Documentation Audit
 
 - **Back**: [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report)
 
@@ -25,9 +23,9 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 - Stale (age): 0
 - Missing metadata: 1
 
-| Path                                                     | Class | Last Updated | Age (days) | Issue            |
-| -------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
-| docs/research/legacy-control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |
+| Path                                                    | Class | Last Updated | Age (days) | Issue            |
+| ------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
+| docs/studies/legacy-control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |
 
 <!-- /DOC-AUTO -->
 
@@ -44,17 +42,20 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 ### Project Status
 
-This report is based on repo evidence (tests, coverage, ADR index, package count). For freshness
-signals and review obligations across docs, see [Documentation Audit](#00-documentation-audit).
+This report is based on retained repo evidence (tests, coverage, ADR index, package count). Treat
+test and coverage lines as current only when the retained report commit matches current `HEAD`. For
+freshness signals and review obligations across docs, see
+[Documentation Audit](#documentation-audit).
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 1 total, 0 failed, 0 skipped
-- Coverage (line-rate): 86.43% (source: var/reports/tests/coverage.xml)
+- Tests (latest junit): 1 total, 0 failed, 1 errors, 0 skipped
+- Test collection: collection summary unavailable
+- Coverage (line-rate): 86.43% vs fail-under 95.00% (below threshold)
 - ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test run: 2026-03-10T11:53:46Z
+- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, current head 8ea20004, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
@@ -114,18 +115,18 @@ signals and review obligations across docs, see [Documentation Audit](#00-docume
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
 
-| Document                                                                                                                                                                                                                                                                                          | Scope                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [Quick Start Guide](#00-quick-start)                                                                                                                                                                                                                                                              | 26                                             |
-| [Examples and FAQ](#00-examples-and-faq)                                                                                                                                                                                                                                                          | 158                                            |
-| [Architecture Layers and DSL](architecture-layers.md) + [Module Dependencies and Extensions](architecture-layers.md#01-module-dependencies-and-extensions)                                                                                                                                        | Architecture, concurrency model, data flow     |
-| [Core Type System Specification](type-system.md) + [Supporting Types](type-system.md#02-supporting-types)                                                                                                                                                                                         | Type system, five-layer architecture, generics |
-| [Core Type Implementation](implementation-reference.md#03-core-type-implementation) + [Dependency Injection System Implementation](implementation-reference.md#03-dependency-injection-system-implementation) + [Utility Implementations](implementation-reference.md#03-utility-implementations) | Core implementation modules                    |
-| [Hooks and Plugin System](implementation-reference.md#03-hooks-and-plugin-system) + [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)                                                                                                           | Plugin system, testing standards               |
-| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#04-compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#04-lifecycle-and-diagnostics)                                                                                             | Performance and diagnostics implementation     |
-| [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                                 | 178                                            |
-| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                           | 175                                            |
-| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                                       | 63                                             |
+| Document                                                                                                                                                                                                                                                                                 | Scope                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [Quick Start Guide](#quick-start)                                                                                                                                                                                                                                                        | 26                                             |
+| [Examples and FAQ](#examples-and-faq)                                                                                                                                                                                                                                                    | 158                                            |
+| [Architecture Layers and DSL](architecture-layers.md) + [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md)                                                                                                                                  | Architecture, concurrency model, data flow     |
+| [Core Type System Specification](type-system.md) + [Supporting Types](type-system/computation-injector-and-supporting-types.md)                                                                                                                                                          | Type system, five-layer architecture, generics |
+| [Core Type Implementation](implementation-reference/core-type-implementation.md) + [Dependency Injection System Implementation](implementation-reference/dependency-injection-system-implementation.md) + [Utility Implementations](implementation-reference/utility-implementations.md) | Core implementation modules                    |
+| [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md) + [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)                                                                                                        | Plugin system, testing standards               |
+| [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#lifecycle-and-diagnostics)                                                                                          | Performance and diagnostics implementation     |
+| [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
+| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 175                                            |
+| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 63                                             |
 
 ### ADR Summary
 
@@ -261,7 +262,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 - Active milestones and owners live in [Planning Directory](../planning/README.md).
 - Release status and notes live in [Release Hub](../operations/release/README.md) and
   [Changelog](../operations/release/CHANGELOG.md).
-- Doc freshness and review obligations live in [Documentation Audit](#00-documentation-audit).
+- Doc freshness and review obligations live in [Documentation Audit](#documentation-audit).
 
 ### Appendix
 
@@ -269,7 +270,7 @@ Historical change logs and prior fix notes are maintained in release notes and A
 
 ---
 
-## 00 Minimal Onboarding Path (Week 1)
+## Minimal Onboarding Path (Week 1)
 
 > **Section Goal**: Provide a lowest-friction path that covers roughly 20% of materials and reaches
 > 80% day-to-day contribution readiness.
@@ -307,7 +308,7 @@ python -m pytest tests/unit/di_effect_core -q
 
 ---
 
-## 00 Why This Framework
+## Why This Framework
 
 > **Section Goal**: Understand the core problems solved by the DI + Effect framework and the value
 > it provides.
@@ -600,7 +601,7 @@ else:
 
 ---
 
-## 00 Core Concepts
+## Core Concepts
 
 ### Five-Layer Architecture - ADR-002
 
@@ -718,7 +719,7 @@ at boundaries or in tests. Business flows should prefer `fold` or combinators
 
 ---
 
-## 00 Quick Start
+## Quick Start
 
 > **Section Goal**: Get up and running with DI + Effect in 5 minutes.
 
@@ -833,7 +834,7 @@ failure_error = result.error  # Example: error case
 
 ---
 
-## 00 ADR Decision Summary
+## ADR Decision Summary
 
 > **Section Goal**: Quick overview of key architecture decisions.
 
@@ -908,7 +909,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ---
 
-## 00 API Reference
+## API Reference
 
 > **Section Goal**: Understand the core APIs and type signatures.
 
@@ -1107,10 +1108,10 @@ class Scope(Enum):
 
 ---
 
-## 00 Quick Start Guide
+## Quick Start Guide
 
 - **Document Series**: 00 Overview (Part 1/2)
-- **Next**: [Examples and FAQ](#00-examples-and-faq)
+- **Next**: [Examples and FAQ](#examples-and-faq)
 - **Reading Time**: 20 minutes
 
 ### Section Index
@@ -1131,10 +1132,10 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## 00 Examples and FAQ
+## Examples and FAQ
 
 - **Document Series**: 00 Overview (Part 2/2)
-- **Previous**: [Quick Start Guide](#00-quick-start)
+- **Previous**: [Quick Start Guide](#quick-start)
 - **Next**: [Architecture Layers and DSL](architecture-layers.md) - Layers and DSL design
 - **Reading Time**: 25 minutes
 
@@ -1151,7 +1152,7 @@ Developers who have finished the quick start and want real-world examples and co
 
 ### Prerequisites
 
-- Read [Quick Start Guide](#00-quick-start)
+- Read [Quick Start Guide](#quick-start)
 - Understand basic DI and Effect concepts
 
 **Note on output in examples**: These samples return or collect data objects rather than printing.
@@ -1163,7 +1164,7 @@ In production:
 
 ### End-to-End Examples
 
-Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
+Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ### Performance Characteristics
 
@@ -1202,7 +1203,7 @@ Targets and sample workloads live in `guides/perf/benchmarks.md`.
 
 ### FAQ
 
-Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
+Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ### Next Steps
 
@@ -1211,16 +1212,16 @@ Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
 #### Deepen Understanding
 
 1. **Architecture**: Read [Architecture Layers and DSL](architecture-layers.md) and
-   [Module Dependencies and Extensions](architecture-layers.md#01-module-dependencies-and-extensions). Focus: five-layer
+   [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md). Focus: five-layer
    architecture,
    three-tier concurrency model, DependencyGraph algorithms.
 1. **Type system**: Read [Core Type System Specification](type-system.md) and
-   [Supporting Types](type-system.md#02-supporting-types). Focus: Monad law validation, generic
+   [Supporting Types](type-system/computation-injector-and-supporting-types.md). Focus: Monad law validation, generic
    constraints, variance rules.
 1. **Implementation**: Read
-   [Core Type Implementation](implementation-reference.md#03-core-type-implementation) +
-   [Dependency Injection System Implementation](implementation-reference.md#03-dependency-injection-system-implementation) + [Utility
-   Implementations](implementation-reference.md#03-utility-implementations).
+   [Core Type Implementation](implementation-reference/core-type-implementation.md) +
+   [Dependency Injection System Implementation](implementation-reference/dependency-injection-system-implementation.md) + [Utility
+   Implementations](implementation-reference/utility-implementations.md).
    Focus: core algorithms, optimization techniques, edge case handling.
 
 #### Implementation Guide
@@ -1265,15 +1266,15 @@ RUN-90
 
 ### ADR Quick Index
 
-Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
+Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ### Glossary
 
-Moved to [Examples and FAQ Appendix](#00-examples-and-faq-appendix).
+Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ---
 
-## 00 End-to-End Examples
+## End-to-End Examples
 
 > **Section Goal**: Understand usage in web apps, testing, and multi-threading through concrete
 > examples.
@@ -1577,7 +1578,7 @@ For minimal application code with strong testability and deterministic behavior:
 
 ---
 
-## 00 FAQ
+## FAQ
 
 > **Section Goal**: Answer common questions about the framework.
 
@@ -1740,11 +1741,11 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 ---
 
-## 00 ADR Quick Index
+## ADR Quick Index
 
 **Core architecture**:
 
-- [ADR-001](../adr/current/ADR-001-IMMUTABILITY.md) - Core Data Structure Immutability
+- [ADR-001](../adr/current/adr-001-immutability.md) - Core Data Structure Immutability
 - [ADR-002](../adr/current/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
 - [ADR-003](../adr/current/adr-003-effect-standardization.md) - Core Effect Type
   Standardization
@@ -1768,7 +1769,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 ---
 
-## 00 Glossary
+## Glossary
 
 | Term             | Definition                                                            |
 | ---------------- | --------------------------------------------------------------------- |
@@ -1788,10 +1789,10 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 ---
 
-## 00 Examples and FAQ Appendix
+## Examples and FAQ Appendix
 
 - **Document Series**: 00 Overview (Appendix)
-- **Parent**: [Examples and FAQ](#00-examples-and-faq)
+- **Parent**: [Examples and FAQ](#examples-and-faq)
 
 ### Section Index
 
