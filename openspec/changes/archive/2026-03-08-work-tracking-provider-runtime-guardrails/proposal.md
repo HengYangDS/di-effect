@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Add work-tracking provider guardrails, workflow/bootstrap integration, and checkpoint capture for cross-dialog recovery.
 links:
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
   spec: openspec/specs/agentic/spec.md
 ssot_refs:
   - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md

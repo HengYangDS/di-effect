@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Enforce OpenSpec artifact placement so markdown records cannot be added to legacy flat roots.
 links:
   spec: openspec/specs/governance/spec.md
-  decision: docs/dec/dec-001-open-spec-governance.md
+  decision: docs/dec/current/dec-001-open-spec-governance.md
 ssot_refs:
   - docs/ssot/guides/reference/spec-workflow.md
 ---

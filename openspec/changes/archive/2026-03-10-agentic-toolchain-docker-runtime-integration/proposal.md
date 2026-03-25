@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Add Docker-first runtime surfaces for OpenSpec, legacy task orchestrator, legacy parallel spec runner, and optional SpecFact adapter; wire runtime contracts into planning and rollout gates.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
   - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md

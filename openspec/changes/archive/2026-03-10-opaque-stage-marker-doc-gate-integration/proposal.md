@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Enforce semantic stage naming by integrating opaque-stage marker checks into fast doc gates and expanding planning-domain coverage.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
   - docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md

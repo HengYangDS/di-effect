@@ -48,7 +48,7 @@ ssot_refs: []
 - scripts/run/run_planning_archive_candidate_queue_dry_run.py
 - scripts/maintenance/run_cutover_stage_rollout.py
 - openspec/specs/agentic/spec.md
-- docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+- docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md (deleted)
 - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md (deleted)
 - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md (deleted)

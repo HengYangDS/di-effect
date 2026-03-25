@@ -6,7 +6,7 @@ date: 2026-03-09
 summary: Add unattended cutover-stage orchestration runner, enforce tracked backup residue gate, and remove legacy backup artifacts.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
   - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md

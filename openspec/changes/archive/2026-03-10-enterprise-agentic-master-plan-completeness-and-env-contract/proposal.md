@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Close planning completeness gaps, harden env layout contract, and align rollout orchestration evidence.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
   - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md

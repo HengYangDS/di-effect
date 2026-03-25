@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Add a dedicated provider/adapter contract completeness gate and wire it into provider_readiness rollout.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
   - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
