@@ -1,0 +1,373 @@
+"""Validate navigation and path guidance in live repository documents."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from pathlib import Path
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+LINK_TARGETS: Tuple[str, ...] = (
+    'AGENTS.md',
+    'README.md',
+    'docs/README.md',
+    'docs/portal/README.md',
+    'docs/guides/design/design-style-guide.md',
+    'docs/guides/reference/runbook-registry.md',
+    'docs/operations/registry-guide.md',
+    'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md',
+    'docs/planning/ecosystem/eco-005-ecosystem-plan-appendix.md',
+    'rules/README.md',
+    'skills/README.md',
+    'openspec/changes/README.md',
+    'tools/README.md',
+    'tools/agentic/README.md',
+    'tools/autonomy/README.md',
+    'tools/data_map/README.md',
+    'tools/likec4/README.md',
+    'tools/mcp/README.md',
+    'tools/youtrack/README.md',
+    'examples/README.md',
+    'examples/reference.md',
+    'examples/cdc_and_pit/README.md',
+    'examples/data_ingestion/README.md',
+    'examples/dsl_and_pipelines/README.md',
+    'examples/orchestration/README.md',
+    'examples/quant_scenarios/README.md',
+)
+LEGACY_PATH_TARGETS: Tuple[str, ...] = (
+    *LINK_TARGETS,
+    'docs/_generated/quality_tooling_inventory.md',
+    'openspec/specs/document-lifecycle/spec.md',
+)
+HOST_PATH_TARGETS: Tuple[str, ...] = (
+    *LEGACY_PATH_TARGETS,
+    'docs/guides/reference/documentation-style-guide.md',
+)
+LOCAL_LINK_RE = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
+INLINE_CODE_RE = re.compile(r'`([^`\n]+)`')
+FORBIDDEN_LEGACY_PATH_RE = re.compile(r'(?<![A-Za-z0-9_.-])docs/ssot(?=[/\\` \t\r\n:;,.!?-]|$)')
+HOST_ABSOLUTE_PATH_RE = re.compile(
+    r'(?P<path>(?<![A-Za-z0-9])(?:[A-Za-z]:[\\/][^\s`<>()\[\]]+)|(?:file:///(?:Users|home)/[^\s`<>()\[\]]+)|(?<![:\w])/(?:Users|home)/[^\s`<>()\[\]]+)'
+)
+LINK_REQUIRED_PREFIXES = (
+    '.config/',
+    'docs/',
+    'examples/',
+    'openspec/',
+    'packages/',
+    'rules/',
+    'scripts/',
+    'skills/',
+    'tests/',
+    'tools/',
+)
+LINK_REQUIRED_FILES = (
+    '.pre-commit-config.yaml',
+    'AGENTS.md',
+    'NOTICE.md',
+)
+NAVIGATION_CUES = (
+    'see ',
+    'path:',
+    'location:',
+    'entry point',
+    'entrypoint',
+    'root-level',
+    'main index',
+    'api reference',
+    'portal guide',
+    'command registry',
+)
+ALLOWED_LEGACY_CONTEXT_TOKENS = (
+    'historical',
+    'legacy',
+    'archive',
+    'archived',
+    '迁移',
+    '历史',
+    '旧',
+)
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _scan_targets(root: Path, *, targets: Sequence[str]) -> List[Path]:
+    """Return unique guidance documents to validate."""
+    paths: List[Path] = []
+    seen = set()
+    for pattern in tuple(targets):
+        for path in root.glob(pattern):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(root).as_posix()
+            if rel in seen:
+                continue
+            seen.add(rel)
+            paths.append(path)
+    return sorted(paths)
+
+
+def _collect_issues(
+    root: Path,
+    *,
+    targets: Optional[Sequence[str]] = None,
+    link_targets: Optional[Sequence[str]] = None,
+    legacy_targets: Optional[Sequence[str]] = None,
+    host_path_targets: Optional[Sequence[str]] = None,
+) -> List[str]:
+    """Collect broken navigation and stale path-guidance issues."""
+    issues: List[str] = []
+    active_link_targets = tuple(targets or link_targets or LINK_TARGETS)
+    active_legacy_targets = tuple(targets or legacy_targets or LEGACY_PATH_TARGETS)
+    active_host_targets = tuple(targets or host_path_targets or HOST_PATH_TARGETS)
+
+    for path in _scan_targets(root, targets=active_link_targets):
+        rel = path.relative_to(root).as_posix()
+        issues.extend(_collect_link_issues(root, path, rel))
+        issues.extend(_collect_inline_path_issues(root, path, rel))
+
+    for path in _scan_targets(root, targets=active_legacy_targets):
+        rel = path.relative_to(root).as_posix()
+        issues.extend(_collect_legacy_path_issues(path, rel))
+    for path in _scan_targets(root, targets=active_host_targets):
+        rel = path.relative_to(root).as_posix()
+        issues.extend(_collect_host_path_issues(path, rel))
+    return issues
+
+
+def _collect_link_issues(root: Path, path: Path, rel: str) -> List[str]:
+    """Collect broken local markdown links from one document."""
+    issues: List[str] = []
+    in_fence = False
+    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+        if line.startswith('```'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for match in LOCAL_LINK_RE.finditer(line):
+            destination = str(match.group(1)).strip()
+            if _is_external_destination(destination):
+                continue
+            candidate = _normalize_destination(destination)
+            if not candidate:
+                continue
+            if _contains_placeholder(candidate):
+                continue
+            if _resolve_existing_path(root, path, candidate) is not None:
+                continue
+            issues.append(
+                '{0}:{1}: broken local link target {2!r}'.format(rel, line_no, destination)
+            )
+    return issues
+
+
+def _collect_inline_path_issues(root: Path, path: Path, rel: str) -> List[str]:
+    """Collect unlinked concrete repo paths from one document."""
+    issues: List[str] = []
+    in_fence = False
+    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+        if line.startswith('```'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for match in INLINE_CODE_RE.finditer(line):
+            token = str(match.group(1)).strip()
+            if _is_linked_code_span(line, match):
+                continue
+            if not _looks_like_guidance_path(token, line):
+                continue
+            if _contains_placeholder(token):
+                continue
+            if token.startswith('var/'):
+                continue
+            resolved = _resolve_existing_path(root, path, token)
+            if resolved is not None:
+                issues.append(
+                    '{0}:{1}: concrete repo path {2!r} must be a markdown link'.format(
+                        rel,
+                        line_no,
+                        token,
+                    )
+                )
+                continue
+            if token.startswith('docs/ssot'):
+                issues.append('{0}:{1}: stale legacy repo path {2!r}'.format(rel, line_no, token))
+    return issues
+
+
+def _collect_legacy_path_issues(path: Path, rel: str) -> List[str]:
+    """Collect stale legacy path references outside explicit historical context."""
+    issues: List[str] = []
+    in_fence = False
+    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+        if line.startswith('```'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if FORBIDDEN_LEGACY_PATH_RE.search(line) is None:
+            continue
+        if _allows_legacy_context(line):
+            continue
+        issues.append(
+            '{0}:{1}: stale legacy path root "docs/ssot" in live guidance'.format(rel, line_no)
+        )
+    return issues
+
+
+def _collect_host_path_issues(path: Path, rel: str) -> List[str]:
+    """Collect host-specific absolute filesystem paths from tracked docs."""
+    issues: List[str] = []
+    in_fence = False
+    for line_no, line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+        if line.startswith('```'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for match in HOST_ABSOLUTE_PATH_RE.finditer(line):
+            host_path = str(match.group('path')).rstrip('.,:;!?')
+            issues.append(
+                '{0}:{1}: host-specific absolute path {2!r} is not allowed in tracked docs'.format(
+                    rel,
+                    line_no,
+                    host_path,
+                )
+            )
+    return issues
+
+
+def _is_external_destination(destination: str) -> bool:
+    """Return whether one markdown link destination is external or anchor-only."""
+    return destination.startswith(('#', 'http://', 'https://', 'mailto:', '<'))
+
+
+def _normalize_destination(destination: str) -> str:
+    """Strip anchor suffixes and local titles from one markdown destination."""
+    candidate = destination.split(maxsplit=1)[0].strip()
+    if candidate.startswith('<') and candidate.endswith('>'):
+        candidate = candidate[1:-1].strip()
+    return candidate.split('#', maxsplit=1)[0].strip()
+
+
+def _contains_placeholder(token: str) -> bool:
+    """Return whether one token is a placeholder or glob pattern."""
+    return any(marker in token for marker in ('<', '>', '*'))
+
+
+def _looks_like_guidance_path(token: str, line: str) -> bool:
+    """Return whether one inline-code token looks like repo path guidance."""
+    if ' ' in token or not token:
+        return False
+    if token.startswith(
+        (
+            '/opsx:',
+            'codespell',
+            'curl',
+            'docker',
+            'just',
+            'lychee',
+            'mypy',
+            'openspec',
+            'pip',
+            'pre-commit',
+            'python',
+            'ruff',
+            'uv',
+        )
+    ):
+        return False
+    if token in LINK_REQUIRED_FILES:
+        return True
+    if any(token.startswith(prefix) for prefix in LINK_REQUIRED_PREFIXES):
+        return True
+    if token.startswith('var/'):
+        return True
+    if '/' in token:
+        return False
+    return _line_has_navigation_cue(line) and Path(token).suffix in {
+        '.json',
+        '.md',
+        '.py',
+        '.rst',
+        '.toml',
+        '.txt',
+        '.yaml',
+        '.yml',
+    }
+
+
+def _resolve_existing_path(root: Path, doc_path: Path, candidate: str) -> Optional[Path]:
+    """Resolve one candidate against doc-relative and repo-relative locations."""
+    root_resolved = root.resolve()
+    for probe in (doc_path.parent / candidate, root / candidate):
+        try:
+            resolved = probe.resolve()
+            resolved.relative_to(root_resolved)
+        except OSError:
+            continue
+        except ValueError:
+            continue
+        if resolved.exists():
+            return resolved
+    return None
+
+
+def _is_linked_code_span(line: str, match: re.Match[str]) -> bool:
+    """Return whether one inline-code span is already wrapped in a markdown link."""
+    start, end = match.span()
+    return start > 0 and line[start - 1] == '[' and line[end:].startswith('](')
+
+
+def _line_has_navigation_cue(line: str) -> bool:
+    """Return whether one line is describing a navigation or location surface."""
+    lower_line = line.lower()
+    return any(cue in lower_line for cue in NAVIGATION_CUES)
+
+
+def _allows_legacy_context(line: str) -> bool:
+    """Return whether one legacy path mention is explicitly historical."""
+    lower_line = line.lower()
+    return any(token in lower_line for token in ALLOWED_LEGACY_CONTEXT_TOKENS)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint."""
+    _ = argv
+    root = repo_root()
+    issues = _collect_issues(root)
+    if issues:
+        emit_line('Doc path guidance violations:')
+        for issue in issues:
+            emit_line('- {0}'.format(issue))
+        return 1
+    emit_line('Doc path guidance check passed.')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

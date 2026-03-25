@@ -36,7 +36,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_OUTPUT = SCRIPT_ROOT / 'var' / 'reports' / 'compliance' / 'format-template-schema.json'
 SCHEMA_PATH = SCRIPT_ROOT / 'resources' / 'schema' / 'format-config.schema.json'
 DEFAULT_TEMPLATES = [
-    'docs/research/format_templates/config.example.toml',
+    'docs/studies/format_templates/config.example.toml',
 ]
 TEMPLATE_GLOB = 'var/templates/format/*.toml'
 

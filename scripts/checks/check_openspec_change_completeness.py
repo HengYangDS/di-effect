@@ -17,7 +17,8 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_change_routing import ProposalCapabilityEntry
 from di_effect_tooling.repo.openspec_change_routing import active_change_dirs
 from di_effect_tooling.repo.openspec_change_routing import parse_proposal_capability_sections
-from di_effect_tooling.repo.openspec_taxonomy import read_live_capability_taxonomy
+from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_axes
+from di_effect_tooling.repo.openspec_dynamic_facets import validate_dynamic_facet_mapping
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -39,6 +40,10 @@ PRIMARY_INVARIANT_RE = re.compile(
 )
 REASON_RE = re.compile(
     r'reason\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
+    re.IGNORECASE,
+)
+CHANGE_RE = re.compile(
+    r'change\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
     re.IGNORECASE,
 )
 VIA_RE = re.compile(
@@ -64,7 +69,7 @@ def _infer_repo_root(folder: Path) -> Path:
 
 
 def _existing_capabilities(root: Path) -> Set[str]:
-    """Return live capability names under openspec/specs/."""
+    """Return live capability names under ``openspec/specs/``."""
     specs_root = root / 'openspec' / 'specs'
     if not specs_root.is_dir():
         return set()
@@ -94,18 +99,25 @@ def _delta_capabilities(folder: Path) -> Set[str]:
 
 
 def _validate_capability_metadata(*, title: str, capability: str, metadata: str) -> List[str]:
-    """Validate structured routing metadata for one proposal capability bullet."""
+    """Validate structured metadata for one proposal capability bullet."""
     errors: List[str] = []
     metadata_text = str(metadata or '').strip()
     if not metadata_text:
-        errors.append(f'capability `{capability}` missing routing metadata after colon')
+        errors.append(f'capability `{capability}` missing required metadata after colon')
         return errors
-    if PRIMARY_INVARIANT_RE.search(metadata_text) is None:
-        errors.append(f'capability `{capability}` missing `primary invariant=` metadata')
-    if title == 'New Capabilities' and REASON_RE.search(metadata_text) is None:
-        errors.append(f'new capability `{capability}` missing `reason=` metadata')
-    if title == 'Modified Capabilities' and VIA_RE.search(metadata_text) is None:
-        errors.append(f'modified capability `{capability}` missing `via=` sub-capability metadata')
+    if title == 'New Capabilities':
+        if PRIMARY_INVARIANT_RE.search(metadata_text) is None:
+            errors.append(f'new capability `{capability}` missing `primary invariant=` metadata')
+        if REASON_RE.search(metadata_text) is None:
+            errors.append(f'new capability `{capability}` missing `reason=` metadata')
+    if title == 'Modified Capabilities':
+        if CHANGE_RE.search(metadata_text) is None:
+            errors.append(f'modified capability `{capability}` missing `change=` metadata')
+        if VIA_RE.search(metadata_text) is not None:
+            errors.append(
+                f'modified capability `{capability}` uses legacy `via=` metadata; '
+                'route active changes directly by live capability name'
+            )
     return errors
 
 
@@ -125,6 +137,15 @@ def _proposal_capabilities(
     }
     errors: List[str] = []
     parsed_sections, seen_titles, parse_errors = parse_proposal_capability_sections(text)
+    try:
+        axes = load_dynamic_facet_axes()
+    except (TypeError, ValueError) as exc:
+        return (
+            set(),
+            set(),
+            entries,
+            [f'proposal.md dynamic facet policy invalid: {exc}'],
+        )
 
     for issue in parse_errors:
         errors.append(f'proposal.md {issue}')
@@ -138,6 +159,13 @@ def _proposal_capabilities(
                 metadata=entry.metadata,
             ):
                 errors.append(issue)
+            for issue in validate_dynamic_facet_mapping(entry.dynamic_facets, axes=axes):
+                errors.append(
+                    'capability `{0}` has invalid dynamic facet metadata: {1}'.format(
+                        entry.capability,
+                        issue,
+                    )
+                )
 
     for title in ('New Capabilities', 'Modified Capabilities'):
         if title not in seen_titles:
@@ -146,45 +174,12 @@ def _proposal_capabilities(
     return sections['New Capabilities'], sections['Modified Capabilities'], entries, errors
 
 
-def _check_modified_capability_routes(
-    *,
-    root: Path,
-    rel: str,
-    live_capabilities: Set[str],
-    modified_entries: List[ProposalCapabilityEntry],
-) -> List[str]:
-    """Validate modified capability `via=` labels against the live taxonomy registry."""
-    live_taxonomy = read_live_capability_taxonomy(root)
-    errors: List[str] = []
-
-    for entry in modified_entries:
-        if entry.capability not in live_capabilities:
-            continue
-        via_match = VIA_RE.search(str(entry.metadata or '').strip())
-        if via_match is None:
-            continue
-        via_value = via_match.group('value').strip()
-        allowed = tuple(sorted(live_taxonomy.get(entry.capability, ())))
-        if not allowed:
-            errors.append(
-                f'{rel}: live capability `{entry.capability}` is missing a machine-checkable '
-                f'sub-capability registry in openspec/specs/{entry.capability}/design.md'
-            )
-            continue
-        if via_value not in allowed:
-            errors.append(
-                f'{rel}: modified capability `{entry.capability}` routes via unknown '
-                f'sub-capability `{via_value}` (allowed: {", ".join(allowed)})'
-            )
-    return errors
-
-
 def _check_proposal_capabilities(folder: Path) -> List[str]:
     """Check proposal capability declarations against delta folders and live specs."""
     rel = normalize_slash_path(str(folder))
     root = _infer_repo_root(folder)
     live_capabilities = _existing_capabilities(root)
-    new_capabilities, modified_capabilities, entries, proposal_errors = _proposal_capabilities(
+    new_capabilities, modified_capabilities, _entries, proposal_errors = _proposal_capabilities(
         folder
     )
     errors = [f'{rel}: {issue}' for issue in proposal_errors]
@@ -204,15 +199,6 @@ def _check_proposal_capabilities(folder: Path) -> List[str]:
         errors.append(
             f'{rel}: proposal capability `{capability}` has no matching delta spec folder'
         )
-
-    errors.extend(
-        _check_modified_capability_routes(
-            root=root,
-            rel=rel,
-            live_capabilities=live_capabilities,
-            modified_entries=entries['Modified Capabilities'],
-        )
-    )
 
     if new_capabilities and not (folder / 'design.md').is_file():
         errors.append(
@@ -265,7 +251,7 @@ def _check_tasks_status(folder: Path) -> List[str]:
         errors.append(
             f'{rel}: all tasks are complete; archive the change with '
             f'`python -m scripts.maintenance.archive_openspec_change {folder.name} --yes` '
-            '(wraps official `openspec archive`)'
+            '(wraps official `openspec archive`; add `--skip-specs` only when live specs are already synced or spec updates are not required)'
         )
 
     return errors
@@ -323,7 +309,7 @@ def main() -> int:
             'Each active change folder must contain at least: '
             + ', '.join(REQUIRED_ARTIFACTS)
             + ', one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
-            'structured routing metadata, and a synchronized tasks.md status block.'
+            'optional dynamic facet metadata that matches the tracked registry, and a synchronized tasks.md status block.'
         )
         return 1
 

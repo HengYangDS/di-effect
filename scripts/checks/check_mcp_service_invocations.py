@@ -23,6 +23,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Set
 
+from di_effect_compat.datetime import datetime_fromisoformat
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -114,7 +115,7 @@ def _parse_timestamp(raw: object) -> Optional[datetime]:
     if text.endswith('Z'):
         text = text[:-1] + '+00:00'
     try:
-        parsed = datetime.fromisoformat(text)
+        parsed = datetime_fromisoformat(text)
     except ValueError:
         return None
     if parsed.tzinfo is None:

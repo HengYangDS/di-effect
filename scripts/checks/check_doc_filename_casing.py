@@ -1,12 +1,11 @@
-"""Check that every registry entry has v2 schema fields.
+"""Check that all Markdown filenames use lowercase.
 
-Required v2 fields: knowledge_class, authority, render, portal.
-Exits non-zero when any entry is missing a required field.
+Convention filenames (README, CHANGELOG, LICENSE, CONTRIBUTING, SKILL) and
+platform-required paths (.gitlab/) are exempt.
 
-Usage::
-
-    python -m scripts.checks.check_doc_registry_v2
-    python -m scripts.checks.check_doc_registry_v2 --registry docs/_meta/registry.toml
+Usage:
+    python -m scripts.checks.check_doc_filename_casing
+    python -m scripts.checks.check_doc_filename_casing --root .
 """
 
 # ============================================================================
@@ -14,11 +13,11 @@ Usage::
 # ============================================================================
 
 from pathlib import Path
+from pathlib import PurePosixPath
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
-from di_effect_compat.toml import tomllib
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -26,14 +25,29 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_DEFAULT_REGISTRY = Path('docs/_meta/registry.toml')
-_V2_REQUIRED = ('knowledge_class', 'authority', 'render', 'portal')
+_CONVENTION_STEMS = frozenset({'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'SKILL'})
+
+_ROOT_ALLOWED_PATHS = frozenset({'AGENTS.md'})
+
+_SKIP_DIRS = frozenset(
+    {
+        '.git',
+        '.tox',
+        'var',
+        '__pycache__',
+        '.idea',
+        'node_modules',
+    }
+)
+
+_PLATFORM_PREFIXES = ('.gitlab',)
 
 # ============================================================================
 # Config
@@ -45,27 +59,25 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # CLI
 # ============================================================================
 
-app = typer.Typer(
-    help='Check that every registry entry has v2 schema fields.', add_completion=False
-)
+app = typer.Typer(help='Check that Markdown filenames use lowercase.', add_completion=False)
 
-REGISTRY_OPTION = typer.Option(
-    _DEFAULT_REGISTRY.as_posix(),
-    '--registry',
-    help='Path to registry.toml',
+ROOT_OPTION = typer.Option(
+    '.',
+    '--root',
+    help='Repository root directory',
 )
 
 
 @app.command()
 def run(
     ctx: typer.Context,
-    registry: str = REGISTRY_OPTION,
+    root: str = ROOT_OPTION,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    """Run the registry v2 completeness check."""
-    args = SimpleNamespace(registry=registry)
+    """Run the filename casing check."""
+    args = SimpleNamespace(root=root)
     apply_cli_options(
         ctx,
         args,
@@ -82,24 +94,24 @@ def run(
 # ============================================================================
 
 
-def _check_v2_completeness(
-    registry_path: Path = _DEFAULT_REGISTRY,
-) -> List[str]:
+def _check_filename_casing(root: Path = Path('.')) -> List[str]:
     """Return list of violation messages (empty == pass)."""
-    text = registry_path.read_text('utf-8')
-    data = tomllib.loads(text)
-    docs = data.get('documents')
-    if not isinstance(docs, list):
-        docs = data.get('entries', [])
-
     violations: List[str] = []
-    for i, entry in enumerate(docs):
-        if not isinstance(entry, dict):
+    for rel in _markdown_rel_paths(root):
+        if any(part in _SKIP_DIRS for part in rel.parts):
             continue
-        path = entry.get('path', f'<entry-{i}>')
-        missing = [f for f in _V2_REQUIRED if f not in entry]
-        if missing:
-            violations.append(f'{path}: missing v2 fields {missing}')
+        rel_text = rel.as_posix()
+        if rel_text in _ROOT_ALLOWED_PATHS:
+            continue
+        if any(
+            rel_text == prefix or rel_text.startswith(f'{prefix}/') for prefix in _PLATFORM_PREFIXES
+        ):
+            continue
+        stem = rel.stem
+        if stem in _CONVENTION_STEMS:
+            continue
+        if rel.name != rel.name.lower():
+            violations.append(rel_text)
     return violations
 
 
@@ -109,18 +121,34 @@ def _check_v2_completeness(
 
 
 def _run(args: SimpleNamespace) -> int:
-    """Execute the registry v2 completeness check."""
-    violations = _check_v2_completeness(Path(args.registry))
+    """Execute the filename casing check."""
+    violations = _check_filename_casing(Path(args.root))
     if violations:
-        emit_line(f'Registry v2 completeness: {len(violations)} violations')
-        for violation in violations[:20]:
-            emit_line(f'  {violation}')
+        emit_line(f'Filename casing: {len(violations)} violations')
+        for v in violations[:20]:
+            emit_line(f'  {v}')
         if len(violations) > 20:
             emit_line(f'  ... and {len(violations) - 20} more')
         return 1
 
-    emit_line('Registry v2 completeness: all entries have required fields.')
+    emit_line('Filename casing: all Markdown files use lowercase.')
     return 0
+
+
+def _markdown_rel_paths(root: Path) -> List[PurePosixPath]:
+    """Return markdown relative paths from both the filesystem and git index."""
+    rel_paths: List[PurePosixPath] = []
+    seen = set()
+    tracked = git_ls_files(root, ('.',), include_untracked=True, suffixes=('.md',))
+    candidates = tracked if tracked is not None else sorted(root.rglob('*.md'))
+
+    for md in candidates:
+        rel_text = md.relative_to(root).as_posix()
+        if rel_text in seen:
+            continue
+        seen.add(rel_text)
+        rel_paths.append(PurePosixPath(rel_text))
+    return rel_paths
 
 
 # ============================================================================

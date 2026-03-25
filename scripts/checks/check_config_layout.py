@@ -16,8 +16,9 @@ from typing import Set
 from typing import Tuple
 from urllib.parse import urlparse
 
-from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
+from di_effect_compat.strings import removesuffix
 from di_effect_compat.toml import tomllib
+from di_effect_data.ir.constants import DEFAULT_IR_CAS_ROOT
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
@@ -27,6 +28,11 @@ from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
 from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_SSOT_EXEMPT_KEYS
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import COMPLIANCE_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import MAINTENANCE_ARTIFACTS_ROOT
+from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.config_layout_policy import AGENT_AUTOMATION_ALLOWED_SUFFIXES
 from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_DIRS
 from di_effect_tooling.repo.config_layout_policy import CONFIG_ALLOWED_FILES
@@ -38,21 +44,16 @@ from di_effect_tooling.repo.config_layout_policy import LINT_FORBIDDEN_PATHS
 from di_effect_tooling.repo.config_layout_policy import LINT_REQUIRED_FILES
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_DIR
 from di_effect_tooling.repo.config_layout_policy import TOOLING_REPO_REQUIRED_FILES
-from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_ARTIFACTS_ROOT
-from di_effect_tooling.repo.collaboration_artifact_defaults import COMPLIANCE_ARTIFACTS_ROOT
-from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
-from di_effect_tooling.repo.collaboration_artifact_defaults import MAINTENANCE_ARTIFACTS_ROOT
-from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.diagrams_artifact_defaults import DIAGRAMS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import DOCS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.e2e_artifact_defaults import E2E_ARTIFACTS_ROOT
+from di_effect_tooling.repo.env import INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
-from di_effect_tooling.repo.env import INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
-from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
+from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
 from di_effect_tooling.repo.env import TOOLS_ENV_ENDPOINT_PORT_CONTRACTS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
@@ -99,9 +100,7 @@ TOOLS_COMPOSE_ROOT = TOOLS_ROOT_REL_PATH
 TOOLS_COMPOSE_ENV_REF_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+)(?::-[^}]*)?\}')
 TOOLS_ENV_INLINE_DEFAULT_PATTERN = re.compile(r'(?<!\$)\$\{([A-Z0-9_]+):-([^}]*)\}')
 TOOLS_ENV_JINJA_ENV_VAR_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*\)')
-TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(
-    r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,'
-)
+TOOLS_ENV_JINJA_ENV_VAR_DEFAULT_PATTERN = re.compile(r'env_var\(\s*[\'"]([A-Z0-9_]+)[\'"]\s*,')
 MCP_TEMPLATE_DIR = Path('packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp')
 MCP_TEMPLATE_GLOB = 'mcp*.json'
 COMPOSE_NUMERIC_HOST_PORT_PATTERN = re.compile(r'^-\s*[\'"]?(\d+):(\d+)[\'"]?\s*$')
@@ -250,9 +249,7 @@ _ARTIFACT_LITERAL_POLICIES = {
     },
 }
 ARTIFACT_LITERAL_ALLOWED_FILES = frozenset(
-    path
-    for policy in _ARTIFACT_LITERAL_POLICIES.values()
-    for path in policy['allowed_files']
+    path for policy in _ARTIFACT_LITERAL_POLICIES.values() for path in policy['allowed_files']
 )
 IDE_PYCHARM_DIR = Path('.config/ide/pycharm')
 DEPRECATED_IDE_MODULE = IDE_PYCHARM_DIR / 'di-effect.iml'
@@ -374,7 +371,7 @@ def _check_runtime_env(root: Path) -> list:
             if not path.is_file():
                 continue
             local_name = (
-                path.name.removesuffix(RUNTIME_ENV_EXAMPLE_SUFFIX) + RUNTIME_ENV_LOCAL_SUFFIX
+                removesuffix(path.name, RUNTIME_ENV_EXAMPLE_SUFFIX) + RUNTIME_ENV_LOCAL_SUFFIX
             )
             local_path = path.with_name(local_name)
             if _is_git_tracked(root, local_path.relative_to(root)):
@@ -402,9 +399,9 @@ def _check_runtime_env(root: Path) -> list:
                                 line_no,
                             )
                         )
-                if ENV_DEMO_PASSWORD_URL_PATTERN.search(value) or ENV_DEMO_PASSWORD_DSN_PATTERN.search(
+                if ENV_DEMO_PASSWORD_URL_PATTERN.search(
                     value
-                ):
+                ) or ENV_DEMO_PASSWORD_DSN_PATTERN.search(value):
                     issues.append(
                         'Runtime env connection string must not embed demo password literals: '
                         '{0}:{1} ({2})'.format(rel_path.as_posix(), line_no, key)
@@ -865,7 +862,7 @@ def _collect_tools_env_refs(root: Path) -> dict:
 
 def _iter_tools_env_contract_paths(root: Path) -> list:
     """Return governed tool config files whose env keys must exist in tools env example."""
-    paths = {path for path in _iter_tools_compose_paths(root)}
+    paths = set(_iter_tools_compose_paths(root))
     for rel_path in TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS:
         path = root / rel_path
         if path.is_file():
@@ -875,7 +872,7 @@ def _iter_tools_env_contract_paths(root: Path) -> list:
 
 def _iter_tools_env_inline_default_paths(root: Path) -> list:
     """Return governed tool config files that must not inline env defaults."""
-    paths = {path for path in _iter_tools_compose_paths(root)}
+    paths = set(_iter_tools_compose_paths(root))
     for rel_path in TOOLS_ENV_CONTRACT_DIRECT_REL_PATHS + TOOLS_ENV_INLINE_DEFAULT_DIRECT_REL_PATHS:
         path = root / rel_path
         if path.is_file():
@@ -1020,7 +1017,12 @@ def _check_compose_published_host_ports(root: Path) -> list:
                 in_ports_block = True
                 ports_indent = indent
                 continue
-            if in_ports_block and stripped and not stripped.startswith('-') and indent <= ports_indent:
+            if (
+                in_ports_block
+                and stripped
+                and not stripped.startswith('-')
+                and indent <= ports_indent
+            ):
                 in_ports_block = False
             if not in_ports_block:
                 continue
@@ -1343,7 +1345,9 @@ def _check_env_endpoint_port_alignment(
     return issues
 
 
-def _extract_endpoint_host_port(value: str, *, endpoint_type: str) -> Optional[Tuple[str, int, str]]:
+def _extract_endpoint_host_port(
+    value: str, *, endpoint_type: str
+) -> Optional[Tuple[str, int, str]]:
     """Extract host/port/path from one governed endpoint string."""
     if endpoint_type == 'url':
         parsed = urlparse(value)
@@ -1396,8 +1400,9 @@ def _is_git_tracked(root: Path, rel_path: Path) -> bool:
         result = subprocess.run(
             ['git', 'ls-files', '--error-unmatch', rel],
             cwd=root,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             check=False,
         )
     except OSError:

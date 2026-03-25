@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Fail when the published OpenSpec taxonomy overview drifts from live boundary docs."""
+"""Fail when the published OpenSpec taxonomy overview drifts from live specs."""
 
 # ============================================================================
 # Imports
@@ -40,7 +40,10 @@ def _collect_issues(root: Path) -> List[str]:
 
     try:
         text = read_text(readme_path, encoding='utf-8-sig', errors='replace')
-        expected = render_live_taxonomy_overview(root).strip()
+        expected = render_live_taxonomy_overview(
+            root,
+            require_profile_alignment=True,
+        ).strip()
     except (OSError, ValueError) as exc:
         return [str(exc)]
 
@@ -54,7 +57,7 @@ def _collect_issues(root: Path) -> List[str]:
     if actual.strip() == expected:
         return []
     return [
-        '{0} generated taxonomy overview is out of sync with live boundary docs.'.format(
+        '{0} generated taxonomy overview is out of sync with live capability specs.'.format(
             OPENSPEC_TAXONOMY_README_PATH.as_posix()
         )
     ]

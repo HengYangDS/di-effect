@@ -161,6 +161,30 @@ def _validate_latest_batch(payload: Dict[str, object], *, root: Path, issues: Li
         issues.append('batch id is not latest: contract={0} latest={1}'.format(batch_id, latest))
 
 
+def _is_empty_contract_payload(payload: Dict[str, object]) -> bool:
+    """Return whether payload encodes the no-batch handoff state."""
+    batch = payload.get('batch')
+    manifest = payload.get('manifest')
+    sessions = payload.get('sessions')
+    required_files = payload.get('required_files')
+    if (
+        not isinstance(batch, dict)
+        or not isinstance(manifest, dict)
+        or not isinstance(sessions, dict)
+    ):
+        return False
+    if not isinstance(required_files, list) or required_files:
+        return False
+    if str(batch.get('id', '')).strip():
+        return False
+    if manifest.get('session_count') != 0 or sessions.get('file_count') != 0:
+        return False
+    tier_counts = manifest.get('tier_counts')
+    if not isinstance(tier_counts, dict):
+        return False
+    return all(tier_counts.get(key) == 0 for key in ('A', 'B', 'C', 'unknown'))
+
+
 def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
     """Collect contract validation issues."""
     issues: List[str] = []
@@ -174,6 +198,19 @@ def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
     generated_at = payload.get('generated_at_utc')
     if not isinstance(generated_at, str) or not generated_at.strip():
         issues.append('field "generated_at_utc" must be a non-empty string.')
+
+    batch = payload.get('batch')
+    handoff_root_rel = DEFAULT_HANDOFF_ROOT
+    if isinstance(batch, dict):
+        handoff_root_raw = str(batch.get('handoff_root', '')).strip()
+        if handoff_root_raw:
+            handoff_root_rel = Path(handoff_root_raw)
+    if _latest_batch_id(root=root, handoff_root_rel=handoff_root_rel) == '':
+        if not _is_empty_contract_payload(payload):
+            issues.append(
+                'handoff recovery contract must encode the empty state when no handoff batches exist.'
+            )
+        return issues
 
     _validate_required_files(payload, issues)
     _validate_manifest(payload, issues)

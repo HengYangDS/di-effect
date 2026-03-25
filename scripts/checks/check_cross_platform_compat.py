@@ -36,6 +36,9 @@ from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
+    CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS,
+)
+from di_effect_tooling.repo.cross_platform_compat_policy import (
     CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES,
 )
 from di_effect_tooling.repo.cross_platform_compat_policy import (
@@ -110,6 +113,10 @@ def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
         _compile_doc_regex(pattern, label='paths.disallowed_absolute_path_patterns')
         for pattern in CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS
     )
+    disallowed_environment_reference_patterns = tuple(
+        _compile_doc_regex(pattern, label='paths.disallowed_environment_reference_patterns')
+        for pattern in CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS
+    )
     platform_agnostic_patterns = tuple(
         _compile_regex(pattern, label='content.platform_agnostic_ci_patterns')
         for pattern in CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS
@@ -130,6 +137,7 @@ def _build_rules(*, config_path: Optional[Path]) -> Dict[str, Any]:
         ),
         'shebang_guard_prefixes': CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES,
         'absolute_path_patterns': absolute_path_patterns,
+        'disallowed_environment_reference_patterns': disallowed_environment_reference_patterns,
         'absolute_path_allow_exact_paths': CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS,
         'legacy_literal_fixes': CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS,
         'legacy_allow_prefixes': CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES,
@@ -244,6 +252,15 @@ def _collect_file_issues(
                         '(use placeholders or repo-relative paths)'
                     )
                     break
+            else:
+                for pattern in active['disallowed_environment_reference_patterns']:
+                    if pattern.search(line):
+                        issues.append(
+                            f'{rel_path}:{line_no} contains environment-specific service '
+                            'endpoint or package index reference '
+                            '(use placeholders or locally configured values)'
+                        )
+                        break
 
     if rel_path.startswith('.config/ci/') and rel_path.endswith('.sh.template'):
         issues.append(
