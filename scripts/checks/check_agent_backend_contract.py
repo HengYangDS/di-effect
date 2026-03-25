@@ -79,14 +79,18 @@ CANONICAL_SKILL_INTERFACE_PATH_RE = re.compile(
 )
 
 SCAN_GLOBS = (
+    'AGENTS.md',
     'README.md',
     'docs/guides/**/*.md',
     'docs/dec/**/*.md',
     'openspec/changes/README.md',
+    'openspec/changes/template.md',
     'openspec/specs/**/*.md',
+    'rules/agents/**/*.md',
     'skills/**/*.md',
     'skills/**/agents/*.yaml',
     'skills/**/agents/*.yml',
+    'tools/mcp/**/*.md',
 )
 
 # ============================================================================

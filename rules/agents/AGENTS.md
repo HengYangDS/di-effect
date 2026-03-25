@@ -32,9 +32,9 @@ If conflicts exist, obey the highest authority.
 ## Required Reading (SSOT-first)
 
 1. [rules/README.md](../README.md)
-1. [rules/agents/AGENTS.md](./AGENTS.md) (this file)
-1. [rules/agents/AUTONOMY.md](./AUTONOMY.md)
-1. [rules/agents/COORDINATION.md](./COORDINATION.md)
+1. [rules/agents/agents.md](./agents.md) (this file)
+1. [rules/agents/autonomy.md](./autonomy.md)
+1. [rules/agents/coordination.md](./coordination.md)
 1. [rules/guidelines.md](../guidelines.md)
 1. [docs/README.md](../../docs/README.md)
 1. [docs/adr/adr-index.md](../../docs/adr/adr-index.md)
@@ -55,7 +55,7 @@ If conflicts exist, obey the highest authority.
 
 ## Autonomy and Reporting
 
-- Follow defaults and output requirements in [rules/agents/AUTONOMY.md](./AUTONOMY.md).
+- Follow defaults and output requirements in [rules/agents/autonomy.md](./autonomy.md).
 - Use
   [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
   for SSOT protocol.
@@ -71,7 +71,7 @@ If conflicts exist, obey the highest authority.
 ## Coordination (Control Plane)
 
 - Control-plane coordination is the standard multi-agent workflow; see
-  [rules/agents/COORDINATION.md](./COORDINATION.md).
+  [rules/agents/coordination.md](./coordination.md).
 - Seat model: 1 Human + 1 Coordinator + 6 Core worker seats + 2 Expansion worker seats.
 - `OpenSpec` owns normative change modeling; `YouTrack` owns executable task state.
 - `var/tools/agents/` is a local auxiliary runtime surface (leases, telemetry, convenience views),

@@ -15,7 +15,7 @@ points to the domain map (or the parent document for split sections).
 - CLI Config Precedence: `docs/guides/reference/cli-config-precedence.md`
 - Runbook Registry: `docs/guides/reference/runbook-registry.md`
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
-- Autonomy defaults registry: `rules/agents/AUTONOMY.md`
+- Autonomy defaults registry: `rules/agents/autonomy.md`
 - Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/eco-001-ecosystem-plan.md`
 - REGISTRY: `docs/operations/registry-guide.md`
 - Design Style Guide: `docs/guides/design/design-style-guide.md`
@@ -29,9 +29,12 @@ points to the domain map (or the parent document for split sections).
 - Non-canonical compat path is banned: `di_effect_compat.patches`.
 - Map backend selection: `di_effect_compat.map_backend`.
 - Project attrs wrapper: `di_effect_compat.attrs.frozen`.
-- Key compat entrypoints: `attrs`, `cache`, `contextlib`, `dispatch`, `resources`, `toml`,
-  `zoneinfo`, `metadata`, `constants`, `map_backend`.
+- Key compat entrypoints: `attrs`, `cache`, `contextlib`, `datetime`, `dispatch`, `metadata`,
+  `pathlib`, `resources`, `strings`, `toml`, `zoneinfo`, `constants`, `map_backend`.
 - Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
+- Process execution compat: use `di_effect_tooling.process.commands.run_command` on repo Python
+  surfaces; use `stdout/stderr=subprocess.PIPE` plus `universal_newlines=True` in self-contained
+  hooks/tests that cannot rely on repo imports.
 
 #### SSOT lint rules (SSOT-07/17/18/25):
 

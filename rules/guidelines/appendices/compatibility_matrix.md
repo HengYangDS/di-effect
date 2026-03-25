@@ -14,6 +14,12 @@ Project-specific reference for Python 3.6-3.13 support; keep import paths stable
 | nullcontext             | 3.7+        | Compat contextlib module (SSOT Reference Map) | Always import from compat            |
 | importlib metadata      | 3.8+        | Compat metadata module (SSOT Reference Map)   | Always import from compat            |
 | importlib resources     | 3.7+        | Compat resources module (SSOT Reference Map)  | Always import from compat            |
+| graphlib                | 3.9+        | `graphlib_backport` dependency                | Keep stdlib import path              |
+| `PurePath.is_relative_to` | 3.9+      | Compat pathlib helper (SSOT Reference Map)    | Use helper where needed              |
+| `Path.unlink(missing_ok=...)` | 3.8+ | Compat pathlib helper (SSOT Reference Map)    | Use helper where needed              |
+| `str.removesuffix`      | 3.9+        | Compat strings helper (SSOT Reference Map)    | Use helper where needed              |
+| `date/datetime.fromisoformat` | 3.7+ | Compat datetime helper (SSOT Reference Map)   | Use helper where needed              |
+| `subprocess.run(..., capture_output=/text=)` | 3.7+ | Process wrapper or `PIPE` + `universal_newlines` | Repo Python surfaces and hooks       |
 | ZoneInfo                | 3.9+        | Compat zoneinfo module (SSOT Reference Map)   | Always import from compat            |
 | tomllib                 | 3.11+       | Compat toml module (SSOT Reference Map)       | Always import from compat            |
 

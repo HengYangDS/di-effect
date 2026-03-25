@@ -13,6 +13,8 @@ from datetime import datetime
 from datetime import timezone
 from typing import Optional
 
+from di_effect_compat.datetime import datetime_fromisoformat
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -46,7 +48,7 @@ def parse_utc_timestamp(raw: str) -> Optional[datetime]:
     try:
         if value.endswith('Z'):
             return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(value)
+        parsed = datetime_fromisoformat(value)
         if parsed.tzinfo is None:
             return parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(timezone.utc)
@@ -63,9 +65,11 @@ def parse_float(raw: object) -> Optional[float]:
     Returns:
         Optional[float]: Parsed float, or ``None`` when coercion fails.
     """
+    if not isinstance(raw, (int, float, str, bytes, bytearray)):
+        return None
     try:
         return float(raw)
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 
@@ -92,9 +96,11 @@ def parse_int(raw: object) -> Optional[int]:
     Returns:
         Optional[int]: Parsed integer, or ``None`` when coercion fails.
     """
+    if not isinstance(raw, (int, float, str, bytes, bytearray)):
+        return None
     try:
         return int(raw)
-    except (TypeError, ValueError):
+    except (OverflowError, ValueError):
         return None
 
 

@@ -32,14 +32,14 @@ If conflicts exist, obey the highest authority.
 - Lint baselines and schemas: [rules/lint/](./lint/)
 - Operational commands and registries: [docs/](../docs/) (runbooks)
 
-Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in
-[rules/agents/AGENTS.md](./agents/AGENTS.md).
+Root-level agents.md is prohibited; the agent entrypoint lives in
+[rules/agents/agents.md](./agents/agents.md).
 
 ---
 
 ## Entry Points
 
-- Agents: start at [rules/agents/AGENTS.md](./agents/AGENTS.md).
+- Agents: start at [rules/agents/agents.md](./agents/agents.md).
 - Humans: start at [rules/guidelines.md](./guidelines.md).
 - Lint/CI: start at [rules/lint/README.md](./lint/README.md).
 
@@ -48,7 +48,7 @@ Root-level `AGENTS.md` is prohibited; the agent entrypoint lives in
 ## Coordination
 
 - Control-plane coordination is the standard protocol; see
-  [rules/agents/COORDINATION.md](./agents/COORDINATION.md).
+  [rules/agents/coordination.md](./agents/coordination.md).
 - Coordination state is stored under `var/tools/agents/`.
 
 ---
