@@ -6,8 +6,6 @@
 - **Reference map**: [Connectors](../connectors.md)
 - **Back**: [Connectors](../connectors.md)
 
----
-
 ## Contents
 
 - [Why this scenario](#why-this-scenario)

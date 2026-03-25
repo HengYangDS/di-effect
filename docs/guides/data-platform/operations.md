@@ -6,8 +6,6 @@
 
 Runbooks, governance controls, delivery gates, reliability patterns, operational checklists, incidents, and hot-path SLOs.
 
----
-
 ## Section Index
 
 This entry point keeps stable anchors and links to focused section files under the same-named section folder.
@@ -73,3 +71,16 @@ Complete section: [Data Platform - Operations Runbook - Performance and Backfill
 ## Source Failover and Degradation (Minimal)
 
 Complete section: [Source Failover and Degradation (Minimal)](operations/04_reliability-and-integration.md#source-failover-and-degradation-minimal).
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+operations/delivery-and-finops
+operations/governance-and-compliance
+operations/hot-path-sla-5s
+operations/incident-template
+operations/operational-checklist
+operations/platform-baseline
+operations/reliability-and-integration
+```

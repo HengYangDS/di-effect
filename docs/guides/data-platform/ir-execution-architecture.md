@@ -6,8 +6,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Executive Summary
 
 This guide closes the IR planning and execution gap by documenting the canonical artifacts, emission
