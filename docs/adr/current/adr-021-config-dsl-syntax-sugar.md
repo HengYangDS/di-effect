@@ -94,7 +94,7 @@ This ADR defines which budgets apply.
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors (ADR-028) and must be safe-loggable (ADR-011,
@@ -106,7 +106,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -286,7 +286,7 @@ Notes:
 ```python
 from typing import Dict, Any
 
-from di_effect_compat import tomllib
+from di_effect_compat.toml import tomllib
 
 
 def load_toml(path: str) -> Dict[str, Any]:
