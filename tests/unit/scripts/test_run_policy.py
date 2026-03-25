@@ -991,6 +991,12 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
         run_policy.sys.executable,
         'scripts/checks/check_openspec_taxonomy_overview.py',
     ]
+    openspec_routing_step = by_label['Generate OpenSpec routing signals']
+    assert openspec_routing_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.maintenance.generate_openspec_routing_signals',
+    ]
     agent_backend_step = by_label['Check agent backend contract']
     assert agent_backend_step['command'] == [
         run_policy.sys.executable,

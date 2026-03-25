@@ -42,6 +42,7 @@ openspec update --force
 python -m scripts.checks.check_spec_deltas
 python -m scripts.checks.check_openspec_change_completeness
 python -m scripts.checks.check_openspec_taxonomy_overview
+python -m scripts.maintenance.generate_openspec_routing_signals
 python -m scripts.checks.check_openspec_artifact_paths
 python -m scripts.maintenance.normalize_openspec_archive_layout --check
 ```

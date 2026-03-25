@@ -60,6 +60,17 @@ def test_probe_commands_include_taxonomy_overview_check():
     ]
 
 
+def test_probe_commands_include_routing_signals_generator():
+    commands = module._probe_commands()  # noqa: SLF001
+    routing = next(row for row in commands if row['label'] == 'repo routing signals generator')
+    assert routing['command'] == [
+        module.sys.executable,
+        '-m',
+        'scripts.maintenance.generate_openspec_routing_signals',
+        '--help',
+    ]
+
+
 def test_run_writes_pass_report(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

@@ -1813,6 +1813,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_openspec_taxonomy_overview.py'],
         ),
         _make_step(
+            'Generate OpenSpec routing signals',
+            [sys.executable, '-m', 'scripts.maintenance.generate_openspec_routing_signals'],
+        ),
+        _make_step(
             'Check OpenSpec change completeness',
             [sys.executable, 'scripts/checks/check_openspec_change_completeness.py'],
         ),

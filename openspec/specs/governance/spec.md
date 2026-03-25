@@ -134,9 +134,10 @@ Generated CLI inventory synchronization MUST update only the designated generate
 The repository OpenSpec taxonomy MUST remain MECE under dynamic change load by routing
 each live requirement to exactly one primary sub-capability and exactly one parent
 current-truth capability, publishing the live sub-capability registry in each capability
-boundary doc, deriving any published taxonomy overview from those live boundary docs,
-validating proposal `via=` labels against that live registry, and using explicit split or
-merge scorecards before capability topology changes.
+boundary doc, deriving any published taxonomy overview and routing-signal evidence from
+those live boundary docs plus tracked change metadata, validating proposal `via=` labels
+against that live registry, and using explicit split or merge scorecards before capability
+topology changes.
 
 #### Scenario: Requirement is routed by primary invariant
 - GIVEN a proposed or modified live requirement
@@ -167,6 +168,16 @@ merge scorecards before capability topology changes.
   `openspec/specs/<capability>/design.md` boundary docs
 - AND maintainers MUST NOT hand-maintain a second tracked taxonomy registry or capability
   map as independent truth
+
+#### Scenario: Routing-signal evidence remains derived and advisory
+- GIVEN maintainers inspect route coverage, hotspots, or no-history gaps for live
+  sub-capabilities
+- WHEN the repository generates routing-signal evidence from active or archived changes
+- THEN live ownership MUST still be resolved from `openspec/specs/<capability>/design.md`
+- AND historical usage MUST be projected from tracked proposal routing metadata rather than
+  a second manual registry
+- AND the generated signal output MUST remain advisory evidence rather than a second live
+  taxonomy truth surface
 
 #### Scenario: Work spans multiple independent primary invariants
 - GIVEN a proposed work item changes requirements with more than one independent primary invariant
@@ -244,3 +255,4 @@ truth.
 - WHEN a backend-specific host consumes repository guidance
 - THEN official OpenSpec CLI semantics MUST remain primary
 - AND the host MUST consume the shared neutral skill interface instead of redefining repository truth
+

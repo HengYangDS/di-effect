@@ -117,13 +117,15 @@ These docs remain non-normative. `spec.md` is still the only normative requireme
 
 ## Dynamic MECE Maintenance
 
-The repository keeps the taxonomy effective under ongoing change load by combining four
+The repository keeps the taxonomy effective under ongoing change load by combining five
 loops:
 
 - authoring: proposals route every modified capability through a registered `via=` label;
 - scoping: work with more than one independent primary invariant is split before apply;
 - validation: repo-local OpenSpec checks verify boundary-doc structure, live sub-capability
   uniqueness, proposal-to-registry resolution, and published overview sync; and
+- telemetry: derived routing-signal evidence summarizes active or archived route history so
+  split or merge reviews use tracked signals instead of anecdotal recall; and
 - promotion: new top-level capabilities are created only after the split scorecard passes.
 
 ---

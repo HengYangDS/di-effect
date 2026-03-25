@@ -14,6 +14,9 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_change_routing import ProposalCapabilityEntry
+from di_effect_tooling.repo.openspec_change_routing import active_change_dirs
+from di_effect_tooling.repo.openspec_change_routing import parse_proposal_capability_sections
 from di_effect_tooling.repo.openspec_taxonomy import read_live_capability_taxonomy
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
@@ -30,14 +33,6 @@ CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
 CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
 PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
 STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
-CAPABILITY_SECTION_RE = re.compile(
-    r'(?ms)^#{2,3}\s+(?P<title>New Capabilities|Modified Capabilities)\s*$'
-    r'(?P<body>.*?)(?=^#{2,3}\s+|\Z)'
-)
-CAPABILITY_BULLET_RE = re.compile(
-    r'(?m)^-\s+(?:`(?P<quoted>[a-z0-9][a-z0-9-]*)`|(?P<plain>[a-z0-9][a-z0-9-]*))'
-    r'(?:\s*:\s*(?P<meta>.+))?$'
-)
 PRIMARY_INVARIANT_RE = re.compile(
     r'primary invariant\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
     re.IGNORECASE,
@@ -58,17 +53,7 @@ VIA_RE = re.compile(
 
 def _active_change_folders(root: Path) -> List[Path]:
     """Return all non-archive change folders (direct children only)."""
-    changes_root = root / CHANGES_DIR
-    if not changes_root.is_dir():
-        return []
-    folders: List[Path] = []
-    for child in sorted(changes_root.iterdir()):
-        if not child.is_dir():
-            continue
-        if child.name == 'archive':
-            continue
-        folders.append(child)
-    return folders
+    return list(active_change_dirs(root))
 
 
 def _infer_repo_root(folder: Path) -> Path:
@@ -124,43 +109,9 @@ def _validate_capability_metadata(*, title: str, capability: str, metadata: str)
     return errors
 
 
-def _parse_capability_section(
-    title: str, body: str
-) -> Tuple[Set[str], List[str], List[Tuple[str, str]]]:
-    """Parse one capability bullet list."""
-    capabilities: Set[str] = set()
-    errors: List[str] = []
-    entries: List[Tuple[str, str]] = []
-    stripped = body.strip()
-    if not stripped or stripped.lower().startswith('none'):
-        return capabilities, errors, entries
-
-    for raw_line in body.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        if not line.startswith('- '):
-            continue
-        match = CAPABILITY_BULLET_RE.match(line)
-        if match is None:
-            errors.append(f'invalid capability bullet: {line}')
-            continue
-        capability = match.group('quoted') or match.group('plain') or ''
-        metadata = match.group('meta') or ''
-        capabilities.add(capability)
-        entries.append((capability, metadata))
-        for issue in _validate_capability_metadata(
-            title=title,
-            capability=capability,
-            metadata=metadata,
-        ):
-            errors.append(issue)
-    return capabilities, errors, entries
-
-
 def _proposal_capabilities(
     folder: Path,
-) -> Tuple[Set[str], Set[str], Dict[str, List[Tuple[str, str]]], List[str]]:
+) -> Tuple[Set[str], Set[str], Dict[str, List[ProposalCapabilityEntry]], List[str]]:
     """Return proposal capability sets, entries, and parse errors."""
     proposal_path = folder / 'proposal.md'
     if not proposal_path.is_file():
@@ -168,21 +119,25 @@ def _proposal_capabilities(
 
     text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
     sections = {'New Capabilities': set(), 'Modified Capabilities': set()}
-    entries: Dict[str, List[Tuple[str, str]]] = {
+    entries: Dict[str, List[ProposalCapabilityEntry]] = {
         'New Capabilities': [],
         'Modified Capabilities': [],
     }
     errors: List[str] = []
-    seen_titles = set()
+    parsed_sections, seen_titles, parse_errors = parse_proposal_capability_sections(text)
 
-    for match in CAPABILITY_SECTION_RE.finditer(text):
-        title = match.group('title')
-        seen_titles.add(title)
-        parsed, parse_errors, parsed_entries = _parse_capability_section(title, match.group('body'))
-        sections[title] = parsed
-        entries[title] = parsed_entries
-        for issue in parse_errors:
-            errors.append(f'proposal.md {title}: {issue}')
+    for issue in parse_errors:
+        errors.append(f'proposal.md {issue}')
+    for title, parsed_entries in parsed_sections.items():
+        entries[title] = list(parsed_entries)
+        sections[title] = {entry.capability for entry in parsed_entries}
+        for entry in parsed_entries:
+            for issue in _validate_capability_metadata(
+                title=title,
+                capability=entry.capability,
+                metadata=entry.metadata,
+            ):
+                errors.append(issue)
 
     for title in ('New Capabilities', 'Modified Capabilities'):
         if title not in seen_titles:
@@ -196,29 +151,29 @@ def _check_modified_capability_routes(
     root: Path,
     rel: str,
     live_capabilities: Set[str],
-    modified_entries: List[Tuple[str, str]],
+    modified_entries: List[ProposalCapabilityEntry],
 ) -> List[str]:
     """Validate modified capability `via=` labels against the live taxonomy registry."""
     live_taxonomy = read_live_capability_taxonomy(root)
     errors: List[str] = []
 
-    for capability, metadata in modified_entries:
-        if capability not in live_capabilities:
+    for entry in modified_entries:
+        if entry.capability not in live_capabilities:
             continue
-        via_match = VIA_RE.search(str(metadata or '').strip())
+        via_match = VIA_RE.search(str(entry.metadata or '').strip())
         if via_match is None:
             continue
         via_value = via_match.group('value').strip()
-        allowed = tuple(sorted(live_taxonomy.get(capability, ())))
+        allowed = tuple(sorted(live_taxonomy.get(entry.capability, ())))
         if not allowed:
             errors.append(
-                f'{rel}: live capability `{capability}` is missing a machine-checkable '
-                f'sub-capability registry in openspec/specs/{capability}/design.md'
+                f'{rel}: live capability `{entry.capability}` is missing a machine-checkable '
+                f'sub-capability registry in openspec/specs/{entry.capability}/design.md'
             )
             continue
         if via_value not in allowed:
             errors.append(
-                f'{rel}: modified capability `{capability}` routes via unknown '
+                f'{rel}: modified capability `{entry.capability}` routes via unknown '
                 f'sub-capability `{via_value}` (allowed: {", ".join(allowed)})'
             )
     return errors

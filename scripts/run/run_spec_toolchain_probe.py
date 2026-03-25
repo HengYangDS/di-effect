@@ -212,6 +212,16 @@ def _probe_commands() -> List[Dict[str, object]]:
                 '--help',
             ],
         },
+        {
+            'label': 'repo routing signals generator',
+            'required': True,
+            'command': [
+                sys.executable,
+                '-m',
+                'scripts.maintenance.generate_openspec_routing_signals',
+                '--help',
+            ],
+        },
     ]
 
 
@@ -224,6 +234,8 @@ def _label_to_tool(label: str) -> str:
         return 'repo_spec_deltas'
     if 'taxonomy overview' in normalized:
         return 'repo_taxonomy_overview'
+    if 'routing signals' in normalized:
+        return 'repo_routing_signals'
     return 'unknown'
 
 
@@ -281,6 +293,11 @@ def _build_step_remediation(*, label: str, category: str) -> List[str]:
         'repo_taxonomy_overview': {
             'tool_unavailable': [
                 'Ensure project venv is active, then run python -m scripts.checks.check_openspec_taxonomy_overview --help',
+            ],
+        },
+        'repo_routing_signals': {
+            'tool_unavailable': [
+                'Ensure project venv is active, then run python -m scripts.maintenance.generate_openspec_routing_signals --help',
             ],
         },
     }
