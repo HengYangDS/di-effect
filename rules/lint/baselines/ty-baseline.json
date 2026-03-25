@@ -5,19 +5,11 @@
   "diagnostics": [
     {
       "path": "packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py",
-      "line": 243,
-      "column": 15,
+      "line": 308,
+      "column": 16,
       "severity": "warning",
       "rule": "redundant-cast",
-      "message": "Value is already of type `Any`"
-    },
-    {
-      "path": "packages/di-effect-cli/src/di_effect_cli/doctor/scripts.py",
-      "line": 122,
-      "column": 27,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `get_command` is incorrect: Expected `Typer`, found `object`"
+      "message": "Value is already of type `object`"
     },
     {
       "path": "packages/di-effect-cloud/src/di_effect_cloud/s3.py",
@@ -25,7 +17,7 @@
       "column": 16,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `get_object`"
+      "message": "Type `object` has no attribute `get_object`"
     },
     {
       "path": "packages/di-effect-cloud/src/di_effect_cloud/s3.py",
@@ -33,7 +25,15 @@
       "column": 5,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `put_object`"
+      "message": "Type `object` has no attribute `put_object`"
+    },
+    {
+      "path": "packages/di-effect-compat/src/di_effect_compat/attrs.py",
+      "line": 19,
+      "column": 8,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `attrs`"
     },
     {
       "path": "packages/di-effect-compat/src/di_effect_compat/cache.py",
@@ -44,12 +44,28 @@
       "message": "Cannot resolve imported module `backports.cached_property`"
     },
     {
-      "path": "packages/di-effect-compat/src/di_effect_compat/contextlib.py",
-      "line": 29,
-      "column": 22,
-      "severity": "warning",
-      "rule": "unused-type-ignore-comment",
-      "message": "Unused blanket `type: ignore` directive"
+      "path": "packages/di-effect-compat/src/di_effect_compat/dispatch.py",
+      "line": 36,
+      "column": 41,
+      "severity": "error",
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `singledispatchmethod`"
+    },
+    {
+      "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
+      "line": 27,
+      "column": 8,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pyrsistent`"
+    },
+    {
+      "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
+      "line": 37,
+      "column": 12,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pyrsistent.typing`"
     },
     {
       "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
@@ -61,27 +77,11 @@
     },
     {
       "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
-      "line": 347,
-      "column": 7,
+      "line": 346,
+      "column": 1,
       "severity": "error",
       "rule": "inconsistent-mro",
-      "message": "Cannot create a consistent method resolution order (MRO) for class `_MapBackend` with bases list `[<special-form 'typing.Generic[KMap, V]'>, <class 'Mapping'>]`"
-    },
-    {
-      "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
-      "line": 410,
-      "column": 55,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `Mapping[Unknown, Unknown]` has no attribute `set`"
-    },
-    {
-      "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
-      "line": 442,
-      "column": 55,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `Mapping[Unknown, Unknown]` has no attribute `update`"
+      "message": "Cannot create a consistent method resolution order (MRO) for class `_MapBackend` with bases list `[typing.Generic[KMap, V], <class 'Mapping'>]`"
     },
     {
       "path": "packages/di-effect-compat/src/di_effect_compat/map_backend.py",
@@ -90,6 +90,14 @@
       "severity": "error",
       "rule": "unresolved-import",
       "message": "Cannot resolve imported module `immutables`"
+    },
+    {
+      "path": "packages/di-effect-compat/src/di_effect_compat/metadata.py",
+      "line": 47,
+      "column": 20,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `importlib_metadata`"
     },
     {
       "path": "packages/di-effect-compat/src/di_effect_compat/pydantic.py",
@@ -124,14 +132,6 @@
       "message": "Cannot resolve imported module `tomllib`"
     },
     {
-      "path": "packages/di-effect-compat/src/di_effect_compat/toml.py",
-      "line": 16,
-      "column": 34,
-      "severity": "warning",
-      "rule": "unused-type-ignore-comment",
-      "message": "Unused blanket `type: ignore` directive"
-    },
-    {
       "path": "packages/di-effect-compat/src/di_effect_compat/zoneinfo.py",
       "line": 13,
       "column": 10,
@@ -164,76 +164,60 @@
       "message": "Cannot resolve imported module `backports.zoneinfo`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/computation/_shared.py",
-      "line": 93,
-      "column": 36,
-      "severity": "warning",
-      "rule": "unused-type-ignore-comment",
-      "message": "Unused blanket `type: ignore` directive"
+      "path": "packages/di-effect-core/src/di_effect_core/collections/pset.py",
+      "line": 16,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pyrsistent`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/computation/core.py",
-      "line": 127,
-      "column": 13,
+      "path": "packages/di-effect-core/src/di_effect_core/collections/pset.py",
+      "line": 17,
+      "column": 6,
       "severity": "error",
-      "rule": "unknown-argument",
-      "message": "Argument `fn` does not match any known parameter"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/computation/core.py",
-      "line": 162,
-      "column": 13,
-      "severity": "error",
-      "rule": "unknown-argument",
-      "message": "Argument `fn` does not match any known parameter"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/diagnostics/validation.py",
-      "line": 176,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/diagnostics/validation.py",
-      "line": 176,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `None`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/diagnostics/validation.py",
-      "line": 177,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/diagnostics/validation.py",
-      "line": 177,
-      "column": 20,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pyrsistent.typing`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/events/context.py",
-      "line": 118,
-      "column": 13,
+      "line": 141,
+      "column": 1,
       "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `setdefault` matches arguments"
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[str | None]`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/events/context.py",
-      "line": 119,
-      "column": 16,
+      "line": 145,
+      "column": 1,
       "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `dict[str, object]`, found `Mapping[str, object] & Top[dict[Unknown, Unknown]]`"
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[str | None]`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/events/context.py",
+      "line": 149,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[str | None]`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/events/context.py",
+      "line": 153,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[str | None]`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/events/context.py",
+      "line": 157,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[str | None]`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/graph/_shared.py",
@@ -260,76 +244,60 @@
       "message": "Cannot resolve imported module `graphlib`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 183,
-      "column": 43,
+      "path": "packages/di-effect-core/src/di_effect_core/hooks/core.py",
+      "line": 19,
+      "column": 8,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"name\"]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pluggy`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 188,
-      "column": 30,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/global_cache.py",
+      "line": 17,
+      "column": 6,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"name\"]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 191,
-      "column": 32,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/global_cache.py",
+      "line": 116,
+      "column": 20,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"plugin_type\"]`"
+      "rule": "invalid-return-type",
+      "message": "Return type does not match returned value: expected `GlobalCache`, found `Unknown | GlobalCache | None`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 192,
-      "column": 33,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/plan_cache/core.py",
+      "line": 19,
+      "column": 6,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"adapter_type\"]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 202,
-      "column": 39,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/plan_cache/core.py",
+      "line": 113,
+      "column": 16,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"schema_version\"]`"
+      "rule": "invalid-return-type",
+      "message": "Return type does not match returned value: expected `_PlanCache`, found `Unknown | _PlanCache | None`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 219,
-      "column": 69,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/plan_ops/execute.py",
+      "line": 175,
+      "column": 17,
       "severity": "error",
       "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"version\"]`"
+      "message": "Argument to function `plan_event` is incorrect: Expected `Exception | None`, found `BaseException`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 224,
-      "column": 30,
+      "path": "packages/di-effect-core/src/di_effect_core/injector/plan_ops/markers.py",
+      "line": 58,
+      "column": 49,
       "severity": "error",
       "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"version\"]`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/hooks/plugins.py",
-      "line": 230,
-      "column": 30,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"capabilities\", \"events\"]`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
-      "line": 65,
-      "column": 12,
-      "severity": "warning",
-      "rule": "redundant-cast",
-      "message": "Value is already of type `dict[str, Any]`"
+      "message": "Argument to bound method `from_function` is incorrect: Expected `(...) -> Result[Unknown, Unknown]`, found `(Computation[Unknown, Unknown, Unknown] & ~Computation[Unknown, Unknown, Unknown]) | (((...) -> Any) & ~Computation[Unknown, Unknown, Unknown])`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
@@ -337,7 +305,7 @@
       "column": 30,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `InjectorContext` has no attribute `registry`"
+      "message": "Type `InjectorContext` has no attribute `registry`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
@@ -345,15 +313,7 @@
       "column": 12,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `InjectorContext` has no attribute `resolve`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
-      "line": 95,
-      "column": 29,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `MapBackend[TypeKey | NameKey, PSet[DependencyEdge]]` has no attribute `keys`"
+      "message": "Type `InjectorContext` has no attribute `resolve`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
@@ -361,7 +321,7 @@
       "column": 19,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `InjectorContext` has no attribute `registry`"
+      "message": "Type `InjectorContext` has no attribute `registry`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
@@ -369,7 +329,15 @@
       "column": 15,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `InjectorContext` has no attribute `registry`"
+      "message": "Type `InjectorContext` has no attribute `registry`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/injector/resolution.py",
+      "line": 158,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[tuple[()]]` is not assignable to `ContextVar[tuple[Unknown, ...]]`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/injector/resolve_ops/factory.py",
@@ -377,7 +345,63 @@
       "column": 32,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `AsyncInjectorContext` has no attribute `_resolve_dependency`"
+      "message": "Type `AsyncInjectorContext` has no attribute `_resolve_dependency`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py",
+      "line": 394,
+      "column": 21,
+      "severity": "error",
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `dependency_event` is incorrect: Expected `Exception | None`, found `BaseException`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py",
+      "line": 176,
+      "column": 25,
+      "severity": "error",
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `dependency_event` is incorrect: Expected `Exception | None`, found `BaseException`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py",
+      "line": 225,
+      "column": 56,
+      "severity": "error",
+      "rule": "unresolved-reference",
+      "message": "Name `target_key` used when not defined"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py",
+      "line": 303,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[tuple[()]]` is not assignable to `ContextVar[tuple[Unknown, ...]]`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/optional/core.py",
+      "line": 20,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `lazy_object_proxy`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/optional/core.py",
+      "line": 21,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `packaging.specifiers`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/optional/core.py",
+      "line": 22,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `packaging.version`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/optional/core.py",
@@ -385,55 +409,23 @@
       "column": 62,
       "severity": "error",
       "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `DependencyError`, found `DependencyError | None`"
+      "message": "Argument is incorrect: Expected `DependencyError`, found `Unknown | DependencyError | None`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/registry/registry.py",
-      "line": 50,
+      "path": "packages/di-effect-core/src/di_effect_core/result/base.py",
+      "line": 302,
       "column": 37,
       "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter 1"
+      "rule": "unresolved-attribute",
+      "message": "Type `Result[E, T]` has no attribute `error`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/registry/registry.py",
-      "line": 51,
-      "column": 37,
+      "path": "packages/di-effect-core/src/di_effect_core/result/base.py",
+      "line": 303,
+      "column": 27,
       "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter 1"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 63,
-      "column": 18,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `T@map_or`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 83,
-      "column": 18,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `T@map_or_else`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 108,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 108,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `object`"
+      "rule": "unresolved-attribute",
+      "message": "Type `Result[E, T]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -445,11 +437,19 @@
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 110,
-      "column": 12,
+      "line": 109,
+      "column": 34,
       "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `_merge_meta` is incorrect: Expected `Result[Unknown, (T, /) -> U]`, found `Result[Unknown, ((T, /) -> U, /) -> T]`"
+    },
+    {
+      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
+      "line": 109,
+      "column": 47,
+      "severity": "error",
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `_merge_meta` is incorrect: Expected `Result[Unknown, T]`, found `Result[Unknown, (T, /) -> U]`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -457,7 +457,7 @@
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@apply, (T@apply, /) -> U@apply] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[E, (T, /) -> U]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -465,7 +465,7 @@
       "column": 27,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@apply, T@apply] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[E, T]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -478,22 +478,6 @@
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
       "line": 135,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 135,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 135,
       "column": 37,
       "severity": "error",
       "rule": "parameter-already-assigned",
@@ -502,26 +486,10 @@
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
       "line": 137,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 137,
-      "column": 20,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `tuple[Unknown, Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 137,
       "column": 21,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@zip, T@zip] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[E, T]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -529,7 +497,7 @@
       "column": 33,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@zip, U@zip] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[E, U]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -541,19 +509,11 @@
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 158,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
       "line": 159,
       "column": 9,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `V@zip_with`"
+      "rule": "missing-argument",
+      "message": "No arguments provided for required parameters 1, 2"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -561,7 +521,7 @@
       "column": 12,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@zip_with, tuple[T@zip_with, U@zip_with]] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[Unknown, tuple[Unknown, Unknown]]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -573,22 +533,6 @@
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 178,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 179,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
       "line": 180,
       "column": 13,
       "severity": "error",
@@ -597,19 +541,11 @@
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 183,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
       "line": 184,
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@swap, F@swap] & ~Top[Success[Unknown, Unknown]]` has no attribute `error`"
+      "message": "Type `Result[E, F]` has no attribute `error`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -625,23 +561,7 @@
       "column": 18,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@ensure, T@ensure] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 209,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
-      "line": 210,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `F@ensure`"
+      "message": "Type `Result[E, T]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -649,7 +569,7 @@
       "column": 23,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[E@ensure, T@ensure] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
+      "message": "Type `Result[E, T]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/combinators.py",
@@ -658,102 +578,6 @@
       "severity": "error",
       "rule": "parameter-already-assigned",
       "message": "Multiple values provided for parameter `tracing_context`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/inspectors.py",
-      "line": 45,
-      "column": 11,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `T@inspect_success`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/inspectors.py",
-      "line": 60,
-      "column": 11,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `E@inspect_failure`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 72,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 72,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `T@attempt`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 74,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 74,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Exception`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 94,
-      "column": 24,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 94,
-      "column": 32,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `T@decorator`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 96,
-      "column": 24,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 96,
-      "column": 32,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `F@safe`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 124,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 125,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `F@map_safe`"
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
@@ -765,22 +589,6 @@
     },
     {
       "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 152,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
-      "line": 153,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `F@flat_map_safe`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/result/safe.py",
       "line": 154,
       "column": 13,
       "severity": "error",
@@ -788,300 +596,44 @@
       "message": "Multiple values provided for parameter `tracing_context`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/runtime/di.py",
-      "line": 127,
-      "column": 16,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `register` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/runtime/di.py",
-      "line": 128,
-      "column": 23,
-      "severity": "warning",
-      "rule": "unused-type-ignore-comment",
-      "message": "Unused blanket `type: ignore` directive"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/runtime/di.py",
-      "line": 129,
-      "column": 23,
-      "severity": "warning",
-      "rule": "unused-type-ignore-comment",
-      "message": "Unused blanket `type: ignore` directive"
-    },
-    {
       "path": "packages/di-effect-core/src/di_effect_core/runtime/lazy.py",
-      "line": 200,
-      "column": 16,
+      "line": 22,
+      "column": 6,
       "severity": "error",
-      "rule": "call-non-callable",
-      "message": "Object of type `T@Lazy` is not callable"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `lazy_object_proxy`"
     },
     {
-      "path": "packages/di-effect-core/src/di_effect_core/scope/builder.py",
-      "line": 61,
-      "column": 36,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `(Mapping[str, object] & ~AlwaysFalsy) | dict[Unknown, Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/scope/manager.py",
-      "line": 106,
-      "column": 40,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter 1"
-    },
-    {
-      "path": "packages/di-effect-core/src/di_effect_core/scope/manager.py",
-      "line": 138,
-      "column": 28,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter 1"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/checkpoints.py",
-      "line": 484,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `Mapping[str, object]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 95,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_required_str` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 96,
-      "column": 33,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_str` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 98,
-      "column": 47,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_schema_name_from_steps` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 106,
-      "column": 38,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_str` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 107,
-      "column": 38,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_str` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 108,
-      "column": 41,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_str` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 109,
-      "column": 42,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_int` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_api.py",
-      "line": 110,
-      "column": 39,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_optional_int` is incorrect: Expected `Mapping[str, object]`, found `MapBackend[str, object] & Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 111,
-      "column": 29,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 112,
-      "column": 32,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 153,
-      "column": 31,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"id\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 155,
-      "column": 13,
+      "path": "packages/di-effect-core/src/di_effect_core/scope/state.py",
+      "line": 227,
+      "column": 1,
       "severity": "error",
       "rule": "invalid-assignment",
-      "message": "Invalid subscript assignment with key of type `str` and value of type `Top[Mapping[Unknown, object]]` on object of type `dict[str, Mapping[str, object]]`"
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[ScopeContext | None]`"
     },
     {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 182,
-      "column": 32,
+      "path": "packages/di-effect-core/src/di_effect_core/scope/state.py",
+      "line": 230,
+      "column": 1,
       "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[object]`"
     },
     {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 184,
-      "column": 31,
+      "path": "packages/di-effect-core/src/di_effect_core/scope/state.py",
+      "line": 233,
+      "column": 1,
       "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[_SessionState | None]`"
     },
     {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 187,
-      "column": 36,
+      "path": "packages/di-effect-data/src/di_effect_data/metadata_registry/loader.py",
+      "line": 39,
+      "column": 14,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"region\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 189,
-      "column": 40,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"governance.region\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 194,
-      "column": 21,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 200,
-      "column": 25,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 201,
-      "column": 25,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 202,
-      "column": 25,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 203,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"region\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 203,
-      "column": 56,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"governance.region\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/data_map.py",
-      "line": 204,
-      "column": 25,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/io_runtime.py",
-      "line": 243,
-      "column": 41,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `run` is incorrect: Expected `Never`, found `dict[str, object]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/io_runtime.py",
-      "line": 246,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `run` is incorrect: Expected `Never`, found `dict[str, object]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/memmap/io.py",
-      "line": 318,
-      "column": 20,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `tuple[int, ...]`, found `tuple[object, ...]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/memmap/io.py",
-      "line": 320,
-      "column": 20,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `tuple[int, ...]`, found `tuple[object, ...]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/metadata_registry/parsing.py",
-      "line": 61,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `Mapping[str, object]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/schedule.py",
-      "line": 68,
-      "column": 20,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `~None` has no attribute `require`"
+      "rule": "missing-argument",
+      "message": "No argument provided for required parameter `child` of bound method `joinpath`"
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py",
@@ -1102,10 +654,10 @@
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/spec/helpers.py",
       "line": 198,
-      "column": 31,
+      "column": 20,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `run` is incorrect: Expected `Never`, found `Mapping[str, object]`"
+      "rule": "unresolved-reference",
+      "message": "Name `effect` used when not defined"
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/spec/helpers.py",
@@ -1138,14 +690,6 @@
       "severity": "error",
       "rule": "unknown-argument",
       "message": "Argument `fn` does not match any known parameter"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 86,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object] | None`, found `Mapping[str, object] | None`"
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
@@ -1173,14 +717,6 @@
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 92,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Mapping[str, object] | None`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
       "line": 147,
       "column": 9,
       "severity": "error",
@@ -1202,14 +738,6 @@
       "severity": "error",
       "rule": "invalid-argument-type",
       "message": "Argument is incorrect: Expected `tuple[str, ...]`, found `Sequence[str] | None`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 152,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Mapping[str, object]`"
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
@@ -1237,14 +765,6 @@
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 206,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Mapping[str, object]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
       "line": 279,
       "column": 9,
       "severity": "error",
@@ -1266,14 +786,6 @@
       "severity": "error",
       "rule": "invalid-argument-type",
       "message": "Argument is incorrect: Expected `tuple[str, ...]`, found `Sequence[str] | None`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 284,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `dict[Unknown, Unknown]`"
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
@@ -1301,14 +813,6 @@
     },
     {
       "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
-      "line": 351,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `dict[Unknown, Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/pipeline/steps.py",
       "line": 366,
       "column": 42,
       "severity": "error",
@@ -1322,174 +826,6 @@
       "severity": "error",
       "rule": "unknown-argument",
       "message": "Argument `run_context` does not match any known parameter"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/script_registry.py",
-      "line": 192,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `str | None`, found `~AlwaysTruthy | str`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/script_registry.py",
-      "line": 193,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `Mapping[str, object]`, found `~AlwaysFalsy | dict[Unknown, Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/script_registry.py",
-      "line": 307,
-      "column": 45,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `from_dict` is incorrect: Expected `Mapping[str, object]`, found `object`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 117,
-      "column": 28,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"bootstrap_servers\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 118,
-      "column": 31,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"topics\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 131,
-      "column": 27,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"group_id\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 132,
-      "column": 24,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 133,
-      "column": 18,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 134,
-      "column": 23,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 135,
-      "column": 35,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"value.format\"]`"
-    },
-    {
-      "path": "packages/di-effect-data/src/di_effect_data/streaming.py",
-      "line": 135,
-      "column": 65,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"value_format\"]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/binlog.py",
-      "line": 94,
-      "column": 20,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Object of type `Top[list[Unknown]] | tuple[object, ...]` is not assignable to `Iterable[Mapping[str, object]]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/binlog.py",
-      "line": 155,
-      "column": 37,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Method `__getitem__` of type `bound method Top[Mapping[Unknown, object]].__getitem__(key: Never, /) -> object` cannot be called with key of type `str` on object of type `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/api.py",
-      "line": 86,
-      "column": 38,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `urlencode` is incorrect: Expected `Mapping[str, object] | Mapping[bytes, object] | Mapping[str | bytes, object] | Sequence[tuple[str | bytes, object]]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/api.py",
-      "line": 102,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `urlencode` is incorrect: Expected `Mapping[str, object] | Mapping[bytes, object] | Mapping[str | bytes, object] | Sequence[tuple[str | bytes, object]]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/base.py",
-      "line": 106,
-      "column": 12,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `__init__` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/base.py",
-      "line": 135,
-      "column": 31,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `__init__` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/base.py",
-      "line": 180,
-      "column": 16,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `tuple[Sequence[Mapping[str, object]], int | None]`, found `tuple[Top[list[Unknown]] | tuple[object, ...], int]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/files.py",
-      "line": 121,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `write_csv_rows` is incorrect: Expected `Iterable[Mapping[str, object]]`, found `(Top[list[Unknown]] & ~AlwaysFalsy) | (tuple[object, ...] & ~AlwaysFalsy)`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/files.py",
-      "line": 129,
-      "column": 32,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_write_jsonl` is incorrect: Expected `Iterable[Mapping[str, object]]`, found `(Top[list[Unknown]] & ~AlwaysFalsy) | (tuple[object, ...] & ~AlwaysFalsy)`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/ftp.py",
-      "line": 109,
-      "column": 11,
-      "severity": "error",
-      "rule": "call-top-callable",
-      "message": "Object of type `Top[(...) -> object]` is not safe to call; its signature is not known"
     },
     {
       "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/rdbms.py",
@@ -1524,52 +860,12 @@
       "message": "Object of type `object` is not callable"
     },
     {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py",
-      "line": 138,
-      "column": 45,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `write_csv_payload` is incorrect: Expected `Iterable[Mapping[str, object]]`, found `Top[list[Unknown]] | tuple[object, ...]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py",
-      "line": 149,
-      "column": 41,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_encode_jsonl` is incorrect: Expected `Iterable[Mapping[str, object]]`, found `Top[list[Unknown]] | tuple[object, ...]`"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py",
-      "line": 303,
-      "column": 20,
-      "severity": "error",
-      "rule": "call-top-callable",
-      "message": "Object of type `Top[(...) -> object]` is not safe to call; its signature is not known"
-    },
-    {
-      "path": "packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py",
-      "line": 308,
-      "column": 20,
-      "severity": "error",
-      "rule": "call-top-callable",
-      "message": "Object of type `Top[(...) -> object]` is not safe to call; its signature is not known"
-    },
-    {
-      "path": "packages/di-effect-db/src/di_effect_db/dolphindb/client.py",
-      "line": 95,
-      "column": 15,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter 1"
-    },
-    {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
       "line": 40,
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbConfig]` has no attribute `url`"
+      "message": "Type `Inject[DdbConfig]` has no attribute `url`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1577,7 +873,7 @@
       "column": 14,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbConfig]` has no attribute `user`"
+      "message": "Type `Inject[DdbConfig]` has no attribute `user`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1585,7 +881,7 @@
       "column": 18,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbConfig]` has no attribute `password`"
+      "message": "Type `Inject[DdbConfig]` has no attribute `password`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1593,7 +889,7 @@
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbPoolConfig]` has no attribute `url`"
+      "message": "Type `Inject[DdbPoolConfig]` has no attribute `url`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1601,7 +897,7 @@
       "column": 14,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbPoolConfig]` has no attribute `user`"
+      "message": "Type `Inject[DdbPoolConfig]` has no attribute `user`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1609,7 +905,7 @@
       "column": 18,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbPoolConfig]` has no attribute `password`"
+      "message": "Type `Inject[DdbPoolConfig]` has no attribute `password`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1617,7 +913,7 @@
       "column": 18,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbPoolConfig]` has no attribute `pool_size`"
+      "message": "Type `Inject[DdbPoolConfig]` has no attribute `pool_size`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1625,7 +921,7 @@
       "column": 21,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[DdbPoolConfig]` has no attribute `keepalive_s`"
+      "message": "Type `Inject[DdbPoolConfig]` has no attribute `keepalive_s`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/dolphindb/providers.py",
@@ -1641,7 +937,7 @@
       "column": 37,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1649,7 +945,7 @@
       "column": 58,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1657,7 +953,7 @@
       "column": 39,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1665,7 +961,7 @@
       "column": 60,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1673,7 +969,7 @@
       "column": 39,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `url`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1681,7 +977,7 @@
       "column": 60,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
+      "message": "Type `Inject[SqlAlchemyEngineConfig]` has no attribute `engine_kwargs`"
     },
     {
       "path": "packages/di-effect-db/src/di_effect_db/sqlalchemy/providers.py",
@@ -1689,119 +985,63 @@
       "column": 56,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Inject[SqlAlchemySessionConfig]` has no attribute `session_kwargs`"
+      "message": "Type `Inject[SqlAlchemySessionConfig]` has no attribute `session_kwargs`"
     },
     {
-      "path": "packages/di-effect-events/src/di_effect_events/events.py",
-      "line": 82,
-      "column": 9,
+      "path": "packages/di-effect-governance/src/di_effect_governance/datahub.py",
+      "line": 178,
+      "column": 15,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Mapping[str, object] | None`"
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `make_dataset_urn_with_platform_instance`"
     },
     {
-      "path": "packages/di-effect-fp/src/di_effect_fp/io.py",
-      "line": 64,
-      "column": 24,
+      "path": "packages/di-effect-governance/src/di_effect_governance/datahub.py",
+      "line": 185,
+      "column": 15,
       "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `make_dataset_urn`"
     },
     {
-      "path": "packages/di-effect-fp/src/di_effect_fp/io.py",
-      "line": 64,
-      "column": 32,
+      "path": "packages/di-effect-governance/src/di_effect_governance/datahub.py",
+      "line": 187,
+      "column": 18,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `T@IO`"
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `DatasetPropertiesClass`"
     },
     {
-      "path": "packages/di-effect-fp/src/di_effect_fp/io.py",
-      "line": 66,
-      "column": 24,
+      "path": "packages/di-effect-governance/src/di_effect_governance/datahub.py",
+      "line": 192,
+      "column": 16,
       "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `DatasetSnapshotClass`"
     },
     {
-      "path": "packages/di-effect-fp/src/di_effect_fp/io.py",
-      "line": 66,
-      "column": 32,
+      "path": "packages/di-effect-governance/src/di_effect_governance/datahub.py",
+      "line": 196,
+      "column": 12,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Exception`"
+      "rule": "unresolved-attribute",
+      "message": "Type `ModuleType` has no attribute `MetadataChangeEventClass`"
     },
     {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 122,
-      "column": 34,
+      "path": "packages/di-effect-observability/src/di_effect_observability/decorators.py",
+      "line": 50,
+      "column": 16,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"id\"]`"
+      "rule": "unresolved-reference",
+      "message": "Name `sync_wrapper` used when not defined"
     },
     {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 125,
-      "column": 40,
+      "path": "packages/di-effect-observability/src/di_effect_observability/decorators.py",
+      "line": 62,
+      "column": 16,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_dataset_context` is incorrect: Expected `Mapping[str, object]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 147,
-      "column": 43,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_select_dataset_fields` is incorrect: Expected `Mapping[str, object]`, found `Top[Mapping[Unknown, object]]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 158,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"from\"]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 159,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"to\"]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 313,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"id\"]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 316,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Invalid subscript assignment with key of type `str` and value of type `Top[Mapping[Unknown, object]]` on object of type `dict[str, Mapping[str, object]]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 327,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"from\"]`"
-    },
-    {
-      "path": "packages/di-effect-governance/src/di_effect_governance/data_map.py",
-      "line": 328,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"to\"]`"
+      "rule": "unresolved-reference",
+      "message": "Name `async_wrapper` used when not defined"
     },
     {
       "path": "packages/di-effect-observability/src/di_effect_observability/metrics.py",
@@ -1818,6 +1058,14 @@
       "severity": "error",
       "rule": "unresolved-import",
       "message": "Cannot resolve imported module `prometheus_client`"
+    },
+    {
+      "path": "packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py",
+      "line": 357,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[tuple[()]]` is not assignable to `ContextVar[tuple[Unknown, ...]]`"
     },
     {
       "path": "packages/di-effect-orchestration/src/di_effect_orchestration/airflow.py",
@@ -1884,36 +1132,12 @@
       "message": "Argument `export_format` does not match any known parameter of bound method `export`"
     },
     {
-      "path": "packages/di-effect-orchestration/src/di_effect_orchestration/xcom.py",
-      "line": 115,
-      "column": 50,
+      "path": "packages/di-effect-perf/src/di_effect_perf/caching/hybrid.py",
+      "line": 15,
+      "column": 6,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"__di_effect_ref__\"]`"
-    },
-    {
-      "path": "packages/di-effect-orchestration/src/di_effect_orchestration/xcom.py",
-      "line": 158,
-      "column": 18,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"__di_effect_ref__\"]`"
-    },
-    {
-      "path": "packages/di-effect-orchestration/src/di_effect_orchestration/xcom.py",
-      "line": 160,
-      "column": 21,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-orchestration/src/di_effect_orchestration/xcom.py",
-      "line": 163,
-      "column": 25,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"format\"]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/caching/kernel.py",
@@ -1921,7 +1145,31 @@
       "column": 31,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `(...) -> Unknown` has no attribute `__qualname__`"
+      "message": "Type `(...) -> Unknown` has no attribute `__qualname__`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
+      "line": 21,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
+      "line": 22,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
+      "line": 23,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `cachetools`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
@@ -1929,7 +1177,7 @@
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Unresolved attribute `cache` on type `(...) -> Any`"
+      "message": "Unresolved attribute `cache` on type `(...) -> Any`."
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
@@ -1937,7 +1185,7 @@
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Unresolved attribute `cache_clear` on type `(...) -> Any`"
+      "message": "Unresolved attribute `cache_clear` on type `(...) -> Any`."
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/caching/memory.py",
@@ -1945,39 +1193,7 @@
       "column": 9,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Unresolved attribute `cache_info` on type `(...) -> Any`"
-    },
-    {
-      "path": "packages/di-effect-perf/src/di_effect_perf/optimization/batch.py",
-      "line": 81,
-      "column": 17,
-      "severity": "error",
-      "rule": "call-top-callable",
-      "message": "Object of type `Top[(...) -> object]` is not safe to call; its signature is not known"
-    },
-    {
-      "path": "packages/di-effect-perf/src/di_effect_perf/optimization/batch.py",
-      "line": 101,
-      "column": 61,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-perf/src/di_effect_perf/optimization/batch.py",
-      "line": 104,
-      "column": 55,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-perf/src/di_effect_perf/optimization/batch.py",
-      "line": 104,
-      "column": 63,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Exception`"
+      "message": "Unresolved attribute `cache_info` on type `(...) -> Any`."
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/guard.py",
@@ -1985,15 +1201,55 @@
       "column": 25,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Unknown, Unknown]` has no attribute `error`"
+      "message": "Type `Result[Unknown, Unknown]` has no attribute `error`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
-      "line": 67,
-      "column": 46,
+      "line": 18,
+      "column": 6,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `__init__` is incorrect: Expected `type[BaseException] | tuple[type[BaseException], ...]`, found `tuple[type, ...]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 19,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 20,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 21,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 22,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 23,
+      "column": 6,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `tenacity`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
@@ -2005,11 +1261,35 @@
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 110,
+      "column": 34,
+      "severity": "error",
+      "rule": "call-non-callable",
+      "message": "Object of type `Effect[Unknown, Unknown, Unknown]` is not callable"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 116,
+      "column": 28,
+      "severity": "error",
+      "rule": "call-non-callable",
+      "message": "Object of type `Effect[Unknown, Unknown, Unknown]` is not callable"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
+      "line": 120,
+      "column": 13,
+      "severity": "error",
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `wraps_async_or_sync` is incorrect: Expected `(...) -> Any`, found `(((...) -> Any) & ~Effect[Unknown, Unknown, Unknown]) | (Effect[Unknown, Unknown, Unknown] & ~Effect[Unknown, Unknown, Unknown])`"
+    },
+    {
+      "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
       "line": 145,
       "column": 36,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Unknown, Unknown]` has no attribute `error`"
+      "message": "Type `Result[Unknown, Unknown]` has no attribute `error`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
@@ -2017,7 +1297,7 @@
       "column": 27,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Unknown, Unknown]` has no attribute `error`"
+      "message": "Type `Result[Unknown, Unknown]` has no attribute `error`"
     },
     {
       "path": "packages/di-effect-perf/src/di_effect_perf/resilience/retry.py",
@@ -2029,27 +1309,11 @@
     },
     {
       "path": "packages/di-effect-stdlib/src/di_effect_stdlib/casting/core.py",
-      "line": 258,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `Result[Exception, T@cast_result]`, found `Result[Exception, int | str | float | list[Any] | dict[Any, Any]]`"
-    },
-    {
-      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/casting/core.py",
       "line": 301,
       "column": 16,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Exception, T@try_cast]` has no attribute `value`"
-    },
-    {
-      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py",
-      "line": 111,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-raise",
-      "message": "Cannot use object of type `object` as an exception cause"
+      "message": "Type `Result[Exception, Unknown]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/base.py",
@@ -2057,15 +1321,7 @@
       "column": 33,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Exception, Any] & ~Top[Failure[Unknown, Unknown]]` has no attribute `value`"
-    },
-    {
-      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py",
-      "line": 474,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_raise_env_cast_error` is incorrect: Expected `Exception`, found `object`"
+      "message": "Type `Result[Exception, Unknown]` has no attribute `value`"
     },
     {
       "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py",
@@ -2073,7 +1329,31 @@
       "column": 12,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `Result[Exception, Any]` has no attribute `value`"
+      "message": "Type `Result[Exception, Unknown]` has no attribute `value`"
+    },
+    {
+      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/env.py",
+      "line": 549,
+      "column": 17,
+      "severity": "error",
+      "rule": "invalid-argument-type",
+      "message": "Argument to function `_raise_env_cast_error` is incorrect: Expected `Exception`, found `BaseException`"
+    },
+    {
+      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/files.py",
+      "line": 151,
+      "column": 12,
+      "severity": "error",
+      "rule": "no-matching-overload",
+      "message": "No overload of function `open` matches arguments"
+    },
+    {
+      "path": "packages/di-effect-stdlib/src/di_effect_stdlib/context.py",
+      "line": 134,
+      "column": 1,
+      "severity": "error",
+      "rule": "invalid-assignment",
+      "message": "Object of type `ContextVar[None]` is not assignable to `ContextVar[dict[str, Any] | None]`"
     },
     {
       "path": "packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py",
@@ -2092,412 +1372,116 @@
       "message": "Cannot resolve imported module `structlog.typing`"
     },
     {
-      "path": "packages/di-effect-stream/src/di_effect_stream/scopes/core.py",
-      "line": 115,
-      "column": 9,
+      "path": "packages/di-effect-test/src/di_effect_test/fixtures.py",
+      "line": 16,
+      "column": 8,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `(Mapping[str, object] & ~AlwaysFalsy) | dict[Unknown, Unknown]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pluggy`"
     },
     {
-      "path": "packages/di-effect-stream/src/di_effect_stream/scopes/core.py",
-      "line": 211,
-      "column": 9,
+      "path": "packages/di-effect-test/src/di_effect_test/fixtures.py",
+      "line": 17,
+      "column": 8,
       "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `Mapping[str, object] | MapBackend[str, object]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `pytest`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/cli/config.py",
-      "line": 35,
-      "column": 23,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Object of type `None` is not assignable to `<class 'ParameterSource'>`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
-      "line": 92,
-      "column": 19,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `__init__` is incorrect: Expected `Iterable[Unknown]`, found `Unknown | None | str | ... omitted 3 union elements`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
-      "line": 97,
-      "column": 19,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `__init__` is incorrect: Expected `Iterable[Unknown]`, found `Unknown | None | str | ... omitted 3 union elements`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
-      "line": 100,
-      "column": 17,
-      "severity": "warning",
-      "rule": "redundant-cast",
-      "message": "Value is already of type `str`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
-      "line": 110,
-      "column": 44,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `detect_newline_type` is incorrect: Expected `str`, found `Unknown | None | str | ... omitted 3 union elements`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py",
-      "line": 217,
-      "column": 5,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Invalid subscript assignment with key of type `str` and value of type `object` on object of type `Top[dict[Unknown, Unknown]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py",
-      "line": 373,
-      "column": 17,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `update` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1047,
-      "column": 57,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_resolve_gate_invalid_servers` is incorrect: Expected `dict[str, object]`, found `Top[dict[Unknown, Unknown]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1297,
-      "column": 14,
-      "severity": "error",
-      "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.session`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1298,
-      "column": 14,
-      "severity": "error",
-      "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.stdio`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1299,
-      "column": 14,
-      "severity": "error",
-      "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.stdio`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1475,
-      "column": 32,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"memory-local\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1585,
-      "column": 30,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"command\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1588,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"url\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1644,
-      "column": 25,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `keys`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-      "line": 1646,
-      "column": 30,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `keys`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py",
-      "line": 146,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Invalid subscript assignment with key of type `str` and value of type `object` on object of type `Top[dict[Unknown, Unknown]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/pkgdata_access.py",
-      "line": 51,
-      "column": 46,
-      "severity": "error",
-      "rule": "too-many-positional-arguments",
-      "message": "Too many positional arguments to bound method `joinpath`: expected 2, got 4"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 37,
-      "column": 13,
-      "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Object of type `None` is not assignable to `<module 'anyio'>`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 40,
+      "line": 33,
       "column": 10,
       "severity": "error",
       "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.session`"
+      "message": "Cannot resolve imported module `click.core`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 41,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime.py",
+      "line": 17,
+      "column": 8,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `click`"
+    },
+    {
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime.py",
+      "line": 18,
+      "column": 8,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `typer`"
+    },
+    {
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/cli/runtime.py",
+      "line": 171,
       "column": 10,
       "severity": "error",
       "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.stdio`"
+      "message": "Cannot resolve imported module `typer.main`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 42,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 36,
       "column": 10,
       "severity": "error",
       "rule": "unresolved-import",
-      "message": "Cannot resolve imported module `mcp.client.stdio`"
+      "message": "Cannot resolve imported module `mdformat`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 148,
-      "column": 12,
-      "severity": "warning",
-      "rule": "redundant-cast",
-      "message": "Value is already of type `list[dict[str, object]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 235,
-      "column": 27,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"args\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 242,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"cwd\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 362,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 75,
       "column": 12,
       "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `list[str]`, found `Top[list[Unknown]] & ~AlwaysFalsy`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat.plugins`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 410,
-      "column": 14,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 76,
+      "column": 10,
       "severity": "error",
-      "rule": "call-non-callable",
-      "message": "Object of type `None` is not callable"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 421,
-      "column": 20,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 77,
+      "column": 10,
       "severity": "error",
-      "rule": "call-non-callable",
-      "message": "Object of type `None` is not callable"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat._conf`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 422,
-      "column": 24,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 78,
+      "column": 10,
       "severity": "error",
-      "rule": "call-non-callable",
-      "message": "Object of type `None` is not callable"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat._conf`"
     },
     {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/smoke.py",
-      "line": 461,
-      "column": 9,
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 79,
+      "column": 10,
       "severity": "error",
-      "rule": "invalid-assignment",
-      "message": "Invalid subscript assignment with key of type `str` and value of type `Top[dict[Unknown, Unknown]]` on object of type `dict[str, dict[str, object]]`"
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat._conf`"
+    },
+    {
+      "path": "packages/di-effect-tooling/src/di_effect_tooling/docs/mdformat.py",
+      "line": 80,
+      "column": 10,
+      "severity": "error",
+      "rule": "unresolved-import",
+      "message": "Cannot resolve imported module `mdformat._util`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 445,
-      "column": 28,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"module\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 446,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"spec\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 447,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"attr\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 457,
+      "line": 491,
       "column": 16,
       "severity": "error",
       "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `tuple[str, ...]`, found `tuple[str, str, object]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 483,
-      "column": 41,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"server\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 484,
-      "column": 39,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"tool\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/spec.py",
-      "line": 485,
-      "column": 30,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"args\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 99,
-      "column": 5,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `run`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 107,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 125,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 153,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 163,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 178,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 202,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 219,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 233,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 247,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 266,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/agents.py",
-      "line": 285,
-      "column": 2,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
+      "message": "Return type does not match returned value: expected `tuple[str, ...]`, found `tuple[(Unknown & str) | str, (Unknown & str) | str, object]`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py",
@@ -2505,7 +1489,7 @@
       "column": 5,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `run`"
+      "message": "Type `object` has no attribute `run`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py",
@@ -2513,7 +1497,7 @@
       "column": 2,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
+      "message": "Type `object` has no attribute `tool`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py",
@@ -2521,23 +1505,15 @@
       "column": 2,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
+      "message": "Type `object` has no attribute `tool`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/shared.py",
-      "line": 92,
+      "line": 94,
       "column": 14,
       "severity": "error",
       "rule": "unresolved-import",
       "message": "Cannot resolve imported module `mcp.server`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/shared.py",
-      "line": 174,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `apply_cli_options` is incorrect: Expected `Context`, found `object`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py",
@@ -2545,7 +1521,7 @@
       "column": 5,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `run`"
+      "message": "Type `object` has no attribute `run`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py",
@@ -2553,7 +1529,7 @@
       "column": 2,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
+      "message": "Type `object` has no attribute `tool`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py",
@@ -2561,7 +1537,7 @@
       "column": 2,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
+      "message": "Type `object` has no attribute `tool`"
     },
     {
       "path": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py",
@@ -2569,359 +1545,7 @@
       "column": 2,
       "severity": "error",
       "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `tool`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_io.py",
-      "line": 65,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `dict[str, object] | None`, found `Top[dict[Unknown, Unknown]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 303,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `dict[str, object]`, found `Top[dict[Unknown, Unknown]]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 381,
-      "column": 34,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 382,
-      "column": 32,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"email\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 630,
-      "column": 47,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_order_optional_items` is incorrect: Expected `Sequence[str]`, found `(Top[list[Unknown]] & ~AlwaysFalsy) | list[Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 677,
-      "column": 36,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 678,
-      "column": 38,
-      "severity": "error",
-      "rule": "no-matching-overload",
-      "message": "No overload of bound method `get` matches arguments"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 699,
-      "column": 40,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"text\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 719,
-      "column": 16,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `get`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 720,
-      "column": 15,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `get`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 788,
-      "column": 45,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_format_dependencies` is incorrect: Expected `Sequence[str]`, found `(Top[list[Unknown]] & ~AlwaysFalsy) | list[Unknown]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 812,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_format_scripts` is incorrect: Expected `Mapping[str, object]`, found `Top[dict[Unknown, Unknown]] & ~AlwaysFalsy`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 837,
-      "column": 41,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to function `_format_optional` is incorrect: Expected `Mapping[str, object]`, found `Top[dict[Unknown, Unknown]] & ~AlwaysFalsy`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/packaging/pyproject_layout.py",
-      "line": 855,
-      "column": 9,
-      "severity": "error",
-      "rule": "unresolved-attribute",
-      "message": "Object of type `object` has no attribute `get`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py",
-      "line": 148,
-      "column": 27,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"prefix\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/doc_registry_policy.py",
-      "line": 149,
-      "column": 25,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"code\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py",
-      "line": 194,
-      "column": 26,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"label\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py",
-      "line": 195,
-      "column": 27,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"module\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py",
-      "line": 196,
-      "column": 34,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"callable\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/pipeline_specs_policy.py",
-      "line": 197,
-      "column": 25,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"mode\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/script_literals_policy.py",
-      "line": 115,
-      "column": 30,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"label\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/repo/script_literals_policy.py",
-      "line": 116,
-      "column": 30,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument to bound method `get` is incorrect: Expected `Never`, found `Literal[\"regex\"]`"
-    },
-    {
-      "path": "packages/di-effect-tooling/src/di_effect_tooling/workflow/steps.py",
-      "line": 247,
-      "column": 12,
-      "severity": "error",
-      "rule": "invalid-return-type",
-      "message": "Return type does not match returned value: expected `tuple[str, tuple[str, ...]]`, found `tuple[str, tuple[object, ...] & ~AlwaysFalsy]`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 117,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 117,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 118,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 129,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 129,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 130,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 153,
-      "column": 20,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 153,
-      "column": 28,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 154,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 154,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 155,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 166,
-      "column": 16,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 166,
-      "column": 24,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/adapters.py",
-      "line": 167,
-      "column": 12,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 50,
-      "column": 24,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 51,
-      "column": 20,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 51,
-      "column": 28,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 57,
-      "column": 24,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `value`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 58,
-      "column": 20,
-      "severity": "error",
-      "rule": "missing-argument",
-      "message": "No argument provided for required parameter `error`"
-    },
-    {
-      "path": "packages/di-effect-validators/src/di_effect_validators/decorators.py",
-      "line": 58,
-      "column": 28,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `ValidationReport`"
-    },
-    {
-      "path": "packages/di-effect-web/src/di_effect_web/scopes.py",
-      "line": 90,
-      "column": 9,
-      "severity": "error",
-      "rule": "invalid-argument-type",
-      "message": "Argument is incorrect: Expected `MapBackend[str, object]`, found `(Mapping[str, object] & ~AlwaysFalsy) | dict[Unknown, Unknown]`"
+      "message": "Type `object` has no attribute `tool`"
     }
   ]
 }

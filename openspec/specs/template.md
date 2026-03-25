@@ -1,4 +1,4 @@
-# Capability Specification
+# <Capability> Specification
 
 ---
 
@@ -10,12 +10,12 @@ Describe the stable behavior this capability owns.
 
 ## Requirements
 
-### Requirement: Requirement Name
+### Requirement: <Name>
 
-The system MUST describe the required behavior.
+The system MUST <behavior>.
 
-#### Scenario: Scenario Name
+#### Scenario: <Name>
 
-- GIVEN a relevant precondition
-- WHEN an actor performs an action
-- THEN the system yields the expected result
+- GIVEN <precondition>
+- WHEN <action>
+- THEN <result>

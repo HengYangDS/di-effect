@@ -17,20 +17,25 @@ artifacts:
     - **What Changes**: Split into **In scope** and **Out of scope** bullets.
 
     - **Capabilities**:
-      - **New Capabilities**: Only when the primary invariant cannot live inside
-        an existing capability. Each bullet MUST use `primary invariant=` and
-        `reason=` metadata.
+      - **New Capabilities**: Only when no existing live capability can own the
+        invariant. Each bullet MUST use `primary invariant=` and `reason=` metadata.
       - **Modified Capabilities**: Only for live requirement changes. Each bullet
-        MUST use `primary invariant=`, `via=<sub-capability>`, and `change=`.
+        MUST name the live capability directly and MUST use `change=` metadata.
+        Optional `facet:<axis>=<value[,value]>` metadata may add dynamic context.
 
     - **Impact**: Affected code/tests, interfaces, migrations, or operational
       risks.
 
     Routing rules:
 
-    - Start from the primary invariant, not the edited package or directory.
-    - Route each live requirement to exactly one parent capability.
+    - Start from the stable invariant, not the edited package or directory.
+    - Route each live requirement to exactly one live capability.
+    - Use tracked boundary distinctions in `.config/tooling/repo/openspec_capability_registry.toml`
+      when neighboring capabilities look similar.
+    - Do not promote a new capability for facet-only variation; create one only when the
+      owner object, primary invariant, or authoritative semantic layer changes.
     - Record secondary impacts in Impact or design.md, not as duplicate owners.
+    - Use optional dynamic facets only as additive context, never as ownership.
 
     Keep it concise and decision-useful. This file is the contract between
     change scope and delta specs.
@@ -61,12 +66,13 @@ artifacts:
 
     - Each requirement MUST use `### Requirement: <name>`.
     - Requirement text MUST use SHALL or MUST.
-    - Each requirement MUST have at least one `#### Scenario:` block.
+    - Each requirement MUST have at least one `#### Scenario:` block unless it is
+      a remove or rename entry.
     - Use GIVEN / WHEN / THEN steps so scenarios stay executable as tests.
 
     Routing rules:
 
-    - Start from the proposal metadata and keep one live owner per requirement.
+    - Keep one live capability owner per requirement.
     - Record cross-capability effects outside the normative requirement body.
 
     These specs are the source material merged into live capability specs at
@@ -98,7 +104,8 @@ artifacts:
     - which official OpenSpec surface is being reused,
     - which repo-local extension still exists and why,
     - why a parallel workflow was rejected,
-    - and the split/merge scorecard when capability boundaries move.
+    - why the selected capability granularity is the simplest stable owner model,
+    - and how boundary distinctions keep neighboring capabilities separable.
 
     Keep the document crisp. It should justify technical choices and rollback
     posture, not narrate implementation line-by-line.

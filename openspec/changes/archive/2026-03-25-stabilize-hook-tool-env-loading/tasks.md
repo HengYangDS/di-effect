@@ -18,10 +18,14 @@
 - [x] 0.2 Confirm the live delta covers the quality proof-lane behavior change.
 - [x] 0.3 Confirm the design reuses the canonical repo env helper rather than new fallback literals.
 
+---
+
 ## Implementation
 
 - [x] 1.1 Add a hook-local bridge for canonical tools env resolution.
 - [x] 1.2 Update `pre-commit` and `pre-push` compose commands and setup hints to pass the resolved env file.
+
+---
 
 ## Validation
 

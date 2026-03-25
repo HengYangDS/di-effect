@@ -4,24 +4,34 @@
 
 <!-- Explain the motivation, constraint, or opportunity. Why does this need to change now? -->
 
+---
+
 ## What Changes
 
 In scope:
+
 - <item>
 
 Out of scope:
+
 - <item>
+
+---
 
 ## Capabilities
 
 ### New Capabilities
-- `<name>`: primary invariant=<new top-level invariant>; reason=<why this cannot stay inside an existing capability>
+
+- `<name>`: primary invariant=<new stable invariant>; reason=<why no existing live capability can own it>
 
 ### Modified Capabilities
-- `<existing-name>`: primary invariant=<changed invariant>; via=<live sub-capability from openspec/specs/<capability>/design.md>; change=<what live requirement is changing>
 
-If one work item spans multiple independent primary invariants, split it into separate
-changes or separately classified change units before implementation.
+- `<existing-name>`: change=<what live behavior changes>; facet:<axis>=<value[,value]>
+
+If one work item spans multiple independent live capability invariants, split it into
+separate changes or separately classified change units before implementation.
+
+---
 
 ## Impact
 

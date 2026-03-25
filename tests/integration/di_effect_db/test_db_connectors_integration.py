@@ -86,7 +86,10 @@ class _StubDuckDbModule:
 
 def test_postgres_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_POSTGRES', 'postgres skipped via DI_EFFECT_IT_SKIP_POSTGRES')
-    dsn = _env_or_default('DI_EFFECT_IT_POSTGRES_DSN', 'postgres://user:password@host:5432/db')
+    dsn = _env_or_default(
+        'DI_EFFECT_IT_POSTGRES_DSN',
+        'postgres://user:password@localhost:5432/db',
+    )
     option = optional('psycopg2-binary', import_path='psycopg2')
     module = _require_real(option, 'psycopg2') if _use_real() else _StubPsycopg2()
     conn = create_postgres_connection(dsn, module=module)
@@ -97,7 +100,7 @@ def test_postgres_connection_integration():
 
 def test_mysql_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_MYSQL', 'mysql skipped via DI_EFFECT_IT_SKIP_MYSQL')
-    host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'host')
+    host = _env_or_default('DI_EFFECT_IT_MYSQL_HOST', 'localhost')
     option = optional('pymysql')
     module = _require_real(option, 'pymysql') if _use_real() else _StubPyMySQL()
     user = _env_or_default('DI_EFFECT_IT_MYSQL_USER', 'user')
@@ -122,7 +125,7 @@ def test_mssql_connection_integration():
     _skip_if('DI_EFFECT_IT_SKIP_MSSQL', 'mssql skipped via DI_EFFECT_IT_SKIP_MSSQL')
     dsn = _env_or_default(
         'DI_EFFECT_IT_MSSQL_DSN',
-        'Driver=SQL Server;Server=host,1433;Database=master;UID=user;PWD=pass',
+        'Driver=SQL Server;Server=localhost,1433;Database=master;UID=user;PWD=pass',
     )
     option = optional('pyodbc')
     module = _require_real(option, 'pyodbc') if _use_real() else _StubPyOdbc()
@@ -134,7 +137,7 @@ def test_mssql_connection_integration():
 
 def test_redis_client_integration():
     _skip_if('DI_EFFECT_IT_SKIP_REDIS', 'redis skipped via DI_EFFECT_IT_SKIP_REDIS')
-    url = _env_or_default('DI_EFFECT_IT_REDIS_URL', 'redis://host:6379/0')
+    url = _env_or_default('DI_EFFECT_IT_REDIS_URL', 'redis://localhost:6379/0')
     option = optional('redis')
     module = _require_real(option, 'redis') if _use_real() else _StubRedisModule()
     client = create_redis_client(url=url, module=module)
@@ -145,7 +148,7 @@ def test_redis_client_integration():
 
 def test_dolphindb_session_integration():
     _skip_if('DI_EFFECT_IT_SKIP_DOLPHINDB', 'dolphindb skipped via DI_EFFECT_IT_SKIP_DOLPHINDB')
-    url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'host:8848')
+    url = _env_or_default('DI_EFFECT_IT_DOLPHINDB_URL', 'localhost:8848')
     option = optional('dolphindb')
     module = _require_real(option, 'dolphindb') if _use_real() else _StubDolphinDbModule()
     user = _env_or_default('DI_EFFECT_IT_DOLPHINDB_USER', 'user')

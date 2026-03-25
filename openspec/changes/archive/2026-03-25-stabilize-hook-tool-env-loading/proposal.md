@@ -13,25 +13,35 @@ The repository already has a canonical env-resolution contract in
 entrypoints so commit and push flows stay deterministic without introducing a second
 default source.
 
+---
+
 ## What Changes
 
 In scope:
+
 - Route Docker-backed git hook startup through the canonical tools env resolver with the existing `.env.tools.local` to `.env.tools.example` fallback chain.
 - Update hook compose invocations and setup hints to use the resolved env file consistently for `ps`, `up`, and `exec`.
 - Add a live quality requirement covering canonical env resolution for Docker-backed hook lanes.
 
 Out of scope:
+
 - Changing autonomy compose service topology or tracked env keys.
 - Replacing Docker-backed gates with host-mode execution.
 - Redesigning general tool launcher behavior outside git hooks.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `quality`: primary invariant=git hook proof lanes must stay runnable through canonical repository env resolution; via=proof-lane-execution; change=require Docker-backed hook gates to resolve the canonical tools env file before compose startup.
+
+---
 
 ## Impact
 

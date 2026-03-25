@@ -15,31 +15,30 @@ context: |
   OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;
     active changes sit at openspec/changes/<slug>/; archive history sits at
     openspec/changes/archive/<date-slug>/.
-  Taxonomy policy: route each requirement by primary invariant to one
-    sub-capability first, then to one parent capability. Live capability
-    design.md files are the repo-local routing registry and modified
-    proposal `via=` labels must resolve there.
+  Taxonomy policy: route each requirement to exactly one live capability.
+    Optional `facet:<axis>=<value>` metadata may add dynamic context on proposal
+    capability bullets, but facets never change ownership.
   Default schema: di-effect-spec-driven under openspec/schemas/; it keeps
-    official spec-driven semantics while adding repo-local routing and tasks
-    status conventions.
+    official spec-driven semantics while adding repo-local task status,
+    direct-capability routing, and validation conventions.
 
 rules:
   proposal:
   - Lead with intent and scope before technical detail.
-  - Identify affected capability specs under openspec/specs/.
-  - "Use structured capability metadata: `primary invariant=<...>` for every capability bullet, plus `via=<sub-capability>` for modified capabilities."
-  - "For modified capabilities, `via=` must match the live sub-capability registry in openspec/specs/<capability>/design.md."
-  - "If the work spans multiple independent primary invariants, split it into separate changes or separately classified change units before implementation."
+  - Identify affected live capability specs under openspec/specs/.
+  - "For new capabilities, require `primary invariant=` and `reason=` metadata."
+  - "For modified capabilities, require direct live capability names plus `change=` metadata."
+  - "Optional `facet:<axis>=<value[,value]>` metadata may add dynamic context but must not replace ownership."
   - Include out-of-scope lines to prevent creep.
   specs:
-  - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).
-  - One capability spec per bounded behavioral surface.
-  - Route each requirement to exactly one parent capability; record secondary impacts outside the normative requirement.
+  - Use Requirements/Scenarios format (MUST/SHALL + GIVEN/WHEN/THEN).
+  - One capability spec per stable behavioral surface.
+  - Route each requirement to exactly one capability; record secondary impacts outside the normative requirement.
   - Delta specs must use ADDED/MODIFIED/REMOVED/RENAMED sections when applicable.
   design:
-  - Required for cross-package, cross-control-plane, or runtime-contract changes.
+  - Required for cross-package, cross-control-plane, or capability-topology changes.
   - Reference existing architecture patterns before introducing new ones.
-  - For taxonomy or workflow changes, include the official-vs-local boundary and split scorecard.
+  - For taxonomy or workflow changes, include the official-vs-local boundary and why the chosen capability granularity is minimal and stable.
   - Include rollback strategy for risky changes.
   tasks:
   - Use checkbox format for trackable implementation steps.

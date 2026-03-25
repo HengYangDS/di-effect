@@ -9,7 +9,7 @@ This script validates all markdown links in docs/ to ensure:
 Usage:
     python scripts/lint/check_doc_links.py
     python scripts/lint/check_doc_links.py --jobs 8
-    python scripts/lint/check_doc_links.py --changed-only --base origin/main --head HEAD
+    python scripts/lint/check_doc_links.py --changed-only --base <diff-base> --head HEAD
 """
 
 # ============================================================================

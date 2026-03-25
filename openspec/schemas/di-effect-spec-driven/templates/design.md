@@ -4,13 +4,19 @@
 
 <!-- Background, current state, and constraints. -->
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - <item>
 
 **Non-Goals:**
+
 - <item>
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -21,17 +27,25 @@
 - Rejected parallel workflow:
   - <what was rejected and why>
 
+---
+
 ## Decisions
 
 - <decision>: <rationale>
+
+---
 
 ## Risks / Trade-offs
 
 - <risk>: <mitigation>
 
+---
+
 ## Migration Plan
 
 - <step>
+
+---
 
 ## Open Questions
 
