@@ -25,12 +25,12 @@ validation, gate execution, or evidence thresholds.
 
 ## Sub-capability Registry
 
-| Sub-capability         | Owns when...                                                                                                          | Hand off when...                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `proof-baseline`       | the requirement defines mandatory test, lint, build, or coverage baselines                                            | the question is about what the workflow means rather than how it is proved (`governance`) |
-| `proof-lane-execution` | the requirement governs fast paths, batching, hook execution mode, Docker gate startup env resolution, or lane safety | the question is about static import or package boundaries (`architecture`)                |
-| `openspec-validation`  | the requirement validates repo-local completeness, delta parsing, archive hygiene, boundary-doc structure, or live taxonomy consistency | the question is about official lifecycle semantics or taxonomy ownership (`governance`)   |
-| `evidence-thresholds`  | the requirement sets thresholds, completeness bars, or evidence visibility expectations                               | the question is about runtime readiness or coordination behavior (`agentic`)              |
+| Sub-capability         | Owns when...                                                                                                          | Hand off when...                                                                          | Historical Aliases     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------- |
+| `proof-baseline`       | the requirement defines mandatory test, lint, build, or coverage baselines                                            | the question is about what the workflow means rather than how it is proved (`governance`) | -                      |
+| `proof-lane-execution` | the requirement governs fast paths, batching, hook execution mode, Docker gate startup env resolution, or lane safety | the question is about static import or package boundaries (`architecture`)                | -                      |
+| `openspec-validation`  | the requirement validates repo-local completeness, delta parsing, archive hygiene, boundary-doc structure, or live taxonomy consistency | the question is about official lifecycle semantics or taxonomy ownership (`governance`)   | `workflow-validation` |
+| `evidence-thresholds`  | the requirement sets thresholds, completeness bars, or evidence visibility expectations                               | the question is about runtime readiness or coordination behavior (`agentic`)              | -                      |
 
 ---
 

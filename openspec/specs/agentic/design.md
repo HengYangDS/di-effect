@@ -26,13 +26,13 @@ MCP bridge behavior, runtime readiness, or schedule-maintenance semantics.
 
 ## Sub-capability Registry
 
-| Sub-capability               | Owns when...                                                                                                | Hand off when...                                                                                             |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `control-plane-coordination` | the requirement governs master-provider rules, claims, or multi-agent coordination state                    | the question is about source-of-truth workflow policy (`governance`)                                         |
-| `provider-boundaries`        | the requirement constrains provider adapter contracts or leakage across the control-plane port              | the question is about static dependency structure (`architecture`)                                           |
-| `mcp-bridge-contracts`       | the requirement governs thin bridge behavior, CLI delegation, or agent-facing tool execution                | the question is about official OpenSpec surface ownership rather than runtime bridge behavior (`governance`) |
-| `runtime-readiness`          | the requirement defines runtime doctor behavior, Docker-first assumptions, or readiness thresholds          | the question is about proof thresholds or CI evidence (`quality`)                                            |
-| `schedule-maintenance`       | the requirement governs Temporal schedule semantics, catchup behavior, or maintenance operations at runtime | the question is about static loading patterns rather than runtime semantics (`architecture`)                 |
+| Sub-capability               | Owns when...                                                                                                | Hand off when...                                                                                             | Historical Aliases |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `control-plane-coordination` | the requirement governs master-provider rules, claims, or multi-agent coordination state                    | the question is about source-of-truth workflow policy (`governance`)                                         | -                  |
+| `provider-boundaries`        | the requirement constrains provider adapter contracts or leakage across the control-plane port              | the question is about static dependency structure (`architecture`)                                           | -                  |
+| `mcp-bridge-contracts`       | the requirement governs thin bridge behavior, CLI delegation, or agent-facing tool execution                | the question is about official OpenSpec surface ownership rather than runtime bridge behavior (`governance`) | `workflow-skills`  |
+| `runtime-readiness`          | the requirement defines runtime doctor behavior, Docker-first assumptions, or readiness thresholds          | the question is about proof thresholds or CI evidence (`quality`)                                            | -                  |
+| `schedule-maintenance`       | the requirement governs Temporal schedule semantics, catchup behavior, or maintenance operations at runtime | the question is about static loading patterns rather than runtime semantics (`architecture`)                 | -                  |
 
 ---
 

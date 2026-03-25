@@ -29,6 +29,32 @@ def _patch_common(monkeypatch, tmp_path, captured, changed_files):
     monkeypatch.setattr(module, 'emit_line', captured.append)
 
 
+def _write_live_capability(
+    tmp_path: Path,
+    *,
+    capability: str,
+    subcapability: str,
+    alias_cell: str = '-',
+) -> None:
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'spec.md',
+        '# Spec\n\n## Purpose\nx\n\n## Requirements\n\n'
+        '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n',
+    )
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'design.md',
+        '# Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... | Historical Aliases |\n'
+        '| --- | --- | --- | --- |\n'
+        '| `{0}` | x | y | {1} |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n'.format(
+            subcapability,
+            alias_cell,
+        ),
+    )
+
+
 # ============================================================================
 # Tests — capability spec validation
 # ============================================================================
@@ -149,6 +175,54 @@ def test_layout_issue_rejects_changes_active_subdir():
     issue = module._layout_issue('openspec/changes/active/demo/proposal.md')  # noqa: SLF001
     assert issue is not None
     assert 'invalid change location' in issue
+
+
+def test_live_boundary_doc_issues_rejects_historical_alias_collision_with_live_canonical(
+    tmp_path,
+):
+    _write_live_capability(
+        tmp_path,
+        capability='governance',
+        subcapability='taxonomy-governance',
+    )
+    _write_live_capability(
+        tmp_path,
+        capability='quality',
+        subcapability='openspec-validation',
+        alias_cell='`taxonomy-governance`',
+    )
+
+    issues = module._live_boundary_doc_issues(tmp_path)  # noqa: SLF001
+
+    assert any(
+        'historical alias `taxonomy-governance` collides with live canonical sub-capability '
+        'owned by `governance`' in issue
+        for issue in issues
+    )
+
+
+def test_live_boundary_doc_issues_rejects_historical_alias_declared_by_multiple_routes(
+    tmp_path,
+):
+    _write_live_capability(
+        tmp_path,
+        capability='governance',
+        subcapability='taxonomy-governance',
+        alias_cell='`legacy-route`',
+    )
+    _write_live_capability(
+        tmp_path,
+        capability='quality',
+        subcapability='openspec-validation',
+        alias_cell='`legacy-route`',
+    )
+
+    issues = module._live_boundary_doc_issues(tmp_path)  # noqa: SLF001
+
+    assert any(
+        'historical alias `legacy-route` is declared by multiple canonical routes' in issue
+        for issue in issues
+    )
 
 
 # ============================================================================

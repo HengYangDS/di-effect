@@ -295,6 +295,22 @@ coverage, hotspots, and no-history gaps without redefining taxonomy truth.
 - AND missing historical usage MUST be represented as signal absence rather than fabricated
   ownership
 
+#### Scenario: Historical aliases normalize archived route history
+- GIVEN a live boundary doc publishes historical aliases for one canonical sub-capability
+- WHEN an archived proposal uses one of those historical alias labels
+- THEN routing-signal generation MUST normalize that archived entry to the canonical live
+  sub-capability
+- AND the report MUST preserve that alias normalization as derived evidence rather than as
+  a second truth surface
+
+#### Scenario: Routing signal evidence distinguishes coverage gaps
+- GIVEN archived or active proposal history is incomplete
+- WHEN routing-signal evidence is generated
+- THEN entries with no `via=` metadata MUST be reported separately from unresolved alias
+  labels
+- AND maintainers MUST be able to distinguish pre-routing history gaps from true unused
+  live sub-capabilities
+
 #### Scenario: Routing signal evidence is published through canonical artifact surfaces
 - GIVEN repo-local policy or probe flows publish OpenSpec evidence
 - WHEN they include routing-signal output
@@ -303,4 +319,3 @@ coverage, hotspots, and no-history gaps without redefining taxonomy truth.
 - AND the artifact MUST distinguish live registry coverage from historical proposal usage
 - AND low or zero historical counts MUST remain advisory evidence rather than an automatic
   validation failure
-

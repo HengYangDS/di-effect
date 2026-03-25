@@ -57,6 +57,12 @@ Use this only as a thin composition layer: it runs official `openspec archive` f
 reuses the existing archive cleanup routines so archived `tasks.md` state and archive paths stay
 canonical.
 
+Routing-signal generation is interpretation-only. Live `openspec/specs/<capability>/design.md`
+boundary docs may publish optional historical aliases to normalize archived route history, but
+those aliases remain archived-only advisory metadata. Do not create a second remapping registry,
+do not rewrite archived proposals to current labels, and keep entries with no `via=` metadata
+visible as explicit coverage gaps.
+
 Run focused unit tests when validator behavior changes:
 
 ```bash

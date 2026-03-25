@@ -13,6 +13,7 @@ from typing import Optional
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_taxonomy import extract_subcapability_aliases
 from di_effect_tooling.repo.openspec_taxonomy import extract_subcapability_registry
 from di_effect_tooling.repo.openspec_taxonomy import live_capability_dirs
 from di_effect_tooling.repo.openspec_taxonomy import missing_boundary_sections
@@ -122,6 +123,8 @@ def _live_boundary_doc_issues(root: Path) -> List[str]:
     """Validate all live boundary docs and global sub-capability uniqueness."""
     issues: List[str] = []
     owners = {}
+    alias_owners = {}
+    boundary_rows = []
 
     for capability_dir in live_capability_dirs(root):
         capability = capability_dir.name
@@ -133,7 +136,17 @@ def _live_boundary_doc_issues(root: Path) -> List[str]:
 
         text = design_path.read_text(encoding='utf-8')
         issues.extend(_validate_boundary_doc(rel, text))
-        for subcapability in extract_subcapability_registry(text):
+        boundary_rows.append(
+            (
+                capability,
+                rel,
+                extract_subcapability_registry(text),
+                extract_subcapability_aliases(text),
+            )
+        )
+
+    for capability, _rel, subcapabilities, _aliases in boundary_rows:
+        for subcapability in subcapabilities:
             previous = owners.get(subcapability)
             if previous is None:
                 owners[subcapability] = capability
@@ -144,6 +157,41 @@ def _live_boundary_doc_issues(root: Path) -> List[str]:
                 'live sub-capability `{0}` is declared by multiple capabilities: '
                 '`{1}` and `{2}`.'.format(subcapability, previous, capability)
             )
+
+    for capability, rel, _subcapabilities, aliases in boundary_rows:
+        for canonical, alias_values in aliases.items():
+            for alias in alias_values:
+                if alias == canonical:
+                    issues.append(
+                        '{0}: historical alias `{1}` must not duplicate its canonical '
+                        'sub-capability label.'.format(rel, alias)
+                    )
+                    continue
+                canonical_owner = owners.get(alias)
+                if canonical_owner is not None:
+                    issues.append(
+                        '{0}: historical alias `{1}` collides with live canonical '
+                        'sub-capability owned by `{2}`.'.format(rel, alias, canonical_owner)
+                    )
+                    continue
+                previous_alias_owner = alias_owners.get(alias)
+                current_alias_owner = (capability, canonical)
+                if previous_alias_owner is None:
+                    alias_owners[alias] = current_alias_owner
+                    continue
+                if previous_alias_owner == current_alias_owner:
+                    continue
+                issues.append(
+                    '{0}: historical alias `{1}` is declared by multiple canonical '
+                    'routes: `{2}/{3}` and `{4}/{5}`.'.format(
+                        rel,
+                        alias,
+                        previous_alias_owner[0],
+                        previous_alias_owner[1],
+                        capability,
+                        canonical,
+                    )
+                )
     return issues
 
 

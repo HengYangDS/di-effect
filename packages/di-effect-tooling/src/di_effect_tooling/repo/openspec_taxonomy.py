@@ -30,11 +30,13 @@ __all__ = [
     'OPENSPEC_TAXONOMY_README_PATH',
     'CapabilityOverview',
     'extract_boundary_section_text',
+    'extract_subcapability_aliases',
     'extract_generated_taxonomy_overview',
     'extract_subcapability_registry',
     'live_capability_dirs',
     'missing_boundary_sections',
     'read_live_capability_overview',
+    'read_live_subcapability_aliases',
     'read_live_capability_taxonomy',
     'render_live_taxonomy_overview',
     'replace_generated_taxonomy_overview',
@@ -110,18 +112,35 @@ def extract_subcapability_registry(text: str) -> Tuple[str, ...]:
     Returns:
         Tuple[str, ...]: Ordered unique sub-capability names.
     """
-    match = _SUBCAPABILITY_SECTION_RE.search(text)
-    if match is None:
-        return ()
     ordered: List[str] = []
     seen = set()
-    for row in _SUBCAPABILITY_ROW_RE.finditer(match.group('body')):
-        name = row.group('name').strip()
+    for row in _subcapability_registry_rows(text):
+        name = row[0]
         if name in seen:
             continue
         seen.add(name)
         ordered.append(name)
     return tuple(ordered)
+
+
+def extract_subcapability_aliases(text: str) -> Dict[str, Tuple[str, ...]]:
+    """Return historical alias metadata keyed by canonical sub-capability."""
+    header, rows = _subcapability_registry_table(text)
+    if not header or not rows:
+        return {}
+    try:
+        alias_index = header.index('historical aliases')
+    except ValueError:
+        return {}
+    aliases: Dict[str, Tuple[str, ...]] = {}
+    for row in rows:
+        if alias_index >= len(row):
+            continue
+        canonical = row[0]
+        values = _alias_tokens(row[alias_index])
+        if values:
+            aliases[canonical] = values
+    return aliases
 
 
 def extract_boundary_section_text(text: str, section_name: str) -> str:
@@ -173,6 +192,18 @@ def read_live_capability_taxonomy(root: Path) -> Dict[str, Tuple[str, ...]]:
         text = read_text(design_path, encoding='utf-8-sig', errors='replace')
         taxonomy[capability_dir.name] = extract_subcapability_registry(text)
     return taxonomy
+
+
+def read_live_subcapability_aliases(root: Path) -> Dict[str, Dict[str, Tuple[str, ...]]]:
+    """Read live historical alias metadata keyed by capability then canonical label."""
+    aliases: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+    for capability_dir in live_capability_dirs(root):
+        design_path = capability_dir / 'design.md'
+        if not design_path.is_file():
+            continue
+        text = read_text(design_path, encoding='utf-8-sig', errors='replace')
+        aliases[capability_dir.name] = extract_subcapability_aliases(text)
+    return aliases
 
 
 def read_live_capability_overview(root: Path) -> Tuple[CapabilityOverview, ...]:
@@ -279,3 +310,71 @@ def _normalize_section_body(text: str) -> str:
 def _escape_table_cell(text: str) -> str:
     """Escape markdown table cell content."""
     return str(text).replace('|', r'\|').replace('\n', ' ')
+
+
+def _subcapability_registry_rows(text: str) -> Tuple[Tuple[str, ...], ...]:
+    """Return canonical sub-capability rows from the registry table."""
+    _header, rows = _subcapability_registry_table(text)
+    return tuple(tuple(row) for row in rows)
+
+
+def _subcapability_registry_table(text: str) -> Tuple[List[str], List[Tuple[str, ...]]]:
+    """Parse the registry table into normalized header and row cells."""
+    match = _SUBCAPABILITY_SECTION_RE.search(text)
+    if match is None:
+        return [], []
+    header: List[str] = []
+    rows: List[Tuple[str, ...]] = []
+    for raw_line in match.group('body').splitlines():
+        line = raw_line.strip()
+        if not line.startswith('|') or line.count('|') < 2:
+            continue
+        cells = [_strip_registry_cell(cell) for cell in line.strip('|').split('|')]
+        if not any(cells):
+            continue
+        if not header:
+            header = [cell.lower() for cell in cells]
+            continue
+        if _is_registry_delimiter_row(cells):
+            continue
+        canonical = cells[0]
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', canonical):
+            continue
+        rows.append(tuple(cells))
+    return header, rows
+
+
+def _strip_registry_cell(text: str) -> str:
+    """Normalize one registry table cell for parser use."""
+    value = str(text or '').strip()
+    if value.startswith('`') and value.endswith('`') and len(value) >= 2:
+        value = value[1:-1].strip()
+    return value
+
+
+def _is_registry_delimiter_row(cells: List[str]) -> bool:
+    """Return whether cells represent the markdown delimiter row."""
+    if not cells:
+        return False
+    for cell in cells:
+        compact = str(cell or '').replace(':', '').replace('-', '').strip()
+        if compact:
+            return False
+    return True
+
+
+def _alias_tokens(text: str) -> Tuple[str, ...]:
+    """Return normalized alias labels from one alias cell."""
+    value = str(text or '').strip()
+    if not value or value.lower() in {'-', 'none', 'n/a'}:
+        return ()
+    ordered: List[str] = []
+    seen = set()
+    for token in [item.strip().strip('`') for item in value.split(',')]:
+        if not token or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', token):
+            continue
+        if token in seen:
+            continue
+        seen.add(token)
+        ordered.append(token)
+    return tuple(ordered)

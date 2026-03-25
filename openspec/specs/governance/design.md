@@ -29,13 +29,13 @@ document lifecycle.
 
 ## Sub-capability Registry
 
-| Sub-capability           | Owns when...                                                                                       | Hand off when...                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `change-lifecycle`       | the requirement governs proposal, tasks, active vs archive state, or change progression            | the question is about how a gate runs or is proved (`quality`)                     |
-| `taxonomy-governance`    | the requirement defines capability ownership, live sub-capability registries, split or merge rules, or change splitting by primary invariant | the question is really about package or dependency boundaries (`architecture`)     |
-| `official-surface-reuse` | the requirement decides whether official OpenSpec CLI or generated bridges remain primary          | the question is about runtime bridge behavior or provider coordination (`agentic`) |
-| `defaults-governance`    | the requirement defines tracked default source-of-truth order or override policy                   | the question is about loader implementation or import mechanics (`architecture`)   |
-| `document-lifecycle`     | the requirement governs document status, freshness, review cadence, or lifecycle policy            | the question is about how the freshness or lint gate executes (`quality`)          |
+| Sub-capability           | Owns when...                                                                                       | Hand off when...                                                                   | Historical Aliases     |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------- |
+| `change-lifecycle`       | the requirement governs proposal, tasks, active vs archive state, or change progression            | the question is about how a gate runs or is proved (`quality`)                     | -                      |
+| `taxonomy-governance`    | the requirement defines capability ownership, live sub-capability registries, split or merge rules, or change splitting by primary invariant | the question is really about package or dependency boundaries (`architecture`)     | -                      |
+| `official-surface-reuse` | the requirement decides whether official OpenSpec CLI or generated bridges remain primary          | the question is about runtime bridge behavior or provider coordination (`agentic`) | `spec-driven-process` |
+| `defaults-governance`    | the requirement defines tracked default source-of-truth order or override policy                   | the question is about loader implementation or import mechanics (`architecture`)   | -                      |
+| `document-lifecycle`     | the requirement governs document status, freshness, review cadence, or lifecycle policy            | the question is about how the freshness or lint gate executes (`quality`)          | -                      |
 
 ---
 

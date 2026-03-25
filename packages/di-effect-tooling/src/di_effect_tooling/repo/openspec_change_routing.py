@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.openspec_taxonomy import read_live_subcapability_aliases
 from di_effect_tooling.repo.openspec_taxonomy import read_live_capability_taxonomy
 
 # ============================================================================
@@ -102,6 +103,7 @@ class RoutingSignal:
     active_count: int
     archived_count: int
     total_count: int
+    alias_normalized_count: int
     last_seen_change: Optional[str]
     last_seen_state: Optional[str]
     last_seen_proposal_path: Optional[str]
@@ -213,11 +215,17 @@ def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
 def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
     """Build advisory routing signals from the live taxonomy and proposal history."""
     live_taxonomy = read_live_capability_taxonomy(root)
+    live_aliases = read_live_subcapability_aliases(root)
     live_owner_by_subcap = {
         subcapability: capability
         for capability, subcapabilities in live_taxonomy.items()
         for subcapability in subcapabilities
     }
+    alias_to_target: Dict[str, Tuple[str, str]] = {}
+    for capability, per_capability in live_aliases.items():
+        for canonical, aliases in per_capability.items():
+            for alias in aliases:
+                alias_to_target[alias] = (capability, canonical)
     signal_rows: Dict[str, Dict[str, object]] = {}
     for capability, subcapabilities in live_taxonomy.items():
         for subcapability in subcapabilities:
@@ -227,6 +235,7 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
                 'active_count': 0,
                 'archived_count': 0,
                 'total_count': 0,
+                'alias_normalized_count': 0,
                 'last_seen_change': None,
                 'last_seen_state': None,
                 'last_seen_proposal_path': None,
@@ -234,13 +243,31 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
 
     routing_entries = read_change_routing_entries(root)
     unresolved_routes: List[Dict[str, object]] = []
+    missing_via_entries: List[Dict[str, object]] = []
     entries_without_via = 0
+    alias_normalized_entries = 0
 
     for entry in routing_entries:
         if not entry.via:
             entries_without_via += 1
+            missing_via_entries.append(
+                {
+                    'change_name': entry.change_name,
+                    'state': entry.state,
+                    'capability': entry.capability,
+                    'primary_invariant': entry.primary_invariant,
+                    'proposal_path': entry.proposal_path,
+                }
+            )
             continue
         live_capability = live_owner_by_subcap.get(entry.via)
+        normalized_alias = False
+        canonical_subcapability = entry.via
+        if live_capability is None and entry.state == ARCHIVED_CHANGE_STATE:
+            alias_target = alias_to_target.get(entry.via)
+            if alias_target is not None:
+                live_capability, canonical_subcapability = alias_target
+                normalized_alias = True
         if live_capability is None:
             unresolved_routes.append(
                 {
@@ -256,20 +283,24 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
         if live_capability != entry.capability:
             unresolved_routes.append(
                 {
-                    'category': 'mismatched_live_owner',
+                    'category': 'mismatched_alias_owner' if normalized_alias else 'mismatched_live_owner',
                     'change_name': entry.change_name,
                     'state': entry.state,
                     'capability': entry.capability,
                     'via': entry.via,
                     'current_live_capability': live_capability,
+                    'canonical_subcapability': canonical_subcapability,
                     'proposal_path': entry.proposal_path,
                 }
             )
             continue
-        row = signal_rows[entry.via]
+        row = signal_rows[canonical_subcapability]
         state_key = '{0}_count'.format(entry.state)
         row[state_key] = int(row[state_key]) + 1
         row['total_count'] = int(row['total_count']) + 1
+        if normalized_alias:
+            row['alias_normalized_count'] = int(row['alias_normalized_count']) + 1
+            alias_normalized_entries += 1
         if _is_later_entry(entry, row):
             row['last_seen_change'] = entry.change_name
             row['last_seen_state'] = entry.state
@@ -282,6 +313,7 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
             active_count=int(row['active_count']),
             archived_count=int(row['archived_count']),
             total_count=int(row['total_count']),
+            alias_normalized_count=int(row['alias_normalized_count']),
             last_seen_change=_optional_text(row['last_seen_change']),
             last_seen_state=_optional_text(row['last_seen_state']),
             last_seen_proposal_path=_optional_text(row['last_seen_proposal_path']),
@@ -302,6 +334,7 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
             'proposal_entries_scanned': len(routing_entries),
             'entries_without_via': entries_without_via,
             'resolved_entries': sum(signal.total_count for signal in signals),
+            'alias_normalized_entries': alias_normalized_entries,
             'unresolved_routes': len(unresolved_routes),
             'used_live_subcapabilities': used_live_subcapabilities,
             'unused_live_subcapabilities': len(signal_rows) - used_live_subcapabilities,
@@ -313,6 +346,7 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
                 'active_count': signal.active_count,
                 'archived_count': signal.archived_count,
                 'total_count': signal.total_count,
+                'alias_normalized_count': signal.alias_normalized_count,
                 'last_seen_change': signal.last_seen_change,
                 'last_seen_state': signal.last_seen_state,
                 'last_seen_proposal_path': signal.last_seen_proposal_path,
@@ -322,7 +356,8 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
         'history_gaps': {
             'live_subcapabilities_without_history': [
                 signal.subcapability for signal in signals if signal.total_count == 0
-            ]
+            ],
+            'entries_without_via': missing_via_entries,
         },
         'unresolved_routes': unresolved_routes,
     }
@@ -343,6 +378,9 @@ def render_routing_signal_markdown(snapshot: Dict[str, object]) -> str:
         '- Archived changes scanned: {0}'.format(int(_dict_int(summary, 'archived_changes_scanned'))),
         '- Proposal entries scanned: {0}'.format(int(_dict_int(summary, 'proposal_entries_scanned'))),
         '- Resolved entries: {0}'.format(int(_dict_int(summary, 'resolved_entries'))),
+        '- Alias-normalized entries: {0}'.format(
+            int(_dict_int(summary, 'alias_normalized_entries'))
+        ),
         '- Entries without `via=`: {0}'.format(int(_dict_int(summary, 'entries_without_via'))),
         '- Unresolved routes: {0}'.format(int(_dict_int(summary, 'unresolved_routes'))),
         '- Live sub-capabilities without history: {0}'.format(
@@ -351,8 +389,8 @@ def render_routing_signal_markdown(snapshot: Dict[str, object]) -> str:
         '',
         '## Live Coverage',
         '',
-        '| Capability | Sub-capability | Active | Archived | Total | Last Seen |',
-        '| --- | --- | --- | --- | --- | --- |',
+        '| Capability | Sub-capability | Active | Archived | Total | Alias-Normalized | Last Seen |',
+        '| --- | --- | --- | --- | --- | --- | --- |',
     ]
     if isinstance(signals, list):
         for item in signals:
@@ -365,22 +403,39 @@ def render_routing_signal_markdown(snapshot: Dict[str, object]) -> str:
             else:
                 last_seen = 'none'
             lines.append(
-                '| `{0}` | `{1}` | {2} | {3} | {4} | {5} |'.format(
+                '| `{0}` | `{1}` | {2} | {3} | {4} | {5} | {6} |'.format(
                     str(item.get('capability') or ''),
                     str(item.get('subcapability') or ''),
                     int(_dict_int(item, 'active_count')),
                     int(_dict_int(item, 'archived_count')),
                     int(_dict_int(item, 'total_count')),
+                    int(_dict_int(item, 'alias_normalized_count')),
                     last_seen,
                 )
             )
     missing = []
+    missing_entries = []
     if isinstance(gaps, dict):
         missing = [str(item) for item in gaps.get('live_subcapabilities_without_history', [])]
+        missing_entries = gaps.get('entries_without_via', [])
     lines.extend(['', '## No-History Live Sub-capabilities', ''])
     if missing:
         for item in missing:
             lines.append('- `{0}`'.format(item))
+    else:
+        lines.append('- None.')
+    lines.extend(['', '## Pre-routing Metadata Gaps', ''])
+    if isinstance(missing_entries, list) and missing_entries:
+        for item in missing_entries:
+            if not isinstance(item, dict):
+                continue
+            lines.append(
+                '- `{0}` in `{1}` ({2}) has no `via=` metadata.'.format(
+                    str(item.get('capability') or ''),
+                    str(item.get('change_name') or ''),
+                    str(item.get('state') or ''),
+                )
+            )
     else:
         lines.append('- None.')
     lines.extend(['', '## Unresolved Routes', ''])

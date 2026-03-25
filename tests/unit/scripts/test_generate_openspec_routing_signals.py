@@ -34,18 +34,19 @@ def _write_live_capability(tmp_path: Path) -> None:
         '## Primary Invariant\nx\n\n'
         '## Routing Question\nx\n\n'
         '## Sub-capability Registry\n\n'
-        '| Sub-capability | Owns when... | Hand off when... |\n'
-        '| --- | --- | --- |\n'
-        '| `proof-baseline` | x | y |\n\n'
+        '| Sub-capability | Owns when... | Hand off when... | Historical Aliases |\n'
+        '| --- | --- | --- | --- |\n'
+        '| `openspec-validation` | x | y | `workflow-validation` |\n'
+        '| `proof-baseline` | x | y | - |\n\n'
         '## Excludes\nx\n\n'
         '## Promotion Guidance\nx\n\n'
         '## Merge Guidance\nx\n',
     )
 
 
-def _write_proposal(tmp_path: Path) -> None:
+def _write_proposals(tmp_path: Path) -> None:
     _write(
-        tmp_path / 'openspec' / 'changes' / 'demo-active' / 'proposal.md',
+        tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
         '\n'.join(
             [
                 '# Proposal: Demo Change',
@@ -64,7 +65,36 @@ def _write_proposal(tmp_path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof; via=proof-baseline; change=demo',
+                '- `quality`: primary invariant=demo validation; via=workflow-validation; change=demo',
+                '',
+                '## Impact',
+                '',
+                'Demo.',
+                '',
+            ]
+        ),
+    )
+    _write(
+        tmp_path / 'openspec' / 'changes' / 'demo-metadata-gap' / 'proposal.md',
+        '\n'.join(
+            [
+                '# Proposal: Demo Change',
+                '',
+                '## Why',
+                '',
+                'Demo.',
+                '',
+                '## What Changes',
+                '',
+                'Demo.',
+                '',
+                '## Capabilities',
+                '',
+                '### New Capabilities',
+                'None.',
+                '',
+                '### Modified Capabilities',
+                '- `quality`: primary invariant=demo proof; change=demo',
                 '',
                 '## Impact',
                 '',
@@ -74,6 +104,7 @@ def _write_proposal(tmp_path: Path) -> None:
         ),
     )
 
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -81,7 +112,7 @@ def _write_proposal(tmp_path: Path) -> None:
 
 def test_run_writes_json_and_markdown_reports(tmp_path, monkeypatch):
     _write_live_capability(tmp_path)
-    _write_proposal(tmp_path)
+    _write_proposals(tmp_path)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     args = SimpleNamespace(
         output_json='var/artifacts/openspec/routing_signals.test.json',
@@ -96,8 +127,12 @@ def test_run_writes_json_and_markdown_reports(tmp_path, monkeypatch):
     rendered = markdown_path.read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 1
+    assert payload['schema_version'] == 2
     assert payload['summary']['resolved_entries'] == 1
+    assert payload['summary']['alias_normalized_entries'] == 1
+    assert payload['summary']['entries_without_via'] == 1
     assert payload['summary']['unresolved_routes'] == 0
     assert 'OpenSpec Routing Signals' in rendered
-    assert '`proof-baseline`' in rendered
+    assert 'Alias-normalized entries: 1' in rendered
+    assert '## Pre-routing Metadata Gaps' in rendered
+    assert '`openspec-validation`' in rendered

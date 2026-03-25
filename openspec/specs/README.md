@@ -61,6 +61,9 @@ multiple live owners.
 Sub-capability is the mandatory routing granularity for active changes in this
 repository. Top-level capability remains the live `spec.md` merge boundary; it is not
 the only unit of classification.
+Historical aliases published in a live boundary doc are advisory only for derived
+routing evidence; they never make a deprecated label valid for a new active `via=`
+proposal route.
 
 ---
 
@@ -108,7 +111,12 @@ routing metadata and MUST:
 
 - include `Role`, `Primary Invariant`, `Routing Question`, `Sub-capability Registry`,
   `Excludes`, `Promotion Guidance`, and `Merge Guidance` sections;
-- declare every live sub-capability owned by that capability in the registry table; and
+- declare every live sub-capability owned by that capability in the registry table;
+- keep the first `Sub-capability` column canonical and globally unique across all live
+  capability boundary docs; and
+- treat any optional `Historical Aliases` column as historical-only advisory metadata
+  for derived routing evidence, with each alias resolving to exactly one canonical live
+  sub-capability and never colliding with another live canonical or historical label.
 - avoid sharing a sub-capability label with any other live capability.
 
 These docs remain non-normative. `spec.md` is still the only normative requirements file.
@@ -123,9 +131,12 @@ loops:
 - authoring: proposals route every modified capability through a registered `via=` label;
 - scoping: work with more than one independent primary invariant is split before apply;
 - validation: repo-local OpenSpec checks verify boundary-doc structure, live sub-capability
-  uniqueness, proposal-to-registry resolution, and published overview sync; and
-- telemetry: derived routing-signal evidence summarizes active or archived route history so
-  split or merge reviews use tracked signals instead of anecdotal recall; and
+  uniqueness, proposal-to-registry resolution, historical-alias uniqueness, and published
+  overview sync; and
+- telemetry: derived routing-signal evidence summarizes active or archived route history,
+  normalizes archived aliases through live boundary docs, and keeps missing `via=`
+  metadata explicit so split or merge reviews use tracked signals instead of anecdotal
+  recall; and
 - promotion: new top-level capabilities are created only after the split scorecard passes.
 
 ---
@@ -163,6 +174,7 @@ Keep or merge a concern inside an existing capability when any of the following 
 - Creating top-level capabilities for temporary migrations or projects.
 - Duplicating the same live requirement across multiple capabilities.
 - Encoding `active/` or `archive/` state under `openspec/specs/`.
+- Treating historical alias metadata as valid active `via=` labels.
 - Treating repo-local validators as an alternate OpenSpec dialect.
 
 ---

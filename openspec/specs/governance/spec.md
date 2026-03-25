@@ -136,8 +136,8 @@ each live requirement to exactly one primary sub-capability and exactly one pare
 current-truth capability, publishing the live sub-capability registry in each capability
 boundary doc, deriving any published taxonomy overview and routing-signal evidence from
 those live boundary docs plus tracked change metadata, validating proposal `via=` labels
-against that live registry, and using explicit split or merge scorecards before capability
-topology changes.
+against canonical live registry entries, and using explicit split or merge scorecards
+before capability topology changes.
 
 #### Scenario: Requirement is routed by primary invariant
 - GIVEN a proposed or modified live requirement
@@ -155,9 +155,9 @@ topology changes.
 #### Scenario: Modified capability routes through a live registry entry
 - GIVEN an active proposal modifies an existing capability
 - WHEN the proposal sets `via=<sub-capability>`
-- THEN that label MUST resolve to a sub-capability listed in the live
+- THEN that label MUST resolve to a canonical sub-capability listed in the live
   `openspec/specs/<capability>/design.md` boundary doc
-- AND stale or invented `via=` labels MUST fail repo-local validation
+- AND stale, invented, or historical alias labels MUST fail repo-local validation
 
 #### Scenario: Published taxonomy overview is derived from live boundary docs
 - GIVEN the repository publishes a human-readable OpenSpec taxonomy overview such as
@@ -169,15 +169,13 @@ topology changes.
 - AND maintainers MUST NOT hand-maintain a second tracked taxonomy registry or capability
   map as independent truth
 
-#### Scenario: Routing-signal evidence remains derived and advisory
-- GIVEN maintainers inspect route coverage, hotspots, or no-history gaps for live
-  sub-capabilities
-- WHEN the repository generates routing-signal evidence from active or archived changes
-- THEN live ownership MUST still be resolved from `openspec/specs/<capability>/design.md`
-- AND historical usage MUST be projected from tracked proposal routing metadata rather than
-  a second manual registry
-- AND the generated signal output MUST remain advisory evidence rather than a second live
-  taxonomy truth surface
+#### Scenario: Historical route aliases stay live-normalized only
+- GIVEN archived changes contain older `via=` labels that no longer match the current
+  canonical sub-capability names
+- WHEN maintainers interpret routing history
+- THEN the live boundary docs MAY publish historical aliases for derived evidence use
+- AND those aliases MUST normalize only to one canonical live sub-capability owner
+- AND active proposals MUST still use the canonical live label rather than the historical alias
 
 #### Scenario: Work spans multiple independent primary invariants
 - GIVEN a proposed work item changes requirements with more than one independent primary invariant
@@ -255,4 +253,3 @@ truth.
 - WHEN a backend-specific host consumes repository guidance
 - THEN official OpenSpec CLI semantics MUST remain primary
 - AND the host MUST consume the shared neutral skill interface instead of redefining repository truth
-
