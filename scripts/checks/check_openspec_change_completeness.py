@@ -6,6 +6,7 @@
 
 import re
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import Set
 from typing import Tuple
@@ -13,6 +14,7 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_taxonomy import read_live_capability_taxonomy
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -38,6 +40,10 @@ CAPABILITY_BULLET_RE = re.compile(
 )
 PRIMARY_INVARIANT_RE = re.compile(
     r'primary invariant\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
+    re.IGNORECASE,
+)
+REASON_RE = re.compile(
+    r'reason\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
     re.IGNORECASE,
 )
 VIA_RE = re.compile(
@@ -111,18 +117,23 @@ def _validate_capability_metadata(*, title: str, capability: str, metadata: str)
         return errors
     if PRIMARY_INVARIANT_RE.search(metadata_text) is None:
         errors.append(f'capability `{capability}` missing `primary invariant=` metadata')
+    if title == 'New Capabilities' and REASON_RE.search(metadata_text) is None:
+        errors.append(f'new capability `{capability}` missing `reason=` metadata')
     if title == 'Modified Capabilities' and VIA_RE.search(metadata_text) is None:
         errors.append(f'modified capability `{capability}` missing `via=` sub-capability metadata')
     return errors
 
 
-def _parse_capability_section(title: str, body: str) -> Tuple[Set[str], List[str]]:
+def _parse_capability_section(
+    title: str, body: str
+) -> Tuple[Set[str], List[str], List[Tuple[str, str]]]:
     """Parse one capability bullet list."""
     capabilities: Set[str] = set()
     errors: List[str] = []
+    entries: List[Tuple[str, str]] = []
     stripped = body.strip()
     if not stripped or stripped.lower().startswith('none'):
-        return capabilities, errors
+        return capabilities, errors, entries
 
     for raw_line in body.splitlines():
         line = raw_line.strip()
@@ -135,32 +146,41 @@ def _parse_capability_section(title: str, body: str) -> Tuple[Set[str], List[str
             errors.append(f'invalid capability bullet: {line}')
             continue
         capability = match.group('quoted') or match.group('plain') or ''
+        metadata = match.group('meta') or ''
         capabilities.add(capability)
+        entries.append((capability, metadata))
         for issue in _validate_capability_metadata(
             title=title,
             capability=capability,
-            metadata=match.group('meta') or '',
+            metadata=metadata,
         ):
             errors.append(issue)
-    return capabilities, errors
+    return capabilities, errors, entries
 
 
-def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]:
-    """Return (new, modified, errors) capability sets from proposal.md."""
+def _proposal_capabilities(
+    folder: Path,
+) -> Tuple[Set[str], Set[str], Dict[str, List[Tuple[str, str]]], List[str]]:
+    """Return proposal capability sets, entries, and parse errors."""
     proposal_path = folder / 'proposal.md'
     if not proposal_path.is_file():
-        return set(), set(), []
+        return set(), set(), {'New Capabilities': [], 'Modified Capabilities': []}, []
 
     text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
     sections = {'New Capabilities': set(), 'Modified Capabilities': set()}
+    entries: Dict[str, List[Tuple[str, str]]] = {
+        'New Capabilities': [],
+        'Modified Capabilities': [],
+    }
     errors: List[str] = []
     seen_titles = set()
 
     for match in CAPABILITY_SECTION_RE.finditer(text):
         title = match.group('title')
         seen_titles.add(title)
-        parsed, parse_errors = _parse_capability_section(title, match.group('body'))
+        parsed, parse_errors, parsed_entries = _parse_capability_section(title, match.group('body'))
         sections[title] = parsed
+        entries[title] = parsed_entries
         for issue in parse_errors:
             errors.append(f'proposal.md {title}: {issue}')
 
@@ -168,7 +188,40 @@ def _proposal_capabilities(folder: Path) -> Tuple[Set[str], Set[str], List[str]]
         if title not in seen_titles:
             errors.append(f'proposal.md missing {title} section')
 
-    return sections['New Capabilities'], sections['Modified Capabilities'], errors
+    return sections['New Capabilities'], sections['Modified Capabilities'], entries, errors
+
+
+def _check_modified_capability_routes(
+    *,
+    root: Path,
+    rel: str,
+    live_capabilities: Set[str],
+    modified_entries: List[Tuple[str, str]],
+) -> List[str]:
+    """Validate modified capability `via=` labels against the live taxonomy registry."""
+    live_taxonomy = read_live_capability_taxonomy(root)
+    errors: List[str] = []
+
+    for capability, metadata in modified_entries:
+        if capability not in live_capabilities:
+            continue
+        via_match = VIA_RE.search(str(metadata or '').strip())
+        if via_match is None:
+            continue
+        via_value = via_match.group('value').strip()
+        allowed = tuple(sorted(live_taxonomy.get(capability, ())))
+        if not allowed:
+            errors.append(
+                f'{rel}: live capability `{capability}` is missing a machine-checkable '
+                f'sub-capability registry in openspec/specs/{capability}/design.md'
+            )
+            continue
+        if via_value not in allowed:
+            errors.append(
+                f'{rel}: modified capability `{capability}` routes via unknown '
+                f'sub-capability `{via_value}` (allowed: {", ".join(allowed)})'
+            )
+    return errors
 
 
 def _check_proposal_capabilities(folder: Path) -> List[str]:
@@ -176,7 +229,9 @@ def _check_proposal_capabilities(folder: Path) -> List[str]:
     rel = normalize_slash_path(str(folder))
     root = _infer_repo_root(folder)
     live_capabilities = _existing_capabilities(root)
-    new_capabilities, modified_capabilities, proposal_errors = _proposal_capabilities(folder)
+    new_capabilities, modified_capabilities, entries, proposal_errors = _proposal_capabilities(
+        folder
+    )
     errors = [f'{rel}: {issue}' for issue in proposal_errors]
     delta_capabilities = _delta_capabilities(folder)
 
@@ -194,6 +249,15 @@ def _check_proposal_capabilities(folder: Path) -> List[str]:
         errors.append(
             f'{rel}: proposal capability `{capability}` has no matching delta spec folder'
         )
+
+    errors.extend(
+        _check_modified_capability_routes(
+            root=root,
+            rel=rel,
+            live_capabilities=live_capabilities,
+            modified_entries=entries['Modified Capabilities'],
+        )
+    )
 
     if new_capabilities and not (folder / 'design.md').is_file():
         errors.append(

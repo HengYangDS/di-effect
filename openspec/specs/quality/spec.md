@@ -137,38 +137,49 @@ Repository documentation size governance MUST default to an 800-line soft thresh
 - AND the raised defaults do not remove the hard governance cap
 
 ### Requirement: Repo OpenSpec Validation Tracks Official Capability Semantics
-
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability
-contract while permitting repository-local capability boundary docs and structured routing
-metadata required by the repository taxonomy policy.
+contract and the repository's live sub-capability taxonomy, while permitting
+repository-local capability boundary docs and structured routing metadata required by the
+repository taxonomy policy.
 
 #### Scenario: Proposal and delta folders stay in sync
-
 - GIVEN an active change proposal lists new or modified capabilities
 - WHEN `check_openspec_change_completeness` runs
 - THEN each listed capability MUST have a matching delta spec folder when requirements change
 - AND unexpected delta capability folders MUST fail the check
 
 #### Scenario: Proposal routing metadata is present
-
 - GIVEN an active change proposal lists new or modified capabilities
 - WHEN `check_openspec_change_completeness` validates the proposal
 - THEN each capability bullet MUST include `primary invariant=<...>` metadata
 - AND each modified capability bullet MUST include `via=<sub-capability>` metadata
 
-#### Scenario: New capability requires design context
+#### Scenario: Proposal `via=` label resolves to the live boundary registry
+- GIVEN an active change proposal marks an existing capability as modified
+- WHEN `check_openspec_change_completeness` validates the proposal
+- THEN the proposal `via=` label MUST resolve to a live sub-capability listed in
+  `openspec/specs/<capability>/design.md`
+- AND unknown or stale `via=` labels MUST fail the change
 
+#### Scenario: New capability requires design context
 - GIVEN a proposal introduces a new top-level capability
 - WHEN completeness validation runs
 - THEN the change MUST include `design.md`
 - AND missing design context MUST fail the check
 
-#### Scenario: Boundary docs stay layout-compliant
-
+#### Scenario: Boundary docs stay layout-compliant and structurally complete
 - GIVEN a live capability has `openspec/specs/<capability>/design.md`
 - WHEN `check_spec_deltas` validates OpenSpec layout
-- THEN the file MUST be accepted as a valid boundary document
+- THEN the file MUST be accepted as a valid boundary document only if it includes Role,
+  Primary Invariant, Routing Question, Sub-capability Registry, Excludes, Promotion
+  Guidance, and Merge Guidance sections
 - AND `spec.md` remains the only normative requirements file
+
+#### Scenario: Live sub-capability ownership is unique
+- GIVEN live capability boundary docs declare sub-capabilities
+- WHEN `check_spec_deltas` validates the live taxonomy
+- THEN each sub-capability name MUST appear under exactly one live capability
+- AND duplicate names across capabilities MUST fail validation
 
 ### Requirement: Repo OpenSpec Delta Parsing Supports Rename Semantics
 
@@ -224,3 +235,25 @@ roots or vendor-specific initialization commands.
 - THEN those historical surfaces MUST remain outside the enforced live-guidance scope
 - AND the check still protects current-truth workflow documents
 
+### Requirement: Docker-Backed Hook Lanes Resolve Canonical Tools Env
+Docker-backed git hook lanes MUST resolve the canonical repository tools env file before
+any Docker Compose command needed to inspect, start, or execute the gate service.
+
+#### Scenario: Local tools env overlay is available
+- GIVEN `.config/env/tools/.env.tools.local` exists
+- WHEN `pre-commit` or `pre-push` builds its Docker Compose command
+- THEN the hook MUST pass that file as the compose env source
+- AND the gate MUST use the tracked local overlay values for compose interpolation
+
+#### Scenario: Tracked example defaults provide the fallback
+- GIVEN `.config/env/tools/.env.tools.local` is absent
+- AND `.config/env/tools/.env.tools.example` exists
+- WHEN the hook builds its Docker Compose command
+- THEN the hook MUST fall back to the tracked example env file
+- AND contributors MUST NOT need to export tracked autonomy defaults into the process environment
+
+#### Scenario: Compose subcommands reuse one resolved env source
+- GIVEN a hook needs to run `docker compose ps`, `docker compose up`, and `docker compose exec`
+- WHEN it builds those commands from the shared compose command helper
+- THEN each command MUST use the same resolved canonical env file
+- AND setup hints emitted by the hook MUST reference the same env-loading contract

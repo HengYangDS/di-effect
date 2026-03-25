@@ -40,6 +40,10 @@ Additionally:
 - `proposal.md` capability bullets must include structured routing metadata:
   - every capability bullet: `primary invariant=<...>`
   - modified capabilities: `via=<sub-capability>`
+  - modified capability `via=` labels must resolve to the live registry in
+    `openspec/specs/<capability>/design.md`
+- if a work item spans multiple independent primary invariants, split it into separate
+  changes or separately classified change units before implementation.
 - `tasks.md` must include a synchronized `## Status` block with `State`, `Progress`, and
   `Last Updated` lines.
 

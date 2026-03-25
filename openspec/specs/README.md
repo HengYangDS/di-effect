@@ -33,8 +33,11 @@ openspec/specs/
 - Current truth lives only at `openspec/specs/<capability>/spec.md`.
 - There is no `active/` or `archive/` split under `openspec/specs/`.
 - Active and archived state belong to change folders under `openspec/changes/`.
-- `design.md` is optional and non-normative; it records boundary ownership, exclusions,
-  sub-capability routing, and split or merge scorecards.
+- Official OpenSpec treats `design.md` as optional and non-normative. In this repository,
+  each live capability MUST also publish a sibling `design.md` boundary doc as the
+  machine-checked repo-local routing registry. It records boundary ownership, exclusions,
+  sub-capability routing, and split or merge scorecards without changing official
+  lifecycle semantics.
 - Official OpenSpec CLI and generated local bridges define artifact lifecycle semantics.
   Repo-local docs and checks may add policy, compatibility, or migration help, but must
   not redefine locations, states, or archive behavior.
@@ -55,6 +58,10 @@ to exactly one parent top-level capability. Cross-capability effects are recorde
 change proposal, design, tests, or tasks as secondary impacts; they are not duplicated as
 multiple live owners.
 
+Sub-capability is the mandatory routing granularity for active changes in this
+repository. Top-level capability remains the live `spec.md` merge boundary; it is not
+the only unit of classification.
+
 ---
 
 ## Live Capability Map
@@ -72,6 +79,10 @@ multiple live owners.
 
 1. State the **primary invariant** being changed.
 1. Choose the one **sub-capability** whose failure mode best matches that invariant.
+1. Verify that the chosen sub-capability exists in the live parent capability boundary
+   doc at `openspec/specs/<capability>/design.md`.
+1. If the work spans more than one independent primary invariant, split it into separate
+   changes or separately classified change units before implementation.
 1. Roll the requirement up to the sub-capability's **parent top-level capability**.
 1. Encode that routing in the active change proposal with structured metadata:
    `primary invariant=<...>` and, for modified capabilities, `via=<sub-capability>`.
@@ -81,6 +92,33 @@ multiple live owners.
 
 This is the practical MECE rule for dynamic change load: one primary invariant, one
 sub-capability, one live owner.
+
+---
+
+## Boundary Doc Contract
+
+Each live `openspec/specs/<capability>/design.md` boundary doc is repo-local current
+routing metadata and MUST:
+
+- include `Role`, `Primary Invariant`, `Routing Question`, `Sub-capability Registry`,
+  `Excludes`, `Promotion Guidance`, and `Merge Guidance` sections;
+- declare every live sub-capability owned by that capability in the registry table; and
+- avoid sharing a sub-capability label with any other live capability.
+
+These docs remain non-normative. `spec.md` is still the only normative requirements file.
+
+---
+
+## Dynamic MECE Maintenance
+
+The repository keeps the taxonomy effective under ongoing change load by combining four
+loops:
+
+- authoring: proposals route every modified capability through a registered `via=` label;
+- scoping: work with more than one independent primary invariant is split before apply;
+- validation: repo-local OpenSpec checks verify boundary-doc structure, live sub-capability
+  uniqueness, and proposal-to-registry resolution; and
+- promotion: new top-level capabilities are created only after the split scorecard passes.
 
 ---
 

@@ -16,7 +16,9 @@ context: |
     active changes sit at openspec/changes/<slug>/; archive history sits at
     openspec/changes/archive/<date-slug>/.
   Taxonomy policy: route each requirement by primary invariant to one
-    sub-capability first, then to one parent capability.
+    sub-capability first, then to one parent capability. Live capability
+    design.md files are the repo-local routing registry and modified
+    proposal `via=` labels must resolve there.
   Default schema: di-effect-spec-driven under openspec/schemas/; it keeps
     official spec-driven semantics while adding repo-local routing and tasks
     status conventions.
@@ -26,6 +28,8 @@ rules:
   - Lead with intent and scope before technical detail.
   - Identify affected capability specs under openspec/specs/.
   - "Use structured capability metadata: `primary invariant=<...>` for every capability bullet, plus `via=<sub-capability>` for modified capabilities."
+  - "For modified capabilities, `via=` must match the live sub-capability registry in openspec/specs/<capability>/design.md."
+  - "If the work spans multiple independent primary invariants, split it into separate changes or separately classified change units before implementation."
   - Include out-of-scope lines to prevent creep.
   specs:
   - Use Requirements/Scenarios format (MUST/SHALL/SHOULD + GIVEN/WHEN/THEN).

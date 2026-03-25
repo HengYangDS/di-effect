@@ -13,6 +13,9 @@ from typing import Optional
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_taxonomy import extract_subcapability_registry
+from di_effect_tooling.repo.openspec_taxonomy import live_capability_dirs
+from di_effect_tooling.repo.openspec_taxonomy import missing_boundary_sections
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
@@ -54,7 +57,6 @@ def _normalize_paths(paths: Iterable[str]) -> List[str]:
     return [normalize_slash_path(path).lstrip('./') for path in paths]
 
 
-
 def _has_prefix(
     paths: Iterable[str],
     prefixes: Iterable[str],
@@ -71,7 +73,6 @@ def _has_prefix(
     return False
 
 
-
 def _has_delta_specs(folder: Path) -> bool:
     """Return whether a change folder contains at least one delta spec."""
     specs_root = folder / 'specs'
@@ -80,11 +81,9 @@ def _has_delta_specs(folder: Path) -> bool:
     return any(path.is_file() for path in specs_root.rglob('spec.md'))
 
 
-
 def _is_archive_path(path: str) -> bool:
     """Return whether path is inside an archive directory."""
     return '/archive/' in path
-
 
 
 def _validate_capability_spec(path: str, text: str) -> List[str]:
@@ -109,6 +108,44 @@ def _validate_capability_spec(path: str, text: str) -> List[str]:
 _validate_domain_spec = _validate_capability_spec
 
 
+def _validate_boundary_doc(path: str, text: str) -> List[str]:
+    """Validate one live capability boundary doc."""
+    issues: List[str] = []
+    for section in missing_boundary_sections(text):
+        issues.append(f'{path}: missing required ## {section} section.')
+    if not extract_subcapability_registry(text):
+        issues.append(f'{path}: Sub-capability Registry must declare at least one sub-capability.')
+    return issues
+
+
+def _live_boundary_doc_issues(root: Path) -> List[str]:
+    """Validate all live boundary docs and global sub-capability uniqueness."""
+    issues: List[str] = []
+    owners = {}
+
+    for capability_dir in live_capability_dirs(root):
+        capability = capability_dir.name
+        design_path = capability_dir / 'design.md'
+        rel = normalize_slash_path(str(design_path.relative_to(root)))
+        if not design_path.is_file():
+            issues.append(f'{rel}: missing required live capability boundary doc.')
+            continue
+
+        text = design_path.read_text(encoding='utf-8')
+        issues.extend(_validate_boundary_doc(rel, text))
+        for subcapability in extract_subcapability_registry(text):
+            previous = owners.get(subcapability)
+            if previous is None:
+                owners[subcapability] = capability
+                continue
+            if previous == capability:
+                continue
+            issues.append(
+                'live sub-capability `{0}` is declared by multiple capabilities: '
+                '`{1}` and `{2}`.'.format(subcapability, previous, capability)
+            )
+    return issues
+
 
 def _validate_change_folder(folder: Path) -> List[str]:
     """Validate a change folder has the required artifacts."""
@@ -120,7 +157,6 @@ def _validate_change_folder(folder: Path) -> List[str]:
     if not _has_delta_specs(folder):
         issues.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md.')
     return issues
-
 
 
 def _validate_delta_spec(path: str, text: str) -> List[str]:
@@ -139,7 +175,6 @@ def _validate_delta_spec(path: str, text: str) -> List[str]:
     text_without_renamed = RENAMED_SECTION_RE.sub('', text)
     issues.extend(_requirement_issues(path, text_without_renamed))
     return issues
-
 
 
 def _renamed_requirement_issues(path: str, text: str) -> List[str]:
@@ -163,7 +198,6 @@ def _renamed_requirement_issues(path: str, text: str) -> List[str]:
             if not from_match.group(1).strip() or not to_match.group(1).strip():
                 issues.append(f'{path}: renamed requirement names must not be blank.')
     return issues
-
 
 
 def _requirement_issues(path: str, text: str) -> List[str]:
@@ -192,7 +226,6 @@ def _requirement_issues(path: str, text: str) -> List[str]:
                 f'(found: {requirement_text!r}).'
             )
     return issues
-
 
 
 def _layout_issue(path: str) -> Optional[str]:
@@ -268,6 +301,8 @@ def main() -> int:
 
             if path.startswith('openspec/specs/') and path.endswith('/spec.md'):
                 issues.extend(_validate_capability_spec(path, text))
+            elif path.startswith('openspec/specs/') and path.endswith('/design.md'):
+                issues.extend(_validate_boundary_doc(path, text))
             elif path.startswith('openspec/changes/') and '/specs/' in path:
                 issues.extend(_validate_delta_spec(path, text))
 
@@ -282,6 +317,8 @@ def main() -> int:
 
         for folder in change_folders:
             issues.extend(_validate_change_folder(folder))
+
+        issues.extend(_live_boundary_doc_issues(root))
 
         if issues:
             emit_line('OpenSpec validation failed.')

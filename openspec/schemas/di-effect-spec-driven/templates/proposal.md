@@ -18,7 +18,10 @@ Out of scope:
 - `<name>`: primary invariant=<new top-level invariant>; reason=<why this cannot stay inside an existing capability>
 
 ### Modified Capabilities
-- `<existing-name>`: primary invariant=<changed invariant>; via=<sub-capability>; change=<what live requirement is changing>
+- `<existing-name>`: primary invariant=<changed invariant>; via=<live sub-capability from openspec/specs/<capability>/design.md>; change=<what live requirement is changing>
+
+If one work item spans multiple independent primary invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ## Impact
 

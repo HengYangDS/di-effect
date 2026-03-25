@@ -19,7 +19,6 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding='utf-8')
 
 
-
 def _patch_common(monkeypatch, tmp_path, captured, changed_files):
     """Apply standard monkeypatches for main() tests."""
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -41,13 +40,31 @@ def test_validate_capability_spec_reports_missing_purpose():
     assert any('missing required ## Purpose' in i for i in issues)
 
 
-
 def test_validate_capability_spec_passes_valid():
     text = (
         '# Spec\n\n## Purpose\nx\n\n## Requirements\n\n'
         '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n'
     )
     issues = module._validate_capability_spec('openspec/specs/test/spec.md', text)  # noqa: SLF001
+    assert issues == []
+
+
+def test_validate_boundary_doc_reports_missing_sections():
+    text = '# Boundary\n\n## Role\nx\n'
+    issues = module._validate_boundary_doc('openspec/specs/test/design.md', text)  # noqa: SLF001
+    assert any('missing required ## Primary Invariant' in issue for issue in issues)
+
+
+def test_validate_boundary_doc_passes_valid_registry():
+    text = (
+        '# Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `proof-baseline` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n'
+    )
+    issues = module._validate_boundary_doc('openspec/specs/test/design.md', text)  # noqa: SLF001
     assert issues == []
 
 
@@ -62,7 +79,6 @@ def test_validate_delta_spec_reports_missing_sections():
     assert any('ADDED/MODIFIED/REMOVED/RENAMED' in i for i in issues)
 
 
-
 def test_validate_delta_spec_passes_with_added():
     text = (
         '# Delta for Test\n\n## ADDED Requirements\n\n'
@@ -73,7 +89,6 @@ def test_validate_delta_spec_passes_with_added():
     assert issues == []
 
 
-
 def test_validate_delta_spec_passes_with_renamed():
     text = (
         '# Delta for Test\n\n## RENAMED Requirements\n\n'
@@ -81,7 +96,6 @@ def test_validate_delta_spec_passes_with_renamed():
     )
     issues = module._validate_delta_spec('openspec/changes/demo/specs/test/spec.md', text)  # noqa: SLF001
     assert issues == []
-
 
 
 def test_validate_delta_spec_reports_missing_rename_markers():
@@ -108,7 +122,6 @@ def test_validate_change_folder_reports_missing_proposal_and_delta(tmp_path):
     assert any('missing required spec delta' in i for i in issues)
 
 
-
 def test_validate_change_folder_reports_missing_all_required(tmp_path):
     folder = tmp_path / 'openspec' / 'changes' / 'demo'
     folder.mkdir(parents=True)
@@ -126,12 +139,10 @@ def test_layout_issue_accepts_capability_design_doc():
     assert issue is None
 
 
-
 def test_layout_issue_rejects_spec_archive():
     issue = module._layout_issue('openspec/specs/archive/old/spec.md')  # noqa: SLF001
     assert issue is not None
     assert 'invalid spec location' in issue
-
 
 
 def test_layout_issue_rejects_changes_active_subdir():
@@ -151,6 +162,15 @@ def test_main_passes_with_valid_capability_spec(monkeypatch, tmp_path):
         '# Governance Specification\n\n## Purpose\nx\n\n## Requirements\n\n'
         '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n',
     )
+    _write(
+        tmp_path / 'openspec/specs/governance/design.md',
+        '# Governance Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `taxonomy-governance` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n',
+    )
     captured: List[str] = []
     _patch_common(
         monkeypatch,
@@ -160,7 +180,6 @@ def test_main_passes_with_valid_capability_spec(monkeypatch, tmp_path):
     )
     assert module.main() == 0
     assert any('Spec delta detected.' in line for line in captured)
-
 
 
 def test_main_passes_with_valid_change_folder(monkeypatch, tmp_path):
@@ -186,7 +205,6 @@ def test_main_passes_with_valid_change_folder(monkeypatch, tmp_path):
     assert any('Spec delta detected.' in line for line in captured)
 
 
-
 def test_main_fails_when_change_folder_missing_delta(monkeypatch, tmp_path):
     change_dir = tmp_path / 'openspec' / 'changes' / 'add-feature'
     change_dir.mkdir(parents=True)
@@ -204,7 +222,6 @@ def test_main_fails_when_change_folder_missing_delta(monkeypatch, tmp_path):
     assert any('missing required spec delta' in line for line in captured)
 
 
-
 def test_main_requires_spec_delta_for_code_changes(monkeypatch, tmp_path):
     captured: List[str] = []
     _patch_common(
@@ -217,7 +234,6 @@ def test_main_requires_spec_delta_for_code_changes(monkeypatch, tmp_path):
     assert any('Spec delta required' in line for line in captured)
 
 
-
 def test_main_skips_archive_paths(monkeypatch, tmp_path):
     _write(
         tmp_path / 'openspec/changes/archive/2026-03/old-change/proposal.md',
@@ -227,6 +243,15 @@ def test_main_skips_archive_paths(monkeypatch, tmp_path):
         tmp_path / 'openspec/specs/governance/spec.md',
         '# Governance Specification\n\n## Purpose\nx\n\n## Requirements\n\n'
         '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n',
+    )
+    _write(
+        tmp_path / 'openspec/specs/governance/design.md',
+        '# Governance Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `taxonomy-governance` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n',
     )
     captured: List[str] = []
     _patch_common(
@@ -240,3 +265,43 @@ def test_main_skips_archive_paths(monkeypatch, tmp_path):
         ],
     )
     assert module.main() == 0
+
+
+def test_main_fails_when_live_subcapability_is_duplicated(monkeypatch, tmp_path):
+    _write(
+        tmp_path / 'openspec/specs/governance/spec.md',
+        '# Governance Specification\n\n## Purpose\nx\n\n## Requirements\n\n'
+        '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n',
+    )
+    _write(
+        tmp_path / 'openspec/specs/governance/design.md',
+        '# Governance Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `shared-route` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n',
+    )
+    _write(
+        tmp_path / 'openspec/specs/quality/spec.md',
+        '# Quality Specification\n\n## Purpose\nx\n\n## Requirements\n\n'
+        '### Requirement: Foo\nThe system MUST do x.\n\n#### Scenario: Bar\n- GIVEN x\n',
+    )
+    _write(
+        tmp_path / 'openspec/specs/quality/design.md',
+        '# Quality Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `shared-route` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n',
+    )
+    captured: List[str] = []
+    _patch_common(
+        monkeypatch,
+        tmp_path,
+        captured,
+        ['packages/demo.py', 'openspec/specs/governance/spec.md'],
+    )
+    assert module.main() == 1
+    assert any('shared-route' in line for line in captured)

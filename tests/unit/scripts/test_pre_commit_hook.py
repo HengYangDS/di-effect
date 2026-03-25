@@ -77,6 +77,15 @@ def test_hook_uses_shared_tool_stack_defaults():
     assert Path(AUTONOMY_COMPOSE_REL) == pre_commit_hook.DOCKER_GATE_COMPOSE_RELATIVE
 
 
+def test_compose_base_command_uses_canonical_tools_env_file(monkeypatch, tmp_path: Path):
+    env_file = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    monkeypatch.setattr(pre_commit_hook, 'resolve_tools_env_file', lambda _root: env_file)
+
+    command = pre_commit_hook._compose_base_command(tmp_path)  # noqa: SLF001
+
+    assert command[:4] == ['docker', 'compose', '--env-file', str(env_file)]
+
+
 def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
     monkeypatch,
     tmp_path,

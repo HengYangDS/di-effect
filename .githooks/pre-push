@@ -28,6 +28,7 @@ from _hook_steps import build_hook_step as _build_hook_step
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 
@@ -283,21 +284,26 @@ def _compose_path(root: Path) -> Path:
 
 
 def _compose_base_command(root: Path) -> List[str]:
-    return [
+    command = [
         'docker',
         'compose',
-        '--project-name',
-        DOCKER_GATE_PROJECT_NAME,
-        '-f',
-        str(_compose_path(root)),
     ]
+    env_file = resolve_tools_env_file(root)
+    if env_file is not None:
+        command.extend(['--env-file', str(env_file)])
+    command.extend(
+        [
+            '--project-name',
+            DOCKER_GATE_PROJECT_NAME,
+            '-f',
+            str(_compose_path(root)),
+        ]
+    )
+    return command
 
 
 def _docker_gate_setup_hint(root: Path) -> str:
-    return (
-        'docker compose --project-name '
-        f'{DOCKER_GATE_PROJECT_NAME} -f "{_compose_path(root)}" up -d {DOCKER_GATE_SERVICE}'
-    )
+    return subprocess.list2cmdline([*_compose_base_command(root), 'up', '-d', DOCKER_GATE_SERVICE])
 
 
 def _is_docker_gate_running(root: Path) -> bool:
@@ -835,7 +841,9 @@ def main() -> int:  # noqa: C901
     )
     _emit_execution_plan('pre-push', plan_steps, emit=sys.stdout.write)
     if not _has_runnable_steps(plan_steps):
-        sys.stdout.write('[pre-push] no runnable step groups for current scope; skipping gate startup.\n')
+        sys.stdout.write(
+            '[pre-push] no runnable step groups for current scope; skipping gate startup.\n'
+        )
         return _finish(0)
 
     docker_python = 'python'
@@ -865,7 +873,9 @@ def main() -> int:  # noqa: C901
                 sys.stdout.write(
                     '[pre-push][{0}] running {1} step(s)...\n'.format(group, len(group_steps))
                 )
-                if len(group_steps) > 1 and all(bool(step.get('parallel_safe')) for step in group_steps):
+                if len(group_steps) > 1 and all(
+                    bool(step.get('parallel_safe')) for step in group_steps
+                ):
                     prefixed_steps = [
                         (
                             '[{0}] {1}'.format(group, step['label']),

@@ -74,4 +74,13 @@ def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
 
 def test_hook_uses_shared_tool_stack_defaults():
     assert pre_push_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
-    assert pre_push_hook.DOCKER_GATE_COMPOSE_RELATIVE == Path(AUTONOMY_COMPOSE_REL)
+    assert Path(AUTONOMY_COMPOSE_REL) == pre_push_hook.DOCKER_GATE_COMPOSE_RELATIVE
+
+
+def test_compose_base_command_uses_canonical_tools_env_file(monkeypatch, tmp_path: Path):
+    env_file = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
+    monkeypatch.setattr(pre_push_hook, 'resolve_tools_env_file', lambda _root: env_file)
+
+    command = pre_push_hook._compose_base_command(tmp_path)  # noqa: SLF001
+
+    assert command[:4] == ['docker', 'compose', '--env-file', str(env_file)]

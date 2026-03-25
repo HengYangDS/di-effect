@@ -31,6 +31,15 @@ def _write_live_spec(tmp_path: Path, capability: str = 'quality') -> None:
         '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
         '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
     )
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'design.md',
+        '# Boundary\n\n## Role\nx\n\n## Primary Invariant\nx\n\n## Routing Question\nx\n\n'
+        '## Sub-capability Registry\n\n'
+        '| Sub-capability | Owns when... | Hand off when... |\n'
+        '| --- | --- | --- |\n'
+        '| `proof-baseline` | x | y |\n\n'
+        '## Excludes\nx\n\n## Promotion Guidance\nx\n\n## Merge Guidance\nx\n',
+    )
 
 
 def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
@@ -299,6 +308,25 @@ def test_check_folder_fails_when_modified_capability_lacks_via_metadata(tmp_path
 
     errors, warnings = _check_folder(folder)
     assert any('missing `via=` sub-capability metadata' in error for error in errors)
+    assert len(warnings) == 1
+
+
+def test_check_folder_fails_when_modified_capability_via_is_not_live_registry_entry(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(
+        folder / 'proposal.md',
+        modified=('quality',),
+        modified_metadata='primary invariant=demo proof behavior; via=unknown-route; change=demo requirement update',
+    )
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    errors, warnings = _check_folder(folder)
+    assert any('routes via unknown sub-capability `unknown-route`' in error for error in errors)
     assert len(warnings) == 1
 
 

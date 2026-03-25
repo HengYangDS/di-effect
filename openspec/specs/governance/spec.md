@@ -131,14 +131,13 @@ Generated CLI inventory synchronization MUST update only the designated generate
 - AND authored content outside that boundary MUST remain unchanged
 
 ### Requirement: Capability Taxonomy Governance
-
 The repository OpenSpec taxonomy MUST remain MECE under dynamic change load by routing
 each live requirement to exactly one primary sub-capability and exactly one parent
-current-truth capability, using primary invariant first, structured proposal routing
-metadata, and documented split or merge scorecards for promotion decisions.
+current-truth capability, publishing the live sub-capability registry in each capability
+boundary doc, validating proposal `via=` labels against that live registry, and using
+explicit split or merge scorecards before capability topology changes.
 
 #### Scenario: Requirement is routed by primary invariant
-
 - GIVEN a proposed or modified live requirement
 - WHEN a contributor classifies that requirement
 - THEN they assign it to exactly one primary sub-capability and one parent capability
@@ -146,20 +145,38 @@ metadata, and documented split or merge scorecards for promotion decisions.
   live owners
 
 #### Scenario: Active proposal records routing metadata
-
 - GIVEN an active change proposal lists a new or modified capability
 - WHEN the capability bullet is authored
 - THEN it MUST include `primary invariant=<...>` metadata
 - AND each modified capability bullet MUST include `via=<sub-capability>` metadata
 
-#### Scenario: New top-level capability is introduced
+#### Scenario: Modified capability routes through a live registry entry
+- GIVEN an active proposal modifies an existing capability
+- WHEN the proposal sets `via=<sub-capability>`
+- THEN that label MUST resolve to a sub-capability listed in the live
+  `openspec/specs/<capability>/design.md` boundary doc
+- AND stale or invented `via=` labels MUST fail repo-local validation
 
+#### Scenario: Work spans multiple independent primary invariants
+- GIVEN a proposed work item changes requirements with more than one independent primary invariant
+- WHEN those requirements are classified
+- THEN the work MUST be split into separate changes or separately classified change units
+  before implementation
+- AND the proposal MUST NOT collapse the work into one ambiguous owner
+
+#### Scenario: New top-level capability is introduced
 - GIVEN a contributor proposes a new top-level capability
 - WHEN the proposal is authored
 - THEN the proposal MUST list that capability under `### New Capabilities`
 - AND the change MUST include both `specs/<capability>/spec.md` and `design.md`
 - AND promotion evidence MUST show an independent invariant, proof surface, and cadence or
   owner
+
+#### Scenario: Live sub-capability ownership stays globally unique
+- GIVEN live capability boundary docs publish sub-capability registries
+- WHEN the repository validates the live taxonomy
+- THEN each sub-capability name MUST belong to exactly one live top-level capability
+- AND duplicate ownership across live boundary docs MUST fail validation
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
@@ -199,4 +216,3 @@ artifact lifecycle or folder semantics.
 - WHEN taxonomy questions arise during maintenance
 - THEN `openspec/specs/` MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only
-
