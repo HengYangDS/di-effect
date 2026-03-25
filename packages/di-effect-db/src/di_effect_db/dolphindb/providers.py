@@ -9,6 +9,8 @@ Boundary: No session or pool implementation logic.
 # Imports
 # ============================================================================
 
+from typing import cast
+
 from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.di import di
 from di_effect_db.dolphindb.client import DolphinDbClient
@@ -36,26 +38,29 @@ __all__ = [
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
     """Provide a DolphinDB client from configuration."""
+    resolved = cast(DdbConfig, configuration)
     return DolphinDbSession(
-        configuration.url,
-        user=configuration.user,
-        password=configuration.password,
+        resolved.url,
+        user=resolved.user,
+        password=resolved.password,
     )
 
 
 @di.pure
 def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
     """Provide a DolphinDB session pool from configuration."""
+    resolved = cast(DdbPoolConfig, configuration)
     return DolphinDbSessionPool(
-        configuration.url,
-        user=configuration.user,
-        password=configuration.password,
-        max_size=configuration.pool_size,
-        keepalive_s=configuration.keepalive_s or 0.0,
+        resolved.url,
+        user=resolved.user,
+        password=resolved.password,
+        max_size=resolved.pool_size,
+        keepalive_s=resolved.keepalive_s or 0.0,
     )
 
 
 @di.pure
 def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
     """Provide a pooled DolphinDB client from a session pool."""
-    return DolphinDbPooledClient(pool)
+    resolved = cast(DolphinDbSessionPool, pool)
+    return DolphinDbPooledClient(resolved)

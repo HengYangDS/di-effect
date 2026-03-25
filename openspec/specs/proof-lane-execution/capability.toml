@@ -1,0 +1,13 @@
+family = "proof"
+owner_object = "proof-lane-composition"
+primary_invariant = "how proof lanes execute and compose"
+routing_question = "Is the change about how proof lanes batch work, choose execution paths, or compose end-to-end verification flows?"
+decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["validation", "runtime"]
+surface = ["cli", "mcp", "docs"]
+execution = ["host", "container"]
+consumer = ["agent", "hybrid"]
+authority = ["official", "repo-local"]
