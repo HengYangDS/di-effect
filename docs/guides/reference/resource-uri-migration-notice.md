@@ -6,8 +6,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 - Standardize script references on `resource.uri` and resource packs.

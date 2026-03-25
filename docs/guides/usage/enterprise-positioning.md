@@ -5,8 +5,6 @@
 - **Scope**: di-effect-core
 - **Reference map**: [Usage Guides Index](README.md)
 
----
-
 ## Purpose
 
 Consolidate the mature, stable opinions from final planning discussions into a single reference.
@@ -273,7 +271,7 @@ Non-negotiables:
 ### Provider Manifest - Data-Driven Registration
 
 - Mechanism: declare `ProviderSpec` entries; register in a small loop.
-- Reuse: diff-friendly registration data; easy to share.
+- Reuse: diff-friendly registration data; reusable across services.
 - Constraints: explicit ordering; no auto-discovery.
 - ADR links: ADR-006, ADR-020, ADR-025.
 - Example: CODE_EXAMPLES `APP-MANIFEST-001`.

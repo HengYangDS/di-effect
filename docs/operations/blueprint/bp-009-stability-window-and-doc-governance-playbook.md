@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-20
 
----
-
 ## 目标
 
 把“已切换 YouTrack 单主控”从一次性通过，升级为持续稳定能力：
@@ -71,13 +69,13 @@
 
 ## P3 文档深治执行规程
 
-### 1 术语硬规则
+### 术语硬规则
 
 1. “工具能力”与“仓库目录约定”必须分开写。
 1. “OpenSpec 官方目录”与“本仓 `openspec/{specs,changes,decisions}`”必须明确映射关系，不得混称。
 1. “CLI 调用路径”与“MCP/IDE 桥接路径”必须并列说明，且 CLI 是主路径。
 
-### 2 批次化执行
+### 批次化执行
 
 每批次固定顺序：
 
@@ -94,7 +92,7 @@
 
 ## OpenSpec 实际调用面
 
-### 1 OpenSpec（官方能力）
+### OpenSpec（官方能力）
 
 主路径是 CLI，本仓只做薄适配，不重写语义引擎：
 
@@ -110,7 +108,7 @@ openspec validate
 npx --yes @fission-ai/openspec --help
 ```
 
-### 2 Repo-native drift gate（本仓能力）
+### Repo-native drift gate（本仓能力）
 
 本仓当前通过标准检查脚本输出 drift 与规范证据，不依赖外部 drift adapter：
 

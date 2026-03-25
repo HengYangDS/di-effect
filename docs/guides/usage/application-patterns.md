@@ -7,8 +7,6 @@
 - **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
----
-
 ## Section Index
 
 This document is split into focused sections:
@@ -428,9 +426,9 @@ from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
-pg = create_postgres_connection("postgres://admin:__SET_ME__@host/db")
-redis = create_redis_client(url="redis://host:6379/0")
-consumer = create_kafka_consumer(["events"], bootstrap_servers="host:9092")
+pg = create_postgres_connection("postgres://admin:__SET_ME__@localhost/db")
+redis = create_redis_client(url="redis://localhost:6379/0")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ```
 
 **Notes**:

@@ -6,8 +6,6 @@
 
 Back: [Completeness Appendices Index](repo-governance-operating-model-appendices.md)
 
----
-
 ## Scope
 
 Part 2 includes appendices H-K (tests, runtime policy modules, runbooks, rules).
@@ -96,9 +94,9 @@ Runbooks are aggregated as section anchors under the canonical runbook registry.
 
 ### Appendix K: Rules Inventory (`rules`, 30)
 
-- `rules/agents/AGENTS.md`
-- `rules/agents/AUTONOMY.md`
-- `rules/agents/COORDINATION.md`
+- `rules/agents/agents.md`
+- `rules/agents/autonomy.md`
+- `rules/agents/coordination.md`
 - `rules/guidelines/advanced_topics.md`
 - `rules/guidelines/appendices/artifact_paths.md`
 - `rules/guidelines/appendices/compatibility_matrix.md`

@@ -3,8 +3,6 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-17
 
----
-
 ## End-State Definition (Conclusion First)
 
 The end state is not "replacing one tool" but rather "a stable pluggable system":
@@ -22,7 +20,7 @@ The end state is not "replacing one tool" but rather "a stable pluggable system"
 
 ---
 
-## 1 Control Plane
+## Control Plane
 
 Goal: decouple "task lifecycle" from specific platforms.
 
@@ -56,7 +54,7 @@ Default master switch rules:
 
 ---
 
-## 2 Spec & Decision Plane
+## Spec & Decision Plane
 
 Goal: layer "specification content" separately from "tool implementation."
 
@@ -89,7 +87,7 @@ IDE interaction boundary:
 
 ---
 
-## 3 Drift Governance Plane
+## Drift Governance Plane
 
 Goal: hand "specification-implementation consistency" to dedicated tools; reduce script stitching.
 
@@ -98,7 +96,7 @@ Goal: hand "specification-implementation consistency" to dedicated tools; reduce
 
 ---
 
-## 4 Runtime Governance Plane (Runtime Plane)
+## Runtime Governance Plane (Runtime Plane)
 
 Goal: preserve Docker-first determinism advantages while decoupling from the task system.
 
@@ -118,7 +116,7 @@ Host vs. Docker responsibility matrix:
 
 ---
 
-## 5 Document Governance Plane (Doc Governance Plane)
+## Document Governance Plane (Doc Governance Plane)
 
 Goal: DocOS becomes the single document control plane.
 
@@ -128,7 +126,7 @@ Goal: DocOS becomes the single document control plane.
 
 ---
 
-## 6 Opportunity & Evolution Plane
+## Opportunity & Evolution Plane
 
 Goal: decouple opportunity discovery and task landing from legacy control-plane.
 

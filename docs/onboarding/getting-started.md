@@ -5,8 +5,6 @@
 
 One-page setup for a new contributor cloning the repository on a clean machine.
 
----
-
 ## Prerequisites
 
 - Git (for clone/pull/push)

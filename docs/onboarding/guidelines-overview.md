@@ -9,8 +9,6 @@
 
 **Navigation**: [rules/README.md](../../rules/README.md)
 
----
-
 ## Contents
 
 - [Guidelines index](../../rules/guidelines/README.md)

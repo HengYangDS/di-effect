@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Usage Guides Index](README.md)
 
----
-
 ## Section Index
 
 Use the section index below; this guide is maintained as a single aggregate document.

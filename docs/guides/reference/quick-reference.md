@@ -6,8 +6,6 @@
 
 **5-minute overview** | [Full document](../../architecture/framework-overview.md)
 
----
-
 ## Section Index
 
 This document is split into focused sections:

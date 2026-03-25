@@ -6,8 +6,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Provide a decision-focused summary of repository governance for architecture review, technical

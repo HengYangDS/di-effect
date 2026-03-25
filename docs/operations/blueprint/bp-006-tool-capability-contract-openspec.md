@@ -3,8 +3,6 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-21
 
----
-
 ## 目的
 
 本文件定义 OpenSpec 在本项目中的唯一能力边界、调用路径与验收标准。

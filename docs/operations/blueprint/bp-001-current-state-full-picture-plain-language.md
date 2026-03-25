@@ -3,8 +3,6 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-17
 
----
-
 ## One-Sentence Conclusion
 
 The current repository is not a "single architecture" but rather "multiple mechanisms layered together":
@@ -39,7 +37,7 @@ This leads to three consequences:
 
 ## Factual Verification of User Concerns
 
-### 1 "Is OpenSpec a specification term or a tool capability?"
+### "Is OpenSpec a specification term or a tool capability?"
 
 Currently the two are conflated:
 
@@ -49,7 +47,7 @@ Currently the two are conflated:
 
 This is the source of the misleading perception you identified: the same word refers to two different layers of objects.
 
-### 2 "Is the external drift adapter still retained?"
+### "Is the external drift adapter still retained?"
 
 The current state is "historical competitor SDD tool has been removed; drift governance converged to in-repo gating and evidence chains":
 
@@ -57,7 +55,7 @@ The current state is "historical competitor SDD tool has been removed; drift gov
 1. Active pipelines have removed the external drift adapter execution surface (runtime/MCP/probe).
 1. The end-to-end main process goal is a single verifiable closed loop of OpenSpec + repo-native gates.
 
-### 3 "Can YouTrack 10 seats cover the legacy control-plane?"
+### "Can YouTrack 10 seats cover the legacy control-plane?"
 
 Based on existing repository assets, it is technically feasible:
 
@@ -67,7 +65,7 @@ Based on existing repository assets, it is technically feasible:
 
 The real resistance is not "can it run" but "have scripts and automation pipelines completely removed legacy control-plane coupling."
 
-### 4 "Current default master" and "target default master" are two different things
+### "Current default master" and "target default master" are two different things
 
 Current repository facts (As-Is):
 
@@ -116,18 +114,18 @@ Supplementary observations:
 
 ## Why the Current State Is Fundamentally Unreasonable
 
-### 1 Architecture Layer
+### Architecture Layer
 
 1. "Control-plane abstraction" and "implementation coupling" coexist: policy files declare pluggability, but execution scripts hard-code legacy control-plane.
 1. "Tool reuse" and "custom re-implementation" coexist: OpenSpec is verbally reused, but key constraints remain scattered in local scripts.
 1. "Single-master principle" and "multi-system historical residuals" coexist: the semantic boundaries of GitLab, YouTrack, and legacy control-plane have not converged into a single code path.
 
-### 2 Operations Layer
+### Operations Layer
 
 1. Docker-first boundary governance is mature, but lacks a unified event contract across task governance, document governance, and the opportunity engine.
 1. Auto-evolution pipelines (discover/sync/tune) work, but "task landing" is strongly dependent on the legacy backlog structure.
 
-### 3 Documentation Layer
+### Documentation Layer
 
 1. Planning documents have many layers, large volume, and repetitive narratives.
 1. The same concept is used inconsistently across different documents (most notably OpenSpec / control-plane master semantics).

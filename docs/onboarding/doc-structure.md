@@ -8,8 +8,6 @@ Complete file tree and structure of SSOT design documentation. Large documents a
 section folders that share the base name of the parent file (without `.md`). Use the parent file as
 the entry point and the section index inside it for navigation.
 
----
-
 ## Directory Tree
 
 ``mermaid

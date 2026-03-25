@@ -3,8 +3,6 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-21
 
----
-
 ## 结论先行
 
 终局设计下，`PyCharm + AI Assistant` 继续作为主交互平面，`VS Code` 作为并行适配平面。

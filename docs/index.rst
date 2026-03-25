@@ -1,26 +1,48 @@
 di-effect Documentation
 =======================
 
-Welcome to the DI+Effect documentation hub. This site provides a curated entry point into our
-comprehensive documentation suite.
+Welcome to the **DI + Effect** documentation hub — the single entry point for all project
+knowledge, from onboarding to deep architecture reference.
 
-Two Document Types
-------------------
+How This Site Is Organized
+--------------------------
 
-**SSOT (Single Source of Truth)** - Normative design documentation with formal, binding, versioned design decisions.
-Location: ``docs/``
+.. list-table::
+   :header-rows: 1
+   :widths: 20 50 30
 
-**Research** - Exploratory investigation documentation with informal, evaluative, evolving research notes.
-Location: ``docs/research/``
-
-**Relationship**: Research findings generate evidence -> SSOT captures binding decisions via ADRs.
+   * - Section
+     - Purpose
+     - Audience
+   * - **Getting Started**
+     - Onboarding, contributing guide, documentation overview
+     - New developers
+   * - **Architecture**
+     - Normative design: layers, type system, implementation roadmap
+     - Architects, senior devs
+   * - **Guides**
+     - How-to guides, data platform, usage patterns
+     - All developers
+   * - **Decisions**
+     - ADRs and DECs — binding design records
+     - All contributors
+   * - **Operations**
+     - CI contracts, deployment, blueprint execution
+     - Maintainers, leads
+   * - **Studies**
+     - Exploratory research (platform, vendors, domain)
+     - Researchers
+   * - **API Reference**
+     - Auto-generated module docs
+     - Developers
 
 Quick Start Paths
 -----------------
 
-- **New Developer**: :doc:`onboarding/getting-started`
-- **Technical Architect**: :doc:`architecture/architecture-layers`
-- **Researcher**: :doc:`research/README` → Explore findings
+- **New Developer** → :doc:`onboarding/getting-started`
+- **Technical Architect** → :doc:`architecture/architecture-layers`
+- **Researcher** → :doc:`studies/README`
+- **Operator** → :doc:`operations/ci-contract`
 
 .. toctree::
    :maxdepth: 2
@@ -36,6 +58,29 @@ Quick Start Paths
 
 .. toctree::
    :maxdepth: 2
+   :caption: Architecture (Normative)
+
+   architecture/README
+   architecture/architecture-layers
+   architecture/type-system
+   architecture/implementation-reference
+   architecture/implementation-roadmap
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Guides
+
+   guides/README
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Decisions
+
+   adr/README
+   dec/README
+
+.. toctree::
+   :maxdepth: 2
    :caption: Operations
 
    operations/ci-contract
@@ -44,6 +89,15 @@ Quick Start Paths
    operations/deployment-checklist
    operations/registry-guide
    operations/blueprint/README
+   planning/README
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Studies (Exploratory)
+
+   studies/README
+   studies/platform/index
+   studies/vendors/index
 
 .. toctree::
    :maxdepth: 2
@@ -53,29 +107,10 @@ Quick Start Paths
 
 .. toctree::
    :maxdepth: 1
-   :caption: Zones & Portal
+   :caption: Navigation & Portal
 
    zones/README
    portal/README
-
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Research (Exploratory)
-
-   research/README
-   research/platform/index
-   research/vendors/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: SSOT (Normative)
-
-   architecture/README
-   guides/README
-   adr/README
-   dec/README
-   planning/README
 
 .. toctree::
    :maxdepth: 1

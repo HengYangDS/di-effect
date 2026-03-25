@@ -6,8 +6,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Define repository governance from first principles and map each principle to concrete control

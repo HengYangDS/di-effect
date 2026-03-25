@@ -8,8 +8,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Goals
 
 - Keep core tests deterministic and fast across Python 3.6-3.13.

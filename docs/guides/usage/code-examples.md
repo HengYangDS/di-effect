@@ -6,8 +6,6 @@
 - **Status**: Active
 - **Reference map**: [Usage Guides Index](README.md)
 
----
-
 ## Overview
 
 This document serves as the **Single Source of Truth (SSOT)** navigation index for all canonical

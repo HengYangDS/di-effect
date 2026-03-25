@@ -5,8 +5,6 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Define the repository-local, quant-private-fund-specific operating model for multi-agent delivery
@@ -59,8 +57,8 @@ Quant private fund work is cross-domain by nature. The same change may touch:
 Therefore the model must keep **closure seats stable** and vary only:
 
 1. activation set,
-2. dependency order,
-3. evidence requirements.
+1. dependency order,
+1. evidence requirements.
 
 If domain names are used as the primary seat model, the result stops being MECE because multiple
 domain seats start closing the same artifacts.
@@ -82,7 +80,7 @@ domain seats start closing the same artifacts.
 ## Quant Interpretation of Seats
 
 - `spec`: strategy, data, execution, and risk intent; acceptance semantics
-- `design`: architecture, dataflow, research/system boundaries, execution design
+- `design`: architecture, dataflow, studies/system boundaries, execution design
 - `build`: code, pipelines, adapters, model plumbing, execution implementation
 - `verify`: backtests, data quality checks, regression, reproducibility, offline validation
 - `ship`: MR/pipeline/release and promotion linkage
@@ -97,11 +95,11 @@ domain seats start closing the same artifacts.
 For executable work the ordering is mandatory:
 
 1. Human intent in IDE
-2. `OpenSpec` change and normative artifacts
-3. `YouTrack` role-scoped execution tasks
-4. `GitLab` delivery chain
-5. runtime evidence
-6. durable knowledge synchronization
+1. `OpenSpec` change and normative artifacts
+1. `YouTrack` role-scoped execution tasks
+1. `GitLab` delivery chain
+1. runtime evidence
+1. durable knowledge synchronization
 
 This means `OpenSpec` remains upstream of `YouTrack`, while `YouTrack` remains upstream of seat
 claims.
@@ -113,6 +111,6 @@ claims.
 This operating model is considered active only when:
 
 1. role templates reflect the `6+2` model,
-2. coordination guidance reflects `OpenSpec -> YouTrack` ordering,
-3. bootstrap automation stops depending on superseded `pm/dev/qa/...` assumptions,
-4. reference docs and onboarding surfaces no longer describe the superseded seat model.
+1. coordination guidance reflects `OpenSpec -> YouTrack` ordering,
+1. bootstrap automation stops depending on superseded `pm/dev/qa/...` assumptions,
+1. reference docs and onboarding surfaces no longer describe the superseded seat model.
