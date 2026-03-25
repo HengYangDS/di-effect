@@ -1,0 +1,71 @@
+# Proof Baseline Specification
+
+---
+
+## Purpose
+
+Baseline proof requirements such as tests, lint, builds, and coverage.
+
+---
+
+## Requirements
+
+### Requirement: Test Coverage Threshold
+
+The test suite MUST maintain a minimum coverage percentage as defined in `pyproject.toml` `[tool.coverage.report] fail_under`.
+
+#### Scenario: Coverage regression
+
+- GIVEN the current coverage is at or above the threshold
+- WHEN a pull request reduces coverage below the threshold
+- THEN the CI pipeline MUST fail
+
+### Requirement: Pre-commit Gate
+
+All committed files MUST pass the pre-commit hook chain before being accepted.
+
+#### Scenario: Format violation
+
+- GIVEN a Python file with trailing whitespace
+- WHEN the developer runs `git commit`
+- THEN the pre-commit hook rejects the commit
+- AND the violation is reported with file and line number
+
+### Requirement: Documentation Build
+
+The Sphinx documentation site MUST build without errors.
+
+#### Scenario: Broken cross-reference
+
+- GIVEN a documentation file with an invalid internal link
+- WHEN `sphinx-build` runs with `-W` (warnings as errors)
+- THEN the build fails with a clear error message
+
+### Requirement: Policy-Governed Helper Docstrings Stay Pydoclint-Compliant
+
+Private helper functions in repository-governed modules MUST satisfy the active pydoclint contract when those modules are covered by policy lanes.
+
+#### Scenario: Helper docstring misses required sections
+
+- GIVEN a governed helper function without the required `Args` or `Returns` sections
+- WHEN pydoclint runs in the policy lane
+- THEN the violation MUST be reported
+- AND the change MUST not be considered quality-complete until the docstring matches the lint contract
+
+#### Scenario: Documentation-only compliance fix preserves behavior
+
+- GIVEN a change that updates helper docstrings to satisfy pydoclint
+- WHEN the runtime or unit tests execute after the edit
+- THEN behavior MUST remain unchanged
+- AND the quality lane passes without introducing new docstring violations
+
+### Requirement: Artifact Path Defaults Use Shared Repository Contracts
+
+Governed autonomy and opportunity workflows MUST use shared artifact-path defaults instead of ad hoc tracked literals.
+
+#### Scenario: Policy inspects a migrated script
+
+- GIVEN a script covered by the artifact-path defaults policy
+- WHEN the policy gate scans its tracked defaults
+- THEN the script MUST resolve artifact paths through the shared defaults contract
+- AND tracked `var/artifacts/...` literals are reported as violations
