@@ -11,9 +11,12 @@ That ambiguity should be solved at the interpretation layer, not by rewriting ar
 files. Archives are historical evidence. The durable contract has to come from live
 boundary docs, which already own the current routing registry.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - let live boundary docs publish historical aliases for canonical sub-capabilities;
 - normalize archived route history in derived evidence without loosening active proposal
   validation;
@@ -21,10 +24,13 @@ boundary docs, which already own the current routing registry.
   pre-routing metadata gaps.
 
 **Non-Goals:**
+
 - rewriting archived proposals to current labels;
 - allowing active proposals to use historical aliases as valid `via=` labels;
 - changing the live top-level capability set or using route counts as an automatic split or
   merge trigger.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -42,6 +48,8 @@ boundary docs, which already own the current routing registry.
     would create a second history authority beside the tracked proposals and live boundary
     docs.
 
+---
+
 ## Decisions
 
 - Live boundary docs remain the only normalization contract. Historical aliases will be
@@ -57,6 +65,8 @@ boundary docs, which already own the current routing registry.
 - Split or merge decisions remain human governance decisions. Historical alias support
   improves evidence quality but does not automate topology changes.
 
+---
+
 ## Risks / Trade-offs
 
 - Boundary-doc complexity increases slightly.
@@ -65,6 +75,8 @@ boundary docs, which already own the current routing registry.
   Mitigation: keep active validation strict and document that aliases are historical only.
 - Some archive routes may remain unresolved even after alias support.
   Mitigation: keep unresolved entries explicit in reports rather than guessing.
+
+---
 
 ## Migration Plan
 
@@ -75,6 +87,8 @@ boundary docs, which already own the current routing registry.
 - Update route-signal generation to normalize archived aliases and to report normalized vs
   unresolved history clearly.
 - Update focused docs and tests, then validate and archive the change.
+
+---
 
 ## Open Questions
 

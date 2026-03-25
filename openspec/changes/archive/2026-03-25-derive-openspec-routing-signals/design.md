@@ -13,9 +13,12 @@ proposal history. The metadata needed for a derived signal surface already exist
 and archived `proposal.md` files, so the missing piece is a reusable projection that turns
 that tracked metadata into evidence without inventing another truth surface.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - derive routing-signal evidence from existing OpenSpec proposal metadata and live boundary
   docs;
 - reuse one shared proposal-routing parser across completeness checks and signal generation;
@@ -23,9 +26,12 @@ that tracked metadata into evidence without inventing another truth surface.
   root and wire it into current probe or policy surfaces.
 
 **Non-Goals:**
+
 - promoting or splitting capabilities automatically based on route counts;
 - introducing a tracked manual registry for routing history or category popularity;
 - changing official OpenSpec lifecycle semantics or archive locations.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -42,6 +48,8 @@ that tracked metadata into evidence without inventing another truth surface.
   - a second tracked taxonomy-history registry or hand-maintained route inventory was
     rejected because it would duplicate information already derivable from proposals and
     boundary docs.
+
+---
 
 ## Decisions
 
@@ -60,6 +68,8 @@ that tracked metadata into evidence without inventing another truth surface.
 - Existing surfaces first: route-signal generation is wired into current policy or probe
   flows instead of adding a separate bespoke orchestration path.
 
+---
+
 ## Risks / Trade-offs
 
 - Sparse history risk: recent routing metadata exists only for newer archived changes, so
@@ -73,6 +83,8 @@ that tracked metadata into evidence without inventing another truth surface.
   inconsistent results.
   Mitigation: centralize parsing in one shared helper and update existing checks to consume it.
 
+---
+
 ## Migration Plan
 
 - Extract or add shared proposal-routing parsing helpers under `di_effect_tooling.repo`.
@@ -82,6 +94,8 @@ that tracked metadata into evidence without inventing another truth surface.
 - Wire the generator or its command surface into existing OpenSpec policy or probe flows.
 - Update focused docs and unit tests, then validate with existing OpenSpec and repo-local
   checks.
+
+---
 
 ## Open Questions
 

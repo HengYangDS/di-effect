@@ -13,9 +13,12 @@ historical truth with current taxonomy. What is needed instead is a live normali
 contract that lets the repository interpret historical route aliases and explicitly label
 coverage gaps, so maintainers can reason about dynamic MECE with full context.
 
+---
+
 ## What Changes
 
 In scope:
+
 - let live capability boundary docs publish optional historical route aliases for canonical
   sub-capabilities without making those aliases valid for new active proposals;
 - normalize archived route history in the derived routing-signal generator by resolving
@@ -24,22 +27,29 @@ In scope:
   unresolved aliases and from proposals created before `via=` metadata existed.
 
 Out of scope:
+
 - rewriting archived proposal text to current `via=` labels;
 - permitting active proposals to use deprecated alias labels instead of current canonical
   sub-capability names;
 - changing the live top-level capability map or promoting new capabilities.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `governance`: primary invariant=dynamic taxonomy review must interpret historical route labels through one live normalization contract instead of archive rewrites or ad hoc judgment; via=taxonomy-governance; change=allow live boundary docs to publish historical route aliases for derived evidence while keeping canonical sub-capability labels authoritative for new work.
 - `quality`: primary invariant=routing-signal evidence must explain normalized history and metadata gaps without overstating confidence; via=evidence-thresholds; change=normalize historical alias routes in derived reports and make pre-routing or unresolved coverage gaps explicit.
 
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
+
+---
 
 ## Impact
 

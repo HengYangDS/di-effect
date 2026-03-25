@@ -13,9 +13,12 @@ generated manifests, machine-doc schemas, maintenance automation, and tests. Bec
 filename is canonical rather than optional, the repository still encodes one backend into
 its shared skill contract even after removing vendor roots from the workflow layer.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - define one backend-neutral canonical machine interface for tracked skills;
 - keep official OpenSpec CLI semantics and tracked `skills/` truth unchanged in role;
 - reuse existing validation and manifest machinery instead of inventing a new skill registry;
@@ -23,9 +26,12 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - migrate affected inventories, scripts, and tests in one coherent change.
 
 **Non-Goals:**
+
 - add tracked Codex, Claude, or OpenAI-specific wrapper files as a second canonical layer;
 - redesign the skill payload shape beyond its current display-name, summary, and default-prompt contract;
 - expand this change into unrelated DocOS registry cleanup.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -41,6 +47,8 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Rejected parallel workflow:
   - keeping `agents/openai.yaml` as canonical while adding a second neutral file, because that would create two competing truth surfaces for one skill contract;
   - introducing tracked per-backend wrappers under repo truth, because that would reintroduce backend-specific canonical ownership instead of one shared interface.
+
+---
 
 ## Decisions
 
@@ -61,6 +69,8 @@ its shared skill contract even after removing vendor roots from the workflow lay
   Rationale: without a gate, the neutral contract will regress through path drift in skills,
   registry entries, or generated manifests.
 
+---
+
 ## Risks / Trade-offs
 
 - Renaming canonical interface files touches many tracked surfaces at once.
@@ -72,6 +82,8 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Dirty DocOS files in the working tree increase merge risk.
   Mitigation: edit only the skill-interface-specific entries and avoid unrelated normalization.
 
+---
+
 ## Migration Plan
 
 - Author live spec deltas for agentic, governance, and quality.
@@ -79,6 +91,8 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Update skill docs, schema mappings, registry entries, generated manifests, and maintenance scripts.
 - Extend existing validation so backend-specific canonical interface filenames fail.
 - Run focused tests/checks for backend-neutrality, machine-doc schema, sidecars, and manifest generation.
+
+---
 
 ## Open Questions
 

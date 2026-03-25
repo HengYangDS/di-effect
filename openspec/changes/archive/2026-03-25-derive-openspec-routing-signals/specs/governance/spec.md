@@ -3,6 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Capability Taxonomy Governance
+
 The repository OpenSpec taxonomy MUST remain MECE under dynamic change load by routing
 each live requirement to exactly one primary sub-capability and exactly one parent
 current-truth capability, publishing the live sub-capability registry in each capability
@@ -12,6 +13,7 @@ against that live registry, and using explicit split or merge scorecards before 
 topology changes.
 
 #### Scenario: Requirement is routed by primary invariant
+
 - GIVEN a proposed or modified live requirement
 - WHEN a contributor classifies that requirement
 - THEN they assign it to exactly one primary sub-capability and one parent capability
@@ -19,12 +21,14 @@ topology changes.
   live owners
 
 #### Scenario: Active proposal records routing metadata
+
 - GIVEN an active change proposal lists a new or modified capability
 - WHEN the capability bullet is authored
 - THEN it MUST include `primary invariant=<...>` metadata
 - AND each modified capability bullet MUST include `via=<sub-capability>` metadata
 
 #### Scenario: Modified capability routes through a live registry entry
+
 - GIVEN an active proposal modifies an existing capability
 - WHEN the proposal sets `via=<sub-capability>`
 - THEN that label MUST resolve to a sub-capability listed in the live
@@ -32,6 +36,7 @@ topology changes.
 - AND stale or invented `via=` labels MUST fail repo-local validation
 
 #### Scenario: Published taxonomy overview is derived from live boundary docs
+
 - GIVEN the repository publishes a human-readable OpenSpec taxonomy overview such as
   `openspec/specs/README.md`
 - WHEN that overview lists live capabilities, invariants, routing questions, or
@@ -42,6 +47,7 @@ topology changes.
   map as independent truth
 
 #### Scenario: Routing-signal evidence remains derived and advisory
+
 - GIVEN maintainers inspect route coverage, hotspots, or no-history gaps for live
   sub-capabilities
 - WHEN the repository generates routing-signal evidence from active or archived changes
@@ -52,6 +58,7 @@ topology changes.
   taxonomy truth surface
 
 #### Scenario: Work spans multiple independent primary invariants
+
 - GIVEN a proposed work item changes requirements with more than one independent primary invariant
 - WHEN those requirements are classified
 - THEN the work MUST be split into separate changes or separately classified change units
@@ -59,6 +66,7 @@ topology changes.
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 #### Scenario: New top-level capability is introduced
+
 - GIVEN a contributor proposes a new top-level capability
 - WHEN the proposal is authored
 - THEN the proposal MUST list that capability under `### New Capabilities`
@@ -67,6 +75,7 @@ topology changes.
   owner
 
 #### Scenario: Live sub-capability ownership stays globally unique
+
 - GIVEN live capability boundary docs publish sub-capability registries
 - WHEN the repository validates the live taxonomy
 - THEN each sub-capability name MUST belong to exactly one live top-level capability

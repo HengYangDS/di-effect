@@ -7,6 +7,8 @@ change proposals can still omit that metadata without failing any gate. That lea
 most important MECE decision at exactly the stage where ambiguity is highest: proposal
 authoring.
 
+---
+
 ## What Changes
 
 In scope:
@@ -21,6 +23,8 @@ Out of scope:
 - introducing new top-level capabilities;
 - validating archived historical proposals against the new active-change contract.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
@@ -33,6 +37,8 @@ None.
   change=active change proposals must encode routing metadata explicitly.
 - `quality`: primary invariant=repo-local OpenSpec validation behavior; via=openspec-validation;
   change=the completeness gate must fail active proposals that omit routing metadata.
+
+---
 
 ## Impact
 

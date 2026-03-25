@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Compact policy output and make pre-push smoke checks change-scoped with parallel execution.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - scripts/run/run_policy.py
   - scripts/run/policy/listing.py

@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Share template+overlay loading and merge helpers across MCP CLI commands.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py
 ---

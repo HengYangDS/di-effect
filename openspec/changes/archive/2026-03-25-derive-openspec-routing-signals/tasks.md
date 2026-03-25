@@ -18,6 +18,8 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
+---
+
 ## Implementation
 
 - [x] 1.1 Extract shared proposal-routing parsing helpers under `di_effect_tooling.repo` and update existing completeness checks to reuse them.
@@ -26,6 +28,8 @@
 - [x] 1.4 Add a repository script that generates the routing-signal report without creating a second tracked truth surface.
 - [x] 1.5 Wire the routing-signal surface into existing policy or OpenSpec probe flows.
 - [x] 1.6 Update focused workflow docs to describe routing signals as advisory evidence for split or merge decisions.
+
+---
 
 ## Validation
 

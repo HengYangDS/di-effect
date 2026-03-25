@@ -18,6 +18,8 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
+---
+
 ## Implementation
 
 - [x] 1.1 Extend the shared OpenSpec taxonomy helper to expose live overview metadata from capability boundary docs.
@@ -26,6 +28,8 @@
 - [x] 1.4 Update `openspec/specs/README.md` to use the generated overview contract and refresh the rendered block.
 - [x] 1.5 Wire the overview validation into the existing policy and OpenSpec toolchain probe surfaces.
 - [x] 1.6 Add or update focused unit tests for the taxonomy helper, sync/check scripts, and probe or policy integration.
+
+---
 
 ## Validation
 

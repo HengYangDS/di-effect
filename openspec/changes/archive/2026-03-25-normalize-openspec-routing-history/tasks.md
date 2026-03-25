@@ -23,6 +23,8 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
+---
+
 ## Implementation
 
 - [x] 1.1 Extend the live taxonomy helper to read optional historical route aliases without weakening canonical sub-capability parsing.
@@ -31,10 +33,14 @@
 - [x] 1.4 Update OpenSpec docs or workflow references so maintainers understand the historical-alias contract and coverage limitations.
 - [x] 1.5 Add or update focused unit tests for alias parsing, routing-signal normalization, and report output.
 
+---
+
 ## Validation
 
 - [x] 2.1 Run targeted OpenSpec validation, repo-local checks, routing-signal generation, and focused unit tests.
 - [x] 2.2 Update task status and evidence after verification.
+
+---
 
 ## Validation Evidence
 

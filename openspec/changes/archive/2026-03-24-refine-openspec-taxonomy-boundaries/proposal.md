@@ -7,6 +7,8 @@ stay MECE under dynamic change load. Contributors can see the four live capabili
 they do not yet have a hard rule for how to route requirements, when to split, and where
 official OpenSpec semantics stop and repo-local policy begins.
 
+---
+
 ## What Changes
 
 In scope:
@@ -24,6 +26,8 @@ Out of scope:
 - replacing official OpenSpec CLI behavior with repo-local scripts;
 - tracking generated `.codex/` bridge state in git.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
@@ -34,6 +38,8 @@ None.
 
 - `governance`: taxonomy-governance and official-surface-reuse rules are tightened so
   dynamic routing, split criteria, and local-vs-official boundaries become explicit.
+
+---
 
 ## Impact
 

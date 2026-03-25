@@ -13,18 +13,24 @@ capability may carry `design.md` as a non-normative boundary map. The correct mo
 eat that existing capability fully and validate it, not to introduce a parallel taxonomy
 file beside the official OpenSpec structure.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make live capability `design.md` files the machine-checked routing registry for repo-local taxonomy rules.
 - Ensure active proposal `via=` labels resolve to the current live registry for modified capabilities.
 - Fail validation when sub-capability ownership is duplicated across live capabilities.
 - Improve authoring guidance so changes split by primary invariant instead of collapsing unrelated work.
 
 **Non-Goals:**
+
 - Creating a new top-level capability in this change.
 - Adding custom `active/` or `archive/` semantics under `openspec/specs/`.
 - Replacing official OpenSpec CLI validation or archive behavior with a repo-defined lifecycle.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -40,6 +46,8 @@ file beside the official OpenSpec structure.
 - Rejected parallel workflow:
   - a dedicated `taxonomy.yaml` or other standalone registry file, because it would duplicate truth already present in live capability boundary docs and create another drift surface
 
+---
+
 ## Decisions
 
 - Treat each live `openspec/specs/<capability>/design.md` file as the checked routing registry for repo-local taxonomy rules.
@@ -48,11 +56,15 @@ file beside the official OpenSpec structure.
 - Update `openspec/specs/README.md`, schema templates, and config guidance so future authors split work by primary invariant and understand that `design.md` is the repo-local routing registry.
 - Keep the current top-level capability set unchanged because the existing split scorecard is not met for another top-level split today.
 
+---
+
 ## Risks / Trade-offs
 
 - Markdown-table parsing is more brittle than a custom data file: mitigate by limiting parsing to one constrained registry table format that already exists in live boundary docs.
 - Stronger validation can surface existing drift immediately: mitigate by updating the live docs and tests in the same change.
 - Authoring guidance becomes stricter: mitigate by baking the rules into templates and validator error messages instead of relying on tribal knowledge.
+
+---
 
 ## Migration Plan
 
@@ -60,6 +72,8 @@ file beside the official OpenSpec structure.
 - Strengthen boundary-doc guidance for taxonomy ownership and change splitting.
 - Extend the two existing validation scripts and tests.
 - Validate the updated change flow and close out through the normal archive path.
+
+---
 
 ## Open Questions
 
