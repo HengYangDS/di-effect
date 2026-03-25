@@ -5,8 +5,6 @@
 - **Scope**: SSOT planning docs (ecosystem + alignment + closure + stage-based execution)
 - **Reference map**: This document
 
----
-
 ## Migration Notice (2026-03-17)
 
 Planning docs in this directory include both:

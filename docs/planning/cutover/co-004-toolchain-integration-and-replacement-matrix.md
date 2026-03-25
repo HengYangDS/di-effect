@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools

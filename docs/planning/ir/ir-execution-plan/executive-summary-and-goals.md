@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Executive Summary
 
 This plan delivers a minimal, audit-grade IR foundation in under one month with mandatory IR

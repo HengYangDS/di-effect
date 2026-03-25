@@ -1,4 +1,4 @@
-# Research Documentation
+# Studies Documentation
 
 - **Last Updated**: 2026-03-24
 
@@ -26,10 +26,10 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
 graph TB
-    Research["Research Docs"]
+    Studies["Studies"]
 
-    Research --> DDB["DDB Eval 128"]
-    Research --> GOV["Platform Gov 87"]
+    Studies --> DDB["DDB Eval 128"]
+    Studies --> GOV["Platform Gov 87"]
 
     DDB --> DDB_L0["Exec Summary"]
     DDB --> DDB_L1["Assess POC 01-04"]
@@ -49,7 +49,7 @@ graph TB
 
     style DDB_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
     style GOV_L0 fill:#f5f5f5,stroke:#666,stroke-width:2px,color:#000
-    style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Studies fill:#fff,stroke:#999,stroke-width:2px,color:#000
 ```
 
 ---
@@ -311,22 +311,22 @@ Legend: TS = time-series, CEP = complex event processing.
 
 ```mermaid
 graph LR
-    Research["Research"]
+    Studies["Studies"]
     POC["POC Evidence"]
     SSOT["SSOT Norms"]
 
-    Research -->|Evaluate| POC
+    Studies -->|Evaluate| POC
     POC -->|Promote with Evidence Pack| SSOT
-    SSOT -->|Feedback| Research
+    SSOT -->|Feedback| Studies
 
-    style Research fill:#fff,stroke:#999,stroke-width:2px,color:#000
+    style Studies fill:#fff,stroke:#999,stroke-width:2px,color:#000
     style POC fill:#fafafa,stroke:#666,stroke-width:2px,stroke-dasharray: 5 5,color:#000
     style SSOT fill:#f5f5f5,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- **Research** (this directory): Exploratory, draft status - evaluates options
+- **Studies** (this directory): Exploratory, draft status - evaluates options
 - **SSOT** ([docs](../README.md)): Normative, binding - defines standards
-- **Promotion Path**: Research → POC validation → SSOT (with evidence pack)
+- **Promotion Path**: Studies → POC validation → SSOT (with evidence pack)
 
 **See also**: [SSOT Promotion Map](vendors/dolphindb/references-ssot-promotion.md)
 

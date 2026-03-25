@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define one deterministic pilot closeout checklist for the `operational_closeout` stage, including

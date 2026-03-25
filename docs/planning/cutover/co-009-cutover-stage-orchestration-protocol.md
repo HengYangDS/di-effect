@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define one unattended execution entrypoint for closing all cutover stages with deterministic

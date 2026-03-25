@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Cross-Agent Coordination
 
 Evidence locations:

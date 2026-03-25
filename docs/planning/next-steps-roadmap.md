@@ -7,8 +7,6 @@
 - **Version**: 1.1
 - **Back**: [DI+Effect Framework - SSOT Design Documentation](README.md)
 
----
-
 ## Summary
 
 The documentation system is production-ready with validated automation. This roadmap focuses on
@@ -55,7 +53,7 @@ git add docs/
 git commit -m "docs: Update SSOT documentation with improvements"
 
 # Commit 3: Research documentation updates
-git add docs/research/
+git add docs/studies/
 git commit -m "docs: Update research docs with cross-reference fixes"
 
 # Commit 4: Root documentation updates
@@ -115,7 +113,6 @@ Example fix:
 
 # Main Heading
 
----
 ## Section         # After (proper H2)
 
 ### Subsection

@@ -5,8 +5,6 @@
 
 This directory hosts release artifacts and publishing guides for di-effect.
 
----
-
 ## Contents
 
 - [CHANGELOG.md](CHANGELOG.md): cumulative changes (Unreleased -> tagged releases).

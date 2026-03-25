@@ -8,8 +8,6 @@
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.

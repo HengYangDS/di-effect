@@ -10,8 +10,6 @@
 
 - **Merge Commit**: caa78c5
 
----
-
 ## 🎉 Overview
 
 This release represents a **complete architectural refactor** of the di-effect ecosystem,
@@ -41,7 +39,7 @@ not add new runtime layers.
 
 ## 📦 Ecosystem Structure
 
-### 30 Packages, 5 Tiers
+### Packages, 5 Tiers
 
 #### **Tier 1 - Core Runtime**
 
@@ -175,7 +173,8 @@ from di_effect import Effect, Injector, Result
 from di_effect_core.injector.core import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_data import StepSpec, pipeline
+from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.steps import pipeline
 ```
 
 ### DI DSL Binding
@@ -266,7 +265,10 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ## 🚀 Installation
 
-### Internal Installation (CFI Network)
+Replace the placeholder URLs below with the repository mirror, release host, and package index
+published for your environment.
+
+### Repository or Mirror Installation
 
 #### Option 1: Git Reference
 
@@ -276,20 +278,20 @@ Root artifact check prevents `.benchmarks/` in project root.
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 
 # Install with extensions
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
+pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-data
 ```
 
 ##### Option 2: Clone + Editable Install
 
 ```bash
-git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
+git clone ssh://git@<git-host>/<group>/di-effect.git
 cd di-effect
 git checkout v0.3.0
 
@@ -305,7 +307,7 @@ pip install -e packages/di-effect-data
 **Option 3: Internal PyPI Mirror** (if configured)
 
 ```bash
-pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
+pip install --index-url <your-package-index-url> di-effect-core==0.3.0
 ```
 
 ---
@@ -323,7 +325,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    from di_effect_core.injector.core import Injector
    from di_effect_core.result.base import Result
    from di_effect_core.runtime.effect import Effect
-   from di_effect_data import pipeline
+   from di_effect_data.pipeline.steps import pipeline
    ```
 
 1. **Update DI Binding**
@@ -341,7 +343,7 @@ pip install --index-url http://pypi.internal.cfi/simple/ di-effect-core==0.3.0
    ```python
    # Old: CircularDependencyError
    # New: DependencyCycleError
-   from di_effect_core.exceptions import DependencyCycleError
+   from di_effect_core.exceptions.cycle import DependencyCycleError
    ```
 
 1. **Test Thoroughly**
@@ -383,11 +385,11 @@ enterprise-grade dependency injection and effect systems in Python.
 
 ## 🔗 Resources
 
-- **Repository**: ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
-- **GitLab**: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
+- **Repository**: `ssh://git@<git-host>/<group>/di-effect.git`
+- **GitLab**: `<your-gitlab-project-url>`
 - **Documentation**: `docs/README.md`
 - **SSOT Index**: `docs/README.md`
-- **Issue Tracker**: GitLab Issues (internal)
+- **Issue Tracker**: Your team's issue tracker / MR workflow
 
 ---
 

@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Stage 2-6 Execution Breakdown (Refactor -> Tests -> Docs -> Packaging)
 
 Stage `adapter_enablement` (IR-first adapter):

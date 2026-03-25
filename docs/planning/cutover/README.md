@@ -5,8 +5,6 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
----
-
 ## Purpose
 
 This section defines the documentation-first cutover contract for enterprise human plus multi-agent collaboration.

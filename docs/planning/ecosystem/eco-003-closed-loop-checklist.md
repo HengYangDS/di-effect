@@ -11,8 +11,6 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
----
-
 ## Executive Summary
 
 > **Section Goal**: Define closed-loop completion and show current status.

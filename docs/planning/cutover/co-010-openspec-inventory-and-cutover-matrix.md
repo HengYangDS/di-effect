@@ -1,12 +1,10 @@
 # OpenSpec Inventory and Cutover Matrix
 
 - **Status**: Complete
-- **Last Updated**: 2026-03-24
+- **Last Updated**: 2026-03-26
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
-
----
 
 ## Purpose
 
@@ -38,11 +36,11 @@ Tool-boundary clarification:
 
 OpenSpec now follows the official layout:
 
-| Surface                           | Format                         | Count | Notes                                      |
-| --------------------------------- | ------------------------------ | ----- | ------------------------------------------ |
-| `openspec/specs/<domain>/spec.md` | domain spec (Requirements)     | 4     | governance, architecture, quality, agentic |
-| `openspec/changes/<slug>/`        | folder-per-change (proposal)   | 2     | e2e demos                                  |
-| `openspec/changes/archive/`       | archived flat + folder changes | ~90   | historical                                 |
+| Surface                               | Format                               | Count | Notes                                               |
+| ------------------------------------- | ------------------------------------ | ----- | --------------------------------------------------- |
+| `openspec/specs/<capability>/spec.md` | capability-local spec (Requirements) | 19    | live capability families are grouped in `README.md` |
+| `openspec/changes/<slug>/`            | folder-per-change (proposal)         | 1     | current active change folders                       |
+| `openspec/changes/archive/`           | archived flat + folder changes       | ~90   | historical                                          |
 
 ---
 
@@ -62,21 +60,21 @@ Final alignment to the official OpenSpec layout:
 
 | Legacy Path Pattern                                           | New Location                            | State     |
 | ------------------------------------------------------------- | --------------------------------------- | --------- |
-| former OpenSpec decision files in the legacy active surface   | `docs/dec/dec-00x-*.md`                 | completed |
-| former OpenSpec decision files in the legacy archived surface | `docs/dec/dec-00x-*.md`                 | completed |
-| `specs/active/000x-*.md` (legacy numbered)                    | `openspec/specs/<domain>/spec.md`       | completed |
-| `specs/active/` (flat numbered)                               | `openspec/specs/<domain>/spec.md`       | completed |
+| former OpenSpec decision files in the legacy active surface   | `docs/dec/current/dec-00x-*.md`         | completed |
+| former OpenSpec decision files in the legacy archived surface | `docs/dec/archives/dec-00x-*.md`        | completed |
+| `specs/active/000x-*.md` (legacy numbered)                    | `openspec/specs/<capability>/spec.md`   | completed |
+| `specs/active/` (flat numbered)                               | `openspec/specs/<capability>/spec.md`   | completed |
 | `openspec/changes/*.md` (flat files)                          | `openspec/changes/archive/<date-slug>/` | completed |
 
 Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
-1. decision files migrated to `docs/dec/dec-*.md`;
-1. flat numbered specs consolidated into four domain specs (`openspec/specs/<domain>/spec.md`);
-1. four domain specs created (`governance`, `architecture`, `quality`, `agentic`) with
-   official Requirements/Scenarios format;
+1. decision files migrated to `docs/dec/current/` and `docs/dec/archives/`;
+1. flat numbered specs consolidated into capability-local specs (`openspec/specs/<capability>/spec.md`);
+1. live ownership moved to capability-local surfaces; broad concern buckets remain navigation
+   groupings, not spec owners;
 1. all flat change files archived; active changes now use folder-per-change format;
-1. `check_spec_deltas.py` rewritten to validate domain specs and change folders;
+1. `check_spec_deltas.py` rewritten to validate capability-local specs and change folders;
 1. PR/MR templates, workflow docs, and repo layout docs updated.
 
 ---
@@ -85,12 +83,12 @@ Batch-3 completed actions:
 
 | Directory           | Allowed Content                                           |
 | ------------------- | --------------------------------------------------------- |
-| `openspec/specs/`   | `README.md`, `template.md`, `<domain>/spec.md`            |
+| `openspec/specs/`   | `README.md`, `template.md`, `<capability>/spec.md`        |
 | `openspec/changes/` | `README.md`, `template.md`, `<slug>/` folders, `archive/` |
 
 Policy:
 
-- specs are organized by domain, one `spec.md` per domain;
+- specs are organized by capability, one `spec.md` per live capability owner;
 - changes use folder-per-change with required `proposal.md`;
 - tooling and process decisions live in `docs/dec/`; architecture ADRs remain in `docs/adr/`;
 - archived changes move to `openspec/changes/archive/<date>/`;

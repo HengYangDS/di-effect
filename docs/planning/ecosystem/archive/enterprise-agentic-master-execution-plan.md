@@ -9,8 +9,6 @@
 - **Back**: [Enterprise Cutover Planning](../../02/README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define one complete, execution-ready operating plan for enterprise internal collaboration across

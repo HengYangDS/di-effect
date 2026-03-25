@@ -6,14 +6,12 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Planning Index](../README.md)
 
----
-
 ## Execution Roadmap (Stages 0-5)
 
 > **Section Goal**: Track the execution stages and completion status.
 
 This roadmap is the executable subset approved for immediate delivery. Status is tracked in
-`docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`.
+[`docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md).
 
 | Stage   | Scope                       | Status   | Evidence                                             |
 | ------- | --------------------------- | -------- | ---------------------------------------------------- |
@@ -27,7 +25,7 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 
 ### Stage 0: SSOT + Alignment
 
-- [OK] Maintain SSOT docs in docs/ssot (single canonical source).
+- [OK] Maintain canonical docs through [`docs/README.md`](../../README.md) (single canonical source).
 - [OK] Maintain alignment checklist (docs -> code).
 - [OK] Record drift items for SSOT updates.
 
