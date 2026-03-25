@@ -1,4 +1,4 @@
-# DolphinDB Evaluation - Complete Research Documentation
+# DolphinDB Evaluation - Complete Studies Documentation
 
 - **Last Updated**: 2026-03-24
 
