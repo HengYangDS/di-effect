@@ -6,8 +6,6 @@
 - **Reference map**: [Connectors](../connectors.md)
 - **Back**: [Connectors](../connectors.md)
 
----
-
 ## Contents
 
 - [Purpose](#purpose)
@@ -47,7 +45,7 @@ from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.redis import redis_source
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
 
-source = redis_source("redis://host:6379/0", match="orders:*", decode=True)
+source = redis_source("redis://localhost:6379/0", match="orders:*", decode=True)
 sink = file_sink(path="var/data/examples/redis_snapshot.json", fmt="json")
 
 spec = (
