@@ -11,6 +11,7 @@ Boundary: JSON read/write only; no process execution.
 
 import json
 import os
+from copy import deepcopy
 from pathlib import Path
 from typing import Dict
 from typing import Optional
@@ -38,6 +39,7 @@ __all__ = [
     'read_json',
     'render_template',
     'render_template_text',
+    'sanitize_local_client_mcp_payload',
     'write_json',
 ]
 
@@ -185,6 +187,64 @@ def merge_mcp_config_file(
     return merged
 
 
+def sanitize_local_client_mcp_payload(
+    payload: Optional[Dict[str, object]],
+) -> Optional[Dict[str, object]]:
+    """Return a local-client-safe MCP payload for AI/Junie-style configs.
+
+    Args:
+        payload (Optional[Dict[str, object]]): MCP payload to sanitize.
+
+    Returns:
+        Optional[Dict[str, object]]: Sanitized payload, or ``None`` when no payload is provided.
+    """
+    if payload is None:
+        return None
+    sanitized = deepcopy(payload)
+    servers = sanitized.get('mcpServers')
+    if not isinstance(servers, dict):
+        return sanitized
+    if _uses_incompatible_semantic_memory(servers.get('memory')):
+        servers['memory'] = _build_local_client_safe_memory_server(servers)
+    servers.pop('desktop-commander', None)
+    return sanitized
+
+
+def load_repo_template_env_values(root: Path) -> Dict[str, str]:
+    """Load MCP template variables derived from repo env SSOT.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: Template variables resolved from tracked/local repo env files.
+    """
+    repo_env = load_repo_env_values(root)
+    return _build_repo_template_env_values(root, repo_env, prefer_process_env=True)
+
+
+def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
+    """Load MCP example template values from tracked env SSOT only.
+
+    This intentionally ignores process/local overrides so generated example files never serialize
+    machine-local credentials or URLs.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: Template variables resolved from the tracked example env file.
+    """
+    example_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
+    if not example_path.is_file():
+        return {}
+    try:
+        repo_env = load_env_file(example_path)
+    except Exception:  # noqa: BLE001 - callers treat missing example values as optional
+        return {}
+    return _build_repo_template_env_values(root, repo_env, prefer_process_env=False)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -228,33 +288,32 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     return template_vars
 
 
-def load_repo_template_env_values(root: Path) -> Dict[str, str]:
-    """Load MCP template variables derived from repo env SSOT.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        Dict[str, str]: Template variables resolved from tracked/local repo env files.
-    """
-    repo_env = load_repo_env_values(root)
-    return _build_repo_template_env_values(root, repo_env, prefer_process_env=True)
+def _uses_incompatible_semantic_memory(server: object) -> bool:
+    if not isinstance(server, dict):
+        return False
+    args = server.get('args')
+    if not isinstance(args, list):
+        return False
+    return any(isinstance(item, str) and 'mcp-ai-memory@' in item for item in args)
 
 
-def load_repo_example_template_env_values(root: Path) -> Dict[str, str]:
-    """Load MCP example template values from tracked env SSOT only.
-
-    This intentionally ignores process/local overrides so generated example files
-    never serialize machine-local credentials or URLs.
-    """
-    example_path = (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve()
-    if not example_path.is_file():
-        return {}
-    try:
-        repo_env = load_env_file(example_path)
-    except Exception:  # noqa: BLE001 - callers treat missing example values as optional
-        return {}
-    return _build_repo_template_env_values(root, repo_env, prefer_process_env=False)
+def _build_local_client_safe_memory_server(servers: Dict[str, object]) -> Dict[str, object]:
+    fallback = servers.get('memory-lite')
+    if isinstance(fallback, dict):
+        result = deepcopy(fallback)
+    else:
+        result = {
+            'command': 'npx',
+            'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
+        }
+    meta = result.get('_meta')
+    if not isinstance(meta, dict):
+        meta = {}
+        result['_meta'] = meta
+    meta['description'] = 'Local-client fallback memory endpoint replacing semantic memory.'
+    meta['priority'] = 'P1'
+    result.pop('env', None)
+    return result
 
 
 def _build_repo_template_env_values(
@@ -263,7 +322,16 @@ def _build_repo_template_env_values(
     *,
     prefer_process_env: bool,
 ) -> Dict[str, str]:
-    """Build env-derived MCP template values from one env mapping."""
+    """Build env-derived MCP template values from one env mapping.
+
+    Args:
+        root (Path): Repository root.
+        repo_env (Dict[str, str]): Env mapping loaded from tracked/local repo env files.
+        prefer_process_env (bool): Whether process env values override the mapping.
+
+    Returns:
+        Dict[str, str]: Template variables derived from repo env values.
+    """
     values: Dict[str, str] = {}
     skills_dir = _resolve_repo_relative_env_path(
         'SKILLS_DIR',
@@ -304,7 +372,16 @@ def _resolve_env_value(
     fallback: Optional[Dict[str, str]] = None,
     prefer_process_env: bool = True,
 ) -> Optional[str]:
-    """Return a stripped environment value when set and non-empty."""
+    """Return a stripped environment value when set and non-empty.
+
+    Args:
+        name (str): Environment variable name.
+        fallback (Optional[Dict[str, str]]): Fallback mapping checked after process env.
+        prefer_process_env (bool): Whether to consult process env before fallback.
+
+    Returns:
+        Optional[str]: Normalized env value, or None when unset or blank.
+    """
     raw = os.environ.get(name) if prefer_process_env else None
     if raw is None and fallback is not None:
         raw = fallback.get(name)
@@ -323,7 +400,17 @@ def _resolve_repo_relative_env_path(
     fallback: Optional[Dict[str, str]] = None,
     prefer_process_env: bool = True,
 ) -> Optional[str]:
-    """Resolve a repo env path as an absolute normalized path when possible."""
+    """Resolve a repo env path as an absolute normalized path when possible.
+
+    Args:
+        name (str): Environment variable name.
+        root (Path): Repository root used for relative path resolution.
+        fallback (Optional[Dict[str, str]]): Fallback mapping checked after process env.
+        prefer_process_env (bool): Whether to consult process env before fallback.
+
+    Returns:
+        Optional[str]: Normalized absolute path string, or None when unset or blank.
+    """
     value = _resolve_env_value(name, fallback=fallback, prefer_process_env=prefer_process_env)
     if value is None:
         return None
@@ -338,7 +425,15 @@ def _build_mysql_template_env_values(
     *,
     prefer_process_env: bool,
 ) -> Dict[str, str]:
-    """Return MySQL MCP template vars derived from integration env SSOT."""
+    """Return MySQL MCP template vars derived from integration env SSOT.
+
+    Args:
+        fallback (Dict[str, str]): Fallback env mapping loaded from repo env files.
+        prefer_process_env (bool): Whether process env values override the mapping.
+
+    Returns:
+        Dict[str, str]: MySQL-related MCP template variables.
+    """
     values: Dict[str, str] = {}
     host = _resolve_env_value(
         'DI_EFFECT_IT_MYSQL_HOST',
@@ -379,7 +474,15 @@ def _build_mssql_template_env_values(
     *,
     prefer_process_env: bool,
 ) -> Dict[str, str]:
-    """Return MSSQL MCP template vars derived from the canonical DSN."""
+    """Return MSSQL MCP template vars derived from the canonical DSN.
+
+    Args:
+        fallback (Dict[str, str]): Fallback env mapping loaded from repo env files.
+        prefer_process_env (bool): Whether process env values override the mapping.
+
+    Returns:
+        Dict[str, str]: MSSQL-related MCP template variables.
+    """
     dsn = _resolve_env_value(
         'DI_EFFECT_IT_MSSQL_DSN',
         fallback=fallback,
@@ -406,7 +509,14 @@ def _build_mssql_template_env_values(
 
 
 def _parse_semicolon_mapping(value: str) -> Dict[str, str]:
-    """Parse ``key=value`` segments separated by semicolons into one mapping."""
+    """Parse ``key=value`` segments separated by semicolons into one mapping.
+
+    Args:
+        value (str): Raw semicolon-delimited mapping string.
+
+    Returns:
+        Dict[str, str]: Parsed lowercase key/value mapping.
+    """
     fields: Dict[str, str] = {}
     for segment in value.split(';'):
         token = segment.strip()

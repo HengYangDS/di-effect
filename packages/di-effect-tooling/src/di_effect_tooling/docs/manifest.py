@@ -35,7 +35,6 @@ _DEFAULT_REGISTRY = Path('docs/_meta/registry.toml')
 _DEFAULT_OUTPUT = Path('docs/_meta/agent_manifest.json')
 
 _MACHINE_DOC_SUFFIXES = {'.yaml', '.yml', '.toml', '.json'}
-_STABLE_PATHS_V2 = 2
 
 # ============================================================================
 # Public API
@@ -61,13 +60,12 @@ def generate_agent_manifest(
     )
     stable = _load_optional_toml(sp_file)
     registry = _load_optional_toml(reg_file)
-    stable_version = _stable_version(stable)
 
     # Registry paths are relative to the directory containing the registry
     # (e.g. docs/_meta/registry.toml -> paths relative to docs/).
     docs_root = reg_file.parent.parent
 
-    stable_entries = _build_stable_entries(root, stable, stable_version=stable_version)
+    stable_entries = _build_stable_entries(root, stable)
     machine_docs = _build_machine_docs(root, docs_root, registry)
 
     manifest: Dict[str, Any] = {
@@ -116,17 +114,9 @@ def _load_optional_toml(path: Path) -> Dict[str, Any]:
     return payload if isinstance(payload, dict) else {}
 
 
-def _stable_version(stable: Dict[str, Any]) -> int:
-    """Return the stable-path schema version."""
-    stable_meta = stable.get('metadata', {}) if isinstance(stable, dict) else {}
-    return int(stable_meta.get('version', 1) or 1)
-
-
 def _build_stable_entries(
     root: Path,
     stable: Dict[str, Any],
-    *,
-    stable_version: int,
 ) -> List[Dict[str, Any]]:
     """Build normalized stable-path manifest entries."""
     stable_entries: List[Dict[str, Any]] = []
@@ -138,10 +128,9 @@ def _build_stable_entries(
             'consumers': sp.get('consumers', []),
             'exists': (root / p).is_file() or (root / p).is_dir(),
         }
-        if stable_version >= _STABLE_PATHS_V2:
-            for key in ('audience', 'freeze_level', 'description'):
-                if key in sp:
-                    entry[key] = sp[key]
+        for key in ('audience', 'freeze_level', 'description'):
+            if key in sp:
+                entry[key] = sp[key]
         stable_entries.append(entry)
     return stable_entries
 
@@ -180,8 +169,8 @@ def _build_machine_docs(
             'path': p,
             'zone': entry.get('zone', entry.get('domain', 'unknown')),
         }
-        for v2_key in ('knowledge_class', 'authority', 'render', 'type'):
-            if v2_key in entry:
-                md_entry[v2_key] = entry[v2_key]
+        for field in ('knowledge_class', 'authority', 'render', 'type'):
+            if field in entry:
+                md_entry[field] = entry[field]
         machine_docs.append(md_entry)
     return machine_docs

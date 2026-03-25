@@ -121,10 +121,10 @@ def iter_package_pyprojects(root: Optional[Path] = None) -> Iterable[Path]:
     """Iterate over package pyproject.toml paths.
 
     Args:
-        root (Optional[Path]): Repository root override.
+        root (Optional[Path]): Value for `root`.
 
     Returns:
-        Iterable[Path]: pyproject.toml paths.
+        Iterable[Path]: Computed result.
     """
     return _iter_package_pyprojects(root)
 
@@ -133,10 +133,10 @@ def load_ecosystem_order(root: Optional[Path] = None) -> List[str]:
     """Load package order from the ecosystem plan document.
 
     Args:
-        root (Optional[Path]): Repository root override.
+        root (Optional[Path]): Value for `root`.
 
     Returns:
-        List[str]: Ordered package names.
+        List[str]: Computed result.
     """
     base = root or repo_root()
     plan_path = base / 'docs' / 'ssot' / 'planning' / '00' / '01-ecosystem-plan.md'
@@ -153,11 +153,11 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
     """Render a normalized pyproject.toml payload.
 
     Args:
-        path (Path): Pyproject path.
-        internal_order (Sequence[str]): Package ordering for internal deps.
+        path (Path): Value for `path`.
+        internal_order (Sequence[str]): Value for `internal_order`.
 
     Returns:
-        str: Rendered pyproject.toml content.
+        str: Computed result.
     """
     data = _load_toml(path)
     project = _project_table(data, path)
@@ -192,13 +192,13 @@ def _load_toml(path: Path) -> Dict[str, object]:
     """Load TOML data from a file.
 
     Args:
-        path (Path): TOML file path.
+        path (Path): Value for `path`.
 
     Returns:
-        Dict[str, object]: Parsed TOML data.
+        Dict[str, object]: Computed result.
 
     Raises:
-        ValueError: If the TOML cannot be parsed.
+        ValueError: Raised when validation or execution fails.
     """
     try:
         return load_toml_file(str(path))
@@ -288,14 +288,14 @@ def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
     """Return the project table from a pyproject payload.
 
     Args:
-        data (Mapping[str, object]): Parsed pyproject data.
-        path (Path): Pyproject file path (for error context).
+        data (Mapping[str, object]): Value for `data`.
+        path (Path): Value for `path`.
 
     Returns:
-        Dict[str, object]: Project table mapping.
+        Dict[str, object]: Computed result.
 
     Raises:
-        TypeError: If the project table is missing or invalid.
+        TypeError: Raised when validation or execution fails.
     """
     if 'project' not in data:
         raise TypeError(f'Missing [project] table in {path}')
@@ -309,15 +309,15 @@ def _require_mapping_key(project: Mapping[str, object], key: str, path: Path) ->
     """Require presence of a key in a mapping.
 
     Args:
-        project (Mapping[str, object]): Source mapping.
-        key (str): Required key.
-        path (Path): Pyproject path for error context.
+        project (Mapping[str, object]): Value for `project`.
+        key (str): Value for `key`.
+        path (Path): Value for `path`.
 
     Returns:
-        object: Raw mapping value.
+        object: Computed result.
 
     Raises:
-        ValueError: If the key is absent.
+        ValueError: Raised when validation or execution fails.
     """
     if key not in project:
         raise ValueError(f'Missing project.{key} in {path}')
@@ -328,15 +328,15 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
     """Require a non-empty string in the project table.
 
     Args:
-        project (Mapping[str, object]): Project table mapping.
-        key (str): Project key to validate.
-        path (Path): Pyproject file path (for error context).
+        project (Mapping[str, object]): Value for `project`.
+        key (str): Value for `key`.
+        path (Path): Value for `path`.
 
     Returns:
-        str: Validated string value.
+        str: Computed result.
 
     Raises:
-        ValueError: If the value is missing or not a string.
+        ValueError: Raised when validation or execution fails.
     """
     value = _require_mapping_key(project, key, path)
     if not isinstance(value, str) or not value:
@@ -344,14 +344,144 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
     return value
 
 
+def _require_nested_mapping(
+    mapping: Mapping[str, object],
+    key: str,
+    path: Path,
+    *,
+    table: str,
+) -> Mapping[str, object]:
+    """Return one required nested mapping.
+
+    Args:
+        mapping (Mapping[str, object]): Value for `mapping`.
+        key (str): Value for `key`.
+        path (Path): Value for `path`.
+        table (str): Value for `table`.
+
+    Returns:
+        Mapping[str, object]: Computed result.
+
+    Raises:
+        TypeError: Raised when validation or execution fails.
+    """
+    value = mapping.get(key)
+    if not isinstance(value, Mapping):
+        raise TypeError(f'Missing [{table}] table in {path}')
+    return value
+
+
+def _require_string_list(value: object, *, label: str, path: Path) -> List[str]:
+    """Return one validated list of strings.
+
+    Args:
+        value (object): Value for `value`.
+        label (str): Value for `label`.
+        path (Path): Value for `path`.
+
+    Returns:
+        List[str]: Computed result.
+
+    Raises:
+        TypeError: Raised when validation or execution fails.
+    """
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise TypeError(f'Invalid {label} in {path}')
+    return list(value)
+
+
+def _require_string_mapping(
+    value: object,
+    *,
+    label: str,
+    path: Path,
+) -> Mapping[str, str]:
+    """Return one validated string-to-string mapping.
+
+    Args:
+        value (object): Value for `value`.
+        label (str): Value for `label`.
+        path (Path): Value for `path`.
+
+    Returns:
+        Mapping[str, str]: Computed result.
+
+    Raises:
+        TypeError: Raised when validation or execution fails.
+    """
+    if not isinstance(value, Mapping) or not all(
+        isinstance(key, str) and isinstance(item, str) for key, item in value.items()
+    ):
+        raise TypeError(f'Invalid {label} in {path}')
+    return value
+
+
+def _load_build_target_tables(
+    data: Mapping[str, object],
+    path: Path,
+) -> Tuple[Mapping[str, object], Mapping[str, object]]:
+    """Return validated wheel and sdist build target tables.
+
+    Args:
+        data (Mapping[str, object]): Value for `data`.
+        path (Path): Value for `path`.
+
+    Returns:
+        Tuple[Mapping[str, object], Mapping[str, object]]: Computed result.
+    """
+    tool = _require_nested_mapping(data, 'tool', path, table='tool')
+    hatch = _require_nested_mapping(tool, 'hatch', path, table='tool.hatch')
+    build = _require_nested_mapping(hatch, 'build', path, table='tool.hatch.build')
+    targets = _require_nested_mapping(
+        build,
+        'targets',
+        path,
+        table='tool.hatch.build.targets',
+    )
+    wheel = _require_nested_mapping(
+        targets,
+        'wheel',
+        path,
+        table='tool.hatch.build.targets.wheel',
+    )
+    sdist = _require_nested_mapping(
+        targets,
+        'sdist',
+        path,
+        table='tool.hatch.build.targets.sdist',
+    )
+    return wheel, sdist
+
+
+def _render_force_include_section(
+    lines: List[str],
+    *,
+    heading: str,
+    values: Mapping[str, str],
+) -> None:
+    """Append one force-include table to rendered lines.
+
+    Args:
+        lines (List[str]): Value for `lines`.
+        heading (str): Value for `heading`.
+        values (Mapping[str, str]): Value for `values`.
+    """
+    lines.append(heading)
+    for key, value in values.items():
+        lines.append(
+            f'{json.dumps(key, ensure_ascii=True)} = {json.dumps(value, ensure_ascii=True)}'
+        )
+    lines.append('')
+
+
 def _toml_str(value: str) -> str:
     """Return a TOML-safe string literal.
 
     Args:
-        value (str): Raw string value.
+        value (str): Value for `value`.
 
     Returns:
-        str: JSON-encoded TOML string literal.
+        str: Computed result.
     """
     return json.dumps(value, ensure_ascii=True)
 
@@ -360,10 +490,10 @@ def _major(title: str) -> List[str]:
     """Return a major section divider block.
 
     Args:
-        title (str): Section title.
+        title (str): Value for `title`.
 
     Returns:
-        List[str]: Divider lines.
+        List[str]: Computed result.
     """
     return [MAJOR_DIVIDER, f'# {title}', MAJOR_DIVIDER]
 
@@ -372,11 +502,11 @@ def _minor(title: str, indent: int = 0) -> List[str]:
     """Return a minor section divider block.
 
     Args:
-        title (str): Section title.
-        indent (int): Indentation level (spaces).
+        title (str): Value for `title`.
+        indent (int): Value for `indent`.
 
     Returns:
-        List[str]: Divider lines.
+        List[str]: Computed result.
     """
     prefix = ' ' * indent
     return [f'{prefix}{MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{MINOR_DIVIDER}']
@@ -386,13 +516,13 @@ def _format_authors(authors: object) -> List[str]:  # noqa: C901
     """Format author entries for TOML output.
 
     Args:
-        authors (object): Raw authors value from pyproject.
+        authors (object): Value for `authors`.
 
     Returns:
-        List[str]: TOML lines for authors.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If authors is not a list.
+        TypeError: Raised when validation or execution fails.
     """
     if not isinstance(authors, list):
         raise TypeError('project.authors must be a list of tables')
@@ -435,11 +565,11 @@ def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str]
     """Collect dependency entries for a named group.
 
     Args:
-        deps (Sequence[str]): Dependency strings.
-        names (Sequence[str]): Dependency names to collect.
+        deps (Sequence[str]): Value for `deps`.
+        names (Sequence[str]): Value for `names`.
 
     Returns:
-        Tuple[List[str], List[str]]: Collected entries and remaining entries.
+        Tuple[List[str], List[str]]: Computed result.
     """
     buckets = {name: [] for name in names}
     remaining = []
@@ -459,10 +589,10 @@ def _group_other(deps: Sequence[str]) -> List[str]:
     """Group remaining dependencies by name.
 
     Args:
-        deps (Sequence[str]): Dependency strings.
+        deps (Sequence[str]): Value for `deps`.
 
     Returns:
-        List[str]: Ordered dependency strings.
+        List[str]: Computed result.
     """
     buckets: Dict[str, List[str]] = {}
     for dep in deps:
@@ -478,10 +608,10 @@ def _variant_bias(dep: str) -> str:
     """Return a sort bias for dependency variants.
 
     Args:
-        dep (str): Dependency string.
+        dep (str): Value for `dep`.
 
     Returns:
-        str: Bias key.
+        str: Computed result.
     """
     if ';' not in dep:
         return 'none'
@@ -499,10 +629,10 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
     """Order dependency variants with baseline-first bias when applicable.
 
     Args:
-        deps (Sequence[str]): Dependency strings.
+        deps (Sequence[str]): Value for `deps`.
 
     Returns:
-        List[str]: Ordered dependency strings.
+        List[str]: Computed result.
     """
     if len(deps) < MIN_VARIANTS:
         return list(deps)
@@ -522,10 +652,10 @@ def _order_optional_items(items: Sequence[str]) -> List[str]:
     """Order optional items by first-seen name and baseline-first variants.
 
     Args:
-        items (Sequence[str]): Optional dependency strings.
+        items (Sequence[str]): Value for `items`.
 
     Returns:
-        List[str]: Ordered optional dependency strings.
+        List[str]: Computed result.
     """
     buckets: Dict[str, List[str]] = {}
     order: List[str] = []
@@ -545,11 +675,11 @@ def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
     """Normalize internal dependency ordering.
 
     Args:
-        deps (Sequence[str]): Dependency strings.
-        order (Sequence[str]): Ordered internal package names.
+        deps (Sequence[str]): Value for `deps`.
+        order (Sequence[str]): Value for `order`.
 
     Returns:
-        List[str]: Ordered internal dependency strings.
+        List[str]: Computed result.
     """
     index = {name: idx for idx, name in enumerate(order)}
 
@@ -568,12 +698,12 @@ def _format_dependencies(
     """Format dependency entries into grouped TOML output.
 
     Args:
-        package (str): Package name for group selection.
-        deps (Sequence[str]): Dependency strings.
-        internal_order (Sequence[str]): Ordered internal package names.
+        package (str): Value for `package`.
+        deps (Sequence[str]): Value for `deps`.
+        internal_order (Sequence[str]): Value for `internal_order`.
 
     Returns:
-        List[str]: TOML lines for dependencies.
+        List[str]: Computed result.
     """
     internal: List[str] = []
     third_party: List[str] = []
@@ -613,10 +743,10 @@ def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
     """Format script entries for TOML output.
 
     Args:
-        scripts (Mapping[str, object]): Script mapping.
+        scripts (Mapping[str, object]): Value for `scripts`.
 
     Returns:
-        List[str]: TOML lines for scripts.
+        List[str]: Computed result.
     """
     lines = []
     lines.extend(_major('Entry Points - CLI Scripts'))
@@ -631,14 +761,14 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     """Format optional dependency sections.
 
     Args:
-        package (str): Package name.
-        optional_deps (Mapping[str, object]): Optional dependency mapping.
+        package (str): Value for `package`.
+        optional_deps (Mapping[str, object]): Value for `optional_deps`.
 
     Returns:
-        List[str]: TOML lines for optional dependency sections.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If an optional group is not a list.
+        TypeError: Raised when validation or execution fails.
     """
     if not optional_deps:
         return []
@@ -677,11 +807,11 @@ def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str
     """Return core project fields from a pyproject mapping.
 
     Args:
-        project (Mapping[str, object]): Project table mapping.
-        path (Path): Pyproject file path (for error context).
+        project (Mapping[str, object]): Value for `project`.
+        path (Path): Value for `path`.
 
     Returns:
-        Tuple[str, str, str, str]: Name, version, description, and requires-python.
+        Tuple[str, str, str, str]: Computed result.
     """
     name = _require_str(project, 'name', path)
     version = _require_str(project, 'version', path)
@@ -694,14 +824,14 @@ def _render_readme_line(readme: object, path: Path) -> str:
     """Render the project readme line.
 
     Args:
-        readme (object): Raw readme value.
-        path (Path): Pyproject file path (for error context).
+        readme (object): Value for `readme`.
+        path (Path): Value for `path`.
 
     Returns:
-        str: TOML readme line.
+        str: Computed result.
 
     Raises:
-        TypeError: If the readme value is invalid.
+        TypeError: Raised when validation or execution fails.
     """
     if isinstance(readme, dict):
         if 'file' not in readme or 'content-type' not in readme:
@@ -727,14 +857,14 @@ def _render_license_line(license_value: object, path: Path) -> str:
     """Render the project license line.
 
     Args:
-        license_value (object): Raw license value.
-        path (Path): Pyproject file path (for error context).
+        license_value (object): Value for `license_value`.
+        path (Path): Value for `path`.
 
     Returns:
-        str: TOML license line.
+        str: Computed result.
 
     Raises:
-        TypeError: If the license value is invalid.
+        TypeError: Raised when validation or execution fails.
     """
     if isinstance(license_value, dict):
         if 'text' not in license_value:
@@ -752,14 +882,14 @@ def _render_build_system(data: Mapping[str, object], path: Path) -> List[str]:
     """Render the build-system section.
 
     Args:
-        data (Mapping[str, object]): Pyproject payload.
-        path (Path): Pyproject file path (for error context).
+        data (Mapping[str, object]): Value for `data`.
+        path (Path): Value for `path`.
 
     Returns:
-        List[str]: TOML lines for the build-system section.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If build-system fields are missing or invalid.
+        TypeError: Raised when validation or execution fails.
     """
     lines: List[str] = []
     lines.extend(_major('Build System Configuration'))
@@ -795,15 +925,15 @@ def _render_project_metadata(
     """Render the project metadata section.
 
     Args:
-        project (Mapping[str, object]): Project table mapping.
-        path (Path): Pyproject file path (for error context).
-        name (str): Project name.
-        version (str): Project version.
-        description (str): Project description.
-        requires_python (str): Python requirement.
+        project (Mapping[str, object]): Value for `project`.
+        path (Path): Value for `path`.
+        name (str): Value for `name`.
+        version (str): Value for `version`.
+        description (str): Value for `description`.
+        requires_python (str): Value for `requires_python`.
 
     Returns:
-        List[str]: TOML lines for project metadata.
+        List[str]: Computed result.
     """
     lines: List[str] = []
     lines.extend(_major('Project Metadata'))
@@ -828,16 +958,16 @@ def _render_dependencies_section(
     """Render the dependencies section.
 
     Args:
-        name (str): Package name.
-        project (Mapping[str, object]): Project table mapping.
-        internal_order (Sequence[str]): Internal package order.
-        path (Path): Pyproject file path (for error context).
+        name (str): Value for `name`.
+        project (Mapping[str, object]): Value for `project`.
+        internal_order (Sequence[str]): Value for `internal_order`.
+        path (Path): Value for `path`.
 
     Returns:
-        List[str]: TOML lines for dependencies.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If the dependencies list is invalid.
+        TypeError: Raised when validation or execution fails.
     """
     deps = _require_mapping_key(project, 'dependencies', path)
     if not isinstance(deps, list):
@@ -853,14 +983,14 @@ def _render_scripts_section(project: Mapping[str, object], path: Path) -> List[s
     """Render the scripts section.
 
     Args:
-        project (Mapping[str, object]): Project table mapping.
-        path (Path): Pyproject file path (for error context).
+        project (Mapping[str, object]): Value for `project`.
+        path (Path): Value for `path`.
 
     Returns:
-        List[str]: TOML lines for scripts.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If the scripts table is invalid.
+        TypeError: Raised when validation or execution fails.
     """
     if 'scripts' not in project:
         return []
@@ -879,15 +1009,15 @@ def _render_optional_section(name: str, project: Mapping[str, object], path: Pat
     """Render the optional dependencies section.
 
     Args:
-        name (str): Package name.
-        project (Mapping[str, object]): Project table mapping.
-        path (Path): Pyproject file path (for error context).
+        name (str): Value for `name`.
+        project (Mapping[str, object]): Value for `project`.
+        path (Path): Value for `path`.
 
     Returns:
-        List[str]: TOML lines for optional dependencies.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If the optional-dependencies table is invalid.
+        TypeError: Raised when validation or execution fails.
     """
     if 'optional-dependencies' not in project:
         return []
@@ -906,41 +1036,44 @@ def _render_build_tool_section(data: Mapping[str, object], path: Path) -> List[s
     """Render the build tool section.
 
     Args:
-        data (Mapping[str, object]): Pyproject payload.
-        path (Path): Pyproject file path (for error context).
+        data (Mapping[str, object]): Value for `data`.
+        path (Path): Value for `path`.
 
     Returns:
-        List[str]: TOML lines for build tool configuration.
+        List[str]: Computed result.
 
     Raises:
-        TypeError: If build tool fields are missing or invalid.
+        TypeError: Raised when validation or execution fails.
     """
     lines: List[str] = []
     lines.extend(_major('Build Tool Configuration'))
     lines.append('[tool.hatch.build.targets.wheel]')
-    tool = data.get('tool')
-    if not isinstance(tool, Mapping):
-        raise TypeError(f'Missing [tool] table in {path}')
-    hatch = tool.get('hatch')
-    if not isinstance(hatch, Mapping):
-        raise TypeError(f'Missing [tool.hatch] table in {path}')
-    build = hatch.get('build')
-    if not isinstance(build, Mapping):
-        raise TypeError(f'Missing [tool.hatch.build] table in {path}')
-    targets = build.get('targets')
-    if not isinstance(targets, Mapping):
-        raise TypeError(f'Missing [tool.hatch.build.targets] table in {path}')
-    wheel = targets.get('wheel')
-    if not isinstance(wheel, Mapping):
-        raise TypeError(f'Missing [tool.hatch.build.targets.wheel] table in {path}')
+    wheel, sdist = _load_build_target_tables(data, path)
     if 'include' not in wheel or 'sources' not in wheel:
         raise TypeError(f'Missing wheel.include/wheel.sources in {path}')
-    include = wheel['include']
-    sources = wheel['sources']
-    if not isinstance(include, list) or not all(isinstance(item, str) for item in include):
-        raise TypeError(f'Invalid wheel.include in {path}')
-    if not isinstance(sources, list) or not all(isinstance(item, str) for item in sources):
-        raise TypeError(f'Invalid wheel.sources in {path}')
+    include = _require_string_list(wheel['include'], label='wheel.include', path=path)
+    sources = _require_string_list(wheel['sources'], label='wheel.sources', path=path)
+    wheel_force_include = _require_string_mapping(
+        wheel.get('force-include'),
+        label='wheel.force-include',
+        path=path,
+    )
+    sdist_force_include = _require_string_mapping(
+        sdist.get('force-include'),
+        label='sdist.force-include',
+        path=path,
+    )
     lines.append(f'include = {json.dumps(include, ensure_ascii=True)}')
     lines.append(f'sources = {json.dumps(sources, ensure_ascii=True)}')
+    lines.append('')
+    _render_force_include_section(
+        lines,
+        heading='[tool.hatch.build.targets.wheel.force-include]',
+        values=wheel_force_include,
+    )
+    _render_force_include_section(
+        lines,
+        heading='[tool.hatch.build.targets.sdist.force-include]',
+        values=sdist_force_include,
+    )
     return lines

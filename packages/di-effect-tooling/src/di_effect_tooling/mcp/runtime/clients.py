@@ -26,6 +26,13 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+AI_MCP_CONFIG_ENV = 'DI_EFFECT_AI_MCP_CONFIG'
+JUNIE_MCP_CONFIG_ENV = 'DI_EFFECT_JUNIE_MCP_CONFIG'
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -36,6 +43,9 @@ def default_ai_path() -> str:
     Returns:
         str: Default MCP config path for AI Assistant.
     """
+    env_override = os.environ.get(AI_MCP_CONFIG_ENV, '').strip()
+    if env_override:
+        return env_override
     return os.path.join(os.path.expanduser('~'), '.ai', 'mcp', 'mcp.json')
 
 
@@ -45,6 +55,9 @@ def default_junie_path() -> str:
     Returns:
         str: Default MCP config path for Junie.
     """
+    env_override = os.environ.get(JUNIE_MCP_CONFIG_ENV, '').strip()
+    if env_override:
+        return env_override
     return os.path.join(os.path.expanduser('~'), '.junie', 'mcp', 'mcp.json')
 
 

@@ -1,7 +1,8 @@
 [defaults]
 # Action and Temporal connection
 action = "status"
-address = "localhost:7233"
+# Blank defers to AUTONOMY_TEMPORAL_ADDRESS and repo tools-env defaults.
+address = ""
 namespace = ""
 task_queue = "di-effect-command"
 

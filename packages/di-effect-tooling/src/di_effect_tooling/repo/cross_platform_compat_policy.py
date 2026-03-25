@@ -24,6 +24,7 @@ __all__ = [
     'CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX',
     'CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH',
     'CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS',
+    'CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS',
     'CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES',
     'CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH',
     'CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS',
@@ -56,6 +57,24 @@ CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH = resolve_policy_path(
     default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
 ).as_posix()
 _FIX_PAIR_SIZE = 2
+CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX = ''
+CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS: Tuple[Tuple[str, str], ...] = ()
+CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES: Tuple[Tuple[str, str], ...] = ()
+CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH = ''
+CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH = ''
+CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH = ''
 
 # ============================================================================
 # Private Helpers
@@ -124,14 +143,22 @@ def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ..
     return tuple(entries)
 
 
-def _apply_payload(payload: dict) -> None:
-    """Apply policy payload values into module constants."""
+def _apply_payload(payload: dict) -> bool:
+    """Apply policy payload values into module constants.
+
+    Args:
+        payload (dict): Parsed policy payload.
+
+    Returns:
+        bool: True when the payload has been applied.
+    """
     global CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS  # noqa: PLW0603
+    global CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS  # noqa: PLW0603
     global CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES  # noqa: PLW0603
@@ -174,6 +201,10 @@ def _apply_payload(payload: dict) -> None:
     CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS = _as_string_tuple(
         paths['disallowed_absolute_path_patterns'],
         label='paths.disallowed_absolute_path_patterns',
+    )
+    CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS = _as_string_tuple(
+        paths['disallowed_environment_reference_patterns'],
+        label='paths.disallowed_environment_reference_patterns',
     )
     CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS = _as_string_tuple(
         paths['allow_exact_paths'],
@@ -232,6 +263,7 @@ def _apply_payload(payload: dict) -> None:
         label='report.default_path',
         normalize_path=True,
     )
+    return True
 
 
 # ============================================================================
@@ -242,4 +274,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=CROSS_PLATFORM_COMPAT_POLICY_ENV,
     default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

@@ -10,6 +10,7 @@ Boundary: Creates local venvs and installs packages only when requested.
 # ============================================================================
 
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Iterable
@@ -18,6 +19,7 @@ from typing import Tuple
 
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
+from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.layout_spec import RepoLayout
 from di_effect_tooling.repo.layout_spec import load_repo_layout
@@ -31,6 +33,16 @@ from di_effect_tooling.repo.paths.venv import resolve_venv_path
 __all__ = [
     'resolve_mcp_python',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_INSTALL_SPEC_PATTERN = re.compile(
+    r'^\s*(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?\s*(?P<specifier>.*)$'
+)
+_MIN_COMPATIBLE_RELEASE_PARTS = 2
+_SPECIFIER_OPERATORS = ('===', '==', '!=', '>=', '<=', '~=', '>', '<')
 
 # ============================================================================
 # Public API
@@ -63,7 +75,7 @@ def resolve_mcp_python(
         SystemExit: When the Python runtime is too old or version checks fail.
     """
     if mcp_python:
-        return mcp_python
+        return _resolve_explicit_python(mcp_python)
     layout_value = _resolve_layout(layout, repo_root_path)
     runtime_spec = _resolve_runtime_spec(spec, repo_root_path)
     venv_path = resolve_venv_path(
@@ -127,6 +139,24 @@ def _python_version(python_cmd: str) -> Tuple[int, int]:
     output = (result.stdout or '').strip()
     major, minor = output.split('.')
     return int(major), int(minor)
+
+
+def _resolve_explicit_python(python_cmd: str) -> str:
+    """Resolve an explicit Python override as a path or PATH command.
+
+    Args:
+        python_cmd (str): Explicit Python executable or command token.
+
+    Returns:
+        str: Resolved executable path when found, else the original token.
+    """
+    if os.path.isabs(python_cmd) or os.path.sep in python_cmd:
+        candidate = Path(python_cmd).expanduser()
+        if candidate.exists():
+            return str(candidate.resolve())
+        return python_cmd
+    resolved = find_executable(python_cmd)
+    return resolved or python_cmd
 
 
 def _resolve_layout(layout: Optional[RepoLayout], repo_root_path: str) -> RepoLayout:
@@ -360,16 +390,37 @@ def _parse_install_spec(install_spec: str) -> Optional[Tuple[str, str]]:
     Returns:
         Optional[Tuple[str, str]]: Parsed ``(name, specifier)`` tuple.
     """
-    try:
-        from packaging.requirements import InvalidRequirement
-        from packaging.requirements import Requirement
-    except ImportError:
+    match = _INSTALL_SPEC_PATTERN.match(str(install_spec))
+    if match is None:
         return None
-    try:
-        requirement = Requirement(install_spec)
-    except InvalidRequirement:
+    name = match.group('name').strip()
+    if not name:
         return None
-    return requirement.name, str(requirement.specifier)
+    specifier = match.group('specifier').split(';', 1)[0].strip()
+    if specifier.startswith('@'):
+        return name, ''
+    if specifier and not specifier.startswith(_SPECIFIER_OPERATORS):
+        return None
+    return name, specifier
+
+
+def _parse_pip_show_version(output: str) -> Optional[str]:
+    """Return the version field from ``pip show`` output.
+
+    Args:
+        output (str): Raw ``pip show`` stdout.
+
+    Returns:
+        Optional[str]: Parsed version when present.
+    """
+    for raw_line in str(output).splitlines():
+        line = raw_line.strip()
+        if not line.lower().startswith('version:'):
+            continue
+        value = line.split(':', 1)[1].strip()
+        if value:
+            return value
+    return None
 
 
 def _installed_distribution_version(python_path: str, dist_name: str) -> Optional[str]:
@@ -382,25 +433,10 @@ def _installed_distribution_version(python_path: str, dist_name: str) -> Optiona
     Returns:
         Optional[str]: Installed version string when available.
     """
-    script = '\n'.join(
-        [
-            'import importlib.metadata as metadata',
-            'import sys',
-            'name = sys.argv[1]',
-            'try:',
-            '    value = metadata.version(name)',
-            'except metadata.PackageNotFoundError:',
-            '    value = ""',
-            'print(value, end="")',
-        ]
-    )
-    result = run_command([python_path, '-c', script, dist_name], capture_output=True)
+    result = run_command([python_path, '-m', 'pip', 'show', dist_name], capture_output=True)
     if result.returncode != 0:
         return None
-    value = (result.stdout or '').strip()
-    if not value:
-        return None
-    return value
+    return _parse_pip_show_version(result.stdout or '')
 
 
 def _version_satisfies(version: str, specifier: str) -> bool:
@@ -415,17 +451,118 @@ def _version_satisfies(version: str, specifier: str) -> bool:
     """
     if not specifier:
         return True
-    try:
-        from packaging.specifiers import InvalidSpecifier
-        from packaging.specifiers import SpecifierSet
-        from packaging.version import InvalidVersion
-        from packaging.version import Version
-    except ImportError:
+    for clause in [part.strip() for part in str(specifier).split(',') if part.strip()]:
+        if not _specifier_clause_satisfied(version, clause):
+            return False
+    return True
+
+
+def _specifier_clause_satisfied(version: str, clause: str) -> bool:
+    """Return whether a version satisfies a single specifier clause.
+
+    Args:
+        version (str): Installed version string.
+        clause (str): Individual specifier clause such as ``>=1.0``.
+
+    Returns:
+        bool: True when the version satisfies the clause.
+    """
+    parsed = _parse_specifier_clause(clause)
+    if parsed is None:
         return False
-    try:
-        return Version(version) in SpecifierSet(specifier)
-    except (InvalidSpecifier, InvalidVersion):
+    operator, target = parsed
+    comparison = _compare_versions(version, target)
+    if comparison is None:
         return False
+    if operator in ('==', '==='):
+        return comparison == 0
+    if operator == '~=':
+        upper_bound = _compatible_upper_bound(target)
+        upper_comparison = _compare_versions(version, upper_bound) if upper_bound else None
+        return comparison >= 0 and upper_comparison is not None and upper_comparison < 0
+    outcomes = {
+        '!=': comparison != 0,
+        '>=': comparison >= 0,
+        '<=': comparison <= 0,
+        '>': comparison > 0,
+        '<': comparison < 0,
+    }
+    return outcomes.get(operator, False)
+
+
+def _parse_specifier_clause(clause: str) -> Optional[Tuple[str, str]]:
+    """Parse a single specifier clause into operator and version target.
+
+    Args:
+        clause (str): Individual specifier clause.
+
+    Returns:
+        Optional[Tuple[str, str]]: Parsed ``(operator, target_version)`` tuple.
+    """
+    text = str(clause).strip()
+    for operator in _SPECIFIER_OPERATORS:
+        if text.startswith(operator):
+            target = text[len(operator) :].strip()
+            if target:
+                return operator, target
+            return None
+    return None
+
+
+def _compare_versions(left: str, right: str) -> Optional[int]:
+    """Compare two dotted numeric version strings.
+
+    Args:
+        left (str): Left version string.
+        right (str): Right version string.
+
+    Returns:
+        Optional[int]: ``-1``, ``0``, or ``1`` when comparable, else None.
+    """
+    left_parts = _parse_version_parts(left)
+    right_parts = _parse_version_parts(right)
+    if left_parts is None or right_parts is None:
+        return None
+    size = max(len(left_parts), len(right_parts))
+    left_value = left_parts + (0,) * (size - len(left_parts))
+    right_value = right_parts + (0,) * (size - len(right_parts))
+    if left_value < right_value:
+        return -1
+    if left_value > right_value:
+        return 1
+    return 0
+
+
+def _parse_version_parts(version: str) -> Optional[Tuple[int, ...]]:
+    """Parse a dotted numeric version string into integer parts.
+
+    Args:
+        version (str): Version string to parse.
+
+    Returns:
+        Optional[Tuple[int, ...]]: Parsed integer parts when supported.
+    """
+    text = str(version).strip()
+    if not text or not re.match(r'^\d+(?:\.\d+)*$', text):
+        return None
+    return tuple(int(part) for part in text.split('.'))
+
+
+def _compatible_upper_bound(version: str) -> Optional[str]:
+    """Return the upper bound for a compatible-release specifier.
+
+    Args:
+        version (str): Lower-bound version from a ``~=`` clause.
+
+    Returns:
+        Optional[str]: Exclusive upper-bound version when derivable.
+    """
+    parts = _parse_version_parts(version)
+    if parts is None or len(parts) < _MIN_COMPATIBLE_RELEASE_PARTS:
+        return None
+    prefix = list(parts[:-1])
+    prefix[-1] += 1
+    return '.'.join(str(part) for part in prefix)
 
 
 def _install_spec(python_path: str, install_spec: str) -> None:
@@ -436,3 +573,14 @@ def _install_spec(python_path: str, install_spec: str) -> None:
         install_spec (str): Pip install spec.
     """
     run_command([python_path, '-m', 'pip', 'install', install_spec], check=True)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_INSTALL_SPEC_PATTERN = re.compile(
+    r'^\s*(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?\s*(?P<specifier>.*)$'
+)
+_MIN_COMPATIBLE_RELEASE_PARTS = 2
+_SPECIFIER_OPERATORS = ('===', '==', '!=', '>=', '<=', '~=', '>', '<')
