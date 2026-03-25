@@ -4,7 +4,7 @@
 
 ## GOV-05.05 Semantic Metric Definitions and Versioning
 
-Goal: unify metric semantics across research/risk/trading.
+Goal: unify metric semantics across studies/risk/trading.
 
 Metric template:
 
