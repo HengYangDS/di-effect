@@ -19,7 +19,7 @@ lint policy.
 1. Classify document type before editing.
 1. Treat `docs/` as normative SSOT.
 1. Treat `rules/` as guidance entrypoints linked to SSOT.
-1. Treat `docs/research/` as exploratory and non-normative.
+1. Treat `docs/studies/` as exploratory and non-normative.
 1. Apply metadata and structure rules.
 1. Keep required metadata blocks current (`Status`, `Last Updated`, `Reference map` where required).
 1. Keep naming and index links consistent with local conventions.

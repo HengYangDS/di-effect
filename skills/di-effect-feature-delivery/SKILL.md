@@ -17,7 +17,7 @@ repo quality policy.
 ## Workflow
 
 1. Read baseline constraints before editing code.
-1. Open [rules/agents/AGENTS.md](../../rules/agents/AGENTS.md),
+1. Open [rules/agents/agents.md](../../rules/agents/agents.md),
    [rules/guidelines/quick_reference.md](../../rules/guidelines/quick_reference.md), and
    [docs/guides/reference/runbook-registry.md](../../docs/guides/reference/runbook-registry.md).
 1. Define a narrow change envelope.

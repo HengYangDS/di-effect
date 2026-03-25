@@ -1,10 +1,11 @@
 #!/usr/bin/env python
-"""Sync Hatch wheel build targets in package pyproject.toml files."""
+"""Sync Hatch build targets in package pyproject.toml files."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterable
@@ -24,6 +25,15 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE,
+)
+from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX,
+)
+from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES,
+)
 from di_effect_tooling.repo.packages import iter_package_pyprojects
 from di_effect_tooling.repo.packages import package_module_name
 from di_effect_tooling.repo.paths.formatting import format_path
@@ -37,6 +47,13 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 SECTION_WHEEL = 'tool.hatch.build.targets.wheel'
+SECTION_WHEEL_FORCE_INCLUDE = 'tool.hatch.build.targets.wheel.force-include'
+SECTION_SDIST_FORCE_INCLUDE = 'tool.hatch.build.targets.sdist.force-include'
+MANAGED_SECTIONS = (
+    SECTION_WHEEL,
+    SECTION_WHEEL_FORCE_INCLUDE,
+    SECTION_SDIST_FORCE_INCLUDE,
+)
 
 # ============================================================================
 # CLI
@@ -83,22 +100,40 @@ def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]
             yield name, pyproject
 
 
-def _render_wheel_block(module: str) -> List[str]:
-    """Render wheel block."""
+def _render_force_include_block(section: str) -> List[str]:
+    """Render a force-include block."""
+    lines = [f'[{section}]']
+    for source, target in PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE:
+        lines.append(f'"{source}" = "{target}"')
+    return lines
+
+
+def _render_target_blocks(module: str) -> List[str]:
+    """Render managed Hatch build target blocks."""
     return [
         f'[{SECTION_WHEEL}]',
-        f'include = ["/src/{module}"]',
-        'sources = ["src"]',
+        f'include = ["{PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX}{module}"]',
+        f'sources = {json.dumps(list(PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES), ensure_ascii=True)}',
+        '',
+        *_render_force_include_block(SECTION_WHEEL_FORCE_INCLUDE),
+        '',
+        *_render_force_include_block(SECTION_SDIST_FORCE_INCLUDE),
     ]
 
 
-def _replace_or_append_section(lines: List[str], block: List[str]) -> List[str]:
-    """Replace or append section."""
-    start, end = find_section(lines, SECTION_WHEEL)
-    if start == -1:
+def _replace_or_append_sections(lines: List[str], block: List[str]) -> List[str]:
+    """Replace or append managed sections."""
+    ranges = []
+    for section in MANAGED_SECTIONS:
+        start, end = find_section(lines, section)
+        if start != -1:
+            ranges.append((start, end))
+    if not ranges:
         if lines and lines[-1].strip():
             lines.append('')
         return lines + block
+    start = min(section_start for section_start, _section_end in ranges)
+    end = max(section_end for _section_start, section_end in ranges)
     return lines[:start] + block + lines[end:]
 
 
@@ -109,7 +144,7 @@ def _sync_targets(root: Path, check: bool) -> int:
         module = package_module_name(name)
         content = read_text(path, encoding='utf-8-sig')
         lines = content.splitlines()
-        updated_lines = _replace_or_append_section(lines, _render_wheel_block(module))
+        updated_lines = _replace_or_append_sections(lines, _render_target_blocks(module))
         updated = '\n'.join(updated_lines)
         if content.endswith('\n'):
             updated += '\n'

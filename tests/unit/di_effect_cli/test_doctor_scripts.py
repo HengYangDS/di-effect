@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_cli.doctor as doctor_pkg
+from di_effect_cli.doctor import __main__ as doctor_main_module
 from di_effect_cli.doctor import app as doctor_app
 from di_effect_cli.doctor import scripts
 from di_effect_core.injector.core import Injector
@@ -40,8 +40,8 @@ def test_doctor_main_invokes_app(monkeypatch):
     def _run() -> None:
         calls['called'] = True
 
-    monkeypatch.setattr(doctor_pkg, 'build_app', lambda: _run)
-    assert doctor_pkg.main() == 0
+    monkeypatch.setattr(doctor_main_module, 'build_app', lambda: _run)
+    assert doctor_main_module.main() == 0
     assert calls['called'] is True
 
 

@@ -45,9 +45,14 @@ from di_effect_tooling.repo.target_batches import batch_python_targets_by_packag
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_BASELINE = Path('rules/lint/baselines/ty-baseline.json')
-DIAGNOSTIC_LINE = re.compile(
+DIAGNOSTIC_LINE_LEGACY = re.compile(
     r'^(?P<path>.+):(?P<line>\d+):(?P<column>\d+):\s+'
     r'(?P<severity>error|warning)\[(?P<rule>[^\]]+)\]\s+'
+    r'(?P<message>.+)$'
+)
+DIAGNOSTIC_LINE_CURRENT = re.compile(
+    r'^(?P<severity>error|warning)\[(?P<rule>[^\]]+)\]\s+'
+    r'(?P<path>.+):(?P<line>\d+):(?P<column>\d+):\s+'
     r'(?P<message>.+)$'
 )
 MAX_NEW_DIAGNOSTICS = 200
@@ -346,12 +351,17 @@ def _parse_concise_diagnostics(output: str) -> List[Dict[str, Any]]:
     """Parse ty concise diagnostics into structured entries."""
     diagnostics: List[Dict[str, Any]] = []
     for line in output.splitlines():
-        match = DIAGNOSTIC_LINE.match(line.strip())
-        if not match:
+        text = line.strip()
+        match = None
+        for pattern in (DIAGNOSTIC_LINE_CURRENT, DIAGNOSTIC_LINE_LEGACY):
+            match = pattern.match(text)
+            if match is not None:
+                break
+        if match is None:
             continue
         diagnostics.append(
             {
-                'path': match.group('path'),
+                'path': Path(match.group('path')).as_posix(),
                 'line': int(match.group('line')),
                 'column': int(match.group('column')),
                 'severity': match.group('severity'),

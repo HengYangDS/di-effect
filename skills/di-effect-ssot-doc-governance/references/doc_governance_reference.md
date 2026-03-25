@@ -6,7 +6,7 @@
 
 - `docs/**`: Normative SSOT. Enforce metadata, naming, registry, and SSOT checks.
 - `rules/**`: Guidance and execution entrypoints. Keep linked to SSOT, avoid policy duplication.
-- `docs/research/**`: Exploratory content. Keep non-normative and explicitly separated from SSOT.
+- `docs/studies/**`: Exploratory content. Keep non-normative and explicitly separated from SSOT.
 
 ### Common Validation Commands
 

@@ -107,7 +107,18 @@ def _escape_cell(value: str) -> str:
     return value.replace('|', '\\|')
 
 
-def _build_table() -> List[str]:
+def _render_source_cell(*, root: Path, runbook: Path, source: str) -> str:
+    """Render one source cell as a repo-relative markdown link when possible."""
+    target = root / source
+    if not target.exists():
+        return f'`{_escape_cell(source)}`'
+    relative = os.path.relpath(target, start=runbook.parent)
+    href = Path(relative).as_posix()
+    label = _escape_cell(source)
+    return f'[`{label}`]({href})'
+
+
+def _build_table(*, runbook: Path) -> List[str]:
     """Build table."""
     root = repo_root()
     entries = cli_inventory.build_cli_inventory(root)
@@ -118,14 +129,14 @@ def _build_table() -> List[str]:
     for entry in entries:
         command = f'`{_escape_cell(entry.command)}`'
         purpose = _escape_cell(entry.purpose or '')
-        source = f'`{_escape_cell(entry.source)}`'
+        source = _render_source_cell(root=root, runbook=runbook, source=entry.source)
         lines.append(f'| {command} | {purpose} | {source} |')
     return lines
 
 
 def _build_formatted_table(*, path: Path, config_dir: Optional[Path]) -> List[str]:
     """Build the inventory table and format only that block."""
-    block = '\n'.join(_build_table()) + '\n'
+    block = '\n'.join(_build_table(runbook=path)) + '\n'
     return format_markdown(path, block, config_dir=config_dir).splitlines()
 
 
