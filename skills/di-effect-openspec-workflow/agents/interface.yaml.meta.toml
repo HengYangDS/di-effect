@@ -1,0 +1,6 @@
+# Sidecar metadata for interface.yaml
+owner = "architecture-committee"
+description = "Backend-neutral skill interface for OpenSpec workflow skill."
+doc_type = "machine-config"
+last_validated = "2026-03-25"
+schema_ref = ".config/tooling/docs/schemas/skill-interface.schema.json"

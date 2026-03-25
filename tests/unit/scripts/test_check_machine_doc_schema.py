@@ -25,8 +25,8 @@ def _setup(tmp_path: Path) -> Path:
     schema_dir = root / 'resources' / 'schema' / 'docos'
     schema_dir.mkdir(parents=True)
 
-    # Skill agent YAML schema
-    (schema_dir / 'skill-agent-yaml.schema.json').write_text(
+    # Skill interface schema
+    (schema_dir / 'skill-interface.schema.json').write_text(
         json.dumps(
             {
                 'type': 'object',
@@ -74,14 +74,14 @@ def test_valid_skill_yaml_passes(tmp_path: Path):
     root = _setup(tmp_path)
     skill_dir = root / 'skills' / 'test' / 'agents'
     skill_dir.mkdir(parents=True)
-    (skill_dir / 'openai.yaml').write_text(
+    (skill_dir / 'interface.yaml').write_text(
         'interface:\n  display_name: "Test Skill"\n',
         encoding='utf-8',
     )
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True)
     reg.write_text(
-        '[[documents]]\npath = "skills/test/agents/openai.yaml"\n'
+        '[[documents]]\npath = "skills/test/agents/interface.yaml"\n'
         'type = "machine-config"\ndomain = "skills"\n',
         encoding='utf-8',
     )
@@ -96,14 +96,14 @@ def test_invalid_skill_yaml_detected(tmp_path: Path):
     root = _setup(tmp_path)
     skill_dir = root / 'skills' / 'bad' / 'agents'
     skill_dir.mkdir(parents=True)
-    (skill_dir / 'openai.yaml').write_text(
+    (skill_dir / 'interface.yaml').write_text(
         'other_key: true\n',
         encoding='utf-8',
     )
     reg = root / 'docs' / '_meta' / 'registry.toml'
     reg.parent.mkdir(parents=True)
     reg.write_text(
-        '[[documents]]\npath = "skills/bad/agents/openai.yaml"\n'
+        '[[documents]]\npath = "skills/bad/agents/interface.yaml"\n'
         'type = "machine-config"\ndomain = "skills"\n',
         encoding='utf-8',
     )

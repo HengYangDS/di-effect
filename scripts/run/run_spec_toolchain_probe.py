@@ -202,6 +202,16 @@ def _probe_commands() -> List[Dict[str, object]]:
             'allowed_exit_codes': [0, 1],
             'command': [sys.executable, '-m', 'scripts.checks.check_spec_deltas', '--help'],
         },
+        {
+            'label': 'repo taxonomy overview check',
+            'required': True,
+            'command': [
+                sys.executable,
+                '-m',
+                'scripts.checks.check_openspec_taxonomy_overview',
+                '--help',
+            ],
+        },
     ]
 
 
@@ -212,6 +222,8 @@ def _label_to_tool(label: str) -> str:
         return 'openspec'
     if 'spec delta' in normalized:
         return 'repo_spec_deltas'
+    if 'taxonomy overview' in normalized:
+        return 'repo_taxonomy_overview'
     return 'unknown'
 
 
@@ -264,6 +276,11 @@ def _build_step_remediation(*, label: str, category: str) -> List[str]:
         'repo_spec_deltas': {
             'tool_unavailable': [
                 'Ensure project venv is active, then run python -m scripts.checks.check_spec_deltas --help',
+            ],
+        },
+        'repo_taxonomy_overview': {
+            'tool_unavailable': [
+                'Ensure project venv is active, then run python -m scripts.checks.check_openspec_taxonomy_overview --help',
             ],
         },
     }

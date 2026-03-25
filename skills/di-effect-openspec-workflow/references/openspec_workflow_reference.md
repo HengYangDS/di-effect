@@ -41,6 +41,7 @@ openspec update --force
 ```bash
 python -m scripts.checks.check_spec_deltas
 python -m scripts.checks.check_openspec_change_completeness
+python -m scripts.checks.check_openspec_taxonomy_overview
 python -m scripts.checks.check_openspec_artifact_paths
 python -m scripts.maintenance.normalize_openspec_archive_layout --check
 ```
@@ -84,5 +85,6 @@ document the boundary in `design.md`.
 1. Proposal capability declarations match delta spec folders.
 1. `tasks.md` checkboxes reflect the real state.
 1. Live capability boundaries are still MECE.
+1. Published taxonomy overview is in sync with live boundary docs.
 1. Archive layout is canonical.
 1. Official CLI validation and repo-local validators pass.

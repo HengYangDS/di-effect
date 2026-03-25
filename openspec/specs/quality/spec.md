@@ -181,6 +181,12 @@ repository taxonomy policy.
 - THEN each sub-capability name MUST appear under exactly one live capability
 - AND duplicate names across capabilities MUST fail validation
 
+#### Scenario: Derived taxonomy overview stays synchronized
+- GIVEN `openspec/specs/README.md` publishes a generated taxonomy overview block
+- WHEN repo-local OpenSpec validation runs
+- THEN the rendered block MUST match the live capability boundary docs exactly
+- AND missing generation markers or stale rendered content MUST fail validation with a sync hint
+
 ### Requirement: Repo OpenSpec Delta Parsing Supports Rename Semantics
 
 Repository OpenSpec delta validation MUST accept `## RENAMED Requirements` sections for name-only requirement changes.
@@ -257,3 +263,19 @@ any Docker Compose command needed to inspect, start, or execute the gate service
 - WHEN it builds those commands from the shared compose command helper
 - THEN each command MUST use the same resolved canonical env file
 - AND setup hints emitted by the hook MUST reference the same env-loading contract
+
+### Requirement: Skill Interface Contract Stays Backend-Neutral
+Quality gates MUST verify that tracked skill machine interfaces, registry entries, and
+generated inventories use the backend-neutral canonical interface path.
+
+#### Scenario: Registry or skill path reintroduces a backend-specific canonical filename
+- GIVEN a tracked skill interface or registered machine-document path uses `agents/openai.yaml` or another backend-named canonical filename
+- WHEN the backend-neutrality and machine-document checks run
+- THEN validation MUST fail
+- AND the failure MUST identify the offending skill path or registry entry
+
+#### Scenario: Neutral skill interfaces remain machine-validated
+- GIVEN a tracked skill publishes `skills/<skill>/agents/interface.yaml`
+- WHEN machine-document schema, sidecar, and manifest checks run
+- THEN the interface file and sidecar MUST validate successfully
+- AND generated inventories MUST include the neutral path

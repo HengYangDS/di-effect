@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "skill-agent-yaml",
-  "title": "Skill Agent YAML Config",
-  "description": "Schema for skills/*/agents/openai.yaml files.",
+  "$id": "skill-interface",
+  "title": "Skill Interface Config",
+  "description": "Schema for skills/*/agents/interface.yaml files.",
   "type": "object",
   "required": [
     "interface"

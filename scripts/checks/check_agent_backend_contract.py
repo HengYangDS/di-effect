@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Fail when live workflow guidance reintroduces backend-specific agent roots."""
+"""Fail when live workflow guidance reintroduces backend-specific workflow contracts."""
 
 # ============================================================================
 # Imports
@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
@@ -63,11 +64,19 @@ ROOT_DEPENDENCY_PHRASES = (
     ' lives in ',
     ' lives under ',
     ' live under ',
+    ' live at ',
     ' default ',
     ' defaults ',
+    ' lives at ',
 )
 
 ROOT_SUBPATH_RE = re.compile(r'\.(?:codex|claude)/(?:skills|commands|agents?|prompts)(?:[/\\` ]|$)')
+BACKEND_SKILL_PATH_RE = re.compile(
+    r'skills/[^/]+/agents/(?!interface\.ya?ml\b)[A-Za-z0-9_.-]+\.(?:yaml|yml)\b'
+)
+CANONICAL_SKILL_INTERFACE_PATH_RE = re.compile(
+    r'^skills/[^/]+/agents/(?P<filename>[^/]+\.(?:yaml|yml))$'
+)
 
 SCAN_GLOBS = (
     'README.md',
@@ -105,11 +114,14 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
     """Collect backend-specific workflow marker issues."""
     issues: List[str] = []
     for path in paths:
+        rel = path.relative_to(root).as_posix()
+        skill_path_issue = _canonical_skill_interface_path_issue(rel)
+        if skill_path_issue is not None:
+            issues.append(skill_path_issue)
         try:
             lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
         except OSError:
             continue
-        rel = path.relative_to(root).as_posix()
         for idx, line in enumerate(lines, start=1):
             for marker, pattern in FORBIDDEN_MARKERS:
                 if pattern.search(line) is None:
@@ -123,7 +135,32 @@ def _collect_issues(root: Path, paths: Iterable[Path]) -> List[str]:
                         marker,
                     )
                 )
+            if BACKEND_SKILL_PATH_RE.search(line) is None:
+                continue
+            if not _should_report_marker(marker='skills/<skill>/agents/<backend>.yaml', line=line):
+                continue
+            issues.append(
+                '{0}:{1} contains backend-specific workflow marker {2!r}'.format(
+                    rel,
+                    idx,
+                    'skills/<skill>/agents/<backend>.yaml',
+                )
+            )
     return issues
+
+
+def _canonical_skill_interface_path_issue(rel: str) -> Optional[str]:
+    """Return an issue when a tracked skill YAML path encodes a backend name."""
+    match = CANONICAL_SKILL_INTERFACE_PATH_RE.fullmatch(rel)
+    if match is None:
+        return None
+    filename = str(match.group('filename'))
+    if filename in {'interface.yaml', 'interface.yml'}:
+        return None
+    return (
+        '{0} uses backend-specific canonical skill interface filename {1!r}; '
+        'tracked skill interfaces must use "interface.yaml"'.format(rel, filename)
+    )
 
 
 def _should_report_marker(*, marker: str, line: str) -> bool:

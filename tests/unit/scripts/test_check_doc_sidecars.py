@@ -42,18 +42,18 @@ def _registry(tmp_path: Path, entries: List[Dict[str, str]]) -> Path:
 def test_valid_sidecar_passes(tmp_path: Path):
     skill_dir = tmp_path / 'skills' / 'test' / 'agents'
     skill_dir.mkdir(parents=True)
-    (skill_dir / 'openai.yaml').write_text(
+    (skill_dir / 'interface.yaml').write_text(
         'interface:\n  display_name: test\n',
         encoding='utf-8',
     )
-    (skill_dir / 'openai.yaml.meta.toml').write_text(
+    (skill_dir / 'interface.yaml.meta.toml').write_text(
         'owner = "team-a"\ndescription = "Test skill."\ndoc_type = "machine-config"\n',
         encoding='utf-8',
     )
     root = _registry(
         tmp_path,
         [
-            {'path': 'skills/test/agents/openai.yaml', 'type': 'machine-config'},
+            {'path': 'skills/test/agents/interface.yaml', 'type': 'machine-config'},
         ],
     )
     violations = _check_doc_sidecars(root=root)

@@ -825,7 +825,7 @@ def _candidate_files(skill_name: str) -> List[str]:
         files.extend(
             [
                 'skills/{0}/SKILL.md'.format(skill_name),
-                'skills/{0}/agents/openai.yaml'.format(skill_name),
+                'skills/{0}/agents/interface.yaml'.format(skill_name),
             ]
         )
     return files

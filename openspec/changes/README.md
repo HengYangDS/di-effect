@@ -124,6 +124,9 @@ Repository-local layers are additive only:
 - `check_openspec_change_completeness` adds repository policy on proposal capability
   declarations, structured routing metadata, `design.md` requirements for new capabilities,
   and synchronized `tasks.md` status lines.
+- `check_openspec_taxonomy_overview` verifies that the published taxonomy overview in
+  `openspec/specs/README.md` is derived from the live boundary docs instead of drifting as a
+  second hand-maintained map.
 - `check_openspec_artifact_paths` rejects legacy path residue or invented status trees.
 - `normalize_openspec_archive_layout` cleans up legacy archive residue; it does **not**
   replace `openspec archive <slug>` as the lifecycle authority.

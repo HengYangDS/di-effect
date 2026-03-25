@@ -34,6 +34,19 @@ def test_collect_issues_reports_vendor_init_command(tmp_path: Path):
     assert 'openspec init --tools <vendor>' in issues[0]
 
 
+def test_collect_issues_reports_backend_specific_skill_path_reference(tmp_path: Path):
+    readme = tmp_path / 'README.md'
+    readme.write_text(
+        'Canonical skill interface lives at `skills/demo-skill/agents/openai.yaml`.\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, [readme])  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'skills/<skill>/agents/<backend>.yaml' in issues[0]
+
+
 def test_collect_issues_allows_negative_backend_constraints(tmp_path: Path):
     spec_path = tmp_path / 'openspec' / 'specs' / 'agentic' / 'spec.md'
     spec_path.parent.mkdir(parents=True, exist_ok=True)
@@ -70,8 +83,19 @@ def test_main_ignores_archived_changes(monkeypatch, tmp_path: Path):
     assert module.main() == 0
 
 
-def test_scan_paths_includes_skill_agent_yaml(tmp_path: Path):
+def test_collect_issues_reports_backend_specific_skill_filename_path(tmp_path: Path):
     metadata = tmp_path / 'skills' / 'openspec-propose' / 'agents' / 'openai.yaml'
+    metadata.parent.mkdir(parents=True, exist_ok=True)
+    metadata.write_text('interface:\n  default_prompt: "Use shared skills"\n', encoding='utf-8')
+
+    issues = module._collect_issues(tmp_path, [metadata])  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'must use "interface.yaml"' in issues[0]
+
+
+def test_scan_paths_includes_skill_agent_yaml(tmp_path: Path):
+    metadata = tmp_path / 'skills' / 'openspec-propose' / 'agents' / 'interface.yaml'
     metadata.parent.mkdir(parents=True, exist_ok=True)
     metadata.write_text('interface:\n  default_prompt: "Use shared skills"\n', encoding='utf-8')
 

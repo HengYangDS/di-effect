@@ -1,6 +1,0 @@
-# Sidecar metadata for openai.yaml
-owner = "architecture-committee"
-description = "OpenAI agent config for OpenSpec workflow skill."
-doc_type = "machine-config"
-last_validated = "2026-03-25"
-schema_ref = ".config/tooling/docs/schemas/skill-agent-yaml.schema.json"

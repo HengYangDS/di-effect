@@ -134,8 +134,9 @@ Generated CLI inventory synchronization MUST update only the designated generate
 The repository OpenSpec taxonomy MUST remain MECE under dynamic change load by routing
 each live requirement to exactly one primary sub-capability and exactly one parent
 current-truth capability, publishing the live sub-capability registry in each capability
-boundary doc, validating proposal `via=` labels against that live registry, and using
-explicit split or merge scorecards before capability topology changes.
+boundary doc, deriving any published taxonomy overview from those live boundary docs,
+validating proposal `via=` labels against that live registry, and using explicit split or
+merge scorecards before capability topology changes.
 
 #### Scenario: Requirement is routed by primary invariant
 - GIVEN a proposed or modified live requirement
@@ -156,6 +157,16 @@ explicit split or merge scorecards before capability topology changes.
 - THEN that label MUST resolve to a sub-capability listed in the live
   `openspec/specs/<capability>/design.md` boundary doc
 - AND stale or invented `via=` labels MUST fail repo-local validation
+
+#### Scenario: Published taxonomy overview is derived from live boundary docs
+- GIVEN the repository publishes a human-readable OpenSpec taxonomy overview such as
+  `openspec/specs/README.md`
+- WHEN that overview lists live capabilities, invariants, routing questions, or
+  sub-capability ownership
+- THEN the published overview MUST be derived from the live
+  `openspec/specs/<capability>/design.md` boundary docs
+- AND maintainers MUST NOT hand-maintain a second tracked taxonomy registry or capability
+  map as independent truth
 
 #### Scenario: Work spans multiple independent primary invariants
 - GIVEN a proposed work item changes requirements with more than one independent primary invariant
@@ -216,3 +227,20 @@ artifact lifecycle or folder semantics.
 - WHEN taxonomy questions arise during maintenance
 - THEN `openspec/specs/` MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only
+
+### Requirement: Tracked Skill Interface Truth Stays Vendor-Neutral
+Repository workflow guidance MUST treat backend-neutral skill machine interfaces under
+`skills/` as canonical truth and MUST NOT require backend-named machine docs as tracked
+truth.
+
+#### Scenario: Repo-owned skill truth stays neutral
+- GIVEN a tracked skill is checked into the repository
+- WHEN maintainers inspect its canonical machine document
+- THEN repository truth MUST use a vendor-neutral path such as `skills/<skill>/agents/interface.yaml`
+- AND backend-named files such as `openai.yaml` MUST NOT be required as canonical tracked truth
+
+#### Scenario: Official and repo-local boundaries stay intact
+- GIVEN OpenSpec and tracked skills are used together to guide change workflows
+- WHEN a backend-specific host consumes repository guidance
+- THEN official OpenSpec CLI semantics MUST remain primary
+- AND the host MUST consume the shared neutral skill interface instead of redefining repository truth

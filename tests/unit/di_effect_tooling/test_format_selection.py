@@ -32,7 +32,7 @@ def test_is_extension_allowed_prefixes():
     )
     assert (
         format_selection.is_extension_allowed(
-            'skills/di-effect-feature-delivery/agents/openai.yaml', '.yaml'
+            'skills/di-effect-feature-delivery/agents/interface.yaml', '.yaml'
         )
         is True
     )

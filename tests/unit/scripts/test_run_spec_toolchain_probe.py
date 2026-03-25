@@ -49,6 +49,17 @@ def test_build_next_actions_aggregates_remediation():
     assert module._build_next_actions(rows) == ['action-a', 'action-b', 'action-c']  # noqa: SLF001
 
 
+def test_probe_commands_include_taxonomy_overview_check():
+    commands = module._probe_commands()  # noqa: SLF001
+    overview = next(row for row in commands if row['label'] == 'repo taxonomy overview check')
+    assert overview['command'] == [
+        module.sys.executable,
+        '-m',
+        'scripts.checks.check_openspec_taxonomy_overview',
+        '--help',
+    ]
+
+
 def test_run_writes_pass_report(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

@@ -66,12 +66,18 @@ the only unit of classification.
 
 ## Live Capability Map
 
-| Capability     | Primary Invariant                                      | Routing Question                                                                | Owned Sub-capabilities                                                                 |
-| -------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `governance`   | repository process semantics and source-of-truth policy | Is the main rule about change lifecycle, taxonomy ownership, official surface reuse, defaults policy, or document governance? | `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle` |
-| `architecture` | static system shape and allowed dependency structure   | Is the main rule about compile-time shape, import direction, package isolation, modeling, or approved runtime loading boundaries? | `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading` |
-| `quality`      | executable proof and evidence thresholds               | Is the main rule about proving safety, running gates, validating OpenSpec artifacts, or enforcing evidence thresholds? | `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds` |
-| `agentic`      | runtime coordination and orchestration behavior        | Is the main rule about control-plane behavior, provider boundaries, MCP bridges, readiness, or schedule maintenance? | `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance` |
+The table below is a derived projection of the live capability boundary docs under
+`openspec/specs/<capability>/design.md`. Edit those boundary docs first, then refresh this
+block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
+
+<!-- BEGIN GENERATED: openspec-taxonomy-overview -->
+| Capability | Primary Invariant | Routing Question | Owned Sub-capabilities |
+| --- | --- | --- | --- |
+| `agentic` | `agentic` answers questions about runtime orchestration: who coordinates work, how provider adapters stay isolated, how MCP bridges behave at runtime, and when an agentic system is ready to operate. | Use `agentic` when the main rule is about control-plane coordination, provider boundaries, MCP bridge behavior, runtime readiness, or schedule-maintenance semantics. | `control-plane-coordination`, `provider-boundaries`, `mcp-bridge-contracts`, `runtime-readiness`, `schedule-maintenance` |
+| `architecture` | `architecture` answers questions about compile-time shape: what may depend on what, which packages remain isolated, how the system is modeled, and which runtime-loading escape hatches are allowed to protect static boundaries. | Use `architecture` when the main rule is about static dependency direction, package shape, architecture modeling, or approved boundary-sensitive loading patterns. | `layer-direction`, `package-isolation`, `architecture-modeling`, `runtime-boundary-loading` |
+| `governance` | `governance` answers questions about who owns truth, lifecycle, and repository-level policy. It does not own static code structure, executable proof lanes, or runtime orchestration behavior. | Use `governance` when the primary rule is about change lifecycle, capability ownership, live routing registries, official OpenSpec surface reuse, tracked defaults policy, or document lifecycle. | `change-lifecycle`, `taxonomy-governance`, `official-surface-reuse`, `defaults-governance`, `document-lifecycle` |
+| `quality` | `quality` answers questions about executable proof: which evidence must exist, which lanes must run, and how validation proves that a change is safe and complete. | Use `quality` when the main rule is about tests, lint, builds, repository-local OpenSpec validation, gate execution, or evidence thresholds. | `proof-baseline`, `proof-lane-execution`, `openspec-validation`, `evidence-thresholds` |
+<!-- END GENERATED: openspec-taxonomy-overview -->
 
 ---
 
@@ -117,7 +123,7 @@ loops:
 - authoring: proposals route every modified capability through a registered `via=` label;
 - scoping: work with more than one independent primary invariant is split before apply;
 - validation: repo-local OpenSpec checks verify boundary-doc structure, live sub-capability
-  uniqueness, and proposal-to-registry resolution; and
+  uniqueness, proposal-to-registry resolution, and published overview sync; and
 - promotion: new top-level capabilities are created only after the split scorecard passes.
 
 ---

@@ -44,7 +44,7 @@ _SCHEMA_DIR = Path('resources/schema/docos')
 
 # Mapping: (type-prefix, path-glob-hint) -> schema filename
 _SCHEMA_MAP: List[Tuple[str, str, str]] = [
-    ('machine-config', 'skills/', 'skill-agent-yaml.schema.json'),
+    ('machine-config', 'skills/', 'skill-interface.schema.json'),
     ('machine-policy', '.config/tooling/', 'policy-toml.schema.json'),
 ]
 

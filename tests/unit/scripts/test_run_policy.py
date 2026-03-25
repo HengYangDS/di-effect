@@ -294,7 +294,7 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
 def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_markdown():
     flags = run_policy._build_change_flags(  # noqa: SLF001
         [
-            'docs/research/guide.md',
+            'docs/studies/guide.md',
         ]
     )
     assert flags['quality_inventory'] is False
@@ -985,6 +985,11 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
     assert openspec_artifact_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_openspec_artifact_paths.py',
+    ]
+    openspec_taxonomy_step = by_label['Check OpenSpec taxonomy overview']
+    assert openspec_taxonomy_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_openspec_taxonomy_overview.py',
     ]
     agent_backend_step = by_label['Check agent backend contract']
     assert agent_backend_step['command'] == [
