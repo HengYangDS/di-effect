@@ -7,16 +7,15 @@ summary: Adopt Import Linter for import-boundary checks (compat must not import 
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/architecture/spec.md
+  - openspec/specs/layer-direction/spec.md
+  - openspec/specs/package-isolation/spec.md
 ---
 
 # Python Architecture Checks
 
 - **Last Updated**: 2026-03-22
 - **Status**: Accepted
-- **Reference map**: [DEC Index](README.md)
-
----
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -76,4 +75,5 @@ links:
 ## Evidence
 
 - Import Linter: <https://github.com/seddonym/import-linter>
-- Architecture spec: `openspec/specs/architecture/spec.md`
+- Layer direction spec: `openspec/specs/layer-direction/spec.md`
+- Package isolation spec: `openspec/specs/package-isolation/spec.md`

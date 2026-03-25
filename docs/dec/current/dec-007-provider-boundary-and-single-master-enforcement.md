@@ -8,16 +8,15 @@ summary: Enforce provider-readiness productionization and single-master authorit
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/agentic/spec.md
+  - openspec/specs/control-plane-coordination/spec.md
+  - openspec/specs/provider-boundaries/spec.md
 ---
 
 # Provider Boundary and Single-Master Enforcement
 
 - **Last Updated**: 2026-03-22
 - **Status**: Accepted
-- **Reference map**: [DEC Index](README.md)
-
----
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -76,4 +75,5 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 ## Evidence
 
 - Control plane lock: `scripts/checks/check_work_tracking_control_plane_lock.py`
-- Agentic spec: `openspec/specs/agentic/spec.md`
+- Control-plane coordination spec: `openspec/specs/control-plane-coordination/spec.md`
+- Provider boundary spec: `openspec/specs/provider-boundaries/spec.md`

@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Section Index
 
 This document is split into focused sections:
@@ -641,10 +639,10 @@ from di_effect_db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection(
-    "postgres://admin:__SET_ME__@host/db", connect_timeout=3
+    "postgres://admin:__SET_ME__@localhost/db", connect_timeout=3
 )
-cache = create_redis_client(url="redis://host:6379/0")
-consumer = create_kafka_consumer(["events"], bootstrap_servers="host:9092")
+cache = create_redis_client(url="redis://localhost:6379/0")
+consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ```
 
 Notes:

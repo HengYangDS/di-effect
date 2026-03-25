@@ -8,16 +8,15 @@ summary: Adopt single-master work-tracking control plane with provider adapter b
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/agentic/spec.md
+  - openspec/specs/control-plane-coordination/spec.md
+  - openspec/specs/provider-boundaries/spec.md
 ---
 
 # Enterprise Agentic Control Plane
 
 - **Last Updated**: 2026-03-22
 - **Status**: Accepted
-- **Reference map**: [DEC Index](README.md)
-
----
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -76,5 +75,6 @@ cross-dialog recoverability.
 ## Evidence
 
 - Control plane lock: `scripts/checks/check_work_tracking_control_plane_lock.py`
-- Agentic spec: `openspec/specs/agentic/spec.md`
+- Control-plane coordination spec: `openspec/specs/control-plane-coordination/spec.md`
+- Provider boundary spec: `openspec/specs/provider-boundaries/spec.md`
 - Provider boundary: `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`

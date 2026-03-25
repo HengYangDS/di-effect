@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Contents
 
 - [Scope and Principles](#scope-and-principles)
@@ -185,8 +183,8 @@ Key takeaways:
 
 | Service  | Compose                                         | URL                | Default                                  |
 | -------- | ----------------------------------------------- | ------------------ | ---------------------------------------- |
-| Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://host:3002` | first-run setup (use `admin/__SET_ME__`) |
-| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://host:8088` | `admin/__SET_ME__`                       |
+| Metabase | `tools/bi/docker-compose.metabase.yml` (RUN-33) | `http://localhost:3002` | first-run setup (use `admin/__SET_ME__`) |
+| Superset | `tools/bi/docker-compose.superset.yml` (RUN-33) | `http://localhost:8088` | `admin/__SET_ME__`                       |
 
 Notes:
 

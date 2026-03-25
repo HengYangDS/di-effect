@@ -8,16 +8,16 @@ summary: Adopt OpenSpec as the repo-local governance layer with capability specs
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/governance/spec.md
+  - openspec/specs/change-lifecycle/spec.md
+  - openspec/specs/official-surface-reuse/spec.md
+  - openspec/specs/taxonomy-governance/spec.md
 ---
 
 # OpenSpec Governance
 
 - **Last Updated**: 2026-03-24
 - **Status**: Accepted
-- **Reference map**: [DEC Index](README.md)
-
----
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -52,8 +52,8 @@ links:
   for change proposals. No separate `decisions/` directory — tooling and process decisions
   go to `docs/dec/DEC-*.md`.
 - **Capability specs**: Organized as `openspec/specs/<capability>/spec.md` with
-  Purpose / Requirements / Scenarios structure. Current live capabilities: `governance`,
-  `architecture`, `quality`, `agentic`.
+  Purpose / Requirements / Scenarios structure. Live ownership is capability-local; broad concern
+  buckets remain navigation groupings, not owner layers.
 - **Boundary docs**: Optional `openspec/specs/<capability>/design.md` files clarify owned and
   excluded areas plus split/merge triggers, but `spec.md` remains the only normative current truth.
 - **Folder-per-change**: Each change proposal is a folder under `openspec/changes/`
@@ -91,3 +91,6 @@ links:
 
 - OpenSpec official workflow: <https://github.com/Fission-AI/OpenSpec>
 - Capability specs validated by `check_spec_deltas.py` (Purpose/Requirements/Scenarios format).
+- Capability lifecycle: `openspec/specs/change-lifecycle/spec.md`
+- Official surface reuse: `openspec/specs/official-surface-reuse/spec.md`
+- Capability topology: `openspec/specs/taxonomy-governance/spec.md`

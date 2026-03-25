@@ -15,8 +15,6 @@ links:
 - **Status**: Superseded
 - **Reference map**: [DEC Index](README.md)
 
----
-
 ## Summary
 
 This record is kept only for audit continuity. It is superseded and has no active effect.

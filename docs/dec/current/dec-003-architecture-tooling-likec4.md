@@ -7,16 +7,14 @@ summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool.
 supersedes:
 superseded_by:
 links:
-  spec: openspec/specs/architecture/spec.md
+  - openspec/specs/architecture-modeling/spec.md
 ---
 
 # Architecture Tooling Baseline (LikeC4)
 
 - **Last Updated**: 2026-03-22
 - **Status**: Accepted
-- **Reference map**: [DEC Index](README.md)
-
----
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -70,4 +68,4 @@ links:
 ## Evidence
 
 - LikeC4 reference: <https://likec4.dev>
-- Architecture spec: `openspec/specs/architecture/spec.md`
+- Architecture modeling spec: `openspec/specs/architecture-modeling/spec.md`

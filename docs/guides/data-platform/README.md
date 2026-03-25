@@ -14,8 +14,6 @@ Large capability guides such as `connectors.md`, `operations.md`, and `pit-cdc.m
 section folders. Keep the parent Markdown file as the canonical entry point and stable anchor
 surface.
 
----
-
 ## Index
 
 - [Data Platform - Fast Read](#data-platform---fast-read) - one-page orientation
