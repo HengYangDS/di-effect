@@ -12,8 +12,6 @@
 This document defines the reference-service layer that all pipelines rely on for calendar alignment,
 symbology resolution, and universe membership under PIT rules.
 
----
-
 ## Scope
 
 > **Section Goal**: Identify what belongs to reference services (MECE boundary).

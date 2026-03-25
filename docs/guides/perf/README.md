@@ -5,8 +5,6 @@
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
----
-
 ## Overview
 
 Performance guides cover benchmarking, resource limits, and observability for production

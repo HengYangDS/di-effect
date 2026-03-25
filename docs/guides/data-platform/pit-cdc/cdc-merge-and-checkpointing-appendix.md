@@ -6,8 +6,6 @@
 - **Reference map**: [PIT and CDC](../pit-cdc.md)
 - **Back**: [PIT and CDC](../pit-cdc.md)
 
----
-
 ## Stream vs Table Checkpoint Consistency
 
 Use two checkpoint levels:

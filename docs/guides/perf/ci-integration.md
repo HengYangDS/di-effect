@@ -4,8 +4,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
----
-
 ## Overview
 
 Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations

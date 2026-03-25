@@ -7,8 +7,6 @@
 
 Provide a minimal, reusable dashboard baseline for performance and reliability rollouts.
 
----
-
 ## Template A: Runtime Health (Core)
 
 Required panels:

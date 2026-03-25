@@ -4,8 +4,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
----
-
 ## Overview
 
 Observability is implemented through core hook events (ADR-027). di-effect ships three hook-based

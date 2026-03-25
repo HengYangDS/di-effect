@@ -6,8 +6,6 @@
 
 **Quick reference** | Print this page for day-to-day development
 
----
-
 ## Section Index
 
 This document is split into focused sections:
@@ -532,18 +530,18 @@ Integration tests and smoke scripts always run. By default they use deterministi
 | Env var                         | Purpose                                                 | Example                                                                         |
 | ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | DI_EFFECT_IT_REAL               | Enable real integration connectors (default uses stubs) | 1                                                                               |
-| DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:SET_ME@host:5432/db                                            |
-| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | host                                                                            |
+| DI_EFFECT_IT_POSTGRES_DSN       | PostgreSQL DSN                                          | postgres://admin:SET_ME@localhost:5432/db                                       |
+| DI_EFFECT_IT_MYSQL_HOST         | MySQL host                                              | localhost                                                                       |
 | DI_EFFECT_IT_MYSQL_USER         | MySQL user                                              | admin                                                                           |
 | DI_EFFECT_IT_MYSQL_PASSWORD     | MySQL password                                          | SET_ME                                                                          |
 | DI_EFFECT_IT_MYSQL_DATABASE     | MySQL database                                          | app_db                                                                          |
 | DI_EFFECT_IT_MYSQL_PORT         | MySQL port                                              | 3306                                                                            |
-| DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=host;Databasee=db;UID=sa;PWD=SET_ME |
+| DI_EFFECT_IT_MSSQL_DSN          | MSSQL DSN                                               | Driver=ODBC Driver 17 for SQL Server;Server=localhost;Databasee=db;UID=sa;PWD=SET_ME |
 | DI_EFFECT_IT_DUCKDB_PATH        | DuckDB file path                                        | ./var/data/duckdb/warehouse.duckdb                                              |
-| DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://host:6379/0                                                             |
-| DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | host:9092                                                                       |
-| DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:SET_ME@host:5672                                                   |
-| DI_EFFECT_IT_DOLPHINDB_URL      | DolphinDB URL                                           | host:8848                                                                       |
+| DI_EFFECT_IT_REDIS_URL          | Redis URL                                               | redis://localhost:6379/0                                                             |
+| DI_EFFECT_IT_KAFKA_BOOTSTRAP    | Kafka bootstrap                                         | localhost:9092                                                                       |
+| DI_EFFECT_IT_RABBITMQ_URL       | RabbitMQ URL                                            | amqp://admin:SET_ME@localhost:5672                                                   |
+| DI_EFFECT_IT_DOLPHINDB_URL      | DolphinDB URL                                           | localhost:8848                                                                       |
 | DI_EFFECT_IT_DOLPHINDB_USER     | DolphinDB user                                          | admin                                                                           |
 | DI_EFFECT_IT_DOLPHINDB_PASSWORD | DolphinDB password                                      | SET_ME                                                                          |
 

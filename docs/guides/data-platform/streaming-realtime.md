@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Contents
 
 - [Scope and Principles](#scope-and-principles)
@@ -85,10 +83,10 @@ steps:
     metadata:
       source.type: kafka
       source.params:
-        bootstrap_servers: host:9092
+        bootstrap_servers: localhost:9092
         topics: [orders]
       checkpoint.store.type: redis
-      checkpoint.store.uri: redis://host:6379/0
+      checkpoint.store.uri: redis://localhost:6379/0
       checkpoint.key: orders:offset
 ```
 

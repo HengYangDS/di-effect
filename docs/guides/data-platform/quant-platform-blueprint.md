@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Section Index
 
 This document is split into focused sections:

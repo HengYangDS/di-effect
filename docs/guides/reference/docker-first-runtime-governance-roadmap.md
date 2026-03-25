@@ -8,8 +8,6 @@
 
 **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 > **Section Goal**: Define a complete, executable governance plan for Docker FIRST runtime.

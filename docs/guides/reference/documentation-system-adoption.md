@@ -5,8 +5,6 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Declare the **project-level canonical adoption** of the documentation operating model so that the
@@ -32,7 +30,7 @@ The canonical documentation-system set for this repository is:
 | Repository adoption contract | `documentation-system-adoption.md`                                                                       | defines how the reusable model is instantiated here                              |
 | Repository rollout blueprint | [`../../operations/blueprint/bp-003-docos-design.md`](../../operations/blueprint/bp-003-docos-design.md) | records the repository-specific restructuring blueprint and migration logic      |
 | OpenSpec workflow contract   | [`spec-workflow.md`](spec-workflow.md)                                                                   | defines how spec/change lifecycle integrates with repository governance          |
-| Agent authority entry        | `rules/agents/AGENTS.md`                                                                                 | gives Agents stable authority order and required reading                         |
+| Agent authority entry        | `rules/agents/agents.md`                                                                                 | gives Agents stable authority order and required reading                         |
 
 These documents serve different roles and must not be collapsed into a single oversized file.
 
@@ -133,7 +131,7 @@ Within this repository, the seat meanings must be interpreted as follows when th
 quantitative private fund domain:
 
 - `spec`: strategy/data/risk intent, acceptance semantics, scope contract
-- `design`: research/system/dataflow/execution design and boundary decisions
+- `design`: studies/system/dataflow/execution design and boundary decisions
 - `build`: code, pipeline, adapters, model plumbing, execution logic implementation
 - `verify`: backtest checks, regression, data quality checks, reproducibility, offline evaluation
 - `ship`: MR/pipeline/release/promotion linkage
@@ -164,7 +162,7 @@ For this repository, the DocOS core now meets that bar through the relationship 
 - `documentation-system-adoption.md`,
 - `03-docos-design.md`,
 - `spec-workflow.md`, and
-- `rules/agents/AGENTS.md`.
+- `rules/agents/agents.md`.
 
 ---
 
@@ -204,7 +202,7 @@ Use the canonical set in the following way:
 1. read this document for the repository adoption contract,
 1. read `03-docos-design.md` for restructuring and migration logic,
 1. read `spec-workflow.md` when a change affects specs/change lifecycle,
-1. read `rules/agents/AGENTS.md` when the consumer is an Agent or an Agent-integrated workflow,
+1. read `rules/agents/agents.md` when the consumer is an Agent or an Agent-integrated workflow,
 1. read the repository governance / work-tracking control-plane material when the change crosses
    YouTrack, GitLab, or delivery-state boundaries,
 1. read Docker/runtime operation material when the change affects executable validation or worker

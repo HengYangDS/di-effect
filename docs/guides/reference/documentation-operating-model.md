@@ -5,16 +5,14 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Define a reusable documentation operating model for repositories that are:
 
 1. docs-as-code,
-2. Agent-assisted or Agent-generated,
-3. physically distributed across multiple repo zones, and
-4. expected to remain machine-governable over time.
+1. Agent-assisted or Agent-generated,
+1. physically distributed across multiple repo zones, and
+1. expected to remain machine-governable over time.
 
 This document is intentionally general. It defines a portable mechanism rather than a one-off
 layout for this repository. Repository-specific migration details belong in implementation
@@ -27,13 +25,13 @@ blueprints and rollout plans.
 Every durable documentation system has to satisfy five constraints at the same time:
 
 1. **Truth**: the authoritative source for a fact must be unambiguous.
-2. **Locality**: documents that explain an asset should stay close to the asset when proximity is
+1. **Locality**: documents that explain an asset should stay close to the asset when proximity is
    operationally useful.
-3. **Navigability**: both humans and Agents must be able to discover the correct document without
+1. **Navigability**: both humans and Agents must be able to discover the correct document without
    guessing hidden structure.
-4. **Operability**: documentation must participate in normal engineering workflows: change review,
+1. **Operability**: documentation must participate in normal engineering workflows: change review,
    CI, validation, ownership, and archive.
-5. **Machine-readability**: documents must be classifiable and checkable as structured assets, not
+1. **Machine-readability**: documents must be classifiable and checkable as structured assets, not
    only as prose blobs.
 
 If any one of these constraints is ignored, documentation decays into either a pile of duplicated
@@ -63,11 +61,11 @@ explicitly promotes them into long-lived knowledge assets.
 
 The model is split into three planes.
 
-| Plane | Responsibility | Typical tools |
-| --- | --- | --- |
-| Storage plane | Persist documentation close to its natural consumer boundary | repo directories such as `docs/`, `rules/`, `skills/`, `packages/`, `examples/`, `tools/`, `openspec/` |
-| Control plane | Classify, validate, index, and protect document assets | registry, taxonomy, contracts, stable paths, ownership, manifests |
-| Experience plane | Render and navigate content for humans and automation | Sphinx/MyST portal, search, landing pages, generated indexes |
+| Plane            | Responsibility                                               | Typical tools                                                                                          |
+| ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Storage plane    | Persist documentation close to its natural consumer boundary | repo directories such as `docs/`, `rules/`, `skills/`, `packages/`, `examples/`, `tools/`, `openspec/` |
+| Control plane    | Classify, validate, index, and protect document assets       | registry, taxonomy, contracts, stable paths, ownership, manifests                                      |
+| Experience plane | Render and navigate content for humans and automation        | Sphinx/MyST portal, search, landing pages, generated indexes                                           |
 
 The key design rule is:
 
@@ -92,21 +90,21 @@ DocOS must integrate with those adjacent planes, but it must not absorb them.
 
 This operating model assumes that repositories naturally contain multiple documentation zones.
 
-| Zone | General role | Why it should often remain separate |
-| --- | --- | --- |
-| `docs/` | project-level canonical docs and portal sources | optimized for human browsing and long-form reference |
-| `rules/` | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
-| `skills/` | capability-local instructions plus machine docs | belongs with the packaged capability unit |
-| `openspec/` | normative specs and change artifacts | belongs to the spec workflow, not the doc portal |
-| `packages/` | package-local README and design notes | best maintained next to code boundaries |
-| `examples/` | example-local narrative and runnable snippets | keeps explanation and example code together |
-| `tools/` | tool-local onboarding and operating notes | best understood next to the tool surface |
+| Zone        | General role                                         | Why it should often remain separate                   |
+| ----------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| `docs/`     | project-level canonical docs and portal sources      | optimized for human browsing and long-form reference  |
+| `rules/`    | operational authority, governance, Agent entrypoints | requires stable direct paths and high-trust semantics |
+| `skills/`   | capability-local instructions plus machine docs      | belongs with the packaged capability unit             |
+| `openspec/` | normative specs and change artifacts                 | belongs to the spec workflow, not the doc portal      |
+| `packages/` | package-local README and design notes                | best maintained next to code boundaries               |
+| `examples/` | example-local narrative and runnable snippets        | keeps explanation and example code together           |
+| `tools/`    | tool-local onboarding and operating notes            | best understood next to the tool surface              |
 
 The model is portable because the zone names can change per repository. What matters is that:
 
 1. zones are explicit,
-2. zone purpose is documented, and
-3. control-plane policy treats zones differently when required.
+1. zone purpose is documented, and
+1. control-plane policy treats zones differently when required.
 
 ---
 
@@ -115,24 +113,24 @@ The model is portable because the zone names can change per repository. What mat
 Every documentation asset should have three identities.
 
 1. **Physical identity**: the real path in the repository.
-2. **Logical identity**: domain, document type, audience, and knowledge class.
-3. **Governance identity**: owner, lifecycle state, validation profile, and path stability.
+1. **Logical identity**: domain, document type, audience, and knowledge class.
+1. **Governance identity**: owner, lifecycle state, validation profile, and path stability.
 
 Recommended portable fields:
 
-| Field | Meaning |
-| --- | --- |
-| `doc_id` | stable identifier for catalog and reports |
-| `path` | canonical repo-relative path |
-| `zone` | physical zone |
-| `logical_domain` | subject grouping used by the portal |
-| `doc_type` | tutorial / how-to / reference / explanation / checklist / policy / spec / report |
-| `knowledge_class` | canonical / co_located / machine / generated / historical |
-| `audience` | human / agent / both |
-| `authority` | source_of_truth / derived / historical |
-| `status` | draft / active / deprecated / superseded / archived |
-| `owner` | accountable maintainer |
-| `stable_path` | whether rename/move requires compatibility handling |
+| Field             | Meaning                                                                          |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `doc_id`          | stable identifier for catalog and reports                                        |
+| `path`            | canonical repo-relative path                                                     |
+| `zone`            | physical zone                                                                    |
+| `logical_domain`  | subject grouping used by the portal                                              |
+| `doc_type`        | tutorial / how-to / reference / explanation / checklist / policy / spec / report |
+| `knowledge_class` | canonical / co_located / machine / generated / historical                        |
+| `audience`        | human / agent / both                                                             |
+| `authority`       | source_of_truth / derived / historical                                           |
+| `status`          | draft / active / deprecated / superseded / archived                              |
+| `owner`           | accountable maintainer                                                           |
+| `stable_path`     | whether rename/move requires compatibility handling                              |
 
 This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON,
 or a database-backed catalog if a larger platform is justified.
@@ -143,15 +141,15 @@ or a database-backed catalog if a larger platform is justified.
 
 Use mature tools where they already solve a class of problems well.
 
-| Concern | Preferred tool class | Role in the model |
-| --- | --- | --- |
-| Spec/change lifecycle | `OpenSpec` | proposal, delta specs, design, tasks, archive |
-| Human-facing portal | `Sphinx + MyST` | rendering, cross-references, API docs, landing pages |
-| Prose quality | `Vale` | terminology, style, voice, forbidden phrasing |
-| Markdown structure | `markdownlint-cli2` | heading, spacing, list, duplication, layout rules |
-| Link validation | `Lychee` | internal/external link integrity |
-| Machine-doc policy | `Spectral` | YAML/JSON/TOML rule enforcement |
-| Structural validation | `JSON Schema` / `check-jsonschema` | strict schema conformance for machine docs |
+| Concern               | Preferred tool class               | Role in the model                                    |
+| --------------------- | ---------------------------------- | ---------------------------------------------------- |
+| Spec/change lifecycle | `OpenSpec`                         | proposal, delta specs, design, tasks, archive        |
+| Human-facing portal   | `Sphinx + MyST`                    | rendering, cross-references, API docs, landing pages |
+| Prose quality         | `Vale`                             | terminology, style, voice, forbidden phrasing        |
+| Markdown structure    | `markdownlint-cli2`                | heading, spacing, list, duplication, layout rules    |
+| Link validation       | `Lychee`                           | internal/external link integrity                     |
+| Machine-doc policy    | `Spectral`                         | YAML/JSON/TOML rule enforcement                      |
+| Structural validation | `JSON Schema` / `check-jsonschema` | strict schema conformance for machine docs           |
 
 The control plane should be the **thin glue** between these tools, not a custom replacement for
 them.
@@ -183,13 +181,13 @@ scripts, runbooks, or blueprints.
 
 Recommended MECE module split for a reusable implementation package:
 
-| Module slice | Responsibility | Must not absorb |
-| --- | --- | --- |
-| path model | zone resolution, stable path helpers, path normalization | rendering, lint execution |
-| catalog model | registry/taxonomy/collections/ownership loading and normalization | runtime state, portal theme logic |
-| validation orchestration | contract/profile selection, schema dispatch, check grouping | individual third-party linter reimplementation |
-| rollout planning | batch defaults, batch selection, report path planning | command execution itself |
-| integration contracts | OpenSpec, work-tracking, runtime boundary contracts | provider-specific business workflows |
+| Module slice             | Responsibility                                                    | Must not absorb                                |
+| ------------------------ | ----------------------------------------------------------------- | ---------------------------------------------- |
+| path model               | zone resolution, stable path helpers, path normalization          | rendering, lint execution                      |
+| catalog model            | registry/taxonomy/collections/ownership loading and normalization | runtime state, portal theme logic              |
+| validation orchestration | contract/profile selection, schema dispatch, check grouping       | individual third-party linter reimplementation |
+| rollout planning         | batch defaults, batch selection, report path planning             | command execution itself                       |
+| integration contracts    | OpenSpec, work-tracking, runtime boundary contracts               | provider-specific business workflows           |
 
 This keeps the package layer high-cohesion and low-coupling while making the model portable to
 other repositories.
@@ -203,10 +201,10 @@ For Agent-heavy repositories, documentation is not only a human publishing probl
 An Agent-ready documentation system must provide:
 
 1. **stable entrypoints** for required reading,
-2. **authority order** for resolving conflicts,
-3. **machine-doc mapping** for YAML/TOML/JSON surfaces,
-4. **non-guessable discovery** through a generated manifest or catalog, and
-5. **real-path compatibility**, not only portal redirects.
+1. **authority order** for resolving conflicts,
+1. **machine-doc mapping** for YAML/TOML/JSON surfaces,
+1. **non-guessable discovery** through a generated manifest or catalog, and
+1. **real-path compatibility**, not only portal redirects.
 
 The practical rule is:
 
@@ -221,10 +219,10 @@ The practical rule is:
 Portable rule set:
 
 1. active changes must contain `proposal.md`,
-2. active changes should contain `tasks.md` as the implementation checklist,
-3. architecture-affecting or cross-boundary changes should contain `design.md`,
-4. delta specs must remain authoritative for behavioral change,
-5. archive only after tasks are complete and verification evidence exists.
+1. active changes should contain `tasks.md` as the implementation checklist,
+1. architecture-affecting or cross-boundary changes should contain `design.md`,
+1. delta specs must remain authoritative for behavioral change,
+1. archive only after tasks are complete and verification evidence exists.
 
 This lets a general DocOS consume spec artifacts without reimplementing spec lifecycle logic.
 
@@ -233,11 +231,11 @@ operating model should separate concerns as follows:
 
 1. **OpenSpec** remains the source of truth for intent, delta specs, design, tasks, verification,
    and archive evidence for engineering change.
-2. **DocOS** remains the source of truth for documentation classification, discoverability,
+1. **DocOS** remains the source of truth for documentation classification, discoverability,
    canonical paths, and reusable documentation governance contracts.
-3. **YouTrack/GitLab** remain the source of truth for operational work tracking, review flow,
+1. **YouTrack/GitLab** remain the source of truth for operational work tracking, review flow,
    ownership transitions, and execution status.
-4. **Docker/CI/runtime surfaces** remain the source of truth for executable validation and runtime
+1. **Docker/CI/runtime surfaces** remain the source of truth for executable validation and runtime
    realization.
 
 The integration rule is therefore:
@@ -254,12 +252,17 @@ That separation preserves SSOT, DRY, and SOLID boundaries.
 The validation model should be layered.
 
 1. **Format and style**: Markdown, prose, whitespace, headings.
-2. **Link and renderability**: buildability, anchors, cross-links.
-3. **Catalog completeness**: every governed asset appears in the registry.
-4. **Contract completeness**: required metadata exists for each validation class.
-5. **Schema validity**: machine docs match declared schemas.
-6. **Path stability**: protected entrypoints are not broken.
-7. **Spec completeness**: change artifacts satisfy OpenSpec contract.
+1. **Link and renderability**: buildability, anchors, cross-links.
+1. **Catalog completeness**: every governed asset appears in the registry.
+1. **Contract completeness**: required metadata exists for each validation class.
+1. **Schema validity**: machine docs match declared schemas.
+1. **Path stability**: protected entrypoints are not broken.
+1. **Spec completeness**: change artifacts satisfy OpenSpec contract.
+1. **Public-surface correctness**: examples and commands target canonical supported surfaces, not
+   deprecated facades, implicit re-exports, or compatibility residue.
+1. **Active-surface currentness**: active documents point to live owner surfaces; historical,
+   umbrella, or migration aliases are allowed only where a repository explicitly treats them as
+   historical records.
 
 The general mechanism is reusable across repositories even if individual file paths differ.
 
@@ -281,9 +284,9 @@ This ownership split prevents a single tooling package from turning into an undi
 A reusable repository pattern is:
 
 1. preserve top-level zones that represent real consumer boundaries,
-2. reorganize *inside* each zone for strong local logic,
-3. unify discovery through the catalog instead of by forcing one mega-tree,
-4. let the portal present logical domains while the repo preserves operational locality.
+1. reorganize *inside* each zone for strong local logic,
+1. unify discovery through the catalog instead of by forcing one mega-tree,
+1. let the portal present logical domains while the repo preserves operational locality.
 
 This is the portable answer to the false binary of either:
 
@@ -297,11 +300,11 @@ This is the portable answer to the false binary of either:
 Repositories should generally adopt the model in this order:
 
 1. inventory assets,
-2. declare zones and taxonomy,
-3. freeze stable paths,
-4. generate registry and Agent manifest,
-5. wire mature tools into CI,
-6. only then refactor physical layout inside each zone.
+1. declare zones and taxonomy,
+1. freeze stable paths,
+1. generate registry and Agent manifest,
+1. wire mature tools into CI,
+1. only then refactor physical layout inside each zone.
 
 This sequence prevents governance regressions during restructuring.
 
@@ -331,10 +334,10 @@ The best documentation operating model is not the one that centralizes everythin
 that makes distributed documentation assets:
 
 1. authoritative,
-2. discoverable,
-3. governable,
-4. machine-readable, and
-5. evolvable without breaking humans or Agents.
+1. discoverable,
+1. governable,
+1. machine-readable, and
+1. evolvable without breaking humans or Agents.
 
 That is the portable mechanism. Directory layout and tool choices are instantiations of this
 mechanism, not the mechanism itself.

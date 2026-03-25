@@ -6,8 +6,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Contents
 
 - [Spec/Plan/Runner Protocol](#specplanrunner-protocol)

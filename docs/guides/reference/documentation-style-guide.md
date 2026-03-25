@@ -5,8 +5,6 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Goals
 
 - Make formatting consistent and reviewable.
@@ -90,6 +88,8 @@ Data and config snippets:
 
 - Use `json`, `yaml`, `toml`, or `ini` for configuration examples.
 - Snippets should be valid for the declared language.
+- Public examples must import symbols from canonical concrete modules; do not rely on package-root
+  or subpackage forwarding that the library does not expose.
 
 Fences inside fences:
 
@@ -115,7 +115,7 @@ Output:
 Python snippet:
 
 ```python
-from di_effect_core.result import Result
+from di_effect_core.result.base import Result
 
 result = Result.success(1)
 ```
@@ -123,7 +123,7 @@ result = Result.success(1)
 REPL (pycon):
 
 ```pycon
->>> from di_effect_core.result import Result
+>>> from di_effect_core.result.base import Result
 >>> Result.success(1)
 Result.success(1)
 ```
@@ -160,6 +160,8 @@ print("ok")
 
 - Use canonical thematic breaks (`---`).
 - Do not mix markers; rely on normalization tooling.
+- Use the repo formatter wrapper (`python -m scripts.run.run_markdown_format`), not raw
+  `python -m mdformat`, so thematic breaks stay canonical.
 
 ### Auto-Generated Blocks
 
@@ -190,6 +192,10 @@ print("ok")
 
 - Prefer relative links within the repo.
 - In docs under `docs/`, link to `docs/...` or local files to keep Sphinx happy.
+- In navigation or entry documents, render concrete repo files as Markdown links instead of bare
+  code-formatted paths.
+- Never embed host-specific absolute filesystem paths such as Windows user-home or POSIX home-
+  directory paths in tracked docs; use repo-relative links or neutral placeholders instead.
 - Avoid linking to directories; link to a specific file (e.g., `EXAMPLES.md`).
 - External links should be stable, official sources.
 
@@ -215,6 +221,7 @@ These are already wired into the repo and are the default path:
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
   `.config/lint/markdown/mermaid.json`).
 - Link check: `python -m scripts.lint.check_doc_links`.
+- Doc path guidance: `python -m scripts.checks.check_doc_path_guidance`.
 - External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
   checks).
 - Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).

@@ -6,8 +6,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Goals
 
 - Provide deterministic format selection for repo-authored configs and artifacts.
@@ -94,7 +92,7 @@ flowchart TB
   `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`
 - JSON: `resources/schema/*.json`, `resources/locks/release.lock.json`, `tests/snapshots/**`
 - YAML: `tools/**/docker-compose.*.yml`, `tools/dbt/dbt_project.yml`, `tools/dagster/dagster.yaml`,
-  `skills/**/agents/openai.yaml`
+  `skills/**/agents/interface.yaml`
 
 ---
 
@@ -321,7 +319,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - Default output: `var/templates/format/` (add `--include-json` for JSON).
 - YAML templates are tool-bound; keep outputs under `.config/`, `.github/`, `rules/`, `tools/`, or
   `var/`.
-- Tracked TOML example: `docs/research/format_templates/config.example.toml` (note: `var/` is not
+- Tracked TOML example: `docs/studies/format_templates/config.example.toml` (note: `var/` is not
   versioned).
 - Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
   `var/reports/compliance/format-template-schema.json`).

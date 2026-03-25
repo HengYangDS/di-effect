@@ -4,8 +4,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Guides Index](README.md)
 
----
-
 ## Section Index
 
 This document is split into focused sections:

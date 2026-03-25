@@ -5,8 +5,6 @@
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
----
-
 ## Migration Notice (2026-03-17)
 
 Some reference guides are transitional and still legacy control-plane centric. For local-first

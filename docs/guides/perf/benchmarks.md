@@ -5,8 +5,6 @@
 - **Reference map**: [Performance Guides Index](README.md)
 - **Purpose**: Guide for writing, running, and analyzing performance benchmarks
 
----
-
 ## Overview
 
 Performance benchmarks validate that di-effect meets performance targets and detect regressions. All

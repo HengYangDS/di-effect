@@ -6,8 +6,6 @@
 
 Back: [Guides - Reference](README.md)
 
----
-
 ## Goals
 
 - Provide a single, predictable precedence order for repo CLI scripts.
