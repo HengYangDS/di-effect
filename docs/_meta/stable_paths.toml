@@ -1,12 +1,20 @@
 [metadata]
-version = 2
+version = 1
 owner = "architecture-committee"
-updated = "2026-03-24"
+updated = "2026-03-25"
 description = "Paths that agents and automation hard-depend on. Renaming or removing any entry requires updating all consumers first."
 
 # ── Agent entry points ──────────────────────────────────────────────
 [[stable_path]]
-path = "rules/agents/AGENTS.md"
+path = "AGENTS.md"
+reason = "Neutral repo activation entrypoint"
+consumers = ["all-agents"]
+audience = "agent"
+freeze_level = "hard"
+description = "Backend-neutral root activation surface that routes hosts to tracked workflow guidance"
+
+[[stable_path]]
+path = "rules/agents/agents.md"
 reason = "Agent execution entrypoint — referenced by all agent sessions"
 consumers = ["all-agents"]
 audience = "agent"
@@ -14,7 +22,7 @@ freeze_level = "hard"
 description = "Primary entry point loaded at agent session start"
 
 [[stable_path]]
-path = "rules/agents/COORDINATION.md"
+path = "rules/agents/coordination.md"
 reason = "Multi-agent coordination protocol"
 consumers = ["coordinator-agent"]
 audience = "agent"
@@ -22,7 +30,7 @@ freeze_level = "hard"
 description = "Defines how agents coordinate in multi-agent workflows"
 
 [[stable_path]]
-path = "rules/agents/AUTONOMY.md"
+path = "rules/agents/autonomy.md"
 reason = "Agent autonomy boundaries"
 consumers = ["all-agents"]
 audience = "agent"

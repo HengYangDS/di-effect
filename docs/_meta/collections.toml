@@ -1,5 +1,5 @@
 [metadata]
-version = 2
+version = 1
 owner = "architecture-committee"
 updated = "2026-03-24"
 description = "Portal navigation collections. Each collection groups documents for a specific audience or topic."
@@ -62,11 +62,11 @@ entries = [
 id = "agent"
 label = "Agent Operating Model"
 description = "Agent protocols, coordination, and team model"
-entry_point = "rules/agents/AGENTS.md"
+entry_point = "rules/agents/agents.md"
 entries = [
-  "rules/agents/AGENTS.md",
-  "rules/agents/COORDINATION.md",
-  "rules/agents/AUTONOMY.md",
+  "rules/agents/agents.md",
+  "rules/agents/coordination.md",
+  "rules/agents/autonomy.md",
   "docs/guides/reference/quant-private-fund-agent-operating-model.md",
 ]
 
@@ -104,9 +104,9 @@ entry_point = "rules/README.md"
 entries = [
   "rules/README.md",
   "rules/guidelines.md",
-  "rules/agents/AGENTS.md",
-  "rules/agents/AUTONOMY.md",
-  "rules/agents/COORDINATION.md",
+  "rules/agents/agents.md",
+  "rules/agents/autonomy.md",
+  "rules/agents/coordination.md",
   ".github/pull_request_template.md",
 ]
 
@@ -114,7 +114,7 @@ entries = [
 id = "research"
 label = "Research"
 description = "External research, vendor evaluations, and platform studies"
-entry_point = "docs/research/README.md"
+entry_point = "docs/studies/README.md"
 entries = [
-  "docs/research/README.md",
+  "docs/studies/README.md",
 ]

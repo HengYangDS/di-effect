@@ -1,5 +1,5 @@
 [metadata]
-version = 2
+version = 1
 owner = "architecture-committee"
 updated = "2026-03-24"
 description = "Document ownership and review cadence by zone, collection, and key path."
@@ -93,7 +93,7 @@ review_cadence_days = 180
 escalation = "architecture-committee"
 
 # ── Key path ownership (highest priority override) ──────────────────
-[path."rules/agents/AGENTS.md"]
+[path."rules/agents/agents.md"]
 owner = "architecture-committee"
 review_cadence_days = 30
 

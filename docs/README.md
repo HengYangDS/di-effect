@@ -17,7 +17,7 @@ research archive, and provides role-based entry points.
 | Product Manager     | [Project Status](architecture/framework-overview.md)     | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)    |
 | SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md)                |
 | Release Manager     | [Release Hub](operations/release/README.md)              | 10 min | [CHANGELOG](operations/release/CHANGELOG.md) -> [Release Guide](operations/release/gitlab-release-guide.md)          |
-| Researcher          | [Research Index](research/README.md)                     | 5 min  | [DolphinDB Evaluation](research/vendors/dolphindb/README.md) -> [Governance](research/platform/governance/README.md) |
+| Researcher          | [Research Index](studies/README.md)                     | 5 min  | [DolphinDB Evaluation](studies/vendors/dolphindb/README.md) -> [Governance](studies/platform/governance/README.md) |
 
 ---
 
@@ -41,13 +41,13 @@ Purpose: formal, binding, versioned design decisions and specifications.
 
 Purpose: exploratory, evaluative, and evolving research notes.
 
-- Location: [`research/`](research/README.md)
+- Location: [`studies/`](studies/README.md)
 - Authors: individual contributors and teams
 - Status: Active / Archived
 - Usage: technology research, POC evaluation, vendor analysis
 - Entry points:
-  - [DolphinDB Evaluation](research/vendors/dolphindb/README.md)
-  - [Platform Governance](research/platform/governance/README.md)
+  - [DolphinDB Evaluation](studies/vendors/dolphindb/README.md)
+  - [Platform Governance](studies/platform/governance/README.md)
 
 ### Promotion Path
 
@@ -76,12 +76,12 @@ flowchart LR
 | Performance      | Benchmarks, tuning, monitoring      | [perf/README.md](guides/perf/README.md)                   |
 | Design           | Style guides, organization          | [design/README.md](guides/design/README.md)               |
 
-### Research Documentation (Exploratory)
+### Studies Documentation (Exploratory)
 
 | Section    | Purpose                             | Entry Point                                                    |
 | ---------- | ----------------------------------- | -------------------------------------------------------------- |
-| DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](research/vendors/dolphindb/README.md)    |
-| Governance | Platform governance (14 categories) | [governance/README.md](research/platform/governance/README.md) |
+| DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](studies/vendors/dolphindb/README.md)    |
+| Governance | Platform governance (14 categories) | [governance/README.md](studies/platform/governance/README.md) |
 
 ---
 
@@ -109,9 +109,9 @@ flowchart LR
 
 ### Evaluate a New Technology
 
-1. Create research doc in [research/](research/README.md)
+1. Create research doc in [studies/](studies/README.md)
 1. Follow the existing research structure
-1. Prepare evidence pack: [POC Planning](research/vendors/dolphindb/README.md)
+1. Prepare evidence pack: [POC Planning](studies/vendors/dolphindb/README.md)
 1. Promote to SSOT using the governance workflow
 
 ### Set Up Development Environment
@@ -141,10 +141,10 @@ Output: `var/artifacts/docs/html/`
 
 Entry points:
 
-- Main index: `docs/index.rst`
-- API reference: `docs/api/index.rst`
-- Portal guide: `docs/portal/README.md`
-- SSOT index: `docs/index.rst`
+- Main index: [`docs/index.rst`](index.rst)
+- API reference: [`docs/api/index.rst`](api/index.rst)
+- Portal guide: [`docs/portal/README.md`](portal/README.md)
+- SSOT index: [`docs/index.rst`](index.rst)
 
 ### Documentation Checks
 
@@ -189,7 +189,7 @@ avoid manual drift:
 Documentation guidelines:
 
 - SSOT: follow [Design Style Guide](guides/design/design-style-guide.md)
-- Research: see existing [research documents](research/README.md) for structure reference
+- Research: see existing [research documents](studies/README.md) for structure reference
 - ADRs: use [ADR Template](adr/templates/adr-template.md)
 - All docs: register in [REGISTRY.md](operations/registry-guide.md)
 

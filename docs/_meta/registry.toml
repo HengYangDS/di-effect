@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-24"
+updated = "2026-03-25"
 source = "docos"
 
 [[domains]]
@@ -43,7 +43,7 @@ prefixes = ["onboarding/"]
 [[domains]]
 code = "RESEARCH"
 name = "Research"
-prefixes = ["research/"]
+prefixes = ["studies/"]
 
 [[domains]]
 code = "PORTAL"
@@ -173,7 +173,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-124"
-path = "adr/archives/ADR-019-VISUALIZATION.md"
+path = "adr/archives/adr-019-visualization.md"
 title = "ADR-019: Dependency Graph Visualization"
 type = "spec"
 domain = "ADR"
@@ -185,7 +185,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-126"
-path = "adr/current/ADR-001-IMMUTABILITY.md"
+path = "adr/current/adr-001-immutability.md"
 title = "ADR-001: Core Data Structure Immutability"
 type = "spec"
 domain = "ADR"
@@ -196,32 +196,8 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-127"
-path = "adr/current/ADR-015-OPENTELEMETRY.md"
-title = "ADR-015: Optional OpenTelemetry Integration"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-128"
-path = "adr/current/ADR-025-OPTIONAL-DEPENDENCIES.md"
-title = "ADR-025: Optional Dependency Resolution Policy"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-ADR-125"
-path = "adr/current/adr-001-immutability/APPENDIX.md"
+path = "adr/current/adr-001-immutability/appendix.md"
 title = "ADR-001 Appendix"
 type = "spec"
 domain = "ADR"
@@ -388,6 +364,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ADR-127"
+path = "adr/current/adr-015-opentelemetry.md"
+title = "ADR-015: Optional OpenTelemetry Integration"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ADR-016"
 path = "adr/current/adr-016-global-cache.md"
 title = "ADR-016: Cross-Injector Global Cache Strategy"
@@ -478,6 +466,18 @@ title = "ADR-024: Optional Result Combinator Extensions"
 type = "decision"
 domain = "ADR"
 status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-128"
+path = "adr/current/adr-025-optional-dependencies.md"
+title = "ADR-025: Optional Dependency Resolution Policy"
+type = "spec"
+domain = "ADR"
+status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1109,20 +1109,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-041"
-path = "architecture/architecture-layers/01_architecture-overview.md"
-title = "01 Architecture Overview"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-042"
-path = "architecture/architecture-layers/02_five-layer-architecture.md"
-title = "01 Five-Layer Architecture - User View, Three Segments"
+path = "architecture/architecture-layers/architecture-overview.md"
+title = "Architecture Overview"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1133,8 +1121,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-043"
-path = "architecture/architecture-layers/03_concurrency-model.md"
-title = "01 Concurrency Model"
+path = "architecture/architecture-layers/concurrency-model.md"
+title = "Concurrency Model"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1145,8 +1133,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-044"
-path = "architecture/architecture-layers/04_core-components.md"
-title = "01 Core Components"
+path = "architecture/architecture-layers/core-components.md"
+title = "Core Components"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1157,8 +1145,20 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-045"
-path = "architecture/architecture-layers/05_data-flow-and-dsl.md"
-title = "01 Data Flow and Architecture Layers DSL"
+path = "architecture/architecture-layers/data-flow-and-dsl.md"
+title = "Data Flow and Architecture Layers DSL"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-042"
+path = "architecture/architecture-layers/five-layer-architecture.md"
+title = "Five-Layer Architecture - User View, Three Segments"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1169,8 +1169,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-046"
-path = "architecture/architecture-layers/06_module-dependencies-and-extensions.md"
-title = "01 Module Dependencies and Extensions"
+path = "architecture/architecture-layers/module-dependencies-and-extensions.md"
+title = "Module Dependencies and Extensions"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1204,9 +1204,21 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ARCH-032"
+path = "architecture/implementation-reference/core-type-implementation-appendix.md"
+title = "Core Type Implementation Appendix"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ARCH-027"
-path = "architecture/implementation-reference/01_core-type-implementation.md"
-title = "03 Core Type Implementation"
+path = "architecture/implementation-reference/core-type-implementation.md"
+title = "Core Type Implementation"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1217,20 +1229,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-028"
-path = "architecture/implementation-reference/02_dependency-injection-system-implementation.md"
-title = "03 Dependency Injection System Implementation"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-029"
-path = "architecture/implementation-reference/03_utility-implementations.md"
-title = "03 Utility Implementations"
+path = "architecture/implementation-reference/dependency-injection-system-implementation.md"
+title = "Dependency Injection System Implementation"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1241,8 +1241,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-030"
-path = "architecture/implementation-reference/04_hooks-and-plugin-system.md"
-title = "03 Hooks and Plugin System"
+path = "architecture/implementation-reference/hooks-and-plugin-system.md"
+title = "Hooks and Plugin System"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1253,8 +1253,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-031"
-path = "architecture/implementation-reference/05_testing-and-acceptance-standards.md"
-title = "03 Testing and Acceptance Standards"
+path = "architecture/implementation-reference/testing-and-acceptance-standards.md"
+title = "Testing and Acceptance Standards"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1264,9 +1264,9 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ARCH-032"
-path = "architecture/implementation-reference/90_core-type-implementation-appendix.md"
-title = "03 Core Type Implementation Appendix"
+doc_id = "DOC-ARCH-029"
+path = "architecture/implementation-reference/utility-implementations.md"
+title = "Utility Implementations"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1288,9 +1288,21 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ARCH-036"
+path = "architecture/implementation-roadmap/observability-implementation-guide.md"
+title = "Observability Implementation Guide - ADR-011"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ARCH-033"
-path = "architecture/implementation-roadmap/01_phase-1-mvp-implementation.md"
-title = "05 Phase 1: MVP Implementation - 10 Days"
+path = "architecture/implementation-roadmap/phase-1-mvp-implementation.md"
+title = "Phase 1: MVP Implementation - 10 Days"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1301,8 +1313,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-034"
-path = "architecture/implementation-roadmap/02_phase-2-core-features-implementation.md"
-title = "05 Phase 2: Core Features Implementation - 15 Days"
+path = "architecture/implementation-roadmap/phase-2-core-features-implementation.md"
+title = "Phase 2: Core Features Implementation - 15 Days"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1313,32 +1325,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-035"
-path = "architecture/implementation-roadmap/03_phase-3-advanced-features-implementation.md"
-title = "05 Phase 3: Advanced Features Implementation - 8 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-036"
-path = "architecture/implementation-roadmap/04_observability-implementation-guide.md"
-title = "05 Observability Implementation Guide - ADR-011"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-037"
-path = "architecture/implementation-roadmap/05_type-system-implementation-guide.md"
-title = "05 Type System Implementation Guide"
+path = "architecture/implementation-roadmap/phase-3-advanced-features-implementation.md"
+title = "Phase 3: Advanced Features Implementation - 8 Days"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1349,20 +1337,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-038"
-path = "architecture/implementation-roadmap/06_phase-4-production-ready-implementation.md"
-title = "05 Phase 4: Production Ready Implementation - 5 Days"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ARCH-039"
-path = "architecture/implementation-roadmap/07_unified-optimization-strategy.md"
-title = "06 Unified Optimization Strategy"
+path = "architecture/implementation-roadmap/phase-4-production-ready-implementation.md"
+title = "Phase 4: Production Ready Implementation - 5 Days"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1373,8 +1349,32 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-040"
-path = "architecture/implementation-roadmap/08_policy-engine.md"
-title = "06 Policy Engine"
+path = "architecture/implementation-roadmap/policy-engine.md"
+title = "Policy Engine"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-037"
+path = "architecture/implementation-roadmap/type-system-implementation-guide.md"
+title = "Type System Implementation Guide"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-039"
+path = "architecture/implementation-roadmap/unified-optimization-strategy.md"
+title = "Unified Optimization Strategy"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1408,21 +1408,9 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ARCH-047"
-path = "architecture/type-system/01_effect-and-monad-laws.md"
-title = "02 Layer 1: Effect and Monad Laws"
-type = "spec"
-domain = "ARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-ARCH-048"
-path = "architecture/type-system/02_computation-injector-and-supporting-types.md"
-title = "02 Computation, Injector, and Supporting Types"
+path = "architecture/type-system/computation-injector-and-supporting-types.md"
+title = "Computation, Injector, and Supporting Types"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1433,8 +1421,20 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ARCH-049"
-path = "architecture/type-system/03_core-spec-and-generic-constraints.md"
-title = "02 Core Type System Specification and Generic Constraints"
+path = "architecture/type-system/core-spec-and-generic-constraints.md"
+title = "Core Type System Specification and Generic Constraints"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-047"
+path = "architecture/type-system/effect-and-monad-laws.md"
+title = "Layer 1: Effect and Monad Laws"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1456,8 +1456,20 @@ source_of_truth = true
 notes = "DEC index and navigation"
 
 [[documents]]
+doc_id = "DOC-ROOT-020"
+path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
+title = "Historical SDD Tooling Selection (Superseded)"
+type = "decision"
+domain = "DEC"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-005 superseded SDD selection"
+
+[[documents]]
 doc_id = "DOC-DEC-001"
-path = "dec/dec-001-open-spec-governance.md"
+path = "dec/current/dec-001-open-spec-governance.md"
 title = "OpenSpec Governance"
 type = "decision"
 domain = "DEC"
@@ -1469,7 +1481,7 @@ notes = "DEC-001 OpenSpec governance"
 
 [[documents]]
 doc_id = "DOC-ROOT-017"
-path = "dec/dec-002-architecture-tooling-structurizr.md"
+path = "dec/current/dec-002-architecture-tooling-structurizr.md"
 title = "Architecture Tooling Baseline (Structurizr)"
 type = "decision"
 domain = "DEC"
@@ -1481,7 +1493,7 @@ notes = "DEC-002 Structurizr tooling decision"
 
 [[documents]]
 doc_id = "DOC-ROOT-018"
-path = "dec/dec-003-architecture-tooling-likec4.md"
+path = "dec/current/dec-003-architecture-tooling-likec4.md"
 title = "Architecture Tooling Baseline (LikeC4)"
 type = "decision"
 domain = "DEC"
@@ -1493,7 +1505,7 @@ notes = "DEC-003 LikeC4 tooling decision"
 
 [[documents]]
 doc_id = "DOC-ROOT-019"
-path = "dec/dec-004-architecture-checks-python.md"
+path = "dec/current/dec-004-architecture-checks-python.md"
 title = "Python Architecture Checks"
 type = "decision"
 domain = "DEC"
@@ -1504,20 +1516,8 @@ source_of_truth = true
 notes = "DEC-004 Python checks decision"
 
 [[documents]]
-doc_id = "DOC-ROOT-020"
-path = "dec/dec-005-superseded-sdd-tooling-selection.md"
-title = "Historical SDD Tooling Selection (Superseded)"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-005 superseded SDD selection"
-
-[[documents]]
 doc_id = "DOC-ROOT-021"
-path = "dec/dec-006-enterprise-agentic-control-plane.md"
+path = "dec/current/dec-006-enterprise-agentic-control-plane.md"
 title = "Enterprise Agentic Control Plane"
 type = "decision"
 domain = "DEC"
@@ -1529,7 +1529,7 @@ notes = "DEC-006 enterprise control plane"
 
 [[documents]]
 doc_id = "DOC-ROOT-022"
-path = "dec/dec-007-provider-boundary-and-single-master-enforcement.md"
+path = "dec/current/dec-007-provider-boundary-and-single-master-enforcement.md"
 title = "Provider Boundary and Single-Master Enforcement"
 type = "decision"
 domain = "DEC"
@@ -1541,7 +1541,7 @@ notes = "DEC-007 provider boundary enforcement"
 
 [[documents]]
 doc_id = "DOC-ROOT-023"
-path = "dec/dec-008-openspec-only-sdd-toolchain.md"
+path = "dec/current/dec-008-openspec-only-sdd-toolchain.md"
 title = "OpenSpec-Only SDD Toolchain"
 type = "decision"
 domain = "DEC"
@@ -1550,6 +1550,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "DEC-008 OpenSpec-only SDD toolchain"
+
+[[documents]]
+doc_id = "DOC-DEC-TEMPLATE"
+path = "dec/templates/dec-template.md"
+title = "DEC-XXX: [English Title]"
+type = "template"
+domain = "DEC"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "Template for new tooling and process decisions"
 
 [[documents]]
 doc_id = "DOC-GUIDE-011"
@@ -1624,145 +1636,145 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-183"
-path = "guides/data-platform/connectors/01_distributed-compute.md"
-title = "Data Platform - Connectors and IO - Distributed Compute"
+doc_id = "DOC-GUIDE-194"
+path = "guides/data-platform/connectors/a-share-mid-low-frequency-quant-scenario.md"
+title = "Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-184"
-path = "guides/data-platform/connectors/02_sql-and-dolphindb.md"
-title = "Data Platform - Connectors and IO - SQL and DolphinDB"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-185"
-path = "guides/data-platform/connectors/03_source-resilience-cheatsheet.md"
-title = "Data Platform - Source Resilience Cheatsheet"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-186"
-path = "guides/data-platform/connectors/04_fusion-acceptance-use-cases.md"
-title = "Data Platform - Fusion Acceptance Use Cases (Minimal)"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-187"
-path = "guides/data-platform/connectors/05_multi-sink-fan-out-poc.md"
-title = "Data Platform - Multi-Sink Fan-Out PoC"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-188"
-path = "guides/data-platform/connectors/06_db-and-object-store-poc.md"
+path = "guides/data-platform/connectors/db-and-object-store-poc.md"
 title = "Data Platform - DB and Object Store PoC"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-189"
-path = "guides/data-platform/connectors/07_redis-snapshot-poc.md"
-title = "Data Platform - Redis Snapshot PoC"
+doc_id = "DOC-GUIDE-183"
+path = "guides/data-platform/connectors/distributed-compute.md"
+title = "Data Platform - Connectors and IO - Distributed Compute"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-210"
-path = "guides/data-platform/connectors/08_rdbms-to-dolphindb.md"
-title = "Data Platform - RDBMS to DolphinDB PoC"
+doc_id = "DOC-GUIDE-186"
+path = "guides/data-platform/connectors/fusion-acceptance-use-cases.md"
+title = "Data Platform - Fusion Acceptance Use Cases (Minimal)"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-191"
-path = "guides/data-platform/connectors/09_multi-source-fusion-poc.md"
-title = "Data Platform - Multi-Source Fusion PoC"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-192"
-path = "guides/data-platform/connectors/10_quant-daily-e2e.md"
-title = "Data Platform - Quant Daily E2E"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-193"
-path = "guides/data-platform/connectors/11_memmap-io-poc.md"
+path = "guides/data-platform/connectors/memmap-io-poc.md"
 title = "Data Platform - Memmap IO PoC"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-194"
-path = "guides/data-platform/connectors/12_a-share-mid-low-frequency-quant-scenario.md"
-title = "Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario"
+doc_id = "DOC-GUIDE-187"
+path = "guides/data-platform/connectors/multi-sink-fan-out-poc.md"
+title = "Data Platform - Multi-Sink Fan-Out PoC"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-191"
+path = "guides/data-platform/connectors/multi-source-fusion-poc.md"
+title = "Data Platform - Multi-Source Fusion PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-192"
+path = "guides/data-platform/connectors/quant-daily-e2e.md"
+title = "Data Platform - Quant Daily E2E"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-210"
+path = "guides/data-platform/connectors/rdbms-to-dolphindb.md"
+title = "Data Platform - RDBMS to DolphinDB PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-189"
+path = "guides/data-platform/connectors/redis-snapshot-poc.md"
+title = "Data Platform - Redis Snapshot PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-185"
+path = "guides/data-platform/connectors/source-resilience-cheatsheet.md"
+title = "Data Platform - Source Resilience Cheatsheet"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-184"
+path = "guides/data-platform/connectors/sql-and-dolphindb.md"
+title = "Data Platform - Connectors and IO - SQL and DolphinDB"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -1876,85 +1888,85 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-195"
-path = "guides/data-platform/operations/01_platform-baseline.md"
-title = "Data Platform - Operations Runbook - Platform Baseline"
+doc_id = "DOC-GUIDE-211"
+path = "guides/data-platform/operations/delivery-and-finops.md"
+title = "Data Platform - Operations Runbook - Delivery and FinOps"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-196"
-path = "guides/data-platform/operations/02_governance-and-compliance.md"
+path = "guides/data-platform/operations/governance-and-compliance.md"
 title = "Data Platform - Operations Runbook - Governance and Compliance"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-211"
-path = "guides/data-platform/operations/03_delivery-and-finops.md"
-title = "Data Platform - Operations Runbook - Delivery and FinOps"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-212"
-path = "guides/data-platform/operations/04_reliability-and-integration.md"
-title = "Data Platform - Operations Runbook - Reliability and Integration"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-213"
-path = "guides/data-platform/operations/05_operational-checklist.md"
-title = "Data Platform - Operations Runbook - Operational Checklist"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-214"
-path = "guides/data-platform/operations/06_incident-template.md"
-title = "Data Platform - Operations Runbook - Incident Template (Minimal)"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-215"
-path = "guides/data-platform/operations/07_hot-path-sla-5s.md"
+path = "guides/data-platform/operations/hot-path-sla-5s.md"
 title = "Data Platform - Operations Runbook - Hot Path SLA (5s)"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-214"
+path = "guides/data-platform/operations/incident-template.md"
+title = "Data Platform - Operations Runbook - Incident Template (Minimal)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-213"
+path = "guides/data-platform/operations/operational-checklist.md"
+title = "Data Platform - Operations Runbook - Operational Checklist"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-195"
+path = "guides/data-platform/operations/platform-baseline.md"
+title = "Data Platform - Operations Runbook - Platform Baseline"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-212"
+path = "guides/data-platform/operations/reliability-and-integration.md"
+title = "Data Platform - Operations Runbook - Reliability and Integration"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -1972,109 +1984,109 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-201"
-path = "guides/data-platform/pit-cdc/01_foundations.md"
-title = "Data Platform - PIT and CDC - Foundations"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-202"
-path = "guides/data-platform/pit-cdc/02_operations-and-recovery.md"
-title = "Data Platform - PIT and CDC - Operations and Recovery"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-203"
-path = "guides/data-platform/pit-cdc/03_cdc-merge-and-checkpointing.md"
-title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-204"
-path = "guides/data-platform/pit-cdc/04_query-and-failure-handling.md"
-title = "Data Platform - PIT and CDC - Query and Failure Handling"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-205"
-path = "guides/data-platform/pit-cdc/05_rdbms-cdc-to-pit-poc.md"
-title = "Data Platform - RDBMS CDC to PIT PoC"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-206"
-path = "guides/data-platform/pit-cdc/06_multi-source-pit-poc.md"
-title = "Data Platform - Multi-source PIT PoC"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-GUIDE-207"
-path = "guides/data-platform/pit-cdc/07_binlog-cdc-to-pit-poc.md"
+path = "guides/data-platform/pit-cdc/binlog-cdc-to-pit-poc.md"
 title = "Data Platform - Binlog CDC to PIT PoC"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-208"
-path = "guides/data-platform/pit-cdc/08_pit-for-a-share-fundamentals-three-statements.md"
-title = "Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)"
-type = "spec"
-domain = "GUIDE"
-status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-209"
-path = "guides/data-platform/pit-cdc/90_cdc-merge-and-checkpointing-appendix.md"
+path = "guides/data-platform/pit-cdc/cdc-merge-and-checkpointing-appendix.md"
 title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing Appendix"
 type = "spec"
 domain = "GUIDE"
 status = "active"
-owner = "docs-maintainers"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-203"
+path = "guides/data-platform/pit-cdc/cdc-merge-and-checkpointing.md"
+title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-201"
+path = "guides/data-platform/pit-cdc/foundations.md"
+title = "Data Platform - PIT and CDC - Foundations"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-206"
+path = "guides/data-platform/pit-cdc/multi-source-pit-poc.md"
+title = "Data Platform - Multi-source PIT PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-202"
+path = "guides/data-platform/pit-cdc/operations-and-recovery.md"
+title = "Data Platform - PIT and CDC - Operations and Recovery"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-208"
+path = "guides/data-platform/pit-cdc/pit-for-a-share-fundamentals-three-statements.md"
+title = "Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-204"
+path = "guides/data-platform/pit-cdc/query-and-failure-handling.md"
+title = "Data Platform - PIT and CDC - Query and Failure Handling"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-205"
+path = "guides/data-platform/pit-cdc/rdbms-cdc-to-pit-poc.md"
+title = "Data Platform - RDBMS CDC to PIT PoC"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -3845,8 +3857,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-176"
-path = "research/README.md"
-title = "Research Documentation"
+path = "studies/README.md"
+title = "Studies Documentation"
 type = "index"
 domain = "RESEARCH"
 status = "active"
@@ -3857,7 +3869,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-244"
-path = "research/creative-mode-template.md"
+path = "studies/creative-mode-template.md"
 title = "Creative Mode Template"
 type = "spec"
 domain = "RESEARCH"
@@ -3869,7 +3881,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-245"
-path = "research/legacy-control-plane-operating-model-v1.md"
+path = "studies/legacy-control-plane-operating-model-v1.md"
 title = "Legacy Control-Plane Operating Model v1 (Draft)"
 type = "spec"
 domain = "RESEARCH"
@@ -3881,7 +3893,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-175"
-path = "research/platform/governance/README.md"
+path = "studies/platform/governance/README.md"
 title = "Platform Governance Framework"
 type = "index"
 domain = "RESEARCH"
@@ -3893,7 +3905,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-032"
-path = "research/platform/governance/access-access-masking.md"
+path = "studies/platform/governance/access-access-masking.md"
 title = "Access and Standards: Access and Masking"
 type = "spec"
 domain = "RESEARCH"
@@ -3905,7 +3917,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-033"
-path = "research/platform/governance/access-audit-report.md"
+path = "studies/platform/governance/access-audit-report.md"
 title = "Isolation and Ops: Audit Report"
 type = "spec"
 domain = "RESEARCH"
@@ -3917,7 +3929,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-034"
-path = "research/platform/governance/access-isolation.md"
+path = "studies/platform/governance/access-isolation.md"
 title = "Isolation and Ops: Access and Enforcement"
 type = "spec"
 domain = "RESEARCH"
@@ -3929,7 +3941,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-035"
-path = "research/platform/governance/access-job-governance.md"
+path = "studies/platform/governance/access-job-governance.md"
 title = "Isolation and Ops: Job Governance"
 type = "spec"
 domain = "RESEARCH"
@@ -3941,7 +3953,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-036"
-path = "research/platform/governance/access-query-governance.md"
+path = "studies/platform/governance/access-query-governance.md"
 title = "Isolation and Ops: Query Governance"
 type = "spec"
 domain = "RESEARCH"
@@ -3953,7 +3965,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-037"
-path = "research/platform/governance/access-readme.md"
+path = "studies/platform/governance/access-readme.md"
 title = "Access & Security"
 type = "spec"
 domain = "RESEARCH"
@@ -3965,7 +3977,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-051"
-path = "research/platform/governance/advanced-backtest-traceability.md"
+path = "studies/platform/governance/advanced-backtest-traceability.md"
 title = "ML and Research Governance: Backtest Traceability"
 type = "spec"
 domain = "RESEARCH"
@@ -3977,7 +3989,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-052"
-path = "research/platform/governance/advanced-calendar-alignment.md"
+path = "studies/platform/governance/advanced-calendar-alignment.md"
 title = "Metadata and Runbooks: Calendar Alignment"
 type = "spec"
 domain = "RESEARCH"
@@ -3989,7 +4001,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-053"
-path = "research/platform/governance/advanced-calendars.md"
+path = "studies/platform/governance/advanced-calendars.md"
 title = "ML and Research Governance: Calendars and Rolls"
 type = "spec"
 domain = "RESEARCH"
@@ -4001,7 +4013,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-068"
-path = "research/platform/governance/advanced-change-freeze.md"
+path = "studies/platform/governance/advanced-change-freeze.md"
 title = "Cross-Region and Lifecycle: Change Freeze"
 type = "spec"
 domain = "RESEARCH"
@@ -4013,7 +4025,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-069"
-path = "research/platform/governance/advanced-contract-tests.md"
+path = "studies/platform/governance/advanced-contract-tests.md"
 title = "Cross-Region and Lifecycle: Contract Tests"
 type = "spec"
 domain = "RESEARCH"
@@ -4025,7 +4037,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-070"
-path = "research/platform/governance/advanced-cross-region-strategy.md"
+path = "studies/platform/governance/advanced-cross-region-strategy.md"
 title = "Cross-Region and Lifecycle: Strategy"
 type = "spec"
 domain = "RESEARCH"
@@ -4037,7 +4049,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-071"
-path = "research/platform/governance/advanced-dependency-drills.md"
+path = "studies/platform/governance/advanced-dependency-drills.md"
 title = "Cross-Region and Lifecycle: Dependency Drills"
 type = "spec"
 domain = "RESEARCH"
@@ -4049,7 +4061,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-054"
-path = "research/platform/governance/advanced-event-orchestration.md"
+path = "studies/platform/governance/advanced-event-orchestration.md"
 title = "ML and Research Governance: Event-Driven Orchestration"
 type = "spec"
 domain = "RESEARCH"
@@ -4061,7 +4073,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-055"
-path = "research/platform/governance/advanced-feature-service.md"
+path = "studies/platform/governance/advanced-feature-service.md"
 title = "Metadata and Runbooks: Feature Service Consistency"
 type = "spec"
 domain = "RESEARCH"
@@ -4073,7 +4085,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-072"
-path = "research/platform/governance/advanced-incident-response.md"
+path = "studies/platform/governance/advanced-incident-response.md"
 title = "Cross-Region and Lifecycle: Incident Response"
 type = "spec"
 domain = "RESEARCH"
@@ -4085,7 +4097,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-073"
-path = "research/platform/governance/advanced-key-lifecycle.md"
+path = "studies/platform/governance/advanced-key-lifecycle.md"
 title = "Cross-Region and Lifecycle: Key Lifecycle"
 type = "spec"
 domain = "RESEARCH"
@@ -4097,7 +4109,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-056"
-path = "research/platform/governance/advanced-market-structure.md"
+path = "studies/platform/governance/advanced-market-structure.md"
 title = "Metadata and Runbooks: Market Structure and Fusion"
 type = "spec"
 domain = "RESEARCH"
@@ -4109,7 +4121,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-074"
-path = "research/platform/governance/advanced-platform-value.md"
+path = "studies/platform/governance/advanced-platform-value.md"
 title = "Cross-Region and Lifecycle: Platform Value"
 type = "spec"
 domain = "RESEARCH"
@@ -4121,7 +4133,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-075"
-path = "research/platform/governance/advanced-portal-self-service.md"
+path = "studies/platform/governance/advanced-portal-self-service.md"
 title = "Cross-Region and Lifecycle: Self-Service Portal"
 type = "spec"
 domain = "RESEARCH"
@@ -4133,7 +4145,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-246"
-path = "research/platform/governance/advanced-readme-alt.md"
+path = "studies/platform/governance/advanced-readme-alt.md"
 title = "Advanced Governance"
 type = "spec"
 domain = "RESEARCH"
@@ -4145,7 +4157,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-247"
-path = "research/platform/governance/advanced-readme.md"
+path = "studies/platform/governance/advanced-readme.md"
 title = "Advanced Topics"
 type = "spec"
 domain = "RESEARCH"
@@ -4157,7 +4169,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-077"
-path = "research/platform/governance/advanced-retention-legal-hold.md"
+path = "studies/platform/governance/advanced-retention-legal-hold.md"
 title = "Cross-Region and Lifecycle: Retention and Legal Hold"
 type = "spec"
 domain = "RESEARCH"
@@ -4169,7 +4181,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-079"
-path = "research/platform/governance/advanced-retirement-notice-windows.md"
+path = "studies/platform/governance/advanced-retirement-notice-windows.md"
 title = "Cross-Region and Lifecycle: Retirement Notice Windows"
 type = "spec"
 domain = "RESEARCH"
@@ -4181,7 +4193,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-078"
-path = "research/platform/governance/advanced-retirement.md"
+path = "studies/platform/governance/advanced-retirement.md"
 title = "Cross-Region and Lifecycle: Retirement"
 type = "spec"
 domain = "RESEARCH"
@@ -4193,7 +4205,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-087"
-path = "research/platform/governance/audit-accountability-access.md"
+path = "studies/platform/governance/audit-accountability-access.md"
 title = "Policy and Audit: Accountability and Access"
 type = "spec"
 domain = "RESEARCH"
@@ -4205,7 +4217,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-088"
-path = "research/platform/governance/audit-api-compat-retention.md"
+path = "studies/platform/governance/audit-api-compat-retention.md"
 title = "Policy and Audit: Compatibility and Retention"
 type = "spec"
 domain = "RESEARCH"
@@ -4217,7 +4229,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-089"
-path = "research/platform/governance/audit-data-map-export.md"
+path = "studies/platform/governance/audit-data-map-export.md"
 title = "Policy and Audit: Data Map Audit"
 type = "spec"
 domain = "RESEARCH"
@@ -4229,7 +4241,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-090"
-path = "research/platform/governance/audit-error-budget-lineage.md"
+path = "studies/platform/governance/audit-error-budget-lineage.md"
 title = "Policy and Audit: Error Budgets and Lineage"
 type = "spec"
 domain = "RESEARCH"
@@ -4241,7 +4253,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-091"
-path = "research/platform/governance/audit-masking-sampling.md"
+path = "studies/platform/governance/audit-masking-sampling.md"
 title = "Policy and Audit: Masking and Sampling"
 type = "spec"
 domain = "RESEARCH"
@@ -4253,7 +4265,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-092"
-path = "research/platform/governance/audit-readme.md"
+path = "studies/platform/governance/audit-readme.md"
 title = "Audit & Compliance"
 type = "spec"
 domain = "RESEARCH"
@@ -4265,7 +4277,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-045"
-path = "research/platform/governance/compliance-backup-restore.md"
+path = "studies/platform/governance/compliance-backup-restore.md"
 title = "Quality and Reliability: Backup and Restore"
 type = "spec"
 domain = "RESEARCH"
@@ -4277,7 +4289,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-046"
-path = "research/platform/governance/compliance-export-compliance.md"
+path = "studies/platform/governance/compliance-export-compliance.md"
 title = "Quality and Reliability: Export Compliance"
 type = "spec"
 domain = "RESEARCH"
@@ -4289,7 +4301,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-047"
-path = "research/platform/governance/compliance-governance-kpis.md"
+path = "studies/platform/governance/compliance-governance-kpis.md"
 title = "Quality and Reliability: Governance KPIs"
 type = "spec"
 domain = "RESEARCH"
@@ -4301,7 +4313,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-048"
-path = "research/platform/governance/compliance-readme.md"
+path = "studies/platform/governance/compliance-readme.md"
 title = "Compliance & Reconciliation"
 type = "spec"
 domain = "RESEARCH"
@@ -4313,7 +4325,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-049"
-path = "research/platform/governance/compliance-reconciliation.md"
+path = "studies/platform/governance/compliance-reconciliation.md"
 title = "Quality and Reliability: Reconciliation Pipeline"
 type = "spec"
 domain = "RESEARCH"
@@ -4325,7 +4337,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-050"
-path = "research/platform/governance/compliance-streaming-ha.md"
+path = "studies/platform/governance/compliance-streaming-ha.md"
 title = "Quality and Reliability: Streaming HA"
 type = "spec"
 domain = "RESEARCH"
@@ -4337,7 +4349,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-080"
-path = "research/platform/governance/cost-anomaly-alerts.md"
+path = "studies/platform/governance/cost-anomaly-alerts.md"
 title = "Change and FinOps: Cost Anomalies"
 type = "spec"
 domain = "RESEARCH"
@@ -4349,7 +4361,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-081"
-path = "research/platform/governance/cost-canary-dual-write.md"
+path = "studies/platform/governance/cost-canary-dual-write.md"
 title = "Change and FinOps: Canary and Dual Write"
 type = "spec"
 domain = "RESEARCH"
@@ -4361,7 +4373,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-082"
-path = "research/platform/governance/cost-change-announcements.md"
+path = "studies/platform/governance/cost-change-announcements.md"
 title = "Change and FinOps: Change Announcements"
 type = "spec"
 domain = "RESEARCH"
@@ -4373,7 +4385,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-083"
-path = "research/platform/governance/cost-readme.md"
+path = "studies/platform/governance/cost-readme.md"
 title = "Cost & Workload Management"
 type = "spec"
 domain = "RESEARCH"
@@ -4385,7 +4397,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-084"
-path = "research/platform/governance/cost-requirements-backlog.md"
+path = "studies/platform/governance/cost-requirements-backlog.md"
 title = "Change and FinOps: Requirements Backlog"
 type = "spec"
 domain = "RESEARCH"
@@ -4397,7 +4409,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-085"
-path = "research/platform/governance/cost-tier-rules.md"
+path = "studies/platform/governance/cost-tier-rules.md"
 title = "Change and FinOps: Tier Rules"
 type = "spec"
 domain = "RESEARCH"
@@ -4409,7 +4421,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-086"
-path = "research/platform/governance/cost-workload-classification.md"
+path = "studies/platform/governance/cost-workload-classification.md"
 title = "Change and FinOps: Workload Classification"
 type = "spec"
 domain = "RESEARCH"
@@ -4421,7 +4433,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-093"
-path = "research/platform/governance/delivery-deliverables-closeout.md"
+path = "studies/platform/governance/delivery-deliverables-closeout.md"
 title = "Closeout and Pilot: Deliverables"
 type = "spec"
 domain = "RESEARCH"
@@ -4433,7 +4445,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-094"
-path = "research/platform/governance/delivery-metrics-risks-cadence.md"
+path = "studies/platform/governance/delivery-metrics-risks-cadence.md"
 title = "Closeout and Pilot: Metrics and Cadence"
 type = "spec"
 domain = "RESEARCH"
@@ -4445,7 +4457,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-095"
-path = "research/platform/governance/delivery-operations-handover.md"
+path = "studies/platform/governance/delivery-operations-handover.md"
 title = "Closeout and Pilot: Operations and Handover"
 type = "spec"
 domain = "RESEARCH"
@@ -4457,7 +4469,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-096"
-path = "research/platform/governance/delivery-pilot-launch.md"
+path = "studies/platform/governance/delivery-pilot-launch.md"
 title = "Closeout and Pilot: Pilot Launch"
 type = "spec"
 domain = "RESEARCH"
@@ -4469,7 +4481,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-097"
-path = "research/platform/governance/delivery-readme.md"
+path = "studies/platform/governance/delivery-readme.md"
 title = "Delivery & Enablement"
 type = "spec"
 domain = "RESEARCH"
@@ -4481,7 +4493,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-098"
-path = "research/platform/governance/delivery-training-enablement.md"
+path = "studies/platform/governance/delivery-training-enablement.md"
 title = "Closeout and Pilot: Training"
 type = "spec"
 domain = "RESEARCH"
@@ -4493,7 +4505,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-248"
-path = "research/platform/governance/executive-summary.md"
+path = "studies/platform/governance/executive-summary.md"
 title = "Platform Governance Framework - Executive Summary"
 type = "spec"
 domain = "RESEARCH"
@@ -4505,7 +4517,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-058"
-path = "research/platform/governance/observability-anomaly-self-healing.md"
+path = "studies/platform/governance/observability-anomaly-self-healing.md"
 title = "Observability and Contracts: Anomaly Response"
 type = "spec"
 domain = "RESEARCH"
@@ -4517,7 +4529,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-059"
-path = "research/platform/governance/observability-caching-nearline.md"
+path = "studies/platform/governance/observability-caching-nearline.md"
 title = "Observability and Contracts: Caching"
 type = "spec"
 domain = "RESEARCH"
@@ -4529,7 +4541,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-060"
-path = "research/platform/governance/observability-chaos-drills.md"
+path = "studies/platform/governance/observability-chaos-drills.md"
 title = "Observability and Contracts: Chaos Drills"
 type = "spec"
 domain = "RESEARCH"
@@ -4541,7 +4553,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-061"
-path = "research/platform/governance/observability-data-map-sync.md"
+path = "studies/platform/governance/observability-data-map-sync.md"
 title = "Observability and Contracts: Data Map Sync"
 type = "spec"
 domain = "RESEARCH"
@@ -4553,7 +4565,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-062"
-path = "research/platform/governance/observability-feature-model-monitoring.md"
+path = "studies/platform/governance/observability-feature-model-monitoring.md"
 title = "ML and Research Governance: Feature and Model Monitoring"
 type = "spec"
 domain = "RESEARCH"
@@ -4565,7 +4577,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-063"
-path = "research/platform/governance/observability-readme.md"
+path = "studies/platform/governance/observability-readme.md"
 title = "Observability & Data Management"
 type = "spec"
 domain = "RESEARCH"
@@ -4577,7 +4589,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-064"
-path = "research/platform/governance/observability-schema-registry.md"
+path = "studies/platform/governance/observability-schema-registry.md"
 title = "Observability and Contracts: Schema Registry"
 type = "spec"
 domain = "RESEARCH"
@@ -4589,7 +4601,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-065"
-path = "research/platform/governance/observability-security-baseline.md"
+path = "studies/platform/governance/observability-security-baseline.md"
 title = "Observability and Contracts: Security Baseline"
 type = "spec"
 domain = "RESEARCH"
@@ -4601,7 +4613,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-066"
-path = "research/platform/governance/observability-sla-metrics.md"
+path = "studies/platform/governance/observability-sla-metrics.md"
 title = "Observability and Contracts: SLA Metrics"
 type = "spec"
 domain = "RESEARCH"
@@ -4613,7 +4625,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-067"
-path = "research/platform/governance/observability-tenant-onboarding.md"
+path = "studies/platform/governance/observability-tenant-onboarding.md"
 title = "ML and Research Governance: Tenant Onboarding"
 type = "spec"
 domain = "RESEARCH"
@@ -4625,7 +4637,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-015"
-path = "research/platform/governance/operations-drill-checklist.md"
+path = "studies/platform/governance/operations-drill-checklist.md"
 title = "Metadata and Runbooks: Drill Checklist"
 type = "spec"
 domain = "RESEARCH"
@@ -4637,7 +4649,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-016"
-path = "research/platform/governance/operations-flow-control.md"
+path = "studies/platform/governance/operations-flow-control.md"
 title = "Isolation and Ops: Flow Control"
 type = "spec"
 domain = "RESEARCH"
@@ -4649,7 +4661,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-017"
-path = "research/platform/governance/operations-health-alerts.md"
+path = "studies/platform/governance/operations-health-alerts.md"
 title = "Performance and Cost: Health Alerts"
 type = "spec"
 domain = "RESEARCH"
@@ -4661,7 +4673,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-018"
-path = "research/platform/governance/operations-health-score.md"
+path = "studies/platform/governance/operations-health-score.md"
 title = "Metadata and Runbooks: Health Score"
 type = "spec"
 domain = "RESEARCH"
@@ -4673,7 +4685,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-019"
-path = "research/platform/governance/operations-incident-escalation.md"
+path = "studies/platform/governance/operations-incident-escalation.md"
 title = "SLA and Supplier Management: Incident Response"
 type = "spec"
 domain = "RESEARCH"
@@ -4685,7 +4697,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-020"
-path = "research/platform/governance/operations-metric-definitions.md"
+path = "studies/platform/governance/operations-metric-definitions.md"
 title = "Isolation and Ops: Metric Definitions"
 type = "spec"
 domain = "RESEARCH"
@@ -4697,7 +4709,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-021"
-path = "research/platform/governance/operations-readme.md"
+path = "studies/platform/governance/operations-readme.md"
 title = "Operations & Runbooks"
 type = "spec"
 domain = "RESEARCH"
@@ -4709,7 +4721,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-022"
-path = "research/platform/governance/operations-risk-monitoring.md"
+path = "studies/platform/governance/operations-risk-monitoring.md"
 title = "Metadata and Runbooks: Risk Monitoring"
 type = "spec"
 domain = "RESEARCH"
@@ -4721,7 +4733,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-023"
-path = "research/platform/governance/operations-runbook-template.md"
+path = "studies/platform/governance/operations-runbook-template.md"
 title = "Metadata and Runbooks: Runbook Template"
 type = "spec"
 domain = "RESEARCH"
@@ -4733,7 +4745,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-001"
-path = "research/platform/governance/products-batch.md"
+path = "studies/platform/governance/products-batch.md"
 title = "Data Products and Examples: Batch Products"
 type = "spec"
 domain = "RESEARCH"
@@ -4745,7 +4757,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-002"
-path = "research/platform/governance/products-consumer-mapping.md"
+path = "studies/platform/governance/products-consumer-mapping.md"
 title = "Data Products and Examples: Consumer Mapping"
 type = "spec"
 domain = "RESEARCH"
@@ -4757,7 +4769,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-003"
-path = "research/platform/governance/products-data-map-entity.md"
+path = "studies/platform/governance/products-data-map-entity.md"
 title = "Data Products and Examples: Data Map Entity"
 type = "spec"
 domain = "RESEARCH"
@@ -4769,7 +4781,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-004"
-path = "research/platform/governance/products-e2e-example.md"
+path = "studies/platform/governance/products-e2e-example.md"
 title = "Data Products and Examples: End-to-End Example"
 type = "spec"
 domain = "RESEARCH"
@@ -4781,7 +4793,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-005"
-path = "research/platform/governance/products-hot-path.md"
+path = "studies/platform/governance/products-hot-path.md"
 title = "Data Products and Examples: Hot Path Products"
 type = "spec"
 domain = "RESEARCH"
@@ -4793,7 +4805,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-006"
-path = "research/platform/governance/products-pit-semantics.md"
+path = "studies/platform/governance/products-pit-semantics.md"
 title = "Data Products and Examples: PIT Semantics"
 type = "spec"
 domain = "RESEARCH"
@@ -4805,7 +4817,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-007"
-path = "research/platform/governance/products-readme.md"
+path = "studies/platform/governance/products-readme.md"
 title = "Data Products Standards"
 type = "spec"
 domain = "RESEARCH"
@@ -4817,7 +4829,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-008"
-path = "research/platform/governance/quality-ingest-matrix.md"
+path = "studies/platform/governance/quality-ingest-matrix.md"
 title = "Access and Standards: Ingest Strategy"
 type = "spec"
 domain = "RESEARCH"
@@ -4829,7 +4841,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-009"
-path = "research/platform/governance/quality-lineage-events.md"
+path = "studies/platform/governance/quality-lineage-events.md"
 title = "Access and Standards: Lineage Events"
 type = "spec"
 domain = "RESEARCH"
@@ -4841,7 +4853,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-010"
-path = "research/platform/governance/quality-naming-versioning.md"
+path = "studies/platform/governance/quality-naming-versioning.md"
 title = "Access and Standards: Naming and Versioning"
 type = "spec"
 domain = "RESEARCH"
@@ -4853,7 +4865,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-011"
-path = "research/platform/governance/quality-quality-drift.md"
+path = "studies/platform/governance/quality-quality-drift.md"
 title = "Quality and Reliability: Quality Profiles and Drift"
 type = "spec"
 domain = "RESEARCH"
@@ -4865,7 +4877,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-012"
-path = "research/platform/governance/quality-quality-gates.md"
+path = "studies/platform/governance/quality-quality-gates.md"
 title = "Access and Standards: Quality Gates"
 type = "spec"
 domain = "RESEARCH"
@@ -4877,7 +4889,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-013"
-path = "research/platform/governance/quality-readme.md"
+path = "studies/platform/governance/quality-readme.md"
 title = "Quality & Lineage"
 type = "spec"
 domain = "RESEARCH"
@@ -4889,7 +4901,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-014"
-path = "research/platform/governance/quality-research-prod-consistency.md"
+path = "studies/platform/governance/quality-research-prod-consistency.md"
 title = "Access and Standards: Research vs Production Consistency"
 type = "spec"
 domain = "RESEARCH"
@@ -4901,7 +4913,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-099"
-path = "research/platform/governance/references-glossary.md"
+path = "studies/platform/governance/references-glossary.md"
 title = "References"
 type = "spec"
 domain = "RESEARCH"
@@ -4913,7 +4925,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-100"
-path = "research/platform/governance/references-readme.md"
+path = "studies/platform/governance/references-readme.md"
 title = "Governance References"
 type = "spec"
 domain = "RESEARCH"
@@ -4925,7 +4937,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-024"
-path = "research/platform/governance/release-billing-capacity.md"
+path = "studies/platform/governance/release-billing-capacity.md"
 title = "Performance and Cost: Billing and Capacity"
 type = "spec"
 domain = "RESEARCH"
@@ -4937,7 +4949,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-025"
-path = "research/platform/governance/release-cost-attribution.md"
+path = "studies/platform/governance/release-cost-attribution.md"
 title = "Performance and Cost: Cost Attribution"
 type = "spec"
 domain = "RESEARCH"
@@ -4949,7 +4961,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-026"
-path = "research/platform/governance/release-delivery-package.md"
+path = "studies/platform/governance/release-delivery-package.md"
 title = "Isolation and Ops: Delivery Package"
 type = "spec"
 domain = "RESEARCH"
@@ -4961,7 +4973,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-027"
-path = "research/platform/governance/release-maturity.md"
+path = "studies/platform/governance/release-maturity.md"
 title = "Performance and Cost: Maturity and Asset Partitioning"
 type = "spec"
 domain = "RESEARCH"
@@ -4973,7 +4985,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-028"
-path = "research/platform/governance/release-performance-replay.md"
+path = "studies/platform/governance/release-performance-replay.md"
 title = "Performance and Cost: Performance and Replay"
 type = "spec"
 domain = "RESEARCH"
@@ -4985,7 +4997,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-029"
-path = "research/platform/governance/release-readme.md"
+path = "studies/platform/governance/release-readme.md"
 title = "Release Management"
 type = "spec"
 domain = "RESEARCH"
@@ -4997,7 +5009,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-030"
-path = "research/platform/governance/release-release-acceptance.md"
+path = "studies/platform/governance/release-release-acceptance.md"
 title = "Performance and Cost: Release Acceptance"
 type = "spec"
 domain = "RESEARCH"
@@ -5009,7 +5021,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-031"
-path = "research/platform/governance/release-replay-orchestration.md"
+path = "studies/platform/governance/release-replay-orchestration.md"
 title = "Isolation and Ops: Replay Orchestration"
 type = "spec"
 domain = "RESEARCH"
@@ -5021,7 +5033,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-038"
-path = "research/platform/governance/sla-change-impact.md"
+path = "studies/platform/governance/sla-change-impact.md"
 title = "SLA and Supplier Management: Change Impact"
 type = "spec"
 domain = "RESEARCH"
@@ -5033,7 +5045,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-039"
-path = "research/platform/governance/sla-data-map-fields.md"
+path = "studies/platform/governance/sla-data-map-fields.md"
 title = "SLA and Supplier Management: Data Map Fields"
 type = "spec"
 domain = "RESEARCH"
@@ -5045,7 +5057,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-040"
-path = "research/platform/governance/sla-readme.md"
+path = "studies/platform/governance/sla-readme.md"
 title = "SLA & Contracts"
 type = "spec"
 domain = "RESEARCH"
@@ -5057,7 +5069,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-041"
-path = "research/platform/governance/sla-sla-baselines.md"
+path = "studies/platform/governance/sla-sla-baselines.md"
 title = "SLA and Supplier Management: SLA Baselines"
 type = "spec"
 domain = "RESEARCH"
@@ -5069,7 +5081,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-042"
-path = "research/platform/governance/sla-sla-contracts.md"
+path = "studies/platform/governance/sla-sla-contracts.md"
 title = "SLA and Supplier Management: SLA Contracts"
 type = "spec"
 domain = "RESEARCH"
@@ -5081,7 +5093,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-043"
-path = "research/platform/governance/sla-trading-sessions.md"
+path = "studies/platform/governance/sla-trading-sessions.md"
 title = "SLA and Supplier Management: Trading Sessions"
 type = "spec"
 domain = "RESEARCH"
@@ -5093,7 +5105,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-044"
-path = "research/platform/governance/sla-vendor-failover.md"
+path = "studies/platform/governance/sla-vendor-failover.md"
 title = "SLA and Supplier Management: Vendor Strategy"
 type = "spec"
 domain = "RESEARCH"
@@ -5105,7 +5117,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-252"
-path = "research/platform/index.md"
+path = "studies/platform/index.md"
 title = "Platform Research Index"
 type = "spec"
 domain = "RESEARCH"
@@ -5117,7 +5129,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-177"
-path = "research/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
+path = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
 title = "美国股票统计套利：数据侧子项目方案（规划稿）"
 type = "spec"
 domain = "RESEARCH"
@@ -5129,7 +5141,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-178"
-path = "research/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
+path = "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
 title = "美国股票统计套利项目：内部执行计划（0-12 个月）"
 type = "spec"
 domain = "RESEARCH"
@@ -5141,7 +5153,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-179"
-path = "research/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
+path = "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
 title = "美国股票统计套利项目总方案（规划稿）"
 type = "spec"
 domain = "RESEARCH"
@@ -5153,7 +5165,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-180"
-path = "research/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
+path = "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
 title = "美国股票统计套利项目规划总纲（管理层短版）"
 type = "spec"
 domain = "RESEARCH"
@@ -5165,7 +5177,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-181"
-path = "research/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
+path = "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
 title = "美国股票统计套利项目：管理层汇报稿（Planning 版）"
 type = "spec"
 domain = "RESEARCH"
@@ -5177,8 +5189,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-326"
-path = "research/vendors/dolphindb/README.md"
-title = "DolphinDB Evaluation - Complete Research Documentation"
+path = "studies/vendors/dolphindb/README.md"
+title = "DolphinDB Evaluation - Complete Studies Documentation"
 type = "index"
 domain = "RESEARCH"
 status = "active"
@@ -5189,7 +5201,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-230"
-path = "research/vendors/dolphindb/diagnostics-capacity.md"
+path = "studies/vendors/dolphindb/diagnostics-capacity.md"
 title = "Advanced Optimizations: Diagnostics and Capacity"
 type = "spec"
 domain = "RESEARCH"
@@ -5201,7 +5213,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-231"
-path = "research/vendors/dolphindb/diagnostics-import-throughput.md"
+path = "studies/vendors/dolphindb/diagnostics-import-throughput.md"
 title = "Advanced Optimizations: Import Throughput"
 type = "spec"
 domain = "RESEARCH"
@@ -5213,7 +5225,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-232"
-path = "research/vendors/dolphindb/diagnostics-multi-model-mapping.md"
+path = "studies/vendors/dolphindb/diagnostics-multi-model-mapping.md"
 title = "Advanced Optimizations: Multi-Model Mapping"
 type = "spec"
 domain = "RESEARCH"
@@ -5225,7 +5237,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-233"
-path = "research/vendors/dolphindb/diagnostics-perf-profiling.md"
+path = "studies/vendors/dolphindb/diagnostics-perf-profiling.md"
 title = "Advanced Optimizations: Performance and Profiling"
 type = "spec"
 domain = "RESEARCH"
@@ -5237,7 +5249,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-234"
-path = "research/vendors/dolphindb/diagnostics-readme.md"
+path = "studies/vendors/dolphindb/diagnostics-readme.md"
 title = "Diagnostics & Profiling"
 type = "spec"
 domain = "RESEARCH"
@@ -5249,7 +5261,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-235"
-path = "research/vendors/dolphindb/diagnostics-script-versioning.md"
+path = "studies/vendors/dolphindb/diagnostics-script-versioning.md"
 title = "Advanced Optimizations: Script Versioning"
 type = "spec"
 domain = "RESEARCH"
@@ -5261,7 +5273,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-236"
-path = "research/vendors/dolphindb/diagnostics-streaming-cep.md"
+path = "studies/vendors/dolphindb/diagnostics-streaming-cep.md"
 title = "Advanced Optimizations: Streaming and CEP"
 type = "spec"
 domain = "RESEARCH"
@@ -5273,7 +5285,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-249"
-path = "research/vendors/dolphindb/executive-summary.md"
+path = "studies/vendors/dolphindb/executive-summary.md"
 title = "DolphinDB Evaluation - Executive Summary"
 type = "spec"
 domain = "RESEARCH"
@@ -5285,7 +5297,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-225"
-path = "research/vendors/dolphindb/export-downstream-consumption.md"
+path = "studies/vendors/dolphindb/export-downstream-consumption.md"
 title = "Downstream and Exchange: Consumption"
 type = "spec"
 domain = "RESEARCH"
@@ -5297,7 +5309,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-226"
-path = "research/vendors/dolphindb/export-exchange-formats.md"
+path = "studies/vendors/dolphindb/export-exchange-formats.md"
 title = "Downstream and Exchange: Export Formats"
 type = "spec"
 domain = "RESEARCH"
@@ -5309,7 +5321,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-227"
-path = "research/vendors/dolphindb/export-governance-templates-note.md"
+path = "studies/vendors/dolphindb/export-governance-templates-note.md"
 title = "Downstream and Exchange: Governance Templates"
 type = "spec"
 domain = "RESEARCH"
@@ -5321,7 +5333,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-228"
-path = "research/vendors/dolphindb/export-readme.md"
+path = "studies/vendors/dolphindb/export-readme.md"
 title = "Export & Downstream"
 type = "spec"
 domain = "RESEARCH"
@@ -5333,7 +5345,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-229"
-path = "research/vendors/dolphindb/export-training-data.md"
+path = "studies/vendors/dolphindb/export-training-data.md"
 title = "Downstream and Exchange: Training Data"
 type = "spec"
 domain = "RESEARCH"
@@ -5345,7 +5357,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-101"
-path = "research/vendors/dolphindb/fit-assessment-assessment.md"
+path = "studies/vendors/dolphindb/fit-assessment-assessment.md"
 title = "Overview and Fit: Platform Fit"
 type = "spec"
 domain = "RESEARCH"
@@ -5357,7 +5369,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-102"
-path = "research/vendors/dolphindb/fit-assessment-capabilities.md"
+path = "studies/vendors/dolphindb/fit-assessment-capabilities.md"
 title = "Overview and Fit: Capability Landscape"
 type = "spec"
 domain = "RESEARCH"
@@ -5369,7 +5381,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-103"
-path = "research/vendors/dolphindb/fit-assessment-compatibility-risks.md"
+path = "studies/vendors/dolphindb/fit-assessment-compatibility-risks.md"
 title = "Overview and Fit: Compatibility Risks"
 type = "spec"
 domain = "RESEARCH"
@@ -5381,7 +5393,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-104"
-path = "research/vendors/dolphindb/fit-assessment-overview.md"
+path = "studies/vendors/dolphindb/fit-assessment-overview.md"
 title = "Overview and Fit: Summary"
 type = "spec"
 domain = "RESEARCH"
@@ -5393,7 +5405,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-105"
-path = "research/vendors/dolphindb/fit-assessment-readme.md"
+path = "studies/vendors/dolphindb/fit-assessment-readme.md"
 title = "DolphinDB Fit Assessment"
 type = "spec"
 domain = "RESEARCH"
@@ -5405,7 +5417,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-106"
-path = "research/vendors/dolphindb/fit-assessment-release-highlights.md"
+path = "studies/vendors/dolphindb/fit-assessment-release-highlights.md"
 title = "Overview and Fit: Release Highlights"
 type = "spec"
 domain = "RESEARCH"
@@ -5417,7 +5429,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-107"
-path = "research/vendors/dolphindb/fit-assessment-sdk-plugins.md"
+path = "studies/vendors/dolphindb/fit-assessment-sdk-plugins.md"
 title = "Overview and Fit: SDK and Plugin Updates"
 type = "spec"
 domain = "RESEARCH"
@@ -5429,7 +5441,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-108"
-path = "research/vendors/dolphindb/fit-assessment-streaming-batch.md"
+path = "studies/vendors/dolphindb/fit-assessment-streaming-batch.md"
 title = "Overview and Fit: Streaming and Unified Batch"
 type = "spec"
 domain = "RESEARCH"
@@ -5441,7 +5453,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-109"
-path = "research/vendors/dolphindb/fit-assessment-version-facts.md"
+path = "studies/vendors/dolphindb/fit-assessment-version-facts.md"
 title = "Overview and Fit: Version Facts and Limits"
 type = "spec"
 domain = "RESEARCH"
@@ -5453,7 +5465,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-210"
-path = "research/vendors/dolphindb/integration-alignment-di-effect.md"
+path = "studies/vendors/dolphindb/integration-alignment-di-effect.md"
 title = "Delivery Readiness: Alignment with di-effect"
 type = "spec"
 domain = "RESEARCH"
@@ -5465,7 +5477,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-129"
-path = "research/vendors/dolphindb/integration-architecture.md"
+path = "studies/vendors/dolphindb/integration-architecture.md"
 title = "Architecture and Models: Reference Architecture"
 type = "spec"
 domain = "RESEARCH"
@@ -5477,7 +5489,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-211"
-path = "research/vendors/dolphindb/integration-catalog-security.md"
+path = "studies/vendors/dolphindb/integration-catalog-security.md"
 title = "Delivery Readiness: Catalog and Security"
 type = "spec"
 domain = "RESEARCH"
@@ -5489,7 +5501,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-130"
-path = "research/vendors/dolphindb/integration-data-models.md"
+path = "studies/vendors/dolphindb/integration-data-models.md"
 title = "Architecture and Models: Data Models"
 type = "spec"
 domain = "RESEARCH"
@@ -5501,7 +5513,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-131"
-path = "research/vendors/dolphindb/integration-decision-matrices.md"
+path = "studies/vendors/dolphindb/integration-decision-matrices.md"
 title = "Architecture and Models: Decision Matrices"
 type = "spec"
 domain = "RESEARCH"
@@ -5513,7 +5525,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-132"
-path = "research/vendors/dolphindb/integration-ecosystem.md"
+path = "studies/vendors/dolphindb/integration-ecosystem.md"
 title = "Architecture and Models: Ecosystem Integrations"
 type = "spec"
 domain = "RESEARCH"
@@ -5525,7 +5537,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-212"
-path = "research/vendors/dolphindb/integration-end-to-end-path.md"
+path = "studies/vendors/dolphindb/integration-end-to-end-path.md"
 title = "Delivery Readiness: End-to-End Path"
 type = "spec"
 domain = "RESEARCH"
@@ -5537,7 +5549,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-133"
-path = "research/vendors/dolphindb/integration-integration-map.md"
+path = "studies/vendors/dolphindb/integration-integration-map.md"
 title = "Closeout Summary: Integration Map"
 type = "spec"
 domain = "RESEARCH"
@@ -5549,7 +5561,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-213"
-path = "research/vendors/dolphindb/integration-ops-checklists.md"
+path = "studies/vendors/dolphindb/integration-ops-checklists.md"
 title = "Delivery Readiness: Ops Checklists"
 type = "spec"
 domain = "RESEARCH"
@@ -5561,7 +5573,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-134"
-path = "research/vendors/dolphindb/integration-performance-security.md"
+path = "studies/vendors/dolphindb/integration-performance-security.md"
 title = "Architecture and Models: Performance and Security"
 type = "spec"
 domain = "RESEARCH"
@@ -5573,7 +5585,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-214"
-path = "research/vendors/dolphindb/integration-promotion-checklist.md"
+path = "studies/vendors/dolphindb/integration-promotion-checklist.md"
 title = "Delivery Readiness: Promotion Checklist"
 type = "spec"
 domain = "RESEARCH"
@@ -5585,7 +5597,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-250"
-path = "research/vendors/dolphindb/integration-readme-03.md"
+path = "studies/vendors/dolphindb/integration-readme-03.md"
 title = "DolphinDB Integration"
 type = "spec"
 domain = "RESEARCH"
@@ -5597,7 +5609,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-251"
-path = "research/vendors/dolphindb/integration-readme-11.md"
+path = "studies/vendors/dolphindb/integration-readme-11.md"
 title = "Integration & Alignment"
 type = "spec"
 domain = "RESEARCH"
@@ -5609,7 +5621,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-136"
-path = "research/vendors/dolphindb/integration-roadmap-acceptance.md"
+path = "studies/vendors/dolphindb/integration-roadmap-acceptance.md"
 title = "Architecture and Models: Roadmap and Acceptance"
 type = "spec"
 domain = "RESEARCH"
@@ -5621,7 +5633,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-137"
-path = "research/vendors/dolphindb/integration-streaming-patterns.md"
+path = "studies/vendors/dolphindb/integration-streaming-patterns.md"
 title = "Architecture and Models: Streaming Patterns"
 type = "spec"
 domain = "RESEARCH"
@@ -5633,7 +5645,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-199"
-path = "research/vendors/dolphindb/monitoring-capacity-estimation.md"
+path = "studies/vendors/dolphindb/monitoring-capacity-estimation.md"
 title = "Ops Tooling: Capacity Estimation"
 type = "spec"
 domain = "RESEARCH"
@@ -5645,7 +5657,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-200"
-path = "research/vendors/dolphindb/monitoring-dashboard.md"
+path = "studies/vendors/dolphindb/monitoring-dashboard.md"
 title = "Ops Tooling: Monitoring Dashboard"
 type = "spec"
 domain = "RESEARCH"
@@ -5657,7 +5669,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-201"
-path = "research/vendors/dolphindb/monitoring-domain-dictionary.md"
+path = "studies/vendors/dolphindb/monitoring-domain-dictionary.md"
 title = "Ops Tooling: Domain Dictionary"
 type = "spec"
 domain = "RESEARCH"
@@ -5669,7 +5681,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-202"
-path = "research/vendors/dolphindb/monitoring-interface-contracts.md"
+path = "studies/vendors/dolphindb/monitoring-interface-contracts.md"
 title = "Ops Tooling: Interface Contracts"
 type = "spec"
 domain = "RESEARCH"
@@ -5681,7 +5693,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-203"
-path = "research/vendors/dolphindb/monitoring-multi-cluster-collab.md"
+path = "studies/vendors/dolphindb/monitoring-multi-cluster-collab.md"
 title = "Ops Tooling: Multi-Cluster Collaboration"
 type = "spec"
 domain = "RESEARCH"
@@ -5693,7 +5705,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-204"
-path = "research/vendors/dolphindb/monitoring-ops-scripts.md"
+path = "studies/vendors/dolphindb/monitoring-ops-scripts.md"
 title = "Ops Tooling: Operations Scripts"
 type = "spec"
 domain = "RESEARCH"
@@ -5705,7 +5717,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-205"
-path = "research/vendors/dolphindb/monitoring-partition-tuning.md"
+path = "studies/vendors/dolphindb/monitoring-partition-tuning.md"
 title = "Ops Tooling: Partition and Index Tuning"
 type = "spec"
 domain = "RESEARCH"
@@ -5717,7 +5729,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-206"
-path = "research/vendors/dolphindb/monitoring-readme.md"
+path = "studies/vendors/dolphindb/monitoring-readme.md"
 title = "Monitoring & Capacity"
 type = "spec"
 domain = "RESEARCH"
@@ -5729,7 +5741,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-207"
-path = "research/vendors/dolphindb/monitoring-regression-scenarios.md"
+path = "studies/vendors/dolphindb/monitoring-regression-scenarios.md"
 title = "Ops Tooling: Regression Scenarios"
 type = "spec"
 domain = "RESEARCH"
@@ -5741,7 +5753,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-208"
-path = "research/vendors/dolphindb/monitoring-release-mechanism.md"
+path = "studies/vendors/dolphindb/monitoring-release-mechanism.md"
 title = "Ops Tooling: Release Mechanism"
 type = "spec"
 domain = "RESEARCH"
@@ -5753,7 +5765,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-209"
-path = "research/vendors/dolphindb/monitoring-resource-governance.md"
+path = "studies/vendors/dolphindb/monitoring-resource-governance.md"
 title = "Ops Tooling: Resource Governance"
 type = "spec"
 domain = "RESEARCH"
@@ -5765,7 +5777,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-182"
-path = "research/vendors/dolphindb/operations-delivery-flow.md"
+path = "studies/vendors/dolphindb/operations-delivery-flow.md"
 title = "Ops Productization: Research-to-Production Delivery"
 type = "spec"
 domain = "RESEARCH"
@@ -5777,7 +5789,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-183"
-path = "research/vendors/dolphindb/operations-ingest-standardization.md"
+path = "studies/vendors/dolphindb/operations-ingest-standardization.md"
 title = "Ops Productization: Ingest Standardization"
 type = "spec"
 domain = "RESEARCH"
@@ -5789,7 +5801,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-184"
-path = "research/vendors/dolphindb/operations-metadata-isolation.md"
+path = "studies/vendors/dolphindb/operations-metadata-isolation.md"
 title = "Ops Productization: Metadata and Isolation"
 type = "spec"
 domain = "RESEARCH"
@@ -5801,7 +5813,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-185"
-path = "research/vendors/dolphindb/operations-productization-service.md"
+path = "studies/vendors/dolphindb/operations-productization-service.md"
 title = "Ops Productization: Data Productization and Service Layer"
 type = "spec"
 domain = "RESEARCH"
@@ -5813,7 +5825,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-186"
-path = "research/vendors/dolphindb/operations-readme.md"
+path = "studies/vendors/dolphindb/operations-readme.md"
 title = "Operations & Productization"
 type = "spec"
 domain = "RESEARCH"
@@ -5825,7 +5837,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-187"
-path = "research/vendors/dolphindb/operations-release-management.md"
+path = "studies/vendors/dolphindb/operations-release-management.md"
 title = "Ops Productization: Release and Change Management"
 type = "spec"
 domain = "RESEARCH"
@@ -5837,7 +5849,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-188"
-path = "research/vendors/dolphindb/operations-runbook.md"
+path = "studies/vendors/dolphindb/operations-runbook.md"
 title = "Ops Productization: Operations Runbook"
 type = "spec"
 domain = "RESEARCH"
@@ -5849,7 +5861,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-189"
-path = "research/vendors/dolphindb/operations-schema-evolution.md"
+path = "studies/vendors/dolphindb/operations-schema-evolution.md"
 title = "Ops Productization: Schema Evolution"
 type = "spec"
 domain = "RESEARCH"
@@ -5861,7 +5873,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-190"
-path = "research/vendors/dolphindb/operations-sli-slo.md"
+path = "studies/vendors/dolphindb/operations-sli-slo.md"
 title = "Ops Productization: SLI and SLO Templates"
 type = "spec"
 domain = "RESEARCH"
@@ -5873,7 +5885,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-176"
-path = "research/vendors/dolphindb/optimization-patch-backfill.md"
+path = "studies/vendors/dolphindb/optimization-patch-backfill.md"
 title = "Ops Foundation: Patch and Backfill"
 type = "spec"
 domain = "RESEARCH"
@@ -5885,7 +5897,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-177"
-path = "research/vendors/dolphindb/optimization-performance-tuning.md"
+path = "studies/vendors/dolphindb/optimization-performance-tuning.md"
 title = "Ops Foundation: Performance Tuning"
 type = "spec"
 domain = "RESEARCH"
@@ -5897,7 +5909,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-178"
-path = "research/vendors/dolphindb/optimization-pit-cdc.md"
+path = "studies/vendors/dolphindb/optimization-pit-cdc.md"
 title = "Ops Foundation: PIT and CDC"
 type = "spec"
 domain = "RESEARCH"
@@ -5909,7 +5921,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-179"
-path = "research/vendors/dolphindb/optimization-query-optimization.md"
+path = "studies/vendors/dolphindb/optimization-query-optimization.md"
 title = "Ops Foundation: Query Optimization"
 type = "spec"
 domain = "RESEARCH"
@@ -5921,7 +5933,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-180"
-path = "research/vendors/dolphindb/optimization-readme.md"
+path = "studies/vendors/dolphindb/optimization-readme.md"
 title = "Optimization & Tuning"
 type = "spec"
 domain = "RESEARCH"
@@ -5933,7 +5945,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-181"
-path = "research/vendors/dolphindb/optimization-subscription-fault-tolerance.md"
+path = "studies/vendors/dolphindb/optimization-subscription-fault-tolerance.md"
 title = "Ops Foundation: Subscription Fault Tolerance"
 type = "spec"
 domain = "RESEARCH"
@@ -5945,7 +5957,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-138"
-path = "research/vendors/dolphindb/phase-execution-phase0-assess.md"
+path = "studies/vendors/dolphindb/phase-execution-phase0-assess.md"
 title = "Closeout Phase Plan: Phase 0"
 type = "spec"
 domain = "RESEARCH"
@@ -5957,7 +5969,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-139"
-path = "research/vendors/dolphindb/phase-execution-phase1-evidence.md"
+path = "studies/vendors/dolphindb/phase-execution-phase1-evidence.md"
 title = "Closeout Phase Plan: Phase 1 Evidence Pack"
 type = "spec"
 domain = "RESEARCH"
@@ -5969,7 +5981,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-140"
-path = "research/vendors/dolphindb/phase-execution-phase1-execution.md"
+path = "studies/vendors/dolphindb/phase-execution-phase1-execution.md"
 title = "Closeout Phase Plan: Phase 1 Execution"
 type = "spec"
 domain = "RESEARCH"
@@ -5981,7 +5993,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-141"
-path = "research/vendors/dolphindb/phase-execution-phase1-poc.md"
+path = "studies/vendors/dolphindb/phase-execution-phase1-poc.md"
 title = "Closeout Phase Plan: Phase 1"
 type = "spec"
 domain = "RESEARCH"
@@ -5993,7 +6005,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-142"
-path = "research/vendors/dolphindb/phase-execution-phase2-pilot.md"
+path = "studies/vendors/dolphindb/phase-execution-phase2-pilot.md"
 title = "Closeout Phase Plan: Phase 2"
 type = "spec"
 domain = "RESEARCH"
@@ -6005,7 +6017,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-143"
-path = "research/vendors/dolphindb/phase-execution-phase3-scale.md"
+path = "studies/vendors/dolphindb/phase-execution-phase3-scale.md"
 title = "Closeout Phase Plan: Phase 3"
 type = "spec"
 domain = "RESEARCH"
@@ -6017,7 +6029,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-144"
-path = "research/vendors/dolphindb/phase-execution-phase4-optimize.md"
+path = "studies/vendors/dolphindb/phase-execution-phase4-optimize.md"
 title = "Closeout Phase Plan: Phase 4"
 type = "spec"
 domain = "RESEARCH"
@@ -6029,7 +6041,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-145"
-path = "research/vendors/dolphindb/phase-execution-readme.md"
+path = "studies/vendors/dolphindb/phase-execution-readme.md"
 title = "Closeout Phase Plan: Detailed"
 type = "spec"
 domain = "RESEARCH"
@@ -6041,7 +6053,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-146"
-path = "research/vendors/dolphindb/phase-execution-roadmap.md"
+path = "studies/vendors/dolphindb/phase-execution-roadmap.md"
 title = "Closeout Phase Plan: Roadmap"
 type = "spec"
 domain = "RESEARCH"
@@ -6053,7 +6065,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-110"
-path = "research/vendors/dolphindb/poc-planning-acceptance-metrics.md"
+path = "studies/vendors/dolphindb/poc-planning-acceptance-metrics.md"
 title = "Core Templates: POC Acceptance Metrics"
 type = "spec"
 domain = "RESEARCH"
@@ -6065,7 +6077,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-111"
-path = "research/vendors/dolphindb/poc-planning-batch-stream-script.md"
+path = "studies/vendors/dolphindb/poc-planning-batch-stream-script.md"
 title = "Core Templates: Batch/Stream Consistency Script"
 type = "spec"
 domain = "RESEARCH"
@@ -6077,7 +6089,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-112"
-path = "research/vendors/dolphindb/poc-planning-evidence-pack.md"
+path = "studies/vendors/dolphindb/poc-planning-evidence-pack.md"
 title = "Ops Foundation: Evidence Pack"
 type = "spec"
 domain = "RESEARCH"
@@ -6089,7 +6101,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-113"
-path = "research/vendors/dolphindb/poc-planning-execution-cadence.md"
+path = "studies/vendors/dolphindb/poc-planning-execution-cadence.md"
 title = "Core Templates: POC Cadence"
 type = "spec"
 domain = "RESEARCH"
@@ -6101,7 +6113,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-114"
-path = "research/vendors/dolphindb/poc-planning-forward-plan.md"
+path = "studies/vendors/dolphindb/poc-planning-forward-plan.md"
 title = "POC and Strategy: Forward Plan"
 type = "spec"
 domain = "RESEARCH"
@@ -6113,7 +6125,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-115"
-path = "research/vendors/dolphindb/poc-planning-l1-checklist.md"
+path = "studies/vendors/dolphindb/poc-planning-l1-checklist.md"
 title = "Core Templates: POC L1 Checklist"
 type = "spec"
 domain = "RESEARCH"
@@ -6125,7 +6137,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-116"
-path = "research/vendors/dolphindb/poc-planning-learning-path.md"
+path = "studies/vendors/dolphindb/poc-planning-learning-path.md"
 title = "POC and Strategy: Learning Path"
 type = "spec"
 domain = "RESEARCH"
@@ -6137,7 +6149,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-117"
-path = "research/vendors/dolphindb/poc-planning-load-test-script.md"
+path = "studies/vendors/dolphindb/poc-planning-load-test-script.md"
 title = "Core Templates: Load Test Script"
 type = "spec"
 domain = "RESEARCH"
@@ -6149,7 +6161,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-118"
-path = "research/vendors/dolphindb/poc-planning-readme.md"
+path = "studies/vendors/dolphindb/poc-planning-readme.md"
 title = "DolphinDB POC Planning"
 type = "spec"
 domain = "RESEARCH"
@@ -6161,7 +6173,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-119"
-path = "research/vendors/dolphindb/poc-planning-source-onboarding.md"
+path = "studies/vendors/dolphindb/poc-planning-source-onboarding.md"
 title = "Core Templates: Source Onboarding"
 type = "spec"
 domain = "RESEARCH"
@@ -6173,7 +6185,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-120"
-path = "research/vendors/dolphindb/poc-planning-strategy-batch-stream.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-batch-stream.md"
 title = "POC and Strategy: Full-Potential Strategy (Batch and Stream)"
 type = "spec"
 domain = "RESEARCH"
@@ -6185,7 +6197,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-121"
-path = "research/vendors/dolphindb/poc-planning-strategy-ecosystem.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-ecosystem.md"
 title = "POC and Strategy: Full-Potential Strategy (Ecosystem and Governance)"
 type = "spec"
 domain = "RESEARCH"
@@ -6197,7 +6209,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-122"
-path = "research/vendors/dolphindb/poc-planning-strategy-engine.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-engine.md"
 title = "POC and Strategy: Full-Potential Strategy (Engine Matching)"
 type = "spec"
 domain = "RESEARCH"
@@ -6209,7 +6221,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-123"
-path = "research/vendors/dolphindb/poc-planning-strategy-modeling.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-modeling.md"
 title = "POC and Strategy: Full-Potential Strategy (Modeling)"
 type = "spec"
 domain = "RESEARCH"
@@ -6221,7 +6233,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-124"
-path = "research/vendors/dolphindb/poc-planning-strategy-pipeline.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-pipeline.md"
 title = "POC and Strategy: Full-Potential Strategy (Pipeline and Topology)"
 type = "spec"
 domain = "RESEARCH"
@@ -6233,7 +6245,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-125"
-path = "research/vendors/dolphindb/poc-planning-strategy-roadmap.md"
+path = "studies/vendors/dolphindb/poc-planning-strategy-roadmap.md"
 title = "POC and Strategy: Full-Potential Strategy (Roadmap)"
 type = "spec"
 domain = "RESEARCH"
@@ -6245,7 +6257,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-126"
-path = "research/vendors/dolphindb/poc-planning-templates-ddl.md"
+path = "studies/vendors/dolphindb/poc-planning-templates-ddl.md"
 title = "Core Templates: DDL"
 type = "spec"
 domain = "RESEARCH"
@@ -6257,7 +6269,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-127"
-path = "research/vendors/dolphindb/poc-planning-test-matrix.md"
+path = "studies/vendors/dolphindb/poc-planning-test-matrix.md"
 title = "Core Templates: POC Test Matrix"
 type = "spec"
 domain = "RESEARCH"
@@ -6269,7 +6281,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-128"
-path = "research/vendors/dolphindb/poc-planning-validation-plan.md"
+path = "studies/vendors/dolphindb/poc-planning-validation-plan.md"
 title = "POC and Strategy: Validation Checklist"
 type = "spec"
 domain = "RESEARCH"
@@ -6281,7 +6293,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-237"
-path = "research/vendors/dolphindb/references-conclusion.md"
+path = "studies/vendors/dolphindb/references-conclusion.md"
 title = "Closeout Summary: Conclusion"
 type = "spec"
 domain = "RESEARCH"
@@ -6293,7 +6305,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-238"
-path = "research/vendors/dolphindb/references-config-baselines.md"
+path = "studies/vendors/dolphindb/references-config-baselines.md"
 title = "Closeout Summary: Configuration Baselines"
 type = "spec"
 domain = "RESEARCH"
@@ -6305,7 +6317,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-239"
-path = "research/vendors/dolphindb/references-glossary.md"
+path = "studies/vendors/dolphindb/references-glossary.md"
 title = "References"
 type = "spec"
 domain = "RESEARCH"
@@ -6317,7 +6329,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-240"
-path = "research/vendors/dolphindb/references-pitfalls.md"
+path = "studies/vendors/dolphindb/references-pitfalls.md"
 title = "Closeout Summary: Pitfalls"
 type = "spec"
 domain = "RESEARCH"
@@ -6329,7 +6341,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-241"
-path = "research/vendors/dolphindb/references-query-isolation.md"
+path = "studies/vendors/dolphindb/references-query-isolation.md"
 title = "Closeout Summary: Query Isolation"
 type = "spec"
 domain = "RESEARCH"
@@ -6341,7 +6353,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-242"
-path = "research/vendors/dolphindb/references-readme.md"
+path = "studies/vendors/dolphindb/references-readme.md"
 title = "DolphinDB References"
 type = "spec"
 domain = "RESEARCH"
@@ -6353,7 +6365,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-243"
-path = "research/vendors/dolphindb/references-ssot-promotion.md"
+path = "studies/vendors/dolphindb/references-ssot-promotion.md"
 title = "Closeout Summary: SSOT Promotion Map"
 type = "spec"
 domain = "RESEARCH"
@@ -6365,7 +6377,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-216"
-path = "research/vendors/dolphindb/scale-assumptions.md"
+path = "studies/vendors/dolphindb/scale-assumptions.md"
 title = "Scale and SLA: Scale Assumptions"
 type = "spec"
 domain = "RESEARCH"
@@ -6377,7 +6389,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-217"
-path = "research/vendors/dolphindb/scale-cost-ops-governance.md"
+path = "studies/vendors/dolphindb/scale-cost-ops-governance.md"
 title = "Scale and SLA: Cost and Ops Governance"
 type = "spec"
 domain = "RESEARCH"
@@ -6389,7 +6401,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-218"
-path = "research/vendors/dolphindb/scale-environment-release.md"
+path = "studies/vendors/dolphindb/scale-environment-release.md"
 title = "Scale and SLA: Environment and Release"
 type = "spec"
 domain = "RESEARCH"
@@ -6401,7 +6413,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-219"
-path = "research/vendors/dolphindb/scale-index-late-data.md"
+path = "studies/vendors/dolphindb/scale-index-late-data.md"
 title = "Scale and SLA: Index and Late Data"
 type = "spec"
 domain = "RESEARCH"
@@ -6413,7 +6425,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-220"
-path = "research/vendors/dolphindb/scale-multi-asset-models.md"
+path = "studies/vendors/dolphindb/scale-multi-asset-models.md"
 title = "Scale and SLA: Multi-Asset Models"
 type = "spec"
 domain = "RESEARCH"
@@ -6425,7 +6437,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-221"
-path = "research/vendors/dolphindb/scale-multi-market-dr.md"
+path = "studies/vendors/dolphindb/scale-multi-market-dr.md"
 title = "Scale and SLA: Multi-Market and DR"
 type = "spec"
 domain = "RESEARCH"
@@ -6437,7 +6449,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-222"
-path = "research/vendors/dolphindb/scale-readme.md"
+path = "studies/vendors/dolphindb/scale-readme.md"
 title = "Scale & Multi-Environment"
 type = "spec"
 domain = "RESEARCH"
@@ -6449,7 +6461,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-223"
-path = "research/vendors/dolphindb/scale-scale-out-strategy.md"
+path = "studies/vendors/dolphindb/scale-scale-out-strategy.md"
 title = "Downstream and Exchange: Scale-Out Strategy"
 type = "spec"
 domain = "RESEARCH"
@@ -6461,7 +6473,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-224"
-path = "research/vendors/dolphindb/scale-sla-budget-gates.md"
+path = "studies/vendors/dolphindb/scale-sla-budget-gates.md"
 title = "Scale and SLA: Budget and Gates"
 type = "spec"
 domain = "RESEARCH"
@@ -6473,7 +6485,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-191"
-path = "research/vendors/dolphindb/services-audit-isolation.md"
+path = "studies/vendors/dolphindb/services-audit-isolation.md"
 title = "Ops Serving and Quality: Audit and Isolation"
 type = "spec"
 domain = "RESEARCH"
@@ -6485,7 +6497,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-192"
-path = "research/vendors/dolphindb/services-contracts-versioning.md"
+path = "studies/vendors/dolphindb/services-contracts-versioning.md"
 title = "Ops Serving and Quality: Contracts and Versioning"
 type = "spec"
 domain = "RESEARCH"
@@ -6497,7 +6509,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-193"
-path = "research/vendors/dolphindb/services-people-improvement.md"
+path = "studies/vendors/dolphindb/services-people-improvement.md"
 title = "Ops Serving and Quality: People and Improvement"
 type = "spec"
 domain = "RESEARCH"
@@ -6509,7 +6521,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-194"
-path = "research/vendors/dolphindb/services-quality-dictionary.md"
+path = "studies/vendors/dolphindb/services-quality-dictionary.md"
 title = "Ops Serving and Quality: Quality Dictionary"
 type = "spec"
 domain = "RESEARCH"
@@ -6521,7 +6533,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-195"
-path = "research/vendors/dolphindb/services-readme.md"
+path = "studies/vendors/dolphindb/services-readme.md"
 title = "Services & Interfaces"
 type = "spec"
 domain = "RESEARCH"
@@ -6533,7 +6545,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-196"
-path = "research/vendors/dolphindb/services-service-interfaces.md"
+path = "studies/vendors/dolphindb/services-service-interfaces.md"
 title = "Ops Serving and Quality: Service Interfaces"
 type = "spec"
 domain = "RESEARCH"
@@ -6545,7 +6557,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-197"
-path = "research/vendors/dolphindb/services-serving-views.md"
+path = "studies/vendors/dolphindb/services-serving-views.md"
 title = "Ops Serving and Quality: Serving and Views"
 type = "spec"
 domain = "RESEARCH"
@@ -6557,7 +6569,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-198"
-path = "research/vendors/dolphindb/services-testing-gates.md"
+path = "studies/vendors/dolphindb/services-testing-gates.md"
 title = "Ops Serving and Quality: Testing and Gates"
 type = "spec"
 domain = "RESEARCH"
@@ -6569,7 +6581,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-147"
-path = "research/vendors/dolphindb/technical-acceptance-optimizations.md"
+path = "studies/vendors/dolphindb/technical-acceptance-optimizations.md"
 title = "Implementation Delivery Readiness: Acceptance and Optimization"
 type = "spec"
 domain = "RESEARCH"
@@ -6581,7 +6593,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-148"
-path = "research/vendors/dolphindb/technical-baseline-load-test.md"
+path = "studies/vendors/dolphindb/technical-baseline-load-test.md"
 title = "Implementation Delivery Readiness: Baseline Load Tests"
 type = "spec"
 domain = "RESEARCH"
@@ -6593,7 +6605,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-149"
-path = "research/vendors/dolphindb/technical-canary-rollback.md"
+path = "studies/vendors/dolphindb/technical-canary-rollback.md"
 title = "Implementation Delivery Readiness: Canary and Rollback"
 type = "spec"
 domain = "RESEARCH"
@@ -6605,7 +6617,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-150"
-path = "research/vendors/dolphindb/technical-capacity-baselines.md"
+path = "studies/vendors/dolphindb/technical-capacity-baselines.md"
 title = "Governance and Quality: Capacity Baselines"
 type = "spec"
 domain = "RESEARCH"
@@ -6617,7 +6629,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-151"
-path = "research/vendors/dolphindb/technical-consistency-quality.md"
+path = "studies/vendors/dolphindb/technical-consistency-quality.md"
 title = "Governance and Quality: Consistency and Quality"
 type = "spec"
 domain = "RESEARCH"
@@ -6629,7 +6641,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-152"
-path = "research/vendors/dolphindb/technical-execution-checklist.md"
+path = "studies/vendors/dolphindb/technical-execution-checklist.md"
 title = "Implementation Core: Execution Checklist"
 type = "spec"
 domain = "RESEARCH"
@@ -6641,7 +6653,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-153"
-path = "research/vendors/dolphindb/technical-lifecycle-tiers.md"
+path = "studies/vendors/dolphindb/technical-lifecycle-tiers.md"
 title = "Governance and Quality: Lifecycle and Tiers"
 type = "spec"
 domain = "RESEARCH"
@@ -6653,7 +6665,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-154"
-path = "research/vendors/dolphindb/technical-observability-alerting.md"
+path = "studies/vendors/dolphindb/technical-observability-alerting.md"
 title = "Implementation Core: Observability and Alerting"
 type = "spec"
 domain = "RESEARCH"
@@ -6665,7 +6677,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-155"
-path = "research/vendors/dolphindb/technical-org-raci.md"
+path = "studies/vendors/dolphindb/technical-org-raci.md"
 title = "Implementation Delivery Readiness: Organizational RACI"
 type = "spec"
 domain = "RESEARCH"
@@ -6677,7 +6689,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-156"
-path = "research/vendors/dolphindb/technical-readme.md"
+path = "studies/vendors/dolphindb/technical-readme.md"
 title = "Technical Infrastructure"
 type = "spec"
 domain = "RESEARCH"
@@ -6689,7 +6701,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-157"
-path = "research/vendors/dolphindb/technical-reference-blueprint.md"
+path = "studies/vendors/dolphindb/technical-reference-blueprint.md"
 title = "Implementation Core: Reference Blueprint"
 type = "spec"
 domain = "RESEARCH"
@@ -6701,7 +6713,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-158"
-path = "research/vendors/dolphindb/technical-reliability-recovery.md"
+path = "studies/vendors/dolphindb/technical-reliability-recovery.md"
 title = "Governance and Quality: Reliability and Recovery"
 type = "spec"
 domain = "RESEARCH"
@@ -6713,7 +6725,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-159"
-path = "research/vendors/dolphindb/technical-risk-migration.md"
+path = "studies/vendors/dolphindb/technical-risk-migration.md"
 title = "Implementation Core: Risk and Migration"
 type = "spec"
 domain = "RESEARCH"
@@ -6725,7 +6737,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-160"
-path = "research/vendors/dolphindb/technical-risks-capacity.md"
+path = "studies/vendors/dolphindb/technical-risks-capacity.md"
 title = "Implementation Delivery Readiness: Risks and Capacity"
 type = "spec"
 domain = "RESEARCH"
@@ -6737,7 +6749,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-161"
-path = "research/vendors/dolphindb/technical-schema-script-standards.md"
+path = "studies/vendors/dolphindb/technical-schema-script-standards.md"
 title = "Implementation Delivery Readiness: Schema and Script Standards"
 type = "spec"
 domain = "RESEARCH"
@@ -6749,7 +6761,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-162"
-path = "research/vendors/dolphindb/technical-security-access.md"
+path = "studies/vendors/dolphindb/technical-security-access.md"
 title = "Governance and Quality: Security and Access"
 type = "spec"
 domain = "RESEARCH"
@@ -6761,7 +6773,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-163"
-path = "research/vendors/dolphindb/technical-tactical-plan.md"
+path = "studies/vendors/dolphindb/technical-tactical-plan.md"
 title = "Implementation Delivery Readiness: Tactical Plan"
 type = "spec"
 domain = "RESEARCH"
@@ -6773,7 +6785,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-164"
-path = "research/vendors/dolphindb/technical-validation-matrix.md"
+path = "studies/vendors/dolphindb/technical-validation-matrix.md"
 title = "Implementation Core: Validation Matrix"
 type = "spec"
 domain = "RESEARCH"
@@ -6785,7 +6797,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-165"
-path = "research/vendors/dolphindb/templates-ddl-cash-corp-actions.md"
+path = "studies/vendors/dolphindb/templates-ddl-cash-corp-actions.md"
 title = "Streaming Templates: DDL (Cash and Corporate Actions)"
 type = "spec"
 domain = "RESEARCH"
@@ -6797,7 +6809,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-166"
-path = "research/vendors/dolphindb/templates-ddl-risk-nav.md"
+path = "studies/vendors/dolphindb/templates-ddl-risk-nav.md"
 title = "Streaming Templates: DDL (Risk and NAV)"
 type = "spec"
 domain = "RESEARCH"
@@ -6809,7 +6821,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-167"
-path = "research/vendors/dolphindb/templates-ddl-signals.md"
+path = "studies/vendors/dolphindb/templates-ddl-signals.md"
 title = "Streaming Templates: DDL (Signals)"
 type = "spec"
 domain = "RESEARCH"
@@ -6821,7 +6833,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-168"
-path = "research/vendors/dolphindb/templates-load-test-skeleton.md"
+path = "studies/vendors/dolphindb/templates-load-test-skeleton.md"
 title = "Streaming Templates: Load Test Skeleton"
 type = "spec"
 domain = "RESEARCH"
@@ -6833,7 +6845,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-169"
-path = "research/vendors/dolphindb/templates-pipeline-skeleton.md"
+path = "studies/vendors/dolphindb/templates-pipeline-skeleton.md"
 title = "Streaming Templates: Pipeline Skeleton"
 type = "spec"
 domain = "RESEARCH"
@@ -6845,7 +6857,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-170"
-path = "research/vendors/dolphindb/templates-query-templates.md"
+path = "studies/vendors/dolphindb/templates-query-templates.md"
 title = "Streaming Templates: Query Templates"
 type = "spec"
 domain = "RESEARCH"
@@ -6857,7 +6869,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-171"
-path = "research/vendors/dolphindb/templates-readme.md"
+path = "studies/vendors/dolphindb/templates-readme.md"
 title = "Templates & Examples"
 type = "spec"
 domain = "RESEARCH"
@@ -6869,7 +6881,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-172"
-path = "research/vendors/dolphindb/templates-stream-engine-examples.md"
+path = "studies/vendors/dolphindb/templates-stream-engine-examples.md"
 title = "Streaming Templates: Engine Configuration"
 type = "spec"
 domain = "RESEARCH"
@@ -6881,7 +6893,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-173"
-path = "research/vendors/dolphindb/templates-streaming-ddl-core.md"
+path = "studies/vendors/dolphindb/templates-streaming-ddl-core.md"
 title = "Streaming Templates: Core DDL"
 type = "spec"
 domain = "RESEARCH"
@@ -6893,7 +6905,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-174"
-path = "research/vendors/dolphindb/templates-streaming-quality.md"
+path = "studies/vendors/dolphindb/templates-streaming-quality.md"
 title = "Streaming Templates: Quality Validation"
 type = "spec"
 domain = "RESEARCH"
@@ -6905,7 +6917,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-175"
-path = "research/vendors/dolphindb/templates-streaming-sql-cep.md"
+path = "studies/vendors/dolphindb/templates-streaming-sql-cep.md"
 title = "Streaming Templates: Streaming SQL and CEP"
 type = "spec"
 domain = "RESEARCH"
@@ -6917,7 +6929,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-253"
-path = "research/vendors/index.md"
+path = "studies/vendors/index.md"
 title = "Vendor Research Index"
 type = "spec"
 domain = "RESEARCH"
