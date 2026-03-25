@@ -5,8 +5,6 @@ set -euo pipefail
 : "${DATA_MAP_PORT:?DATA_MAP_PORT is required}"
 : "${DATA_MAP_BOOTSTRAP_PACKAGES?DATA_MAP_BOOTSTRAP_PACKAGES must be set (blank allowed)}"
 
-DATA_MAP_HOST="${DATA_MAP_HOST}"
-DATA_MAP_PORT="${DATA_MAP_PORT}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 

@@ -7,7 +7,7 @@ Purpose: run a local YouTrack Server instance for role-based multi-agent coordin
 ## Files
 
 - Compose file:
-  `tools/youtrack/docker-compose.youtrack.yml`
+  [`tools/youtrack/docker-compose.youtrack.yml`](docker-compose.youtrack.yml)
 - Runtime state:
   `var/tools/youtrack/{data,conf,logs,backups}`
 
