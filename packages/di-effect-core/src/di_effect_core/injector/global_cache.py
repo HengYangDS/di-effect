@@ -14,8 +14,7 @@ from typing import Any
 from typing import Optional
 from typing import Tuple
 
-from cachetools import TTLCache
-
+from di_effect_compat.cachetools import TTLCache
 from di_effect_core.exceptions.contract import ContractError
 
 # ============================================================================
@@ -110,13 +109,15 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
     """
     config = (maxsize, ttl_s)
     with _GLOBAL_LOCK:
-        if _GLOBAL_STATE.cache is None:
-            _GLOBAL_STATE.cache = GlobalCache(maxsize=maxsize, ttl_s=ttl_s)
+        cache = _GLOBAL_STATE.cache
+        if cache is None:
+            cache = GlobalCache(maxsize=maxsize, ttl_s=ttl_s)
+            _GLOBAL_STATE.cache = cache
             _GLOBAL_STATE.config = config
-            return _GLOBAL_STATE.cache
+            return cache
         if config != _GLOBAL_STATE.config:
             raise ContractError('GlobalCache already initialized with different config')
-        return _GLOBAL_STATE.cache
+        return cache
 
 
 def clear_global_cache() -> None:

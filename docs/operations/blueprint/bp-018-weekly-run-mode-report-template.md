@@ -8,8 +8,6 @@
 > It has been sealed following the transition to problem-triggered operations
 > (see bp-017). Retained for historical evidence only.
 
----
-
 ## Template Fields (Frozen)
 
 | Field            | Description                                            |

@@ -6,7 +6,7 @@ date: 2026-03-09
 summary: Replace an opaque lifecycle doc identifier with semantic runtime-tier naming and expand opaque-stage gate coverage to additional canonical docs.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md
   - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md

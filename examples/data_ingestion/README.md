@@ -622,8 +622,8 @@ def upload_with_retry(bucket, key, data):
 
 ### Documentation:
 
-- `examples/REFERENCE.md` - Quick reference for connector patterns
-- `docs/ssot/adr/adr-index.md` - Storage tier decision guide
+- [`examples/reference.md`](../reference.md) - Quick reference for connector patterns
+- [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md) - Storage tier decision guide
 
 ### Related Examples:
 

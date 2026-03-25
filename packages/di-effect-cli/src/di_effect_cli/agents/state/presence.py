@@ -1,4 +1,4 @@
-"""control-plane agent presence helpers.
+"""Control-plane agent presence helpers.
 
 Responsibility: Read and write control-plane agent heartbeat metadata.
 Usage: Call write_agent_heartbeat() during pulse and load_agent_heartbeats() for board rendering.

@@ -95,6 +95,11 @@ def test_resolve_upstream():
     assert isinstance(result, str)
 
 
+def test_resolve_remote_default_branch():
+    result = mod.resolve_remote_default_branch(ROOT)
+    assert result is None or isinstance(result, str)
+
+
 # ============================================================================
 # resolve_diff_base
 # ============================================================================
@@ -109,6 +114,29 @@ def test_resolve_diff_base_explicit():
 def test_resolve_diff_base_auto():
     result = mod.resolve_diff_base(ROOT, None)
     assert isinstance(result, str)
+
+
+def test_resolve_diff_base_prefers_remote_default_branch():
+    with patch.object(mod, 'resolve_upstream', return_value=None), patch.object(
+        mod, 'resolve_remote_default_branch', return_value='origin/develop'
+    ):
+        result = mod.resolve_diff_base(ROOT, None)
+    assert result == 'origin/develop'
+
+
+def test_resolve_diff_base_prefers_main_before_master_without_remote_default():
+    seen = []
+
+    def _fake_ref_exists(_root, ref):  # noqa: ANN001
+        seen.append(ref)
+        return ref == 'origin/main'
+
+    with patch.object(mod, 'resolve_upstream', return_value=None), patch.object(
+        mod, 'resolve_remote_default_branch', return_value=None
+    ), patch.object(mod, 'git_ref_exists', side_effect=_fake_ref_exists):
+        result = mod.resolve_diff_base(ROOT, None, use_upstream=False)
+    assert result == 'origin/main'
+    assert seen == ['origin/main']
 
 
 # ============================================================================
@@ -138,7 +166,9 @@ def test_git_changed_files_skips_untracked_query_when_disabled():
 
 def test_git_changed_files_prefers_manifest_scope(monkeypatch, tmp_path):
     manifest = tmp_path / 'changed-files.txt'
-    manifest.write_text('scripts/run/run_policy.py\nscripts/run/run_policy.py\nREADME.md\n', encoding='utf-8')
+    manifest.write_text(
+        'scripts/run/run_policy.py\nscripts/run/run_policy.py\nREADME.md\n', encoding='utf-8'
+    )
     monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
     mod._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
 

@@ -1,4 +1,4 @@
-"""control-plane console output helpers.
+"""Control-plane console output helpers.
 
 Responsibility: Emit errors or JSON output for control-plane CLI commands.
 Usage: Use fail() for stderr output and emit_json() for JSON/JSONL output.

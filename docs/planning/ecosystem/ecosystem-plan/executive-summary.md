@@ -16,8 +16,6 @@ Key outcomes:
 - Stdlib is split from core to avoid dependency inflation and cycles.
 - A 27-package extension panorama is defined with tiered dependency rules.
 
----
-
 ## Decision Summary
 
 - DepKey is explicit TypeKey or NameKey to prevent collisions and ambiguity.

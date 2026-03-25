@@ -23,6 +23,9 @@ from di_effect_tooling.repo.root_artifacts_policy import ROOT_SQLITE_GLOBS
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_TRANSIENT_ROOT_PYCACHE_DIR = '__pycache__'
+_TRANSIENT_ROOT_PYCACHE_PREFIX = 'sitecustomize.'
+_TRANSIENT_ROOT_PYCACHE_SUFFIX = '.pyc'
 
 # ============================================================================
 # Helpers
@@ -55,12 +58,57 @@ def _is_locked_memory_placeholder(path: Path) -> bool:
         return False
 
 
+def _is_transient_root_pycache(path: Path) -> bool:
+    """Return True when a root ``__pycache__`` only contains ``sitecustomize`` bytecode."""
+    if path.name != _TRANSIENT_ROOT_PYCACHE_DIR or not path.is_dir():
+        return False
+    try:
+        children = sorted(path.iterdir())
+    except OSError:
+        return False
+    if not children:
+        return True
+    for child in children:
+        if not child.is_file():
+            return False
+        if not child.name.startswith(_TRANSIENT_ROOT_PYCACHE_PREFIX):
+            return False
+        if not child.name.endswith(_TRANSIENT_ROOT_PYCACHE_SUFFIX):
+            return False
+    return True
+
+
+def _cleanup_transient_root_pycache(path: Path) -> bool:
+    """Remove one transient root ``__pycache__`` when it only holds startup bytecode."""
+    if not _is_transient_root_pycache(path):
+        return False
+    try:
+        children = sorted(path.iterdir())
+    except OSError:
+        return False
+    for child in children:
+        try:
+            child.unlink()
+        except OSError:
+            return False
+    try:
+        path.rmdir()
+    except OSError:
+        return False
+    return True
+
+
 def _split_offenders(offenders: List[Path]) -> Tuple[List[Path], List[Path]]:
-    """Split root offenders into hard failures and deferred locked placeholders."""
+    """Split root offenders into hard failures and deferred transient/locked items."""
     hard_fail: List[Path] = []
     deferred: List[Path] = []
     for path in offenders:
         if _is_locked_memory_placeholder(path):
+            deferred.append(path)
+            continue
+        if _is_transient_root_pycache(path):
+            if _cleanup_transient_root_pycache(path):
+                continue
             deferred.append(path)
             continue
         hard_fail.append(path)
@@ -84,11 +132,11 @@ def main() -> int:
         emit_line('Use var/ and RUN-51 to clean root artifacts.')
         return 1
     if deferred:
-        emit_line('Locked memory placeholder root artifacts detected (deferred cleanup):')
+        emit_line('Deferred root artifacts detected (transient startup cache or locked file):')
         for path in deferred:
             emit_line(f'- {path.relative_to(root)}')
         emit_line(
-            'Deferred while locked by another process; rerun cleanup when handles are released.'
+            'Deferred while another process is still starting up or holding a lock; rerun after it exits.'
         )
         return 0
     emit_line('Root artifact check passed.')

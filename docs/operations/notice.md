@@ -7,8 +7,6 @@
 This directory contains the final design SSOT for di-effect. It is the canonical source for
 architecture and policy references in this repo.
 
----
-
 ## Maintenance
 
 This SSOT is maintained in this repository. In this repo, use RUN-01 in

@@ -792,12 +792,18 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     """Return policy steps."""
     appendix_command = [sys.executable, 'scripts/generate/generate_policy_appendix.py']
     module_layout_command = [sys.executable, 'scripts/checks/check_module_layout.py']
+    package_init_boundaries_command = [
+        sys.executable,
+        'scripts/checks/check_package_init_boundaries.py',
+    ]
     visibility_command = [sys.executable, 'scripts/checks/check_visibility_paths.py']
     full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False) or (
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
     if changed_only or not full_module_layout:
         _append_changed_scope(module_layout_command, base=base, head=head)
+    if changed_only:
+        _append_changed_scope(package_init_boundaries_command, base=base, head=head)
     full_visibility = get_env_bool('DI_EFFECT_VISIBILITY_FULL', default=False) or (
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
@@ -1620,6 +1626,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['docs_ssot_md'],
         ),
         _make_step(
+            'Check doc filename casing',
+            [sys.executable, 'scripts/checks/check_doc_filename_casing.py'],
+            requires=['markdown'],
+        ),
+        _make_step(
+            'Check doc path guidance',
+            [sys.executable, 'scripts/checks/check_doc_path_guidance.py'],
+            requires=['markdown'],
+        ),
+        _make_step(
             'Check doc placeholders',
             [
                 sys.executable,
@@ -1736,6 +1752,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check module layout',
             module_layout_command,
             requires=['python'],
+        ),
+        _make_step(
+            'Check package init boundaries',
+            package_init_boundaries_command,
+            requires=['packages'],
         ),
         _make_step(
             'Check package data layout',
@@ -2157,6 +2178,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if not doc_checks_enabled:
         doc_labels = {
             'Check doc naming',
+            'Check doc filename casing',
+            'Check doc path guidance',
             'Check doc placeholders',
             'Check Mermaid label length',
             'Check doc anchors',

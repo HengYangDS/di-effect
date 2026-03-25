@@ -11,9 +11,12 @@ The same bias also leaks into defaults such as `codex-local` and
 `var/reports/codex_session_handoffs`. As long as those names remain canonical, the
 repository is not genuinely backend-neutral for Codex, Claude, or any future agent host.
 
+---
+
 ## What Changes
 
 In scope:
+
 - replace Codex-specific OpenSpec workflow contracts with agent-agnostic tracked skills
   rooted under `skills/`;
 - update live OpenSpec specs and repository docs so the canonical workflow depends on the
@@ -24,20 +27,27 @@ In scope:
   `codex_session_handoffs` to generic agent-neutral names.
 
 Out of scope:
+
 - changing archived historical records except where archive closeout rewrites them
   automatically;
 - implementing vendor-specific adapters for Claude, Codex, or other backends;
 - replacing the official OpenSpec CLI with a custom repository workflow engine.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `agentic`: primary invariant=agent backends consume one tracked workflow contract without vendor-root lock-in; via=workflow-skills; change=replace Codex-specific OpenSpec bridge requirements with shared agent-agnostic skills and neutral runtime defaults
 - `governance`: primary invariant=repository current truth stays on official OpenSpec CLI plus tracked repo guidance; via=spec-driven-process; change=forbid vendor-specific root bridge directories as normative workflow surfaces
 - `quality`: primary invariant=quality gates enforce tracked workflow neutrality on live guidance surfaces; via=workflow-validation; change=add validation that blocks `.codex/`, `.claude/`, or vendor-specific OpenSpec bridge contracts from re-entering live guidance
+
+---
 
 ## Impact
 

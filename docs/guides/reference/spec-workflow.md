@@ -2,11 +2,9 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**: `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
+- **Decision**: `docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
-
----
 
 ## Tool Selection
 
@@ -45,9 +43,15 @@ Boundary notes:
 Execution notes:
 
 1. OpenSpec must be invoked through CLI-first workflow.
+1. Official schema and template inspection surfaces (`openspec schema which`,
+   `openspec schema validate`, `openspec templates --schema ... --json`) are part of the
+   CLI-first workflow when repository-local schemas are involved.
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
 1. Repo-local checks (`check_spec_deltas`, `check_openspec_change_completeness`)
    supplement but do not replace official tooling.
+1. Archived route history is interpreted only through
+   `.config/tooling/repo/openspec_history_normalization.toml`; that policy improves
+   evidence quality but does not change live ownership.
 
 ---
 
@@ -167,12 +171,12 @@ source-of-truth interface.
 
 For more control over artifact creation and verification:
 
-| Command                | Purpose                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `openspec-explore`     | Research and gather context before proposing                |
-| `openspec-propose`     | Create a change and generate apply-ready artifacts          |
-| `openspec-apply-change`| Resume or perform implementation against the active change  |
-| `openspec-archive-change` | Archive a completed change through the official lifecycle |
+| Command                   | Purpose                                                    |
+| ------------------------- | ---------------------------------------------------------- |
+| `openspec-explore`        | Research and gather context before proposing               |
+| `openspec-propose`        | Create a change and generate apply-ready artifacts         |
+| `openspec-apply-change`   | Resume or perform implementation against the active change |
+| `openspec-archive-change` | Archive a completed change through the official lifecycle  |
 
 ### CLI Reference
 
@@ -324,12 +328,13 @@ Most changes should stay in Lite mode.
 
 ### Automated Checks
 
-| Check                                       | What it validates                                                                                                                                          |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_spec_deltas`                         | Code changes include OpenSpec artifacts; capability spec format; delta spec format; change folder completeness and boundary-doc layout |
+| Check                                       | What it validates                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_spec_deltas`                         | Code changes include OpenSpec artifacts; capability spec format; delta spec format; change folder completeness and boundary-doc layout                                                                        |
 | `check_openspec_change_completeness`        | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<capability>/spec.md`; proposal capability contract is enforced; `design.md` is mandatory for new capabilities |
-| `normalize_openspec_archive_layout --check` | Archived changes keep canonical folder naming, synchronized archive tasks, and normalized archive-local references                                         |
-| `openspec validate <slug>`                  | Official CLI validation of artifact completeness against schema                                                                                            |
+| `check_active_doc_spec_links`               | Active docs reference only live capability-local `openspec/specs/<capability>/spec.md` surfaces in metadata and prose; retired owner aliases are rejected                                                     |
+| `normalize_openspec_archive_layout --check` | Archived changes keep canonical folder naming, synchronized archive tasks, and normalized archive-local references                                                                                            |
+| `openspec validate <slug>`                  | Official CLI validation of artifact completeness against schema                                                                                                                                               |
 
 ### Validation Rules
 
@@ -349,6 +354,17 @@ Most changes should stay in Lite mode.
   do not represent status by adding custom `active/` or `archive/` subfolders.
 - `openspec/specs/` is the accepted source-of-truth surface; do not create `active/` or `archive/`
   subfolders under `openspec/specs/`.
+- Active docs that reference OpenSpec current truth must point to concrete live capability paths or
+  the explanatory pattern `openspec/specs/<capability>/spec.md`; do not use retired umbrella or
+  domain-owner aliases in active surfaces.
+- Capability routing stays single-owner: use `.config/tooling/repo/openspec_capability_registry.toml`
+  to inspect boundary distinctions, but do not treat it as a second owner layer.
+- Do not create a new capability for facet-only variation; only promote a new capability when
+  the owner object, primary invariant, or authoritative semantic layer changes.
+- Routing-signal evidence distinguishes direct history, tracked historical normalization,
+  ambiguous historical buckets, out-of-taxonomy demo history, invalid archived facets, and
+  topology-health review cues. Those signals guide human review; they do not auto-rewrite
+  the taxonomy.
 - Some archived proposals still preserve legacy frontmatter review status (`draft`, `in_review`,
   `accepted`) for historical traceability; archive lifecycle is represented by folder placement and
   `tasks.md` `State: archived`.
@@ -403,8 +419,8 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
-- `docs/dec/dec-001-open-spec-governance.md`
+- `docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`
+- `docs/dec/current/dec-001-open-spec-governance.md`
 - `openspec/config.yaml`
 - `openspec/specs/README.md`
 - `openspec/changes/README.md`

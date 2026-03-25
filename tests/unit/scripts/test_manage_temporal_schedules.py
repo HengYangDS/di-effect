@@ -89,6 +89,17 @@ def test_build_payload_summary_counts():
     assert summary['healthy'] is False
 
 
+def test_resolve_default_address_uses_repo_env_fallback(monkeypatch):
+    monkeypatch.setitem(module._PROFILE['defaults'], 'address', '')  # noqa: SLF001
+    monkeypatch.delenv('AUTONOMY_TEMPORAL_ADDRESS', raising=False)
+    monkeypatch.setitem(
+        module._REPO_ENV_DEFAULTS,  # noqa: SLF001
+        'AUTONOMY_TEMPORAL_ADDRESS',
+        'host.docker.internal:8233',
+    )
+    assert module._resolve_default_address() == 'host.docker.internal:8233'  # noqa: SLF001
+
+
 def test_execute_returns_temporalio_unavailable(monkeypatch):
     monkeypatch.setattr(module, 'Client', None)
     args = _args(action='doctor')
@@ -249,6 +260,8 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         + '\n',
         encoding='utf-8',
     )
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_TASK_QUEUE', 'di-effect-env')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS', '9999')
     monkeypatch.setenv('DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)
     try:
@@ -278,5 +291,65 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.require_present is False  # noqa: SLF001
         assert reloaded._DEFAULTS.require_active is False  # noqa: SLF001
     finally:
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_TASK_QUEUE', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS', raising=False)
         monkeypatch.delenv('DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH', raising=False)
+        importlib.reload(reloaded)
+
+
+def test_module_defaults_can_load_autonomy_temporal_env(monkeypatch):
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_ADDRESS', 'host.docker.internal:7233')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_NAMESPACE', 'di-effect-dev')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_TASK_QUEUE', 'di-effect-custom')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_WORKFLOW_NAME', 'custom.{job_name}')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_JOBS', 'single-agent-cycle,learning-tune')
+    monkeypatch.setenv('AUTONOMY_PROFILE', 'weekly')
+    monkeypatch.setenv('AUTONOMY_CYCLE_STAGE', 'architect')
+    monkeypatch.setenv('AUTONOMY_VERIFY_MODE', 'full')
+    monkeypatch.setenv('AUTONOMY_CYCLE_EXECUTOR_MODE', 'full')
+    monkeypatch.setenv('AUTONOMY_INTERVAL_MINUTES', '45')
+    monkeypatch.setenv('AUTONOMY_ENABLE_LEARNING', 'false')
+    monkeypatch.setenv('AUTONOMY_DISCOVERY_MINUTES', '240')
+    monkeypatch.setenv('AUTONOMY_LEARNING_MINUTES', '300')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS', '4200')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS', '15')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_OVERLAP_POLICY', 'buffer_one')
+    monkeypatch.setenv('AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS', '120')
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.address == 'host.docker.internal:7233'  # noqa: SLF001
+        assert reloaded._DEFAULTS.namespace == 'di-effect-dev'  # noqa: SLF001
+        assert reloaded._DEFAULTS.task_queue == 'di-effect-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.workflow_name == 'custom.{job_name}'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_jobs == 'single-agent-cycle,learning-tune'  # noqa: SLF001
+        assert reloaded._DEFAULTS.profile == 'weekly'  # noqa: SLF001
+        assert reloaded._DEFAULTS.cycle_stage == 'architect'  # noqa: SLF001
+        assert reloaded._DEFAULTS.verify_mode == 'full'  # noqa: SLF001
+        assert reloaded._DEFAULTS.cycle_executor_mode == 'full'  # noqa: SLF001
+        assert reloaded._DEFAULTS.interval_minutes == 45  # noqa: SLF001
+        assert reloaded._DEFAULTS.enable_learning is False  # noqa: SLF001
+        assert reloaded._DEFAULTS.discovery_minutes == 240  # noqa: SLF001
+        assert reloaded._DEFAULTS.learning_minutes == 300  # noqa: SLF001
+        assert reloaded._DEFAULTS.execution_timeout_seconds == 4200  # noqa: SLF001
+        assert reloaded._DEFAULTS.start_timeout_seconds == 15  # noqa: SLF001
+        assert reloaded._DEFAULTS.overlap_policy == 'buffer_one'  # noqa: SLF001
+        assert reloaded._DEFAULTS.catchup_window_seconds == 120  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_ADDRESS', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_NAMESPACE', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_TASK_QUEUE', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_WORKFLOW_NAME', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_JOBS', raising=False)
+        monkeypatch.delenv('AUTONOMY_PROFILE', raising=False)
+        monkeypatch.delenv('AUTONOMY_CYCLE_STAGE', raising=False)
+        monkeypatch.delenv('AUTONOMY_VERIFY_MODE', raising=False)
+        monkeypatch.delenv('AUTONOMY_CYCLE_EXECUTOR_MODE', raising=False)
+        monkeypatch.delenv('AUTONOMY_INTERVAL_MINUTES', raising=False)
+        monkeypatch.delenv('AUTONOMY_ENABLE_LEARNING', raising=False)
+        monkeypatch.delenv('AUTONOMY_DISCOVERY_MINUTES', raising=False)
+        monkeypatch.delenv('AUTONOMY_LEARNING_MINUTES', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_START_TIMEOUT_SECONDS', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_OVERLAP_POLICY', raising=False)
+        monkeypatch.delenv('AUTONOMY_TEMPORAL_CATCHUP_WINDOW_SECONDS', raising=False)
         importlib.reload(reloaded)

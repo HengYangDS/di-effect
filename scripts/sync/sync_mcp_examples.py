@@ -23,8 +23,8 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -40,30 +40,7 @@ MEMORY_SHARED_FILE = 'mcp.memory.shared.json'
 DOCS_MEMORY_LEGACY_EXAMPLE = 'mcp.docs-memory.shared.example.json'
 EXAMPLE_SOURCE_GLOB = 'mcp*.json'
 PLACEHOLDER_PATTERN = re.compile(r'\$\{([A-Z0-9_]+)\}')
-PLACEHOLDER_SAMPLE_VALUES = {
-    'REPO_ROOT': '<REPO_ROOT>',
-    'MCP_PYTHON': '<MCP_PYTHON_EXECUTABLE>',
-    'PATHSEP': ';',
-    'REPO_PYTHONPATH': '<REPO_PYTHONPATH>',
-    'SKILLS_DIR': '<REPO_ROOT>/skills',
-    'MEMORY_DB_PATH': '<REPO_ROOT>/var/tools/mcp/memory/memory.db',
-    'CONTEXT7_API_KEY': 'replace_with_context7_api_key',
-    'GITHUB_PERSONAL_ACCESS_TOKEN': 'replace_with_github_pat',
-    'DATABASE_URL': 'postgresql://localhost:5432/ai_memory',
-    'REDIS_URL': 'redis://localhost:6379/0',
-    'DI_EFFECT_IT_MYSQL_CONNECTION_STRING': 'mysql:3306/app_db',
-    'DI_EFFECT_IT_MYSQL_USER': 'user',
-    'DI_EFFECT_IT_MYSQL_PASSWORD': '__SET_ME__',
-    'DI_EFFECT_IT_MSSQL_SERVER_NAME': 'mssql,1433',
-    'DI_EFFECT_IT_MSSQL_DATABASE_NAME': 'db',
-    'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE': 'sql',
-    'DI_EFFECT_IT_MSSQL_USERNAME': 'user',
-    'DI_EFFECT_IT_MSSQL_PASSWORD': '__SET_ME__',
-    'DI_EFFECT_IT_DUCKDB_PATH': '<REPO_ROOT>/var/data/duckdb/warehouse.duckdb',
-    'MOTHERDUCK_TOKEN': 'replace_with_motherduck_token',
-    'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',
-    'YOUTRACK_MCP_AUTH_HEADER': 'Bearer replace_with_youtrack_token',
-}
+PLACEHOLDER_SAMPLE_VALUES = dict(MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES)
 
 # ============================================================================
 # CLI

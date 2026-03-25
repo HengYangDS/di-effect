@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Data Platform Scenario Mapping (MySQL -> DolphinDB -> Service)
 
 The SQL-first extraction and loading flow remains the canonical path for MySQL to DolphinDB. IR

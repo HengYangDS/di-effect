@@ -38,8 +38,49 @@ def test_resolve_work_tracking_port_falls_back_on_invalid_value():
     )
 
 
+def test_resolve_work_tracking_port_prefers_youtrack_mcp_url_port():
+    assert (  # noqa: SLF001
+        module._resolve_work_tracking_port(
+            'youtrack',
+            {
+                'DI_EFFECT_YOUTRACK_PORT': '9090',
+                'YOUTRACK_MCP_URL': 'http://work-tracking.internal:18081/mcp',
+            },
+        )
+        == 18081
+    )
+
+
+def test_resolve_work_tracking_port_uses_scheme_default_when_mcp_url_has_no_port():
+    assert (  # noqa: SLF001
+        module._resolve_work_tracking_port(
+            'youtrack',
+            {
+                'YOUTRACK_MCP_URL': 'https://work-tracking.internal/mcp',
+            },
+        )
+        == 443
+    )
+
+
 def test_resolve_work_tracking_port_returns_zero_for_non_youtrack():
     assert module._resolve_work_tracking_port('gitlab', {}) == 0  # noqa: SLF001
+
+
+def test_resolve_work_tracking_host_prefers_youtrack_mcp_url_host():
+    assert (
+        module._resolve_work_tracking_host(  # noqa: SLF001
+            'youtrack',
+            {
+                'YOUTRACK_MCP_URL': 'http://work-tracking.internal:18081/mcp',
+            },
+        )
+        == 'work-tracking.internal'
+    )
+
+
+def test_resolve_work_tracking_host_falls_back_to_default_host():
+    assert module._resolve_work_tracking_host('youtrack', {}) == module.DEFAULT_WORK_TRACKING_HOST  # noqa: SLF001
 
 
 def test_resolve_curated_skills_prefers_csv():
@@ -63,6 +104,31 @@ def test_resolve_curated_skills_reads_file(tmp_path):
         list_file=skill_file,
     )
     assert skills == ['linear', 'notion-spec-to-implementation']
+
+
+def test_resolve_skill_installer_script_scans_xdg_data_home(monkeypatch, tmp_path):
+    xdg_root = tmp_path / 'xdg'
+    installer = (
+        xdg_root
+        / 'JetBrains'
+        / 'PyCharm2025.3'
+        / 'aia'
+        / 'codex'
+        / 'skills'
+        / '.system'
+        / 'skill-installer'
+        / 'scripts'
+        / 'install-skill-from-github.py'
+    )
+    installer.parent.mkdir(parents=True, exist_ok=True)
+    installer.write_text('#!/usr/bin/env python\n', encoding='utf-8')
+    monkeypatch.setenv('XDG_DATA_HOME', str(xdg_root))
+    monkeypatch.delenv('LOCALAPPDATA', raising=False)
+    monkeypatch.delenv('APPDATA', raising=False)
+    monkeypatch.delenv('DI_EFFECT_SKILL_INSTALLER_SCRIPT', raising=False)
+
+    resolved = module._resolve_skill_installer_script('')  # noqa: SLF001
+    assert resolved == installer.resolve()
 
 
 def test_build_curated_skill_install_command_includes_paths():

@@ -1,4 +1,5 @@
 """Test doc sidecar checker.
+
 Responsibility: Verify check_doc_sidecars detects missing/invalid sidecars.
 Usage: Run under pytest as part of DocOS unit validation.
 Boundary: Uses temporary files only; no network, subprocess, or repo writes.

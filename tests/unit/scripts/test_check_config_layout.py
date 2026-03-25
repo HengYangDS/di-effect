@@ -689,10 +689,11 @@ def test_check_agentic_compliance_maintenance_artifact_path_literals_report_lite
     )
 
     assert any('Agentic artifact path literal should use' in issue for issue in agentic_issues)
-    assert any('Compliance artifact path literal should use' in issue for issue in compliance_issues)
     assert any(
-        'Maintenance artifact path literal should use' in issue
-        for issue in maintenance_issues
+        'Compliance artifact path literal should use' in issue for issue in compliance_issues
+    )
+    assert any(
+        'Maintenance artifact path literal should use' in issue for issue in maintenance_issues
     )
 
 
@@ -1063,7 +1064,7 @@ def test_check_tools_env_inline_defaults_reports_jinja_default(tmp_path):
     dbt_dir = tmp_path / 'tools' / 'dbt'
     dbt_dir.mkdir(parents=True, exist_ok=True)
     (dbt_dir / 'dbt_project.yml').write_text(
-        'target-path: "{{ env_var(\'DI_EFFECT_DBT_VAR\', \'../../var/tools/dbt\') }}/target"\n',
+        "target-path: \"{{ env_var('DI_EFFECT_DBT_VAR', '../../var/tools/dbt') }}/target\"\n",
         encoding='utf-8',
     )
 
@@ -1112,12 +1113,17 @@ def test_check_tools_shell_env_defaults_ignores_internal_runtime_aliases(tmp_pat
 def test_check_tools_python_env_defaults_reports_tracked_literal_default(tmp_path):
     env_dir = tmp_path / '.config' / 'env' / 'tools'
     env_dir.mkdir(parents=True, exist_ok=True)
-    (env_dir / '.env.tools.example').write_text('DI_EFFECT_OPENLINEAGE_URL=http://host\n', encoding='utf-8')
+    (env_dir / '.env.tools.example').write_text(
+        'DI_EFFECT_OPENLINEAGE_URL=http://localhost\n', encoding='utf-8'
+    )
 
     script_path = tmp_path / 'tools' / 'lineage' / 'scripts' / 'emit_openlineage.py'
     script_path.parent.mkdir(parents=True, exist_ok=True)
+    openlineage_default = 'http://localhost:5000' + '/api/v1/lineage'
     script_path.write_text(
-        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='http://host:5000/api/v1/lineage')\n",
+        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='{0}')\n".format(
+            openlineage_default
+        ),
         encoding='utf-8',
     )
 
@@ -1169,8 +1175,7 @@ def test_check_lineage_runtime_env_contract_reports_missing_alias(tmp_path):
 
     issues = check_config_layout._check_lineage_runtime_env_contract(tmp_path)  # noqa: SLF001
     assert any(
-        'Lineage runtime env alias missing in tools/lineage/docker-compose.marquez.yml:'
-        in issue
+        'Lineage runtime env alias missing in tools/lineage/docker-compose.marquez.yml:' in issue
         and 'MARQUEZ_ADMIN_PORT' in issue
         and 'tools/lineage/marquez.yml:4' in issue
         for issue in issues
@@ -1324,7 +1329,13 @@ def test_check_tools_env_mcp_template_contract_reports_missing_direct_key(tmp_pa
     )
 
     mcp_dir = (
-        tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'pkgdata' / 'mcp'
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'pkgdata'
+        / 'mcp'
     )
     mcp_dir.mkdir(parents=True, exist_ok=True)
     (mcp_dir / 'mcp.docs.shared.json').write_text(
@@ -1348,7 +1359,7 @@ def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(t
                 'CONTEXT7_API_KEY=__SET_ME__',
                 'GITHUB_PERSONAL_ACCESS_TOKEN=__SET_ME__',
                 'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
-                'REDIS_URL=redis://127.0.0.1:6379/0',
+                'REDIS_URL=redis://localhost:6379/0',
                 'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
                 'SKILLS_DIR=skills',
                 'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
@@ -1364,7 +1375,13 @@ def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(t
     )
 
     mcp_dir = (
-        tmp_path / 'packages' / 'di-effect-tooling' / 'src' / 'di_effect_tooling' / 'pkgdata' / 'mcp'
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'pkgdata'
+        / 'mcp'
     )
     mcp_dir.mkdir(parents=True, exist_ok=True)
     (mcp_dir / 'mcp.contract.json').write_text(
@@ -1501,7 +1518,10 @@ def test_check_compose_published_host_ports_reports_numeric_literal(tmp_path):
 
     issues = check_config_layout._check_compose_published_host_ports(tmp_path)  # noqa: SLF001
     joined = '\n'.join(issues)
-    assert 'Compose published host port must be env-governed via .config/env/tools/.env.tools.example' in joined
+    assert (
+        'Compose published host port must be env-governed via .config/env/tools/.env.tools.example'
+        in joined
+    )
     assert 'tools/bi/docker-compose.metabase.yml:4' in joined
 
 
@@ -1531,7 +1551,7 @@ def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path
     env_path.write_text(
         '\n'.join(
             [
-                'AIRFLOW_API_BASE_URL=http://host:8080',
+                'AIRFLOW_API_BASE_URL=http://localhost:8080',
                 'AIRFLOW_HOST_PORT=8084',
             ]
         )
@@ -1542,8 +1562,9 @@ def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path
     issues = check_config_layout._check_tools_env_endpoint_port_alignment(tmp_path)  # noqa: SLF001
     assert any(
         'Tools env endpoint contract mismatch in .config/env/tools/.env.tools.example: '
-        'AIRFLOW_API_BASE_URL -> host:8080' in issue
-        and 'expected host:8084 from AIRFLOW_HOST_PORT' in issue
+        'AIRFLOW_API_BASE_URL -> localhost:8080'
+        in issue
+        and 'expected localhost:8084 from AIRFLOW_HOST_PORT' in issue
         for issue in issues
     )
 
@@ -1551,17 +1572,19 @@ def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path
 def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_path):
     env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
     env_path.parent.mkdir(parents=True, exist_ok=True)
+    openlineage_url = 'http://localhost:5000' + '/api/v1/lineage'
+    youtrack_mcp_url = 'http://localhost:8081' + '/mcp'
     env_path.write_text(
         '\n'.join(
             [
-                'AIRFLOW_API_BASE_URL=http://host:8084',
+                'AIRFLOW_API_BASE_URL=http://localhost:8084',
                 'AIRFLOW_HOST_PORT=8084',
-                'PREFECT_UI_URL=http://host:4200',
+                'PREFECT_UI_URL=http://localhost:4200',
                 'PREFECT_SERVER_PORT=4200',
                 'MARQUEZ_API_HOST_PORT=5000',
-                'DI_EFFECT_OPENLINEAGE_URL=http://host:5000/api/v1/lineage',
+                f'DI_EFFECT_OPENLINEAGE_URL={openlineage_url}',
                 'DI_EFFECT_YOUTRACK_PORT=8081',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                f'YOUTRACK_MCP_URL={youtrack_mcp_url}',
             ]
         )
         + '\n',
@@ -1582,7 +1605,7 @@ def test_check_tools_env_datahub_kafka_contract_reports_host_port_drift(tmp_path
                 'DATAHUB_KAFKA_BROKER_PORT=9092',
                 'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
                 'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
-                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9092',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9092',
             ]
         )
         + '\n',
@@ -1592,7 +1615,7 @@ def test_check_tools_env_datahub_kafka_contract_reports_host_port_drift(tmp_path
     issues = check_config_layout._check_tools_env_datahub_kafka_contract(tmp_path)  # noqa: SLF001
     assert any(
         'Tools env DataHub Kafka contract mismatch' in issue
-        and 'DATAHUB_KAFKA_ADVERTISED_LISTENERS must advertise host:9093' in issue
+        and 'DATAHUB_KAFKA_ADVERTISED_LISTENERS must advertise localhost:9093' in issue
         for issue in issues
     )
 
@@ -1607,7 +1630,7 @@ def test_check_tools_env_datahub_kafka_contract_reports_collapsed_port_roles(tmp
                 'DATAHUB_KAFKA_BROKER_PORT=9093',
                 'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
                 'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
-                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9093',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9093',
             ]
         )
         + '\n',
@@ -1632,7 +1655,7 @@ def test_check_tools_env_datahub_kafka_contract_accepts_canonical_values(tmp_pat
                 'DATAHUB_KAFKA_BROKER_PORT=9092',
                 'DATAHUB_KAFKA_BROKER_HOST_PORT=9093',
                 'DATAHUB_KAFKA_BOOTSTRAP_SERVER=broker:29092',
-                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://host:9093',
+                'DATAHUB_KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://broker:29092,PLAINTEXT_HOST://localhost:9093',
             ]
         )
         + '\n',
@@ -1650,7 +1673,7 @@ def test_check_integration_env_endpoint_port_alignment_reports_drift(tmp_path):
         '\n'.join(
             [
                 'DI_EFFECT_IT_REDIS_PORT=6380',
-                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
+                'DI_EFFECT_IT_REDIS_URL=redis://localhost:6379/0',
             ]
         )
         + '\n',
@@ -1662,8 +1685,9 @@ def test_check_integration_env_endpoint_port_alignment_reports_drift(tmp_path):
     )
     assert any(
         'Integration env endpoint contract mismatch in .config/env/integration/.env.integration.example: '
-        'DI_EFFECT_IT_REDIS_URL -> host:6379/0' in issue
-        and 'expected host:6380/0 from DI_EFFECT_IT_REDIS_PORT' in issue
+        'DI_EFFECT_IT_REDIS_URL -> localhost:6379/0'
+        in issue
+        and 'expected localhost:6380/0 from DI_EFFECT_IT_REDIS_PORT' in issue
         for issue in issues
     )
 
@@ -1675,17 +1699,17 @@ def test_check_integration_env_endpoint_port_alignment_accepts_canonical_values(
         '\n'.join(
             [
                 'DI_EFFECT_IT_POSTGRES_PORT=5432',
-                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@host:5432/db',
+                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@localhost:5432/db',
                 'DI_EFFECT_IT_MSSQL_PORT=1433',
-                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=host,1433;Database=db;UID=user;PWD=__SET_ME__',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=localhost,1433;Database=db;UID=user;PWD=__SET_ME__',
                 'DI_EFFECT_IT_REDIS_PORT=6379',
-                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
+                'DI_EFFECT_IT_REDIS_URL=redis://localhost:6379/0',
                 'DI_EFFECT_IT_KAFKA_PORT=9092',
-                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=host:9092',
+                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=localhost:9092',
                 'DI_EFFECT_IT_RABBITMQ_PORT=5672',
-                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@host:5672',
+                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@localhost:5672',
                 'DI_EFFECT_IT_DOLPHINDB_PORT=8848',
-                'DI_EFFECT_IT_DOLPHINDB_URL=host:8848',
+                'DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848',
             ]
         )
         + '\n',
@@ -1738,13 +1762,13 @@ def test_check_shared_integration_env_alignment_accepts_documented_network_varia
     integration_env.write_text(
         '\n'.join(
             [
-                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@host:5432/db',
-                'DI_EFFECT_IT_MYSQL_HOST=host',
-                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=host,1433;Database=db;UID=user;PWD=__SET_ME__',
-                'DI_EFFECT_IT_REDIS_URL=redis://host:6379/0',
-                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=host:9092',
-                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@host:5672',
-                'DI_EFFECT_IT_DOLPHINDB_URL=host:8848',
+                'DI_EFFECT_IT_POSTGRES_DSN=postgres://user:password@localhost:5432/db',
+                'DI_EFFECT_IT_MYSQL_HOST=localhost',
+                'DI_EFFECT_IT_MSSQL_DSN=Driver=ODBC Driver 17 for SQL Server;Server=localhost,1433;Database=db;UID=user;PWD=__SET_ME__',
+                'DI_EFFECT_IT_REDIS_URL=redis://localhost:6379/0',
+                'DI_EFFECT_IT_KAFKA_BOOTSTRAP=localhost:9092',
+                'DI_EFFECT_IT_RABBITMQ_URL=amqp://user:password@localhost:5672',
+                'DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848',
                 'DI_EFFECT_IT_MYSQL_PORT=3306',
             ]
         )

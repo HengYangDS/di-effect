@@ -5,25 +5,25 @@ description: Explore requirements, constraints, and change boundaries inside an 
 
 # OpenSpec Explore
 
-Use explore mode to understand the problem and the existing OpenSpec context before moving
-to propose or apply.
+Use explore mode to understand the problem and the existing OpenSpec context before moving to propose or apply.
 
 ## Workflow
 
 1. Inspect the current OpenSpec surface with `openspec list --json`.
-1. If a relevant change already exists, read its proposal, specs, design, and tasks before
-   reasoning about next steps.
-1. Explore the codebase, current live specs, and integration points as needed.
-1. Surface trade-offs, risks, and missing information.
+1. If a relevant change already exists, read its proposal, specs, design, and tasks before reasoning about next steps.
+1. Inspect current-truth capability specs under `openspec/specs/` when ownership or scope is unclear.
+1. Surface trade-offs, risks, overlaps, and missing information.
 1. When a stable conclusion emerges, recommend one of:
    - start a new change through `openspec-propose`,
    - update an existing artifact,
    - continue implementation through `openspec-apply-change`,
    - or keep exploring.
 
+---
+
 ## Guardrails
 
 - Do not implement application code while in explore mode.
-- You may propose artifact updates or capture clarified requirements, but keep the mode
-  focused on understanding rather than execution.
+- You may refine or create OpenSpec artifacts if the user explicitly wants the thinking captured.
 - Prefer concrete evidence from the repo over abstract theorizing.
+- Keep capability decisions anchored on one primary invariant and one live owner.

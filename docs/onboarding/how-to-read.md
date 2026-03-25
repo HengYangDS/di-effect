@@ -6,8 +6,6 @@
 
 Navigate and read SSOT documentation efficiently based on your role, time, and goals.
 
----
-
 ## 🎯 By Time Available
 
 ### 5 Minutes

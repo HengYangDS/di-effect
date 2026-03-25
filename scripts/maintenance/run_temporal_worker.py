@@ -7,6 +7,7 @@
 import asyncio
 import contextlib
 import json
+import os
 import subprocess
 from datetime import datetime
 from datetime import timedelta
@@ -29,6 +30,7 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.root import repo_root
 
 try:  # pragma: no cover - import availability is runtime-dependent
@@ -55,14 +57,97 @@ def _load_temporal_worker_logic_module():
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 temporal_worker_logic = _load_temporal_worker_logic_module()
+_TEMPORAL_WORKER_ADDRESS_ENV = 'TEMPORAL_WORKER_ADDRESS'
+_TEMPORAL_NAMESPACE_ENV = 'TEMPORAL_NAMESPACE'
+_TEMPORAL_TASK_QUEUE_ENV = 'TEMPORAL_TASK_QUEUE'
+_TEMPORAL_ACTIVITY_TIMEOUT_SECONDS_ENV = 'TEMPORAL_ACTIVITY_TIMEOUT_SECONDS'
+_TEMPORAL_WORKER_HEARTBEAT_PATH_ENV = 'TEMPORAL_WORKER_HEARTBEAT_PATH'
+_TEMPORAL_WORKER_HEARTBEAT_SECONDS_ENV = 'TEMPORAL_WORKER_HEARTBEAT_SECONDS'
+_DEFAULT_WORKER_ADDRESS = 'temporal:7233'
+_DEFAULT_WORKER_NAMESPACE = 'di-effect'
+_DEFAULT_WORKER_TASK_QUEUE = 'di-effect-command'
+_DEFAULT_ACTIVITY_TIMEOUT_SECONDS = 3600
+_DEFAULT_EXECUTION_RESULT_CHAR_LIMIT = 3000
+_DEFAULT_HEARTBEAT_SECONDS = 15
+
+
+def _optional_text(value: object) -> Optional[str]:
+    """Normalize one text value to ``None`` when blank."""
+    text = str(value or '').strip()
+    return text or None
+
+
+def _load_repo_env_defaults() -> Dict[str, str]:
+    """Load tracked repo env defaults for worker runtime fallbacks."""
+    try:
+        loaded = load_repo_env_values(repo_root())
+    except Exception:
+        return {}
+    return {str(key): str(value) for key, value in loaded.items()}
+
+
+_REPO_ENV_DEFAULTS = _load_repo_env_defaults()
+
+
+def _resolve_string_default(
+    env_key: str,
+    fallback: str,
+    *,
+    repo_env: Optional[Dict[str, str]] = None,
+) -> str:
+    """Resolve one string default from process env, repo env, or fallback."""
+    env_value = _optional_text(os.environ.get(env_key))
+    if env_value:
+        return env_value
+    active_repo_env = _REPO_ENV_DEFAULTS if repo_env is None else repo_env
+    repo_value = _optional_text(active_repo_env.get(env_key))
+    if repo_value:
+        return repo_value
+    return fallback
+
+
+def _resolve_int_default(
+    env_key: str,
+    fallback: int,
+    *,
+    minimum: int,
+    repo_env: Optional[Dict[str, str]] = None,
+) -> int:
+    """Resolve one integer default from process env, repo env, or fallback."""
+    raw = _optional_text(os.environ.get(env_key))
+    if raw is None:
+        active_repo_env = _REPO_ENV_DEFAULTS if repo_env is None else repo_env
+        raw = _optional_text(active_repo_env.get(env_key))
+    if raw is None:
+        return int(fallback)
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return int(fallback)
+    if value < int(minimum):
+        return int(fallback)
+    return value
+
+
 _DEFAULTS = SimpleNamespace(
-    address='temporal:7233',
-    namespace='di-effect',
-    task_queue='di-effect-command',
-    activity_timeout_seconds=3600,
-    execution_result_char_limit=3000,
-    heartbeat_path=AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON,
-    heartbeat_seconds=15,
+    address=_resolve_string_default(_TEMPORAL_WORKER_ADDRESS_ENV, _DEFAULT_WORKER_ADDRESS),
+    namespace=_resolve_string_default(_TEMPORAL_NAMESPACE_ENV, _DEFAULT_WORKER_NAMESPACE),
+    task_queue=_resolve_string_default(_TEMPORAL_TASK_QUEUE_ENV, _DEFAULT_WORKER_TASK_QUEUE),
+    activity_timeout_seconds=_resolve_int_default(
+        _TEMPORAL_ACTIVITY_TIMEOUT_SECONDS_ENV,
+        _DEFAULT_ACTIVITY_TIMEOUT_SECONDS,
+        minimum=30,
+    ),
+    execution_result_char_limit=_DEFAULT_EXECUTION_RESULT_CHAR_LIMIT,
+    heartbeat_path=_resolve_string_default(
+        _TEMPORAL_WORKER_HEARTBEAT_PATH_ENV,
+        AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON,
+    ),
+    heartbeat_seconds=_resolve_int_default(
+        _TEMPORAL_WORKER_HEARTBEAT_SECONDS_ENV,
+        _DEFAULT_HEARTBEAT_SECONDS,
+        minimum=5,
+    ),
 )
 _WORKER_RUNTIME: Dict[str, Any] = {
     'work_root': Path('.'),

@@ -5,34 +5,16 @@
 
 Five-layer architecture, DSL design, concurrency model, core components, data flow, and module dependencies.
 
----
+## Prerequisites
 
-## 01 This Document Covers
-
-- Section 1. Architecture overview
-
-- Section 2. Five-layer architecture
-
-- Section 3. Concurrency model
-
-- Section 4. Core components
-
-- Section 5. Data flow
-
----
-
-## 01 Prerequisites
-
-- Read [Quick Start Guide](framework-overview.md#00-quick-start) and
-  [Examples and FAQ](framework-overview.md#00-examples-and-faq)
-
+- Read [Quick Start Guide](framework-overview.md#quick-start) and
+  [Examples and FAQ](framework-overview.md#examples-and-faq)
 - Understand basic Monad and DI concepts
-
 - **Version**: 6.1 Final (ADR-aligned)
 
 ---
 
-## 01 Document Notes
+## Document Notes
 
 This document defines the complete DI + Effect framework architecture based on all ADR decisions.
 
@@ -51,57 +33,21 @@ This document defines the complete DI + Effect framework architecture based on a
 
 This entry point keeps stable anchors and links to focused section files under the same-named section folder.
 
-- [01 Architecture Overview](architecture-layers/01_architecture-overview.md)
-- [01 Five-Layer Architecture - User View, Three Segments](architecture-layers/02_five-layer-architecture.md)
-- [01 Concurrency Model](architecture-layers/03_concurrency-model.md)
-- [01 Core Components](architecture-layers/04_core-components.md)
-- [01 Data Flow and Architecture Layers DSL](architecture-layers/05_data-flow-and-dsl.md)
-- [01 Module Dependencies and Extensions](architecture-layers/06_module-dependencies-and-extensions.md)
+- [Architecture Overview](architecture-layers/architecture-overview.md)
+- [Five-Layer Architecture](architecture-layers/five-layer-architecture.md)
+- [Concurrency Model](architecture-layers/concurrency-model.md)
+- [Core Components](architecture-layers/core-components.md)
+- [Data Flow and DSL](architecture-layers/data-flow-and-dsl.md)
+- [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md)
 
----
+```{toctree}
+:hidden:
+:maxdepth: 1
 
-## 01 Architecture Overview
-
-Complete section: [01 Architecture Overview](architecture-layers/01_architecture-overview.md).
-
----
-
-## 01 Five-Layer Architecture - User View, Three Segments
-
-Complete section: [01 Five-Layer Architecture - User View, Three Segments](architecture-layers/02_five-layer-architecture.md).
-
----
-
-## 01 Concurrency Model
-
-Complete section: [01 Concurrency Model](architecture-layers/03_concurrency-model.md).
-
----
-
-## 01 Core Components
-
-Complete section: [01 Core Components](architecture-layers/04_core-components.md).
-
----
-
-## 01 Data Flow and Architecture Layers DSL
-
-Complete section: [01 Data Flow and Architecture Layers DSL](architecture-layers/05_data-flow-and-dsl.md).
-
----
-
-## 01 Module Dependencies and Extensions
-
-Complete section: [01 Module Dependencies and Extensions](architecture-layers/06_module-dependencies-and-extensions.md).
-
----
-
-## 01 Data Flow
-
-Complete section: [01 Data Flow and Architecture Layers DSL](architecture-layers/05_data-flow-and-dsl.md#01-data-flow).
-
----
-
-## 01 Architecture Layers and DSL
-
-Complete section: [01 Data Flow and Architecture Layers DSL](architecture-layers/05_data-flow-and-dsl.md#01-architecture-layers-and-dsl).
+architecture-layers/architecture-overview
+architecture-layers/five-layer-architecture
+architecture-layers/concurrency-model
+architecture-layers/core-components
+architecture-layers/data-flow-and-dsl
+architecture-layers/module-dependencies-and-extensions
+```

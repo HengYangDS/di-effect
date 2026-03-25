@@ -1,4 +1,5 @@
 """Test stale document report generator.
+
 Responsibility: Verify generate_stale_report detects overdue documents.
 Usage: Run under pytest as part of DocOS unit validation.
 Boundary: Uses temporary files only; no git calls (mocked); no repo writes.

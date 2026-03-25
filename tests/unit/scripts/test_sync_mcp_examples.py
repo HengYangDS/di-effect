@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
 from scripts.sync import sync_mcp_examples
 
 # ============================================================================
@@ -74,6 +75,10 @@ def test_discover_example_source_files(tmp_path: Path):
     )
     discovered = sync_mcp_examples._discover_example_source_files(tmp_path)  # noqa: SLF001
     assert tuple(discovered) == ('mcp.json', 'mcp.shared.json')
+
+
+def test_placeholder_sample_values_reuse_template_contract_ssot():
+    assert sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES == MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
 
 
 def test_replace_placeholders_recursively():

@@ -356,7 +356,7 @@ def test_typeguards_more_branches():
     assert tg_numbers.has_fractional_part(1.5) is True
 
 
-def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
+def test_stdlib_isoparse_fallback_and_normalize():
     assert converters_module._normalize_iso('2024-01-01T00:00:00Z') == '2024-01-01T00:00:00+00:00'
 
     with pytest.raises(ValueError):
@@ -364,17 +364,8 @@ def test_stdlib_isoparse_fallback_and_normalize(monkeypatch):
 
     with pytest.raises(ValueError):
         converters_module._stdlib_isoparse('bad-value')
-
-    original_datetime = converters_module.datetime.datetime
-
-    class FallbackDateTime:
-        @staticmethod
-        def strptime(value, fmt):
-            return original_datetime.strptime(value, fmt)
-
-    monkeypatch.setattr(converters_module.datetime, 'datetime', FallbackDateTime)
     parsed = converters_module._stdlib_isoparse('2024-01-01T00:00:00Z')
-    assert isinstance(parsed, original_datetime)
+    assert isinstance(parsed, datetime.datetime)
     assert parsed.tzinfo is not None
 
 

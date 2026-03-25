@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Productize handoff recoverability as a generated artifact plus policy gate.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
   - docs/local-first-decoupling-blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md

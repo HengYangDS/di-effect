@@ -7,8 +7,6 @@
 - **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
----
-
 ## Document Navigation
 
 - **Previous**: [Optimization & Error Handling](optimization-error.md)

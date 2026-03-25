@@ -62,7 +62,7 @@ def test_app_no_args_shows_help():
 
 
 def test_init_command():
-    """init command delegates to run_init."""
+    """Init command delegates to run_init."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_init', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['init'])
@@ -71,7 +71,7 @@ def test_init_command():
 
 
 def test_doctor_command():
-    """doctor command delegates to run_doctor."""
+    """Doctor command delegates to run_doctor."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_doctor', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['doctor'])
@@ -80,7 +80,7 @@ def test_doctor_command():
 
 
 def test_status_command():
-    """status command delegates to run_status."""
+    """Status command delegates to run_status."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_status', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['status'])
@@ -89,7 +89,7 @@ def test_status_command():
 
 
 def test_sync_command():
-    """sync command delegates to run_sync."""
+    """Sync command delegates to run_sync."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_sync', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['sync'])
@@ -98,7 +98,7 @@ def test_sync_command():
 
 
 def test_pulse_command():
-    """pulse command delegates to run_pulse."""
+    """Pulse command delegates to run_pulse."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_pulse', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['pulse'])
@@ -107,7 +107,7 @@ def test_pulse_command():
 
 
 def test_move_command():
-    """move command delegates to run_move."""
+    """Move command delegates to run_move."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_move', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['move', 'task-1', 'done'])
@@ -116,7 +116,7 @@ def test_move_command():
 
 
 def test_claim_command():
-    """claim command delegates to run_claim."""
+    """Claim command delegates to run_claim."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_claim', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['claim', 'task-1'])
@@ -125,7 +125,7 @@ def test_claim_command():
 
 
 def test_release_command():
-    """release command delegates to run_release."""
+    """Release command delegates to run_release."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_release', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['release', 'task-1'])
@@ -134,7 +134,7 @@ def test_release_command():
 
 
 def test_note_command():
-    """note command delegates to run_note."""
+    """Note command delegates to run_note."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_note', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['note', 'hello'])
@@ -143,7 +143,7 @@ def test_note_command():
 
 
 def test_touch_command():
-    """touch command delegates to run_touch."""
+    """Touch command delegates to run_touch."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_touch', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['touch', 'task-1'])
@@ -152,7 +152,7 @@ def test_touch_command():
 
 
 def test_files_command():
-    """files command delegates to run_files."""
+    """Files command delegates to run_files."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_files', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['files'])
@@ -161,7 +161,7 @@ def test_files_command():
 
 
 def test_focus_command():
-    """focus command delegates to run_focus."""
+    """Focus command delegates to run_focus."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_focus', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['focus'])
@@ -170,7 +170,7 @@ def test_focus_command():
 
 
 def test_commit_command():
-    """commit command delegates to run_commit."""
+    """Commit command delegates to run_commit."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_commit', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['commit', '--dry-run'])
@@ -179,7 +179,7 @@ def test_commit_command():
 
 
 def test_watch_command():
-    """watch command delegates to run_watch."""
+    """Watch command delegates to run_watch."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_watch', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['watch', '--max-cycles', '0'])
@@ -188,7 +188,7 @@ def test_watch_command():
 
 
 def test_autopilot_command():
-    """autopilot command delegates to run_autopilot."""
+    """Autopilot command delegates to run_autopilot."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_autopilot', return_value=0) as mock:
         result = runner.invoke(cli_mod.app, ['autopilot', '--max-cycles', '0'])
@@ -197,7 +197,7 @@ def test_autopilot_command():
 
 
 def test_task_add_command():
-    """task add command delegates to run_task_add."""
+    """Task add command delegates to run_task_add."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_task_add', return_value=0) as mock:
         result = runner.invoke(
@@ -209,7 +209,7 @@ def test_task_add_command():
 
 
 def test_task_update_command():
-    """task update --help shows usage."""
+    """Task update --help shows usage."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     result = runner.invoke(cli_mod.app, ['task', 'update', '--help'])
     assert result.exit_code == 0
@@ -217,7 +217,7 @@ def test_task_update_command():
 
 
 def test_main_function():
-    """main() calls _ensure_task_app_attached and run_app."""
+    """Main() calls _ensure_task_app_attached and run_app."""
     with patch.object(cli_mod, 'run_app', return_value=0) as mock:
         code = cli_mod.main()
         assert mock.called
@@ -225,7 +225,7 @@ def test_main_function():
 
 
 def test_callback_with_agent_option():
-    """callback --agent sets ctx.obj.agent."""
+    """Callback --agent sets ctx.obj.agent."""
     cli_mod._ensure_task_app_attached()  # noqa: SLF001
     with patch.object(cli_mod, 'run_status', return_value=0):
         result = runner.invoke(cli_mod.app, ['--agent', 'bot-1', 'status'])

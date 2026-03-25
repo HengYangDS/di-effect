@@ -8,8 +8,6 @@
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define the final, implementation-ready route to canonicalize repository information architecture for

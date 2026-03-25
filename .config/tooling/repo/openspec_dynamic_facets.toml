@@ -1,0 +1,37 @@
+[meta]
+version = 1
+status = "active"
+updated = "2026-03-25"
+
+[axes.lifecycle]
+description = "Where the change pressure manifests in the OpenSpec lifecycle."
+values = [
+  "authoring",
+  "activation",
+  "implementation",
+  "validation",
+  "archive",
+  "runtime",
+]
+
+[axes.surface]
+description = "Which semantic surface carries the change pressure."
+values = [
+  "cli",
+  "mcp",
+  "skills",
+  "docs",
+  "schema",
+]
+
+[axes.execution]
+description = "Where the relevant execution or packaging runs."
+values = ["host", "container"]
+
+[axes.consumer]
+description = "Who primarily consumes the affected behavior."
+values = ["human", "agent", "hybrid"]
+
+[axes.authority]
+description = "Which layer is authoritative for the behavior."
+values = ["official", "repo-local", "derived"]

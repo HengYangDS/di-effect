@@ -462,7 +462,7 @@ production_patterns.ipynb)
 ## 🔗 Quick Links
 
 - **Glossary**: [examples/README.md](README.md#-glossary-quantitative-finance-terms)
-- **Quick Reference**: [REFERENCE.md](REFERENCE.md)
+- **Quick Reference**: [reference.md](reference.md)
 - **Troubleshooting**: [notebooks/README.md](notebooks/README.md#-troubleshooting)
 - **Performance Tips**: [examples/README.md](README.md#-performance-tips)
 
@@ -494,7 +494,7 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 
 ## 🆘 Need Help?
 
-1. **Can't find right example**: Use this index or [REFERENCE.md](REFERENCE.md)
+1. **Can't find right example**: Use this index or [reference.md](reference.md)
 1. **Example fails to run**: Check
    [notebooks/README.md troubleshooting](notebooks/README.md#-troubleshooting)
 1. **Concept unclear**: Read docstrings in the file (all examples have detailed docs)

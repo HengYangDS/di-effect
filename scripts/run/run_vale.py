@@ -5,7 +5,6 @@
 # ============================================================================
 
 import json
-import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -33,7 +32,8 @@ from di_effect_tooling.lint.gate_policy import VALE_DOC_EXTENSIONS
 from di_effect_tooling.lint.gate_policy import VALE_EXCLUDE_PREFIXES
 from di_effect_tooling.lint.gate_policy import VALE_INCLUDE_SSOT_DEFAULT
 from di_effect_tooling.lint.paths import VALE_CONFIG
-from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.lint.vale_runtime import VALE_BIN_ENV
+from di_effect_tooling.lint.vale_runtime import resolve_vale_bin
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -135,9 +135,12 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         script_path=Path(__file__),
     )
     root = repo_root()
-    vale_bin = _resolve_vale_bin()
+    vale_bin = resolve_vale_bin()
     if vale_bin is None:
-        emit_line('Vale CLI not found. Install via winget/brew or set DI_EFFECT_VALE_BIN.')
+        emit_line(
+            f'Vale CLI not found. Install via your package manager or release archive, '
+            f'or set {VALE_BIN_ENV}.'
+        )
         return 1
 
     config_path = _normalize_path(Path(args.config), root)
@@ -189,29 +192,6 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         message = item.get('message') or ''
         emit_line(f'- {item.get("path")}:{line} {check}: {message}')
     return 1
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _resolve_vale_bin() -> Optional[Path]:
-    """Resolve the Vale executable path."""
-    env_override = os.getenv('DI_EFFECT_VALE_BIN')
-    if env_override:
-        path = Path(env_override).expanduser()
-        if path.exists():
-            return path
-    which_path = find_executable('vale')
-    if which_path:
-        return Path(which_path)
-    local_app = os.getenv('LOCALAPPDATA')
-    if local_app:
-        winget_link = Path(local_app) / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
-        if winget_link.exists():
-            return winget_link
-    return None
 
 
 def _normalize_path(path: Path, root: Path) -> Path:

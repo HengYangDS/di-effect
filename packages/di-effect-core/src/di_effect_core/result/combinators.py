@@ -10,6 +10,7 @@ Boundary: No IO or effect execution.
 # ============================================================================
 
 from typing import Callable
+from typing import Mapping
 from typing import Tuple
 from typing import TypeVar
 from typing import cast
@@ -102,15 +103,32 @@ def apply(
     """
     if isinstance(func_result, Failure):
         return cast(Result[E, U], func_result)
+    func_success = cast(Success[E, Callable[[T], U]], func_result)
     if isinstance(value_result, Failure):
-        tracing = _merge(func_result.tracing_context, value_result.tracing_context)
-        audit = _merge(func_result.audit_metadata, value_result.audit_metadata)
-        return Failure(value_result.error, tracing_context=tracing, audit_metadata=audit)
-    tracing, audit = _merge_meta(func_result, value_result)
-    return Success(
-        func_result.value(value_result.value),
-        tracing_context=tracing,
-        audit_metadata=audit,
+        tracing, audit = _merge_meta(
+            func_success.tracing_context,
+            func_success.audit_metadata,
+            value_result.tracing_context,
+            value_result.audit_metadata,
+        )
+        return cast(
+            Result[E, U],
+            Result.failure(value_result.error, tracing=tracing, audit=audit),
+        )
+    value_success = cast(Success[E, T], value_result)
+    tracing, audit = _merge_meta(
+        func_success.tracing_context,
+        func_success.audit_metadata,
+        value_success.tracing_context,
+        value_success.audit_metadata,
+    )
+    return cast(
+        Result[E, U],
+        Result.success(
+            func_success.value(value_success.value),
+            tracing=tracing,
+            audit=audit,
+        ),
     )
 
 
@@ -129,12 +147,33 @@ def zip(left: Result[E, T], right: Result[E, U]) -> Result[E, Tuple[T, U]]:  # n
     """
     if isinstance(left, Failure):
         return cast(Result[E, Tuple[T, U]], left)
+    left_success = cast(Success[E, T], left)
     if isinstance(right, Failure):
-        tracing = _merge(left.tracing_context, right.tracing_context)
-        audit = _merge(left.audit_metadata, right.audit_metadata)
-        return Failure(right.error, tracing_context=tracing, audit_metadata=audit)
-    tracing, audit = _merge_meta(left, right)
-    return Success((left.value, right.value), tracing_context=tracing, audit_metadata=audit)
+        tracing, audit = _merge_meta(
+            left_success.tracing_context,
+            left_success.audit_metadata,
+            right.tracing_context,
+            right.audit_metadata,
+        )
+        return cast(
+            Result[E, Tuple[T, U]],
+            Result.failure(right.error, tracing=tracing, audit=audit),
+        )
+    right_success = cast(Success[E, U], right)
+    tracing, audit = _merge_meta(
+        left_success.tracing_context,
+        left_success.audit_metadata,
+        right_success.tracing_context,
+        right_success.audit_metadata,
+    )
+    return cast(
+        Result[E, Tuple[T, U]],
+        Result.success(
+            (left_success.value, right_success.value),
+            tracing=tracing,
+            audit=audit,
+        ),
+    )
 
 
 def zip_with(
@@ -155,10 +194,15 @@ def zip_with(
     zipped = zip(left, right)
     if isinstance(zipped, Failure):
         return cast(Result[E, V], zipped)
-    return Success(
-        f(*zipped.value),
-        tracing_context=zipped.tracing_context,
-        audit_metadata=zipped.audit_metadata,
+    zipped_success = cast(Success[E, Tuple[T, U]], zipped)
+    left_value, right_value = zipped_success.value
+    return cast(
+        Result[E, V],
+        Result.success(
+            f(left_value, right_value),
+            tracing=_as_metadata(zipped_success.tracing_context),
+            audit=_as_metadata(zipped_success.audit_metadata),
+        ),
     )
 
 
@@ -175,15 +219,22 @@ def swap(result: Result[E, F]) -> Result[F, E]:
         Preserves tracing and audit metadata.
     """
     if isinstance(result, Success):
-        return Failure(
-            result.value,
-            tracing_context=result.tracing_context,
-            audit_metadata=result.audit_metadata,
+        return cast(
+            Result[F, E],
+            Result.failure(
+                result.value,
+                tracing=_as_metadata(result.tracing_context),
+                audit=_as_metadata(result.audit_metadata),
+            ),
         )
-    return Success(
-        result.error,
-        tracing_context=result.tracing_context,
-        audit_metadata=result.audit_metadata,
+    failure = cast(Failure[E, F], result)
+    return cast(
+        Result[F, E],
+        Result.success(
+            failure.error,
+            tracing=_as_metadata(failure.tracing_context),
+            audit=_as_metadata(failure.audit_metadata),
+        ),
     )
 
 
@@ -204,12 +255,16 @@ def ensure(
     """
     if isinstance(result, Failure):
         return cast(Result[F, T], result)
-    if predicate(result.value):
-        return cast(Result[F, T], result)
-    return Failure(
-        error_factory(result.value),
-        tracing_context=result.tracing_context,
-        audit_metadata=result.audit_metadata,
+    success = cast(Success[E, T], result)
+    if predicate(success.value):
+        return cast(Result[F, T], success)
+    return cast(
+        Result[F, T],
+        Result.failure(
+            error_factory(success.value),
+            tracing=_as_metadata(success.tracing_context),
+            audit=_as_metadata(success.audit_metadata),
+        ),
     )
 
 
@@ -224,10 +279,34 @@ def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, objec
 
 
 def _merge_meta(
-    left: Result[E, T],
-    right: Result[E, U],
-) -> Tuple[PMap[str, object], PMap[str, object]]:
-    """Merge meta."""
-    tracing = _merge(left.tracing_context, right.tracing_context)
-    audit = _merge(left.audit_metadata, right.audit_metadata)
+    left_tracing: PMap[str, object],
+    left_audit: PMap[str, object],
+    right_tracing: PMap[str, object],
+    right_audit: PMap[str, object],
+) -> Tuple[Mapping[str, object], Mapping[str, object]]:
+    """Merge tracing and audit metadata maps.
+
+    Args:
+        left_tracing (PMap[str, object]): Left tracing metadata.
+        left_audit (PMap[str, object]): Left audit metadata.
+        right_tracing (PMap[str, object]): Right tracing metadata.
+        right_audit (PMap[str, object]): Right audit metadata.
+
+    Returns:
+        Tuple[Mapping[str, object], Mapping[str, object]]: Merged tracing and audit metadata.
+    """
+    tracing = _as_metadata(_merge(left_tracing, right_tracing))
+    audit = _as_metadata(_merge(left_audit, right_audit))
     return tracing, audit
+
+
+def _as_metadata(value: PMap[str, object]) -> Mapping[str, object]:
+    """Cast a persistent metadata map to the Result factory input type.
+
+    Args:
+        value (PMap[str, object]): Persistent metadata map.
+
+    Returns:
+        Mapping[str, object]: Metadata mapping accepted by Result factories.
+    """
+    return cast(Mapping[str, object], value)

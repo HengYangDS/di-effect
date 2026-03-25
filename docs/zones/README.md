@@ -13,7 +13,7 @@ managed by DocOS. Each zone represents a distinct knowledge area in the reposito
 | Zone           | Root Path          | Description                                                       |
 | -------------- | ------------------ | ----------------------------------------------------------------- |
 | **SSOT**       | `docs/`            | Normative design documentation — architecture, guides, ADRs, DECs |
-| **Research**   | `docs/research/`   | Exploratory investigation — platform R&D, vendor evaluations      |
+| **Research**   | `docs/studies/`   | Exploratory investigation — platform R&D, vendor evaluations      |
 | **Operations** | `docs/operations/` | Deployment checklists, CI contracts, blueprints, registry         |
 | **Rules**      | `rules/`           | Agent protocols, development guidelines, lint policies            |
 | **Skills**     | `skills/`          | Reusable agent skill definitions and OpenAI tool manifests        |

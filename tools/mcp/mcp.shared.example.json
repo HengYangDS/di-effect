@@ -74,7 +74,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "mcp-server-everything@0.0.1-security"
+        "@modelcontextprotocol/server-everything@2026.1.26"
       ],
       "_meta": {
         "description": "Everything search integration (Windows).",

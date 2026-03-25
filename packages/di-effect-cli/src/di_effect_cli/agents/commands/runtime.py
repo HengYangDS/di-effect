@@ -1,4 +1,4 @@
-"""control-plane runtime commands.
+"""Control-plane runtime commands.
 
 Responsibility: Run control-plane watch, pulse, and autopilot loops.
 Usage: Call runtime handlers from CLI wiring.

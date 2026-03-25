@@ -7,8 +7,6 @@
 - **Reference map**: [Guides - Reference](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 Define executable autonomy foundation rollout lanes so human + agent collaboration can run as a

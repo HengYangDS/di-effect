@@ -9,7 +9,9 @@ import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -23,6 +25,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.python.policy import get_python_default
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.packages import iter_package_dirs
+from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -40,6 +44,22 @@ _DEFAULTS = SimpleNamespace(
     ruff_path=None,
     mypy_path=None,
     run_on_save=False,
+)
+
+_ROOT_SOURCE_DIRS = ('scripts', 'examples', 'tools')
+_ROOT_TEST_SOURCE_DIRS = ('tests',)
+_ROOT_EXCLUDE_DIRS = (
+    '.build',
+    '.mypy_cache',
+    '.pytest_cache',
+    '.ruff_cache',
+    '.tox',
+    '.venv',
+    'build',
+    'dist',
+    'docs/_build',
+    'var',
+    'venv',
 )
 
 # ============================================================================
@@ -157,6 +177,12 @@ def _serialize(tree: ET.ElementTree) -> str:
     return text
 
 
+def _parse_xml(path: Path, template_path: Optional[Path] = None) -> ET.ElementTree:
+    """Parse XML, preferring the tracked template when available."""
+    source_path = template_path if template_path is not None and template_path.exists() else path
+    return ET.parse(source_path)
+
+
 def _find_component(root: ET.Element, name: str, create: bool = False) -> Optional[ET.Element]:
     """Find component."""
     for component in root.findall('component'):
@@ -201,10 +227,149 @@ def _sync_misc(path: Path, sdk_name: Optional[str]) -> str:
     return _serialize(tree)
 
 
-def _sync_iml(path: Path, sdk_name: Optional[str]) -> str:
+def _project_tree() -> ET.ElementTree:
+    """Return a new IntelliJ project XML tree."""
+    root = ET.Element('project')
+    root.set('version', '4')
+    return ET.ElementTree(root)
+
+
+def _repo_relative(path: Path, root: Path) -> str:
+    """Return one repo-relative POSIX path."""
+    return path.relative_to(root).as_posix()
+
+
+def _module_url(relative_path: str) -> str:
+    """Return one module-relative file URL."""
+    normalized = str(relative_path or '').strip().replace('\\', '/').strip('/')
+    if not normalized:
+        return 'file://$MODULE_DIR$'
+    return 'file://$MODULE_DIR$/{0}'.format(normalized)
+
+
+def _project_relative_url(relative_path: str) -> str:
+    """Return one project-relative file URL."""
+    normalized = str(relative_path or '').strip().replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    normalized = normalized.strip('/')
+    if not normalized:
+        return 'file://$PROJECT_DIR$'
+    return 'file://$PROJECT_DIR$/{0}'.format(normalized)
+
+
+def _project_relative_path(relative_path: str) -> str:
+    """Return one project-relative path token."""
+    normalized = str(relative_path or '').strip().replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized.strip('/')
+
+
+def _append_unique(entries: List[Tuple[str, bool]], relative_path: str, is_test: bool) -> None:
+    """Append one source folder spec when it is not already present."""
+    candidate = (relative_path, is_test)
+    if candidate not in entries:
+        entries.append(candidate)
+
+
+def _append_unique_path(entries: List[str], relative_path: str) -> None:
+    """Append one path when it is not already present."""
+    if relative_path not in entries:
+        entries.append(relative_path)
+
+
+def _source_folder_specs(root: Path) -> List[Tuple[str, bool]]:
+    """Return canonical source folder specs for the repo."""
+    specs: List[Tuple[str, bool]] = []
+    for path in package_src_paths(root):
+        _append_unique(specs, _repo_relative(path, root), False)
+    for relative_path in _ROOT_SOURCE_DIRS:
+        _append_unique(specs, relative_path, False)
+    for relative_path in _ROOT_TEST_SOURCE_DIRS:
+        _append_unique(specs, relative_path, True)
+    return specs
+
+
+def _exclude_folder_specs(root: Path) -> List[str]:
+    """Return canonical exclude folder specs for the repo."""
+    specs: List[str] = []
+    for relative_path in _ROOT_EXCLUDE_DIRS:
+        _append_unique_path(specs, Path(relative_path).as_posix())
+    for package_dir in iter_package_dirs(root):
+        _append_unique_path(specs, _repo_relative(package_dir / 'dist', root))
+    return specs
+
+
+def _sync_iml_content(root: ET.Element, repo_path: Path) -> None:
+    """Rewrite source and exclude roots for the project module."""
+    component = root.find(".//component[@name='NewModuleRootManager']")
+    if component is None:
+        return
+    content = component.find('content')
+    if content is None:
+        content = ET.SubElement(component, 'content')
+    content.set('url', _module_url(''))
+    for child in list(content):
+        if child.tag in ('sourceFolder', 'excludeFolder'):
+            content.remove(child)
+    for relative_path, is_test in _source_folder_specs(repo_path):
+        source_folder = ET.SubElement(content, 'sourceFolder')
+        source_folder.set('url', _module_url(relative_path))
+        source_folder.set('isTestSource', 'true' if is_test else 'false')
+    for relative_path in _exclude_folder_specs(repo_path):
+        exclude_folder = ET.SubElement(content, 'excludeFolder')
+        exclude_folder.set('url', _module_url(relative_path))
+
+
+def _resolve_iml_path(idea_dir: Path) -> Path:
+    """Return the module file path for one IDE directory.
+
+    Local PyCharm projects commonly store the module under a project-specific
+    filename like ``di-effect.iml`` while the tracked template uses
+    ``project.iml``. Prefer the template name when present, then fall back to
+    ``modules.xml`` or the single ``*.iml`` file in the directory.
+    """
+    default = idea_dir / 'project.iml'
+    if default.exists():
+        return default
+
+    modules_path = idea_dir / 'modules.xml'
+    if modules_path.exists():
+        try:
+            tree = ET.parse(modules_path)
+        except ET.ParseError:
+            tree = None
+        if tree is not None:
+            root = tree.getroot()
+            for module in root.findall('.//module'):
+                for attribute in ('filepath', 'fileurl'):
+                    raw_value = str(module.get(attribute, '') or '').strip()
+                    if not raw_value:
+                        continue
+                    normalized = raw_value.replace('file://', '')
+                    candidate_name = Path(normalized).name
+                    if candidate_name:
+                        return idea_dir / candidate_name
+
+    matches = sorted(idea_dir.glob('*.iml'))
+    if len(matches) == 1:
+        return matches[0]
+    return default
+
+
+def _sync_iml(
+    path: Path,
+    sdk_name: Optional[str],
+    *,
+    repo_path: Optional[Path] = None,
+    template_path: Optional[Path] = None,
+) -> str:
     """Return sync iml."""
-    tree = ET.parse(path)
+    source_path = template_path if template_path is not None and template_path.exists() else path
+    tree = ET.parse(source_path)
     root = tree.getroot()
+    _sync_iml_content(root, repo_path or repo_root())
     if sdk_name:
         for entry in root.findall('.//orderEntry'):
             if entry.get('type') == 'jdk':
@@ -218,9 +383,11 @@ def _sync_ruff(
     ruff_mode: str,
     ruff_path: Optional[str],
     run_on_save: bool,
+    *,
+    template_path: Optional[Path] = None,
 ) -> str:
     """Return sync ruff."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     component = _find_component(root, 'RuffConfigService', create=True)
     if component is None:
@@ -240,9 +407,11 @@ def _sync_ruff(
     return _serialize(tree)
 
 
-def _sync_mypy(path: Path, mypy_path: Optional[str]) -> str:
+def _sync_mypy(
+    path: Path, mypy_path: Optional[str], *, template_path: Optional[Path] = None
+) -> str:
     """Return sync mypy."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     component = _find_component(root, 'MypySettings', create=True)
     if component is None:
@@ -260,9 +429,9 @@ def _sync_mypy(path: Path, mypy_path: Optional[str]) -> str:
     return _serialize(tree)
 
 
-def _sync_code_style_config(path: Path) -> str:
+def _sync_code_style_config(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync code style config."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     state = root.find('state')
     if state is None:
@@ -272,9 +441,11 @@ def _sync_code_style_config(path: Path) -> str:
     return _serialize(tree)
 
 
-def _sync_code_style_project(path: Path, line_length: int) -> str:
+def _sync_code_style_project(
+    path: Path, line_length: int, *, template_path: Optional[Path] = None
+) -> str:
     """Return sync code style project."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     settings = root.find('.//codeStyleSettings[@language="Python"]')
     if settings is None:
@@ -290,9 +461,9 @@ def _sync_code_style_project(path: Path, line_length: int) -> str:
     return _serialize(tree)
 
 
-def _sync_profiles_settings(path: Path) -> str:
+def _sync_profiles_settings(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync profiles settings."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     settings = root.find('settings')
     if settings is None:
@@ -306,9 +477,9 @@ def _sync_profiles_settings(path: Path) -> str:
     return _serialize(tree)
 
 
-def _sync_inspection_profile(path: Path) -> str:
+def _sync_inspection_profile(path: Path, *, template_path: Optional[Path] = None) -> str:
     """Return sync inspection profile."""
-    tree = ET.parse(path)
+    tree = _parse_xml(path, template_path)
     root = tree.getroot()
     profile = root.find('profile')
     if profile is None:
@@ -335,6 +506,31 @@ def _sync_inspection_profile(path: Path) -> str:
     return _serialize(tree)
 
 
+def _sync_modules(module_project_path: str) -> str:
+    """Return sync modules.xml content for one IDE directory."""
+    tree = _project_tree()
+    root = tree.getroot()
+    component = ET.SubElement(root, 'component')
+    component.set('name', 'ProjectModuleManager')
+    modules = ET.SubElement(component, 'modules')
+    module = ET.SubElement(modules, 'module')
+    module.set('fileurl', _project_relative_url(module_project_path))
+    module.set('filepath', '$PROJECT_DIR$/{0}'.format(_project_relative_path(module_project_path)))
+    return _serialize(tree)
+
+
+def _sync_vcs() -> str:
+    """Return sync vcs.xml content for one IDE directory."""
+    tree = _project_tree()
+    root = tree.getroot()
+    component = ET.SubElement(root, 'component')
+    component.set('name', 'VcsDirectoryMappings')
+    mapping = ET.SubElement(component, 'mapping')
+    mapping.set('directory', '$PROJECT_DIR$')
+    mapping.set('vcs', 'Git')
+    return _serialize(tree)
+
+
 def _sync_file(
     path: Path,
     updated: str,
@@ -352,6 +548,86 @@ def _sync_file(
     changed.append(str(path))
     if not check:
         write_text(path, updated, encoding='utf-8', newline='\n')
+
+
+def _sync_generated_file(
+    path: Path,
+    updated: str,
+    check: bool,
+    changed: list,
+) -> None:
+    """Sync one generated file and create it when missing."""
+    if path.exists():
+        original = read_text(path, encoding='utf-8')
+        if original == updated:
+            return
+    changed.append(str(path))
+    if not check:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_text(path, updated, encoding='utf-8', newline='\n')
+
+
+def _sync_optional_inspection_profiles(
+    template_dir: Path,
+    target_dir: Path,
+    check: bool,
+    changed: list,
+) -> None:
+    """Sync additional shared inspection profiles shipped with the template."""
+    if not template_dir.exists():
+        return
+    managed_names = {'profiles_settings.xml', 'Project_Default.xml'}
+    for template_path in sorted(template_dir.glob('*.xml')):
+        if template_path.name in managed_names:
+            continue
+        _sync_generated_file(
+            target_dir / template_path.name,
+            read_text(template_path, encoding='utf-8'),
+            check,
+            changed,
+        )
+
+
+def _sync_template_file(
+    template_path: Path,
+    target_path: Path,
+    check: bool,
+    changed: list,
+) -> None:
+    """Sync one managed text file directly from the tracked template."""
+    if not template_path.exists():
+        return
+    _sync_generated_file(
+        target_path,
+        read_text(template_path, encoding='utf-8'),
+        check,
+        changed,
+    )
+
+
+def _sync_template_tree(
+    template_dir: Path,
+    target_dir: Path,
+    check: bool,
+    changed: list,
+) -> None:
+    """Sync managed text files from a template tree without deleting local extras."""
+    if not template_dir.exists():
+        return
+    for template_path in sorted(template_dir.rglob('*')):
+        if not template_path.is_file():
+            continue
+        relative_path = template_path.relative_to(template_dir)
+        target_path = target_dir / relative_path
+        updated = read_text(template_path, encoding='utf-8')
+        if target_path.exists():
+            original = read_text(target_path, encoding='utf-8')
+            if original == updated:
+                continue
+        changed.append(str(target_path))
+        if not check:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            write_text(target_path, updated, encoding='utf-8', newline='\n')
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -376,7 +652,31 @@ def _run(args: SimpleNamespace) -> int:
 
     changed: list = []
     missing: list = []
+    template_root = root / '.config' / 'ide' / 'pycharm'
+    iml_path = _resolve_iml_path(idea_dir)
+    module_file_name = iml_path.name
+    module_project_path = '{0}/{1}'.format(_project_relative_path(args.ide_dir), module_file_name)
+    iml_template_path = template_root / 'project.iml'
+    ruff_template_path = template_root / 'ruff.xml'
+    mypy_template_path = template_root / 'MypyPlugin.xml'
+    code_style_config_template_path = template_root / 'codeStyles' / 'codeStyleConfig.xml'
+    code_style_project_template_path = template_root / 'codeStyles' / 'Project.xml'
+    profiles_settings_template_path = template_root / 'inspectionProfiles' / 'profiles_settings.xml'
+    inspection_profile_template_path = template_root / 'inspectionProfiles' / 'Project_Default.xml'
+    junie_template_path = template_root / 'junie.xml'
 
+    _sync_generated_file(
+        idea_dir / 'modules.xml',
+        _sync_modules(module_project_path),
+        args.check,
+        changed,
+    )
+    _sync_generated_file(
+        idea_dir / 'vcs.xml',
+        _sync_vcs(),
+        args.check,
+        changed,
+    )
     _sync_file(
         idea_dir / 'misc.xml',
         _sync_misc(idea_dir / 'misc.xml', sdk_name),
@@ -385,53 +685,94 @@ def _run(args: SimpleNamespace) -> int:
         missing,
     )
     _sync_file(
-        idea_dir / 'project.iml',
-        _sync_iml(idea_dir / 'project.iml', sdk_name),
+        iml_path,
+        _sync_iml(iml_path, sdk_name, repo_path=root, template_path=iml_template_path),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'ruff.xml',
-        _sync_ruff(idea_dir / 'ruff.xml', args.ruff_mode, ruff_path, args.run_on_save),
+        _sync_ruff(
+            idea_dir / 'ruff.xml',
+            args.ruff_mode,
+            ruff_path,
+            args.run_on_save,
+            template_path=ruff_template_path,
+        ),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'MypyPlugin.xml',
-        _sync_mypy(idea_dir / 'MypyPlugin.xml', mypy_path),
+        _sync_mypy(
+            idea_dir / 'MypyPlugin.xml',
+            mypy_path,
+            template_path=mypy_template_path,
+        ),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'codeStyles' / 'codeStyleConfig.xml',
-        _sync_code_style_config(idea_dir / 'codeStyles' / 'codeStyleConfig.xml'),
+        _sync_code_style_config(
+            idea_dir / 'codeStyles' / 'codeStyleConfig.xml',
+            template_path=code_style_config_template_path,
+        ),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'codeStyles' / 'Project.xml',
-        _sync_code_style_project(idea_dir / 'codeStyles' / 'Project.xml', line_length),
+        _sync_code_style_project(
+            idea_dir / 'codeStyles' / 'Project.xml',
+            line_length,
+            template_path=code_style_project_template_path,
+        ),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'inspectionProfiles' / 'profiles_settings.xml',
-        _sync_profiles_settings(idea_dir / 'inspectionProfiles' / 'profiles_settings.xml'),
+        _sync_profiles_settings(
+            idea_dir / 'inspectionProfiles' / 'profiles_settings.xml',
+            template_path=profiles_settings_template_path,
+        ),
         args.check,
         changed,
         missing,
     )
     _sync_file(
         idea_dir / 'inspectionProfiles' / 'Project_Default.xml',
-        _sync_inspection_profile(idea_dir / 'inspectionProfiles' / 'Project_Default.xml'),
+        _sync_inspection_profile(
+            idea_dir / 'inspectionProfiles' / 'Project_Default.xml',
+            template_path=inspection_profile_template_path,
+        ),
         args.check,
         changed,
         missing,
+    )
+    _sync_optional_inspection_profiles(
+        template_root / 'inspectionProfiles',
+        idea_dir / 'inspectionProfiles',
+        args.check,
+        changed,
+    )
+    _sync_template_file(
+        junie_template_path,
+        idea_dir / 'junie.xml',
+        args.check,
+        changed,
+    )
+    _sync_template_tree(
+        template_root / 'runConfigurations',
+        idea_dir / 'runConfigurations',
+        args.check,
+        changed,
     )
 
     if missing:

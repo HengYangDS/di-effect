@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Consolidate scalar-match and pre-commit hook-arg checks in check_config_layout.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/checks/check_config_layout.py
 ---

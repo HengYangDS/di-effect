@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Stage 2-6 Detailed Plan (Post Month 1)
 
 ### Stage `adapter_enablement` - IR-First Engine Adapter (DuckDB or Polars)

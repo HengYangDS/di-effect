@@ -26,3 +26,22 @@ def test_collect_target_pids_filters_non_matching_and_self():
     ]
     targets = cleanup._collect_target_pids(processes, current_pid=102)  # noqa: SLF001
     assert targets == [101]
+
+
+def test_list_processes_windows_uses_resolved_powershell(monkeypatch):
+    captured = {}
+
+    class _Result:
+        returncode = 0
+        stdout = '[]'
+        stderr = ''
+
+    def _fake_run(command, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        return _Result()
+
+    monkeypatch.setattr(cleanup, '_resolve_windows_powershell', lambda: 'pwsh')  # noqa: SLF001
+    monkeypatch.setattr(cleanup.subprocess, 'run', _fake_run)
+
+    assert cleanup._list_processes_windows() == []  # noqa: SLF001
+    assert captured['command'][0] == 'pwsh'

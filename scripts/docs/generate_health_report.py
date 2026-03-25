@@ -96,7 +96,10 @@ def _generate_health_report(
     manifest_path: Path = _DEFAULT_MANIFEST,
     output_path: Path = _DEFAULT_OUTPUT,
 ) -> Path:
-    """Build health report and write it. Returns the output path."""
+    """Build health report and write it.
+
+    Returns the output path.
+    """
     catalog = _load_json(catalog_path)
     manifest = _load_json(manifest_path)
 
@@ -106,9 +109,9 @@ def _generate_health_report(
     missing = [entry for entry in entries if not entry.get('exists')]
     exists_rate = (exists_count / total * 100) if total else 0
 
-    # V2 field coverage
-    v2_count = sum(1 for entry in entries if 'knowledge_class' in entry)
-    v2_rate = (v2_count / total * 100) if total else 0
+    # Extended field coverage
+    extended_count = sum(1 for entry in entries if 'knowledge_class' in entry)
+    extended_rate = (extended_count / total * 100) if total else 0
 
     # Zone distribution
     zones = Counter(entry.get('zone', '?') for entry in entries)
@@ -159,7 +162,10 @@ def _generate_health_report(
                 ['Total documents', str(total)],
                 ['Exists on disk', '{0} ({1:.1f}%)'.format(exists_count, exists_rate)],
                 ['Missing', str(total - exists_count)],
-                ['V2 fields complete', '{0} ({1:.1f}%)'.format(v2_count, v2_rate)],
+                [
+                    'Extended fields complete',
+                    '{0} ({1:.1f}%)'.format(extended_count, extended_rate),
+                ],
                 ['Human documents', str(len(human_entries))],
                 ['Machine documents', str(len(machine_entries))],
                 ['Stable paths', '{0} ({1} exist, {2:.0f}%)'.format(sp_total, sp_exists, sp_rate)],

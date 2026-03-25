@@ -8,6 +8,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Dict
 
 import pytest
 
@@ -20,19 +21,19 @@ from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OPENSPEC_BIN = shutil.which('openspec') or shutil.which('openspec.cmd')
 
-LIVE_SPEC_TEXT = """# Governance
+LIVE_SPEC_TEXT = """# Change Lifecycle
 
 ## Purpose
 
-Demo live governance contract.
+Demo live change lifecycle contract.
 
 ## Requirements
 
 ### Requirement: Demo Existing
-The system MUST keep the original governance behavior.
+The system MUST keep the original change lifecycle behavior.
 
 #### Scenario: Demo Existing
-- GIVEN an active governance flow
+- GIVEN an active change flow
 - WHEN archive has not run
 - THEN the original requirement remains active
 """
@@ -46,7 +47,7 @@ Need to verify that official archive flow and repo-local cleanup stay aligned.
 ## What Changes
 
 In scope:
-- Update governance archive smoke coverage.
+- Update change lifecycle archive smoke coverage.
 
 Out of scope:
 - Any unrelated capability or workflow change.
@@ -57,7 +58,7 @@ Out of scope:
 None.
 
 ### Modified Capabilities
-- `governance`: primary invariant=archive smoke contract; via=spec-driven-process; change=extend archive verification behavior
+- `change-lifecycle`: change=extend archive verification behavior
 
 ## Impact
 
@@ -129,12 +130,12 @@ TASKS_TEXT = """# Tasks: Smoke Archive
 DELTA_SPEC_TEXT = """## MODIFIED Requirements
 
 ### Requirement: Demo Existing
-The system MUST keep the original governance behavior and record archive smoke verification.
+The system MUST keep the original change lifecycle behavior and record archive smoke verification.
 
 #### Scenario: Demo Existing
-- GIVEN an active governance flow
+- GIVEN an active change lifecycle flow
 - WHEN archive runs
-- THEN the updated requirement is merged into the live governance spec
+- THEN the updated requirement is merged into the live change lifecycle spec
 """
 
 # ============================================================================
@@ -159,7 +160,7 @@ def _init_workspace(tmp_path: Path) -> Path:
         openspec_root / 'schemas' / 'di-effect-spec-driven',
     )
     (openspec_root / 'changes' / 'archive').mkdir(parents=True, exist_ok=True)
-    _write(openspec_root / 'specs' / 'governance' / 'spec.md', LIVE_SPEC_TEXT)
+    _write(openspec_root / 'specs' / 'change-lifecycle' / 'spec.md', LIVE_SPEC_TEXT)
     return workspace
 
 
@@ -168,23 +169,22 @@ def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess[st
     result = subprocess.run(
         [OPENSPEC_BIN, *args],
         cwd=workspace,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
         encoding='utf-8',
         errors='replace',
         check=False,
     )
     if result.returncode != 0:
         message = 'openspec command failed: {0}\nstdout:\n{1}\nstderr:\n{2}'.format(
-            ' '.join(args),
-            result.stdout,
-            result.stderr,
+            ' '.join(args), result.stdout, result.stderr
         )
         raise AssertionError(message)
     return result
 
 
-def _instruction_json(workspace: Path, artifact: str, *, change: str) -> dict[str, object]:
+def _instruction_json(workspace: Path, artifact: str, *, change: str) -> Dict[str, object]:
     result = _run_openspec(workspace, 'instructions', artifact, '--change', change, '--json')
     return json.loads(result.stdout)
 
@@ -195,7 +195,7 @@ def _scaffold_completed_change(workspace: Path, change: str) -> Path:
     _write(change_root / 'proposal.md', PROPOSAL_TEXT)
     _write(change_root / 'design.md', DESIGN_TEXT)
     _write(change_root / 'tasks.md', TASKS_TEXT)
-    _write(change_root / 'specs' / 'governance' / 'spec.md', DELTA_SPEC_TEXT)
+    _write(change_root / 'specs' / 'change-lifecycle' / 'spec.md', DELTA_SPEC_TEXT)
     return change_root
 
 
@@ -219,14 +219,12 @@ def test_project_local_schema_instructions_include_repo_rules(tmp_path: Path) ->
     assert proposal['schemaName'] == 'di-effect-spec-driven'
     assert 'openspec/specs/<capability>/spec.md' in str(proposal['context'])
     assert 'openspec/changes/<slug>/' in str(proposal['context'])
-    assert 'primary invariant=' in str(proposal['template'])
-    assert 'via=<sub-capability>' in str(proposal['template'])
+    assert 'change=<what live behavior changes>' in str(proposal['template'])
     assert 'Out of scope:' in str(proposal['template'])
 
     assert design['schemaName'] == 'di-effect-spec-driven'
     assert '## Official vs Repo-Local Boundary' in str(design['template'])
     assert 'parallel workflow was rejected' in str(design['instruction'])
-    assert 'split scorecard' in str(design['rules'])
 
     assert tasks['schemaName'] == 'di-effect-spec-driven'
     assert '## Status' in str(tasks['template'])
@@ -242,7 +240,7 @@ def test_official_archive_plus_cleanup_normalizes_archive_tasks(tmp_path: Path) 
 
     archive_result = _run_openspec(workspace, 'archive', 'smoke-archive', '--yes')
 
-    live_spec_text = (workspace / 'openspec' / 'specs' / 'governance' / 'spec.md').read_text(
+    live_spec_text = (workspace / 'openspec' / 'specs' / 'change-lifecycle' / 'spec.md').read_text(
         encoding='utf-8'
     )
     archive_root = workspace / 'openspec' / 'changes' / 'archive'

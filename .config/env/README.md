@@ -42,6 +42,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 
 - Optional globals supported by tools/examples: `DI_EFFECT_DEFAULT_HOST`,
   `DI_EFFECT_DEFAULT_BIND_HOST`, `DI_EFFECT_DEFAULT_PORT`.
+- `DI_EFFECT_DEFAULT_HOST` defaults to `localhost` for host-published client connections.
+- `DI_EFFECT_DEFAULT_BIND_HOST` defaults to `0.0.0.0` for service bind/listen endpoints.
 
 ---
 

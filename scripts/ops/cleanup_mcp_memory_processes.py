@@ -6,6 +6,7 @@
 
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -52,7 +53,7 @@ def _list_processes() -> List[Tuple[int, str]]:
 def _list_processes_windows() -> List[Tuple[int, str]]:
     """List process metadata on Windows using PowerShell CIM."""
     command = [
-        'powershell',
+        _resolve_windows_powershell(),
         '-NoProfile',
         '-Command',
         (
@@ -61,7 +62,13 @@ def _list_processes_windows() -> List[Tuple[int, str]]:
             'Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'
         ),
     ]
-    result = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    result = subprocess.run(  # noqa: S603
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+        check=False,
+    )
     if result.returncode != 0:
         return []
     raw = (result.stdout or '').strip()
@@ -89,10 +96,25 @@ def _list_processes_windows() -> List[Tuple[int, str]]:
     return rows
 
 
+def _resolve_windows_powershell() -> str:
+    """Resolve a usable PowerShell executable on Windows hosts."""
+    for candidate in ('pwsh', 'powershell', 'powershell.exe'):
+        resolved = shutil.which(candidate)
+        if resolved:
+            return resolved
+    return 'powershell.exe'
+
+
 def _list_processes_posix() -> List[Tuple[int, str]]:
     """List process metadata on POSIX systems."""
     command = ['ps', '-eo', 'pid=,args=']
-    result = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    result = subprocess.run(  # noqa: S603
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+        check=False,
+    )
     if result.returncode != 0:
         return []
     rows: List[Tuple[int, str]] = []
@@ -129,8 +151,9 @@ def _kill_pid(process_id: int) -> bool:
     if os.name == 'nt':
         result = subprocess.run(  # noqa: S603
             ['taskkill', '/PID', str(process_id), '/F'],
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             check=False,
         )
         return result.returncode == 0

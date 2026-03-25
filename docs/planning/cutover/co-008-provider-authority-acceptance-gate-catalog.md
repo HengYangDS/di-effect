@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`,

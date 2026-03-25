@@ -9,9 +9,11 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 from urllib.parse import urlparse
 
 from di_effect_cloud.credentials import AwsCredentials
@@ -56,7 +58,7 @@ def read_s3_object(
 ) -> bytes:
     """Read an S3 object into bytes."""
     bucket, key = parse_s3_uri(uri)
-    s3_client = _resolve_s3_client(params, client=client, boto3_module=boto3_module)
+    s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     response = s3_client.get_object(Bucket=bucket, Key=key)
     body = response.get('Body')
     payload = body.read() if hasattr(body, 'read') else body
@@ -74,7 +76,7 @@ def write_s3_object(
     """Write bytes to an S3 object."""
     bucket, key = parse_s3_uri(uri)
     payload = _coerce_bytes(data)
-    s3_client = _resolve_s3_client(params, client=client, boto3_module=boto3_module)
+    s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     s3_client.put_object(Bucket=bucket, Key=key, Body=payload)
     return len(payload)
 

@@ -7,6 +7,7 @@
 import shutil
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 from typing import Optional
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -43,12 +44,17 @@ def run(
     ctx: typer.Context,
     change: str = typer.Argument(..., metavar='CHANGE', help='Active change slug to archive.'),
     yes: bool = typer.Option(False, '--yes', help='Pass --yes through to `openspec archive`.'),
+    skip_specs: bool = typer.Option(
+        False,
+        '--skip-specs',
+        help='Pass --skip-specs through to `openspec archive` when live specs are already synced.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the archive closeout command."""
-    args = SimpleNamespace(change=change, yes=yes)
+    args = SimpleNamespace(change=change, yes=yes, skip_specs=skip_specs)
     apply_cli_options(
         ctx,
         args,
@@ -65,7 +71,7 @@ def run(
 # ============================================================================
 
 
-def _resolve_openspec_command() -> list[str]:
+def _resolve_openspec_command() -> List[str]:
     """Resolve the official OpenSpec CLI command for the current platform."""
     for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
         resolved = shutil.which(candidate)
@@ -73,7 +79,12 @@ def _resolve_openspec_command() -> list[str]:
             return [resolved]
     resolved_ps1 = shutil.which('openspec.ps1')
     if resolved_ps1:
-        powershell = shutil.which('powershell.exe') or 'powershell.exe'
+        powershell = (
+            shutil.which('pwsh')
+            or shutil.which('powershell')
+            or shutil.which('powershell.exe')
+            or 'powershell.exe'
+        )
         return [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolved_ps1]
     return ['openspec']
 
@@ -89,6 +100,8 @@ def _run(args: SimpleNamespace) -> int:
     command = [*_resolve_openspec_command(), 'archive', change]
     if bool(getattr(args, 'yes', False)):
         command.append('--yes')
+    if bool(getattr(args, 'skip_specs', False)):
+        command.append('--skip-specs')
 
     emit_line('Running official archive command: {0}'.format(' '.join(command)))
     try:

@@ -10,8 +10,6 @@
 > **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core
 > Result/Effect, and where they live.
 
----
-
 ## Decision Summary
 
 | Need                     | Use               | Location         | Notes                      |

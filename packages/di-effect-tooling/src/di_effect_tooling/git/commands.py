@@ -34,11 +34,12 @@ __all__ = [
     'git_ls_files',
     'git_ref_exists',
     'resolve_diff_base',
+    'resolve_remote_default_branch',
     'resolve_upstream',
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 _CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
@@ -233,6 +234,30 @@ def resolve_upstream(root: Path) -> Optional[str]:
     return upstream or None
 
 
+def resolve_remote_default_branch(root: Path, remote: str = 'origin') -> Optional[str]:
+    """Resolve the remote default branch ref.
+
+    Args:
+        root (Path): Repository root.
+        remote (str): Remote name to inspect.
+
+    Returns:
+        Optional[str]: Remote default branch ref when configured.
+    """
+    result = run_command(
+        ['git', 'symbolic-ref', '--quiet', '--short', 'refs/remotes/{0}/HEAD'.format(remote)],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+        errors='replace',
+    )
+    if result.returncode != 0:
+        return None
+    ref = result.stdout.strip()
+    return ref or None
+
+
 def resolve_diff_base(
     root: Path,
     base: Optional[str],
@@ -260,11 +285,14 @@ def resolve_diff_base(
         upstream = resolve_upstream(root)
         if upstream:
             return upstream
+    remote_default = resolve_remote_default_branch(root)
+    if remote_default:
+        return remote_default
     candidates: Iterable[str] = fallback or (
-        'origin/master',
         'origin/main',
-        'master',
+        'origin/master',
         'main',
+        'master',
         'HEAD~1',
         'HEAD',
     )

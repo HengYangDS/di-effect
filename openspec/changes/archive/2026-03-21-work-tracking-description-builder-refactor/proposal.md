@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Consolidate duplicated GitLab/YouTrack work-item description assembly into one shared helper.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks.py
 ---

@@ -16,6 +16,8 @@ artifact-path guards, and archive normalization. Those are valid local layers, b
 an explicit boundary they can be mistaken for a parallel OpenSpec workflow instead of an
 additive repo policy layer.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -32,6 +34,8 @@ additive repo policy layer.
 - adding a new top-level capability immediately;
 - inventing a custom schema or replacing the built-in `spec-driven` schema;
 - introducing a second archive or validation lifecycle outside official OpenSpec commands.
+
+---
 
 ## Decisions
 
@@ -108,6 +112,8 @@ Alternative considered:
 - expand repo-local scripts into a parallel authoring workflow.
 - Rejected because it duplicates upstream capability and increases drift risk.
 
+---
+
 ## Risks / Trade-offs
 
 - More taxonomy guidance increases document density.
@@ -119,6 +125,8 @@ Alternative considered:
   - Mitigation: phrase repo docs around official commands and current generated local
     bridge behavior instead of depending on unmanaged extra files.
 
+---
+
 ## Migration Plan
 
 1. Update OpenSpec config, live taxonomy docs, and change templates with the new routing
@@ -128,6 +136,8 @@ Alternative considered:
 1. Validate with official `openspec validate` and repo-local OpenSpec checks.
 1. Archive the change so the governance spec becomes current truth and the change history is
    preserved canonically.
+
+---
 
 ## Open Questions
 

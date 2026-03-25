@@ -18,6 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.format.policy import TXT_ALLOWED_FILES
@@ -226,7 +227,7 @@ def _parse_date(value: str) -> date:
     Returns:
         date: Parsed date object.
     """
-    return date.fromisoformat(value)
+    return date_fromisoformat(value)
 
 
 def _is_expired(expiry: str, *, today: date) -> bool:

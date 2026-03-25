@@ -1,4 +1,4 @@
-"""control-plane git helpers.
+"""Control-plane git helpers.
 
 Responsibility: Group git status, branch, and diff helpers for control-plane automation.
 Usage: Import git modules for status, branch, and diff operations.

@@ -44,3 +44,45 @@ def test_split_offenders_defers_locked_memory_placeholder(monkeypatch, tmp_path:
     hard_fail, deferred = check_root_artifacts._split_offenders([placeholder, sqlite])  # noqa: SLF001
     assert [path.name for path in deferred] == ['${MEMORY_DB_PATH}-wal']
     assert [path.name for path in hard_fail] == ['cache.db']
+
+
+def test_split_offenders_cleans_transient_sitecustomize_root_pycache(tmp_path: Path):
+    pycache_dir = tmp_path / '__pycache__'
+    pycache_dir.mkdir()
+    (pycache_dir / 'sitecustomize.cpython-312.pyc').write_bytes(b'pyc')
+
+    hard_fail, deferred = check_root_artifacts._split_offenders([pycache_dir])  # noqa: SLF001
+
+    assert hard_fail == []
+    assert deferred == []
+    assert not pycache_dir.exists()
+
+
+def test_split_offenders_defers_transient_sitecustomize_root_pycache_when_cleanup_fails(
+    monkeypatch,
+    tmp_path: Path,
+):
+    pycache_dir = tmp_path / '__pycache__'
+    pycache_dir.mkdir()
+    (pycache_dir / 'sitecustomize.cpython-312.pyc').write_bytes(b'pyc')
+
+    monkeypatch.setattr(
+        check_root_artifacts,
+        '_cleanup_transient_root_pycache',
+        lambda path: False,
+    )
+    hard_fail, deferred = check_root_artifacts._split_offenders([pycache_dir])  # noqa: SLF001
+
+    assert hard_fail == []
+    assert deferred == [pycache_dir]
+
+
+def test_split_offenders_keeps_non_transient_root_pycache_as_hard_fail(tmp_path: Path):
+    pycache_dir = tmp_path / '__pycache__'
+    pycache_dir.mkdir()
+    (pycache_dir / 'unexpected.pyc').write_bytes(b'pyc')
+
+    hard_fail, deferred = check_root_artifacts._split_offenders([pycache_dir])  # noqa: SLF001
+
+    assert hard_fail == [pycache_dir]
+    assert deferred == []

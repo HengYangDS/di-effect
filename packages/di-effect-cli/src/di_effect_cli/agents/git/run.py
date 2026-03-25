@@ -1,4 +1,4 @@
-"""control-plane git command runner.
+"""Control-plane git command runner.
 
 Responsibility: Execute git commands with control-plane repo context.
 Usage: Use git_run() as the base for other git helpers.

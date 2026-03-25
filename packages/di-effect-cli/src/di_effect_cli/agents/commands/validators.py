@@ -1,4 +1,4 @@
-"""control-plane CLI option validators.
+"""Control-plane CLI option validators.
 
 Responsibility: Validate control-plane CLI option values for command handlers.
 Usage: Use as Typer callbacks when defining control-plane CLI options.

@@ -31,7 +31,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-REPORT_SCHEMA_VERSION = 2
+REPORT_SCHEMA_VERSION = 4
 
 # ============================================================================
 # CLI
@@ -72,6 +72,7 @@ def run(
     )
     return _run(args)
 
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -107,6 +108,7 @@ def _run(args: SimpleNamespace) -> int:
 def _utc_now() -> str:
     """Return the current UTC timestamp in ISO-8601 format."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+
 
 # ============================================================================
 # Main

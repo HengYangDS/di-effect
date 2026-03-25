@@ -14,8 +14,6 @@ multi-market, multi-asset, multi-frequency data, with point-in-time correctness 
 requirement. It avoids environment-variable-based time control and instead mandates explicit run
 context metadata.
 
----
-
 ## Scope and Non-Goals
 
 > **Section Goal**: Make the modeling boundary explicit and MECE.

@@ -90,7 +90,7 @@ MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES = {
     'SKILLS_DIR': '<REPO_ROOT>/skills',
     'MEMORY_DB_PATH': '<REPO_ROOT>/var/tools/mcp/memory/memory.db',
     'DATABASE_URL': 'sqlite:///var/tools/mcp/memory/memory.db',
-    'REDIS_URL': 'redis://127.0.0.1:6379/0',
+    'REDIS_URL': 'redis://localhost:6379/0',
     'CONTEXT7_API_KEY': 'replace_with_context7_api_key',
     'GITHUB_PERSONAL_ACCESS_TOKEN': 'replace_with_github_pat',
     'YOUTRACK_MCP_URL': 'http://localhost:8081/mcp',

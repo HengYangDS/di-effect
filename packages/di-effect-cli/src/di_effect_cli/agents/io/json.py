@@ -1,4 +1,4 @@
-"""control-plane JSON helpers.
+"""Control-plane JSON helpers.
 
 Responsibility: Serialize and persist control-plane JSON payloads.
 Usage: Use dump_json/json_line/read_json/write_json for control-plane log files.

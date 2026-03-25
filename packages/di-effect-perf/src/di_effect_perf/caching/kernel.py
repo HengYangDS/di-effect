@@ -51,7 +51,8 @@ _MISSING = object()
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
     """Generate cache key from function and arguments."""
-    parts = [func.__module__, func.__qualname__]
+    qualname = getattr(func, '__qualname__', getattr(func, '__name__', type(func).__name__))
+    parts = [func.__module__, qualname]
 
     for arg in args:
         parts.append(_serialize_arg(arg))

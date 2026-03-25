@@ -6,8 +6,6 @@
 
 Back: [Completeness Appendices Index](repo-governance-operating-model-appendices.md)
 
----
-
 ## Scope
 
 Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts, packages).

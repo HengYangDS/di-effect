@@ -1,8 +1,8 @@
 # Tooling and Process Decisions (DEC)
 
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-03-25
 - **Status**: Active
-- **Reference map**: [SSOT Index](../README.md)
+- **Reference map**: [Docs Index](../README.md)
 
 Operational and tooling decisions that govern SDD workflow, architecture modeling tools,
 work-tracking control plane, and provider boundaries.
@@ -10,17 +10,50 @@ work-tracking control plane, and provider boundaries.
 DEC records are **not** Architecture Decision Records (ADR). ADRs cover core framework
 design choices and live in [`docs/adr/`](../adr/README.md).
 
----
+Superseded records are kept under `archives/` and are not part of the default reading order.
+New DECs should be created from the [DEC template](templates/dec-template.md).
 
 ## Index
 
-| DEC                                                                   | Title                               | Topic           | Status     |
-| --------------------------------------------------------------------- | ----------------------------------- | --------------- | ---------- |
-| [DEC-001](dec-001-open-spec-governance.md)                            | OpenSpec Governance                 | SDD workflow    | Accepted   |
-| [DEC-002](dec-002-architecture-tooling-structurizr.md)                | Architecture Tooling (Structurizr)  | Modeling tools  | Accepted   |
-| [DEC-003](dec-003-architecture-tooling-likec4.md)                     | Architecture Tooling (LikeC4)       | Modeling tools  | Accepted   |
-| [DEC-004](dec-004-architecture-checks-python.md)                      | Python Architecture Checks          | Quality tooling | Accepted   |
-| [DEC-005](dec-005-superseded-sdd-tooling-selection.md)                | Historical SDD Tooling Selection    | SDD workflow    | Superseded |
-| [DEC-006](dec-006-enterprise-agentic-control-plane.md)                | Enterprise Agentic Control Plane    | Control plane   | Accepted   |
-| [DEC-007](dec-007-provider-boundary-and-single-master-enforcement.md) | Provider Boundary and Single-Master | Control plane   | Accepted   |
-| [DEC-008](dec-008-openspec-only-sdd-toolchain.md)                     | OpenSpec-Only SDD Toolchain         | SDD workflow    | Accepted   |
+### Active
+
+| DEC | Title | Topic | Status |
+|-----|-------|-------|--------|
+| [DEC-001](current/dec-001-open-spec-governance.md) | OpenSpec Governance | SDD workflow | Accepted |
+| [DEC-002](current/dec-002-architecture-tooling-structurizr.md) | Architecture Tooling (Structurizr) | Modeling tools | Accepted |
+| [DEC-003](current/dec-003-architecture-tooling-likec4.md) | Architecture Tooling (LikeC4) | Modeling tools | Accepted |
+| [DEC-004](current/dec-004-architecture-checks-python.md) | Python Architecture Checks | Quality tooling | Accepted |
+| [DEC-006](current/dec-006-enterprise-agentic-control-plane.md) | Enterprise Agentic Control Plane | Control plane | Accepted |
+| [DEC-007](current/dec-007-provider-boundary-and-single-master-enforcement.md) | Provider Boundary and Single-Master | Control plane | Accepted |
+| [DEC-008](current/dec-008-openspec-only-sdd-toolchain.md) | OpenSpec-Only SDD Toolchain | SDD workflow | Accepted |
+
+### Superseded
+
+| DEC | Title | Superseded By |
+|-----|-------|---------------|
+| [DEC-005](archives/dec-005-superseded-sdd-tooling-selection.md) | Historical SDD Tooling Selection | [DEC-008](current/dec-008-openspec-only-sdd-toolchain.md) |
+
+---
+
+## How to Create a New DEC
+
+1. Copy `templates/dec-template.md` to `current/dec-NNN-short-slug.md`
+1. Assign the next available number
+1. Fill in all sections (Context, Decision, Consequences, Alternatives)
+1. Submit for review; set status to `Accepted` once approved
+1. Update this index table
+
+---
+
+## Directory Structure
+
+```
+docs/dec/
+├── README.md              ← this index
+├── current/               ← active decisions
+│   └── dec-NNN-*.md
+├── archives/              ← superseded decisions
+│   └── dec-NNN-*.md
+└── templates/             ← decision template
+    └── dec-template.md
+```

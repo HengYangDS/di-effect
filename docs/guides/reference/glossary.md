@@ -13,8 +13,6 @@
 - **Metadata (DI layer)**: `dep` - dependency declaration (symmetric with `ctx`)
 - **Value-level (runtime)**: `ctx` - Effect runtime context
 
----
-
 ## Section Index
 
 This document is split into focused sections:

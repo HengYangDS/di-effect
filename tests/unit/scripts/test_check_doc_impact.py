@@ -1,4 +1,5 @@
 """Test doc impact analysis checker.
+
 Responsibility: Verify check_doc_impact detects stale affected docs.
 Usage: Run under pytest as part of DocOS unit validation.
 Boundary: Uses temporary files only; no git calls (mocked); no repo writes.

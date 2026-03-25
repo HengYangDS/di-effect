@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+from copy import deepcopy
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -22,6 +23,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 from typing import cast
 
@@ -41,9 +43,10 @@ from di_effect_tooling.mcp.runtime.clients import default_ai_path
 from di_effect_tooling.mcp.runtime.clients import default_junie_path
 from di_effect_tooling.mcp.runtime.clients import resolve_clients
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
-from di_effect_tooling.mcp.runtime.config import merge_mcp_config_file
+from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
+from di_effect_tooling.mcp.runtime.config import sanitize_local_client_mcp_payload
 from di_effect_tooling.mcp.runtime.config import write_json
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
@@ -85,6 +88,10 @@ app = typer.Typer(help='Manage di-effect MCP configs.', add_completion=False)
 _PROFILE_HELP = (
     'Shared overlay profile name (use `explain-profile` or `validate-assembly --json` '
     'to inspect available profiles).'
+)
+_PYCHARM_ROOT_HELP = (
+    'PyCharm config root override. Defaults to PYCHARM_CONFIG_ROOT, '
+    'JETBRAINS_CONFIG_HOME, or the host-standard JetBrains config directory.'
 )
 _GATE_STAGE_PLAN = 'plan'
 _GATE_STAGE_EDIT = 'edit'
@@ -142,7 +149,7 @@ def install(  # noqa: PLR0913
     pycharm_config_root: Optional[str] = typer.Option(
         None,
         '--pycharm-config-root',
-        help='PyCharm config root override.',
+        help=_PYCHARM_ROOT_HELP,
     ),
     pycharm_servers: Optional[str] = typer.Option(
         None,
@@ -266,6 +273,12 @@ def install(  # noqa: PLR0913
         assembly=assembly,
     )
     _validate_install_payloads(template, shared, root=root)
+    managed_payload = _merge_template_with_shared(template=template, shared=shared)
+    managed_server_names = _collect_managed_server_names(
+        template=template,
+        shared=shared,
+        assembly=assembly,
+    )
 
     overrides = {}
     if args.junie_config:
@@ -286,9 +299,17 @@ def install(  # noqa: PLR0913
         raise SystemExit(f'No MCP clients selected. Available clients: {names}.')
 
     for client in client_configs:
-        if shared:
-            merge_mcp_config_file(client['config_path'], shared, overwrite=False)
-        merge_mcp_config_file(client['config_path'], template, overwrite=True)
+        existing_payload = read_json(client['config_path'])
+        payload = _merge_managed_client_payload(
+            existing=existing_payload,
+            managed=managed_payload,
+            managed_server_names=managed_server_names,
+        )
+        if _client_uses_local_safety_overrides(client):
+            sanitized = sanitize_local_client_mcp_payload(payload)
+            if sanitized is not None:
+                payload = sanitized
+        write_json(client['config_path'], payload)
         emit_line('Updated MCP config:', client['config_path'])
 
     if not args.skip_pycharm:
@@ -356,12 +377,12 @@ def smoke(  # noqa: PLR0913
     use_ai_config: bool = typer.Option(
         False,
         '--use-ai-config',
-        help='Load the default AI Assistant MCP config (~/.ai/mcp/mcp.json).',
+        help='Load the default user-level AI Assistant MCP config.',
     ),
     use_junie_config: bool = typer.Option(
         False,
         '--use-junie-config',
-        help='Load the default Junie MCP config (~/.junie/mcp/mcp.json).',
+        help='Load the default user-level Junie MCP config.',
     ),
     write_event: bool = typer.Option(
         True,
@@ -613,7 +634,7 @@ def render(  # noqa: PLR0913
 
 
 @app.command()
-def doctor(  # noqa: PLR0913, C901
+def doctor(  # noqa: PLR0913, PLR0915, C901
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -717,6 +738,8 @@ def doctor(  # noqa: PLR0913, C901
         log_json=log_json,
         script_path=Path(__file__),
     )
+    strict_mode = args.strict if isinstance(args.strict, bool) else False
+    json_mode = args.json_output if isinstance(args.json_output, bool) else False
 
     checks: List[Dict[str, object]] = []
 
@@ -789,27 +812,49 @@ def doctor(  # noqa: PLR0913, C901
         names = ', '.join(available_client_names())
         _record('clients', False, f'No MCP clients selected. Available clients: {names}.')
     for client in client_configs:
-        config_parent = Path(client['config_path']).expanduser().parent
+        client_config_path = Path(client['config_path']).expanduser()
+        config_parent = client_config_path.parent
         _record(
             f'client_{client["key"]}',
             config_parent.exists(),
             f'{client["config_path"]} (parent: {config_parent})',
         )
+        config_ok, config_detail = _diagnose_mcp_config_path(
+            client_config_path,
+            require_local_safety=_client_uses_local_safety_overrides(client),
+        )
+        _record(
+            f'client_{client["key"]}_config',
+            config_ok,
+            config_detail,
+        )
 
-    if args.strict:
+    repo_local_ai_config = (root / '.ai' / 'mcp' / 'mcp.json').resolve()
+    repo_local_ok, repo_local_detail = _diagnose_mcp_config_path(
+        repo_local_ai_config,
+        require_local_safety=True,
+    )
+    _record(
+        'repo_local_ai_config',
+        repo_local_ok,
+        repo_local_detail,
+        required=repo_local_ai_config.exists(),
+    )
+
+    if strict_mode:
         ok = all(bool(entry['ok']) for entry in checks)
     else:
         ok = all(bool(entry['ok']) or not bool(entry['required']) for entry in checks)
     payload = {
         'ok': ok,
-        'strict': bool(args.strict),
+        'strict': strict_mode,
         'repo_root': str(root),
         'checks': checks,
     }
-    if args.json_output:
+    if json_mode:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        mode_label = 'strict' if args.strict else 'default'
+        mode_label = 'strict' if strict_mode else 'default'
         emit_line('MCP doctor status:', 'ok' if ok else 'failed')
         emit_line('MCP doctor mode:', mode_label)
         for entry in checks:
@@ -1216,7 +1261,7 @@ def paths(
     pycharm_config_root: Optional[str] = typer.Option(
         None,
         '--pycharm-config-root',
-        help='PyCharm config root override.',
+        help=_PYCHARM_ROOT_HELP,
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -1397,6 +1442,77 @@ def _merge_template_with_shared(
     if shared:
         merged = merge_mcp_config(merged, shared, overwrite=False)
     return merge_mcp_config(merged, template, overwrite=True)
+
+
+def _collect_managed_server_names(
+    *,
+    template: Dict[str, object],
+    shared: Optional[Dict[str, object]],
+    assembly: McpAssembly,
+) -> Set[str]:
+    """Collect server names managed by repo MCP install flows.
+
+    Args:
+        template (Dict[str, object]): Rendered base template payload.
+        shared (Optional[Dict[str, object]]): Optional rendered shared overlay payload.
+        assembly (McpAssembly): MCP assembly model for component-declared servers.
+
+    Returns:
+        Set[str]: Server names that should be refreshed or removed by install.
+    """
+    names = set(_require_mcp_servers_map(template, source='base template').keys())
+    if shared:
+        names.update(_require_mcp_servers_map(shared, source='shared overlay').keys())
+    for component in assembly.components.values():
+        servers = component.get('servers')
+        if not isinstance(servers, tuple):
+            continue
+        for server_name in servers:
+            if isinstance(server_name, str) and server_name.strip():
+                names.add(server_name)
+    return names
+
+
+def _merge_managed_client_payload(
+    *,
+    existing: Optional[Dict[str, object]],
+    managed: Dict[str, object],
+    managed_server_names: Set[str],
+) -> Dict[str, object]:
+    """Merge one managed MCP payload with any custom non-managed client servers.
+
+    Repo-managed server definitions are refreshed from scratch. Custom client-local servers such as
+    JetBrains are preserved when they are not part of the repo-managed surface.
+
+    Args:
+        existing (Optional[Dict[str, object]]): Existing client config payload.
+        managed (Dict[str, object]): Fully rendered repo-managed payload.
+        managed_server_names (Set[str]): Server names owned by repo install flows.
+
+    Returns:
+        Dict[str, object]: Payload ready to write to disk.
+    """
+    result: Dict[str, object] = {}
+    if existing:
+        for key, value in existing.items():
+            if key in {'_comment', 'mcpServers'}:
+                continue
+            result[key] = deepcopy(value)
+
+    result_servers: Dict[str, object] = {}
+    if existing:
+        existing_servers = existing.get('mcpServers')
+        if isinstance(existing_servers, dict):
+            for name, config in existing_servers.items():
+                if not isinstance(name, str) or name in managed_server_names:
+                    continue
+                result_servers[name] = deepcopy(config)
+
+    managed_servers = _require_mcp_servers_map(managed, source='managed MCP payload')
+    for name, config in managed_servers.items():
+        result_servers[name] = deepcopy(config)
+    result['mcpServers'] = result_servers
+    return result
 
 
 def _load_mcp_assembly_or_exit(*, root: Path) -> McpAssembly:
@@ -1949,6 +2065,90 @@ def _should_enable_all_pycharm_servers(
         return True
     canonical_profile = _canonical_shared_profile(profile, assembly=assembly)
     return not assembly.is_default_profile(canonical_profile)
+
+
+def _client_uses_local_safety_overrides(client: Dict[str, str]) -> bool:
+    """Return whether install should sanitize the written client MCP payload.
+
+    Args:
+        client (Dict[str, str]): Selected local client descriptor.
+
+    Returns:
+        bool: ``True`` when the client requires local safety overrides.
+    """
+    return client.get('key') in {'ai', 'junie'}
+
+
+def _diagnose_mcp_config_path(
+    config_path: Path,
+    *,
+    require_local_safety: bool,
+) -> Tuple[bool, str]:
+    """Diagnose a concrete MCP config file.
+
+    Args:
+        config_path (Path): MCP config file path.
+        require_local_safety (bool): Whether AI/Junie local-safety overrides must already be
+            applied.
+
+    Returns:
+        Tuple[bool, str]: Boolean status and human-readable detail.
+    """
+    if not config_path.is_file():
+        return False, f'{config_path} not found'
+    try:
+        payload = read_json(config_path)
+    except json.JSONDecodeError as exc:
+        return False, f'{config_path} contains invalid JSON: {exc.msg}'
+    except TypeError as exc:
+        return False, f'{config_path}: {exc}'
+    if payload is None:
+        return False, f'{config_path} is empty'
+    try:
+        servers = _require_mcp_servers_map(payload, source=str(config_path))
+    except SystemExit as exc:
+        return False, str(exc)
+    if not servers:
+        return False, f'{config_path} defines no MCP servers'
+    if require_local_safety:
+        sanitized = sanitize_local_client_mcp_payload(payload)
+        if sanitized != payload:
+            return False, _build_local_safety_drift_detail(
+                config_path,
+                payload,
+                sanitized,
+            )
+    return True, f'{config_path} ({len(servers)} servers)'
+
+
+def _build_local_safety_drift_detail(
+    config_path: Path,
+    payload: Dict[str, object],
+    sanitized: Optional[Dict[str, object]],
+) -> str:
+    """Describe why a local MCP config needs safety overrides reapplied.
+
+    Args:
+        config_path (Path): Config file path being diagnosed.
+        payload (Dict[str, object]): Original parsed MCP config payload.
+        sanitized (Optional[Dict[str, object]]): Sanitized payload after local-safety filtering.
+
+    Returns:
+        str: Human-readable remediation detail for the safety drift.
+    """
+    issues: List[str] = []
+    original_servers = _require_mcp_servers_map(payload, source=str(config_path))
+    sanitized_payload = sanitized or {}
+    sanitized_servers = _require_mcp_servers_map(
+        sanitized_payload,
+        source=f'sanitized {config_path}',
+    )
+    if 'desktop-commander' in original_servers and 'desktop-commander' not in sanitized_servers:
+        issues.append('remove desktop-commander')
+    if original_servers.get('memory') != sanitized_servers.get('memory'):
+        issues.append('replace semantic memory with official server-memory')
+    detail = ', '.join(issues) or 'reapply local safety overrides'
+    return f'{config_path} needs refresh: {detail}'
 
 
 def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = None) -> int:

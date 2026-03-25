@@ -5,8 +5,6 @@
 
 最后更新：2026-03-20
 
----
-
 ## 结论
 
 本地优先解耦蓝图 `P0 -> P8` 已完成终局验收。
@@ -40,7 +38,7 @@
 
 ## 关键证据
 
-### 1 工作控制面与切换能力
+### 工作控制面与切换能力
 
 1. `var/artifacts/work_tracking/master_switch_drill/final.live.json`
    当前 `status=pass`、`failed_count=0`。
@@ -51,12 +49,12 @@
 1. `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
    当前 `ok=true`、`failed_stages=0`（8 stages）。
 
-### 2 可恢复性（新会话恢复锚点）
+### 可恢复性（新会话恢复锚点）
 
 1. `var/evidence/rollout/checkpoints/20260320T052422Z-p8-final-acceptance.json`
 1. `var/evidence/rollout/handoffs/20260320T052422Z-p8-final-acceptance.md`
 
-### 3 零残留门禁
+### 零残留门禁
 
 下列检查均已通过：
 
@@ -67,7 +65,7 @@
 1. `python -m scripts.checks.check_active_legacy_terms`
 1. `python -m scripts.checks.check_non_semantic_naming`
 
-### 4 文档治理（DocOS）
+### 文档治理（DocOS）
 
 1. `python -m scripts.run.run_docos_rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
 1. `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`

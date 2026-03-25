@@ -42,7 +42,7 @@ DEFAULT_BIND_HOST = '0.0.0.0'  # noqa: S104
 # ============================================================================
 
 
-def resolve_default_host(default: str = 'host') -> str:
+def resolve_default_host(default: str = 'localhost') -> str:
     """Resolve the default host for client connections.
 
     Args:

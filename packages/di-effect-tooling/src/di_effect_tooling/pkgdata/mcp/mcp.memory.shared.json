@@ -8,6 +8,7 @@
         "mcp-ai-memory@2.0.1"
       ],
       "env": {
+        "MEMORY_DB_URL": "${DATABASE_URL}",
         "DATABASE_URL": "${DATABASE_URL}",
         "REDIS_URL": "${REDIS_URL}",
         "DEFAULT_SEARCH_LIMIT": "10"

@@ -6,8 +6,6 @@
 
 Thanks for contributing to di-effect!
 
----
-
 ## Branching
 
 - master: release and stable integration

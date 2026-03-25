@@ -13,8 +13,6 @@ Core dependencies are minimal and stable:
 Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
 when missing.
 
----
-
 ## Compatibility Base (di-effect-compat)
 
 Compatibility is extracted into a minimal, stable package:

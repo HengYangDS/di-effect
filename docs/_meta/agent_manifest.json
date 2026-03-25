@@ -2,7 +2,18 @@
   "generated": true,
   "stable_paths": [
     {
-      "path": "rules/agents/AGENTS.md",
+      "path": "AGENTS.md",
+      "reason": "Neutral repo activation entrypoint",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true,
+      "audience": "agent",
+      "freeze_level": "hard",
+      "description": "Backend-neutral root activation surface that routes hosts to tracked workflow guidance"
+    },
+    {
+      "path": "rules/agents/agents.md",
       "reason": "Agent execution entrypoint \u2014 referenced by all agent sessions",
       "consumers": [
         "all-agents"
@@ -13,7 +24,7 @@
       "description": "Primary entry point loaded at agent session start"
     },
     {
-      "path": "rules/agents/COORDINATION.md",
+      "path": "rules/agents/coordination.md",
       "reason": "Multi-agent coordination protocol",
       "consumers": [
         "coordinator-agent"
@@ -24,7 +35,7 @@
       "description": "Defines how agents coordinate in multi-agent workflows"
     },
     {
-      "path": "rules/agents/AUTONOMY.md",
+      "path": "rules/agents/autonomy.md",
       "reason": "Agent autonomy boundaries",
       "consumers": [
         "all-agents"
@@ -235,7 +246,496 @@
       "description": "Groups documents into navigable collections for portal and agents"
     }
   ],
-  "stable_path_count": 20,
-  "machine_docs": [],
-  "machine_doc_count": 0
+  "stable_path_count": 21,
+  "machine_docs": [
+    {
+      "path": "skills/di-effect-agentic-team-bootstrap/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-control-plane-coordination/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-feature-delivery/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-mcp-profile-ops/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-openspec-workflow/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-quality-gate-triage/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-skill-evolution-ops/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "skills/di-effect-ssot-doc-governance/agents/interface.yaml",
+      "zone": "SKILLS",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": "openspec/config.yaml",
+      "zone": "OPENSPEC",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": ".config/tooling/agents/team/role-matrix.template.json",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-config"
+    },
+    {
+      "path": ".config/tooling/docs/docos_defaults.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/docs/governance.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/docs/lychee.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/docs/rebalance.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/artifacts.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/bom.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/ci_template_consistency.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/cli_config.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/cli_framework.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/commit_message.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/compat_imports.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/compat_public_api.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/config_layout.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/diff_coverage.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_anchors.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_format.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_freshness.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_metrics.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_naming.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_native_markdown.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_registry.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_size.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/doc_uniqueness.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/execution_boundary.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/format_exceptions.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/format_selection.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/governance_reporting.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/internal_imports.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/layered_defaults.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/layout.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/lint_gates.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/markdown_lint.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/noncanonical_artifact_paths.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/optional_dependencies.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/owners.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/package_build_targets.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/package_data_layout.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/package_metadata.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/path_resolution_wrappers.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/pipeline_specs.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/py36_compat.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/resource_rules.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/root_artifacts.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/script_literals.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/script_private_access.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/section_governance.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/section_governance_exceptions.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/spec_deltas.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/tier_dependencies.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/ty_baseline.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    },
+    {
+      "path": ".config/tooling/repo/work_tracking.toml",
+      "zone": "CONFIG",
+      "knowledge_class": "reference",
+      "authority": "canonical",
+      "render": "skip",
+      "type": "machine-policy"
+    }
+  ],
+  "machine_doc_count": 61
 }

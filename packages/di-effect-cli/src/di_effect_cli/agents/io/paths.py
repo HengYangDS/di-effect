@@ -1,4 +1,4 @@
-"""control-plane path layout helpers.
+"""Control-plane path layout helpers.
 
 Responsibility: Resolve control-plane storage paths and ensure the on-disk layout exists.
 Usage: Call get_paths() for path references and ensure_layout() before writes.

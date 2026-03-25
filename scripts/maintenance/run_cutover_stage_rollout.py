@@ -348,9 +348,9 @@ def _stage_commands(*, fast: bool) -> List[Dict[str, object]]:
             '--mode',
             'check',
             '--from',
-            'batch-00',
+            'baseline',
             '--to',
-            'batch-06',
+            'cleanup',
             '--continue-on-error',
         ],
     }

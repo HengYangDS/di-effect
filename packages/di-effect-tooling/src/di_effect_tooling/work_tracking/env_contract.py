@@ -48,7 +48,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 DEFAULT_WORK_TRACKING_TIMEOUT_SECONDS = 20
@@ -103,17 +103,38 @@ YOUTRACK_PLACEHOLDER_MARKERS = (
 
 
 def is_generic_placeholder_value(raw: str) -> bool:
-    """Return whether one env value is empty or still generic-placeholder shaped."""
+    """Return whether one env value is empty or still generic-placeholder shaped.
+
+    Args:
+        raw (str): Environment value to inspect.
+
+    Returns:
+        bool: ``True`` when the value still looks like a generic placeholder.
+    """
     return _matches_placeholder_markers(raw, GENERIC_PLACEHOLDER_MARKERS)
 
 
 def is_placeholder_value(raw: str) -> bool:
-    """Return whether one env value is empty or still YouTrack-placeholder shaped."""
+    """Return whether one env value is empty or still YouTrack-placeholder shaped.
+
+    Args:
+        raw (str): Environment value to inspect.
+
+    Returns:
+        bool: ``True`` when the value still looks like a YouTrack placeholder.
+    """
     return _matches_placeholder_markers(raw, YOUTRACK_PLACEHOLDER_MARKERS)
 
 
 def extract_bearer_token(raw: str) -> str:
-    """Extract bearer token value from one Authorization header."""
+    """Extract bearer token value from one Authorization header.
+
+    Args:
+        raw (str): Authorization header value to parse.
+
+    Returns:
+        str: Bearer token value, or an empty string when unavailable.
+    """
     text = str(raw or '').strip()
     if not text:
         return ''
@@ -123,7 +144,14 @@ def extract_bearer_token(raw: str) -> str:
 
 
 def derive_youtrack_base_url_from_mcp_url(raw: str) -> str:
-    """Derive REST base URL from one MCP endpoint URL."""
+    """Derive REST base URL from one MCP endpoint URL.
+
+    Args:
+        raw (str): MCP endpoint URL to normalize.
+
+    Returns:
+        str: Scheme and netloc for the corresponding YouTrack base URL.
+    """
     text = str(raw or '').strip()
     if not text:
         return ''
@@ -142,8 +170,17 @@ def apply_youtrack_mcp_fallbacks(
 ) -> Dict[str, bool]:
     """Apply YouTrack token/URL fallbacks into one env mapping.
 
-    ``env`` is mutated in place. ``source_env`` can provide process-level defaults
-    when ``env`` only contains a partial overlay.
+    Args:
+        env (Dict[str, str]): Environment mapping mutated in place.
+        source_env (Optional[Mapping[str, str]]): Optional process-level defaults.
+        use_token_fallback (bool): Whether to derive the token from MCP auth data.
+        use_url_fallback (bool): Whether to derive the base URL from MCP endpoint data.
+
+    Returns:
+        Dict[str, bool]: Flags describing which fallback paths were applied.
+
+    ``env`` is mutated in place. ``source_env`` can provide process-level defaults when
+    ``env`` only contains a partial overlay.
     """
     merged: Dict[str, str] = {}
     if source_env is not None:
@@ -187,7 +224,15 @@ def apply_youtrack_mcp_fallbacks(
 
 
 def _matches_placeholder_markers(raw: str, markers: Sequence[str]) -> bool:
-    """Return whether one env value matches any placeholder marker."""
+    """Return whether one env value matches any placeholder marker.
+
+    Args:
+        raw (str): Environment value to inspect.
+        markers (Sequence[str]): Placeholder marker substrings to match.
+
+    Returns:
+        bool: ``True`` when any marker is present.
+    """
     token = str(raw or '').strip().lower()
     if not token:
         return True

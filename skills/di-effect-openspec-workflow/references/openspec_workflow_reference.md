@@ -47,6 +47,8 @@ python -m scripts.checks.check_openspec_artifact_paths
 python -m scripts.maintenance.normalize_openspec_archive_layout --check
 ```
 
+---
+
 ## Repo-Local Closeout Wrapper
 
 ```bash

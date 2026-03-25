@@ -12,6 +12,7 @@ Boundary: File IO only; no CLI/environment mutation.
 import os
 from copy import deepcopy
 from pathlib import Path
+from typing import Dict
 from typing import Optional
 from typing import Tuple
 
@@ -129,9 +130,25 @@ def _load_toml_file_strict(path: Path, *, label: str) -> dict:
 
 
 def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label: str) -> dict:
-    """Load one packaged TOML resource and raise when missing/invalid."""
+    """Load one packaged TOML resource and raise when missing or invalid.
+
+    Args:
+        package (str): Package name containing the TOML resource.
+        rel_parts (Tuple[str, ...]): Resource path relative to the package root.
+        label (str): Source label included in error messages.
+
+    Returns:
+        dict: Parsed TOML payload.
+
+    Raises:
+        FileNotFoundError: If the packaged resource does not exist.
+        ValueError: If the resource content is not valid TOML.
+        TypeError: If the TOML root is not a table.
+    """
     resource_name = '/'.join(rel_parts)
-    resource = files(package).joinpath(*rel_parts)
+    resource = files(package)
+    for part in rel_parts:
+        resource = resource.joinpath(part)
     try:
         content = resource.read_text(encoding='utf-8')
     except FileNotFoundError as exc:
@@ -459,9 +476,21 @@ def _load_toml_pkgdata_profile_strict(
 ) -> dict:
     """Load one layered TOML profile from pkgdata baseline plus optional repo override.
 
-    Packaged TOML is the cross-project product baseline. Tracked repo TOML is the
-    collaboration-layer override. An explicit env override path, when provided,
-    takes precedence over the repo path and is validated strictly.
+    Packaged TOML is the cross-project product baseline. Tracked repo TOML is the collaboration-
+    layer override. An explicit env override path, when provided, takes precedence over the repo
+    path and is validated strictly.
+
+    Args:
+        package (str): Package name containing the baseline TOML resource.
+        pkgdata_rel (Tuple[str, ...]): Resource path for the packaged baseline TOML.
+        default_rel (Path): Repo-relative override path used when no env override is set.
+        env_key (Optional[str]): Env key for an explicit override path.
+
+    Returns:
+        dict: Merged TOML payload.
+
+    Raises:
+        ValueError: If strict loading or shape validation fails.
     """
     try:
         default_payload = _load_toml_pkgdata_strict(
@@ -470,6 +499,7 @@ def _load_toml_pkgdata_profile_strict(
             label='default pkgdata profile',
         )
         override_source = ''
+        override_payload: Dict[object, object]
         raw = str(os.environ.get(str(env_key), '')).strip() if env_key else ''
         if raw:
             override_path = Path(raw).expanduser()
@@ -482,9 +512,10 @@ def _load_toml_pkgdata_profile_strict(
             override_source = f'override profile from {env_key}'
         else:
             override_path = _resolve_default_policy_path(default_rel=default_rel)
-            override_payload = _load_toml_file(override_path)
-            if override_payload is None:
+            repo_override_payload = _load_toml_file(override_path)
+            if repo_override_payload is None:
                 return default_payload
+            override_payload = repo_override_payload
             override_source = f'repo profile override {default_rel.as_posix()}'
         merged_payload = deepcopy(default_payload)
         _merge_override_into_base(

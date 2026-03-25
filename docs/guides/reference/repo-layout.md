@@ -6,8 +6,6 @@
 - **Last Updated**: 2026-03-03
 - **Reference map**: [Reference Guides Index](README.md)
 
----
-
 ## Top-Level Layout
 
 | Path                      | Purpose            | Notes                                                                                                                                                                                                             |
@@ -18,7 +16,7 @@
 | `.github/`                | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                 |
 | `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
 | `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
-| `docs/`                   | Documentation      | SSOT lives in `docs/`; research notes live in `docs/research/` (non-normative).                                                                                                                              |
+| `docs/`                   | Documentation      | SSOT lives in `docs/`; research notes live in `docs/studies/` (non-normative).                                                                                                                              |
 | `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                     |
 | `openspec/specs/`         | Specs              | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior.                                                                                                                        |
 | `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs).                                                                                               |
@@ -41,7 +39,7 @@
 ### Directories
 
 - Default: `snake_case` for internal directories and examples.
-- Research series directories: `NN_topic` (ordered sequences, lowercase) under `docs/research/`.
+- Research series directories: `NN_topic` (ordered sequences, lowercase) under `docs/studies/`.
 - Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
   `docs/guides/data-platform`).
 - SSOT series folders: `NN_NAME` (uppercase words with underscores).
@@ -55,7 +53,7 @@
 - Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
   `QUICKSTART.md`, `TESTING.md`, `onboarding/contributing.md`, `EXAMPLES.md`).
 - Versioned release notes: `RELEASE_NOTES_vX.Y.Z.md` under `docs/release/`.
-- Internal docs outside SSOT (for example `docs/research/`, `rules/guidelines/`): `snake_case.md`
+- Internal docs outside SSOT (for example `docs/studies/`, `rules/guidelines/`): `snake_case.md`
   (lowercase), except `README.md`.
 - SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
   `NOTICE.md`, `REGISTRY.md`, `adr-index.md`, `adr-template.md`.
@@ -136,7 +134,7 @@ regenerate with RUN-16 or `just docs`.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
   `var/tools/integration/`.
-- Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to override.
+- Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to a full path or PATH command name to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
 - Use RUN-52 to normalize tool state when it lands under `tools/`.
 

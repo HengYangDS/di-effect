@@ -1,5 +1,5 @@
 [meta]
-version = 2
+version = 1
 status = "active"
 owner = "architecture-committee"
 updated = "2026-03-23"
@@ -58,7 +58,7 @@ default_owner = "docs-maintainers"
 [[domains]]
 code = "RESEARCH"
 name = "Research"
-prefixes = ["research/"]
+prefixes = ["studies/"]
 default_type = "report"
 default_owner = "research-maintainers"
 

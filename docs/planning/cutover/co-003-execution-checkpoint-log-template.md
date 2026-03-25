@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Provide a stable template for cross-dialog checkpoint capture and recovery.

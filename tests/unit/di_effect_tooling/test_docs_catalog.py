@@ -124,14 +124,14 @@ def test_generate_catalog_writes_lf_line_endings(tmp_path: Path):
     assert b'\r\n' not in payload
 
 
-def test_catalog_propagates_v2_fields(tmp_path: Path):
-    """V2 registry fields are forwarded into catalog entries."""
+def test_catalog_propagates_extended_fields(tmp_path: Path):
+    """Extended registry fields are forwarded into catalog entries."""
     root = tmp_path
     meta = root / 'docs' / '_meta'
     meta.mkdir(parents=True)
     (root / 'docs' / 'arch.md').write_text('# Arch\n', encoding='utf-8')
     (meta / 'registry.toml').write_text(
-        '[meta]\nversion = 2\n\n'
+        '[meta]\nversion = 1\n\n'
         '[[documents]]\npath = "arch.md"\ndomain = "ARCH"\n'
         'type = "spec"\n'
         'knowledge_class = "reference"\n'

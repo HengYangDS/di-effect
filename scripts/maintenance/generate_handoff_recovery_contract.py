@@ -379,6 +379,69 @@ def _batch_contract(
     }
 
 
+def _empty_contract(*, root: Path, handoff_root: Path) -> Dict[str, object]:
+    """Build a zero-session contract when no handoff batch exists."""
+    return {
+        'schema_version': SCHEMA_VERSION,
+        'generated_at_utc': utc_now(),
+        'batch': {
+            'id': '',
+            'handoff_root': _path_under_root(root=root, path=handoff_root),
+            'path': '',
+        },
+        'required_files': [],
+        'manifest': {
+            'path': '',
+            'session_count': 0,
+            'status_counts': {},
+            'tier_counts': {'A': 0, 'B': 0, 'C': 0, 'unknown': 0},
+            'invalid_entries': [],
+            'all_entries_resolve': True,
+        },
+        'sessions': {
+            'directory': '',
+            'file_count': 0,
+            'matches_manifest_count': True,
+        },
+        'documents': {
+            'context_synthesis': {
+                'path': '',
+                'required_sections': {},
+                'all_sections_present': True,
+            },
+            'session_intent_abstraction': {
+                'path': '',
+                'has_table_header': True,
+                'tier_counts': {'A': 0, 'B': 0, 'C': 0},
+            },
+            'session_intent_matrix': {
+                'path': '',
+                'has_table_header': True,
+                'tier_counts': {'A': 0, 'B': 0, 'C': 0},
+            },
+        },
+        'integrity': {
+            'all_required_files_present': True,
+            'status_values_valid': True,
+            'manifest_entries_resolve': True,
+            'manifest_matches_session_file_count': True,
+            'tier_counts_consistent': True,
+        },
+    }
+
+
+def _write_contract(*, output: Path, payload: Dict[str, object]) -> Path:
+    """Write one contract payload to disk and return the output path."""
+    output_path = ensure_output_file(output)
+    write_text(
+        output_path,
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+        encoding='utf-8',
+        newline='\n',
+    )
+    return output_path
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute handoff recovery contract generation."""
     root = repo_root()
@@ -393,21 +456,20 @@ def _run(args: SimpleNamespace) -> int:
         batch_id=str(args.batch_id or ''),
     )
     if batch_dir is None:
+        output_path = _write_contract(
+            output=Path(args.output),
+            payload=_empty_contract(root=root, handoff_root=handoff_root),
+        )
         emit_line(
-            'No handoff batch found under {0}.'.format(
-                format_path(Path(args.handoff_root), SCRIPT_ROOT)
+            'No handoff batch found under {0}; wrote empty handoff recovery contract: {1}'.format(
+                format_path(Path(args.handoff_root), SCRIPT_ROOT),
+                format_path(output_path, SCRIPT_ROOT),
             )
         )
-        return 1
+        return 0
 
     payload = _batch_contract(root=root, handoff_root=handoff_root, batch_dir=batch_dir)
-    output_path = ensure_output_file(Path(args.output))
-    write_text(
-        output_path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-        newline='\n',
-    )
+    output_path = _write_contract(output=Path(args.output), payload=payload)
     emit_line('Wrote handoff recovery contract: {0}'.format(format_path(output_path, SCRIPT_ROOT)))
     return 0
 

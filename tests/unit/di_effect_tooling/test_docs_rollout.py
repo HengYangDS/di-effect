@@ -24,8 +24,8 @@ def test_merge_rollout_defaults_applies_repo_defaults(tmp_path):
             [
                 '[docos_rollout]',
                 'mode = "check"',
-                'from_batch = "batch-01"',
-                'to_batch = "batch-04"',
+                'from_batch = "plan"',
+                'to_batch = "quality"',
                 'report_root = "var/reports/custom-docos"',
                 'quality_root = "docs"',
                 'zone_roots = ["docs", "rules", "skills", "openspec", "tools"]',
@@ -46,8 +46,8 @@ def test_merge_rollout_defaults_applies_repo_defaults(tmp_path):
     merge_rollout_defaults(args, tmp_path, defaults_path='.config/tooling/docs/docos_defaults.toml')
 
     assert args.mode == 'check'
-    assert args.from_batch == 'batch-01'
-    assert args.to_batch == 'batch-04'
+    assert args.from_batch == 'plan'
+    assert args.to_batch == 'quality'
     assert args.report_root == 'var/reports/custom-docos'
     assert args.quality_root == 'docs'
     assert args.zone_roots == ['docs', 'rules', 'skills', 'openspec', 'tools']
@@ -62,13 +62,13 @@ def test_merge_rollout_defaults_keeps_existing_zone_roots(tmp_path):
 
 
 def test_select_rollout_batches_returns_inclusive_range():
-    assert select_rollout_batches('batch-01', 'batch-03') == [
-        'batch-01',
-        'batch-02',
-        'batch-03',
+    assert select_rollout_batches('plan', 'scaffold') == [
+        'plan',
+        'control-plane',
+        'scaffold',
     ]
 
 
 def test_select_rollout_batches_rejects_inverted_range():
     with pytest.raises(ValueError, match='invalid batch range'):
-        select_rollout_batches('batch-04', 'batch-02')
+        select_rollout_batches('quality', 'control-plane')

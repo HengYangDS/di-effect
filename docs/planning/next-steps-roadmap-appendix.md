@@ -5,8 +5,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 
----
-
 ## Medium-term Enhancements (Quarter 1)
 
 ### Documentation Portal

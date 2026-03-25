@@ -1,4 +1,4 @@
-"""control-plane claim handling.
+"""Control-plane claim handling.
 
 Responsibility: Load and refresh claim leases used by control-plane coordination.
 Usage: Call load_claims() for current leases and claims_for_agent() for filtering.

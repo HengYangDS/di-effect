@@ -373,7 +373,7 @@ immutability semantics and version retention.
 
 ## Appendix
 
-See adr-001-immutability/APPENDIX.md for representative examples, retention sketches, and
+See adr-001-immutability/appendix.md for representative examples, retention sketches, and
 supplemental notes. This ADR remains the normative decision record; the appendix is supporting
 material only.
 

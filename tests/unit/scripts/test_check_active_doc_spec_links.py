@@ -1,0 +1,214 @@
+"""Tests for scripts.checks.check_active_doc_spec_links."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_active_doc_spec_links as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+    return path
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_extract_spec_links_reads_list_form() -> None:
+    links = module._extract_spec_links(  # noqa: SLF001
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  - openspec/specs/change-lifecycle/spec.md',
+                '  - openspec/specs/official-surface-reuse/spec.md',
+                '---',
+                '',
+            ]
+        )
+    )
+
+    assert links == [
+        (3, 'openspec/specs/change-lifecycle/spec.md'),
+        (4, 'openspec/specs/official-surface-reuse/spec.md'),
+    ]
+
+
+def test_extract_spec_links_reads_legacy_spec_key() -> None:
+    links = module._extract_spec_links(  # noqa: SLF001
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  spec: openspec/specs/architecture/spec.md',
+                '---',
+                '',
+            ]
+        )
+    )
+
+    assert links == [(3, 'openspec/specs/architecture/spec.md')]
+
+
+def test_extract_body_spec_paths_skips_frontmatter_and_reads_body_paths() -> None:
+    links = module._extract_body_spec_paths(  # noqa: SLF001
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  - openspec/specs/change-lifecycle/spec.md',
+                '---',
+                '',
+                'Canonical pattern: `openspec/specs/<capability>/spec.md`',
+                '',
+            ]
+        )
+    )
+
+    assert links == [(6, 'openspec/specs/<capability>/spec.md')]
+
+
+def test_validate_spec_link_rejects_path_without_capability_toml(tmp_path: Path) -> None:
+    spec = _write(tmp_path / 'openspec' / 'specs' / 'demo' / 'spec.md', '# Demo\n')
+
+    issue = module._validate_spec_link(  # noqa: SLF001
+        tmp_path,
+        'docs/dec/current/demo.md',
+        3,
+        spec.relative_to(tmp_path).as_posix(),
+    )
+
+    assert issue is not None
+    assert 'is not a live capability surface' in issue
+
+
+def test_validate_body_spec_reference_allows_capability_placeholder(tmp_path: Path) -> None:
+    issue = module._validate_body_spec_reference(  # noqa: SLF001
+        tmp_path,
+        'docs/guides/reference/spec-workflow.md',
+        10,
+        'openspec/specs/<capability>/spec.md',
+    )
+
+    assert issue is None
+
+
+def test_validate_body_spec_reference_rejects_domain_placeholder(tmp_path: Path) -> None:
+    issue = module._validate_body_spec_reference(  # noqa: SLF001
+        tmp_path,
+        'docs/planning/cutover/demo.md',
+        10,
+        'openspec/specs/<domain>/spec.md',
+    )
+
+    assert issue is not None
+    assert 'placeholder `<domain>` is retired' in issue
+
+
+def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch) -> None:
+    _write(
+        tmp_path / 'docs' / 'dec' / 'current' / 'demo.md',
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  - openspec/specs/missing/spec.md',
+                '---',
+                '',
+            ]
+        ),
+    )
+    _write(
+        tmp_path / 'docs' / 'dec' / 'archives' / 'demo.md',
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  - openspec/specs/missing/spec.md',
+                '---',
+                '',
+            ]
+        ),
+    )
+    emitted = []
+
+    def emit_line(*values, **kwargs):
+        emitted.append(' '.join(str(value) for value in values))
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+
+    exit_code = module.main(['docs'])
+
+    assert exit_code == 1
+    assert any('docs/dec/current/demo.md:3:' in line for line in emitted)
+    assert not any('docs/dec/archives/demo.md:3:' in line for line in emitted)
+
+
+def test_main_accepts_live_capability_spec_path(tmp_path: Path, monkeypatch) -> None:
+    _write(tmp_path / 'openspec' / 'specs' / 'change-lifecycle' / 'spec.md', '# Change lifecycle\n')
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'change-lifecycle' / 'capability.toml',
+        'name = "change-lifecycle"\n',
+    )
+    _write(
+        tmp_path / 'docs' / 'dec' / 'current' / 'demo.md',
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  - openspec/specs/change-lifecycle/spec.md',
+                '---',
+                '',
+            ]
+        ),
+    )
+    emitted = []
+
+    def emit_line(*values, **kwargs):
+        emitted.append(' '.join(str(value) for value in values))
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+
+    exit_code = module.main(['docs/dec/current'])
+
+    assert exit_code == 0
+    assert emitted == ['Active doc OpenSpec spec-link check passed.']
+
+
+def test_main_flags_body_references_with_retired_placeholder(tmp_path: Path, monkeypatch) -> None:
+    _write(
+        tmp_path / 'docs' / 'planning' / 'demo.md',
+        '\n'.join(
+            [
+                '# Demo',
+                '',
+                'Legacy owner pattern: `openspec/specs/<domain>/spec.md`',
+                '',
+            ]
+        ),
+    )
+    emitted = []
+
+    def emit_line(*values, **kwargs):
+        emitted.append(' '.join(str(value) for value in values))
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+
+    exit_code = module.main(['docs/planning'])
+
+    assert exit_code == 1
+    assert any('docs/planning/demo.md:3:' in line for line in emitted)
+    assert any('placeholder `<domain>` is retired' in line for line in emitted)

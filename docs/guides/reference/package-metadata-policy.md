@@ -4,7 +4,7 @@
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-25
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---
@@ -91,7 +91,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 | `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
 | `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
 | `project.requires-python` | `>=3.6,<3.14`            | SSOT for supported Python range.                  |
-| `project.license`         | MIT                      | Use the root LICENSE.                             |
+| `project.license`         | Apache-2.0               | Use the root LICENSE.                             |
 | `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
 | `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
 
@@ -112,6 +112,10 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Each package defines `[tool.hatch.build.targets.wheel]`.
 - `include = ["/src/<module>"]` where `<module>` is `project.name` with `-` -> `_`.
 - `sources = ["src"]`.
+- Package distributions force-include repo-root legal files instead of duplicating them per package.
+- `[tool.hatch.build.targets.wheel.force-include]` and
+  `[tool.hatch.build.targets.sdist.force-include]` map `../../LICENSE` -> `LICENSE` and
+  `../../NOTICE` -> `NOTICE`.
 - Keep this in sync with RUN-67.
 
 ---
@@ -235,7 +239,7 @@ Auto-generated table. Run RUN-65 to refresh.
 
 Uniform metadata across all packages:
 
-- Version `0.3.0`, `requires-python >=3.6,<3.14`, MIT license, Markdown readme (`file` +
+- Version `0.3.0`, `requires-python >=3.6,<3.14`, Apache 2.0 license, Markdown readme (`file` +
   `content-type`).
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.

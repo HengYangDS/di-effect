@@ -51,7 +51,7 @@ __all__ = [
 ]
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 CONFIG_ENV_DIR_REL_PATH = Path('.config') / 'env'
@@ -82,37 +82,37 @@ INTEGRATION_ENV_ENDPOINT_PORT_CONTRACTS = (
         'value_key': 'DI_EFFECT_IT_POSTGRES_DSN',
         'port_key': 'DI_EFFECT_IT_POSTGRES_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_IT_MSSQL_DSN',
         'port_key': 'DI_EFFECT_IT_MSSQL_PORT',
         'type': 'mssql_dsn',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_IT_REDIS_URL',
         'port_key': 'DI_EFFECT_IT_REDIS_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_IT_KAFKA_BOOTSTRAP',
         'port_key': 'DI_EFFECT_IT_KAFKA_PORT',
         'type': 'host_port',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_IT_RABBITMQ_URL',
         'port_key': 'DI_EFFECT_IT_RABBITMQ_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_IT_DOLPHINDB_URL',
         'port_key': 'DI_EFFECT_IT_DOLPHINDB_PORT',
         'type': 'host_port',
-        'host': 'host',
+        'host': 'localhost',
     },
 )
 
@@ -147,19 +147,19 @@ TOOLS_ENV_ENDPOINT_PORT_CONTRACTS = (
         'value_key': 'AIRFLOW_API_BASE_URL',
         'port_key': 'AIRFLOW_HOST_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'PREFECT_UI_URL',
         'port_key': 'PREFECT_SERVER_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
     },
     {
         'value_key': 'DI_EFFECT_OPENLINEAGE_URL',
         'port_key': 'MARQUEZ_API_HOST_PORT',
         'type': 'url',
-        'host': 'host',
+        'host': 'localhost',
         'path': '/api/v1/lineage',
     },
     {
@@ -177,7 +177,7 @@ TOOLS_ENV_DATAHUB_KAFKA_CONTRACT = {
     'bootstrap_key': 'DATAHUB_KAFKA_BOOTSTRAP_SERVER',
     'advertised_listeners_key': 'DATAHUB_KAFKA_ADVERTISED_LISTENERS',
     'internal_host': 'broker',
-    'external_host': 'host',
+    'external_host': 'localhost',
 }
 _TOOLS_ENV_WORK_TRACKING_SECTION_ORDER = (
     'GitLab (Work-Tracking Single Master)',
@@ -276,6 +276,12 @@ def load_repo_env_values(root: Path) -> Dict[str, str]:
     1. tools local env file
     2. tools example env file
     3. resolved integration env file
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: First-wins mapping of repo-level environment defaults.
     """
     values: Dict[str, str] = {}
     for env_path in _repo_env_candidate_paths(root):
@@ -331,7 +337,15 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
 
 
 def resolve_tools_env_cli_file(root: Path, env_file: Optional[str]) -> Optional[Path]:
-    """Resolve a tools env CLI option using canonical default-selection semantics."""
+    """Resolve a tools env CLI option using canonical default-selection semantics.
+
+    Args:
+        root (Path): Repository root.
+        env_file (Optional[str]): CLI-provided env file override.
+
+    Returns:
+        Optional[Path]: Resolved tools env file path.
+    """
     return resolve_tools_env_file(
         root,
         _normalize_env_file_override(env_file, default_value=TOOLS_ENV_LOCAL_REL),
@@ -385,7 +399,15 @@ def _load_env_file_stdlib(path: Path) -> Optional[Dict[str, str]]:
 
 
 def _resolve_override_path(root: Path, env_file: str) -> Path:
-    """Resolve one explicit env-file override relative to repo root when needed."""
+    """Resolve one explicit env-file override relative to repo root when needed.
+
+    Args:
+        root (Path): Repository root.
+        env_file (str): Explicit env file override.
+
+    Returns:
+        Path: Absolute resolved env file path.
+    """
     path = Path(str(env_file)).expanduser()
     if path.is_absolute():
         return path.resolve()
@@ -397,7 +419,17 @@ def _normalize_env_file_override(
     *,
     default_value: Optional[str] = None,
 ) -> Optional[str]:
-    """Normalize one env-file override while preserving resolver fallback semantics."""
+    """Normalize one env-file override while preserving resolver fallback semantics.
+
+    Args:
+        env_file (Optional[str]): User-provided env file override.
+        default_value (Optional[str]): Canonical default literal that should
+            map back to implicit resolution.
+
+    Returns:
+        Optional[str]: Normalized override, or ``None`` when resolver fallback
+            semantics should apply.
+    """
     text = str(env_file or '').strip()
     if not text:
         return None
@@ -408,7 +440,14 @@ def _normalize_env_file_override(
 
 
 def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
-    """Return repo env fallback files in precedence order."""
+    """Return repo env fallback files in precedence order.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Tuple[Path, ...]: Resolved candidate env file paths.
+    """
     candidates = (
         (root / TOOLS_ENV_LOCAL_REL_PATH).resolve(),
         (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve(),
@@ -423,7 +462,14 @@ def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
 
 
 def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
-    """Normalize one env mapping to string keys and values."""
+    """Normalize one env mapping to string keys and values.
+
+    Args:
+        raw (Optional[Mapping[str, str]]): Source env mapping.
+
+    Returns:
+        Dict[str, str]: Mapping with string keys and values.
+    """
     env: Dict[str, str] = {}
     if raw is None:
         return env

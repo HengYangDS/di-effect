@@ -21,6 +21,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -312,8 +313,8 @@ def _check_docs(
 ) -> Tuple[List[str], List[Dict[str, object]]]:
     """Check document freshness against the configured classes.
 
-    Returns (failures, stale_details) where stale_details contains
-    structured info about each stale doc for archive proposals.
+    Returns (failures, stale_details) where stale_details contains structured info about each stale
+    doc for archive proposals.
     """
     root = repo_root()
     failures: List[str] = []
@@ -335,16 +336,21 @@ def _check_docs(
             rel = str(path.relative_to(root))
             failures.append(
                 '{0}: {1} is {2} days old (max {3})'.format(
-                    rel, doc_class.metadata_field, delta, doc_class.max_age_days,
+                    rel,
+                    doc_class.metadata_field,
+                    delta,
+                    doc_class.max_age_days,
                 )
             )
-            stale_details.append({
-                'path': rel,
-                'class': doc_class.name,
-                'last_updated': metadata.isoformat(),
-                'age_days': delta,
-                'max_age_days': doc_class.max_age_days,
-            })
+            stale_details.append(
+                {
+                    'path': rel,
+                    'class': doc_class.name,
+                    'last_updated': metadata.isoformat(),
+                    'age_days': delta,
+                    'max_age_days': doc_class.max_age_days,
+                }
+            )
     return failures, stale_details
 
 
@@ -368,7 +374,7 @@ def _parse_date(value: str) -> Optional[date]:
     if len(token) >= DATE_PREFIX_LEN:
         token = token[:DATE_PREFIX_LEN]
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError:
         return None
 

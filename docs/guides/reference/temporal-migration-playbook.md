@@ -8,8 +8,6 @@
 
 **Back**: [Guides - Reference](README.md)
 
----
-
 ## Purpose
 
 > **Section Goal**: Define the canonical Temporal-first operating model for autonomy scheduling.

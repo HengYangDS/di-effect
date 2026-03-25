@@ -19,7 +19,7 @@ ENV_URL = 'DI_EFFECT_DATAHUB_URL'
 
 DEFAULT_PLATFORM = get_env(ENV_PLATFORM, default='dolphindb')
 DEFAULT_ENV = get_env(ENV_ENV, default='PROD')
-DEFAULT_URL = get_env(ENV_URL, default='http://host:8086')
+DEFAULT_URL = get_env(ENV_URL, default='http://localhost:8086')
 
 DATASETS = (
     {

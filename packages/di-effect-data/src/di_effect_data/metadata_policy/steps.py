@@ -22,8 +22,8 @@ from di_effect_data.metadata_policy._shared import _require_any_when
 from di_effect_data.metadata_policy._shared import _require_positive_int
 from di_effect_data.metadata_policy._shared import _require_when
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
-from di_effect_stdlib.resources import is_resource_uri
-from di_effect_stdlib.resources import parse_resource_uri
+from di_effect_stdlib.resources.resolver import is_resource_uri
+from di_effect_stdlib.resources.resolver import parse_resource_uri
 
 # ============================================================================
 # Exports

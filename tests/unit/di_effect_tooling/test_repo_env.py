@@ -8,10 +8,10 @@ from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL_PATH
-from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import INTEGRATION_ENV_REL_DIR_PATH
-from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
+from di_effect_tooling.repo.env import INTEGRATION_TOOLS_ENV_ALLOWED_DIFFERING_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_DAG_SECTION_ORDER
+from di_effect_tooling.repo.env import TOOLS_ENV_DATAHUB_KAFKA_CONTRACT
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_POINTER_KEYS
@@ -20,9 +20,9 @@ from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL_PATH
 from di_effect_tooling.repo.env import TOOLS_ENV_SECTION_ORDER
 from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.env import load_runtime_env
+from di_effect_tooling.repo.env import resolve_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.env import resolve_tools_env_file
-from di_effect_tooling.repo.env import resolve_env_file
 
 # ============================================================================
 # Tests
@@ -232,7 +232,7 @@ def test_tools_env_contract_constants_are_defined():
         'bootstrap_key': 'DATAHUB_KAFKA_BOOTSTRAP_SERVER',
         'advertised_listeners_key': 'DATAHUB_KAFKA_ADVERTISED_LISTENERS',
         'internal_host': 'broker',
-        'external_host': 'host',
+        'external_host': 'localhost',
     }
     for title in TOOLS_ENV_DAG_SECTION_ORDER:
         assert title in TOOLS_ENV_SECTION_ORDER
@@ -240,12 +240,16 @@ def test_tools_env_contract_constants_are_defined():
 
 def test_tools_env_section_order_keeps_capability_domains_adjacent():
     positions = {title: index for index, title in enumerate(TOOLS_ENV_SECTION_ORDER)}
-    assert positions['Agentic Toolchain Runtime (OpenSpec)'] < positions['MCP Shared Runtime (Optional)']
+    assert (
+        positions['Agentic Toolchain Runtime (OpenSpec)']
+        < positions['MCP Shared Runtime (Optional)']
+    )
     assert positions['MCP Shared Runtime (Optional)'] < positions['Temporal Runtime']
     assert positions['Shared Integration Connections'] < positions['Airflow']
     assert positions['DolphinScheduler'] < positions['DBT']
     assert positions['Lineage (Marquez)'] < positions['Metabase']
     assert positions['Metabase'] < positions['Superset']
-    assert positions['YouTrack (Agentic Team Coordination)'] < positions[
-        'Work-Tracking Stability Gates (Optional)'
-    ]
+    assert (
+        positions['YouTrack (Agentic Team Coordination)']
+        < positions['Work-Tracking Stability Gates (Optional)']
+    )

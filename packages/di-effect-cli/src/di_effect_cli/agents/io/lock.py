@@ -1,4 +1,4 @@
-"""control-plane lock utilities.
+"""Control-plane lock utilities.
 
 Responsibility: Provide file-based locks for control-plane coordination state.
 Usage: Use FileLock to guard event or git writes.

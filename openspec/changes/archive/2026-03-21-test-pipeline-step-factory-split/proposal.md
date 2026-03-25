@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Split pipeline step-factory tests from the monolithic pipeline DSL suite.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - tests/unit/di_effect_data/test_pipeline.py
   - tests/unit/di_effect_data/test_pipeline_step_factories.py

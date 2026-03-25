@@ -12,12 +12,10 @@
 - **Destination**: docs/ (this repo)
 - **Reference map**: [Planning Index](../README.md)
 
----
-
 ## SSOT Baseline
 
 - Canonical source: docs/ (this repo).
-- Maintenance: update docs/ssot directly; use SSOT-09 for count checks.
+- Maintenance: update canonical docs via [`docs/README.md`](../../README.md); use SSOT-09 for count checks.
 
 ---
 

@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
 
----
-
 ## 目标
 
 把 `planning/02` 的 `Archive Candidate` 从“文字标注”推进到“可执行队列”，保证后续归档动作可审计、可回滚、可批量运行。
@@ -22,7 +20,7 @@
 
 ---
 
-## 1 Wave-1 apply 执行结果（2026-03-19）
+## Wave-1 apply 执行结果（2026-03-19）
 
 1. `04/10/13` 三份历史主题正文已下沉到 `docs/ssot/planning/00/archive/`。
 1. 原路径在 Wave-1/2 阶段曾短暂保留 pointer，已在 Wave-3 清理完成。
@@ -30,7 +28,7 @@
 
 ---
 
-## 2 Wave-2 apply 执行结果（2026-03-19）
+## Wave-2 apply 执行结果（2026-03-19）
 
 1. `07` 历史总览正文已下沉到 `docs/ssot/planning/00/archive/`。
 1. 原路径在 Wave-2 阶段曾使用 migration-window pointer，已在 Wave-3 删除。
@@ -38,7 +36,7 @@
 
 ---
 
-## 3 Wave-3 cleanup 执行结果（2026-03-19）
+## Wave-3 cleanup 执行结果（2026-03-19）
 
 1. 迁移窗口 pointer 已直接移除，不再保留观察期。
 1. `planning/02` 活跃入口与关联文档已全部改链到 `00/02_ARCHIVE` 或蓝图权威文档。

@@ -6,7 +6,7 @@ date: 2026-03-10
 summary: Add a full-picture enterprise master execution plan and wire it into planning indexes, roadmap companions, and opaque stage marker guardrails.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/README.md
   - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md

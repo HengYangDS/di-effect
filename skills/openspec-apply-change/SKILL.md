@@ -5,27 +5,31 @@ description: Implement an OpenSpec change through the official apply workflow an
 
 # OpenSpec Apply Change
 
-Use the official OpenSpec apply contract to determine what context must be read before
-editing code or docs.
+Use the official OpenSpec apply contract to determine what must be read before editing code or docs.
 
 ## Workflow
 
 1. Select the change.
-1. If the user names a change, use it.
-1. Otherwise inspect `openspec list --json` and infer only when the target is truly unambiguous.
-1. Run `openspec instructions apply --change <slug> --json`.
-1. Read every file listed by the apply instruction payload before editing anything.
-1. Use the apply payload to understand current progress, remaining tasks, and blockers.
+   - Use the user-provided slug when explicit.
+   - Otherwise inspect `openspec list --json` and infer only when the target is truly unambiguous.
+1. Read change state and instructions.
+   - Run `openspec status --change <slug> --json`.
+   - Run `openspec instructions apply --change <slug> --json`.
+1. Read every file listed in the apply instruction `contextFiles` payload before editing.
+1. Show current progress.
+   - Report schema, completed tasks, remaining tasks, and any instruction text from the CLI payload.
 1. Implement pending tasks in a narrow, verifiable order.
-1. Update task checkboxes as work completes.
-1. Keep any repository-specific `## Status` block synchronized with the checklist.
-1. Re-run focused validation as each coherent batch of work lands.
-1. Pause when requirements are unclear, when design constraints are violated, or when
-   the change needs artifact updates before more implementation.
+   - Keep changes scoped to the next coherent batch of work.
+   - Update task checkboxes as each batch completes.
+   - Keep any repository-specific `## Status` block synchronized with checkbox counts.
+1. Re-run focused validation after each coherent batch.
+1. When every task is complete, stop implementing and move to archive mode.
+
+---
 
 ## Guardrails
 
 - Let `openspec instructions apply` define the working set; do not assume fixed file names.
-- Keep changes minimal and task-scoped.
+- Pause when requirements are unclear, when design constraints are violated, or when the change needs artifact updates before more implementation.
 - If implementation changes scope, update proposal, specs, or design before continuing.
-- If all tasks are complete, stop implementing and move to archive mode.
+- Do not keep coding once the change is already complete; archive it instead.

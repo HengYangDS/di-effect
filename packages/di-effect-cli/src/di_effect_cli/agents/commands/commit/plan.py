@@ -125,8 +125,8 @@ def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 continue
             added, deleted = stats.get(path, (0, 0))
             if added is None or deleted is None:
-                total_lines = max_lines + 1
-                break
+                total_lines += git_count_file_lines(get_paths().root / path)
+                continue
             total_lines += int(added) + int(deleted)
         if total_lines > max_lines:
             return (

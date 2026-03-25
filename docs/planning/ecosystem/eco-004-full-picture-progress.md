@@ -13,8 +13,6 @@
 - **Owner**: Architecture Committee
 - **Reference map**: [Planning Index](../README.md)
 
----
-
 ## Executive Summary
 
 > **Section Goal**: Provide a full-picture map and a visible progress ledger.

@@ -1,0 +1,12 @@
+family = "spec-governance"
+owner_object = "openspec-capability-topology"
+primary_invariant = "single-owner routing and topology evolution"
+routing_question = "Is the change about how live capabilities are split, merged, routed, or kept MECE?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["authoring", "validation"]
+surface = ["schema", "docs"]
+consumer = ["human", "agent"]
+authority = ["repo-local"]

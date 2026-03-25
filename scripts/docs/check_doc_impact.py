@@ -22,6 +22,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -148,14 +149,15 @@ def _git_last_modified(path: str, root: Path) -> Optional[date]:
     try:
         result = subprocess.run(
             ['git', 'log', '-1', '--format=%aI', '--', path],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             check=False,
-            text=True,
+            universal_newlines=True,
             cwd=str(root),
             timeout=10,
         )
         if result.returncode == 0 and result.stdout.strip():
-            return date.fromisoformat(result.stdout.strip()[:10])
+            return date_fromisoformat(result.stdout.strip()[:10])
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
         pass
     return None

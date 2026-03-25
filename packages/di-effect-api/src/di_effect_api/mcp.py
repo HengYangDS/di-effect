@@ -41,7 +41,16 @@ def mcp_client_session(
     *,
     mcp_module: Optional[object] = None,
 ) -> Any:
-    """Create an MCP ClientSession from read/write streams."""
+    """Create an MCP ``ClientSession`` from paired streams.
+
+    Args:
+        read_stream (Any): Read stream consumed by the session.
+        write_stream (Any): Write stream consumed by the session.
+        mcp_module (Optional[object]): Optional module override for testing.
+
+    Returns:
+        Any: MCP client session instance.
+    """
     module = mcp_module or _ensure_mcp()
     session_cls = getattr(module, 'ClientSession', None)
     session_cls = require_callable(session_cls, message='mcp ClientSession not callable')
@@ -54,5 +63,9 @@ def mcp_client_session(
 
 
 def _ensure_mcp() -> object:
-    """Ensure mcp."""
+    """Resolve the optional MCP dependency.
+
+    Returns:
+        object: Imported MCP module handle.
+    """
     return require_optional(_MCP, feature='mcp', label='mcp')

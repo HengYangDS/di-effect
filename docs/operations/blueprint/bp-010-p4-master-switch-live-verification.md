@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-20
 
----
-
 ## Purpose
 
 Advance P4 from "script capability available" to "real credentials + real pathways + gate integration runnable."
@@ -19,7 +17,7 @@ Verification scope:
 
 ## Execution Commands and Results
 
-### 1 Direct Live Drill
+### Direct Live Drill
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -33,7 +31,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 Result: `status=pass`, `failed=0`, `step_count=6`
 
-### 2 Bundle Live Drill (With Pre/Post Cutover)
+### Bundle Live Drill (With Pre/Post Cutover)
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `
@@ -49,7 +47,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 Result: `status=pass`, `failed=0`, `step_count=8`
 
-### 3 Policy Gate Integration Verification
+### Policy Gate Integration Verification
 
 ```powershell
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH='true'
@@ -68,7 +66,7 @@ python -m scripts.run.run_policy --mode fast --changed-only
 
 Result: `run_policy` passed, and `master-switch` gate execution result was `pass`
 
-### 4 W3 Batch Live Bundle Re-verification (2026-03-20)
+### W3 Batch Live Bundle Re-verification (2026-03-20)
 
 ```powershell
 python -m scripts.run.run_work_tracking_master_switch_drill `

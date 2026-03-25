@@ -9,14 +9,11 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_taxonomy import extract_subcapability_aliases
-from di_effect_tooling.repo.openspec_taxonomy import extract_subcapability_registry
-from di_effect_tooling.repo.openspec_taxonomy import live_capability_dirs
-from di_effect_tooling.repo.openspec_taxonomy import missing_boundary_sections
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
@@ -37,13 +34,26 @@ VALID_DELTA_SECTIONS = {
     'REMOVED Requirements',
     'RENAMED Requirements',
 }
+DELTA_REQUIREMENT_SECTIONS = (
+    'ADDED Requirements',
+    'MODIFIED Requirements',
+)
+SECTION_BLOCK_RE = re.compile(
+    r'(?ms)^##\s+(?P<title>.+?)\s*$'
+    r'(?P<body>.*?)(?=^##\s+|\Z)'
+)
 RENAMED_SECTION_RE = re.compile(
     r'^##\s+RENAMED Requirements\s*$'
     r'(?P<body>.*?)(?=^##\s+|\Z)',
     flags=re.MULTILINE | re.DOTALL,
 )
 RENAMED_BLOCK_RE = re.compile(
-    r'^###\s+Requirement:\s+.+?$'  # heading
+    r'^###\s+Requirement:\s+.+?$'
+    r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
+    flags=re.MULTILINE | re.DOTALL,
+)
+REQUIREMENT_BLOCK_RE = re.compile(
+    r'^###\s+Requirement:\s+.+?$'
     r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
     flags=re.MULTILINE | re.DOTALL,
 )
@@ -105,94 +115,7 @@ def _validate_capability_spec(path: str, text: str) -> List[str]:
     return issues
 
 
-# Backward-compatible alias for older imports/tests.
 _validate_domain_spec = _validate_capability_spec
-
-
-def _validate_boundary_doc(path: str, text: str) -> List[str]:
-    """Validate one live capability boundary doc."""
-    issues: List[str] = []
-    for section in missing_boundary_sections(text):
-        issues.append(f'{path}: missing required ## {section} section.')
-    if not extract_subcapability_registry(text):
-        issues.append(f'{path}: Sub-capability Registry must declare at least one sub-capability.')
-    return issues
-
-
-def _live_boundary_doc_issues(root: Path) -> List[str]:
-    """Validate all live boundary docs and global sub-capability uniqueness."""
-    issues: List[str] = []
-    owners = {}
-    alias_owners = {}
-    boundary_rows = []
-
-    for capability_dir in live_capability_dirs(root):
-        capability = capability_dir.name
-        design_path = capability_dir / 'design.md'
-        rel = normalize_slash_path(str(design_path.relative_to(root)))
-        if not design_path.is_file():
-            issues.append(f'{rel}: missing required live capability boundary doc.')
-            continue
-
-        text = design_path.read_text(encoding='utf-8')
-        issues.extend(_validate_boundary_doc(rel, text))
-        boundary_rows.append(
-            (
-                capability,
-                rel,
-                extract_subcapability_registry(text),
-                extract_subcapability_aliases(text),
-            )
-        )
-
-    for capability, _rel, subcapabilities, _aliases in boundary_rows:
-        for subcapability in subcapabilities:
-            previous = owners.get(subcapability)
-            if previous is None:
-                owners[subcapability] = capability
-                continue
-            if previous == capability:
-                continue
-            issues.append(
-                'live sub-capability `{0}` is declared by multiple capabilities: '
-                '`{1}` and `{2}`.'.format(subcapability, previous, capability)
-            )
-
-    for capability, rel, _subcapabilities, aliases in boundary_rows:
-        for canonical, alias_values in aliases.items():
-            for alias in alias_values:
-                if alias == canonical:
-                    issues.append(
-                        '{0}: historical alias `{1}` must not duplicate its canonical '
-                        'sub-capability label.'.format(rel, alias)
-                    )
-                    continue
-                canonical_owner = owners.get(alias)
-                if canonical_owner is not None:
-                    issues.append(
-                        '{0}: historical alias `{1}` collides with live canonical '
-                        'sub-capability owned by `{2}`.'.format(rel, alias, canonical_owner)
-                    )
-                    continue
-                previous_alias_owner = alias_owners.get(alias)
-                current_alias_owner = (capability, canonical)
-                if previous_alias_owner is None:
-                    alias_owners[alias] = current_alias_owner
-                    continue
-                if previous_alias_owner == current_alias_owner:
-                    continue
-                issues.append(
-                    '{0}: historical alias `{1}` is declared by multiple canonical '
-                    'routes: `{2}/{3}` and `{4}/{5}`.'.format(
-                        rel,
-                        alias,
-                        previous_alias_owner[0],
-                        previous_alias_owner[1],
-                        capability,
-                        canonical,
-                    )
-                )
-    return issues
 
 
 def _validate_change_folder(folder: Path) -> List[str]:
@@ -220,8 +143,8 @@ def _validate_delta_spec(path: str, text: str) -> List[str]:
         ]
 
     issues = _renamed_requirement_issues(path, text)
-    text_without_renamed = RENAMED_SECTION_RE.sub('', text)
-    issues.extend(_requirement_issues(path, text_without_renamed))
+    delta_requirement_text = _select_section_text(text, section_titles=DELTA_REQUIREMENT_SECTIONS)
+    issues.extend(_requirement_issues(path, delta_requirement_text))
     return issues
 
 
@@ -251,29 +174,53 @@ def _renamed_requirement_issues(path: str, text: str) -> List[str]:
 def _requirement_issues(path: str, text: str) -> List[str]:
     """Return issues for requirement text that lacks MUST/SHALL language."""
     issues: List[str] = []
-    requirement_pattern = re.compile(
-        r'^###\s+Requirement:\s+.+?$'  # heading
-        r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
-        flags=re.MULTILINE | re.DOTALL,
-    )
-    for match in requirement_pattern.finditer(text):
+    for match in REQUIREMENT_BLOCK_RE.finditer(text):
         body = match.group('body')
         requirement_text = ''
+        scenario_found = False
         for raw_line in body.splitlines():
             line = raw_line.strip()
-            if not line or line.startswith('#### '):
+            if not line:
+                continue
+            if line.startswith('#### Scenario:'):
+                scenario_found = True
+                continue
+            if line.startswith(('- GIVEN', '- WHEN', '- THEN')):
+                continue
+            if line.startswith(('- Reason:', '- Migration:')):
+                continue
+            if line.startswith(('- FROM:', '- TO:')):
                 continue
             requirement_text = line
             break
-        if not requirement_text:
+        if not requirement_text and 'RENAMED Requirements' not in text:
             issues.append(f'{path}: requirement is missing descriptive text after the heading.')
             continue
-        if 'MUST' not in requirement_text and 'SHALL' not in requirement_text:
+        if requirement_text and 'MUST' not in requirement_text and 'SHALL' not in requirement_text:
             issues.append(
                 f'{path}: requirement text must contain MUST or SHALL '
                 f'(found: {requirement_text!r}).'
             )
+        if (
+            'REMOVED Requirements' not in text
+            and 'RENAMED Requirements' not in text
+            and not scenario_found
+            and '#### Scenario:' not in body
+        ):
+            issues.append(f'{path}: requirement block is missing a #### Scenario: entry.')
     return issues
+
+
+def _select_section_text(text: str, *, section_titles: Tuple[str, ...]) -> str:
+    """Return combined H2 section text for the requested section titles."""
+    selected = []
+    allowed_titles = set(section_titles)
+    for match in SECTION_BLOCK_RE.finditer(text):
+        title = match.group('title').strip()
+        if title not in allowed_titles:
+            continue
+        selected.append(match.group(0))
+    return '\n\n'.join(selected)
 
 
 def _layout_issue(path: str) -> Optional[str]:
@@ -290,7 +237,7 @@ def _layout_issue(path: str) -> Optional[str]:
         return (
             f'{path}: invalid spec location. '
             'Capability specs must be at openspec/specs/<capability>/spec.md and '
-            'optional boundary docs at openspec/specs/<capability>/design.md.'
+            'optional supporting docs at openspec/specs/<capability>/design.md.'
         )
     if path.startswith('openspec/changes/'):
         if _is_archive_path(path):
@@ -301,8 +248,6 @@ def _layout_issue(path: str) -> Optional[str]:
                 'Active changes must be at openspec/changes/<slug>/, not '
                 'openspec/changes/active/<slug>/.'
             )
-        if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
-            return None
         return None
     return None
 
@@ -330,7 +275,6 @@ def main() -> int:
 
     if spec_touched:
         issues: List[str] = []
-
         for path in normalized:
             if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
                 continue
@@ -349,8 +293,6 @@ def main() -> int:
 
             if path.startswith('openspec/specs/') and path.endswith('/spec.md'):
                 issues.extend(_validate_capability_spec(path, text))
-            elif path.startswith('openspec/specs/') and path.endswith('/design.md'):
-                issues.extend(_validate_boundary_doc(path, text))
             elif path.startswith('openspec/changes/') and '/specs/' in path:
                 issues.extend(_validate_delta_spec(path, text))
 
@@ -365,8 +307,6 @@ def main() -> int:
 
         for folder in change_folders:
             issues.extend(_validate_change_folder(folder))
-
-        issues.extend(_live_boundary_doc_issues(root))
 
         if issues:
             emit_line('OpenSpec validation failed.')

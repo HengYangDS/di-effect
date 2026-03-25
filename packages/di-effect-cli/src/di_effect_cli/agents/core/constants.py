@@ -1,4 +1,4 @@
-"""control-plane constants and defaults.
+"""Control-plane constants and defaults.
 
 Responsibility: Define control-plane status, scoring, and git defaults used by coordination tooling.
 Usage: Import constants to validate input and configure scoring/commit behavior.

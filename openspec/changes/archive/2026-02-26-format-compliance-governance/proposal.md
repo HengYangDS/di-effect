@@ -45,7 +45,7 @@ ssot_refs: []
 - `scripts/sync/sync_format_selection_guide.py`
 - `docs/ssot/guides/reference/format-selection-guide.md`
 - `docs/ssot/guides/reference/quick-reference.md`
-- `docs/research/format_templates/config.example.toml`
+- `docs/studies/format_templates/config.example.toml`
 - `.pre-commit-config.yaml`
 
 ---

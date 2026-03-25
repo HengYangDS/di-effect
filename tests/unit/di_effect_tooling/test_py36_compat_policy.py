@@ -14,8 +14,28 @@ from di_effect_tooling.repo import py36_compat_policy
 
 
 def test_defaults_are_loaded():
+    assert '.githooks' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
+    assert 'conftest.py' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
     assert 'examples' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
-    assert py36_compat_policy.PY36_COMPAT_DEFAULT_BASE
+    assert 'sitecustomize.py' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
+    assert 'tools' in py36_compat_policy.PY36_COMPAT_EXTRA_ROOTS
+    assert py36_compat_policy.PY36_COMPAT_DEFAULT_BASE == ''
+    assert (
+        'subprocess.run:capture_output',
+        'subprocess.run(capture_output=...) is unavailable on Python 3.6',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
+    assert (
+        'fromisoformat',
+        'date/datetime.fromisoformat() requires Python 3.7+',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_METHOD_CALLS
+    assert (
+        'is_relative_to',
+        'Path.is_relative_to() requires Python 3.9+',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_METHOD_CALLS
+    assert (
+        'unlink:missing_ok',
+        'Path.unlink(missing_ok=...) is unavailable on Python 3.6',
+    ) in py36_compat_policy.PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS
     assert '**/__pycache__/**' in py36_compat_policy.PY36_COMPAT_EXCLUDE_GLOBS
 
 
@@ -30,6 +50,16 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '',
                 '[diff]',
                 'default_base = "origin/develop"',
+                '',
+                '[runtime.disallowed_method_calls]',
+                'fromisoformat = "date/datetime.fromisoformat() requires Python 3.7+"',
+                'is_relative_to = "Path.is_relative_to() requires Python 3.9+"',
+                '',
+                '[runtime.disallowed_method_keyword_calls]',
+                '"unlink:missing_ok" = "Path.unlink(missing_ok=...) is unavailable on Python 3.6"',
+                '',
+                '[runtime.disallowed_function_keyword_calls]',
+                '"subprocess.run:text" = "subprocess.run(text=...) is unavailable on Python 3.6"',
             ]
         )
         + '\n',
@@ -41,6 +71,22 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.PY36_COMPAT_EXTRA_ROOTS == ('examples', 'scripts', 'tools')
         assert module.PY36_COMPAT_EXCLUDE_GLOBS == ('docs/**', 'var/**')
         assert module.PY36_COMPAT_DEFAULT_BASE == 'origin/develop'
+        assert (
+            'subprocess.run:text',
+            'subprocess.run(text=...) is unavailable on Python 3.6',
+        ) in module.PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
+        assert (
+            'fromisoformat',
+            'date/datetime.fromisoformat() requires Python 3.7+',
+        ) in module.PY36_COMPAT_DISALLOWED_METHOD_CALLS
+        assert (
+            'is_relative_to',
+            'Path.is_relative_to() requires Python 3.9+',
+        ) in module.PY36_COMPAT_DISALLOWED_METHOD_CALLS
+        assert (
+            'unlink:missing_ok',
+            'Path.unlink(missing_ok=...) is unavailable on Python 3.6',
+        ) in module.PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS
     finally:
         monkeypatch.delenv('DI_EFFECT_PY36_COMPAT_POLICY_PATH', raising=False)
         importlib.reload(module)

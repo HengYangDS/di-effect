@@ -12,6 +12,15 @@ tracked workflow layer for this repository.
 - Canonical tracked skills live under `skills/<skill-name>/`.
 - Shared OpenSpec action skills live under `skills/openspec-*`.
 - Repository-specific extensions live under `skills/di-effect-*`.
+- Canonical machine interfaces live under `skills/<skill>/agents/interface.yaml`.
+- The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
+  workflow docs and machine manifest.
+- Do not treat vendor wrapper roots such as `.codex/` or `.claude/` as repository truth; canonical `skills/openspec-*` files carry the full tracked OpenSpec workflow bodies.
+- Shared OpenSpec action skills stay anchored on official `openspec` CLI surfaces such as
+  `status`, `instructions`, `validate`, `archive`, and schema/template inspection
+  commands when those are relevant to the workflow.
+- `local-skills` MCP resolves this tracked layer through `SKILLS_DIR`, whose default
+  render target in this repository is `<repo>/skills`.
 - Optional host-specific wrappers may consume these skills locally, but wrapper roots are
   not repository source of truth.
 - Repository skills must stay tool-neutral where possible and describe how they extend

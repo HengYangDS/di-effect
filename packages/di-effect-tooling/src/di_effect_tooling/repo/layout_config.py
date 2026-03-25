@@ -129,6 +129,8 @@ def _coerce_layout_mapping(data: Mapping[str, object]) -> Dict[str, str]:
     """
     resolved: Dict[str, str] = {}
     for key, value in data.items():
+        if key == 'meta' and isinstance(value, Mapping):
+            continue
         if value is None:
             continue
         if not isinstance(value, str):

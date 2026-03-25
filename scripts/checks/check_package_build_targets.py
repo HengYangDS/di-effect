@@ -15,6 +15,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_build_targets_policy import (
+    PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE,
+)
+from di_effect_tooling.repo.package_build_targets_policy import (
     PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX,
 )
 from di_effect_tooling.repo.package_build_targets_policy import (
@@ -31,6 +34,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 EXPECTED_SOURCES = list(PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES)
+EXPECTED_FORCE_INCLUDE = dict(PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE)
 
 # ============================================================================
 # Helpers
@@ -58,6 +62,17 @@ def _as_list(value: object) -> Optional[List[str]]:
     if not all(isinstance(item, str) for item in value):
         return None
     return value
+
+
+def _as_string_mapping(value: object) -> Optional[Dict[str, str]]:
+    """Return as string mapping."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        return None
+    if not all(isinstance(key, str) and isinstance(item, str) for key, item in value.items()):
+        return None
+    return dict(value)
 
 
 def _expected_include(module: str) -> List[str]:
@@ -93,6 +108,7 @@ def _validate_targets(
 
     include = _as_list(wheel.get('include'))
     sources = _as_list(wheel.get('sources'))
+    wheel_force_include = _as_string_mapping(wheel.get('force-include'))
     expected = _expected_include(module)
 
     if include is None:
@@ -104,6 +120,25 @@ def _validate_targets(
         errors.append(f'{rel_path}: wheel.sources must be a list of strings')
     elif sources != EXPECTED_SOURCES:
         errors.append(f'{rel_path}: wheel.sources {sources!r} != {EXPECTED_SOURCES!r}')
+
+    if wheel_force_include is None:
+        errors.append(f'{rel_path}: wheel.force-include must be a string mapping')
+    elif wheel_force_include != EXPECTED_FORCE_INCLUDE:
+        errors.append(
+            f'{rel_path}: wheel.force-include {wheel_force_include!r} != {EXPECTED_FORCE_INCLUDE!r}'
+        )
+
+    sdist = targets.get('sdist')
+    if not isinstance(sdist, dict):
+        errors.append(f'{rel_path}: missing [tool.hatch.build.targets.sdist] table')
+        return
+    sdist_force_include = _as_string_mapping(sdist.get('force-include'))
+    if sdist_force_include is None:
+        errors.append(f'{rel_path}: sdist.force-include must be a string mapping')
+    elif sdist_force_include != EXPECTED_FORCE_INCLUDE:
+        errors.append(
+            f'{rel_path}: sdist.force-include {sdist_force_include!r} != {EXPECTED_FORCE_INCLUDE!r}'
+        )
 
 
 # ============================================================================

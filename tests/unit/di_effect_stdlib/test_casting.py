@@ -102,48 +102,20 @@ def test_stdlib_isoparse_invalid_inputs():
         converters_module._stdlib_isoparse('  ')
 
 
-def test_stdlib_isoparse_manual_branch(monkeypatch):
-    real_datetime = converters_module.datetime.datetime
-
-    class DummyDatetime:
-        @classmethod
-        def strptime(cls, value, fmt):
-            return real_datetime.strptime(value, fmt)
-
-    monkeypatch.setattr(converters_module.datetime, 'datetime', DummyDatetime)
+def test_stdlib_isoparse_handles_datetime_inputs():
     parsed = converters_module._stdlib_isoparse('2020-01-01T00:00:00Z')
-    assert isinstance(parsed, real_datetime)
+    assert isinstance(parsed, datetime.datetime)
     assert parsed.tzinfo == datetime.timezone.utc
     parsed_no_tz = converters_module._stdlib_isoparse('2020-01-01T00:00:00')
-    assert isinstance(parsed_no_tz, real_datetime)
+    assert isinstance(parsed_no_tz, datetime.datetime)
     assert parsed_no_tz.tzinfo is None
     with pytest.raises(ValueError):
         converters_module._stdlib_isoparse('bad')
 
 
-def test_stdlib_isoparse_fromisoformat_branches(monkeypatch):
-    real_datetime = converters_module.datetime.datetime
-    real_date = converters_module.datetime.date
-
-    class DummyDatetime:
-        @classmethod
-        def fromisoformat(cls, value):
-            if 'T' not in value:
-                raise ValueError('bad')
-            return real_datetime(2020, 1, 1, 0, 0, 0)
-
-    class DummyDate:
-        @classmethod
-        def fromisoformat(cls, value):
-            if value == 'bad':
-                raise ValueError('bad-date')
-            return real_date(2020, 1, 1)
-
-    monkeypatch.setattr(converters_module.datetime, 'datetime', DummyDatetime)
-    monkeypatch.setattr(converters_module.datetime, 'date', DummyDate)
-
-    assert isinstance(converters_module._stdlib_isoparse('2020-01-01T00:00:00'), real_datetime)
-    assert isinstance(converters_module._stdlib_isoparse('2020-01-01'), real_date)
+def test_stdlib_isoparse_handles_date_inputs():
+    assert isinstance(converters_module._stdlib_isoparse('2020-01-01T00:00:00'), datetime.datetime)
+    assert isinstance(converters_module._stdlib_isoparse('2020-01-01'), datetime.date)
     with pytest.raises(ValueError):
         converters_module._stdlib_isoparse('bad')
 

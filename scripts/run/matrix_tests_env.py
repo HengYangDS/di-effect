@@ -45,6 +45,9 @@ _PYTHON_VERSION_PARTS = 2
 _SUPPORTED_MIN = (3, 6)
 _SUPPORTED_MAX = (3, 13)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
+_MATRIX_CONDA_ENVS_ENV = 'DI_EFFECT_MATRIX_CONDA_ENVS'
+_HOME_CONDA_ROOT_NAMES = ('miniconda3', 'anaconda3', 'miniforge3', 'mambaforge')
+_WINDOWS_SYSTEM_CONDA_ROOT_NAMES = ('Miniconda3', 'Anaconda3', 'Miniforge3', 'Mambaforge')
 
 # ============================================================================
 # Helpers
@@ -75,7 +78,7 @@ def _normalize_root(value: Optional[Path]) -> Optional[Path]:
 def _conda_root_from_exe(path: Path) -> Optional[Path]:
     """Return conda root from exe."""
     name = path.name.lower()
-    if not name.startswith('conda') and not name.startswith('mamba'):
+    if not name.startswith(('conda', 'mamba', 'micromamba')):
         return None
     root = path.parent
     if root.name.lower() in ('scripts', 'condabin', 'bin'):
@@ -143,6 +146,51 @@ def _get_conda_roots() -> Tuple[Path, ...]:
         if root not in roots:
             roots.append(root)
     return tuple(roots)
+
+
+def _explicit_conda_env_dirs_from_env() -> List[Path]:
+    """Return explicit conda env directories from env override."""
+    raw = os.environ.get(_MATRIX_CONDA_ENVS_ENV, '').strip()
+    if not raw:
+        return []
+    dirs: List[Path] = []
+    for token in raw.split(os.pathsep):
+        candidate = token.strip()
+        if not candidate:
+            continue
+        path = _normalize_root(Path(candidate))
+        if path is not None and path not in dirs:
+            dirs.append(path)
+    return dirs
+
+
+def _append_unique_path(paths: List[Path], candidate: Path) -> None:
+    """Append one path when not already present."""
+    if candidate not in paths:
+        paths.append(candidate)
+
+
+def _build_home_conda_env_dirs(home: Path) -> List[Path]:
+    """Build common home-scoped conda env directories."""
+    paths = [home / '.conda' / 'envs']
+    for name in _HOME_CONDA_ROOT_NAMES:
+        _append_unique_path(paths, home / name / 'envs')
+    return paths
+
+
+def _build_windows_system_conda_env_dirs() -> List[Path]:
+    """Build common Windows system-level conda env directories."""
+    paths: List[Path] = []
+    program_data = str(os.environ.get('PROGRAMDATA') or '').strip()
+    if program_data:
+        for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
+            _append_unique_path(paths, Path(program_data) / name / 'envs')
+    system_drive = str(os.environ.get('SYSTEMDRIVE') or '').strip().rstrip('/\\')
+    if system_drive:
+        drive_root = Path(system_drive + '/')
+        for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
+            _append_unique_path(paths, drive_root / name / 'envs')
+    return paths
 
 
 def _parse_envlist(value: str) -> List[str]:
@@ -290,7 +338,10 @@ def _is_supported_version(
 def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
     """Resolve a Python executable from explicit value or candidates."""
     if explicit:
-        return explicit
+        if os.path.isabs(explicit) or os.path.sep in explicit:
+            return explicit
+        resolved = find_executable(explicit)
+        return resolved or explicit
     for candidate in candidates:
         if os.path.isabs(candidate) or os.path.sep in candidate:
             if os.path.exists(candidate):
@@ -308,26 +359,23 @@ def _build_windows_candidates() -> List[str]:
     home = Path.home()
     user_root = home.resolve()
     allow_system_conda = get_env_bool('DI_EFFECT_MATRIX_SYSTEM_CONDA', default=False)
-    conda_envs = [home / '.conda' / 'envs']
+    conda_envs = _explicit_conda_env_dirs_from_env()
+    for candidate in _build_home_conda_env_dirs(home):
+        _append_unique_path(conda_envs, candidate)
     if allow_system_conda:
-        conda_envs.extend(
-            [
-                Path('C:/ProgramData/Miniconda3/envs'),
-                Path('D:/ProgramData/Miniconda3/envs'),
-                Path('D:/Miniconda3/envs'),
-                Path('D:/Anaconda3/envs'),
-            ]
-        )
+        for candidate in _build_windows_system_conda_env_dirs():
+            _append_unique_path(conda_envs, candidate)
     for base in _get_conda_roots():
+        envs_dir = base / 'envs'
         if allow_system_conda:
-            conda_envs.append(base / 'envs')
+            _append_unique_path(conda_envs, envs_dir)
             continue
         try:
             base_resolved = base.resolve()
         except OSError:
             continue
         if str(base_resolved).lower().startswith(str(user_root).lower() + os.sep):
-            conda_envs.append(base / 'envs')
+            _append_unique_path(conda_envs, envs_dir)
     for base in conda_envs:
         candidates.append(str(base))
     return candidates
@@ -335,12 +383,11 @@ def _build_windows_candidates() -> List[str]:
 
 def _build_posix_candidates() -> List[str]:
     """Build posix candidates."""
-    conda_envs = [
-        Path.home() / 'miniconda3' / 'envs',
-        Path.home() / 'anaconda3' / 'envs',
-    ]
+    conda_envs = _explicit_conda_env_dirs_from_env()
+    for candidate in _build_home_conda_env_dirs(Path.home()):
+        _append_unique_path(conda_envs, candidate)
     for base in _get_conda_roots():
-        conda_envs.append(base / 'envs')
+        _append_unique_path(conda_envs, base / 'envs')
     return [str(base) for base in conda_envs]
 
 
@@ -371,6 +418,7 @@ def _build_env_for_python(
     """Build an environment with the target Python on PATH."""
     env = dict(base_env or os.environ)
     python_dir = Path(python_exe).resolve().parent
+    conda_root = python_dir.parent if python_dir.name.lower() in ('bin', 'scripts') else python_dir
     path_entries = [str(python_dir)]
     candidate_paths = [
         python_dir / 'Scripts',
@@ -385,9 +433,9 @@ def _build_env_for_python(
     existing_path = env.get('PATH', '')
     env['PATH'] = os.pathsep.join([*path_entries, existing_path])
 
-    if (python_dir / 'conda-meta').exists():
-        env['CONDA_PREFIX'] = str(python_dir)
-        env['CONDA_DEFAULT_ENV'] = python_dir.name
+    if (conda_root / 'conda-meta').exists():
+        env['CONDA_PREFIX'] = str(conda_root)
+        env['CONDA_DEFAULT_ENV'] = conda_root.name
     else:
         env.pop('CONDA_PREFIX', None)
         env.pop('CONDA_DEFAULT_ENV', None)

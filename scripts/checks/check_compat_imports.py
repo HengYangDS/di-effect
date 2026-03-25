@@ -4,24 +4,37 @@
 # Imports
 # ============================================================================
 
+import ast
+import re
 import sys
 from pathlib import Path
+from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_DOT_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_BACKPORTS
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_MODULES
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_STDLIB
+from di_effect_tooling.repo.compat_imports_policy import (
+    COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS,
+)
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_DISALLOWED_TYPING_SYMBOLS
 from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_EXTRA_PATHS
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_IMPORT_LINE_PATTERN
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN
-from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN
+from di_effect_tooling.repo.compat_imports_policy import (
+    COMPAT_IMPORTS_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
+)
+from di_effect_tooling.repo.compat_imports_policy import COMPAT_IMPORTS_SCRIPT_TOML_MODULES
 from di_effect_tooling.repo.packages import package_src_paths
+from di_effect_tooling.repo.python_ast_scan import iter_inline_python_commands
+from di_effect_tooling.repo.python_ast_scan import map_inline_script_lineno
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -31,12 +44,17 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DISALLOWED_MODULES = set(COMPAT_IMPORTS_DISALLOWED_MODULES)
-DISALLOWED_DOT_PATTERN = COMPAT_IMPORTS_DISALLOWED_DOT_PATTERN
-IMPORT_LINE_PATTERN = COMPAT_IMPORTS_IMPORT_LINE_PATTERN
-BACKPORT_IMPORT_PATTERN = COMPAT_IMPORTS_BACKPORT_IMPORT_PATTERN
-STDLIB_IMPORT_PATTERN = COMPAT_IMPORTS_STDLIB_IMPORT_PATTERN
-SCRIPT_TOML_IMPORT_PATTERN = COMPAT_IMPORTS_SCRIPT_TOML_IMPORT_PATTERN
+DISALLOWED_RUNTIME_MODULES = tuple(COMPAT_IMPORTS_DISALLOWED_RUNTIME_MODULES)
+DISALLOWED_STDLIB_MODULE_SYMBOLS = tuple(COMPAT_IMPORTS_DISALLOWED_STDLIB_MODULE_SYMBOLS)
+DISALLOWED_TYPING_SYMBOLS = set(COMPAT_IMPORTS_DISALLOWED_TYPING_SYMBOLS)
+DISALLOWED_BACKPORTS = tuple(COMPAT_IMPORTS_DISALLOWED_BACKPORTS)
+DISALLOWED_STDLIB = tuple(COMPAT_IMPORTS_DISALLOWED_STDLIB)
+REQUIRED_TYPING_EXTENSIONS_DEPENDENCY = str(
+    COMPAT_IMPORTS_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+).strip()
+SCRIPT_TOML_MODULES = tuple(COMPAT_IMPORTS_SCRIPT_TOML_MODULES)
 EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
+_REQUIREMENT_NAME_RE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9._-]*)')
 
 # ============================================================================
 # Helpers
@@ -45,50 +63,305 @@ EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
 
 def _iter_python_files(root: Path) -> Iterable[Path]:
     """Yield Python files under the provided root."""
-    return iter_repo_paths_by_suffix(root, suffixes=['.py'])
+    base = repo_root()
+    return iter_repo_paths_by_suffix(base, paths=[root], suffixes=['.py'])
 
 
-def _check_line_imports(line: str) -> List[str]:
-    """Return disallowed compat import names from a line."""
-    match = IMPORT_LINE_PATTERN.match(line)
-    if not match:
-        return []
-    payload = match.group(1)
-    raw = payload.split('#', 1)[0]
-    offenders = []
-    for chunk in raw.split(','):
-        name = chunk.strip().split(' as ', 1)[0].strip()
-        if name in DISALLOWED_MODULES:
-            offenders.append(name)
-    return offenders
+def _module_matches(module: str, candidates: Tuple[str, ...]) -> bool:
+    """Return whether module matches a candidate exactly or by submodule path."""
+    return any(
+        module == candidate or module.startswith(candidate + '.') for candidate in candidates
+    )
 
 
-def _scan_file(path: Path, *, is_script: bool) -> List[Tuple[int, str]]:
+def _is_disallowed_compat_path(module: str) -> bool:
+    """Return whether module is a disallowed ``di_effect_compat`` dotted import path."""
+    if not module.startswith('di_effect_compat.'):
+        return False
+    suffix = module[len('di_effect_compat.') :]
+    head = suffix.split('.', 1)[0]
+    return head in DISALLOWED_MODULES
+
+
+def _module_disallowed_symbols(module: str) -> Tuple[str, ...]:
+    """Return disallowed symbol names for one stdlib module."""
+    return tuple(
+        symbol for candidate, symbol in DISALLOWED_STDLIB_MODULE_SYMBOLS if candidate == module
+    )
+
+
+def _combined_import_targets(module: str, node: ast.ImportFrom) -> Tuple[str, ...]:
+    """Return import targets formed by ``from module import name`` clauses."""
+    targets = []
+    for alias in node.names:
+        name = str(alias.name or '').strip()
+        if not name or name == '*':
+            continue
+        targets.append('{0}.{1}'.format(module, name))
+    return tuple(targets)
+
+
+def _read_source_text(path: Path) -> str:
+    """Read Python source as UTF-8 with a permissive fallback."""
+    try:
+        return read_text(path, encoding='utf-8')
+    except UnicodeDecodeError:
+        return read_text(path, encoding='utf-8', errors='ignore')
+
+
+def _source_line(text: str, lineno: int) -> str:
+    """Return a 1-based source line from text."""
+    lines = text.splitlines()
+    if lineno <= 0 or lineno > len(lines):
+        return ''
+    return lines[lineno - 1].rstrip()
+
+
+def _record_hit(
+    hits: List[Tuple[int, str]],
+    seen: Set[Tuple[int, str]],
+    *,
+    lineno: int,
+    text: str,
+) -> None:
+    """Record one source hit without duplicates."""
+    line = _source_line(text, lineno)
+    key = (lineno, line)
+    if key in seen:
+        return
+    seen.add(key)
+    hits.append(key)
+
+
+def _node_lineno(node: ast.AST) -> int:
+    """Return a stable 1-based line number for one AST node."""
+    return int(getattr(node, 'lineno', 1))
+
+
+def _scan_inline_python_commands(tree: ast.AST, *, is_script: bool) -> Tuple[int, ...]:
+    """Return outer-source lines for violations inside static ``python -c`` snippets."""
+    violations: List[int] = []
+    seen: Set[int] = set()
+    for command in iter_inline_python_commands(tree):
+        try:
+            inline_tree = ast.parse(command.script_text, filename='<inline-python>')
+        except SyntaxError:
+            continue
+        inline_hits, _ = _scan_ast(
+            inline_tree,
+            command.script_text,
+            is_script=is_script,
+            scan_inline_scripts=False,
+        )
+        for inner_lineno, _ in inline_hits:
+            outer_lineno = map_inline_script_lineno(
+                inner_lineno,
+                command.line_map,
+                command.call_lineno,
+            )
+            if outer_lineno in seen:
+                continue
+            seen.add(outer_lineno)
+            violations.append(outer_lineno)
+    return tuple(violations)
+
+
+def _scan_ast(
+    tree: ast.AST,
+    text: str,
+    *,
+    is_script: bool,
+    scan_inline_scripts: bool = True,
+) -> Tuple[List[Tuple[int, str]], bool]:
+    """Scan parsed Python source for compat and typing import violations."""
+    hits: List[Tuple[int, str]] = []
+    seen: Set[Tuple[int, str]] = set()
+    typing_aliases: Set[str] = set()
+    stdlib_symbol_aliases: Dict[str, Tuple[str, ...]] = {}
+    uses_typing_extensions = False
+
+    for node in ast.walk(tree):
+        lineno = int(getattr(node, 'lineno', 1))
+
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                module = alias.name
+                if module == 'typing':
+                    typing_aliases.add(alias.asname or 'typing')
+                if module == 'typing_extensions':
+                    uses_typing_extensions = True
+                disallowed_symbols = _module_disallowed_symbols(module)
+                if disallowed_symbols:
+                    stdlib_symbol_aliases[alias.asname or module] = disallowed_symbols
+                if _is_disallowed_compat_path(module):
+                    _record_hit(hits, seen, lineno=lineno, text=text)
+                    continue
+                if _module_matches(module, DISALLOWED_BACKPORTS):
+                    _record_hit(hits, seen, lineno=lineno, text=text)
+                    continue
+                if _module_matches(module, DISALLOWED_RUNTIME_MODULES):
+                    _record_hit(hits, seen, lineno=lineno, text=text)
+                    continue
+                if _module_matches(module, DISALLOWED_STDLIB):
+                    _record_hit(hits, seen, lineno=lineno, text=text)
+                    continue
+                if is_script and _module_matches(module, SCRIPT_TOML_MODULES):
+                    _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        if node.level and node.level > 0:
+            continue
+        module = str(node.module or '')
+        if not module:
+            continue
+        combined_targets = _combined_import_targets(module, node)
+        if module == 'typing_extensions':
+            uses_typing_extensions = True
+        if module == 'typing':
+            if any(
+                alias.name == '*' or alias.name in DISALLOWED_TYPING_SYMBOLS for alias in node.names
+            ):
+                _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        disallowed_symbols = _module_disallowed_symbols(module)
+        if disallowed_symbols:
+            if any(alias.name in disallowed_symbols for alias in node.names):
+                _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if module == 'di_effect_compat':
+            if any(alias.name in DISALLOWED_MODULES for alias in node.names):
+                _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if any(_is_disallowed_compat_path(target) for target in combined_targets):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if _is_disallowed_compat_path(module):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if any(_module_matches(target, DISALLOWED_BACKPORTS) for target in combined_targets):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if _module_matches(module, DISALLOWED_BACKPORTS):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if any(_module_matches(target, DISALLOWED_RUNTIME_MODULES) for target in combined_targets):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if _module_matches(module, DISALLOWED_RUNTIME_MODULES):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if any(_module_matches(target, DISALLOWED_STDLIB) for target in combined_targets):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if _module_matches(module, DISALLOWED_STDLIB):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if is_script and any(
+            _module_matches(target, SCRIPT_TOML_MODULES) for target in combined_targets
+        ):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+            continue
+        if is_script and _module_matches(module, SCRIPT_TOML_MODULES):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+
+    if typing_aliases:
+        for node in ast.walk(tree):
+            lineno = int(getattr(node, 'lineno', 1))
+            if not isinstance(node, ast.Attribute):
+                continue
+            if not isinstance(node.value, ast.Name):
+                continue
+            if node.value.id not in typing_aliases:
+                continue
+            if node.attr not in DISALLOWED_TYPING_SYMBOLS:
+                continue
+            _record_hit(hits, seen, lineno=lineno, text=text)
+
+    if stdlib_symbol_aliases:
+        for node in ast.walk(tree):
+            lineno = int(getattr(node, 'lineno', 1))
+            if not isinstance(node, ast.Attribute):
+                continue
+            if not isinstance(node.value, ast.Name):
+                continue
+            disallowed_symbols = stdlib_symbol_aliases.get(node.value.id)
+            if disallowed_symbols is None:
+                continue
+            if node.attr not in disallowed_symbols:
+                continue
+            _record_hit(hits, seen, lineno=lineno, text=text)
+
+    if scan_inline_scripts:
+        for lineno in _scan_inline_python_commands(tree, is_script=is_script):
+            _record_hit(hits, seen, lineno=lineno, text=text)
+
+    return hits, uses_typing_extensions
+
+
+def _normalize_requirement_name(requirement: str) -> str:
+    """Return normalized requirement distribution name."""
+    match = _REQUIREMENT_NAME_RE.match(str(requirement).strip())
+    if match is None:
+        return ''
+    return match.group(1).lower().replace('_', '-')
+
+
+def _package_declares_dependency(package_dir: Path, requirement_name: str) -> bool:
+    """Return whether package runtime dependencies include requirement_name."""
+    pyproject_path = package_dir / 'pyproject.toml'
+    try:
+        project = load_project_table(pyproject_path)
+    except ValueError:
+        return False
+    if project is None:
+        return False
+    dependencies = project.get('dependencies')
+    if not isinstance(dependencies, list):
+        return False
+    required = _normalize_requirement_name(requirement_name)
+    if not required:
+        return False
+    declared = {_normalize_requirement_name(item) for item in dependencies if isinstance(item, str)}
+    return required in declared
+
+
+def _scan_file(path: Path, *, is_script: bool) -> Tuple[List[Tuple[int, str]], bool]:
     """Scan a file for disallowed compat/backport imports."""
     hits: List[Tuple[int, str]] = []
     if 'di_effect_compat' in path.parts:
-        return hits
+        return hits, False
+    content = _read_source_text(path)
     try:
-        content = read_text(path, encoding='utf-8')
-    except UnicodeDecodeError:
-        content = read_text(path, encoding='utf-8', errors='ignore')
-    for idx, line in enumerate(content.splitlines(), start=1):
-        if DISALLOWED_DOT_PATTERN.search(line):
-            hits.append((idx, line.rstrip()))
+        tree = ast.parse(content, filename=str(path))
+    except SyntaxError:
+        return hits, 'typing_extensions' in content
+    return _scan_ast(tree, content, is_script=is_script)
+
+
+def _find_disallowed_compat_modules(root: Path) -> List[Path]:
+    """Return forbidden compat module definitions present in the repo."""
+    matches: List[Path] = []
+    seen: Set[Path] = set()
+    for src in package_src_paths(root):
+        compat_dir = src / 'di_effect_compat'
+        if not compat_dir.is_dir():
             continue
-        offenders = _check_line_imports(line)
-        if offenders:
-            hits.append((idx, line.rstrip()))
-            continue
-        if BACKPORT_IMPORT_PATTERN.match(line):
-            hits.append((idx, line.rstrip()))
-            continue
-        if STDLIB_IMPORT_PATTERN.match(line):
-            hits.append((idx, line.rstrip()))
-            continue
-        if is_script and SCRIPT_TOML_IMPORT_PATTERN.match(line):
-            hits.append((idx, line.rstrip()))
-    return hits
+        for name in DISALLOWED_MODULES:
+            candidates = (
+                compat_dir / '{0}.py'.format(name),
+                compat_dir / name / '__init__.py',
+            )
+            for candidate in candidates:
+                if not candidate.is_file():
+                    continue
+                resolved = candidate.resolve()
+                if resolved in seen:
+                    continue
+                seen.add(resolved)
+                matches.append(candidate)
+    return sorted(matches)
 
 
 # ============================================================================
@@ -100,28 +373,78 @@ def main() -> int:
     """Run the compat import policy check."""
     root = repo_root()
     targets: List[Path] = []
+    package_targets: List[Tuple[Path, Path]] = []
     for src in package_src_paths(root):
         targets.append(src)
+        package_targets.append((src.resolve(), src.parent.resolve()))
     for extra in EXTRA_PATHS:
         extra_path = root / extra
         if extra_path.exists():
             targets.append(extra_path)
 
     violations: List[Tuple[Path, int, str]] = []
+    packages_using_typing_extensions: Set[Path] = set()
     for base in targets:
         is_script = base.name == 'scripts'
+        package_dir = None
+        resolved_base = base.resolve()
+        for candidate_src, candidate_package_dir in package_targets:
+            if resolved_base == candidate_src:
+                package_dir = candidate_package_dir
+                break
         for path in _iter_python_files(base):
-            for line_no, line in _scan_file(path, is_script=is_script):
+            file_hits, uses_typing_extensions = _scan_file(path, is_script=is_script)
+            if uses_typing_extensions and package_dir is not None:
+                packages_using_typing_extensions.add(package_dir)
+            for line_no, line in file_hits:
                 violations.append((path, line_no, line))
 
-    if violations:
+    disallowed_compat_module_paths = _find_disallowed_compat_modules(root)
+    dependency_violations: List[Path] = []
+    if REQUIRED_TYPING_EXTENSIONS_DEPENDENCY:
+        for package_dir in sorted(packages_using_typing_extensions):
+            if _package_declares_dependency(package_dir, REQUIRED_TYPING_EXTENSIONS_DEPENDENCY):
+                continue
+            dependency_violations.append(package_dir / 'pyproject.toml')
+
+    if violations or dependency_violations or disallowed_compat_module_paths:
         emit_line('Compat import violations detected:', file=sys.stderr)
         for path, line_no, line in violations:
             rel = path.relative_to(root)
             emit_line(f'- {rel}:{line_no}: {line}', file=sys.stderr)
+        for path in disallowed_compat_module_paths:
+            rel = path.relative_to(root)
+            emit_line(
+                '- {0}: disallowed compat module definition.'.format(rel),
+                file=sys.stderr,
+            )
+        for pyproject_path in dependency_violations:
+            rel = pyproject_path.relative_to(root)
+            emit_line(
+                '- {0}: package imports typing_extensions but does not declare runtime '
+                'dependency `{1}`.'.format(rel, REQUIRED_TYPING_EXTENSIONS_DEPENDENCY),
+                file=sys.stderr,
+            )
         emit_line('Use di_effect_compat.<capability> modules instead.', file=sys.stderr)
+        emit_line(
+            'Do not import stdlib compatibility capabilities directly outside compat.',
+            file=sys.stderr,
+        )
         emit_line('Do not import backport packages directly outside compat.', file=sys.stderr)
+        emit_line(
+            'Do not import attrs directly; use di_effect_compat.attrs instead.', file=sys.stderr
+        )
+        emit_line(
+            'Do not import typing backports from typing; use typing_extensions instead.',
+            file=sys.stderr,
+        )
         emit_line('Do not use dataclasses; use di_effect_compat.attrs instead.', file=sys.stderr)
+        emit_line(
+            'Packages that import typing_extensions must declare runtime dependency `{0}`.'.format(
+                REQUIRED_TYPING_EXTENSIONS_DEPENDENCY
+            ),
+            file=sys.stderr,
+        )
         emit_line(
             'Scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing.',
             file=sys.stderr,

@@ -3,8 +3,6 @@
 Purpose: define the local-first best-practice pattern for "you + multiple agents" using JetBrains,
 MCP, Skills, and YouTrack with minimal manual setup.
 
----
-
 ## First Principles
 
 1. Chats are executors, not state stores.

@@ -36,7 +36,7 @@ ssot_refs: []
 - `.gitlab-ci.yml`
 - `docs/CONTRIBUTING.md`
 - `docs/ssot/guides/reference/runbooks/09_JUSTFILE_AND_CI.md`
-- `rules/agents/COORDINATION.md`
+- `rules/agents/coordination.md`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/message.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/commit/command.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`

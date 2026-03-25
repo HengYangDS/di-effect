@@ -1,31 +1,32 @@
 ---
 name: openspec-archive-change
-description: Finalize a completed OpenSpec change through the official archive lifecycle, then apply any repository-local closeout rules that are explicitly defined. Use when a change is implemented and ready to merge into live specs.
+description: Finalize an OpenSpec change through the official archive lifecycle and repo-local closeout wrapper. Use when a change is implemented and ready to move out of the active set.
 ---
 
 # OpenSpec Archive Change
 
-Archive through the official CLI first. Treat any repository-specific cleanup as additive
-post-processing only.
+Archive a completed change with official OpenSpec semantics first, then apply the repository's archive cleanup.
 
 ## Workflow
 
-1. Select the target change explicitly.
-1. Inspect `openspec status --change <slug> --json` and the task checklist so warnings are
-   visible before closeout.
-1. Run the official archive command:
-   `openspec archive <slug> --yes`
-1. Confirm that live specs were updated and the change moved beneath
-   `openspec/changes/archive/`.
-1. If the repository defines a documented closeout wrapper or archive normalizer, run it
-   after the official archive succeeds.
-1. Re-run any focused validation that proves archive-side policy remains canonical.
+1. Select the change.
+   - Use the explicit slug when provided.
+   - Otherwise inspect `openspec list --json` and choose from active changes only.
+1. Review completion state.
+   - Run `openspec status --change <slug> --json`.
+   - Read `tasks.md` and confirm whether all checkboxes are complete.
+1. Decide whether spec updates should be applied during archive.
+   - Default: archive without `--skip-specs` so official spec materialization runs.
+   - Use `--skip-specs` only when live specs are already synced or the change is doc, tooling, or workflow-only.
+1. Prefer the repo-local wrapper for closeout.
+   - Run `python -m scripts.maintenance.archive_openspec_change <slug> --yes`.
+   - If step 3 requires it, add `--skip-specs`.
+1. Re-run the relevant validation or drill commands if the archive affects current-truth docs, taxonomy, or evidence.
+
+---
 
 ## Guardrails
 
-- Never replace the official archive command with manual file moves.
-- Do not invent alternate active/archive trees.
-- Keep repository cleanup thin: normalize residue, sync archive-local tasks, or fix
-  compatibility artifacts only after the official lifecycle has completed.
-- If tasks are incomplete or warnings remain, surface them before archiving and get an
-  explicit decision.
+- Do not manually move change folders; let official `openspec archive` own lifecycle transitions.
+- Do not use `--skip-specs` by default; it is a safety valve for already-materialized or non-spec changes.
+- Keep archive decisions evidence-based: if you skip spec sync, be able to point to the live spec updates or explain why no live spec update is required.

@@ -63,7 +63,7 @@ def _setup(tmp_path: Path) -> tuple:
             {
                 'generated': True,
                 'stable_paths': [
-                    {'path': 'rules/AGENTS.md', 'exists': True},
+                    {'path': 'rules/agents.md', 'exists': True},
                     {'path': 'missing.md', 'exists': False},
                 ],
                 'stable_path_count': 2,

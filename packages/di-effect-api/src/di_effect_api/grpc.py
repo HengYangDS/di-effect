@@ -55,7 +55,13 @@ DEFAULT_GRPC_CONTEXT_KEY = 'grpc.context'
 
 @frozen
 class GrpcContext:
-    """Captured gRPC request context."""
+    """Captured gRPC request context.
+
+    Attributes:
+        method (Optional[str]): Normalized RPC method name when available.
+        peer (Optional[str]): Normalized peer identifier when available.
+        metadata (Mapping[str, str]): Captured invocation metadata.
+    """
 
     method: Optional[str] = None
     peer: Optional[str] = None
@@ -73,7 +79,14 @@ class GrpcContext:
 
 
 def grpc_context_from_call(call: Any) -> GrpcContext:
-    """Extract gRPC context details from a call object."""
+    """Extract gRPC context details from a call object.
+
+    Args:
+        call (Any): gRPC call-like object exposing metadata accessors.
+
+    Returns:
+        GrpcContext: Normalized request context snapshot.
+    """
     method = _maybe_call(getattr(call, 'method', None))
     peer = _maybe_call(getattr(call, 'peer', None))
     metadata = _maybe_call(getattr(call, 'invocation_metadata', None))
@@ -87,7 +100,16 @@ def grpc_context_scope(
     key: str = DEFAULT_GRPC_CONTEXT_KEY,
     bindings: Optional[Mapping[str, object]] = None,
 ) -> Iterator[GrpcContext]:
-    """Bind gRPC context into the request scope."""
+    """Bind gRPC context into the request scope.
+
+    Args:
+        call (Any): gRPC call-like object used to derive context.
+        key (str): Scope binding key for the captured context.
+        bindings (Optional[Mapping[str, object]]): Optional extra scope bindings.
+
+    Yields:
+        GrpcContext: Captured context bound for the duration of the scope.
+    """
     context = grpc_context_from_call(call)
     merged = dict(bindings or {})
     merged[key] = context
@@ -103,7 +125,21 @@ def create_grpc_channel(
     grpc_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a gRPC channel using optional grpcio."""
+    """Create a gRPC channel using optional grpcio.
+
+    Args:
+        target (str): Endpoint target passed to the gRPC channel factory.
+        secure (bool): Whether to create a secure channel.
+        credentials (Optional[Any]): Credentials required for secure channels.
+        grpc_module (Optional[object]): Optional module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the channel factory.
+
+    Returns:
+        Any: gRPC channel instance created by the selected factory.
+
+    Raises:
+        ValueError: If a secure channel is requested without credentials.
+    """
     module = grpc_module or _GRPC.require('grpcio')
     if secure:
         if credentials is None:
@@ -122,7 +158,17 @@ def create_grpc_channel(
 
 
 def _as_metadata(value: Any) -> Dict[str, str]:
-    """Return as metadata."""
+    """Normalize metadata input into a string mapping.
+
+    Args:
+        value (Any): Mapping or iterable of key/value pairs to normalize.
+
+    Returns:
+        Dict[str, str]: Normalized metadata mapping.
+
+    Raises:
+        TypeError: If ``value`` is not a supported metadata container.
+    """
     if value is None:
         return {}
     if isinstance(value, Mapping):
@@ -135,7 +181,14 @@ def _as_metadata(value: Any) -> Dict[str, str]:
 
 
 def _maybe_call(value: Any) -> Any:
-    """Return maybe call."""
+    """Call one value when it is callable.
+
+    Args:
+        value (Any): Value or zero-argument callable.
+
+    Returns:
+        Any: Call result for callables, otherwise the original value.
+    """
     if callable(value):
         return value()
     return value

@@ -22,7 +22,7 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import optional
 from di_effect_db.dolphindb.config import DdbConfig
-from di_effect_stdlib.resources import resolve_resource_path
+from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 # ============================================================================
 # Dependency Guard

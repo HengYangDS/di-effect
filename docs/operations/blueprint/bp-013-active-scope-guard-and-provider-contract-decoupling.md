@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-19
 
----
-
 ## 本批目标
 
 1. 去掉 provider contract 对 `control_plane` 的硬编码主路径依赖，避免把历史编排器当作核心必选项。

@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_compat.datetime import datetime_fromisoformat
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -644,7 +645,7 @@ def _list_process_rows() -> List[Tuple[int, str]]:
     if os.name == 'nt':
         result = run_command(
             [
-                'powershell',
+                _resolve_windows_powershell(),
                 '-NoProfile',
                 '-Command',
                 (
@@ -689,6 +690,15 @@ def _list_process_rows() -> List[Tuple[int, str]]:
         command_line = parts[1] if len(parts) > 1 else ''
         rows.append((pid, command_line))
     return rows
+
+
+def _resolve_windows_powershell() -> str:
+    """Resolve a usable PowerShell executable on Windows hosts."""
+    for candidate in ('pwsh', 'powershell', 'powershell.exe'):
+        resolved = shutil.which(candidate)
+        if resolved:
+            return resolved
+    return 'powershell.exe'
 
 
 def _terminate_legacy_processes(*, force: bool) -> Dict[str, object]:
@@ -759,8 +769,8 @@ def _parse_utc(value: str) -> Optional[datetime]:
         return None
     try:
         if raw.endswith('Z'):
-            return datetime.fromisoformat(raw[:-1] + '+00:00').astimezone(timezone.utc)
-        parsed = datetime.fromisoformat(raw)
+            return datetime_fromisoformat(raw[:-1] + '+00:00').astimezone(timezone.utc)
+        parsed = datetime_fromisoformat(raw)
         if parsed.tzinfo is None:
             return parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(timezone.utc)

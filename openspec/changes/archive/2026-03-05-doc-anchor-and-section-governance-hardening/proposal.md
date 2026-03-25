@@ -31,8 +31,8 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `docs/research/README.md`
-- `examples/INDEX.md`
+- `docs/studies/README.md`
+- `examples/index.md`
 - `examples/data_fusion/README.md`
 - `scripts/_internal/doc_checks.py`
 - `scripts/checks/check_section_governance.py`

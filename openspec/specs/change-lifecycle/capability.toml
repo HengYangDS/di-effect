@@ -1,0 +1,12 @@
+family = "spec-governance"
+owner_object = "openspec-change-folders"
+primary_invariant = "change state transition and active-to-archive semantics"
+routing_question = "Is the change about when a change is required, what belongs in an active change folder, how tasks advance, or when archive becomes authoritative?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["authoring", "implementation", "archive"]
+surface = ["cli", "docs", "schema"]
+consumer = ["human", "agent"]
+authority = ["official", "repo-local"]

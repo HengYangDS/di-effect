@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Centralize environment-driven CLI toggle flag assembly in cutover stage rollout.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/maintenance/run_cutover_stage_rollout.py
 ---

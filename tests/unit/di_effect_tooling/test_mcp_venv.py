@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 from di_effect_tooling.mcp.runtime import venv as venv_module
 
 # ============================================================================
@@ -19,6 +21,55 @@ def test_parse_install_spec_extracts_name_and_specifier():
 def test_version_satisfies_for_simple_bounds():
     assert venv_module._version_satisfies('4.5.0', '>=4.5') is True
     assert venv_module._version_satisfies('4.4.9', '>=4.5') is False
+
+
+def test_version_satisfies_for_compound_bounds():
+    assert venv_module._version_satisfies('4.5.0', '>=4.5,<5.0') is True
+    assert venv_module._version_satisfies('5.0.0', '>=4.5,<5.0') is False
+
+
+def test_version_satisfies_returns_false_for_unsupported_versions():
+    assert venv_module._version_satisfies('4.5.0rc1', '>=4.5') is False
+    assert venv_module._version_satisfies('4.5.0', 'lolwat') is False
+
+
+def test_parse_pip_show_version_extracts_value():
+    value = venv_module._parse_pip_show_version('Name: pip\nVersion: 21.3.1\n')
+
+    assert value == '21.3.1'
+
+
+def test_parse_pip_show_version_returns_none_when_missing():
+    value = venv_module._parse_pip_show_version('Name: pip\nSummary: installer\n')
+
+    assert value is None
+
+
+def test_installed_distribution_version_uses_pip_show(monkeypatch):
+    commands = []
+
+    def fake_run_command(command, capture_output=False, **_kwargs):
+        commands.append((command, capture_output))
+        return SimpleNamespace(returncode=0, stdout='Name: pip\nVersion: 21.3.1\n')
+
+    monkeypatch.setattr(venv_module, 'run_command', fake_run_command)
+
+    value = venv_module._installed_distribution_version('python', 'pip')
+
+    assert value == '21.3.1'
+    assert commands == [(['python', '-m', 'pip', 'show', 'pip'], True)]
+
+
+def test_installed_distribution_version_returns_none_when_pip_show_fails(monkeypatch):
+    def fake_run_command(_command, capture_output=False, **_kwargs):
+        assert capture_output is True
+        return SimpleNamespace(returncode=1, stdout='')
+
+    monkeypatch.setattr(venv_module, 'run_command', fake_run_command)
+
+    value = venv_module._installed_distribution_version('python', 'missing')
+
+    assert value is None
 
 
 def test_ensure_module_import_skips_install_when_spec_satisfied(monkeypatch):
@@ -37,3 +88,24 @@ def test_ensure_mcp_installs_when_version_is_not_satisfied(monkeypatch):
     monkeypatch.setattr(venv_module, '_install_spec', lambda _python, spec: installed.append(spec))
     venv_module._ensure_mcp('python', 'mcp>=1.0.0')
     assert installed == ['mcp>=1.0.0']
+
+
+def test_resolve_explicit_python_accepts_path_command(monkeypatch):
+    monkeypatch.setattr(venv_module, 'find_executable', lambda name: '/opt/py/bin/' + name)
+
+    resolved = venv_module._resolve_explicit_python('python3.12')  # noqa: SLF001
+
+    assert resolved == '/opt/py/bin/python3.12'
+
+
+def test_resolve_mcp_python_uses_resolved_explicit_override(monkeypatch):
+    monkeypatch.setattr(venv_module, 'find_executable', lambda name: '/opt/py/bin/' + name)
+
+    resolved = venv_module.resolve_mcp_python(
+        repo_root_path='.',
+        mcp_python='python3.12',
+        python_cmd='python',
+        ensure_venv_flag=False,
+    )
+
+    assert resolved == '/opt/py/bin/python3.12'

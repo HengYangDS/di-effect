@@ -34,6 +34,9 @@ __all__ = [
 
 DEFAULT_PYCHARM_VERSION = 'PyCharm2025.3'
 PYCHARM_PREFIX = 'PyCharm'
+PYCHARM_CONFIG_ROOT_ENV = 'PYCHARM_CONFIG_ROOT'
+JETBRAINS_CONFIG_HOME_ENV = 'JETBRAINS_CONFIG_HOME'
+XDG_CONFIG_HOME_ENV = 'XDG_CONFIG_HOME'
 
 # ============================================================================
 # Public API
@@ -49,10 +52,10 @@ def default_pycharm_root(version: Optional[str] = None) -> str:
     Returns:
         str: PyCharm config root path.
     """
-    env_root = os.environ.get('PYCHARM_CONFIG_ROOT')
+    env_root = os.environ.get(PYCHARM_CONFIG_ROOT_ENV)
     if env_root:
         return env_root
-    base = os.environ.get('JETBRAINS_CONFIG_HOME') or _jetbrains_base()
+    base = os.environ.get(JETBRAINS_CONFIG_HOME_ENV) or _jetbrains_base()
     env_version = os.environ.get('PYCHARM_VERSION')
     target = version or env_version or DEFAULT_PYCHARM_VERSION
     candidates = _pycharm_candidates(base)
@@ -138,10 +141,15 @@ def _jetbrains_base() -> str:
     home = os.path.expanduser('~')
     platform = str(sys.platform)
     if platform.startswith('win'):
-        base = os.environ.get('APPDATA', home)
-        return os.path.join(base, 'JetBrains')
+        appdata = os.environ.get('APPDATA', '').strip()
+        if appdata:
+            return os.path.join(appdata, 'JetBrains')
+        return os.path.join(home, 'AppData', 'Roaming', 'JetBrains')
     if platform == 'darwin':
         return os.path.join(home, 'Library', 'Application Support', 'JetBrains')
+    xdg_config_home = os.environ.get(XDG_CONFIG_HOME_ENV, '').strip()
+    if xdg_config_home:
+        return os.path.join(xdg_config_home, 'JetBrains')
     return os.path.join(home, '.config', 'JetBrains')
 
 

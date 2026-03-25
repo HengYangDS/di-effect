@@ -12,18 +12,24 @@ live capability topology, invariants, routing questions, and sub-capability owne
 second hand-authored table. Even if the duplicate happens to match today, it creates a
 second update path and weakens MECE over time.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - make the published taxonomy overview a derived projection of live boundary docs;
 - keep the live taxonomy single-sourced at `openspec/specs/<capability>/design.md`;
 - add a small sync and validation layer that reuses existing taxonomy parsing logic;
 - wire the new contract into existing OpenSpec policy execution and probe surfaces.
 
 **Non-Goals:**
+
 - inventing a separate capability registry file;
 - changing official OpenSpec lifecycle locations or archive semantics;
 - changing the current top-level capability split unless live boundary docs themselves change.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -42,6 +48,8 @@ second update path and weakens MECE over time.
     truth surface beside the live boundary docs and reintroduce the drift this change is
     meant to remove.
 
+---
+
 ## Decisions
 
 - Boundary docs stay canonical: the only tracked taxonomy registry remains the live
@@ -55,6 +63,8 @@ second update path and weakens MECE over time.
 - Make drift executable: repo-local validation and the OpenSpec toolchain probe will fail if
   the published overview block is missing or stale relative to the live boundary docs.
 
+---
+
 ## Risks / Trade-offs
 
 - Generated documentation can feel less direct to edit: mitigated by keeping the generated
@@ -65,6 +75,8 @@ second update path and weakens MECE over time.
   taxonomy parser and plugging into existing policy/probe entry points instead of building a
   separate registry system.
 
+---
+
 ## Migration Plan
 
 - Add explicit generated markers to the taxonomy overview portion of
@@ -74,6 +86,8 @@ second update path and weakens MECE over time.
   same helper.
 - Wire the validation into `run_policy.py` and `run_spec_toolchain_probe.py`.
 - Regenerate the overview block and validate with targeted tests plus OpenSpec checks.
+
+---
 
 ## Open Questions
 

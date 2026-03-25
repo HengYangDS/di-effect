@@ -21,10 +21,11 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Protocol
 from typing import Sequence
 from typing import Union
 from typing import cast
+
+from typing_extensions import Protocol
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

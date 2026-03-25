@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Deduplicate adapter-provider runtime command/step builders in run_agentic_workflow.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/run/run_agentic_workflow.py
 ---

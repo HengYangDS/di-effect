@@ -5,8 +5,12 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-25"
 
 [wheel]
 expected_sources = ["src"]
 include_prefix = "/src/"
+
+[legal_force_include]
+"../../LICENSE" = "LICENSE"
+"../../NOTICE" = "NOTICE"

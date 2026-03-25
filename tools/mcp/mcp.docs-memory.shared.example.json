@@ -39,8 +39,9 @@
         "mcp-ai-memory@2.0.1"
       ],
       "env": {
+        "MEMORY_DB_URL": "sqlite:///var/tools/mcp/memory/memory.db",
         "DATABASE_URL": "sqlite:///var/tools/mcp/memory/memory.db",
-        "REDIS_URL": "redis://127.0.0.1:6379/0",
+        "REDIS_URL": "redis://localhost:6379/0",
         "DEFAULT_SEARCH_LIMIT": "10"
       },
       "_meta": {

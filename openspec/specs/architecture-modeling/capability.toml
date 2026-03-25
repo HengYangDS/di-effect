@@ -1,0 +1,12 @@
+family = "architecture"
+owner_object = "architecture-model-sources"
+primary_invariant = "model ownership and modeling truth"
+routing_question = "Is the change about architecture model ownership, modeling artifacts, or the tool-specific truth used to render them?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["authoring", "validation"]
+surface = ["docs", "schema"]
+consumer = ["human", "hybrid"]
+authority = ["repo-local"]

@@ -148,7 +148,7 @@ def test_injector_providers_singleton_vs_transient():
 
 def test_factory_pattern_with_lambda():
     """Test factory pattern using factory lambda."""
-    from typing import Protocol
+    from typing_extensions import Protocol
 
     from di_effect_core.injector.core import Injector
     from di_effect_core.markers.injection import Inject
@@ -160,7 +160,7 @@ def test_factory_pattern_with_lambda():
 
     class PostgresConfig:
         def __init__(self) -> None:
-            self.connection_string = 'postgresql://host/test'
+            self.connection_string = 'postgresql://localhost/test'
 
     class PostgresDatabase:
         def __init__(self, config: Inject[PostgresConfig]) -> None:

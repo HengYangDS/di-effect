@@ -120,31 +120,31 @@ LEGACY_TEXT_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
     ),
     (
         'openspec/decisions/active/0001-open-spec-governance.md',
-        'docs/dec/dec-001-open-spec-governance.md',
+        'docs/dec/current/dec-001-open-spec-governance.md',
     ),
     (
         'openspec/decisions/active/0002-architecture-tooling-structurizr.md',
-        'docs/dec/dec-002-architecture-tooling-structurizr.md',
+        'docs/dec/current/dec-002-architecture-tooling-structurizr.md',
     ),
     (
         'openspec/decisions/active/0003-architecture-tooling-likec4.md',
-        'docs/dec/dec-003-architecture-tooling-likec4.md',
+        'docs/dec/current/dec-003-architecture-tooling-likec4.md',
     ),
     (
         'openspec/decisions/active/0004-architecture-checks-python.md',
-        'docs/dec/dec-004-architecture-checks-python.md',
+        'docs/dec/current/dec-004-architecture-checks-python.md',
     ),
     (
         'openspec/decisions/active/0006-enterprise-agentic-control-plane.md',
-        'docs/dec/dec-006-enterprise-agentic-control-plane.md',
+        'docs/dec/current/dec-006-enterprise-agentic-control-plane.md',
     ),
     (
         'openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md',
-        'docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md',
+        'docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md',
     ),
     (
         'openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md',
-        'docs/dec/dec-005-superseded-sdd-tooling-selection.md',
+        'docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md',
     ),
     ('openspec/decisions/README.md', 'docs/dec/README.md'),
 )

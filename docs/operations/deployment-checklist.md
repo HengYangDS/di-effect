@@ -7,8 +7,6 @@
 - **Version**: 1.1
 - **Back**: [DI+Effect Framework - SSOT Design Documentation](../README.md)
 
----
-
 ## Summary
 
 This checklist guides deployment of the di-effect documentation portal to ReadTheDocs after Phase 9

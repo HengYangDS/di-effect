@@ -16,6 +16,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_tooling.cli.output import emit_line
@@ -23,7 +24,7 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 DEFAULT_MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdx')
@@ -43,10 +44,6 @@ KNOWN_RULE_CODES = frozenset(
         'write_error',
     }
 )
-
-# ============================================================================
-# Models
-# ============================================================================
 
 
 @frozen
@@ -303,7 +300,7 @@ def _parse_iso_date(raw: object) -> Optional[date]:
     if not token:
         return None
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError:
         return None
 

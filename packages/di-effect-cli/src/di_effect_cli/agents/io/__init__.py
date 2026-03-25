@@ -1,4 +1,4 @@
-"""control-plane IO helpers.
+"""Control-plane IO helpers.
 
 Responsibility: Group file, JSON, locking, and path helpers for control-plane tooling.
 Usage: Import IO modules for control-plane persistence and formatting.

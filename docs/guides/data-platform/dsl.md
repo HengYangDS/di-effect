@@ -7,8 +7,6 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
----
-
 ## Contents
 
 - [Contract Clarifications - DSL + Adapter](#contract-clarifications---dsl--adapter)

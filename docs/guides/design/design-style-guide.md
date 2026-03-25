@@ -9,8 +9,6 @@
 > Mirror)](../../../rules/guidelines/quick_reference.md).
 > SSOT/MECE/DRY are the core principles.
 
----
-
 ## Section Index
 
 This document is split into focused sections:
@@ -165,12 +163,12 @@ Code** (omit if not applicable).
 
 ## Doc Registry and Doc IDs
 
-All SSOT documents are registered in `docs/operations/registry-guide.md`. Doc IDs are the only stable
+All SSOT documents are registered in [`docs/operations/registry-guide.md`](../../operations/registry-guide.md). Doc IDs are the only stable
 identifiers; file names are organizational only.
 
 Rules:
 
-- Every document under `docs/ssot` must appear in the registry.
+- Every active managed document under [`docs/README.md`](../../README.md) must appear in the registry.
 - Doc ID format: `DOC-<DOMAIN>-NNN` (example: `DOC-CORE-001`).
 - New documents must add a Doc ID entry and append it in the registry.
 - Index files are views; prefer Doc IDs or a link to the registry.
@@ -254,7 +252,7 @@ flowchart TB
 
 ### Flowchart Rules
 
-- Prefer repo-level Mermaid config (`.config/lint/markdown/mermaid.json`) for consistent spacing and
+- Prefer repo-level Mermaid config ([`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)) for consistent spacing and
   typography across docs. The repo default uses `flowchart.defaultRenderer = elk`.
 
 - Use the standard init line only when a diagram requires a local override:
@@ -306,7 +304,7 @@ flowchart TB
   python -m scripts.run.run_agentic_mermaid_ci_gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0
   ```
 
-  It scopes to changed markdown files under `docs/`, `examples/`, and root `README.md`, then fails
+  It scopes to changed markdown files under [`docs/README.md`](../../README.md), [`examples/README.md`](../../../examples/README.md), and root [`README.md`](../../../README.md), then fails
   when pending Mermaid override diffs remain or warning count exceeds the threshold.
   Optional performance gate: add `--max-workflow-seconds <N>` to fail fast on workflow latency
   regressions in CI.

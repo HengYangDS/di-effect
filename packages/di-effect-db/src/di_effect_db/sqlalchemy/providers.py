@@ -10,6 +10,7 @@ Boundary: No direct engine/session creation logic.
 # ============================================================================
 
 from typing import Any
+from typing import cast
 
 from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.di import di
@@ -38,13 +39,15 @@ __all__ = [
 @di.pure
 def sqlalchemy_engine(configuration: Inject[SqlAlchemyEngineConfig]) -> Any:
     """Build a SQLAlchemy engine from configuration."""
-    return create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)
+    resolved = cast(SqlAlchemyEngineConfig, configuration)
+    return create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)
 
 
 @di.pure
 def sqlalchemy_executor(configuration: Inject[SqlAlchemyEngineConfig]) -> SqlAlchemyExecutor:
     """Build a SQLAlchemy SqlExecutor from configuration."""
-    engine = create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)
+    resolved = cast(SqlAlchemyEngineConfig, configuration)
+    engine = create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)
     return create_sqlalchemy_executor(engine)
 
 
@@ -54,5 +57,7 @@ def sqlalchemy_session_factory(
     session_configuration: Inject[SqlAlchemySessionConfig],
 ) -> Any:
     """Build a SQLAlchemy session factory from configuration."""
-    engine = create_sqlalchemy_engine(configuration.url, **configuration.engine_kwargs)
-    return create_sqlalchemy_session_factory(engine, **session_configuration.session_kwargs)
+    resolved = cast(SqlAlchemyEngineConfig, configuration)
+    resolved_session = cast(SqlAlchemySessionConfig, session_configuration)
+    engine = create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)
+    return create_sqlalchemy_session_factory(engine, **resolved_session.session_kwargs)

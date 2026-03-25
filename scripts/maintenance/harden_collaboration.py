@@ -103,8 +103,9 @@ def _repo_root() -> Path:
     result = subprocess.run(  # noqa: S603
         ['git', 'rev-parse', '--show-toplevel'],
         check=False,
-        text=True,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
     if result.returncode != 0:
         return Path.cwd()

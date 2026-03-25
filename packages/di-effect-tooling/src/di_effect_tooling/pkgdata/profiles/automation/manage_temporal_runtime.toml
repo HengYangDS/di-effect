@@ -24,12 +24,13 @@ max_timed_out_workflows = 0
 max_submission_failure_rate = 0.20
 
 # Temporal runtime probes and namespace metadata
-temporal_address = "temporal:7233"
-temporal_task_queue = "di-effect-command"
-temporal_namespace_retention = "168h"
-temporal_namespace_description = "di-effect autonomous runtime namespace"
-temporal_namespace_owner_email = "platform@di-effect.local"
-temporal_namespace_data = "managed_by:di-effect,runtime:autonomy,scope:service"
+# Blank values defer to TEMPORAL_* env contract and repo tools-env defaults.
+temporal_address = ""
+temporal_task_queue = ""
+temporal_namespace_retention = ""
+temporal_namespace_description = ""
+temporal_namespace_owner_email = ""
+temporal_namespace_data = ""
 probe_task_queue_pollers = true
 min_workflow_pollers = 1
 min_activity_pollers = 1

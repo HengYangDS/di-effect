@@ -12,9 +12,12 @@ At the same time, several runtime defaults still embed Codex in names even thoug
 underlying behavior is backend-neutral. That makes multi-agent support look broader in
 principle than it is in practice.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
+
 - make tracked OpenSpec workflow guidance reusable across agent backends and projects;
 - keep official OpenSpec CLI semantics primary;
 - move backend-specific adapters out of repository truth and into optional local state;
@@ -22,9 +25,12 @@ principle than it is in practice.
 - rename default runtime identifiers and artifact roots to backend-neutral forms.
 
 **Non-Goals:**
+
 - ship a new vendor-specific adapter framework;
 - remove historical archive evidence that mentions prior Codex usage;
 - fork OpenSpec or replace its built-in change lifecycle.
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -44,6 +50,8 @@ principle than it is in practice.
   - any design that re-centers `.codex/`, `.claude/`, or another vendor root as repository
     truth, because it would duplicate lifecycle semantics already owned by official OpenSpec
     and destroy cross-agent reuse.
+
+---
 
 ## Decisions
 
@@ -65,6 +73,8 @@ principle than it is in practice.
   `codex_session_handoffs` to `agent_session_handoffs`.
   Rationale: default values should reflect the actual abstraction boundary.
 
+---
+
 ## Risks / Trade-offs
 
 - Existing local habits may still rely on `.codex/`.
@@ -76,6 +86,8 @@ principle than it is in practice.
 - Renaming handoff roots can break callers that hard-code old paths.
   Mitigation: update all governed defaults and tests in the same change.
 
+---
+
 ## Migration Plan
 
 - Create shared tracked OpenSpec skills under `skills/openspec-*`.
@@ -83,6 +95,8 @@ principle than it is in practice.
 - Add and test a backend-neutrality check for live workflow surfaces.
 - Rename runtime defaults and handoff root defaults to agent-neutral names.
 - Run focused validation, then archive the change through the official closeout wrapper.
+
+---
 
 ## Open Questions
 

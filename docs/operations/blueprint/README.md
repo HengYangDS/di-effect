@@ -11,8 +11,6 @@ This directory provides three things:
 1. Target end-state perfect design (local-first, pluggable, switchable master controller, no reinventing wheels)
 1. Best landing path (including brief dual-track, deprecation marking window, and ultimate complete residual deletion)
 
----
-
 ## Current Authority Execution Chain (Only This Set Is Needed for Execution)
 
 1. `bp-001-current-state-full-picture-plain-language.md`

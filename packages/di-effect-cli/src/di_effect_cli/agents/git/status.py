@@ -1,4 +1,4 @@
-"""control-plane git status helpers.
+"""Control-plane git status helpers.
 
 Responsibility: Parse git status output for control-plane automation.
 Usage: Call git_status_entries()/git_status_files() for change lists.

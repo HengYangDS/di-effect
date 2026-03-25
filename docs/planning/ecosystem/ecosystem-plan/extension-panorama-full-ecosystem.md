@@ -6,8 +6,6 @@
 
 The extension landscape includes 27 packages grouped by tier, plus internal tooling.
 
----
-
 ## Progress Snapshot (2026-01-31)
 
 > **Section Goal**: Provide a clear delivery snapshot for tiers and packages.

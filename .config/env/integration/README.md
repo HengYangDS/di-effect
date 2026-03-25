@@ -23,7 +23,7 @@ developer-local secrets.
   `.env.integration.example` (enforced by `python -m scripts.checks.check_config_layout`).
 - Shared integration keys that also exist in `.config/env/tools/.env.tools.example` must keep the
   same defaults/placeholders, except documented network-address variants where tools use
-  in-container service names but integration uses host entrypoints
+  in-container service names but integration uses `localhost` host entrypoints
   (`DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
   `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`,
   `DI_EFFECT_IT_DOLPHINDB_URL`).

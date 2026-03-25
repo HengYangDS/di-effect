@@ -101,6 +101,7 @@ def _collect_issues(root: Path, *, module_roots: Optional[List[Path]] = None) ->
         pathspecs=_tracked_pathspecs(root, selected_roots),
     )
     for module_root in selected_roots:
+        issues.extend(_check_package_typed_marker_contents(module_root, root, tracked))
         issues.extend(_check_disallowed_storage_dirs(module_root, root, tracked))
         issues.extend(_check_non_pkgdata_static_files(module_root, root, tracked))
         issues.extend(_check_pkgdata_logic_files(module_root, root, tracked))
@@ -141,6 +142,28 @@ def _check_non_pkgdata_static_files(
 def _is_allowed_noncode_module_file(path: Path, module_root: Path) -> bool:
     """Return whether a non-code file is allowed outside pkgdata."""
     return path.name == PACKAGE_TYPED_MARKER and path.parent == module_root
+
+
+def _check_package_typed_marker_contents(
+    module_root: Path,
+    root: Path,
+    tracked: Optional[Set[str]],
+) -> List[str]:
+    """Check py.typed marker contents under a module root."""
+    path = module_root / PACKAGE_TYPED_MARKER
+    if not path.is_file():
+        return []
+    if not _is_tracked(path, root, tracked):
+        return []
+    try:
+        payload = path.read_text(encoding='utf-8')
+    except UnicodeDecodeError:
+        rel = path.relative_to(root).as_posix()
+        return ['Package typed marker must be UTF-8 text: {0}'.format(rel)]
+    if payload.strip() in ('', 'partial'):
+        return []
+    rel = path.relative_to(root).as_posix()
+    return ['Package typed marker must be empty or contain only "partial": {0}'.format(rel)]
 
 
 def _check_disallowed_storage_dirs(

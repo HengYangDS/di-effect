@@ -85,10 +85,10 @@ def generate_catalog(
             'exists': exists,
             'size_bytes': full.stat().st_size if exists else 0,
         }
-        # Propagate v2 registry fields when present.
-        for v2_key in ('knowledge_class', 'authority', 'render', 'portal', 'type'):
-            if v2_key in entry:
-                cat_entry[v2_key] = entry[v2_key]
+        # Propagate extended registry fields when present.
+        for field in ('knowledge_class', 'authority', 'render', 'portal', 'type'):
+            if field in entry:
+                cat_entry[field] = entry[field]
         entries.append(cat_entry)
 
     catalog = {

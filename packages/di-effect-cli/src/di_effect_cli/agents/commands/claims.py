@@ -1,4 +1,4 @@
-"""control-plane claim commands.
+"""Control-plane claim commands.
 
 Responsibility: Handle claim lifecycle commands and record claim events.
 Usage: Called by CLI entrypoints with parsed arguments.

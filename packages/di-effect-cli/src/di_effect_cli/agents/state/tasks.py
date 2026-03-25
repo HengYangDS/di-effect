@@ -1,4 +1,4 @@
-"""control-plane task state helpers.
+"""Control-plane task state helpers.
 
 Responsibility: Build control-plane task state from event history and compute summaries.
 Usage: Call build_state() for task/notes, task_exists() for lookup, status_counts() for totals.

@@ -1,0 +1,57 @@
+# Evidence Thresholds Specification
+
+---
+
+## Purpose
+
+Evidence visibility, retained drill artifacts, and completeness thresholds.
+
+---
+
+## Requirements
+
+### Requirement: Script Test Coverage Visibility
+
+The repository MUST detect and report CI-used scripts under `scripts/checks/` and `scripts/run/` that do not have a corresponding test under `tests/unit/scripts/`.
+
+#### Scenario: Untested gate script
+
+- GIVEN a new script added to `scripts/checks/`
+- WHEN the script inventory check runs
+- THEN a warning MUST be emitted if no matching test file exists
+
+### Requirement: Documentation Size Defaults Use the 800 or 1200 Contract
+
+Repository documentation size governance MUST default to an 800-line soft threshold and a 1200-line hard threshold unless an explicit policy override applies.
+
+#### Scenario: Policy loads default doc thresholds
+
+- GIVEN the documentation size policy loads its tracked defaults
+- WHEN no narrower override is configured
+- THEN the soft threshold MUST resolve to 800 lines
+- AND the hard threshold MUST resolve to 1200 lines
+
+#### Scenario: Oversized docs still hit the hard cap
+
+- GIVEN a documentation file that exceeds the hard threshold
+- WHEN the doc size check runs
+- THEN the check MUST still report a hard-limit violation
+- AND the raised defaults do not remove the hard governance cap
+
+### Requirement: OpenSpec Full-Chain Drill Evidence Is Retained
+
+The repository MUST provide one reusable OpenSpec full-chain drill that composes official validation, repo-local validation, routing evidence, official schema/template proof, native MCP smoke, actual MCP invocation evidence, bridge-status diagnostics, and runtime contract checks into retained machine-readable and human-readable artifacts beneath the canonical OpenSpec artifact root.
+
+#### Scenario: Full-chain drill reuses existing proof primitives
+
+- GIVEN a maintainer runs the OpenSpec full-chain drill
+- WHEN the drill executes
+- THEN it MUST reuse existing official validate, repo-local check, routing-signal, schema, template, MCP smoke, bridge-status, probe, and runtime contract commands instead of reimplementing those checks inline
+- AND the drill MUST surface a consolidated verdict from those reused commands
+
+#### Scenario: Full-chain drill retains canonical evidence artifacts
+
+- GIVEN the full-chain drill completes or partially fails
+- WHEN it writes its outputs
+- THEN it MUST persist a machine-readable report and a Markdown report beneath the canonical OpenSpec artifact root
+- AND the retained report MUST reference the reused schema, template, routing, MCP invocation, bridge-status, probe, and runtime evidence artifacts that support its verdict

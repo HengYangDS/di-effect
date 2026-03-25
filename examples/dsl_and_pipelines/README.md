@@ -394,13 +394,13 @@ via DI
 
 ### Documentation:
 
-- `examples/REFERENCE.md` - Quick reference for common patterns
-- `docs/ssot/adr/adr-index.md` - Design rationale for Spec/Plan/Runner
+- [`examples/reference.md`](../reference.md) - Quick reference for common patterns
+- [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md) - Design rationale for Spec/Plan/Runner
 
 ### Related Concepts:
 
-- Pipeline DSL vs Airflow/Prefect: See `examples/README.md` FAQ section
-- Spec/Plan/Runner protocol: See `examples/README.md` Learning Path section
+- Pipeline DSL vs Airflow/Prefect: See [`examples/README.md`](../README.md) FAQ section
+- Spec/Plan/Runner protocol: See [`examples/README.md`](../README.md) Learning Path section
 
 ---
 

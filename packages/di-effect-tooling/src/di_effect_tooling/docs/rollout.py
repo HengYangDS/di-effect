@@ -33,13 +33,13 @@ __all__ = [
 # ============================================================================
 
 DOCOS_DEFAULT_BATCHES = (
-    'batch-00',
-    'batch-01',
-    'batch-02',
-    'batch-03',
-    'batch-04',
-    'batch-05',
-    'batch-06',
+    'baseline',
+    'plan',
+    'control-plane',
+    'scaffold',
+    'quality',
+    'rebalance',
+    'cleanup',
 )
 
 # ============================================================================

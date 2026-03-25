@@ -44,7 +44,7 @@ ssot_refs: []
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/runtime.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
 - `packages/di-effect-cli/src/di_effect_cli/agents/core/config.py`
-- `rules/agents/COORDINATION.md`
+- `rules/agents/coordination.md`
 - `docs/ssot/guides/reference/runbook-registry.md`
 
 ---

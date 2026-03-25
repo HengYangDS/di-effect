@@ -5,8 +5,6 @@
 - **Status**: Active
 - **Reference map**: This document
 
----
-
 ## Reference
 
 - [Guides - Reference](reference/README.md) - quick reference, cheat sheet, glossary, testing,

@@ -3,8 +3,6 @@
 - **Status**: Frozen
 - **Last Updated**: 2026-03-17
 
----
-
 ## Purpose
 
 Put "current facts, target state, conflicting documents, and resolution actions" in the same table to avoid continued reliance on verbal clarification.

@@ -13,9 +13,12 @@ surface and every other overview is derived from it. The next step is therefore 
 the published taxonomy overview a projection of the live boundary docs instead of a second
 hand-authored registry.
 
+---
+
 ## What Changes
 
 In scope:
+
 - derive the published taxonomy overview in `openspec/specs/README.md` from the live
   capability boundary docs under `openspec/specs/<capability>/design.md`;
 - add repo-local sync and validation tooling that renders or checks the overview block by
@@ -24,23 +27,30 @@ In scope:
   and update focused workflow guidance or tests accordingly.
 
 Out of scope:
+
 - introducing a second registry file for capabilities or sub-capabilities;
 - changing the top-level capability set or adding `active/` or `archive/` under
   `openspec/specs/`;
 - replacing official OpenSpec CLI lifecycle commands with repository-local workflow
   semantics.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `governance`: primary invariant=the published taxonomy overview must be derived from live capability ownership instead of hand-maintained duplication; via=taxonomy-governance; change=require repository taxonomy overviews to project live boundary docs rather than acting as a second truth surface
 - `quality`: primary invariant=repo-local OpenSpec validation must detect drift between live boundary registries and the published taxonomy overview; via=openspec-validation; change=add sync and gate coverage for the derived taxonomy overview block
 
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
+
+---
 
 ## Impact
 

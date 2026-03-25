@@ -4,7 +4,7 @@
 - **Status**: Active
 
 > **Start here.** This page is the single entry point for all project documentation,
-> spanning every zone in the repository — not just `docs/`.
+> spanning every zone in the repository, not just the docs tree.
 
 ---
 
@@ -15,8 +15,8 @@
 | **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../onboarding/contributing.md)                                         |
 | **Developer / contributor** | [Architecture](../architecture/README.md) · [Repo Layout](../guides/reference/repo-layout.md)                                               |
 | **Operator / CI admin**     | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md)                                                 |
-| **AI Agent**                | [Agent Guide](../../rules/agents/AGENTS.md) · [Coordination](../../rules/agents/COORDINATION.md) · [Manifest](../_meta/agent_manifest.json) |
-| **Researcher**              | [Research Index](../research/README.md)                                                                                                     |
+| **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/coordination.md) · [Manifest](../_meta/agent_manifest.json) |
+| **Researcher**              | [Research Index](../studies/README.md)                                                                                                      |
 | **Spec Author**             | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Specs](../../openspec/specs/README.md)                                    |
 
 ---
@@ -26,7 +26,7 @@
 The repository organises documents into **zones** — each zone is a top-level
 governance boundary with its own contracts, ownership, and quality gates.
 
-### Core Documentation (`docs/`)
+### Core Documentation (docs)
 
 | Sub-zone                  | Entry point                                                 | Description                                     |
 | ------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
@@ -36,46 +36,46 @@ governance boundary with its own contracts, ownership, and quality gates.
 | **DEC** (9 docs)          | [DEC Index](../dec/README.md)                               | Design & Engineering Conventions                |
 | **Operations** (32 docs)  | [CI Contract](../operations/ci-contract.md)                 | CI, deployment, blueprint, agentic workspace    |
 | **Planning** (54 docs)    | [Planning Index](../planning/README.md)                     | Cutover, ecosystem, IR plans                    |
-| **Research** (257 docs)   | [Research Index](../research/README.md)                     | Platform studies, vendor evaluations            |
+| **Research** (257 docs)   | [Research Index](../studies/README.md)                      | Platform studies, vendor evaluations            |
 | **Onboarding** (6 docs)   | [Getting Started](../onboarding/getting-started.md)         | New-user paths and contribution guides          |
 
-### Governance & Rules (`rules/`)
+### Governance & Rules (rules)
 
 | Entry point                                    | Description                                             |
 | ---------------------------------------------- | ------------------------------------------------------- |
 | [Rules Index](../../rules/README.md)           | Top-level governance: contribution boundaries, policies |
 | [Guidelines](../../rules/guidelines.md)        | Development guidelines (progressive index)              |
-| [Agent Protocol](../../rules/agents/AGENTS.md) | Agent execution protocol, coordination, autonomy        |
+| [Agent Protocol](../../rules/agents/agents.md) | Agent execution protocol, coordination, autonomy        |
 
-### Skills (`skills/`)
+### Skills (skills)
 
-| Entry point                            | Description                                                    |
-| -------------------------------------- | -------------------------------------------------------------- |
-| [Skills Index](../../skills/README.md) | Skill definitions for the agentic team model                   |
-| Agent YAML configs                     | `skills/*/agents/openai.yaml` — machine-consumable skill specs |
+| Entry point                            | Description                                                       |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| [Skills Index](../../skills/README.md) | Skill definitions for the agentic team model                      |
+| Skill interface configs                | `skills/*/agents/interface.yaml` — machine-consumable skill specs |
 
 ### Specifications (`openspec/`)
 
-| Entry point                                           | Description                                              |
-| ----------------------------------------------------- | -------------------------------------------------------- |
-| [Spec Workflow](../guides/reference/spec-workflow.md) | How to author and review specs                           |
-| [OpenSpec Specs](../../openspec/specs/README.md)      | Domain specs: governance, architecture, quality, agentic |
-| [Active Changes](../../openspec/changes/README.md)    | In-flight change proposals                               |
+| Entry point                                           | Description                                                       |
+| ----------------------------------------------------- | ----------------------------------------------------------------- |
+| [Spec Workflow](../guides/reference/spec-workflow.md) | How to author and review specs                                    |
+| [OpenSpec Specs](../../openspec/specs/README.md)      | Live capability families and capability-local current-truth specs |
+| [Active Changes](../../openspec/changes/README.md)    | In-flight change proposals                                        |
 
-### Packages (`packages/`)
+### Packages (packages)
 
 Each package ships its own README. See:
 
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest generators
 - Individual package READMEs live at `packages/<name>/README.md`
 
-### Configuration (`.config/`)
+### Configuration (.config)
 
 Machine-readable policies and tool configurations:
 
 - [Tooling Config Index](../../.config/tooling/README.md)
-- Lint policies: `.config/lint/`
-- CI config: `.config/ci/`
+- Lint policies: [`.config/lint/`](../../.config/lint/)
+- CI config: [`.config/ci/`](../../.config/ci/)
 
 ---
 
@@ -84,17 +84,17 @@ Machine-readable policies and tool configurations:
 Collections group related documents that span multiple zones around a topic
 or audience.
 
-| Collection                | Entry point                                                    | Scope                                            |
-| ------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
-| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture   |
-| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Core design docs                                 |
-| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                |
-| **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                      |
-| **Agent Operating Model** | [Agent Guide](../../rules/agents/AGENTS.md)                    | Agent protocols across `rules/` + `docs/guides/` |
-| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + domain specs in `openspec/`      |
-| **Documentation System**  | [DocOS Design](../operations/blueprint/bp-003-docos-design.md) | DocOS operating model + adoption                 |
-| **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies           |
-| **Research**              | [Research Index](../research/README.md)                        | Vendor + platform research                       |
+| Collection                | Entry point                                                    | Scope                                                 |
+| ------------------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
+| **Getting Started**       | [Onboarding](../onboarding/getting-started.md)                 | New-user path across onboarding + architecture        |
+| **Architecture**          | [Framework Overview](../architecture/framework-overview.md)    | Core design docs                                      |
+| **Operations**            | [CI Contract](../operations/ci-contract.md)                    | CI, deployment, agentic workspace                     |
+| **Decisions**             | [ADR Index](../adr/README.md)                                  | ADRs + DECs                                           |
+| **Agent Operating Model** | [Agent Guide](../../rules/agents/agents.md)                    | Agent protocols across the rules and guides surfaces  |
+| **OpenSpec**              | [Spec Workflow](../guides/reference/spec-workflow.md)          | Spec workflow + capability-local specs in `openspec/` |
+| **Documentation System**  | [DocOS Design](../operations/blueprint/bp-003-docos-design.md) | DocOS operating model + adoption                      |
+| **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies                |
+| **Research**              | [Research Index](../studies/README.md)                         | Vendor + platform research                            |
 
 ---
 

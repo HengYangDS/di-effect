@@ -30,6 +30,7 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-system/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-test/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-text/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-tooling/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-validators/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-web/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/scripts" isTestSource="false" />
@@ -75,6 +76,7 @@
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-system/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-test/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-text/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-tooling/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-validators/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-web/dist" />
       </content>

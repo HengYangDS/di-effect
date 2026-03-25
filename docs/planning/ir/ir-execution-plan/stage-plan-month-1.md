@@ -5,8 +5,6 @@
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit
   Envelope)](../01-ir-execution-plan.md)
 
----
-
 ## Stage Plan (Month 1)
 
 | Stage ID                      | Scope                               | Exit Criteria                                |

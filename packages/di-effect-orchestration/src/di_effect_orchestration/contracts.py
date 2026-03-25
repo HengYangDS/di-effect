@@ -12,6 +12,7 @@ Boundary: No runtime behavior beyond definitions.
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime import AdapterContext
@@ -116,8 +117,14 @@ def assert_export_deterministic(
     Raises:
         AssertionError: If export payload differs across runs.
     """
-    payload = adapter.export(spec, context, strict=False, export_format='dict')
-    payload_again = adapter.export(spec, context, strict=False, export_format='dict')
+    payload = cast(
+        Mapping[str, object],
+        adapter.export(spec, context, strict=False, export_format='dict'),
+    )
+    payload_again = cast(
+        Mapping[str, object],
+        adapter.export(spec, context, strict=False, export_format='dict'),
+    )
     if payload != payload_again:
         raise AssertionError('export payload should be deterministic')
     assert_export_payload(payload)

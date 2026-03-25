@@ -6,8 +6,8 @@
 > **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable
 > modules, and evolutionary design."
 >
-> **Usage Note:** Principle-first guidance; execution protocol lives in `rules/agents/AGENTS.md` and
-> `rules/agents/AUTONOMY.md`, while operational scripts and registries live in SSOT references.
+> **Usage Note:** Principle-first guidance; execution protocol lives in `rules/agents/agents.md` and
+> `rules/agents/autonomy.md`, while operational scripts and registries live in SSOT references.
 
 - **Purpose:** Principle-first guidance for agents and developers in this repo.
 - **Focus:** Stable design heuristics, decision frameworks, and project contracts.
@@ -21,7 +21,7 @@
 - **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and
   environment-specific steps.
 - **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
-- **Execution contract:** See `rules/agents/AGENTS.md` and `rules/agents/AUTONOMY.md`; do not
+- **Execution contract:** See `rules/agents/agents.md` and `rules/agents/autonomy.md`; do not
   restate here.
 
 ---
@@ -38,7 +38,7 @@
 ## Rules System
 
 - Entry point: `rules/README.md`.
-- Agent execution: `rules/agents/AGENTS.md` (entrypoint), `rules/agents/AUTONOMY.md`, and
-  `rules/agents/COORDINATION.md`.
+- Agent execution: `rules/agents/agents.md` (entrypoint), `rules/agents/autonomy.md`, and
+  `rules/agents/coordination.md`.
 - Lint policy: `rules/lint/README.md`.
 - Canonical operations: `docs/` (runbooks and enforcement).

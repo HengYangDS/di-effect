@@ -6,7 +6,7 @@ date: 2026-03-08
 summary: Enforce single-master control-plane lock semantics in runtime preflight and workflow entrypoints.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
   - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md

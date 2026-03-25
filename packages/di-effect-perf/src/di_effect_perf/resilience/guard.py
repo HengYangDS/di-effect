@@ -18,6 +18,7 @@ import di_effect_perf.resilience.circuit_breaker.core as breaker_module
 import di_effect_perf.resilience.retry as retry_module
 import di_effect_perf.resilience.timeout as timeout_module
 from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.outcomes import Failure
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
@@ -121,7 +122,7 @@ def _wrap_effect_circuit(effect: Effect, breaker: breaker_module.CircuitBreaker)
     def runner(ctx: Any):
         def call():
             result = effect.run(ctx)
-            if is_result_instance(result) and result.is_failure():
+            if is_result_instance(result) and isinstance(result, Failure):
                 error = result.error
                 if isinstance(error, breaker.expected_exception):
                     raise error

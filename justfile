@@ -226,6 +226,48 @@ destructive-refactor-lane evidence_tag='' execute_commit='':
 # ==============================================================================
 # IDE Sync
 # ==============================================================================
+mcp-local-check:
+    python -m scripts.sync.sync_local_mcp_config --check
+
+mcp-local-sync:
+    python -m scripts.sync.sync_local_mcp_config
+
+mcp-local-smoke:
+    python -m di_effect_tooling.mcp smoke --mcp-config .ai/mcp/mcp.json
+
+mcp-local-refresh:
+    python -m scripts.sync.sync_local_mcp_config
+    python -m di_effect_tooling.mcp smoke --mcp-config .ai/mcp/mcp.json
+
+mcp-ai-install profile='agentic-memory':
+    python -m di_effect_tooling.mcp install --clients ai --profile "{{ profile }}" --skip-pycharm
+
+mcp-ai-smoke:
+    python -m di_effect_tooling.mcp smoke --use-ai-config
+
+mcp-ai-refresh profile='agentic-memory':
+    python -m di_effect_tooling.mcp install --clients ai --profile "{{ profile }}" --skip-pycharm
+    python -m di_effect_tooling.mcp smoke --use-ai-config
+
+mcp-junie-install profile='agentic-memory':
+    python -m di_effect_tooling.mcp install --clients junie --profile "{{ profile }}" --skip-pycharm
+
+mcp-junie-smoke:
+    python -m di_effect_tooling.mcp smoke --use-junie-config
+
+mcp-junie-refresh profile='agentic-memory':
+    python -m di_effect_tooling.mcp install --clients junie --profile "{{ profile }}" --skip-pycharm
+    python -m di_effect_tooling.mcp smoke --use-junie-config
+
+mcp-doctor:
+    python -m di_effect_tooling.mcp doctor
+
+mcp-doctor-strict:
+    python -m di_effect_tooling.mcp doctor --strict
+
+mcp-doctor-json:
+    python -m di_effect_tooling.mcp doctor --json
+
 ide-check:
     python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
 

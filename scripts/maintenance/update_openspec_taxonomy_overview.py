@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Regenerate the published OpenSpec taxonomy overview from live boundary docs."""
+"""Regenerate the published OpenSpec taxonomy overview from live capability specs."""
 
 # ============================================================================
 # Imports
@@ -42,7 +42,10 @@ def main() -> int:
     try:
         updated_text = replace_generated_taxonomy_overview(
             current_text,
-            render_live_taxonomy_overview(root),
+            render_live_taxonomy_overview(
+                root,
+                require_profile_alignment=True,
+            ),
         )
     except (OSError, ValueError) as exc:
         emit_line(str(exc))
@@ -54,9 +57,7 @@ def main() -> int:
 
     readme_path.write_text(updated_text, encoding='utf-8')
     emit_line(
-        'Updated OpenSpec taxonomy overview: {0}'.format(
-            OPENSPEC_TAXONOMY_README_PATH.as_posix()
-        )
+        'Updated OpenSpec taxonomy overview: {0}'.format(OPENSPEC_TAXONOMY_README_PATH.as_posix())
     )
     return 0
 

@@ -25,6 +25,7 @@ from typing_extensions import Final
 
 from di_effect_core.normalize.delimiter import normalize_delimiter
 from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
 from di_effect_core.types import T
 from di_effect_stdlib.casting.strategies import CastContext
@@ -297,7 +298,7 @@ def try_cast(
         _depth=_depth,
         **options,
     )
-    if result.is_success():
+    if isinstance(result, Success):
         return result.value
     return default
 

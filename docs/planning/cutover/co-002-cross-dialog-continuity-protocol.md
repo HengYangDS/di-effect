@@ -6,8 +6,6 @@
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent instances.

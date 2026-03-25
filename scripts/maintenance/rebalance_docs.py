@@ -226,7 +226,7 @@ def _build_directory_profiles(docs: List[Path], *, root: Path) -> Dict[str, Dict
         profile = profiles.setdefault(directory, {'total': 0, 'numeric': 0, 'has_index': 0})
         profile['total'] += 1
         name = path.name
-        if name == 'README.md' or name.endswith('_INDEX.md'):
+        if name == 'README.md' or name.endswith('_index.md'):
             profile['has_index'] = 1
         if NUMERIC_STEM_RE.match(path.stem):
             profile['numeric'] += 1

@@ -6,8 +6,8 @@ Docker-first runtime stack for OpenSpec execution.
 
 ## Compose Stack
 
-- Compose file: `tools/agentic/docker-compose.agentic-tools.yml`
-- Build source: `tools/agentic/Dockerfile`
+- Compose file: [`tools/agentic/docker-compose.agentic-tools.yml`](docker-compose.agentic-tools.yml)
+- Build source: [`tools/agentic/Dockerfile`](Dockerfile)
 - Tool images:
   - `di-effect-agentic-openspec:local`
 - Services:
@@ -29,9 +29,20 @@ docker compose --env-file .config/env/tools/.env.tools.local \
   -f tools/agentic/docker-compose.agentic-tools.yml exec openspec openspec --version
 ```
 
+```bash
+docker compose --env-file .config/env/tools/.env.tools.local \
+  -f tools/agentic/docker-compose.agentic-tools.yml exec openspec openspec schema validate di-effect-spec-driven
+docker compose --env-file .config/env/tools/.env.tools.local \
+  -f tools/agentic/docker-compose.agentic-tools.yml exec openspec python -m di_effect_tooling.mcp smoke --servers openspec
+```
+
+The container packages CLI and probe execution. It does not, by itself, claim a remote
+MCP transport. The repository `openspec` MCP server remains a local stdio bridge over the
+CLI.
+
 ---
 
 ## Environment Variables
 
-- Canonical env defaults live in `.config/env/tools/.env.tools.example`.
+- Canonical env defaults live in [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example).
 - Agentic runtime version key: `DI_EFFECT_AGENTIC_OPENSPEC_VERSION`

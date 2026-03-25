@@ -12,6 +12,8 @@ The direct completeness gate is the correct place to enforce this because it alr
 validates proposal-to-delta consistency for active changes and it is explicitly a repo-local
 policy layer rather than a replacement for official OpenSpec semantics.
 
+---
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -25,6 +27,8 @@ policy layer rather than a replacement for official OpenSpec semantics.
 - changing archived historical proposals retroactively;
 - introducing a custom OpenSpec schema;
 - inferring routing automatically from changed files or package paths.
+
+---
 
 ## Decisions
 
@@ -65,6 +69,8 @@ Why:
 
 - this preserves the repository's MECE boundary model even while tightening the process.
 
+---
+
 ## Risks / Trade-offs
 
 - Proposal authoring becomes slightly more structured.
@@ -72,12 +78,16 @@ Why:
 - Contributors may initially write invalid metadata syntax.
   - Mitigation: encode the exact pattern in templates and fail with direct gate messages.
 
+---
+
 ## Migration Plan
 
 1. Update templates and guidance to show the structured capability bullet format.
 1. Extend the direct completeness gate and tests.
 1. Validate the active change.
 1. Archive the change so governance and quality specs absorb the new contract.
+
+---
 
 ## Open Questions
 

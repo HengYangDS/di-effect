@@ -16,6 +16,10 @@ from di_effect_tooling.repo import package_build_targets_policy
 def test_defaults_are_loaded():
     assert package_build_targets_policy.PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES == ('src',)
     assert package_build_targets_policy.PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX == '/src/'
+    assert package_build_targets_policy.PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE == (
+        ('../../LICENSE', 'LICENSE'),
+        ('../../NOTICE', 'NOTICE'),
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -26,6 +30,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[wheel]',
                 'expected_sources = ["src", "generated"]',
                 'include_prefix = "/x/"',
+                '',
+                '[legal_force_include]',
+                '"../../LICENSE" = "LICENSE"',
+                '"../../NOTICE" = "NOTICE"',
             ]
         )
         + '\n',
@@ -36,6 +44,10 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     try:
         assert module.PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES == ('src', 'generated')
         assert module.PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX == '/x/'
+        assert module.PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE == (
+            ('../../LICENSE', 'LICENSE'),
+            ('../../NOTICE', 'NOTICE'),
+        )
     finally:
         monkeypatch.delenv('DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH', raising=False)
         importlib.reload(module)

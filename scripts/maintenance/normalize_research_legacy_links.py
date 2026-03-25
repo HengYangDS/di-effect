@@ -52,8 +52,8 @@ DEFAULT_PATHS = (
 )
 
 EXPLICIT_REPO_MAPPINGS: Tuple[Tuple[str, str], ...] = (
-    ('docs/research/vendors/README.md', 'docs/research/vendors/index.md'),
-    ('docs/research/platform/README.md', 'docs/research/platform/index.md'),
+    ('docs/studies/vendors/README.md', 'docs/studies/vendors/index.md'),
+    ('docs/studies/platform/README.md', 'docs/studies/platform/index.md'),
     (
         'docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md',
         'docs/guides/data-platform/connectors.md',
@@ -165,7 +165,7 @@ class _LegacyTree:
 
 
 VENDOR_TREE = _LegacyTree(
-    actual_root='docs/research/vendors/dolphindb',
+    actual_root='docs/studies/vendors/dolphindb',
     root_aliases=(('executive_summary.md', 'executive-summary.md'),),
     buckets=(
         _LegacyBucket('01_fit_assessment', 'fit-assessment', 'fit-assessment-readme.md'),
@@ -187,7 +187,7 @@ VENDOR_TREE = _LegacyTree(
 )
 
 GOVERNANCE_TREE = _LegacyTree(
-    actual_root='docs/research/platform/governance',
+    actual_root='docs/studies/platform/governance',
     root_aliases=(('executive_summary.md', 'executive-summary.md'),),
     buckets=(
         _LegacyBucket('01_products', 'products', 'products-readme.md'),

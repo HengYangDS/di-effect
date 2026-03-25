@@ -13,9 +13,12 @@ archived changes. That makes split or merge decisions, stale-route detection, an
 cross-project reuse of the taxonomy contract more dependent on anecdotal recall than on
 tracked evidence.
 
+---
+
 ## What Changes
 
 In scope:
+
 - derive routing-signal snapshots from tracked OpenSpec change metadata already present in
   active and archived proposals;
 - reuse the existing live taxonomy parser and proposal routing contract instead of adding a
@@ -24,22 +27,29 @@ In scope:
   surfaces and update focused workflow guidance or tests accordingly.
 
 Out of scope:
+
 - changing the live top-level capability set or introducing new live capabilities;
 - treating route frequency by itself as a hard validation failure or forcing automatic
   capability promotion;
 - introducing vendor-specific workflow roots or backend-specific skill truth.
 
+---
+
 ## Capabilities
 
 ### New Capabilities
+
 None.
 
 ### Modified Capabilities
+
 - `governance`: primary invariant=capability split or merge decisions under dynamic change load must use derived routing evidence instead of anecdotal judgment; via=taxonomy-governance; change=require repository OpenSpec governance to project routing history from tracked change metadata while keeping live boundary docs as the only taxonomy truth.
 - `quality`: primary invariant=OpenSpec evidence surfaces must publish routing coverage and hotspot signals without creating a second truth surface; via=evidence-thresholds; change=derive route-signal evidence from active and archived changes and expose it through existing repo-local reporting flows.
 
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
+
+---
 
 ## Impact
 

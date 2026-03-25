@@ -6,8 +6,6 @@
 
 Connector patterns, SQL/DolphinDB integration, resilience guides, and PoC references.
 
----
-
 ## Section Index
 
 This entry point keeps stable anchors and links to focused section files under the same-named section folder.
@@ -108,3 +106,21 @@ Complete section: [Data Platform - Connectors and IO - Distributed Compute](conn
 ## CSV Options and Dialect Model
 
 Complete section: [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario](connectors/12_a-share-mid-low-frequency-quant-scenario.md#csv-options-and-dialect-model).
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+connectors/a-share-mid-low-frequency-quant-scenario
+connectors/db-and-object-store-poc
+connectors/distributed-compute
+connectors/fusion-acceptance-use-cases
+connectors/memmap-io-poc
+connectors/multi-sink-fan-out-poc
+connectors/multi-source-fusion-poc
+connectors/quant-daily-e2e
+connectors/rdbms-to-dolphindb
+connectors/redis-snapshot-poc
+connectors/source-resilience-cheatsheet
+connectors/sql-and-dolphindb
+```

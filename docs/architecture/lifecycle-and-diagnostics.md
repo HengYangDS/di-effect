@@ -5,13 +5,11 @@
 
 Compilation optimization and caching, constructor injection, Lazy[T], lifecycle protocol, error diagnostics, and health checks.
 
----
-
-## 04 Compilation Optimization and Caching
+## Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [Testing and Acceptance Standards](implementation-reference.md#03-testing-and-acceptance-standards)
-- **Next**: [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics)
+- **Previous**: [Testing and Acceptance Standards](implementation-reference.md#testing-and-acceptance-standards)
+- **Next**: [Lifecycle and Diagnostics](#lifecycle-and-diagnostics)
 - **Reading Time**: 20 minutes
 
 ---
@@ -480,7 +478,7 @@ descriptive only.
 
 ## Next Steps
 
-Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
+Read [Lifecycle and Diagnostics](#lifecycle-and-diagnostics) for:
 
 - Constructor injection
 
@@ -498,7 +496,7 @@ Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 
 ---
 
-## 04 This Document Covers
+## This Document Covers
 
 - Section 3. Constructor injection
 
@@ -512,7 +510,7 @@ Read [Lifecycle and Diagnostics](#04-lifecycle-and-diagnostics) for:
 
 ---
 
-## 04 Constructor injection
+## Constructor injection
 
 > **Section Goal**: Automatically resolve constructor dependencies via decorators and avoid manual
 > registration.
@@ -693,7 +691,7 @@ user_service = injector.resolve(UserService)  # db and cache injected automatica
 
 ---
 
-## 04 Lazy[T] cycle handling
+## Lazy[T] cycle handling
 
 > **Section Goal**: Use Lazy[T] proxies to break dependency cycles and keep the graph acyclic.
 
@@ -839,7 +837,7 @@ cycles = injector.dependency_graph.detect_cycles()
 
 ---
 
-## 04 Lifecycle protocol
+## Lifecycle protocol
 
 > **Section Goal**: Provide lifecycle hooks for initialization and cleanup to ensure safe resource
 > management.
@@ -1003,7 +1001,7 @@ injector.shutdown()  # triggers __pre_destroy__
 
 ---
 
-## 04 Enhanced error diagnostics
+## Enhanced error diagnostics
 
 > **Section Goal**: Provide intelligent diagnostics including spell checks, dependency path tracing,
 > and fix suggestions.
@@ -1149,7 +1147,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 
 ---
 
-## 04 Completeness checks
+## Completeness checks
 
 > **Section Goal**: Confirm all advanced features are implemented and tested.
 
@@ -1175,7 +1173,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 
 ---
 
-## 04 Health checks - Runtime tiers
+## Health checks - Runtime tiers
 
 > **Section Goal**: Provide production health monitoring for DI injectors, supporting K8s probes and
 > Prometheus metrics (optional observability extra).
@@ -1263,10 +1261,10 @@ class HealthCheck:
 
 ---
 
-## 04 Lifecycle and Diagnostics
+## Lifecycle and Diagnostics
 
 - **Document Series**: 04 Advanced Features (Part 2/2)
-- **Previous**: [Compilation Optimization and Caching](#04-compilation-optimization-and-caching)
+- **Previous**: [Compilation Optimization and Caching](#compilation-optimization-and-caching)
 - **Next**: [Implementation Guide](implementation-roadmap.md)
 - **Reading Time**: 25 minutes
 

@@ -7,8 +7,6 @@
 - **Reference map**: [Guides - Reference](README.md)
 - **Back**: [Guides - Reference](README.md)
 
----
-
 ## Deprecation Notice (2026-03-17)
 
 This document is retained as a historical legacy control-plane operating baseline. It is no longer

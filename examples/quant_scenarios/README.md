@@ -790,8 +790,8 @@ backtest = BacktestEngine(
 ### Internal Docs:
 
 - `cdc_and_pit/README.md` - Detailed PIT semantics explanation
-- `examples/REFERENCE.md` - Quick reference for factor patterns
-- `docs/ssot/adr/adr-index.md` - System design decisions
+- [`examples/reference.md`](../reference.md) - Quick reference for factor patterns
+- [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md) - System design decisions
 
 ### Related Examples: (continued)
 

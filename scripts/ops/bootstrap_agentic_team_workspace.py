@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import copy
 import json
 import os
 import socket
@@ -17,6 +18,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from urllib.parse import urlparse
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_text
@@ -32,11 +34,12 @@ from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import TOOLS_ENV_LOCAL_REL
+from di_effect_tooling.repo.env import load_env_file
 from di_effect_tooling.repo.env import resolve_tools_env_cli_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import YOUTRACK_COMPOSE_REL_PATH
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_URL_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PORT_ENV
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_status
@@ -51,6 +54,8 @@ DEFAULT_COMPOSE_FILE = YOUTRACK_COMPOSE_REL_PATH
 DEFAULT_ROLE_MATRIX_TEMPLATE = Path('.config/tooling/agents/team/role-matrix.template.json')
 DEFAULT_ROLE_MATRIX_OUTPUT = Path('var/tools/agents/team/role-matrix.json')
 DEFAULT_SKILL_LIST_FILE = Path('.config/requirements/skills.curated.txt')
+AGENTIC_HUMAN_LOGIN_ENV = 'DI_EFFECT_AGENTIC_HUMAN_LOGIN'
+DEFAULT_HUMAN_LOGIN = 'human'
 DEFAULT_CURATED_SKILLS = (
     'linear',
     'gh-address-comments',
@@ -59,7 +64,7 @@ DEFAULT_CURATED_SKILLS = (
     'notion-spec-to-implementation',
     'security-best-practices',
 )
-DEFAULT_WORK_TRACKING_HOST = '127.0.0.1'
+DEFAULT_WORK_TRACKING_HOST = 'localhost'
 DEFAULT_WORK_TRACKING_WAIT_SECONDS = 180
 
 _WORK_TRACKING_TOKEN_SET = {'work-tracking', 'youtrack', 'gitlab'}
@@ -78,7 +83,7 @@ DEFAULT_ROLE_MATRIX = {
             'worker_seat_capacity': 8,
             'core_worker_seats': 6,
             'optional_expansion_seats': 2,
-            'human_login': 'yheng',
+            'human_login': DEFAULT_HUMAN_LOGIN,
         },
         'notes': [
             'Human interacts through IDE Agent surfaces; Human is not the default YouTrack front door.',
@@ -778,7 +783,9 @@ def run(  # noqa: PLR0913
                 emit_line(f'Compose file not found: {compose_path}')
                 return 1
             compose_up = _build_compose_command(
-                env_file_path=env_file_path if env_file_path is not None and env_file_path.exists() else None,
+                env_file_path=env_file_path
+                if env_file_path is not None and env_file_path.exists()
+                else None,
                 compose_path=compose_path,
                 subcommand=('up', '-d'),
             )
@@ -795,16 +802,17 @@ def run(  # noqa: PLR0913
 
             if wait_for_work_tracking and not dry_run:
                 env_values = load_env_file(env_file_path) if env_file_path is not None else {}
+                host = _resolve_work_tracking_host(resolved_work_provider, env_values)
                 port = _resolve_work_tracking_port(resolved_work_provider, env_values)
                 emit_line(
                     'Waiting for work-tracking service on {0}:{1} ({2}s)...'.format(
-                        DEFAULT_WORK_TRACKING_HOST,
+                        host,
                         port,
                         work_tracking_wait_seconds,
                     )
                 )
                 if not _wait_for_port(
-                    DEFAULT_WORK_TRACKING_HOST,
+                    host,
                     port,
                     work_tracking_wait_seconds,
                 ):
@@ -1040,6 +1048,14 @@ def _resolve_work_tracking_port(provider: str, env_values: Dict[str, str]) -> in
     """Resolve work-tracking host port from env values with safe fallback."""
     if provider.strip().lower() != 'youtrack':
         return 0
+    parsed = _parse_work_tracking_mcp_url(env_values)
+    url_port = parsed.port
+    if url_port is not None and url_port > 0:
+        return url_port
+    if parsed.scheme == 'https':
+        return 443
+    if parsed.scheme == 'http':
+        return 80
     raw = env_values.get(YOUTRACK_PORT_ENV, str(YOUTRACK_PORT_DEFAULT))
     try:
         value = int(raw)
@@ -1048,17 +1064,34 @@ def _resolve_work_tracking_port(provider: str, env_values: Dict[str, str]) -> in
     return value if value > 0 else YOUTRACK_PORT_DEFAULT
 
 
+def _resolve_work_tracking_host(provider: str, env_values: Dict[str, str]) -> str:
+    """Resolve work-tracking host from MCP URL when present."""
+    if provider.strip().lower() != 'youtrack':
+        return ''
+    parsed = _parse_work_tracking_mcp_url(env_values)
+    return parsed.hostname or DEFAULT_WORK_TRACKING_HOST
+
+
+def _parse_work_tracking_mcp_url(env_values: Dict[str, str]):
+    """Parse the configured YouTrack MCP URL, if any."""
+    raw = str(env_values.get(YOUTRACK_MCP_URL_ENV, '') or '').strip()
+    if not raw:
+        return urlparse('')
+    parsed = urlparse(raw)
+    if not parsed.scheme or not parsed.netloc:
+        return urlparse('')
+    return parsed
+
+
 def _wait_for_port(host: str, port: int, timeout_seconds: int) -> bool:
     """Wait until TCP port becomes reachable or timeout expires."""
     deadline = time.time() + float(max(timeout_seconds, 1))
     while time.time() < deadline:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
-            sock.settimeout(1.0)
-            if sock.connect_ex((host, port)) == 0:
+            with socket.create_connection((host, int(port)), timeout=1.0):
                 return True
-        finally:
-            sock.close()
+        except OSError:
+            pass
         time.sleep(1.0)
     return False
 
@@ -1070,14 +1103,58 @@ def _load_role_matrix_template(path: Path) -> Dict[str, object]:
         if fallback_template.exists():
             payload = json.loads(read_text(fallback_template, encoding='utf-8-sig'))
             if not isinstance(payload, dict):
-                raise TypeError(
-                    f'Role matrix template must be a JSON object: {fallback_template}'
-                )
+                raise TypeError(f'Role matrix template must be a JSON object: {fallback_template}')
             return payload
-        return dict(DEFAULT_ROLE_MATRIX)
+        return copy.deepcopy(DEFAULT_ROLE_MATRIX)
     payload = json.loads(read_text(path, encoding='utf-8-sig'))
     if not isinstance(payload, dict):
         raise TypeError(f'Role matrix template must be a JSON object: {path}')
+    return payload
+
+
+def _resolve_role_matrix_human_login(payload: Dict[str, object]) -> str:
+    """Resolve the human login for one generated role matrix payload."""
+    explicit = str(os.environ.get(AGENTIC_HUMAN_LOGIN_ENV, '') or '').strip()
+    if explicit:
+        return explicit
+
+    template_login = ''
+    meta = payload.get('_meta')
+    if isinstance(meta, dict):
+        seat_plan = meta.get('seat_plan')
+        if isinstance(seat_plan, dict):
+            template_login = str(seat_plan.get('human_login') or '').strip()
+    if not template_login:
+        control_plane = payload.get('control_plane')
+        if isinstance(control_plane, dict):
+            human_admin = control_plane.get('human_admin')
+            if isinstance(human_admin, dict):
+                template_login = str(human_admin.get('login') or '').strip()
+
+    if template_login and template_login != DEFAULT_HUMAN_LOGIN:
+        return template_login
+
+    process_user = str(os.environ.get('USERNAME') or os.environ.get('USER') or '').strip()
+    if process_user:
+        return process_user
+    if template_login:
+        return template_login
+    return DEFAULT_HUMAN_LOGIN
+
+
+def _apply_role_matrix_identity_overrides(payload: Dict[str, object]) -> Dict[str, object]:
+    """Inject portable human identity defaults into one role matrix payload."""
+    human_login = _resolve_role_matrix_human_login(payload)
+    meta = payload.get('_meta')
+    if isinstance(meta, dict):
+        seat_plan = meta.get('seat_plan')
+        if isinstance(seat_plan, dict):
+            seat_plan['human_login'] = human_login
+    control_plane = payload.get('control_plane')
+    if isinstance(control_plane, dict):
+        human_admin = control_plane.get('human_admin')
+        if isinstance(human_admin, dict):
+            human_admin['login'] = human_login
     return payload
 
 
@@ -1096,13 +1173,19 @@ def _write_role_matrix(  # noqa: PLR0913
         emit_line(f'Failed to load role matrix template: {exc}')
         return False
     payload = _apply_role_matrix_provider_overrides(payload, work_server=work_server)
-    payload['_meta'] = {
-        'generated_by': 'scripts.ops.bootstrap_agentic_team_workspace',
-        'generated_at_utc': datetime.now(timezone.utc).isoformat(),
-        'template_path': str(template_path),
-        'work_provider': work_provider,
-        'work_tracking_server': work_server or 'none',
-    }
+    payload = _apply_role_matrix_identity_overrides(payload)
+    existing_meta = payload.get('_meta')
+    meta_payload = dict(existing_meta) if isinstance(existing_meta, dict) else {}
+    meta_payload.update(
+        {
+            'generated_by': 'scripts.ops.bootstrap_agentic_team_workspace',
+            'generated_at_utc': datetime.now(timezone.utc).isoformat(),
+            'template_path': str(template_path),
+            'work_provider': work_provider,
+            'work_tracking_server': work_server or 'none',
+        }
+    )
+    payload['_meta'] = meta_payload
     rendered = '{0}\n'.format(json.dumps(payload, indent=2, ensure_ascii=True))
     emit_line(f'[role_matrix] write -> {output_path}')
     if dry_run:
@@ -1219,20 +1302,41 @@ def _resolve_skill_installer_script(raw_override: str) -> Optional[Path]:
         if path.exists():
             return path
 
-    local_app_data = os.environ.get('LOCALAPPDATA', '').strip()
-    if not local_app_data:
-        return None
-    base = Path(local_app_data) / 'JetBrains'
-    if not base.exists():
-        return None
     pattern = (
         'PyCharm*/aia/codex/skills/.system/skill-installer/scripts/install-skill-from-github.py'
     )
-    candidates = [path.resolve() for path in base.glob(pattern) if path.exists()]
+    candidates: List[Path] = []
+    for base in _jetbrains_data_roots():
+        candidates.extend(path.resolve() for path in base.glob(pattern) if path.exists())
     if not candidates:
         return None
     candidates.sort(key=lambda item: item.stat().st_mtime, reverse=True)
     return candidates[0]
+
+
+def _jetbrains_data_roots() -> List[Path]:
+    """Return existing JetBrains data roots across supported host platforms."""
+    candidates: List[Path] = []
+
+    def _add(path: Path) -> None:
+        try:
+            resolved = path.expanduser().resolve()
+        except OSError:
+            return
+        if resolved.exists() and resolved not in candidates:
+            candidates.append(resolved)
+
+    for env_key in ('LOCALAPPDATA', 'APPDATA', 'XDG_DATA_HOME'):
+        raw = os.environ.get(env_key, '').strip()
+        if raw:
+            _add(Path(raw) / 'JetBrains')
+
+    home = Path.home()
+    _add(home / 'AppData' / 'Local' / 'JetBrains')
+    _add(home / 'Library' / 'Application Support' / 'JetBrains')
+    _add(home / '.local' / 'share' / 'JetBrains')
+    _add(home / '.config' / 'JetBrains')
+    return candidates
 
 
 def _build_curated_skill_install_command(

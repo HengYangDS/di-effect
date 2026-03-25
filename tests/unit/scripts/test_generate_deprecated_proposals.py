@@ -1,4 +1,5 @@
 """Test deprecated document proposal generator.
+
 Responsibility: Verify generate_deprecated_proposals detects stale deprecated docs.
 Usage: Run under pytest as part of DocOS unit validation.
 Boundary: Uses temporary files only; no git calls (mocked); no repo writes.

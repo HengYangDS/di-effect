@@ -18,6 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_compat.pathlib import unlink_missing_ok
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -354,9 +355,14 @@ def _strip_addopts(
 
 def _resolve_allure_command(root: Path) -> Optional[List[str]]:
     """Resolve the Allure CLI command."""
-    env_path = os.environ.get('ALLURE_BIN')
-    if env_path:
-        return [env_path]
+    env_override = os.environ.get('ALLURE_BIN', '').strip()
+    if env_override:
+        candidate = Path(env_override).expanduser()
+        if candidate.exists() and candidate.is_file():
+            return [str(candidate.resolve())]
+        resolved_override = find_executable(env_override)
+        if resolved_override:
+            return [str(Path(resolved_override).resolve())]
     which = find_executable('allure')
     if which:
         return [which]
@@ -638,7 +644,7 @@ def _is_writable_dir(path: Path) -> bool:
         path.mkdir(parents=True, exist_ok=True)
         probe = path / '.write-probe'
         probe.write_text('probe', encoding='utf-8')
-        probe.unlink(missing_ok=True)
+        unlink_missing_ok(probe)
     except OSError:
         return False
     return True
@@ -678,7 +684,9 @@ def _run_allure_report(
     evidence.emit('Generating Allure report...')
     allure_cmd = _resolve_allure_command(root)
     if allure_cmd is None:
-        evidence.emit('ERROR: Allure CLI not found. Set ALLURE_BIN or install the CLI.')
+        evidence.emit(
+            'ERROR: Allure CLI not found. Put `allure` on PATH, set ALLURE_BIN, or install the CLI.'
+        )
         return 1
     allure_args = [
         *allure_cmd,

@@ -7,6 +7,7 @@
 import fnmatch
 import json
 import re
+import subprocess
 import sys
 from datetime import date
 from datetime import datetime
@@ -23,6 +24,7 @@ from typing import cast
 from xml.etree import ElementTree
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -298,19 +300,25 @@ def _render_status_metrics(root: Path) -> str:
     """Render status metrics summary."""
     junit = _read_junit(root / 'var/reports/tests/junit.xml')
     coverage = _read_coverage(root / 'var/reports/tests/coverage.xml')
+    coverage_fail_under = _read_coverage_fail_under(root / 'pyproject.toml')
     adr_counts = _read_adr_counts(root / 'docs/adr/adr-index.md')
     packages = _count_packages(root / 'packages')
     python_policy = _read_python_policy(root / 'pyproject.toml')
     summary = _read_summary(root / 'var/reports/tests/summary.json')
+    current_head = _read_git_head(root)
 
     lines = [
-        '- Tests (latest junit): {0} total, {1} failed, {2} skipped'.format(
+        '- Tests (latest junit): {0} total, {1} failed, {2} errors, {3} skipped'.format(
             junit['tests'],
             junit['failures'],
+            junit['errors'],
             junit['skipped'],
         ),
-        '- Coverage (line-rate): {0} (source: var/reports/tests/coverage.xml)'.format(
+        '- Test collection: {0}'.format(_format_test_collection(summary, junit)),
+        '- Coverage (line-rate): {0} vs fail-under {1} ({2})'.format(
             _format_pct(coverage),
+            _format_pct(coverage_fail_under),
+            _coverage_status(coverage, coverage_fail_under),
         ),
         '- ADRs: {0} total ({1} Accepted, {2} Draft, {3} Superseded)'.format(
             adr_counts['total'],
@@ -324,7 +332,9 @@ def _render_status_metrics(root: Path) -> str:
             python_policy.get('max', 'unknown'),
             python_policy.get('default', 'unknown'),
         ),
-        '- Test run: {0}'.format(summary or junit['timestamp'] or 'unknown'),
+        '- Test evidence: {0}'.format(
+            _format_test_evidence(summary, current_head, junit['timestamp'])
+        ),
     ]
     return '\n'.join(lines)
 
@@ -419,7 +429,13 @@ def _format_table_sep(widths: List[int]) -> str:
 
 def _read_junit(path: Path) -> Dict[str, str]:
     """Read JUnit summary attributes from XML."""
-    defaults = {'tests': 'unknown', 'failures': 'unknown', 'skipped': 'unknown', 'timestamp': ''}
+    defaults = {
+        'tests': 'unknown',
+        'failures': 'unknown',
+        'errors': 'unknown',
+        'skipped': 'unknown',
+        'timestamp': '',
+    }
     if not path.exists():
         return defaults
     try:
@@ -432,6 +448,7 @@ def _read_junit(path: Path) -> Dict[str, str]:
     return {
         'tests': node.attrib.get('tests', 'unknown'),
         'failures': node.attrib.get('failures', 'unknown'),
+        'errors': node.attrib.get('errors', 'unknown'),
         'skipped': node.attrib.get('skipped', 'unknown'),
         'timestamp': node.attrib.get('timestamp', ''),
     }
@@ -453,6 +470,28 @@ def _read_coverage(path: Path) -> Optional[float]:
         return float(value)
     except ValueError:
         return None
+
+
+def _read_coverage_fail_under(path: Path) -> Optional[float]:
+    """Read the configured coverage fail-under threshold."""
+    if not path.exists():
+        return None
+    payload = _load_toml(path)
+    tool = payload.get('tool', {})
+    coverage = tool.get('coverage', {}) if isinstance(tool, dict) else {}
+    report = coverage.get('report', {}) if isinstance(coverage, dict) else {}
+    if not isinstance(report, dict):
+        return None
+    value = report.get('fail_under')
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) / 100.0 if float(value) > 1.0 else float(value)
+    try:
+        parsed = float(str(value).strip())
+    except ValueError:
+        return None
+    return parsed / 100.0 if parsed > 1.0 else parsed
 
 
 def _read_adr_counts(path: Path) -> Dict[str, int]:
@@ -504,18 +543,124 @@ def _read_python_policy(path: Path) -> Dict[str, str]:
     }
 
 
-def _read_summary(path: Path) -> Optional[str]:
-    """Read test run summary timestamp."""
+def _read_summary(path: Path) -> Dict[str, str]:
+    """Read test run summary metadata."""
+    defaults = {
+        'status': 'unknown',
+        'start': '',
+        'end': '',
+        'report_commit': '',
+        'report_dirty': '',
+        'selected': '',
+        'deselected': '',
+        'total': '',
+    }
     if not path.exists():
-        return None
+        return defaults
     try:
         payload = json.loads(read_text(path, encoding='utf-8'))
     except json.JSONDecodeError:
-        return None
+        return defaults
+    result = dict(defaults)
+    status = payload.get('status')
+    if status:
+        result['status'] = str(status)
     run = payload.get('run', {})
-    if isinstance(run, dict):
-        return cast(Optional[str], run.get('end') or run.get('start'))
-    return None
+    if not isinstance(run, dict):
+        return result
+    result['start'] = str(run.get('start', '') or '')
+    result['end'] = str(run.get('end', '') or '')
+    git = run.get('git', {})
+    if isinstance(git, dict):
+        result['report_commit'] = str(git.get('commit', '') or '')
+        result['report_dirty'] = str(git.get('dirty', '') or '')
+    collection = payload.get('collection', {})
+    if isinstance(collection, dict):
+        for key in ('selected', 'deselected', 'total'):
+            value = collection.get(key)
+            if value is not None:
+                result[key] = str(value)
+    return result
+
+
+def _read_git_head(root: Path) -> Optional[str]:
+    """Return the current Git HEAD short hash when available."""
+    try:
+        result = subprocess.run(
+            ['git', 'rev-parse', '--short=8', 'HEAD'],
+            check=False,
+            cwd=str(root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    head = result.stdout.strip()
+    return head or None
+
+
+def _coverage_status(
+    coverage: Optional[float],
+    fail_under: Optional[float],
+) -> str:
+    """Return coverage status against the configured threshold."""
+    if coverage is None or fail_under is None:
+        return 'threshold unknown'
+    if coverage >= fail_under:
+        return 'meets threshold'
+    return 'below threshold'
+
+
+def _format_test_evidence(
+    summary: Dict[str, str],
+    current_head: Optional[str],
+    junit_timestamp: str,
+) -> str:
+    """Render test evidence status from retained report metadata."""
+    status = summary.get('status') or 'unknown'
+    ended = summary.get('end') or summary.get('start') or junit_timestamp or 'unknown'
+    report_commit = summary.get('report_commit') or 'unknown'
+    report_dirty = summary.get('report_dirty') or 'unknown'
+    current = current_head or 'unknown'
+    freshness = _format_test_evidence_freshness(report_commit, current_head)
+    return '{0}, end {1}, report commit {2}, current head {3}, report dirty {4}, {5}'.format(
+        status,
+        ended,
+        report_commit,
+        current,
+        report_dirty,
+        freshness,
+    )
+
+
+def _format_test_collection(summary: Dict[str, str], junit: Dict[str, str]) -> str:
+    """Render retained collection scope details when available."""
+    selected = summary.get('selected', '')
+    deselected = summary.get('deselected', '')
+    total = summary.get('total', '')
+    if selected == '' and deselected == '' and total == '':
+        return 'collection summary unavailable'
+    if total == '0' and junit.get('tests', 'unknown') not in ('0', 'unknown'):
+        return 'collection summary unavailable'
+    return 'selected {0}, deselected {1}, collection total {2}'.format(
+        selected or 'unknown',
+        deselected or 'unknown',
+        total or 'unknown',
+    )
+
+
+def _format_test_evidence_freshness(report_commit: str, current_head: Optional[str]) -> str:
+    """Render whether retained evidence matches the current Git head."""
+    normalized_report = str(report_commit or '').strip()
+    normalized_head = str(current_head or '').strip()
+    if not normalized_report or not normalized_head or normalized_report == 'unknown':
+        return 'freshness unknown'
+    if normalized_report == normalized_head:
+        return 'matches current HEAD'
+    return 'stale vs current HEAD'
 
 
 def _format_pct(value: Optional[float]) -> str:
@@ -728,7 +873,7 @@ def _parse_date(value: str) -> Optional[date]:
     if len(token) >= DATE_PREFIX_LEN:
         token = token[:DATE_PREFIX_LEN]
     try:
-        return datetime.fromisoformat(token).date()
+        return date_fromisoformat(token)
     except ValueError:
         return None
 

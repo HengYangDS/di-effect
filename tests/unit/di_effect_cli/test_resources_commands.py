@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 
 from di_effect_cli import resources as resources_module
 from di_effect_cli.resources import commands as resources_commands
-from di_effect_stdlib.resources import ResolvedResource
+from di_effect_stdlib.resources.resolver import ResolvedResource
 
 # ============================================================================
 # Tests
@@ -180,14 +180,5 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
     assert captured['type'] == 'sql'
 
 
-def test_resources_register_delegates(monkeypatch):
-    calls = []
-
-    def fake_register(app, typer):
-        calls.append((app, typer))
-
-    monkeypatch.setattr(resources_module._commands, 'register_resources_command', fake_register)
-    app = object()
-    typer = object()
-    resources_module.register_resources_command(app, typer)
-    assert calls == [(app, typer)]
+def test_resources_package_boundary_has_no_registration_helper():
+    assert hasattr(resources_module, 'register_resources_command') is False

@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_compat.pathlib import relative_to_or_none
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -77,9 +78,10 @@ def run(
             reason = entry.get('reason', '')
             if revisit:
                 revisit_count += 1
-            rel = file_path.relative_to(root) if file_path.is_relative_to(root) else file_path
+            rel = relative_to_or_none(file_path, root)
+            display_path = rel if rel is not None else file_path
             flag = 'revisit' if revisit else 'ok'
-            lines.append(f'{flag} | {rel} | {context} | {decision} | {reason}')
+            lines.append(f'{flag} | {display_path} | {context} | {decision} | {reason}')
 
     output_lines = ['status | path | context | decision | reason']
     output_lines.extend(lines)

@@ -1,4 +1,4 @@
-"""control-plane git diff helpers.
+"""Control-plane git diff helpers.
 
 Responsibility: Provide diff stats and file line counts for control-plane automation.
 Usage: Call git_diff_numstat()/git_count_file_lines() when evaluating commit scope.

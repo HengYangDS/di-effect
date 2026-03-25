@@ -5,19 +5,19 @@ under `var/tools/<tool>/`.
 
 Migration note (2026-03-17):
 
-1. `tools/agentic/` is converged to OpenSpec-only runtime.
+1. [Agentic toolchain stack](agentic/README.md) is converged to OpenSpec-only runtime.
 1. New runtime additions should avoid introducing dependencies on deprecated legacy components.
 1. Migration authority:
-   `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`.
+   [bp-004 implementation program and legacy erasure](../docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md).
 
 ---
 
 ## Rules
 
-- Keep `tools/` config-only; never commit logs, DBs, or caches here.
+- Keep the tools tree config-only; never commit logs, DBs, or caches here.
 - Route tool state to `var/tools/<tool>/` (compose mounts should follow this).
-- Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in `tools/`.
-- If state appears under `tools/`, move it with RUN-52; remove caches with RUN-51.
+- Ensure `PYTHONPYCACHEPREFIX=var/cache/pycache` so bytecode does not land in the tools tree.
+- If state appears under the tools tree, move it with RUN-52; remove caches with RUN-51.
 - Compose naming convention:
   `name: di-effect-<stack>` for each compose file (stable Docker Desktop grouping, no cross-stack
   collision).
@@ -29,15 +29,15 @@ Migration note (2026-03-17):
 
 ## Env
 
-- Tool stacks read from `.config/env/tools/.env.tools.local` (copy from `.env.tools.example`).
+- Tool stacks read from the local `.env.tools.local` override (copy from the tracked template [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example)).
 
-- `.config/env/tools/.env.tools.example` is the SSOT for tool env defaults and direct env keys:
+- [`.config/env/tools/.env.tools.example`](../.config/env/tools/.env.tools.example) is the SSOT for tool env defaults and direct env keys:
   every tracked runtime key used by `tools/**/docker-compose*.yml|yaml`, tool launcher scripts
-  under `tools/**/scripts/*.sh`, and direct env consumers such as `tools/dbt/dbt_project.yml` /
-  `tools/dbt/profiles.yml` should be declared there.
+  under `tools/**/scripts/*.sh`, and direct env consumers such as [`tools/dbt/dbt_project.yml`](dbt/dbt_project.yml) /
+  [`tools/dbt/profiles.yml`](dbt/profiles.yml) should be declared there.
 
 - Compose paths, compose project names, and shared runtime image tags belong in
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`. `justfile`,
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py). `justfile`,
   hooks, and scripts should read them from there instead of repeating literals.
 
 - Do not inline defaults in governed tool configs (`${VAR:-default}` / `env_var('VAR', 'default')`).
@@ -58,6 +58,21 @@ Migration note (2026-03-17):
 
 ---
 
+## Tool Stack Posture
+
+- Canonical stack posture lives in
+  [`.config/tooling/repo/tool_stack_registry.toml`](../.config/tooling/repo/tool_stack_registry.toml).
+- `tier` answers whether a stack is `primary`, `extended`, or `exploratory`.
+- `proof_lane` answers whether the repo treats that stack as `default`, `scheduled`, or `manual`
+  proof.
+- `default_enabled` distinguishes default-path stacks from opt-in surfaces.
+- `scripts/checks/check_tool_stack_drift.py` enforces that every `tools/<stack>/` directory is
+  declared and that posture semantics stay consistent.
+- `scheduled` is intentionally unused until a stack has recurring proof wired into the repo's
+  actual execution lanes; config presence alone is not enough.
+
+---
+
 ## Layout
 
 Layout order follows the same capability-domain SSOT as
@@ -65,42 +80,42 @@ Layout order follows the same capability-domain SSOT as
 
 ### Runtime Foundations
 
-- `tools/agentic/`: OpenSpec runtime stack; state in `var/tools/agentic/`.
-- `tools/autonomy/`: Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
+- [Agentic toolchain stack](agentic/README.md): OpenSpec runtime stack; state in `var/tools/agentic/`.
+- [Autonomy runtime](autonomy/README.md): Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
-- `tools/mcp/`: MCP server templates/examples and install docs; runtime state in `var/tools/mcp/`.
+- [MCP tooling](mcp/README.md): MCP server templates/examples and install docs; runtime state in `var/tools/mcp/`.
 
 ### Shared Integrations
 
-- `tools/integration/`: shared services (Postgres/MySQL/Redis/etc); state in
+- Integration subtree: shared services (Postgres/MySQL/Redis/etc); state in
   `var/tools/integration/`.
 
 ### DAG / Scheduler Tools
 
-- `tools/airflow/`: Airflow compose + DAG stubs; state in `var/tools/airflow/`.
-- `tools/dagster/`: Dagster config; state in `var/tools/dagster/`.
-- `tools/prefect/`: Prefect flows/config; state in `var/tools/prefect/`.
-- `tools/dolphinscheduler/`: DolphinScheduler config; state in `var/tools/dolphinscheduler/`.
+- Airflow subtree: compose + DAG stubs; state in `var/tools/airflow/`.
+- Dagster subtree: config; state in `var/tools/dagster/`.
+- Prefect subtree: flows/config; state in `var/tools/prefect/`.
+- DolphinScheduler subtree: config; state in `var/tools/dolphinscheduler/`.
 
 ### Data and Metadata
 
-- `tools/dbt/`: dbt config; state in `var/tools/dbt/`.
-- `tools/datahub/`: DataHub config; state in `var/tools/datahub/`.
-- `tools/data_map/`: Data map stack; state in `var/tools/data_map/`. See `tools/data_map/README.md`
+- dbt subtree: config; state in `var/tools/dbt/`.
+- DataHub subtree: config; state in `var/tools/datahub/`.
+- [Data map stack](data_map/README.md): state in `var/tools/data_map/`. See [tools/data_map/README.md](data_map/README.md)
   for scripts.
-- `tools/dolphindb/`: DolphinDB scripts; state in `var/tools/dolphindb/`.
-- `tools/lineage/`: lineage utilities; state in `var/tools/lineage/`.
+- DolphinDB subtree: scripts; state in `var/tools/dolphindb/`.
+- Lineage subtree: utilities; state in `var/tools/lineage/`.
 
 ### Analytics and Observability
 
-- `tools/bi/`: BI stacks (Superset/Metabase); state in `var/tools/bi/{superset,metabase}`.
-- `tools/monitoring/`: monitoring stack; state in `var/tools/monitoring/`.
+- BI subtree: Superset/Metabase stacks; state in `var/tools/bi/{superset,metabase}`.
+- Monitoring subtree: monitoring stack; state in `var/tools/monitoring/`.
 
 ### Work-Tracking Coordination
 
-- `tools/youtrack/`: YouTrack local stack for agent team coordination; state in
+- [YouTrack local stack](youtrack/README.md): local stack for agent team coordination; state in
   `var/tools/youtrack/`.
 
 ### Supporting Tooling
 
-- `tools/likec4/`: LikeC4 config; state in `var/tools/likec4/`.
+- [LikeC4 config](likec4/README.md): state in `var/tools/likec4/`.

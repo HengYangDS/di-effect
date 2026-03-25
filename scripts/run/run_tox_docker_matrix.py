@@ -160,12 +160,40 @@ def _run(args: SimpleNamespace) -> int:
     records: List[Dict[str, object]] = []
     for version in versions:
         tox_env = _version_to_tox_env(version)
+        pull_command = None
+        pull_stdout = ''
+        pull_stderr = ''
+        if bool(args.pull):
+            pull_command = _build_docker_pull_command(version=version)
+            pull_result = run_command(
+                pull_command,
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=float(args.timeout_seconds),
+            )
+            pull_stdout = str(pull_result.stdout or '')
+            pull_stderr = str(pull_result.stderr or '')
+            if int(pull_result.returncode) != 0:
+                records.append(
+                    {
+                        'python_version': version,
+                        'tox_env': tox_env,
+                        'exit_code': int(pull_result.returncode),
+                        'command': pull_command,
+                        'stdout': pull_stdout,
+                        'stderr': pull_stderr,
+                        'stage': 'pull',
+                    }
+                )
+                if bool(args.stop_on_failure):
+                    break
+                continue
         command = _build_docker_command(
             root=root,
             pip_cache_dir=pip_cache_dir,
             version=version,
             tox_env=tox_env,
-            pull=bool(args.pull),
             tox_extra_args=tox_extra_args,
         )
         emit_line('Running tox matrix cell version={0} env={1}'.format(version, tox_env))
@@ -185,6 +213,10 @@ def _run(args: SimpleNamespace) -> int:
             'stdout': str(result.stdout or ''),
             'stderr': str(result.stderr or ''),
         }
+        if pull_command is not None:
+            record['pull_command'] = pull_command
+            record['pull_stdout'] = pull_stdout
+            record['pull_stderr'] = pull_stderr
         records.append(record)
         if exit_code != 0 and bool(args.stop_on_failure):
             break
@@ -255,7 +287,6 @@ def _build_docker_command(
     pip_cache_dir: Path,
     version: str,
     tox_env: str,
-    pull: bool,
     tox_extra_args: Sequence[str],
 ) -> List[str]:
     """Build docker run command for one matrix cell."""
@@ -276,7 +307,7 @@ def _build_docker_command(
             ).strip(),
         ]
     )
-    run_command_parts = [
+    return [
         'docker',
         'run',
         '--rm',
@@ -293,18 +324,11 @@ def _build_docker_command(
         '-lc',
         body,
     ]
-    if pull:
-        return [
-            'bash',
-            '-lc',
-            'docker pull {0} && {1}'.format(image, _shell_join(run_command_parts)),
-        ]
-    return run_command_parts
 
 
-def _shell_join(values: Sequence[str]) -> str:
-    """Join argv for shell execution."""
-    return ' '.join(shlex.quote(str(value)) for value in values)
+def _build_docker_pull_command(*, version: str) -> List[str]:
+    """Build docker pull command for one matrix cell image."""
+    return ['docker', 'pull', 'python:{0}'.format(version)]
 
 
 def _write_report(path: Path, payload: Dict[str, object]) -> None:

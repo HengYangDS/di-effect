@@ -1,0 +1,76 @@
+# ============================================================================
+# Public Import Contract Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+
+[scan]
+targets = [
+  "README.md",
+  "docs/**/*.md",
+  "examples/**/*.md",
+  "packages/*/README.md",
+]
+code_fence_languages = ["python", "pycon"]
+allow_context_tokens = [
+  "wrong",
+  "incorrect",
+  "invalid",
+  "missing",
+  "legacy",
+  "deprecated",
+  "do not use",
+]
+
+[[contract]]
+symbol = "Injector"
+canonical_import = "from di_effect_core.injector.core import Injector"
+forbidden_from = ["di_effect_core", "di_effect_core.injector"]
+
+[[contract]]
+symbol = "Result"
+canonical_import = "from di_effect_core.result.base import Result"
+forbidden_from = ["di_effect_core", "di_effect_core.result"]
+
+[[contract]]
+symbol = "Inject"
+canonical_import = "from di_effect_core.markers.injection import Inject"
+forbidden_from = ["di_effect_core.markers"]
+
+[[contract]]
+symbol = "Effect"
+canonical_import = "from di_effect_core.runtime.effect import Effect"
+forbidden_from = ["di_effect_core", "di_effect_core.runtime"]
+
+[[contract]]
+symbol = "Computation"
+canonical_import = "from di_effect_core.computation.core import Computation"
+forbidden_from = ["di_effect_core", "di_effect_core.computation"]
+
+[[contract]]
+symbol = "Scope"
+canonical_import = "from di_effect_core.registry.scope import Scope"
+forbidden_from = ["di_effect_core", "di_effect_core.registry"]
+
+[[contract]]
+symbol = "StepSpec"
+canonical_import = "from di_effect_data.pipeline.spec.core import StepSpec"
+forbidden_from = ["di_effect_data"]
+
+[[contract]]
+symbol = "pipeline"
+canonical_import = "from di_effect_data.pipeline.steps import pipeline"
+forbidden_from = ["di_effect_data"]
+
+[[contract]]
+symbol = "DependencyCycleError"
+canonical_import = "from di_effect_core.exceptions.cycle import DependencyCycleError"
+forbidden_from = ["di_effect_core.exceptions"]
+
+[[contract]]
+symbol = "tomllib"
+canonical_import = "from di_effect_compat.toml import tomllib"
+forbidden_from = ["di_effect_compat"]

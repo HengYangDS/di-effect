@@ -31,7 +31,7 @@ ssot_refs: []
 
 ## Impacted Modules
 
-- `rules/agents/AGENTS.md`
+- `rules/agents/agents.md`
 - `rules/agents/AUTONOMY_DEFAULTS.md`
 - `rules/lint/module_layout.schema.json`
 - [rules/guidelines.md](../../../../rules/guidelines.md)
@@ -73,7 +73,7 @@ ssot_refs: []
 
 ## Migration Notes
 
-- Replace `.codex/AGENTS.md` references with `rules/agents/AGENTS.md`.
+- Replace `.codex/agents.md` references with `rules/agents/agents.md`.
 - Replace `.codex/AUTONOMY_DEFAULTS.md` references with `rules/agents/AUTONOMY_DEFAULTS.md`.
 - Replace `.codex/module_layout.schema.json` with `rules/lint/module_layout.schema.json`.
 

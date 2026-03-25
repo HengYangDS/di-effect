@@ -7,15 +7,15 @@ Config-only stack for the data map app and helper scripts. Runtime state lives u
 
 ## Scripts
 
-- `scripts/generate_snapshot.py`: Build a data map snapshot from the demo pipeline.
+- [`scripts/generate_snapshot.py`](scripts/generate_snapshot.py): Build a data map snapshot from the demo pipeline.
   - Output: `var/tools/data_map/data_map.json` (or `DI_EFFECT_DATA_MAP_OUT_DIR`).
   - Optional health overrides: `DI_EFFECT_DATA_MAP_HEALTH_PATH`.
-- `scripts/generate_health_overrides.py`: Generate health override payloads.
+- [`scripts/generate_health_overrides.py`](scripts/generate_health_overrides.py): Generate health override payloads.
   - `DI_EFFECT_DATA_MAP_HEALTH_DATASETS`: Comma list of dataset ids.
   - `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE`: JSON template or mapping path.
   - `DI_EFFECT_DATA_MAP_HEALTH_OUT`: Output path (default:
     `var/tools/data_map/health_overrides.json`).
-- `scripts/run_local.py`: Cross-platform runner for overrides + snapshot + optional API server.
+- [`scripts/run_local.py`](scripts/run_local.py): Cross-platform runner for overrides + snapshot + optional API server.
   - `--serve` starts the local API server (requires `uvicorn`).
 
 Optional dependencies:
@@ -44,7 +44,7 @@ Optional dependencies:
 - Optional: point the service at a custom snapshot with `DI_EFFECT_DATA_MAP_PATH`.
 - Example flow:
   - `python tools/data_map/scripts/run_local.py --serve`
-  - `curl http://host:<DATA_MAP_PORT>/data-map`
+  - `curl http://localhost:<DATA_MAP_PORT>/data-map`
 
 ---
 
@@ -60,9 +60,9 @@ Optional dependencies:
 
 ## Notes
 
-- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`.
+- Sample overrides: [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../examples/governance_and_quality/data_map_health_overrides.sample.toml).
 - Health fields are data map extensions, not policy keys; schema lives in
-  `docs/ssot/guides/data-platform/90_APPENDIX/16_DATA_MAP_HEALTH_EXTENSION_OPTIONAL.md`
+  [`docs/guides/data-platform/appendix.md#data-map-health-extension-optional`](../../docs/guides/data-platform/appendix.md#data-map-health-extension-optional)
   (Data Map Health Extension - Optional).
 
 ---
@@ -77,14 +77,14 @@ Optional dependencies:
 | `DI_EFFECT_DATA_MAP_HEALTH_DATASETS` | Dataset ids for override generation                  | `ds://market/minute_rt`                    |
 | `DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE` | Override template or mapping path                    | unset                                      |
 | `DI_EFFECT_DATA_MAP_HEALTH_OUT`      | Overrides output path                                | `var/tools/data_map/health_overrides.json` |
-| `DATA_MAP_HOST`                      | Local API server host                                | `.config/env/tools/.env.tools.example`     |
-| `DATA_MAP_PORT`                      | Local API server port                                | `.config/env/tools/.env.tools.example`     |
-| `DATA_MAP_BOOTSTRAP_PACKAGES`        | Extra bootstrap packages for container startup       | `.config/env/tools/.env.tools.example`     |
+| `DATA_MAP_HOST`                      | Local API server host                                | [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example)     |
+| `DATA_MAP_PORT`                      | Local API server port                                | [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example)     |
+| `DATA_MAP_BOOTSTRAP_PACKAGES`        | Extra bootstrap packages for container startup       | [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example)     |
 
 ---
 
 ## State
 
 - `var/tools/data_map/` stores snapshots and override payloads.
-- `scripts/run_local.py` resolves `DATA_MAP_HOST` / `DATA_MAP_PORT` from process env first, then
-  `.config/env/tools/.env.tools.local`, then the tracked example template.
+- [`scripts/run_local.py`](scripts/run_local.py) resolves `DATA_MAP_HOST` / `DATA_MAP_PORT` from process env first, then
+  the local `.env.tools.local` override, then the tracked example template [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example).

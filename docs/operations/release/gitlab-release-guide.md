@@ -3,10 +3,9 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-**Purpose**: Create official GitLab Release for di-effect v0.3.0 **GitLab URL**:
-<http://192.168.64.101:18086/cfi-data-foundation/di-effect>
-
----
+**Purpose**: Create official GitLab Release for di-effect v0.3.0. Replace the placeholder URLs
+below with the Git host and package endpoints used in your environment. **GitLab URL**:
+<your-gitlab-project-url>
 
 ## Prerequisites
 
@@ -19,7 +18,7 @@
 
 ## Step 1: Navigate to Release Page
 
-1. Open GitLab: <http://192.168.64.101:18086/cfi-data-foundation/di-effect>
+1. Open GitLab: <your-gitlab-project-url>
 1. Click **"Deployments"** → **"Releases"** in left sidebar
 1. Click **"New release"** button (top right)
 
@@ -54,7 +53,6 @@ Copy content from `docs/operations/release/release-notes-v030.md` (full content,
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
 
----
 
 ## 🎉 Overview
 
@@ -65,7 +63,6 @@ system with 30 packages across 5 tiers.
 This is a **breaking release** requiring migration from previous versions.
 See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
----
 
 ## 📦 Highlights
 
@@ -88,19 +85,18 @@ See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 - Complete migration guide
 - Comprehensive installation guide
 
----
 
 ## 📥 Installation
 
 **Method 1: Git Reference (Recommended)**
 ```bash
-pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 ````
 
 #### Method 2: Clone + Editable
 
 ```bash
-git clone ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git
+git clone ssh://git@<git-host>/<group>/di-effect.git
 cd di-effect
 git checkout v0.3.0
 pip install -e packages/di-effect-core
@@ -218,7 +214,7 @@ After release creation:
 
 1. **Verify Release Page**
 
-- URL: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
+- URL: <your-release-url>
 - Check release notes rendered correctly
 - Verify wheel files are downloadable
 
@@ -226,7 +222,7 @@ After release creation:
 
    ```bash
    # Download a wheel from GitLab
-   wget http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0/downloads/di_effect_core-0.3.0-py3-none-any.whl
+   wget <your-release-download-url>/di_effect_core-0.3.0-py3-none-any.whl
 
    # Install and test
    pip install di_effect_core-0.3.0-py3-none-any.whl
@@ -235,7 +231,7 @@ After release creation:
 
 1. **Verify Release Link**
 
-- Share with team: <http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0>
+- Share with team: <your-release-url>
 
 ---
 
@@ -250,7 +246,7 @@ Team,
 
 di-effect v0.3.0 is now officially released! 🎉
 
-📦 Release: http://192.168.64.101:18086/cfi-data-foundation/di-effect/-/releases/v0.3.0
+📦 Release: <your-release-url>
 
 Highlights:
 - 30-package ecosystem complete
@@ -259,14 +255,14 @@ Highlights:
 - Complete documentation
 
 Installation:
-pip install git+ssh://git@192.168.64.101:1122/cfi-data-foundation/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
+pip install git+ssh://git@<git-host>/<group>/di-effect.git@v0.3.0#subdirectory=packages/di-effect-core
 
 Documentation:
 - Installation Guide: docs/INSTALL.md
 - Quick Start: docs/QUICKSTART.md
 - Release Notes: docs/operations/release/release-notes-v030.md
 
-Questions? See GitLab issues or contact the team.
+Questions? See your issue tracker or contact the team.
 
 Best regards,
 [Your Name]
@@ -352,7 +348,7 @@ After publishing:
 After release:
 
 1. Monitor for installation issues
-1. Update internal documentation links
+1. Update team documentation links
 1. Prepare for the next release planning (v0.3.x or v0.4.0).
 
 **Need Help?** Contact DevOps or see GitLab documentation.

@@ -6,7 +6,7 @@ date: 2026-02-23
 summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool with Mermaid export and a pinned Node.
 links:
   spec: openspec/specs/architecture/spec.md
-  decision: docs/dec/dec-003-architecture-tooling-likec4.md
+  decision: docs/dec/current/dec-003-architecture-tooling-likec4.md
 ssot_refs: []
 ---
 
@@ -42,8 +42,8 @@ toolchain. Document Node LTS setup in the runbook for consistent onboarding.
 ## Spec Delta
 
 - `openspec/specs/architecture/spec.md`
-- `docs/dec/dec-003-architecture-tooling-likec4.md`
-- Supersedes `docs/dec/dec-002-architecture-tooling-structurizr.md`
+- `docs/dec/current/dec-003-architecture-tooling-likec4.md`
+- Supersedes `docs/dec/current/dec-002-architecture-tooling-structurizr.md`
 
 ---
 

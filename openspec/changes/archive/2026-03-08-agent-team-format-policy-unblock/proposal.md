@@ -5,7 +5,7 @@ owner: architecture-committee
 date: 2026-03-08
 summary: Unblock format-selection policy for agent-team templates by migrating curated skills to an approved text location and allowlisting role-matrix JSON.
 links:
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
   spec: openspec/specs/agentic/spec.md
 ssot_refs:
   - .config/tooling/repo/format_selection.toml

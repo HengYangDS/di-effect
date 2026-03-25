@@ -6,7 +6,7 @@ date: 2026-03-09
 summary: Harden strict cutover-stage rollout by fixing DocOS registry drift, reducing legacy-marker false positives, and adding env-file preloading for provider readiness gates.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-007-provider-boundary-and-single-master-enforcement.md
+  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
   - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---

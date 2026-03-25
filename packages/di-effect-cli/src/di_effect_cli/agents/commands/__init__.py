@@ -1,4 +1,4 @@
-"""control-plane command handlers.
+"""Control-plane command handlers.
 
 Responsibility: Group control-plane CLI command handlers for task and runtime actions.
 Usage: Import the command modules from CLI wiring.

@@ -1,4 +1,5 @@
 """Test catalog-driven toctree generator.
+
 Responsibility: Verify generate_toctree produces valid RST from catalog.json.
 Usage: Run under pytest as part of DocOS unit validation.
 Boundary: Uses temporary files only; no repo writes.

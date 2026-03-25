@@ -1,0 +1,13 @@
+family = "proof"
+owner_object = "retained-proof-artifacts"
+primary_invariant = "evidence visibility and retention threshold"
+routing_question = "Is the change about what evidence must exist, how it is retained, or how proof completeness is judged?"
+decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["validation", "runtime"]
+surface = ["cli", "mcp", "docs"]
+execution = ["host", "container"]
+consumer = ["human", "hybrid"]
+authority = ["repo-local"]

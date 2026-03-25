@@ -6,7 +6,7 @@ date: 2026-03-08
 summary: Establish documentation-first cutover baseline for enterprise human plus multi-agent collaboration.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
   - docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
@@ -45,7 +45,7 @@ cross-dialog execution and explicit governance checkpoints.
 ## Spec Delta
 
 - Added `openspec/specs/agentic/spec.md`.
-- Added `docs/dec/dec-006-enterprise-agentic-control-plane.md`.
+- Added `docs/dec/current/dec-006-enterprise-agentic-control-plane.md`.
 - Added SSOT planning docs for cutover playbook, continuity protocol, and checkpoint template.
 
 ---

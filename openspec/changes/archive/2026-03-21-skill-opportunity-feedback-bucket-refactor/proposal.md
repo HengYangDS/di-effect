@@ -6,7 +6,7 @@ date: 2026-03-21
 summary: Consolidate repeated sync/causality feedback bucket normalization logic into shared helpers.
 links:
   spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/dec-006-enterprise-agentic-control-plane.md
+  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
   - scripts/maintenance/tune_skill_opportunity_weights.py
 ---

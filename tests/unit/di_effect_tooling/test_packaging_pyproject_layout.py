@@ -349,6 +349,9 @@ def test_render_pyproject_on_core_package():
     result = mod.render_pyproject(core_toml, order)
     assert '[build-system]' in result
     assert '[project]' in result
+    assert '[tool.hatch.build.targets.wheel.force-include]' in result
+    assert '"../../LICENSE" = "LICENSE"' in result
+    assert '[tool.hatch.build.targets.sdist.force-include]' in result
 
 
 # ============================================================================

@@ -323,9 +323,9 @@ def _scoped_registry_entries(
 ) -> List[_RegistryEntry]:
     """Return registry entries limited to the requested doc path scope.
 
-    When callers pass explicit files or directories, changed-only workflows
-    should validate the registry semantics for those targets instead of turning a
-    scoped check into a full-registry historical audit.
+    When callers pass explicit files or directories, changed-only workflows should validate the
+    registry semantics for those targets instead of turning a scoped check into a full-registry
+    historical audit.
     """
     if not paths:
         return entries

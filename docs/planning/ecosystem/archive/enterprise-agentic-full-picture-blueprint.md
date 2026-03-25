@@ -9,8 +9,6 @@
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
----
-
 ## Purpose
 
 Define the complete end-state architecture for enterprise internal human plus multi-agent

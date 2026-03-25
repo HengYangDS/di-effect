@@ -595,8 +595,8 @@ class FactorScheduler:
 
 ### Internal Docs:
 
-- `examples/REFERENCE.md` - Quick reference for DI patterns
-- `docs/ssot/adr/adr-index.md` - Service lifecycle decisions
+- [`examples/reference.md`](../reference.md) - Quick reference for DI patterns
+- [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md) - Service lifecycle decisions
 
 ### Related Examples:
 

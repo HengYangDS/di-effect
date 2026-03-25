@@ -12,6 +12,7 @@ Boundary: Does not configure telemetry backends.
 import time
 from typing import Any
 from typing import Callable
+from typing import List
 from typing import Optional
 
 from di_effect_core.runtime.wrapping import wraps
@@ -42,32 +43,34 @@ def timed(
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         metrics = collector or get_metrics_collector()
-        sync_wrapper = None
-        async_wrapper = None
+        sync_wrapper_box: List[Optional[Callable[..., Any]]] = [None]
+        async_wrapper_box: List[Optional[Callable[..., Any]]] = [None]
 
         def _get_sync_wrapper() -> Callable[..., Any]:
-            nonlocal sync_wrapper
-            if sync_wrapper is None:
-                sync_wrapper = _wrap_sync(
+            wrapper = sync_wrapper_box[0]
+            if wrapper is None:
+                wrapper = _wrap_sync(
                     func,
                     metric_name=metric_name,
                     metrics=metrics,
                     logger=logger,
                     level=level,
                 )
-            return sync_wrapper
+                sync_wrapper_box[0] = wrapper
+            return wrapper
 
         def _get_async_wrapper() -> Callable[..., Any]:
-            nonlocal async_wrapper
-            if async_wrapper is None:
-                async_wrapper = _wrap_async(
+            wrapper = async_wrapper_box[0]
+            if wrapper is None:
+                wrapper = _wrap_async(
                     func,
                     metric_name=metric_name,
                     metrics=metrics,
                     logger=logger,
                     level=level,
                 )
-            return async_wrapper
+                async_wrapper_box[0] = wrapper
+            return wrapper
 
         async def async_handler(*args: Any, **kwargs: Any) -> Any:
             return await _get_async_wrapper()(*args, **kwargs)

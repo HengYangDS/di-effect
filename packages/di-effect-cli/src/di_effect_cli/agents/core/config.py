@@ -1,4 +1,4 @@
-"""control-plane config loading.
+"""Control-plane config loading.
 
 Responsibility: Load control-plane score and git configs from repo or overrides.
 Usage: Call load_score_config() or load_git_config() with an optional path.
