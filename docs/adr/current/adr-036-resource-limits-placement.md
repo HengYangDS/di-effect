@@ -447,13 +447,13 @@ class CircuitBreaker:
 
 ```python
 # packages/di-effect-observability/src/di_effect_observability/metrics.py
-from di_effect_core.hooks.core import hook_impl
+from di_effect_core.hooks.core import hookimpl
 
 
 class MetricsPlugin:
     """Prometheus metrics integration."""
 
-    @hook_impl
+    @hookimpl
     def di_resolution_complete(self, dep_key, instance, duration_ms):
         """Record resolution metrics."""
         self.resolution_counter.labels(key=str(dep_key)).inc()

@@ -355,7 +355,8 @@ class Computation:
 
 ```python
 from di_effect_core.keys.core import TypeKey
-from di_effect_core.registry.registry import RegistryBuilder, Scope
+from di_effect_core.registry.builder import RegistryBuilder
+from di_effect_core.registry.scope import Scope
 
 builder = RegistryBuilder()
 builder.register(TypeKey(Databasee), lambda: Databasee(), scope=Scope.SINGLETON)

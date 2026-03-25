@@ -291,14 +291,32 @@ python -m examples.governance_and_quality.hotpath_monitoring
 **Integration with Monitoring**:
 
 ```python
-# Export to Prometheus metrics
-from di_effect_governance.observability import export_prometheus_metrics
+# App-owned Prometheus export from governance snapshots
+from prometheus_client import CollectorRegistry, Gauge
 
-metrics = export_prometheus_metrics(snapshot, dataset="ds://market/minute_rt")
-# Generates:
-# - pipeline_latency_ms{dataset="minute_rt", pipeline="hot_path"} 850
-# - pipeline_freshness_sec{dataset="minute_rt"} 45
-# - pipeline_availability{dataset="minute_rt"} 0.9999
+registry = CollectorRegistry()
+latency_ms = Gauge(
+    "pipeline_latency_ms",
+    "Pipeline latency in milliseconds",
+    ["dataset", "pipeline"],
+    registry=registry,
+)
+freshness_sec = Gauge(
+    "pipeline_freshness_sec",
+    "Pipeline freshness in seconds",
+    ["dataset"],
+    registry=registry,
+)
+availability = Gauge(
+    "pipeline_availability",
+    "Pipeline availability ratio",
+    ["dataset"],
+    registry=registry,
+)
+
+latency_ms.labels(dataset="minute_rt", pipeline="hot_path").set(850)
+freshness_sec.labels(dataset="minute_rt").set(45)
+availability.labels(dataset="minute_rt").set(0.9999)
 ```
 
 ### datahub_integration.py
@@ -369,7 +387,7 @@ python -m examples.governance_and_quality.datahub_integration
 
 # Emit to DataHub instance
 DI_EFFECT_DATAHUB_EMIT=true \
-DI_EFFECT_DATAHUB_URL=http://localhost:8080 \
+DI_EFFECT_DATAHUB_URL=http://localhost:8086 \
 python -m examples.governance_and_quality.datahub_integration
 
 # Output:
@@ -466,18 +484,22 @@ for entry in extract_catalog_entries(pipeline_spec):
 **Prometheus Integration**:
 
 ```python
-# Export pipeline metrics to Prometheus
-from di_effect_governance.observability import export_prometheus_metrics
+from prometheus_client import CollectorRegistry, Gauge, push_to_gateway
 
 snapshot = build_data_map_snapshot(spec)
-metrics = export_prometheus_metrics(snapshot)
+registry = CollectorRegistry()
+dataset_count = Gauge(
+    "pipeline_dataset_count",
+    "Number of datasets captured in the snapshot",
+    ["pipeline"],
+    registry=registry,
+)
+dataset_count.labels(pipeline=spec.name).set(len(snapshot.get("datasets", ())))
 
-# Write to Prometheus pushgateway
-import requests
-
-requests.post(
-    "http://prometheus-pushgateway:9091/metrics/job/di_effect",
-    data=metrics,
+push_to_gateway(
+    "http://prometheus-pushgateway:9091",
+    job="di_effect",
+    registry=registry,
 )
 ```
 
@@ -753,7 +775,7 @@ pip install great-expectations
 
 ```bash
 # Test connection
-curl http://localhost:8080/health
+curl http://localhost:8086/health
 
 # Check URL in environment
 echo $DI_EFFECT_DATAHUB_URL

@@ -140,6 +140,11 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
             or path == '.pre-commit-config.yaml'
             or path == 'justfile'
             or path == '.config/tooling/repo/lint_gates.toml'
+            or path == '.config/tooling/repo/tool_stack_registry.toml'
+            or path == '.config/tooling/repo/tool_stack_registry.toml.meta.toml'
+            or path
+            == 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py'
+            or path == 'scripts/checks/check_tool_stack_drift.py'
             for path in normalized
         ),
         'governance_reporting': any(
@@ -159,6 +164,11 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
                 )
             )
             or path == '.config/tooling/repo/lint_gates.toml'
+            or path == '.config/tooling/repo/tool_stack_registry.toml'
+            or path == '.config/tooling/repo/tool_stack_registry.toml.meta.toml'
+            or path
+            == 'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_registry_policy.py'
+            or path == 'scripts/checks/check_tool_stack_drift.py'
             for path in normalized
         ),
         'ty_baseline': 'rules/lint/baselines/ty-baseline.json' in normalized,

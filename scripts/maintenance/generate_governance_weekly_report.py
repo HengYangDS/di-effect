@@ -288,9 +288,17 @@ def _append_history(path: Path, entry: Dict[str, object]) -> None:
 def _quality_counts(payload: Dict[str, object]) -> Dict[str, int]:
     """Extract uncovered script counts from a quality inventory payload."""
     summary = payload.get('summary') if isinstance(payload.get('summary'), dict) else {}
+    tool_stacks = payload.get('tool_stacks') if isinstance(payload.get('tool_stacks'), dict) else {}
+    tier_counts = (
+        tool_stacks.get('tier_counts') if isinstance(tool_stacks.get('tier_counts'), dict) else {}
+    )
     return {
         'uncovered_check_script_count': int(summary.get('uncovered_check_script_count', 0)),
         'uncovered_run_script_count': int(summary.get('uncovered_run_script_count', 0)),
+        'tool_stack_count': int(tool_stacks.get('stack_count', 0)),
+        'default_enabled_tool_stack_count': int(tool_stacks.get('default_enabled_count', 0)),
+        'primary_tool_stack_count': int(tier_counts.get('primary', 0)),
+        'exploratory_tool_stack_count': int(tier_counts.get('exploratory', 0)),
     }
 
 
@@ -310,15 +318,19 @@ def _build_quality_snapshot(
     within_threshold = current_checks <= int(max_uncovered_checks) and current_runs <= int(
         max_uncovered_runs
     )
-    return {
-        'uncovered_check_script_count': current_checks,
-        'delta_uncovered_check_script_count': current_checks - previous_checks,
-        'uncovered_run_script_count': current_runs,
-        'delta_uncovered_run_script_count': current_runs - previous_runs,
-        'max_uncovered_checks': int(max_uncovered_checks),
-        'max_uncovered_runs': int(max_uncovered_runs),
-        'within_threshold': within_threshold,
-    }
+    snapshot = dict(current)
+    snapshot.update(
+        {
+            'uncovered_check_script_count': current_checks,
+            'delta_uncovered_check_script_count': current_checks - previous_checks,
+            'uncovered_run_script_count': current_runs,
+            'delta_uncovered_run_script_count': current_runs - previous_runs,
+            'max_uncovered_checks': int(max_uncovered_checks),
+            'max_uncovered_runs': int(max_uncovered_runs),
+            'within_threshold': within_threshold,
+        }
+    )
+    return snapshot
 
 
 def _build_weekly_payload(
@@ -423,6 +435,18 @@ def _render_markdown(report: Dict[str, object]) -> str:
             ),
             '| Delta uncovered run scripts | {0} |'.format(
                 int(quality_inventory.get('delta_uncovered_run_script_count', 0))
+            ),
+            '| Tool stacks tracked | {0} |'.format(
+                int(quality_inventory.get('tool_stack_count', 0))
+            ),
+            '| Primary tool stacks | {0} |'.format(
+                int(quality_inventory.get('primary_tool_stack_count', 0))
+            ),
+            '| Exploratory tool stacks | {0} |'.format(
+                int(quality_inventory.get('exploratory_tool_stack_count', 0))
+            ),
+            '| Default-enabled tool stacks | {0} |'.format(
+                int(quality_inventory.get('default_enabled_tool_stack_count', 0))
             ),
             '| Max uncovered checks | {0} |'.format(
                 int(quality_inventory.get('max_uncovered_checks', 0))

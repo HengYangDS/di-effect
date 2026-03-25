@@ -12,7 +12,6 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
-from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
@@ -30,14 +29,11 @@ from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DEFAULT_BASE
-from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS
-from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DISALLOWED_METHOD_CALLS
-from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS
+from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXCLUDE_GLOBS
 from di_effect_tooling.repo.py36_compat_policy import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.python_ast_scan import has_future_annotations_import
 from di_effect_tooling.repo.python_ast_scan import iter_annotation_nodes
-from di_effect_tooling.repo.python_ast_scan import iter_inline_python_commands
-from di_effect_tooling.repo.python_ast_scan import map_inline_script_lineno
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -53,30 +49,16 @@ _PEP585_BUILTIN_GENERICS = {
     'frozenset',
     'type',
 }
-_DIFF_BASE_FALLBACK = tuple(
-    candidate
-    for candidate in (
-        PY36_COMPAT_DEFAULT_BASE,
-        'origin/main',
-        'origin/master',
-        'main',
-        'master',
-        'HEAD~1',
-        'HEAD',
-    )
-    if candidate
+_DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
+_DIFF_BASE_FALLBACK = (
+    PY36_COMPAT_DEFAULT_BASE,
+    'origin/main',
+    'origin/master',
+    'main',
+    'master',
+    'HEAD~1',
+    'HEAD',
 )
-_DISALLOWED_FUNCTION_KEYWORD_CALLS = dict(PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS)
-_DISALLOWED_METHOD_CALLS = dict(PY36_COMPAT_DISALLOWED_METHOD_CALLS)
-_DISALLOWED_METHOD_KEYWORD_CALLS = dict(PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS)
-
-
-class Py36Issue(NamedTuple):
-    """Structured Python 3.6 compatibility issue."""
-
-    message: str
-    lineno: Optional[int] = None
-
 
 # ============================================================================
 # CLI
@@ -151,37 +133,16 @@ def run(
 # ============================================================================
 
 
-def _future_annotations_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return the future-annotations violation when present."""
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.ImportFrom):
-            continue
-        if node.module != '__future__':
-            continue
-        for alias in node.names:
-            if alias.name != 'annotations':
-                continue
-            return Py36Issue(
-                'from __future__ import annotations requires Python 3.7+',
-                int(getattr(node, 'lineno', 1)),
-            )
-    return None
-
-
-def _annotation_pep604_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return first PEP 604 `X | Y` annotation syntax issue."""
+def _annotation_pep604_line(tree: ast.AST) -> Optional[int]:
+    """Return first line using PEP 604 `X | Y` annotation syntax."""
     for annotation in iter_annotation_nodes(tree):
         for token in ast.walk(annotation):
-            if not isinstance(token, ast.BinOp) or not isinstance(token.op, ast.BitOr):
-                continue
-            return Py36Issue(
-                'PEP 604 union annotations (X | Y) require Python 3.10+',
-                int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1))),
-            )
+            if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
+                return int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
     return None
 
 
-def _annotation_pep585_builtin_generic_issue(tree: ast.AST) -> Optional[Py36Issue]:
+def _annotation_pep585_builtin_generic(tree: ast.AST) -> Tuple[Optional[int], Optional[str]]:
     """Return first built-in generic annotation requiring Python 3.9+."""
     for annotation in iter_annotation_nodes(tree):
         for token in ast.walk(annotation):
@@ -193,52 +154,13 @@ def _annotation_pep585_builtin_generic_issue(tree: ast.AST) -> Optional[Py36Issu
             name = value.id
             if name not in _PEP585_BUILTIN_GENERICS:
                 continue
-            return Py36Issue(
-                'PEP 585 built-in generic annotation {0}[...] requires Python 3.9+'.format(name),
-                int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1))),
-            )
-    return None
-
-
-def _runtime_method_call_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return the first disallowed runtime method call issue."""
-    if not _DISALLOWED_METHOD_CALLS:
-        return None
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        if not isinstance(func, ast.Attribute):
-            continue
-        message = _DISALLOWED_METHOD_CALLS.get(func.attr)
-        if message is None:
-            continue
-        return Py36Issue(message, int(getattr(func, 'lineno', getattr(node, 'lineno', 1))))
-    return None
-
-
-def _runtime_method_keyword_call_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return the first disallowed runtime method+keyword call issue."""
-    if not _DISALLOWED_METHOD_KEYWORD_CALLS:
-        return None
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        if not isinstance(func, ast.Attribute):
-            continue
-        for keyword in node.keywords:
-            if keyword.arg is None:
-                continue
-            message = _DISALLOWED_METHOD_KEYWORD_CALLS.get('{0}:{1}'.format(func.attr, keyword.arg))
-            if message is None:
-                continue
-            return Py36Issue(message, int(getattr(func, 'lineno', getattr(node, 'lineno', 1))))
-    return None
+            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            return line, name
+    return None, None
 
 
 def _call_import_aliases(tree: ast.AST) -> Tuple[Dict[str, str], Dict[str, str]]:
-    """Return module and imported-name aliases usable for call resolution."""
+    """Return module and imported-name aliases usable for annotation resolution."""
     module_aliases: Dict[str, str] = {}
     imported_names: Dict[str, str] = {}
     for node in ast.walk(tree):
@@ -261,137 +183,41 @@ def _call_import_aliases(tree: ast.AST) -> Tuple[Dict[str, str], Dict[str, str]]
     return module_aliases, imported_names
 
 
-def _qualified_call_target(
-    func: ast.AST,
+def _qualified_annotation_target(
+    node: ast.AST,
     module_aliases: Dict[str, str],
     imported_names: Dict[str, str],
 ) -> Optional[str]:
-    """Resolve one call target to a simple qualified name when possible."""
-    if isinstance(func, ast.Name):
-        return imported_names.get(func.id)
-    if not isinstance(func, ast.Attribute):
+    """Resolve one annotation target to a qualified import path when possible."""
+    if isinstance(node, ast.Name):
+        return imported_names.get(node.id)
+    if not isinstance(node, ast.Attribute):
         return None
-    value = func.value
+    value = node.value
     if not isinstance(value, ast.Name):
         return None
     module_name = module_aliases.get(value.id)
     if module_name is None:
         return None
-    return '{0}.{1}'.format(module_name, func.attr)
+    return '{0}.{1}'.format(module_name, node.attr)
 
 
-def _runtime_function_keyword_call_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return the first disallowed function+keyword call issue."""
-    if not _DISALLOWED_FUNCTION_KEYWORD_CALLS:
+def _annotation_runtime_generic_issue(tree: ast.AST) -> Optional[str]:
+    """Return first annotation generic unavailable on Python 3.6 runtime."""
+    if not _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
         return None
     module_aliases, imported_names = _call_import_aliases(tree)
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        target = _qualified_call_target(node.func, module_aliases, imported_names)
-        if target is None:
-            continue
-        for keyword in node.keywords:
-            if keyword.arg is None:
+    for annotation in iter_annotation_nodes(tree):
+        for token in ast.walk(annotation):
+            if not isinstance(token, ast.Subscript):
                 continue
-            message = _DISALLOWED_FUNCTION_KEYWORD_CALLS.get('{0}:{1}'.format(target, keyword.arg))
-            if message is None:
+            target = _qualified_annotation_target(token.value, module_aliases, imported_names)
+            if target not in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
                 continue
-            return Py36Issue(message, int(getattr(node.func, 'lineno', getattr(node, 'lineno', 1))))
-    return None
-
-
-def _syntax_error_issue(exc: SyntaxError) -> Py36Issue:
-    """Return a structured syntax issue from a SyntaxError."""
-    message = str(getattr(exc, 'msg', '') or str(exc))
-    return Py36Issue(message, getattr(exc, 'lineno', None))
-
-
-def _render_issue(issue: Py36Issue) -> str:
-    """Render a structured issue for CLI output."""
-    if issue.lineno is None or issue.lineno <= 0:
-        return issue.message
-    return '{0} (line {1})'.format(issue.message, issue.lineno)
-
-
-def _inline_python_issue(tree: ast.AST) -> Optional[Py36Issue]:
-    """Return the first Python 3.6 issue found in static inline ``python -c`` commands."""
-    for command in iter_inline_python_commands(tree):
-        issue = _check_text_py36(
-            command.script_text,
-            filename='<inline-python>',
-            scan_inline_scripts=False,
-        )
-        if issue is None:
-            continue
-        return Py36Issue(
-            'inline python -c: {0}'.format(issue.message),
-            map_inline_script_lineno(issue.lineno, command.line_map, command.call_lineno),
-        )
-    return None
-
-
-def _check_tree_py36(
-    tree: ast.AST,
-    *,
-    scan_inline_scripts: bool = True,
-) -> Optional[Py36Issue]:
-    """Validate a parsed tree against Python 3.6 compatibility rules."""
-    future_issue = _future_annotations_issue(tree)
-    if future_issue is not None:
-        return future_issue
-
-    pep604_issue = _annotation_pep604_issue(tree)
-    if pep604_issue is not None:
-        return pep604_issue
-
-    pep585_issue = _annotation_pep585_builtin_generic_issue(tree)
-    if pep585_issue is not None:
-        return pep585_issue
-
-    runtime_issue = _runtime_method_call_issue(tree)
-    if runtime_issue is not None:
-        return runtime_issue
-
-    runtime_keyword_issue = _runtime_method_keyword_call_issue(tree)
-    if runtime_keyword_issue is not None:
-        return runtime_keyword_issue
-
-    runtime_function_keyword_issue = _runtime_function_keyword_call_issue(tree)
-    if runtime_function_keyword_issue is not None:
-        return runtime_function_keyword_issue
-
-    if scan_inline_scripts:
-        inline_issue = _inline_python_issue(tree)
-        if inline_issue is not None:
-            return inline_issue
-
-    return None
-
-
-def _check_text_py36(
-    text: str,
-    *,
-    filename: str,
-    scan_inline_scripts: bool = True,
-) -> Optional[Py36Issue]:
-    """Validate Python source text against Python 3.6 compatibility rules."""
-    try:
-        tree = ast.parse(text, filename=filename)
-    except SyntaxError as exc:
-        return _syntax_error_issue(exc)
-
-    issue = _check_tree_py36(tree, scan_inline_scripts=scan_inline_scripts)
-    if issue is not None:
-        return issue
-
-    try:
-        if sys.version_info >= (3, 8):
-            ast.parse(text, filename=filename, feature_version=6)
-        else:
-            ast.parse(text, filename=filename)
-    except SyntaxError as exc:
-        return _syntax_error_issue(exc)
+            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            return '{0}[...] is unavailable on Python 3.6 runtime annotations (line {1})'.format(
+                target, line
+            )
     return None
 
 
@@ -402,10 +228,37 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
     except UnicodeDecodeError:
         text = read_text(path, encoding='utf-8', errors='ignore')
 
-    issue = _check_text_py36(text, filename=str(path))
-    if issue is None:
-        return None
-    return _render_issue(issue)
+    try:
+        tree = ast.parse(text, filename=str(path))
+    except SyntaxError as exc:
+        return str(exc)
+
+    if has_future_annotations_import(tree):
+        return 'from __future__ import annotations requires Python 3.7+'
+
+    pep604_line = _annotation_pep604_line(tree)
+    if pep604_line is not None:
+        return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {pep604_line})'
+
+    pep585_line, pep585_name = _annotation_pep585_builtin_generic(tree)
+    if pep585_line is not None and pep585_name is not None:
+        return (
+            f'PEP 585 built-in generic annotation {pep585_name}[...] '
+            f'requires Python 3.9+ (line {pep585_line})'
+        )
+
+    annotation_runtime_issue = _annotation_runtime_generic_issue(tree)
+    if annotation_runtime_issue is not None:
+        return annotation_runtime_issue
+
+    try:
+        if sys.version_info >= (3, 8):
+            ast.parse(text, filename=str(path), feature_version=6)
+        else:
+            ast.parse(text, filename=str(path))
+    except SyntaxError as exc:
+        return str(exc)
+    return None
 
 
 def _collect_targets(root: Path) -> List[Path]:
@@ -518,7 +371,7 @@ def _iter_python_files(
     candidates: List[Path] = []
     seen = set()
     for target in targets:
-        for path in iter_repo_paths_by_suffix(root, paths=[target], suffixes=['.py']):
+        for path in iter_repo_paths_by_suffix(target, suffixes=['.py']):
             rel = _format_violation_path(path.resolve(), root)
             if _is_excluded(rel):
                 continue

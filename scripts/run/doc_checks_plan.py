@@ -7,6 +7,7 @@
 import importlib.util
 import os
 import sys
+from pathlib import Path
 from typing import Callable
 from typing import Dict
 from typing import List
@@ -22,7 +23,6 @@ from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LYCHEE_SCOPE
 from di_effect_tooling.lint.paths import CODESPELL_CONFIG
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
-from di_effect_tooling.lint.vale_runtime import has_vale as has_vale_runtime
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
@@ -42,11 +42,10 @@ MARKDOWN_MATH_FORMULAS = 'scripts.checks.check_markdown_math_formulas'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
 MARKDOWN_NATIVE = 'scripts.checks.check_doc_native_markdown'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
+DOC_IMPORTS = 'scripts.checks.check_doc_imports'
 OPAQUE_STAGE_MARKERS = 'scripts.checks.check_opaque_stage_markers'
 MARKDOWN_LINT = 'scripts.checks.check_markdown_lint'
 DOC_FRESHNESS = 'scripts.checks.check_doc_freshness'
-ACTIVE_DOC_SPEC_LINKS = 'scripts.checks.check_active_doc_spec_links'
-PUBLIC_IMPORT_CONTRACTS = 'scripts.checks.check_public_import_contracts'
 DOC_AUTO_BLOCKS = 'scripts.maintenance.update_doc_auto_blocks'
 DOC_REFERENCE_BREAKS = 'scripts.maintenance.normalize_markdown_reference_breaks'
 DOC_COMPACT_METRICS = 'scripts.maintenance.normalize_markdown_compact_metrics'
@@ -332,16 +331,9 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     )
     steps.extend(
         _build_chunked_steps(
-            'Check public import contracts',
+            'Check doc imports',
             suffix,
-            lambda chunk: build_module_command(PUBLIC_IMPORT_CONTRACTS, *chunk),
-        )
-    )
-    steps.extend(
-        _build_chunked_steps(
-            'Check active doc OpenSpec links',
-            suffix,
-            lambda chunk: build_module_command(ACTIVE_DOC_SPEC_LINKS, *chunk),
+            lambda chunk: build_module_command(DOC_IMPORTS, *chunk),
         )
     )
     steps.append(
@@ -431,7 +423,19 @@ def _has_codespell() -> bool:
 
 def _has_vale() -> bool:
     """Return True when vale is available."""
-    return has_vale_runtime()
+    env_override = os.getenv('DI_EFFECT_VALE_BIN')
+    if env_override:
+        path = Path(env_override).expanduser()
+        if path.exists():
+            return True
+    if find_executable('vale'):
+        return True
+    local_app = os.getenv('LOCALAPPDATA')
+    if local_app:
+        winget_link = Path(local_app) / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
+        if winget_link.exists():
+            return True
+    return False
 
 
 def _build_doc_links_command(

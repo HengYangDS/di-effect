@@ -10,6 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
@@ -29,7 +30,7 @@ DEFAULT_SCAN_ROOTS: Tuple[str, ...] = (
     'scripts',
 )
 
-FORBIDDEN_PATTERNS: Tuple[re.Pattern[str], ...] = (
+FORBIDDEN_PATTERNS: Tuple[Pattern[str], ...] = (
     re.compile(r'\bplanning[0-9]{2}\b', re.IGNORECASE),
     re.compile(r'\bp[0-9]+-p[0-9]+\b', re.IGNORECASE),
     re.compile(r'\bp[0-9]+p[0-9]+\b', re.IGNORECASE),

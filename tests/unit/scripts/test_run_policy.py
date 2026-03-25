@@ -301,6 +301,16 @@ def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_mark
     assert flags['governance_reporting'] is False
 
 
+def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_input():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            '.config/tooling/repo/tool_stack_registry.toml',
+        ]
+    )
+    assert flags['quality_inventory'] is True
+    assert flags['governance_reporting'] is True
+
+
 def test_build_change_flags_detects_handoff_contract_scope():
     flags = run_policy._build_change_flags(  # noqa: SLF001
         [

@@ -1,0 +1,116 @@
+"""Tests for scripts.checks.check_doc_imports."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from scripts.checks import check_doc_imports as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+    return path
+
+
+def _write_module(root: Path, module_name: str, content: str) -> Path:
+    src_root = root / 'packages' / 'demo' / 'src'
+    parts = module_name.split('.')
+    package_parts = parts[:-1]
+    for index in range(len(package_parts)):
+        package_dir = src_root.joinpath(*package_parts[: index + 1])
+        package_dir.mkdir(parents=True, exist_ok=True)
+        init_file = package_dir / '__init__.py'
+        if not init_file.exists():
+            init_file.write_text('', encoding='utf-8')
+    module_file = src_root.joinpath(*parts).with_suffix('.py')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text(content, encoding='utf-8')
+    return module_file
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_scan_markdown_flags_missing_module(tmp_path: Path) -> None:
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.missing import Thing\n```\n',
+        tmp_path,
+    )
+
+    assert len(issues) == 1
+    assert 'README.md:2:' in issues[0]
+    assert 'import module `di_effect_demo.missing` does not exist' in issues[0]
+
+
+def test_scan_markdown_flags_missing_symbol(tmp_path: Path) -> None:
+    _write_module(
+        tmp_path,
+        'di_effect_demo.existing',
+        'class Thing:\n    pass\n',
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.existing import Missing\n```\n',
+        tmp_path,
+    )
+
+    assert len(issues) == 1
+    assert 'README.md:2:' in issues[0]
+    assert 'from di_effect_demo.existing import Missing' in issues[0]
+
+
+def test_scan_markdown_allows_package_submodule_imports(tmp_path: Path) -> None:
+    _write_module(
+        tmp_path,
+        'di_effect_demo.attrs',
+        'VALUE = 1\n',
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo import attrs\n```\n',
+        tmp_path,
+    )
+
+    assert issues == []
+
+
+def test_scan_markdown_allows_negative_example_context(tmp_path: Path) -> None:
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '\n'.join(
+            [
+                '```python',
+                '# wrong import kept for migration note',
+                'from di_effect_demo.missing import Thing',
+                '```',
+                '',
+            ]
+        ),
+        tmp_path,
+    )
+
+    assert issues == []
+
+
+def test_collect_issues_scans_explicit_markdown_targets(tmp_path: Path) -> None:
+    md_path = _write(
+        tmp_path / 'README.md',
+        '```python\nfrom di_effect_demo.missing import Thing\n```\n',
+    )
+
+    issues = module._collect_issues(tmp_path, [md_path])  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'README.md:2:' in issues[0]

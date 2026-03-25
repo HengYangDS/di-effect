@@ -24,7 +24,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   `tools/**/docker-compose*.yml|yaml` variable references and direct env consumers such as
   `tools/dbt/dbt_project.yml` / `tools/dbt/profiles.yml`.
 - Shared integration keys that appear in both templates should keep the same defaults/placeholders.
-  The only documented value variants are host-vs-container address-bearing keys such as
+  The only documented value variants are host-vs-container address-bearing keys where integration
+  uses `localhost` host entrypoints and tools use container service names, such as
   `DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
   `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`, and
   `DI_EFFECT_IT_DOLPHINDB_URL`.

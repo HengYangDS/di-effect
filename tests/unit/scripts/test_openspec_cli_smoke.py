@@ -164,7 +164,7 @@ def _init_workspace(tmp_path: Path) -> Path:
     return workspace
 
 
-def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess:
     assert OPENSPEC_BIN is not None
     result = subprocess.run(
         [OPENSPEC_BIN, *args],

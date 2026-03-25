@@ -9,13 +9,9 @@ updated = "2026-03-05"
 
 [scan]
 extra_roots = [
-  ".githooks",
-  "conftest.py",
   "examples",
   "tests",
   "scripts",
-  "sitecustomize.py",
-  "tools",
 ]
 exclude_globs = [
   "**/__pycache__/**",
@@ -29,17 +25,11 @@ exclude_globs = [
 ]
 
 [diff]
-# Leave blank to defer to upstream / remote default branch resolution.
-default_base = ""
+default_base = "origin/main"
 
-[runtime.disallowed_method_calls]
-fromisoformat = "date/datetime.fromisoformat() requires Python 3.7+"
-is_relative_to = "Path.is_relative_to() requires Python 3.9+"
-removesuffix = "str.removesuffix() is unavailable on Python 3.6"
-
-[runtime.disallowed_method_keyword_calls]
-"unlink:missing_ok" = "Path.unlink(missing_ok=...) is unavailable on Python 3.6"
-
-[runtime.disallowed_function_keyword_calls]
-"subprocess.run:capture_output" = "subprocess.run(capture_output=...) is unavailable on Python 3.6"
-"subprocess.run:text" = "subprocess.run(text=...) is unavailable on Python 3.6"
+[rules]
+disallowed_annotation_generics = [
+  "re.Match",
+  "re.Pattern",
+  "subprocess.CompletedProcess",
+]

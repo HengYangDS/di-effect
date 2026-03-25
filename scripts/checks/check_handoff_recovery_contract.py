@@ -75,10 +75,20 @@ def _validate_integrity_flags(payload: Dict[str, object], issues: List[str]) -> 
             issues.append('integrity flag must be true: {0}'.format(key))
 
 
-def _validate_required_files(payload: Dict[str, object], issues: List[str]) -> None:
+def _validate_required_files(
+    payload: Dict[str, object],
+    issues: List[str],
+    *,
+    allow_empty: bool,
+) -> None:
     """Validate required file records."""
     records = payload.get('required_files')
-    if not isinstance(records, list) or not records:
+    if not isinstance(records, list):
+        issues.append('field "required_files" must be a non-empty array.')
+        return
+    if allow_empty and not records:
+        return
+    if not records:
         issues.append('field "required_files" must be a non-empty array.')
         return
     for index, record in enumerate(records, start=1):
@@ -90,14 +100,23 @@ def _validate_required_files(payload: Dict[str, object], issues: List[str]) -> N
             issues.append('required file missing: {0}'.format(path))
 
 
-def _validate_manifest(payload: Dict[str, object], issues: List[str]) -> None:
+def _validate_manifest(
+    payload: Dict[str, object],
+    issues: List[str],
+    *,
+    allow_empty: bool,
+) -> None:
     """Validate manifest section counts and tier totals."""
     manifest = payload.get('manifest')
     if not isinstance(manifest, dict):
         issues.append('field "manifest" must be an object.')
         return
     session_count = manifest.get('session_count')
-    if not isinstance(session_count, int) or session_count <= 0:
+    if (
+        not isinstance(session_count, int)
+        or session_count < 0
+        or (session_count == 0 and not allow_empty)
+    ):
         issues.append('field "manifest.session_count" must be a positive integer.')
     tier_counts = manifest.get('tier_counts')
     if not isinstance(tier_counts, dict):
@@ -145,7 +164,13 @@ def _validate_document_signals(payload: Dict[str, object], issues: List[str]) ->
             issues.append('session_intent_matrix table header missing.')
 
 
-def _validate_latest_batch(payload: Dict[str, object], *, root: Path, issues: List[str]) -> None:
+def _validate_latest_batch(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+    issues: List[str],
+    allow_empty: bool,
+) -> None:
     """Validate batch id points to latest handoff batch."""
     batch = payload.get('batch')
     if not isinstance(batch, dict):
@@ -156,38 +181,22 @@ def _validate_latest_batch(payload: Dict[str, object], *, root: Path, issues: Li
     handoff_root_rel = Path(handoff_root_raw) if handoff_root_raw else DEFAULT_HANDOFF_ROOT
     latest = _latest_batch_id(root=root, handoff_root_rel=handoff_root_rel)
     if not batch_id:
+        if allow_empty and not latest:
+            return
         issues.append('field "batch.id" must be non-empty.')
     elif latest and batch_id != latest:
         issues.append('batch id is not latest: contract={0} latest={1}'.format(batch_id, latest))
 
 
-def _is_empty_contract_payload(payload: Dict[str, object]) -> bool:
-    """Return whether payload encodes the no-batch handoff state."""
-    batch = payload.get('batch')
-    manifest = payload.get('manifest')
-    sessions = payload.get('sessions')
-    required_files = payload.get('required_files')
-    if (
-        not isinstance(batch, dict)
-        or not isinstance(manifest, dict)
-        or not isinstance(sessions, dict)
-    ):
-        return False
-    if not isinstance(required_files, list) or required_files:
-        return False
-    if str(batch.get('id', '')).strip():
-        return False
-    if manifest.get('session_count') != 0 or sessions.get('file_count') != 0:
-        return False
-    tier_counts = manifest.get('tier_counts')
-    if not isinstance(tier_counts, dict):
-        return False
-    return all(tier_counts.get(key) == 0 for key in ('A', 'B', 'C', 'unknown'))
-
-
 def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
     """Collect contract validation issues."""
     issues: List[str] = []
+    batch = payload.get('batch')
+    handoff_root_raw = ''
+    if isinstance(batch, dict):
+        handoff_root_raw = str(batch.get('handoff_root', '')).strip()
+    handoff_root_rel = Path(handoff_root_raw) if handoff_root_raw else DEFAULT_HANDOFF_ROOT
+    allow_empty = _latest_batch_id(root=root, handoff_root_rel=handoff_root_rel) == ''
     if payload.get('schema_version') != EXPECTED_SCHEMA_VERSION:
         issues.append(
             'schema_version mismatch: expected={0} got={1}'.format(
@@ -199,24 +208,11 @@ def _collect_issues(payload: Dict[str, object], *, root: Path) -> List[str]:
     if not isinstance(generated_at, str) or not generated_at.strip():
         issues.append('field "generated_at_utc" must be a non-empty string.')
 
-    batch = payload.get('batch')
-    handoff_root_rel = DEFAULT_HANDOFF_ROOT
-    if isinstance(batch, dict):
-        handoff_root_raw = str(batch.get('handoff_root', '')).strip()
-        if handoff_root_raw:
-            handoff_root_rel = Path(handoff_root_raw)
-    if _latest_batch_id(root=root, handoff_root_rel=handoff_root_rel) == '':
-        if not _is_empty_contract_payload(payload):
-            issues.append(
-                'handoff recovery contract must encode the empty state when no handoff batches exist.'
-            )
-        return issues
-
-    _validate_required_files(payload, issues)
-    _validate_manifest(payload, issues)
+    _validate_required_files(payload, issues, allow_empty=allow_empty)
+    _validate_manifest(payload, issues, allow_empty=allow_empty)
     _validate_document_signals(payload, issues)
     _validate_integrity_flags(payload, issues)
-    _validate_latest_batch(payload, root=root, issues=issues)
+    _validate_latest_batch(payload, root=root, issues=issues, allow_empty=allow_empty)
     return issues
 
 

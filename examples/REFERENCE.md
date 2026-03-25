@@ -284,7 +284,7 @@ def __init__(self, db: Inject[Database]) -> None: ...
 ### Tip 1: Use SINGLETON for Expensive Objects
 
 ```python
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 # Created once, reused everywhere

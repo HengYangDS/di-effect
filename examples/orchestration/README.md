@@ -543,7 +543,7 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 **A**: Use Lazy[T] to break the cycle:
 
 ```python
-from di_effect_core.markers.lazy import Lazy
+from di_effect_core.runtime.lazy import Lazy
 
 
 class ServiceA:

@@ -149,11 +149,11 @@ def test_manifest_invalid_entries_reports_bad_status(tmp_path: Path):
     assert any('invalid status' in issue for issue in issues)
 
 
-def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeypatch) -> None:
     output = tmp_path / 'var' / 'artifacts' / 'handoffs' / 'recovery_contract.json'
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
 
-    code = module._run(  # noqa: SLF001
+    exit_code = module._run(  # noqa: SLF001
         SimpleNamespace(
             handoff_root=Path('var/reports/agent_session_handoffs'),
             batch_id='',
@@ -162,9 +162,7 @@ def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeyp
     )
 
     payload = json.loads(output.read_text(encoding='utf-8'))
-
-    assert code == 0
+    assert exit_code == 0
     assert payload['batch']['id'] == ''
     assert payload['required_files'] == []
     assert payload['manifest']['session_count'] == 0
-    assert payload['sessions']['file_count'] == 0

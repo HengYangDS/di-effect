@@ -360,7 +360,7 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 scope
 
 ```python
-from di_effect_core.injector.scope import Scope
+from di_effect_core.registry.scope import Scope
 
 injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 # ✅ Created once, reused everywhere (40-60% faster)

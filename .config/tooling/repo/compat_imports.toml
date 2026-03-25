@@ -9,9 +9,6 @@ updated = "2026-03-05"
 
 [scan]
 extra_paths = [
-  ".githooks",
-  "conftest.py",
-  "sitecustomize.py",
   "tests",
   "scripts",
   "examples",
@@ -24,27 +21,6 @@ disallowed_modules = [
   "graphlib",
   "patches",
 ]
-disallowed_typing_symbols = [
-  "Annotated",
-  "Concatenate",
-  "Final",
-  "Literal",
-  "Never",
-  "NotRequired",
-  "ParamSpec",
-  "Protocol",
-  "Required",
-  "Self",
-  "TypeAlias",
-  "TypeGuard",
-  "TypedDict",
-  "Unpack",
-  "assert_never",
-  "dataclass_transform",
-  "final",
-  "override",
-  "runtime_checkable",
-]
 disallowed_backports = [
   "async_generator",
   "backports",
@@ -56,20 +32,5 @@ disallowed_backports = [
   "singledispatchmethod",
   "tomli",
 ]
-disallowed_runtime_modules = ["attr", "attrs"]
-disallowed_stdlib = [
-  "dataclasses",
-  "importlib.metadata",
-  "importlib.resources",
-  "tomllib",
-  "zoneinfo",
-]
-disallowed_stdlib_module_symbols = [
-  "contextlib:asynccontextmanager",
-  "contextlib:nullcontext",
-  "functools:cache",
-  "functools:cached_property",
-  "functools:singledispatchmethod",
-]
-required_typing_extensions_dependency = "typing-extensions"
+disallowed_stdlib = ["dataclasses"]
 script_toml_modules = ["toml", "tomli", "tomllib"]

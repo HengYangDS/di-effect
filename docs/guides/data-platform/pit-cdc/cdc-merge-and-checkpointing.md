@@ -27,10 +27,10 @@ Key takeaways:
 Minimal usage (Python):
 
 ```python
-from di_effect_data.cdc import build_checkpoint
-from di_effect_data.cdc import build_watermark
-from di_effect_data.cdc import apply_cdc_events
-from di_effect_data.cdc import normalize_cdc_events
+from di_effect_data.cdc.checkpoint import build_checkpoint
+from di_effect_data.cdc.checkpoint import build_watermark
+from di_effect_data.cdc.events import normalize_cdc_events
+from di_effect_data.cdc.zipper import apply_cdc_events
 from di_effect_data.checkpoints import FileCheckpointStore
 
 events = normalize_cdc_events(raw_events)

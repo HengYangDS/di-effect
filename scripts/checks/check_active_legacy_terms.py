@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
@@ -30,7 +31,7 @@ TARGET_PATHS = (
     'scripts/checks/check_work_tracking_provider_contract.py',
     'scripts/maintenance/run_cutover_stage_rollout.py',
 )
-FORBIDDEN_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
+FORBIDDEN_PATTERNS: Tuple[Tuple[Pattern[str], str], ...] = (
     (re.compile(r'\btaskmaster(?:\s+ai)?\b', re.IGNORECASE), 'TaskMaster'),
     (re.compile(r'\bgsd\b', re.IGNORECASE), 'GSD'),
 )

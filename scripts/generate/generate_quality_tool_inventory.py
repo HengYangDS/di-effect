@@ -39,6 +39,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 
 # ============================================================================
 # Config
@@ -696,12 +697,58 @@ def _collect_script_inventory(
     }
 
 
+def _collect_tool_stack_inventory() -> Dict[str, object]:
+    """Collect canonical tool stack posture inventory."""
+    tier_counts = {
+        'primary': 0,
+        'extended': 0,
+        'exploratory': 0,
+    }
+    proof_lane_counts = {
+        'default': 0,
+        'scheduled': 0,
+        'manual': 0,
+    }
+    areas = set()
+    default_enabled_stacks = []
+    entries: List[Dict[str, object]] = []
+    for item in TOOL_STACK_REGISTRY:
+        areas.add(item.area)
+        tier_counts[item.tier] = int(tier_counts.get(item.tier, 0)) + 1
+        proof_lane_counts[item.proof_lane] = int(proof_lane_counts.get(item.proof_lane, 0)) + 1
+        if item.default_enabled:
+            default_enabled_stacks.append(item.name)
+        entries.append(
+            {
+                'name': item.name,
+                'area': item.area,
+                'tier': item.tier,
+                'proof_lane': item.proof_lane,
+                'default_enabled': bool(item.default_enabled),
+                'readme': item.readme,
+                'compose': list(item.compose),
+            }
+        )
+    entries.sort(key=lambda row: (str(row['area']), str(row['name'])))
+    default_enabled_stacks.sort()
+    return {
+        'stack_count': len(entries),
+        'area_count': len(areas),
+        'default_enabled_count': len(default_enabled_stacks),
+        'default_enabled_stacks': default_enabled_stacks,
+        'tier_counts': tier_counts,
+        'proof_lane_counts': proof_lane_counts,
+        'stacks': entries,
+    }
+
+
 def _build_payload(root: Path) -> Dict[str, object]:
     """Build quality tooling inventory payload."""
     policy_inventory = _collect_policy_inventory(root)
     pre_commit_inventory = _collect_pre_commit_inventory(root)
     justfile_inventory = _collect_justfile_inventory(root)
     lint_config_inventory = _collect_lint_config_inventory(root)
+    tool_stack_inventory = _collect_tool_stack_inventory()
     script_inventory = _collect_script_inventory(
         root,
         policy_inventory=policy_inventory,
@@ -716,6 +763,19 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'just_recipe_count': int(justfile_inventory.get('recipe_count', 0)),
         'just_command_count': int(justfile_inventory.get('command_count', 0)),
         'lint_config_file_count': int(lint_config_inventory.get('file_count', 0)),
+        'tool_stack_count': int(tool_stack_inventory.get('stack_count', 0)),
+        'primary_tool_stack_count': int(
+            dict(tool_stack_inventory.get('tier_counts', {})).get('primary', 0)
+        ),
+        'exploratory_tool_stack_count': int(
+            dict(tool_stack_inventory.get('tier_counts', {})).get('exploratory', 0)
+        ),
+        'default_enabled_tool_stack_count': int(
+            tool_stack_inventory.get('default_enabled_count', 0)
+        ),
+        'default_proof_tool_stack_count': int(
+            dict(tool_stack_inventory.get('proof_lane_counts', {})).get('default', 0)
+        ),
         'check_script_count': int(script_inventory.get('check_script_count', 0)),
         'run_script_count': int(script_inventory.get('run_script_count', 0)),
         'direct_referenced_script_count': int(
@@ -732,6 +792,7 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'pre_commit': pre_commit_inventory,
         'justfile': justfile_inventory,
         'lint_configs': lint_config_inventory,
+        'tool_stacks': tool_stack_inventory,
         'script_coverage': script_inventory,
     }
 
@@ -748,6 +809,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     pre_commit = payload.get('pre_commit', {})
     justfile = payload.get('justfile', {})
     lint_configs = payload.get('lint_configs', {})
+    tool_stacks = payload.get('tool_stacks', {})
     coverage = payload.get('script_coverage', {})
 
     lines = [
@@ -761,6 +823,13 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- just recipes (quality): {0}'.format(summary.get('just_recipe_count', 0)),
         '- just commands (quality): {0}'.format(summary.get('just_command_count', 0)),
         '- lint config files: {0}'.format(summary.get('lint_config_file_count', 0)),
+        '- tool stacks: {0}'.format(summary.get('tool_stack_count', 0)),
+        '- primary tool stacks: {0}'.format(summary.get('primary_tool_stack_count', 0)),
+        '- exploratory tool stacks: {0}'.format(summary.get('exploratory_tool_stack_count', 0)),
+        '- default-enabled tool stacks: {0}'.format(
+            summary.get('default_enabled_tool_stack_count', 0)
+        ),
+        '- default-proof tool stacks: {0}'.format(summary.get('default_proof_tool_stack_count', 0)),
         '- direct-referenced scripts: {0}'.format(summary.get('direct_referenced_script_count', 0)),
         '- transitively covered scripts: {0}'.format(summary.get('covered_script_count', 0)),
         '- uncovered check scripts: {0}'.format(summary.get('uncovered_check_script_count', 0)),
@@ -805,6 +874,61 @@ def _render_markdown(payload: Dict[str, object]) -> str:
                 _table_cell(','.join(_string_list(step.get('modes_will_run')))),
                 _table_cell(','.join(_string_list(step.get('requires')))),
                 _table_cell(' '.join(_string_list(step.get('command')))),
+            )
+        )
+
+    lines.extend(
+        [
+            '',
+            '---',
+            '',
+            '## Tool Stack Posture',
+            '',
+            '| Tier | Count |',
+            '| --- | ---: |',
+        ]
+    )
+    for tier in ('primary', 'extended', 'exploratory'):
+        count = 0
+        tier_counts = tool_stacks.get('tier_counts', {})
+        if isinstance(tier_counts, dict):
+            count = int(tier_counts.get(tier, 0))
+        lines.append('| `{0}` | {1} |'.format(tier, count))
+
+    lines.extend(
+        [
+            '',
+            '| Proof Lane | Count |',
+            '| --- | ---: |',
+        ]
+    )
+    for proof_lane in ('default', 'scheduled', 'manual'):
+        count = 0
+        proof_lane_counts = tool_stacks.get('proof_lane_counts', {})
+        if isinstance(proof_lane_counts, dict):
+            count = int(proof_lane_counts.get(proof_lane, 0))
+        lines.append('| `{0}` | {1} |'.format(proof_lane, count))
+
+    lines.extend(
+        [
+            '',
+            '| Stack | Tier | Proof Lane | Default Enabled | Area | Compose Files | Readme |',
+            '| --- | --- | --- | --- | --- | --- | --- |',
+        ]
+    )
+    for stack in tool_stacks.get('stacks', []):
+        if not isinstance(stack, dict):
+            continue
+        compose = ','.join(_string_list(stack.get('compose')))
+        lines.append(
+            '| `{0}` | `{1}` | `{2}` | {3} | `{4}` | `{5}` | `{6}` |'.format(
+                _table_cell(_safe_string(stack.get('name'))),
+                _table_cell(_safe_string(stack.get('tier'))),
+                _table_cell(_safe_string(stack.get('proof_lane'))),
+                'yes' if bool(stack.get('default_enabled')) else 'no',
+                _table_cell(_safe_string(stack.get('area'))),
+                _table_cell(compose),
+                _table_cell(_safe_string(stack.get('readme'))),
             )
         )
 

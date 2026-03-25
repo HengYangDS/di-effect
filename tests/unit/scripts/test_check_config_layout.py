@@ -1114,16 +1114,13 @@ def test_check_tools_python_env_defaults_reports_tracked_literal_default(tmp_pat
     env_dir = tmp_path / '.config' / 'env' / 'tools'
     env_dir.mkdir(parents=True, exist_ok=True)
     (env_dir / '.env.tools.example').write_text(
-        'DI_EFFECT_OPENLINEAGE_URL=http://localhost\n', encoding='utf-8'
+        'DI_EFFECT_OPENLINEAGE_URL=http://host\n', encoding='utf-8'
     )
 
     script_path = tmp_path / 'tools' / 'lineage' / 'scripts' / 'emit_openlineage.py'
     script_path.parent.mkdir(parents=True, exist_ok=True)
-    openlineage_default = 'http://localhost:5000' + '/api/v1/lineage'
     script_path.write_text(
-        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='{0}')\n".format(
-            openlineage_default
-        ),
+        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='http://host:5000/api/v1/lineage')\n",
         encoding='utf-8',
     )
 
@@ -1359,7 +1356,7 @@ def test_check_tools_env_mcp_template_contract_accepts_direct_and_derived_keys(t
                 'CONTEXT7_API_KEY=__SET_ME__',
                 'GITHUB_PERSONAL_ACCESS_TOKEN=__SET_ME__',
                 'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
-                'REDIS_URL=redis://localhost:6379/0',
+                'REDIS_URL=redis://127.0.0.1:6379/0',
                 'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
                 'SKILLS_DIR=skills',
                 'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
@@ -1572,8 +1569,6 @@ def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path
 def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_path):
     env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
     env_path.parent.mkdir(parents=True, exist_ok=True)
-    openlineage_url = 'http://localhost:5000' + '/api/v1/lineage'
-    youtrack_mcp_url = 'http://localhost:8081' + '/mcp'
     env_path.write_text(
         '\n'.join(
             [
@@ -1582,9 +1577,9 @@ def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_pa
                 'PREFECT_UI_URL=http://localhost:4200',
                 'PREFECT_SERVER_PORT=4200',
                 'MARQUEZ_API_HOST_PORT=5000',
-                f'DI_EFFECT_OPENLINEAGE_URL={openlineage_url}',
+                'DI_EFFECT_OPENLINEAGE_URL=http://localhost:5000/api/v1/lineage',
                 'DI_EFFECT_YOUTRACK_PORT=8081',
-                f'YOUTRACK_MCP_URL={youtrack_mcp_url}',
+                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
             ]
         )
         + '\n',

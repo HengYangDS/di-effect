@@ -401,8 +401,8 @@ Example policy wrapper:
 from typing import Dict, Optional
 
 from di_effect_core.injector.core import Injector
+from di_effect_data.pipeline.plan import validate_spec
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.validation import validate_spec
 
 
 def run_pipeline_locally(

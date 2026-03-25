@@ -727,16 +727,12 @@ ddb_path.read_text()  # {"database": "dfs://warehouse", "table": "...", "rows": 
 
 ```python
 # Replace mock connector with real DolphinDB connector
-from di_effect_dataeng.io_connectors.dolphindb_real import register_dolphindb_io_real
+from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_db.dolphindb.client import DolphinDbSession
 
 io_manager = IOManager()
-register_dolphindb_io_real(
-    io_manager,
-    host="localhost",
-    port=8848,
-    username="admin",
-    password="123456",
-)
+ddb_client = DolphinDbSession("host:8848", user="admin", password="123456")
+register_dolphindb_io(io_manager, client=ddb_client)
 ```
 
 ---

@@ -6,6 +6,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.generate import generate_quality_tool_inventory as module
 
@@ -96,6 +97,11 @@ def test_render_markdown_contains_key_sections():
                 'just_recipe_count': 1,
                 'just_command_count': 1,
                 'lint_config_file_count': 1,
+                'tool_stack_count': 2,
+                'primary_tool_stack_count': 1,
+                'exploratory_tool_stack_count': 1,
+                'default_enabled_tool_stack_count': 1,
+                'default_proof_tool_stack_count': 1,
                 'uncovered_check_script_count': 1,
                 'uncovered_run_script_count': 1,
             },
@@ -136,6 +142,30 @@ def test_render_markdown_contains_key_sections():
                 ]
             },
             'lint_configs': {'files': ['.config/lint/markdown/.markdownlint-cli2.yaml']},
+            'tool_stacks': {
+                'tier_counts': {'primary': 1, 'extended': 0, 'exploratory': 1},
+                'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 1},
+                'stacks': [
+                    {
+                        'name': 'agentic',
+                        'tier': 'primary',
+                        'proof_lane': 'default',
+                        'default_enabled': True,
+                        'area': 'runtime_foundations',
+                        'compose': ['tools/agentic/docker-compose.agentic-tools.yml'],
+                        'readme': 'tools/agentic/README.md',
+                    },
+                    {
+                        'name': 'bi',
+                        'tier': 'exploratory',
+                        'proof_lane': 'manual',
+                        'default_enabled': False,
+                        'area': 'analytics_and_observability',
+                        'compose': ['tools/bi/docker-compose.superset.yml'],
+                        'readme': '',
+                    },
+                ],
+            },
             'script_coverage': {
                 'uncovered_check_scripts': ['scripts/checks/check_doc_size.py'],
                 'uncovered_run_scripts': ['scripts/run/run_docs.py'],
@@ -143,9 +173,56 @@ def test_render_markdown_contains_key_sections():
         }
     )
     assert '## Policy Steps' in markdown
+    assert '## Tool Stack Posture' in markdown
     assert '## Pre-commit Hooks' in markdown
     assert '## just Quality Recipes' in markdown
+    assert '| `agentic` | `primary` | `default` | yes |' in markdown
     assert '`scripts/checks/check_doc_size.py`' in markdown
+
+
+def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'TOOL_STACK_REGISTRY',
+        (
+            SimpleNamespace(
+                name='agentic',
+                area='runtime_foundations',
+                tier='primary',
+                proof_lane='default',
+                default_enabled=True,
+                readme='tools/agentic/README.md',
+                compose=('tools/agentic/docker-compose.agentic-tools.yml',),
+            ),
+            SimpleNamespace(
+                name='bi',
+                area='analytics_and_observability',
+                tier='exploratory',
+                proof_lane='manual',
+                default_enabled=False,
+                readme='',
+                compose=('tools/bi/docker-compose.superset.yml',),
+            ),
+        ),
+    )
+
+    payload = module._collect_tool_stack_inventory()  # noqa: SLF001
+
+    assert payload['stack_count'] == 2
+    assert payload['default_enabled_count'] == 1
+    assert payload['tier_counts'] == {
+        'primary': 1,
+        'extended': 0,
+        'exploratory': 1,
+    }
+    assert payload['proof_lane_counts'] == {
+        'default': 1,
+        'scheduled': 0,
+        'manual': 1,
+    }
+    assert payload['default_enabled_stacks'] == ['agentic']
+    assert payload['stacks'][0]['name'] == 'bi'
+    assert payload['stacks'][1]['name'] == 'agentic'
 
 
 def test_collect_script_inventory_expands_transitive_script_references(tmp_path: Path):
@@ -333,9 +410,7 @@ def test_write_artifacts_normalizes_side_artifacts(tmp_path: Path):
         root=tmp_path,
     )
 
-    assert (
-        tmp_path / 'var' / 'reports' / 'quality' / 'quality_tooling_inventory.json'
-    ).exists()
+    assert (tmp_path / 'var' / 'reports' / 'quality' / 'quality_tooling_inventory.json').exists()
     assert (tmp_path / 'docs' / '_generated' / 'quality_tooling_inventory.md').exists()
     assert deprecated_json.exists() is False
     assert deprecated_host.exists() is False
@@ -349,4 +424,6 @@ def test_collect_reserved_output_target_issues_flags_deprecated_paths(tmp_path: 
         output_md=Path('docs/_generated/quality_tooling_inventory.md'),
         root=tmp_path,
     )
-    assert issues == ['reserved_output_target:output_json:docs/_generated/quality_tooling_inventory.json']
+    assert issues == [
+        'reserved_output_target:output_json:docs/_generated/quality_tooling_inventory.json'
+    ]

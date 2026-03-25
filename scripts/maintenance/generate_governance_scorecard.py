@@ -246,6 +246,19 @@ def _quality_inventory_signal(
         if isinstance(quality_inventory_payload.get('summary'), dict)
         else {}
     )
+    tool_stacks = (
+        quality_inventory_payload.get('tool_stacks')
+        if isinstance(quality_inventory_payload.get('tool_stacks'), dict)
+        else {}
+    )
+    tier_counts = (
+        tool_stacks.get('tier_counts') if isinstance(tool_stacks.get('tier_counts'), dict) else {}
+    )
+    proof_lane_counts = (
+        tool_stacks.get('proof_lane_counts')
+        if isinstance(tool_stacks.get('proof_lane_counts'), dict)
+        else {}
+    )
     uncovered_checks = int(summary.get('uncovered_check_script_count', 0))
     uncovered_runs = int(summary.get('uncovered_run_script_count', 0))
     within_threshold = uncovered_checks <= int(
@@ -257,6 +270,12 @@ def _quality_inventory_signal(
         'max_uncovered_checks': int(quality_max_uncovered_checks),
         'max_uncovered_runs': int(quality_max_uncovered_runs),
         'within_threshold': within_threshold,
+        'tool_stack_count': int(tool_stacks.get('stack_count', 0)),
+        'default_enabled_tool_stack_count': int(tool_stacks.get('default_enabled_count', 0)),
+        'primary_tool_stack_count': int(tier_counts.get('primary', 0)),
+        'exploratory_tool_stack_count': int(tier_counts.get('exploratory', 0)),
+        'default_proof_tool_stack_count': int(proof_lane_counts.get('default', 0)),
+        'manual_proof_tool_stack_count': int(proof_lane_counts.get('manual', 0)),
     }
 
 
@@ -421,6 +440,22 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         ),
         '- Quality inventory within threshold: {0}'.format(
             'yes' if bool(quality_inventory.get('within_threshold')) else 'no'
+        ),
+        '- Tool stacks tracked: {0}'.format(int(quality_inventory.get('tool_stack_count', 0))),
+        '- Primary tool stacks: {0}'.format(
+            int(quality_inventory.get('primary_tool_stack_count', 0))
+        ),
+        '- Exploratory tool stacks: {0}'.format(
+            int(quality_inventory.get('exploratory_tool_stack_count', 0))
+        ),
+        '- Default-enabled tool stacks: {0}'.format(
+            int(quality_inventory.get('default_enabled_tool_stack_count', 0))
+        ),
+        '- Default-proof tool stacks: {0}'.format(
+            int(quality_inventory.get('default_proof_tool_stack_count', 0))
+        ),
+        '- Manual-proof tool stacks: {0}'.format(
+            int(quality_inventory.get('manual_proof_tool_stack_count', 0))
         ),
         '',
     ]

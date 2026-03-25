@@ -669,13 +669,16 @@ WHERE rn = 1;
 DSL example (multi-source merge):
 
 ```python
-from di_effect_data.pipeline.steps import pipeline, merge_step
+from di_effect_data.pipeline.steps import pipeline, sql_step
 
 merge_orders = pipeline("orders_merge").steps(
-    merge_step(
+    sql_step(
         name="merge_orders",
+        resource_uri="res://di-effect/examples/sql/postgres/examples/orders/merge_orders@v1",
+        dialect="postgres",
         inputs=("ds://raw/orders_a", "ds://raw/orders_b"),
         outputs=("ds://curated/orders",),
+        mode="execute",
         metadata={
             "sink.mode": "merge",
             "backfill.dedup_key": "order_id",
