@@ -33,7 +33,14 @@ _SUPPORTED_DEFAULTS: Dict[str, str] = {
 
 
 def main(argv: Sequence[str] = ()) -> int:
-    """Print one supported tool-stack default value."""
+    """Print one supported tool-stack default value.
+
+    Args:
+        argv (Sequence[str]): Optional CLI arguments. Falls back to ``sys.argv[1:]``.
+
+    Returns:
+        int: Zero on success, otherwise a usage error code.
+    """
     args = list(argv) if argv else list(sys.argv[1:])
     if len(args) != 1:
         emit_line(

@@ -21,6 +21,9 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 __all__ = [
     'PY36_COMPAT_DEFAULT_BASE',
+    'PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS',
+    'PY36_COMPAT_DISALLOWED_METHOD_CALLS',
+    'PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS',
     'PY36_COMPAT_EXCLUDE_GLOBS',
     'PY36_COMPAT_EXTRA_ROOTS',
     'PY36_COMPAT_POLICY_DEFAULT_PATH',
@@ -39,6 +42,9 @@ PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 PY36_COMPAT_EXTRA_ROOTS: object
 PY36_COMPAT_EXCLUDE_GLOBS: object
 PY36_COMPAT_DEFAULT_BASE: object
+PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: object
+PY36_COMPAT_DISALLOWED_METHOD_CALLS: object
+PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: object
 
 # ============================================================================
 # Private Helpers
@@ -58,10 +64,29 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
     return tuple(values)
 
 
+def _as_string_pairs(raw: object) -> Tuple[Tuple[str, str], ...]:
+    if not isinstance(raw, dict):
+        raise TypeError(f'Expected dict[str, str], got {type(raw).__name__}')
+    values = []
+    for raw_key, raw_value in raw.items():
+        if not isinstance(raw_key, str):
+            raise TypeError(f'Expected str key, got {type(raw_key).__name__}')
+        if not isinstance(raw_value, str):
+            raise TypeError(f'Expected str value, got {type(raw_value).__name__}')
+        key = raw_key.strip()
+        value = raw_value.strip()
+        if key and value:
+            values.append((key, value))
+    return tuple(values)
+
+
 def _apply_payload(payload: dict) -> None:
     global PY36_COMPAT_EXTRA_ROOTS  # noqa: PLW0603
     global PY36_COMPAT_EXCLUDE_GLOBS  # noqa: PLW0603
     global PY36_COMPAT_DEFAULT_BASE  # noqa: PLW0603
+    global PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS  # noqa: PLW0603
+    global PY36_COMPAT_DISALLOWED_METHOD_CALLS  # noqa: PLW0603
+    global PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS  # noqa: PLW0603
 
     scan = payload['scan']
     PY36_COMPAT_EXTRA_ROOTS = _as_string_tuple(
@@ -78,6 +103,19 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(raw_base, str):
         raise TypeError(f'Expected default_base str, got {type(raw_base).__name__}')
     PY36_COMPAT_DEFAULT_BASE = raw_base.strip()
+
+    runtime = payload.get('runtime', {})
+    if not isinstance(runtime, dict):
+        raise TypeError(f'Expected runtime table, got {type(runtime).__name__}')
+    PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS = _as_string_pairs(
+        runtime.get('disallowed_function_keyword_calls', {})
+    )
+    PY36_COMPAT_DISALLOWED_METHOD_CALLS = _as_string_pairs(
+        runtime.get('disallowed_method_calls', {})
+    )
+    PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS = _as_string_pairs(
+        runtime.get('disallowed_method_keyword_calls', {})
+    )
 
 
 # ============================================================================

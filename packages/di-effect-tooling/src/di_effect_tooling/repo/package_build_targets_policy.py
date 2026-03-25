@@ -19,6 +19,7 @@ from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 # ============================================================================
 
 __all__ = [
+    'PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE',
     'PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX',
     'PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES',
     'PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH',
@@ -33,6 +34,9 @@ __all__ = [
 PACKAGE_BUILD_TARGETS_POLICY_ENV = 'DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH'
 PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_build_targets.toml')
 PACKAGE_BUILD_TARGETS_POLICY_PATH = PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH.as_posix()
+PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE: Tuple[Tuple[str, str], ...] = ()
+PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES: Tuple[str, ...] = ()
+PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = ''
 
 # ============================================================================
 # Private Helpers
@@ -60,16 +64,48 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _apply_payload(payload: dict) -> None:
+def _as_string_mapping_items(raw: object) -> Tuple[Tuple[str, str], ...]:
+    """Convert a raw mapping into normalized key/value pairs.
+
+    Args:
+        raw (object): Candidate mapping payload.
+
+    Returns:
+        Tuple[Tuple[str, str], ...]: Normalized key/value pairs in source order.
+    """
+    if not isinstance(raw, dict):
+        raise TypeError(f'Expected dict, got {type(raw).__name__}')
+    items = []
+    for key, value in raw.items():
+        if not isinstance(key, str):
+            raise TypeError(f'Expected dict[str, str], got key {type(key).__name__}')
+        if not isinstance(value, str):
+            raise TypeError(f'Expected dict[str, str], got value {type(value).__name__}')
+        source = key.strip()
+        target = value.strip()
+        if source and target:
+            items.append((source, target))
+    return tuple(items)
+
+
+def _apply_payload(payload: dict) -> bool:
     """Apply loaded policy payload to module globals.
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Returns:
+        bool: True when the payload has been applied.
     """
+    global PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE  # noqa: PLW0603
     global PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES  # noqa: PLW0603
     global PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX  # noqa: PLW0603
 
     wheel = payload['wheel']
+    legal_force_include = payload['legal_force_include']
+    PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE = _as_string_mapping_items(
+        legal_force_include,
+    )
     PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = _as_string_tuple(
         wheel['expected_sources'],
     )
@@ -77,6 +113,7 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(raw_prefix, str):
         raise TypeError(f'Expected wheel.include_prefix str, got {type(raw_prefix).__name__}')
     PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = raw_prefix.strip()
+    return True
 
 
 # ============================================================================
@@ -87,4 +124,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_BUILD_TARGETS_POLICY_ENV,
     default_rel=PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)
