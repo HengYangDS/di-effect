@@ -15,7 +15,7 @@ Goal: convert evaluation into an executable rollout plan.
 | Phase 4 - Optimize          | value maximization    | ROI and performance tuning            | KPI targets                                                                                                                                                 |
 
 Note: phases are internal adoption gates; scope and status guidance live in
-`docs/research/vendors/dolphindb/README.md`.
+`docs/studies/vendors/dolphindb/README.md`.
 
 Dependencies:
 
