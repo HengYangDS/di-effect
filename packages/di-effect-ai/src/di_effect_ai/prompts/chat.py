@@ -38,7 +38,12 @@ __all__ = [
 
 @frozen
 class ChatMessage:
-    """Chat message for LLM interactions."""
+    """Chat message for LLM interactions.
+
+    Attributes:
+        role (str): Message role such as ``system`` or ``user``.
+        content (str): Message body content.
+    """
 
     role: str
     content: str
@@ -51,23 +56,45 @@ class ChatMessage:
         object.__setattr__(self, 'content', content)
 
     def to_dict(self) -> dict:
-        """Return a dict representation of the message."""
+        """Return a dict representation of the message.
+
+        Returns:
+            dict: OpenAI-compatible role/content mapping.
+        """
         return {'role': self.role, 'content': self.content}
 
 
 @frozen
 class ChatPrompt:
-    """Prompt made of chat messages."""
+    """Prompt made of chat messages.
+
+    Attributes:
+        messages (Tuple[ChatMessage, ...]): Ordered message sequence for the prompt.
+    """
 
     messages: Tuple[ChatMessage, ...] = field(factory=tuple)
 
     def to_openai_messages(self) -> List[dict]:
-        """Return OpenAI-compatible message dicts."""
+        """Return OpenAI-compatible message dicts.
+
+        Returns:
+            List[dict]: Serialized prompt messages.
+        """
         return [message.to_dict() for message in self.messages]
 
 
 def normalize_messages(messages: Iterable[Any]) -> List[dict]:
-    """Normalize messages into OpenAI-compatible dicts."""
+    """Normalize messages into OpenAI-compatible dicts.
+
+    Args:
+        messages (Iterable[Any]): Message objects or mapping payloads to normalize.
+
+    Returns:
+        List[dict]: Serialized messages suitable for provider clients.
+
+    Raises:
+        TypeError: If any message is neither ``ChatMessage`` nor a mapping.
+    """
     normalized = []
     for message in messages:
         if isinstance(message, ChatMessage):
@@ -80,7 +107,14 @@ def normalize_messages(messages: Iterable[Any]) -> List[dict]:
 
 
 def build_prompt(messages: Sequence[Mapping[str, str]]) -> ChatPrompt:
-    """Build a ChatPrompt from dict messages."""
+    """Build a ``ChatPrompt`` from mapping-based messages.
+
+    Args:
+        messages (Sequence[Mapping[str, str]]): Role/content mappings to convert.
+
+    Returns:
+        ChatPrompt: Prompt wrapper containing normalized messages.
+    """
     items = []
     for item in messages:
         role = normalize_non_empty_str(item.get('role'), field='role')

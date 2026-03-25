@@ -1,4 +1,4 @@
-"""control-plane diagnostics commands.
+"""Control-plane diagnostics commands.
 
 Responsibility: Produce diagnostic summaries and focus recommendations for control-plane.
 Usage: Call run_doctor() or run_focus() from CLI wiring.

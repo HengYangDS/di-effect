@@ -1,4 +1,4 @@
-"""control-plane file list helpers.
+"""Control-plane file list helpers.
 
 Responsibility: Normalize and merge control-plane task file lists.
 Usage: Use normalize_files/normalize_file_entry to canonicalize file inputs.

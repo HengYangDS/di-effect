@@ -1,4 +1,4 @@
-"""control-plane git branch helpers.
+"""Control-plane git branch helpers.
 
 Responsibility: Resolve and manage git branches for control-plane automation.
 Usage: Use normalize_branch_name()/git_current_branch()/git_checkout_branch().

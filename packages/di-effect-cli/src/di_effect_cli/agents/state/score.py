@@ -1,4 +1,4 @@
-"""control-plane scoring and analysis.
+"""Control-plane scoring and analysis.
 
 Responsibility: Analyze control-plane task state and score candidates for focus selection.
 Usage: Call analyze_state() for warnings/suggestions and select_candidate() for next tasks.

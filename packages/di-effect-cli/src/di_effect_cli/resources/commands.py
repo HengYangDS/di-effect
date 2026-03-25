@@ -17,9 +17,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.resources import ResolvedResource
-from di_effect_stdlib.resources import ResourceResolver
-from di_effect_stdlib.resources import ResourceResolverConfig
+from di_effect_stdlib.resources.resolver import ResolvedResource
+from di_effect_stdlib.resources.resolver import ResourceResolver
+from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.output import emit_line
 
 # ============================================================================

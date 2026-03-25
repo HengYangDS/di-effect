@@ -28,7 +28,11 @@ __all__ = [
 
 @frozen
 class PromptTemplate:
-    """String-based prompt template."""
+    """String-based prompt template.
+
+    Attributes:
+        template (str): Format string used to render prompts.
+    """
 
     template: str
 
@@ -36,9 +40,9 @@ class PromptTemplate:
         """Render the template with placeholder values.
 
         Args:
-            **kwargs: Values to format into the template.
+            **kwargs (Any): Values to format into the template.
 
         Returns:
-            The rendered prompt string.
+            str: The rendered prompt string.
         """
         return self.template.format(**kwargs)

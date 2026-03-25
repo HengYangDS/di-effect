@@ -17,7 +17,7 @@ from di_effect_cli.doctor.commands.graph import register_graph_command
 from di_effect_cli.doctor.commands.init_command import register_init_command
 from di_effect_cli.doctor.commands.plan import register_plan_command
 from di_effect_cli.doctor.commands.plugins import register_plugins_command
-from di_effect_cli.resources import register_resources_command
+from di_effect_cli.resources.commands import register_resources_command
 
 # ============================================================================
 # Exports

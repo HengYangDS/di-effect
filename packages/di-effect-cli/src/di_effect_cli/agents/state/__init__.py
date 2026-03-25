@@ -1,4 +1,4 @@
-"""control-plane state helpers.
+"""Control-plane state helpers.
 
 Responsibility: Group control-plane task, claim, event, board, and scoring logic.
 Usage: Import state modules to transform events into task state.

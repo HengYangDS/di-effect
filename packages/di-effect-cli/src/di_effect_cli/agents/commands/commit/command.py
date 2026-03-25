@@ -1,4 +1,4 @@
-"""control-plane git commit command handler.
+"""Control-plane git commit command handler.
 
 Responsibility: Apply control-plane git commit policy and emit commit plans or commits.
 Usage: Call run_commit() from CLI wiring to enforce commit guardrails.

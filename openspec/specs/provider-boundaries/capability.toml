@@ -1,0 +1,12 @@
+family = "interop"
+owner_object = "provider-adapter-boundaries"
+primary_invariant = "provider isolation across neutral ports"
+routing_question = "Is the change about how provider-specific adapters stop at the neutral port boundary?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["implementation", "validation"]
+surface = ["docs", "schema"]
+consumer = ["agent", "hybrid"]
+authority = ["repo-local"]
