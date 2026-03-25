@@ -1,13 +1,11 @@
-# 06 Policy Engine
+# Policy Engine
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 - **Reference map**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 - **Back**: [Implementation Roadmap and Optimization](../implementation-roadmap.md)
 
----
-
-## 06 Policy Engine
+## Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
 - **Previous**: [Unified Optimization Strategy](07_unified-optimization-strategy.md)
