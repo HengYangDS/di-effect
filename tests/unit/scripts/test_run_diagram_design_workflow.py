@@ -81,6 +81,37 @@ def test_run_builds_default_scope_when_empty(monkeypatch, tmp_path):
     assert any(item.replace('\\', '/').endswith('examples/README.md') for item in compare_cmd)
 
 
+def test_resolve_graphviz_bin_dir_honors_env_override(monkeypatch, tmp_path):
+    suffix = '.exe' if run_diagram_design_workflow.os.name == 'nt' else ''
+    graphviz_dir = tmp_path / 'graphviz' / 'bin'
+    graphviz_dir.mkdir(parents=True, exist_ok=True)
+    (graphviz_dir / f'dot{suffix}').write_text('dot\n', encoding='utf-8')
+    (graphviz_dir / f'unflatten{suffix}').write_text('unflatten\n', encoding='utf-8')
+    monkeypatch.setenv('DI_EFFECT_GRAPHVIZ_BIN', str(graphviz_dir))
+    monkeypatch.setattr(run_diagram_design_workflow, 'find_executable', lambda _name: None)
+
+    resolved = run_diagram_design_workflow._resolve_graphviz_bin_dir()  # noqa: SLF001
+    assert resolved == graphviz_dir.resolve()
+
+
+def test_resolve_graphviz_bin_dir_accepts_env_override_command_name(monkeypatch, tmp_path):
+    suffix = '.exe' if run_diagram_design_workflow.os.name == 'nt' else ''
+    graphviz_dir = tmp_path / 'graphviz' / 'bin'
+    graphviz_dir.mkdir(parents=True, exist_ok=True)
+    (graphviz_dir / f'dot{suffix}').write_text('dot\n', encoding='utf-8')
+    (graphviz_dir / f'unflatten{suffix}').write_text('unflatten\n', encoding='utf-8')
+    resolved_dot = graphviz_dir / f'dot{suffix}'
+    monkeypatch.setenv('DI_EFFECT_GRAPHVIZ_BIN', 'custom-dot')
+    monkeypatch.setattr(
+        run_diagram_design_workflow,
+        'find_executable',
+        lambda name: str(resolved_dot) if name == 'custom-dot' else None,
+    )
+
+    resolved = run_diagram_design_workflow._resolve_graphviz_bin_dir()  # noqa: SLF001
+    assert resolved == graphviz_dir.resolve()
+
+
 def test_score_mermaid_text_counts_back_edges_and_hubs():
     text = '\n'.join(
         [

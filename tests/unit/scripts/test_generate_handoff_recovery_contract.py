@@ -6,6 +6,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.maintenance import generate_handoff_recovery_contract as module
 
@@ -146,3 +147,24 @@ def test_manifest_invalid_entries_reports_bad_status(tmp_path: Path):
         handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
     )
     assert any('invalid status' in issue for issue in issues)
+
+
+def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    output = tmp_path / 'var' / 'artifacts' / 'handoffs' / 'recovery_contract.json'
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            handoff_root=Path('var/reports/agent_session_handoffs'),
+            batch_id='',
+            output=output,
+        )
+    )
+
+    payload = json.loads(output.read_text(encoding='utf-8'))
+
+    assert code == 0
+    assert payload['batch']['id'] == ''
+    assert payload['required_files'] == []
+    assert payload['manifest']['session_count'] == 0
+    assert payload['sessions']['file_count'] == 0

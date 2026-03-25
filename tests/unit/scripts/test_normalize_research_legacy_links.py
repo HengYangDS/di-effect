@@ -26,11 +26,11 @@ def _write(path: Path, content: str) -> None:
 
 def test_rewrites_vendor_links_from_legacy_bucket_context(tmp_path: Path) -> None:
     root = tmp_path
-    _write(root / 'docs/research/README.md', '# Research\n')
-    _write(root / 'docs/research/vendors/dolphindb/README.md', '# DolphinDB\n')
-    _write(root / 'docs/research/vendors/dolphindb/executive-summary.md', '# Executive\n')
+    _write(root / 'docs/studies/README.md', '# Research\n')
+    _write(root / 'docs/studies/vendors/dolphindb/README.md', '# DolphinDB\n')
+    _write(root / 'docs/studies/vendors/dolphindb/executive-summary.md', '# Executive\n')
     _write(
-        root / 'docs/research/vendors/dolphindb/fit-assessment-readme.md',
+        root / 'docs/studies/vendors/dolphindb/fit-assessment-readme.md',
         '\n'.join(
             [
                 '# Fit Assessment',
@@ -47,20 +47,20 @@ def test_rewrites_vendor_links_from_legacy_bucket_context(tmp_path: Path) -> Non
             ]
         ),
     )
-    _write(root / 'docs/research/vendors/dolphindb/fit-assessment-assessment.md', '# Assess\n')
+    _write(root / 'docs/studies/vendors/dolphindb/fit-assessment-assessment.md', '# Assess\n')
     _write(
-        root / 'docs/research/vendors/dolphindb/fit-assessment-compatibility-risks.md',
+        root / 'docs/studies/vendors/dolphindb/fit-assessment-compatibility-risks.md',
         '# Risks\n',
     )
     _write(
-        root / 'docs/research/vendors/dolphindb/poc-planning-readme.md',
+        root / 'docs/studies/vendors/dolphindb/poc-planning-readme.md',
         '# POC\n',
     )
 
     legacy_to_actual, actual_to_legacy = _build_research_link_mappings(root)
     rewritten = _rewrite_research_legacy_links(
-        (root / 'docs/research/vendors/dolphindb/fit-assessment-readme.md').read_text('utf-8'),
-        current_file=root / 'docs/research/vendors/dolphindb/fit-assessment-readme.md',
+        (root / 'docs/studies/vendors/dolphindb/fit-assessment-readme.md').read_text('utf-8'),
+        current_file=root / 'docs/studies/vendors/dolphindb/fit-assessment-readme.md',
         legacy_to_actual=legacy_to_actual,
         actual_to_legacy=actual_to_legacy,
     )
@@ -75,7 +75,7 @@ def test_rewrites_vendor_links_from_legacy_bucket_context(tmp_path: Path) -> Non
 def test_rewrites_collection_index_and_root_alias_paths(tmp_path: Path) -> None:
     root = tmp_path
     _write(
-        root / 'docs/research/README.md',
+        root / 'docs/studies/README.md',
         '\n'.join(
             [
                 '# Research',
@@ -87,15 +87,15 @@ def test_rewrites_collection_index_and_root_alias_paths(tmp_path: Path) -> None:
             ]
         ),
     )
-    _write(root / 'docs/research/platform/index.md', '# Platform Index\n')
-    _write(root / 'docs/research/vendors/index.md', '# Vendors Index\n')
-    _write(root / 'docs/research/vendors/dolphindb/executive-summary.md', '# Executive\n')
-    _write(root / 'docs/research/vendors/dolphindb/README.md', '# DolphinDB\n')
+    _write(root / 'docs/studies/platform/index.md', '# Platform Index\n')
+    _write(root / 'docs/studies/vendors/index.md', '# Vendors Index\n')
+    _write(root / 'docs/studies/vendors/dolphindb/executive-summary.md', '# Executive\n')
+    _write(root / 'docs/studies/vendors/dolphindb/README.md', '# DolphinDB\n')
 
     legacy_to_actual, actual_to_legacy = _build_research_link_mappings(root)
     rewritten = _rewrite_research_legacy_links(
-        (root / 'docs/research/README.md').read_text('utf-8'),
-        current_file=root / 'docs/research/README.md',
+        (root / 'docs/studies/README.md').read_text('utf-8'),
+        current_file=root / 'docs/studies/README.md',
         legacy_to_actual=legacy_to_actual,
         actual_to_legacy=actual_to_legacy,
     )
@@ -107,10 +107,10 @@ def test_rewrites_collection_index_and_root_alias_paths(tmp_path: Path) -> None:
 
 def test_rewrites_governance_duplicate_prefix_buckets(tmp_path: Path) -> None:
     root = tmp_path
-    _write(root / 'docs/research/README.md', '# Research\n')
-    _write(root / 'docs/research/platform/governance/README.md', '# Governance\n')
+    _write(root / 'docs/studies/README.md', '# Research\n')
+    _write(root / 'docs/studies/platform/governance/README.md', '# Governance\n')
     _write(
-        root / 'docs/research/platform/governance/advanced-readme.md',
+        root / 'docs/studies/platform/governance/advanced-readme.md',
         '\n'.join(
             [
                 '# Advanced',
@@ -121,7 +121,7 @@ def test_rewrites_governance_duplicate_prefix_buckets(tmp_path: Path) -> None:
         ),
     )
     _write(
-        root / 'docs/research/platform/governance/advanced-readme-alt.md',
+        root / 'docs/studies/platform/governance/advanced-readme-alt.md',
         '\n'.join(
             [
                 '# Advanced Governance',
@@ -133,18 +133,18 @@ def test_rewrites_governance_duplicate_prefix_buckets(tmp_path: Path) -> None:
         ),
     )
     _write(
-        root / 'docs/research/platform/governance/advanced-backtest-traceability.md',
+        root / 'docs/studies/platform/governance/advanced-backtest-traceability.md',
         '# Backtest\n',
     )
     _write(
-        root / 'docs/research/platform/governance/advanced-incident-response.md',
+        root / 'docs/studies/platform/governance/advanced-incident-response.md',
         '# Incident\n',
     )
 
     legacy_to_actual, actual_to_legacy = _build_research_link_mappings(root)
     rewritten = _rewrite_research_legacy_links(
-        (root / 'docs/research/platform/governance/advanced-readme-alt.md').read_text('utf-8'),
-        current_file=root / 'docs/research/platform/governance/advanced-readme-alt.md',
+        (root / 'docs/studies/platform/governance/advanced-readme-alt.md').read_text('utf-8'),
+        current_file=root / 'docs/studies/platform/governance/advanced-readme-alt.md',
         legacy_to_actual=legacy_to_actual,
         actual_to_legacy=actual_to_legacy,
     )

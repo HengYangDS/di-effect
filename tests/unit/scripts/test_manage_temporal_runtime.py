@@ -24,6 +24,31 @@ def test_resolve_required_services_includes_defaults() -> None:
     assert 'temporal-worker' in services
 
 
+def test_env_default_value_prefers_temporal_address_contract(monkeypatch) -> None:
+    monkeypatch.delenv('TEMPORAL_ADDRESS', raising=False)
+    monkeypatch.delenv('TEMPORAL_WORKER_ADDRESS', raising=False)
+    value = module._env_default_value(  # noqa: SLF001
+        'TEMPORAL_ADDRESS',
+        'TEMPORAL_WORKER_ADDRESS',
+        repo_env={
+            'TEMPORAL_ADDRESS': 'temporal.gateway:8233',
+            'TEMPORAL_WORKER_ADDRESS': 'temporal.internal:7233',
+        },
+    )
+    assert value == 'temporal.gateway:8233'
+
+
+def test_env_default_value_falls_back_to_worker_address_contract(monkeypatch) -> None:
+    monkeypatch.delenv('TEMPORAL_ADDRESS', raising=False)
+    monkeypatch.delenv('TEMPORAL_WORKER_ADDRESS', raising=False)
+    value = module._env_default_value(  # noqa: SLF001
+        'TEMPORAL_ADDRESS',
+        'TEMPORAL_WORKER_ADDRESS',
+        repo_env={'TEMPORAL_WORKER_ADDRESS': 'temporal.internal:7233'},
+    )
+    assert value == 'temporal.internal:7233'
+
+
 def test_collect_status_aggregates_running_and_healthy(monkeypatch) -> None:
     monkeypatch.setattr(
         module,
@@ -684,6 +709,34 @@ def test_probe_default_namespace_isolation_not_healthy_when_default_active(monke
     assert payload['open_workflow_count'] == 1
 
 
+def test_module_defaults_can_load_runtime_env_contract(monkeypatch) -> None:
+    monkeypatch.setenv('TEMPORAL_ADDRESS', 'temporal.gateway:8233')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE', 'di-effect-dev')
+    monkeypatch.setenv('TEMPORAL_TASK_QUEUE', 'di-effect-custom')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_RETENTION', '240h')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_DESCRIPTION', 'custom namespace')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_OWNER_EMAIL', 'owner@example.com')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_DATA', 'managed_by:test,runtime:temporal')
+    reloaded = importlib.reload(module)
+    try:
+        assert reloaded._DEFAULTS.temporal_address == 'temporal.gateway:8233'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace == 'di-effect-dev'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_task_queue == 'di-effect-custom'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_retention == '240h'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_description == 'custom namespace'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_owner_email == 'owner@example.com'  # noqa: SLF001
+        assert reloaded._DEFAULTS.temporal_namespace_data == 'managed_by:test,runtime:temporal'  # noqa: SLF001
+    finally:
+        monkeypatch.delenv('TEMPORAL_ADDRESS', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE', raising=False)
+        monkeypatch.delenv('TEMPORAL_TASK_QUEUE', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_RETENTION', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_DESCRIPTION', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_OWNER_EMAIL', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_DATA', raising=False)
+        importlib.reload(reloaded)
+
+
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'manage_temporal_runtime.toml'
     profile_path.write_text(
@@ -724,6 +777,13 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         + '\n',
         encoding='utf-8',
     )
+    monkeypatch.setenv('TEMPORAL_ADDRESS', 'temporal.gateway:7233')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE', 'di-effect-env')
+    monkeypatch.setenv('TEMPORAL_TASK_QUEUE', 'di-effect-env-queue')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_RETENTION', '336h')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_DESCRIPTION', 'env namespace')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_OWNER_EMAIL', 'env@example.com')
+    monkeypatch.setenv('TEMPORAL_NAMESPACE_DATA', 'managed_by:env')
     monkeypatch.setenv('DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(module)
     try:
@@ -757,5 +817,12 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.probe_cluster_health is False  # noqa: SLF001
         assert reloaded._DEFAULTS.probe_workflow_status is False  # noqa: SLF001
     finally:
+        monkeypatch.delenv('TEMPORAL_ADDRESS', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE', raising=False)
+        monkeypatch.delenv('TEMPORAL_TASK_QUEUE', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_RETENTION', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_DESCRIPTION', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_OWNER_EMAIL', raising=False)
+        monkeypatch.delenv('TEMPORAL_NAMESPACE_DATA', raising=False)
         monkeypatch.delenv('DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH', raising=False)
         importlib.reload(reloaded)

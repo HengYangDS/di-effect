@@ -22,25 +22,10 @@ def _write(path: Path, text: str) -> None:
 
 def _write_live_capability(tmp_path: Path) -> None:
     _write(
-        tmp_path / 'openspec' / 'specs' / 'quality' / 'spec.md',
-        '# Spec\n\n## Purpose\nLive capability.\n\n## Requirements\n\n'
+        tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md',
+        '# Spec\n\n## Purpose\n\nValidation capability.\n\n## Requirements\n\n'
         '### Requirement: Existing\nThe system MUST keep behavior.\n\n'
         '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n',
-    )
-    _write(
-        tmp_path / 'openspec' / 'specs' / 'quality' / 'design.md',
-        '# Boundary\n\n'
-        '## Role\nx\n\n'
-        '## Primary Invariant\nx\n\n'
-        '## Routing Question\nx\n\n'
-        '## Sub-capability Registry\n\n'
-        '| Sub-capability | Owns when... | Hand off when... | Historical Aliases |\n'
-        '| --- | --- | --- | --- |\n'
-        '| `openspec-validation` | x | y | `workflow-validation` |\n'
-        '| `proof-baseline` | x | y | - |\n\n'
-        '## Excludes\nx\n\n'
-        '## Promotion Guidance\nx\n\n'
-        '## Merge Guidance\nx\n',
     )
 
 
@@ -65,7 +50,7 @@ def _write_proposals(tmp_path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo validation; via=workflow-validation; change=demo',
+                '- `quality`: change=legacy validation; via=openspec-validation',
                 '',
                 '## Impact',
                 '',
@@ -94,7 +79,7 @@ def _write_proposals(tmp_path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `quality`: primary invariant=demo proof; change=demo',
+                '- `openspec-validation`: facet:surface=schema',
                 '',
                 '## Impact',
                 '',
@@ -127,12 +112,15 @@ def test_run_writes_json_and_markdown_reports(tmp_path, monkeypatch):
     rendered = markdown_path.read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 2
-    assert payload['summary']['resolved_entries'] == 1
-    assert payload['summary']['alias_normalized_entries'] == 1
-    assert payload['summary']['entries_without_via'] == 1
+    assert payload['schema_version'] == 4
+    assert payload['summary']['resolved_entries'] == 2
+    assert payload['summary']['legacy_via_normalized_entries'] == 1
+    assert payload['summary']['families_declared'] >= 1
+    assert payload['summary']['entries_without_change'] == 1
     assert payload['summary']['unresolved_routes'] == 0
     assert 'OpenSpec Routing Signals' in rendered
-    assert 'Alias-normalized entries: 1' in rendered
-    assert '## Pre-routing Metadata Gaps' in rendered
+    assert 'Legacy `via=` normalized entries: 1' in rendered
+    assert '## Family Coverage' in rendered
+    assert '## Topology Health' in rendered
+    assert '## Metadata Gaps' in rendered
     assert '`openspec-validation`' in rendered

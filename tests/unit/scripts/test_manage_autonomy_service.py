@@ -194,6 +194,21 @@ def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
     assert any(item.endswith('di-effect-autonomous-poll') for item in snapshot['detected'])
 
 
+def test_list_process_rows_uses_resolved_powershell(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(service.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(service, '_resolve_windows_powershell', lambda: 'pwsh')  # noqa: SLF001
+
+    def _fake_run_command(command, **_kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        return SimpleNamespace(returncode=0, stdout='[]', stderr='')
+
+    monkeypatch.setattr(service, 'run_command', _fake_run_command)
+
+    assert service._list_process_rows() == []  # noqa: SLF001
+    assert captured['command'][0] == 'pwsh'
+
+
 def test_run_recover_fails_when_host_cleanup_fails(monkeypatch):
     monkeypatch.setattr(
         service,

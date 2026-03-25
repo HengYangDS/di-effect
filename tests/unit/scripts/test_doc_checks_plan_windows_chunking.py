@@ -17,7 +17,7 @@ def test_build_doc_check_steps_batches_windows_scope_without_expanding(monkeypat
     monkeypatch.setattr(doc_checks_plan, '_has_vale', lambda: False)
 
     paths = [
-        'docs/research/vendors/dolphindb/file-{0:03d}.md'.format(index)
+        'docs/studies/vendors/dolphindb/file-{0:03d}.md'.format(index)
         for index in range(doc_checks_plan.MAX_INLINE_DOC_COUNT + 5)
     ]
 

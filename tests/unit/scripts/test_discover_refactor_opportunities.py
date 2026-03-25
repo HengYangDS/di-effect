@@ -681,7 +681,7 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'payload': {
                 'files': [
                     'docs/architecture/framework-overview.md',
-                    'docs/research/overview.md',
+                    'docs/studies/overview.md',
                 ]
             },
         },
@@ -690,7 +690,7 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
             'payload': {
                 'files': [
                     'docs/architecture/framework-overview.md',
-                    'docs/research/overview.md',
+                    'docs/studies/overview.md',
                 ]
             },
         },
@@ -705,6 +705,6 @@ def test_collect_ssot_churn_overlap_signals_from_events(tmp_path: Path):
     )
     assert len(signals) == 1
     item = signals[0]
-    assert item['path'] == 'docs/research/overview.md'
+    assert item['path'] == 'docs/studies/overview.md'
     assert item['signal'] == 'ssot_shadow_surface'
     assert item['action'] == 'consolidate-ssot-authority'

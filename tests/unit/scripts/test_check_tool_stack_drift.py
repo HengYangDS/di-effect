@@ -5,12 +5,35 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Tuple
 
+from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
 from scripts.checks import check_tool_stack_drift
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _entry(
+    name: str,
+    *,
+    area: str = 'runtime_foundations',
+    tier: str = 'extended',
+    proof_lane: str = 'manual',
+    default_enabled: bool = False,
+    readme: str = '',
+    compose: Tuple[str, ...] = (),
+) -> ToolStackRegistryEntry:
+    return ToolStackRegistryEntry(
+        name=name,
+        area=area,
+        tier=tier,
+        proof_lane=proof_lane,
+        default_enabled=default_enabled,
+        readme=readme,
+        compose=compose,
+    )
 
 
 def test_resolve_scan_paths_filters_to_governed_scope(tmp_path: Path):
@@ -102,7 +125,9 @@ def test_collect_path_issues_flags_raw_docker_gate_doc_copy(tmp_path: Path):
 
     issues = check_tool_stack_drift._collect_path_issues(doc_path, tmp_path)  # noqa: SLF001
 
-    assert issues == ['docs/operations/ci-checklist.md:2 contains raw autonomy docker-gate command copy']
+    assert issues == [
+        'docs/operations/ci-checklist.md:2 contains raw autonomy docker-gate command copy'
+    ]
 
 
 def test_allowed_path_can_hold_canonical_literals(tmp_path: Path):
@@ -124,3 +149,74 @@ def test_allowed_path_can_hold_canonical_literals(tmp_path: Path):
     issues = check_tool_stack_drift._collect_path_issues(allowed, tmp_path)  # noqa: SLF001
 
     assert issues == []
+
+
+def test_collect_registry_issues_flags_undeclared_tool_directory(tmp_path: Path, monkeypatch):
+    alpha = tmp_path / 'tools' / 'alpha'
+    beta = tmp_path / 'tools' / 'beta'
+    alpha.mkdir(parents=True, exist_ok=True)
+    beta.mkdir(parents=True, exist_ok=True)
+    (alpha / 'README.md').write_text('# alpha\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (_entry('alpha', readme='tools/alpha/README.md'),),
+    )
+    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '.config/tooling/repo/tool_stack_registry.toml: tools/beta/ exists but is not declared'
+    ]
+
+
+def test_collect_registry_issues_flags_declared_stack_missing_directory(
+    tmp_path: Path,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (_entry('alpha'),),
+    )
+    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '.config/tooling/repo/tool_stack_registry.toml: stack `alpha` is declared but tools/alpha/ is missing'
+    ]
+
+
+def test_collect_registry_issues_flags_invalid_tier_and_proof_combination(
+    tmp_path: Path,
+    monkeypatch,
+):
+    alpha = tmp_path / 'tools' / 'alpha'
+    alpha.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (
+            _entry(
+                'alpha',
+                tier='exploratory',
+                proof_lane='default',
+                default_enabled=True,
+                readme='tools/alpha/README.md',
+            ),
+        ),
+    )
+    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert (
+        '.config/tooling/repo/tool_stack_registry.toml: exploratory stack `alpha` '
+        'must not be default_enabled'
+    ) in issues
+    assert (
+        '.config/tooling/repo/tool_stack_registry.toml: exploratory stack `alpha` '
+        'must use proof_lane `manual`'
+    ) in issues

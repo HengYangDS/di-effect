@@ -13,12 +13,12 @@ from scripts.checks.check_stable_path_integrity import _check_stable_path_integr
 def test_all_paths_exist_passes(tmp_path: Path):
     root = tmp_path
     (root / 'rules' / 'agents').mkdir(parents=True)
-    (root / 'rules' / 'agents' / 'AGENTS.md').write_text('# Agents\n', encoding='utf-8')
+    (root / 'rules' / 'agents' / 'agents.md').write_text('# Agents\n', encoding='utf-8')
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
     sp.write_text(
-        '[metadata]\nversion = 2\n\n'
-        '[[stable_path]]\npath = "rules/agents/AGENTS.md"\n'
+        '[metadata]\nversion = 1\n\n'
+        '[[stable_path]]\npath = "rules/agents/agents.md"\n'
         'freeze_level = "hard"\n',
         encoding='utf-8',
     )
@@ -30,7 +30,7 @@ def test_missing_file_detected(tmp_path: Path):
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
     sp.write_text(
-        '[metadata]\nversion = 2\n\n'
+        '[metadata]\nversion = 1\n\n'
         '[[stable_path]]\npath = "nonexistent.md"\n'
         'freeze_level = "hard"\n',
         encoding='utf-8',
@@ -47,7 +47,7 @@ def test_directory_path_passes(tmp_path: Path):
     sp = root / 'docs' / '_meta' / 'stable_paths.toml'
     sp.parent.mkdir(parents=True)
     sp.write_text(
-        '[metadata]\nversion = 2\n\n'
+        '[metadata]\nversion = 1\n\n'
         '[[stable_path]]\npath = "openspec/specs"\n'
         'freeze_level = "hard"\n',
         encoding='utf-8',

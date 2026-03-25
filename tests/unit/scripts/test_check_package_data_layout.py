@@ -67,6 +67,29 @@ def test_collect_issues_allows_root_py_typed_marker(tmp_path: Path):
     assert issues == []
 
 
+def test_collect_issues_allows_partial_py_typed_marker(tmp_path: Path):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    _write(tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'py.typed', 'partial\n')
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
+def test_collect_issues_flags_non_marker_py_typed_content(tmp_path: Path):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    _write(tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'py.typed', 'VALUE = 1\n')
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('must be empty or contain only "partial"' in issue for issue in issues)
+
+
+def test_collect_issues_flags_non_utf8_py_typed_marker(tmp_path: Path):
+    _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
+    path = tmp_path / 'packages' / 'pkg-a' / 'src' / 'di_effect_pkg_a' / 'py.typed'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b'\xff\xfe')
+    issues = check._collect_issues(tmp_path)  # noqa: SLF001
+    assert any('must be UTF-8 text' in issue for issue in issues)
+
+
 def test_collect_issues_ignores_untracked_static_file_noise(tmp_path: Path, monkeypatch):
     _write_pyproject(tmp_path, 'pkg-a', 'di-effect-pkg-a', '/src/di_effect_pkg_a')
     _write(
