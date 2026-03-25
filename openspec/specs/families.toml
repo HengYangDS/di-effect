@@ -1,0 +1,23 @@
+[meta]
+version = 1
+
+[families.agent-surfaces]
+description = "Capabilities that govern neutral agent entrypoints, shared skills, and coordination surfaces."
+
+[families.architecture]
+description = "Capabilities that govern static structure, package boundaries, and modeling surfaces."
+
+[families.interop]
+description = "Capabilities that govern provider and bridge contracts between repository truth and external tooling."
+
+[families.proof]
+description = "Capabilities that govern proof thresholds, proof lanes, and retained evidence."
+
+[families.repo-governance]
+description = "Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces."
+
+[families.runtime]
+description = "Capabilities that govern runtime loading, readiness, and scheduled execution behavior."
+
+[families.spec-governance]
+description = "Capabilities that govern OpenSpec lifecycle authority, topology, and validation."
