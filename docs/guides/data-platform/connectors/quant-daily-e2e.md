@@ -6,8 +6,6 @@
 - **Reference map**: [Connectors](../connectors.md)
 - **Back**: [Connectors](../connectors.md)
 
----
-
 ## Contents
 
 - **Status**: Active
@@ -246,7 +244,7 @@ Optional DolphinDB:
 
 ```text
 DI_EFFECT_E2E_USE_DOLPHINDB=1
-DI_EFFECT_IT_DOLPHINDB_URL=host:8848
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 ```
@@ -314,7 +312,7 @@ DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 DI_EFFECT_E2E_USE_DOLPHINDB=1
-DI_EFFECT_IT_DOLPHINDB_URL=host:8848
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
@@ -373,7 +371,7 @@ DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
 DI_EFFECT_IT_MYSQL_PORT=3306
 DI_EFFECT_E2E_USE_DOLPHINDB=1
-DI_EFFECT_IT_DOLPHINDB_URL=host:8848
+DI_EFFECT_IT_DOLPHINDB_URL=localhost:8848
 DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
@@ -443,7 +441,7 @@ Airflow DAG (local docker):
 
 - Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
-- Default URL: `http://host:8080` (admin/SET_ME)
+- Default URL: `http://localhost:8080` (admin/SET_ME)
 - MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create
   `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
 - Airflow metadata DB: RUN-33 provides `postgres` (LocalExecutor + Postgres).
