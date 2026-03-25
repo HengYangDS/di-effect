@@ -279,7 +279,7 @@ governance gates documented in [Release Acceptance](release-release-acceptance.m
 
 ## 🔗 Quick Links
 
-- **[Research Main](../../README.md)** - Complete research documentation
+- **[Research Main](../../README.md)** - Complete studies documentation
 - **[DolphinDB Evaluation](../../vendors/dolphindb/README.md)** - Vendor-specific docs
 - **[Documentation Hub](../../../README.md)** - Normative standards
 
