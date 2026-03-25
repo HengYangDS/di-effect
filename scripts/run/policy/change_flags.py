@@ -12,6 +12,7 @@ from typing import Optional
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.docs.paths import is_ssot_doc_path
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
 from di_effect_tooling.repo.layout import CLI_PACKAGE
 from di_effect_tooling.repo.layout import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout import CORE_PACKAGE
@@ -47,6 +48,13 @@ def _has_suffix(paths: List[str], suffixes: List[str]) -> bool:
 def _is_text_path(path: str) -> bool:
     """Return True when path belongs to configured text suffixes."""
     return any(path.endswith(suffix) for suffix in TEXT_SUFFIXES)
+
+
+def _is_handoff_report_path(path: str) -> bool:
+    """Return True when path belongs to session handoff report roots."""
+    return path.startswith(SESSION_HANDOFF_REPORTS_ROOT + '/') or (
+        path.startswith('var/reports/') and '_session_handoffs/' in path
+    )
 
 
 def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
@@ -110,10 +118,10 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
                 'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/',
             ],
         ),
-        'handoff': _has_prefix(
+        'handoff': any(_is_handoff_report_path(path) for path in normalized)
+        or _has_prefix(
             normalized,
             [
-                'var/reports/codex_session_handoffs/',
                 HANDOFFS_ARTIFACTS_ROOT + '/',
                 'scripts/checks/check_handoff_recovery_contract.py',
                 'scripts/maintenance/generate_handoff_recovery_contract.py',

@@ -19,6 +19,7 @@ from typing import Optional
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
+from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -28,7 +29,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CONTRACT_PATH = Path(HANDOFF_RECOVERY_CONTRACT_JSON)
 EXPECTED_SCHEMA_VERSION = 1
-DEFAULT_HANDOFF_ROOT = Path('var/reports/codex_session_handoffs')
+DEFAULT_HANDOFF_ROOT = Path(SESSION_HANDOFF_REPORTS_ROOT)
 
 # ============================================================================
 # Helpers

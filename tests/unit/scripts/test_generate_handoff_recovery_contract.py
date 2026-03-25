@@ -16,7 +16,7 @@ from scripts.maintenance import generate_handoff_recovery_contract as module
 
 def _seed_batch(root: Path, *, batch_id: str = '2026-03-07') -> Path:
     """Create one synthetic handoff batch for contract tests."""
-    batch = root / 'var' / 'reports' / 'codex_session_handoffs' / batch_id
+    batch = root / 'var' / 'reports' / 'agent_session_handoffs' / batch_id
     sessions_dir = batch / 'sessions'
     sessions_dir.mkdir(parents=True, exist_ok=True)
 
@@ -56,7 +56,7 @@ def _seed_batch(root: Path, *, batch_id: str = '2026-03-07') -> Path:
         json.dumps(manifest, indent=2, ensure_ascii=True) + '\n',
         encoding='utf-8',
     )
-    (batch / 'INDEX.md').write_text('# index\n', encoding='utf-8')
+    (batch / 'index.md').write_text('# index\n', encoding='utf-8')
     (batch / 'CONTEXT_SYNTHESIS.md').write_text(
         '\n'.join(
             [
@@ -109,7 +109,7 @@ def _seed_batch(root: Path, *, batch_id: str = '2026-03-07') -> Path:
 
 def test_resolve_batch_dir_returns_latest(tmp_path: Path):
     root = tmp_path
-    handoff_root = root / 'var' / 'reports' / 'codex_session_handoffs'
+    handoff_root = root / 'var' / 'reports' / 'agent_session_handoffs'
     _seed_batch(root, batch_id='2026-03-06')
     newest = _seed_batch(root, batch_id='2026-03-07')
     resolved = module._resolve_batch_dir(  # noqa: SLF001
@@ -124,7 +124,7 @@ def test_batch_contract_builds_consistent_tier_counts(tmp_path: Path):
     batch = _seed_batch(tmp_path)
     payload = module._batch_contract(  # noqa: SLF001
         root=tmp_path,
-        handoff_root=tmp_path / 'var' / 'reports' / 'codex_session_handoffs',
+        handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
         batch_dir=batch,
     )
     assert payload['integrity']['all_required_files_present'] is True
@@ -143,6 +143,6 @@ def test_manifest_invalid_entries_reports_bad_status(tmp_path: Path):
     issues = module._manifest_invalid_entries(  # noqa: SLF001
         entries,
         root=tmp_path,
-        handoff_root=tmp_path / 'var' / 'reports' / 'codex_session_handoffs',
+        handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
     )
     assert any('invalid status' in issue for issue in issues)

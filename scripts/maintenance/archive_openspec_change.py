@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
@@ -64,6 +65,19 @@ def run(
 # ============================================================================
 
 
+def _resolve_openspec_command() -> list[str]:
+    """Resolve the official OpenSpec CLI command for the current platform."""
+    for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
+        resolved = shutil.which(candidate)
+        if resolved:
+            return [resolved]
+    resolved_ps1 = shutil.which('openspec.ps1')
+    if resolved_ps1:
+        powershell = shutil.which('powershell.exe') or 'powershell.exe'
+        return [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolved_ps1]
+    return ['openspec']
+
+
 def _run(args: SimpleNamespace) -> int:
     """Archive one change and then normalize archive-local residue."""
     change = str(getattr(args, 'change', '') or '').strip()
@@ -72,7 +86,7 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     root = repo_root()
-    command = ['openspec', 'archive', change]
+    command = [*_resolve_openspec_command(), 'archive', change]
     if bool(getattr(args, 'yes', False)):
         command.append('--yes')
 

@@ -6,7 +6,7 @@
 
 ```bash
 # Keep identity stable (required for claim/autopilot workflows)
-export AGENT_ID=codex-local
+export AGENT_ID=agent-local
 
 # Initialize control-plane state
 python -m di_effect_cli.agents.cli --agent "$AGENT_ID" init
@@ -17,7 +17,7 @@ python -m di_effect_cli.agents.cli --agent "$AGENT_ID" status
 ```
 
 PowerShell equivalent for the identity variable:
-`$env:AGENT_ID = "codex-local"`
+`$env:AGENT_ID = "agent-local"`
 
 ---
 

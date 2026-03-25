@@ -163,8 +163,8 @@ metadata, and documented split or merge scorecards for promotion decisions.
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
-Repository OpenSpec automation MUST treat the official OpenSpec CLI and generated local
-tool integrations as the semantic source of truth, while repository-local checks may add
+Repository OpenSpec automation MUST treat the official OpenSpec CLI and tracked shared
+workflow skills as the semantic source of truth, while repository-local checks may add
 policy validation, compatibility rules, or legacy-layout normalization without redefining
 artifact lifecycle or folder semantics.
 
@@ -175,16 +175,15 @@ artifact lifecycle or folder semantics.
 - THEN they MUST use official surfaces such as `openspec status --change <slug> --json`,
   `openspec instructions <artifact> --change <slug> --json`, `openspec validate`, and
   `openspec archive`
-- AND repo templates or guidance extend rather than replace those commands
+- AND repo templates, tracked skills, or guidance extend rather than replace those commands
 
-#### Scenario: Codex integration is refreshed
+#### Scenario: Agent backend integration stays optional
 
-- GIVEN the repository uses Codex for OpenSpec authoring
-- WHEN a maintainer installs or refreshes workflow assets
-- THEN they MUST use `openspec init --tools codex` to regenerate the local
-  `.codex/skills/openspec-*` bridge
-- AND tracked repo-local guidance under `skills/` MUST extend rather than replace the
-  official artifact graph
+- GIVEN the repository is used from Codex, Claude, or another agent backend
+- WHEN maintainers inspect the tracked workflow contract
+- THEN canonical repository guidance MUST live under `openspec/` and `skills/`
+- AND no vendor-specific root directory such as `.codex/` or `.claude/` is required as
+  repository source of truth
 
 #### Scenario: Repo-local OpenSpec checks stay additive
 

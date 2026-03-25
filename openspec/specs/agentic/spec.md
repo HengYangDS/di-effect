@@ -8,9 +8,7 @@ Operating model for human + multi-agent collaboration: control plane contracts,
 provider boundaries, work-tracking, and Docker-first runtime.
 
 ---
-
 ## Requirements
-
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time.
@@ -96,20 +94,46 @@ Temporal schedule maintenance MUST treat non-positive catchup-window values as a
 - THEN the positive value MUST remain in effect
 - AND existing overlap or trigger behavior MUST remain unchanged
 
-### Requirement: Codex OpenSpec Workflow Reuses Official Bridge Assets
+### Requirement: OpenSpec Workflow Skills Stay Agent-Agnostic
 
-Codex-facing OpenSpec workflow execution MUST reuse the official generated local bridge assets before adding repository-local guidance.
+Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared
+workflow skills that are independent of any vendor-specific root directory.
 
-#### Scenario: Codex skills are initialized from OpenSpec
+#### Scenario: Shared workflow skills are tracked once
 
-- GIVEN a maintainer enables Codex integration for OpenSpec
-- WHEN they run `openspec init --tools codex`
-- THEN the local workspace MUST receive the official `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`, and `openspec-explore` skills under `.codex/skills/`
-- AND contributors use those generated assets as the default Codex propose/apply/archive/explore bridge
+- GIVEN the repository publishes tracked OpenSpec workflow skills
+- WHEN a maintainer inspects the canonical workflow layer
+- THEN the shared propose, apply, archive, and explore skills MUST live under
+  `skills/openspec-*/`
+- AND those skills MUST operate through official `openspec` CLI status, instruction,
+  validation, and archive surfaces
+- AND they MUST NOT require `.codex/`, `.claude/`, or another vendor-specific root as
+  repository truth
 
-#### Scenario: Repository guidance extends official skill behavior
+#### Scenario: Repository guidance extends the shared workflow contract
 
-- GIVEN repository documentation describes Codex OpenSpec workflows
-- WHEN it references propose, apply, archive, or explore behavior
-- THEN it MUST anchor that guidance on the generated official local bridge plus the CLI artifact graph
-- AND any tracked repository guidance under `skills/` is described as an extension rather than a replacement
+- GIVEN the repository documents di-effect-specific OpenSpec conventions
+- WHEN it references change propose, apply, archive, or explore behavior
+- THEN it MUST anchor that guidance on the shared tracked skills plus the official CLI
+- AND repository-specific guidance under `skills/di-effect-openspec-workflow/` remains an
+  extension layer rather than the only workflow source
+
+### Requirement: Provider-Neutral Agent Defaults
+
+Default runtime identifiers and artifact roots for agentic automation MUST remain neutral
+with respect to the hosting backend.
+
+#### Scenario: Agent identity fallback is generic
+
+- GIVEN `run_agentic_workflow.py` runs without `AGENT_ID`
+- WHEN it resolves the fallback identifier
+- THEN it MUST use a backend-neutral default such as `agent-local`
+- AND the emitted assumption or evidence MUST not encode a specific provider name
+
+#### Scenario: Handoff artifact root is generic
+
+- GIVEN handoff recovery tooling resolves its default report root
+- WHEN no override is supplied
+- THEN it MUST write beneath `var/reports/agent_session_handoffs`
+- AND governed checks and policy flags MUST use the same neutral default root
+

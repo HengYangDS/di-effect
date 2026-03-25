@@ -20,14 +20,14 @@ def _valid_payload() -> dict:
         'generated_at_utc': '2026-03-21T00:00:00Z',
         'batch': {
             'id': '2026-03-07',
-            'handoff_root': 'var/reports/codex_session_handoffs',
-            'path': 'var/reports/codex_session_handoffs/2026-03-07',
+            'handoff_root': 'var/reports/agent_session_handoffs',
+            'path': 'var/reports/agent_session_handoffs/2026-03-07',
         },
         'required_files': [
             {'path': 'x', 'exists': True, 'size_bytes': 1, 'sha256': 'abc'},
         ],
         'manifest': {
-            'path': 'var/reports/codex_session_handoffs/2026-03-07/manifest.json',
+            'path': 'var/reports/agent_session_handoffs/2026-03-07/manifest.json',
             'session_count': 4,
             'status_counts': {'no_failure_seen_in_logs': 2},
             'tier_counts': {'A': 2, 'B': 1, 'C': 1, 'unknown': 0},
@@ -35,23 +35,23 @@ def _valid_payload() -> dict:
             'all_entries_resolve': True,
         },
         'sessions': {
-            'directory': 'var/reports/codex_session_handoffs/2026-03-07/sessions',
+            'directory': 'var/reports/agent_session_handoffs/2026-03-07/sessions',
             'file_count': 4,
             'matches_manifest_count': True,
         },
         'documents': {
             'context_synthesis': {
-                'path': 'var/reports/codex_session_handoffs/2026-03-07/CONTEXT_SYNTHESIS.md',
+                'path': 'var/reports/agent_session_handoffs/2026-03-07/CONTEXT_SYNTHESIS.md',
                 'required_sections': {},
                 'all_sections_present': True,
             },
             'session_intent_abstraction': {
-                'path': 'var/reports/codex_session_handoffs/2026-03-07/SESSION_INTENT_ABSTRACTION.md',
+                'path': 'var/reports/agent_session_handoffs/2026-03-07/SESSION_INTENT_ABSTRACTION.md',
                 'has_table_header': True,
                 'tier_counts': {'A': 2, 'B': 1, 'C': 1},
             },
             'session_intent_matrix': {
-                'path': 'var/reports/codex_session_handoffs/2026-03-07/SESSION_INTENT_MATRIX.md',
+                'path': 'var/reports/agent_session_handoffs/2026-03-07/SESSION_INTENT_MATRIX.md',
                 'has_table_header': True,
                 'tier_counts': {'A': 2, 'B': 1, 'C': 1},
             },
@@ -72,7 +72,7 @@ def _valid_payload() -> dict:
 
 
 def test_collect_issues_accepts_valid_payload(tmp_path: Path):
-    handoff_root = tmp_path / 'var' / 'reports' / 'codex_session_handoffs'
+    handoff_root = tmp_path / 'var' / 'reports' / 'agent_session_handoffs'
     (handoff_root / '2026-03-06').mkdir(parents=True, exist_ok=True)
     (handoff_root / '2026-03-07').mkdir(parents=True, exist_ok=True)
     payload = _valid_payload()
@@ -81,7 +81,7 @@ def test_collect_issues_accepts_valid_payload(tmp_path: Path):
 
 
 def test_collect_issues_reports_integrity_and_latest_batch_violations(tmp_path: Path):
-    handoff_root = tmp_path / 'var' / 'reports' / 'codex_session_handoffs'
+    handoff_root = tmp_path / 'var' / 'reports' / 'agent_session_handoffs'
     (handoff_root / '2026-03-06').mkdir(parents=True, exist_ok=True)
     (handoff_root / '2026-03-07').mkdir(parents=True, exist_ok=True)
     payload = _valid_payload()

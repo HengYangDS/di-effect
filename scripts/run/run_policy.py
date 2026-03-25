@@ -1643,6 +1643,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['markdown', 'ci_templates'],
         ),
         _make_step(
+            'Check agent backend contract',
+            [sys.executable, 'scripts/checks/check_agent_backend_contract.py'],
+            requires=['markdown'],
+        ),
+        _make_step(
             'Check MCP render contract',
             [sys.executable, 'scripts/checks/check_mcp_render_contract.py'],
             requires=['mcp', 'config'],

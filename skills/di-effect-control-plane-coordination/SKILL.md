@@ -37,11 +37,11 @@ while preserving single-owner claims and auditable history.
 ## Identity Contract
 
 - Treat agent identity as mandatory for claim/release/autopilot flows.
-- Use one canonical id per execution session (example: `codex-batch-executor`).
+- Use one canonical id per execution session (example: `agent-batch-executor`).
 - In shell sessions:
-  - Bash: `export AGENT_ID=codex-batch-executor`
-  - PowerShell: `$env:AGENT_ID = "codex-batch-executor"`
-- In non-persistent runtimes (IDE helpers, wrappers), always pass `--agent codex-batch-executor`.
+  - Bash: `export AGENT_ID=agent-batch-executor`
+  - PowerShell: `$env:AGENT_ID = "agent-batch-executor"`
+- In non-persistent runtimes (IDE helpers, wrappers), always pass `--agent agent-batch-executor`.
 
 ---
 

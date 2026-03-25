@@ -1,6 +1,6 @@
 ---
 name: di-effect-openspec-workflow
-description: Run and maintain OpenSpec changes in di-effect with the official CLI-first workflow, capability taxonomy guardrails, and agent-agnostic repo conventions. Use when work touches openspec/, capability split or merge decisions, change proposal/apply/archive flow, archive normalization, or local Codex/OpenSpec bridge refresh.
+description: Run and maintain OpenSpec changes in di-effect with the official CLI-first workflow, shared agent-agnostic OpenSpec skills, capability taxonomy guardrails, and repo-specific policy. Use when work touches openspec/, capability split or merge decisions, change proposal/apply/archive flow, archive normalization, or repository-specific OpenSpec governance.
 ---
 
 # di-effect OpenSpec Workflow
@@ -22,6 +22,10 @@ preserving repo-local guardrails and agent-agnostic reuse.
    `openspec archive`, `openspec schema which di-effect-spec-driven`,
    `openspec schema validate di-effect-spec-driven`, and `openspec update`
    before inventing custom flows.
+1. Treat the shared tracked OpenSpec action skills as the canonical agent-facing layer.
+1. Use `skills/openspec-propose/`, `skills/openspec-apply-change/`,
+   `skills/openspec-archive-change/`, and `skills/openspec-explore/` as the reusable
+   workflow entry points across agent backends.
 1. Keep live truth and change state in the canonical locations.
 1. Treat `openspec/specs/<capability>/spec.md` as the only live current truth.
 1. Keep active work under `openspec/changes/<slug>/` and archive only via
@@ -29,10 +33,6 @@ preserving repo-local guardrails and agent-agnostic reuse.
 1. For canonical repo closeout, prefer
    `python -m scripts.maintenance.archive_openspec_change <slug> --yes`; it wraps
    official archive and then applies the existing archive cleanup routines.
-1. Separate local bridge state from repo-owned workflow guidance.
-1. Treat `.codex/` as local generated Codex bridge state.
-1. If official Codex OpenSpec skills are missing or stale, regenerate them locally with
-   `openspec init --tools codex`.
 1. Treat `openspec/schemas/di-effect-spec-driven/` as the canonical repo-owned schema layer.
 1. Keep repository-owned reusable workflow guidance under `skills/`.
 1. Use this skill as the cross-agent entry point and extend official bridge behavior
@@ -52,10 +52,10 @@ preserving repo-local guardrails and agent-agnostic reuse.
 
 - If the request is about implementation under `packages/`, `scripts/`, `tests/`, or
   `tools/`, hand off to `$di-effect-feature-delivery` after the OpenSpec context is in place.
-- If Codex bridge assets are stale, regenerate `.codex/` locally instead of editing generated
-  files into the repository.
-- If the generated archive bridge still describes manual folder moves, treat it as stale and use
-  the official CLI archive command or the repo closeout wrapper instead.
+- If a host-specific adapter exists, treat it as a local consumer of the tracked shared skills
+  rather than repository truth.
+- If any wrapper still describes manual folder moves, treat it as stale and use the official CLI
+  archive command or the repo closeout wrapper instead.
 - If archive layout drifts, use the existing normalizer and artifact-path checks instead of
   hand-editing archive folders.
 - If capability boundaries feel too coarse, update the boundary map first and only promote a new

@@ -21,6 +21,7 @@ __all__ = [
     'HANDOFF_RECOVERY_CONTRACT_JSON',
     'MAINTENANCE_ARTIFACTS_ROOT',
     'MAINTENANCE_STYLE_OPPORTUNITIES_JSON',
+    'SESSION_HANDOFF_REPORTS_ROOT',
 ]
 
 # ============================================================================
@@ -29,6 +30,7 @@ __all__ = [
 
 HANDOFFS_ARTIFACTS_ROOT = 'var/artifacts/handoffs'
 HANDOFF_RECOVERY_CONTRACT_JSON = HANDOFFS_ARTIFACTS_ROOT + '/recovery_contract.json'
+SESSION_HANDOFF_REPORTS_ROOT = 'var/reports/agent_session_handoffs'
 
 AGENTIC_ARTIFACTS_ROOT = 'var/artifacts/agentic'
 AGENTIC_VISUALIZER_DIR = AGENTIC_ARTIFACTS_ROOT + '/visualizer'

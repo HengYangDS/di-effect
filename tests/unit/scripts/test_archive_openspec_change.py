@@ -23,6 +23,7 @@ def _capture_lines(monkeypatch):
 def test_run_calls_official_archive_then_cleanup(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_openspec_command', lambda: ['openspec'])
     monkeypatch.setattr(
         module,
         'run_command',
@@ -57,6 +58,7 @@ def test_run_calls_official_archive_then_cleanup(monkeypatch, tmp_path):
 def test_run_returns_archive_failure_without_cleanup(monkeypatch, tmp_path):
     cleanup_called = {'value': False}
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_openspec_command', lambda: ['openspec'])
     monkeypatch.setattr(
         module,
         'run_command',
@@ -79,6 +81,7 @@ def test_run_returns_archive_failure_without_cleanup(monkeypatch, tmp_path):
 
 def test_run_reports_canonical_layout_when_cleanup_is_noop(monkeypatch, tmp_path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_openspec_command', lambda: ['openspec'])
     monkeypatch.setattr(
         module,
         'run_command',
@@ -100,3 +103,39 @@ def test_run_rejects_blank_change(monkeypatch):
 
     assert exit_code == 1
     assert lines == ['Change name is required.']
+
+
+def test_resolve_openspec_command_prefers_windows_cmd_wrapper(monkeypatch):
+    def _fake_which(name):
+        return {'openspec.cmd': r'C:\tools\openspec.cmd'}.get(name)
+
+    monkeypatch.setattr(
+        module.shutil,
+        'which',
+        _fake_which,
+    )
+
+    assert module._resolve_openspec_command() == [r'C:\tools\openspec.cmd']  # noqa: SLF001
+
+
+def test_resolve_openspec_command_falls_back_to_powershell_script(monkeypatch):
+    def _fake_which(name):
+        return {
+            'openspec.ps1': r'C:\tools\openspec.ps1',
+            'powershell.exe': r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe',
+        }.get(name)
+
+    monkeypatch.setattr(
+        module.shutil,
+        'which',
+        _fake_which,
+    )
+
+    assert module._resolve_openspec_command() == [  # noqa: SLF001
+        r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe',
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        r'C:\tools\openspec.ps1',
+    ]

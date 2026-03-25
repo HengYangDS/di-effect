@@ -304,7 +304,7 @@ def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_mark
 def test_build_change_flags_detects_handoff_contract_scope():
     flags = run_policy._build_change_flags(  # noqa: SLF001
         [
-            'var/reports/codex_session_handoffs/2026-03-07/INDEX.md',
+            'var/reports/agent_session_handoffs/2026-03-07/index.md',
         ]
     )
     assert flags['handoff'] is True
@@ -439,6 +439,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'markdown',
         'ci_templates',
     ]
+    assert by_label['Check agent backend contract']['requires'] == ['markdown']
     assert by_label['Check OpenSpec archive layout']['requires'] == []
     assert by_label['Check layered defaults']['requires'] == ['scripts', 'config']
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
@@ -984,6 +985,11 @@ def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path
     assert openspec_artifact_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_openspec_artifact_paths.py',
+    ]
+    agent_backend_step = by_label['Check agent backend contract']
+    assert agent_backend_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_agent_backend_contract.py',
     ]
     openspec_archive_step = by_label['Check OpenSpec archive layout']
     assert openspec_archive_step['command'] == [

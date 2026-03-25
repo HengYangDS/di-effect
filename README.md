@@ -149,7 +149,7 @@ See `docs/planning/ecosystem/eco-001-ecosystem-plan.md` for planned extension pa
 - docs/ssot/: Final design SSOT (core, ADRs, guides).
 - tests/: Test suites (unit, integration, e2e, property).
 - scripts/: Repo tooling and automation (see docs/guides/reference/runbook-registry.md).
-- skills/: Local Codex skills/agents (`SKILL.md`-based reusable workflows).
+- skills/: Tracked agent-agnostic skills (`SKILL.md`-based reusable workflows).
 - examples/: Minimal end-to-end examples (notebooks under examples/notebooks/).
 - rules/: Policy guardrails and guidelines.
 - tools/: Tool configs and docker-compose definitions (runtime state in `var/tools/`).

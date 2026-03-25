@@ -59,6 +59,24 @@ def test_export_workflow_context_env_sets_agentic_aliases():
     assert env['DI_EFFECT_AGENTIC_RUNTIME_PROVIDER'] == 'noop'
 
 
+def test_resolve_agent_id_uses_backend_neutral_fallback():
+    emitted = []
+
+    class _DummyEvidence:
+        evidence_dir = None
+
+        def emit(self, line: str) -> None:
+            emitted.append(line)
+
+    agent_id = run_agentic_workflow._resolve_agent_id(  # noqa: SLF001
+        SimpleNamespace(agent_id=None),
+        _DummyEvidence(),
+    )
+
+    assert agent_id == 'agent-local'
+    assert emitted == ['AGENT_ID not set; using agent-local.']
+
+
 def test_build_steps_includes_mcp_gates_when_enforced():
     args = SimpleNamespace(
         autopilot_interval=5,

@@ -697,17 +697,17 @@ def _resolve_agent_id(args: SimpleNamespace, evidence: EvidenceSession) -> str:
     candidate = (args.agent_id or os.environ.get('AGENT_ID') or '').strip()
     if candidate:
         return candidate
-    fallback = 'codex-local'
+    fallback = 'agent-local'
     if evidence.evidence_dir:
         record_assumption(
             evidence.evidence_dir,
             context='AGENT_ID not provided',
-            decision='use default agent id codex-local',
+            decision='use default agent id agent-local',
             alternatives=['set AGENT_ID env', 'pass --agent-id'],
             reason='autopilot and claim operations require an agent identity',
             revisit=True,
         )
-    evidence.emit('AGENT_ID not set; using codex-local.')
+    evidence.emit('AGENT_ID not set; using agent-local.')
     return fallback
 
 
@@ -756,7 +756,7 @@ def _maybe_bootstrap_task(
         '--risk-budget',
         'medium',
         '--owner',
-        str(env.get('AGENT_ID') or 'codex-local'),
+        str(env.get('AGENT_ID') or 'agent-local'),
         '--type',
         args.bootstrap_type,
         '--priority',

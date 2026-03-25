@@ -41,7 +41,7 @@ links:
   include corresponding OpenSpec artifacts.
 - OpenSpec provides a lightweight, repo-first governance layer aligned with the official
   workflow (`/opsx:propose` → `/opsx:apply` → `/opsx:archive`).
-- The installed CLI and generated Codex assets describe specs in terms of capabilities,
+- The installed CLI and tracked shared OpenSpec skills describe specs in terms of capabilities,
   so repository-local governance must use the same semantic unit.
 
 ---
@@ -60,10 +60,9 @@ links:
   seeded by `.openspec.yaml` and completed with `proposal.md`, `tasks.md`,
   delta specs, and supporting documents before implementation.
 - **Official tool reuse**: The repository reuses `openspec/config.yaml`, `openspec status`,
-  `openspec instructions`, and the Codex bridge generated locally by
-  `openspec init --tools codex` as primary workflow surfaces. Repo-local gates and the tracked
-  `skills/di-effect-openspec-workflow/` package extend those official surfaces rather than
-  replacing them.
+  `openspec instructions`, and tracked shared workflow skills under `skills/openspec-*`
+  as primary workflow surfaces. Repo-local gates and the tracked
+  `skills/di-effect-openspec-workflow/` package extend those surfaces rather than replacing them.
 - **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in
   `docs/adr/current/`. OpenSpec does not duplicate or override them.
 
