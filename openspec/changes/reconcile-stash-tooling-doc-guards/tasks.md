@@ -3,7 +3,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 2/4 completed
+- Progress: 3/4 completed
 - Last Updated: 2026-03-26
 
 ## Change Preparation
@@ -18,6 +18,8 @@
   the landed implementation.
 - [ ] 1.3 Restore remaining stash-held example/doc artifacts that were deleted from the
   current tree but still need reconciliation review.
+- [ ] 1.4 Normalize duplicate case-only Git paths so Windows worktrees expose one
+  canonical lowercase surface.
 
 ## Validation
 
