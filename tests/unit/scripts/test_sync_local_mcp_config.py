@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from scripts.sync import sync_local_mcp_config
 
 # ============================================================================
@@ -87,6 +88,112 @@ def test_sanitize_local_payload_replaces_semantic_memory_and_omits_desktop_comma
     assert 'desktop-commander' not in sanitized['mcpServers']
     assert 'desktop-commander' in payload['mcpServers']
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
+
+
+def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: Path):
+    repo_root = tmp_path.resolve()
+    repo_root_str = repo_root.as_posix()
+    env_path = repo_root / TOOLS_ENV_EXAMPLE_REL_PATH
+    env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_path.write_text(
+        '\n'.join(
+            (
+                'SKILLS_DIR=skills',
+                'MEMORY_DB_PATH=var/tools/mcp/memory/memory.db',
+                'DATABASE_URL=sqlite:///var/tools/mcp/memory/memory.db',
+                'CONTEXT7_API_KEY=__SET_ME__',
+                'GITHUB_PERSONAL_ACCESS_TOKEN=__SET_ME__',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    pythonpath = ';'.join(
+        (
+            repo_root_str,
+            f'{repo_root_str}/packages/di-effect-tooling/src',
+            'C:/external/site-packages',
+        )
+    )
+    payload = {
+        'mcpServers': {
+            'filesystem': {
+                'command': 'npx',
+                'args': ['-y', '@modelcontextprotocol/server-filesystem@2026.1.14', repo_root_str],
+            },
+            'github': {
+                'command': 'npx',
+                'args': ['-y', '@modelcontextprotocol/server-github@2025.4.8'],
+                'env': {'GITHUB_PERSONAL_ACCESS_TOKEN': 'ghp_secret'},
+            },
+            'context7': {
+                'command': 'npx',
+                'args': ['-y', '@upstash/context7-mcp@2.1.2'],
+                'env': {'CONTEXT7_API_KEY': 'ctx-secret'},
+            },
+            'memory-local': {
+                'command': 'npx',
+                'args': ['-y', '@j0hanz/memory-mcp@1.7.0'],
+                'env': {
+                    'MEMORY_DB_PATH': f'{repo_root_str}/var/tools/mcp/memory/memory.db',
+                    'DATABASE_URL': f'sqlite:///{repo_root_str}/var/tools/mcp/memory/memory.db',
+                },
+            },
+            'local-skills': {
+                'command': 'npx',
+                'args': ['-y', 'local-skills-mcp@0.4.4'],
+                'env': {'SKILLS_DIR': f'{repo_root_str}/skills'},
+            },
+            'docs-mcp-server': {
+                'command': 'npx',
+                'args': [
+                    '-y',
+                    '@arabold/docs-mcp-server@2.0.4',
+                    'mcp',
+                    '--protocol',
+                    'stdio',
+                    '--read-only',
+                    '--store-path',
+                    f'{repo_root_str}/var/tools/mcp/docs',
+                ],
+            },
+            'di-effect-ssot': {
+                'command': f'{repo_root_str}/var/venvs/mcp/Scripts/python.exe',
+                'args': [
+                    '-u',
+                    '-m',
+                    'di_effect_tooling.mcp.servers.ssot',
+                    '--root',
+                    repo_root_str,
+                ],
+                'env': {'PYTHONPATH': pythonpath},
+            },
+        }
+    }
+
+    sanitized = sync_local_mcp_config._sanitize_local_payload(  # noqa: SLF001
+        payload,
+        root=repo_root,
+    )
+
+    assert sanitized['mcpServers']['filesystem']['args'][-1] == '.'
+    assert sanitized['mcpServers']['github']['env']['GITHUB_PERSONAL_ACCESS_TOKEN'] == '__SET_ME__'
+    assert sanitized['mcpServers']['context7']['env']['CONTEXT7_API_KEY'] == '__SET_ME__'
+    assert sanitized['mcpServers']['memory-local']['env']['MEMORY_DB_PATH'] == (
+        'var/tools/mcp/memory/memory.db'
+    )
+    assert sanitized['mcpServers']['memory-local']['env']['DATABASE_URL'] == (
+        'sqlite:///var/tools/mcp/memory/memory.db'
+    )
+    assert sanitized['mcpServers']['local-skills']['env']['SKILLS_DIR'] == 'skills'
+    assert sanitized['mcpServers']['docs-mcp-server']['args'][-1] == 'var/tools/mcp/docs'
+    assert (
+        sanitized['mcpServers']['di-effect-ssot']['command'] == 'var/venvs/mcp/Scripts/python.exe'
+    )
+    assert sanitized['mcpServers']['di-effect-ssot']['args'][-1] == '.'
+    assert sanitized['mcpServers']['di-effect-ssot']['env']['PYTHONPATH'] == (
+        '.;packages/di-effect-tooling/src;C:/external/site-packages'
+    )
 
 
 def test_run_check_passes_when_repo_local_mcp_config_matches(tmp_path: Path, monkeypatch):

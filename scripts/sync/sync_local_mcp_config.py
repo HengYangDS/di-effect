@@ -6,11 +6,13 @@
 # ============================================================================
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import Optional
 
+import di_effect_tooling.mcp.cli as mcp_cli
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -20,9 +22,12 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.mcp import cli as mcp_cli
-from di_effect_tooling.mcp.runtime.config import sanitize_local_client_mcp_payload
+from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
+from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_REPO_PATH_ENV_KEYS
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -34,6 +39,10 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_TARGET = Path('.ai/mcp/mcp.json')
 DEFAULT_PROFILE = 'agentic-memory'
+SQLITE_URL_PREFIX = 'sqlite:///'
+TRACKED_REPO_LOCAL_ENV_KEYS = frozenset(
+    (*MCP_TEMPLATE_DIRECT_ENV_KEYS, *MCP_TEMPLATE_REPO_PATH_ENV_KEYS)
+)
 
 # ============================================================================
 # CLI
@@ -125,7 +134,7 @@ def _run(args: SimpleNamespace) -> int:
         skip_shared=bool(args.skip_shared),
         profile=str(args.profile),
     )
-    payload = _sanitize_local_payload(rendered_payload)
+    payload = _sanitize_local_payload(rendered_payload, root=root)
     rendered = _serialize_payload(payload)
     current = read_text_optional(target_path, encoding='utf-8-sig', default='')
     if current == rendered:
@@ -148,12 +157,207 @@ def _resolve_target_path(root: Path, raw_target: str) -> Path:
     return (root / target).resolve()
 
 
-def _sanitize_local_payload(payload: Dict[str, object]) -> Dict[str, object]:
-    """Apply repo-local safety overrides for MCP servers with known local issues."""
-    sanitized = sanitize_local_client_mcp_payload(payload)
+def _sanitize_local_payload(
+    payload: Dict[str, object],
+    *,
+    root: Optional[Path] = None,
+) -> Dict[str, object]:
+    """Apply repo-local safety overrides for the tracked MCP config payload.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP payload.
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: Sanitized payload safe to commit as repo-local config.
+    """
+    sanitized = sanitize_mcp_payload_for_target(payload, target='repo-local-ai')
     if sanitized is None:
+        sanitized = payload
+    root_path = (root or repo_root()).resolve()
+    sample_values = _build_repo_local_sample_values(root_path)
+    return _normalize_tracked_repo_local_payload(
+        sanitized,
+        root=root_path,
+        sample_values=sample_values,
+    )
+
+
+def _build_repo_local_sample_values(root: Path) -> Dict[str, str]:
+    """Build safe sample values for tracked repo-local MCP env fields.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, str]: Safe replacement values derived from tracked template contracts.
+    """
+    values = dict(MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES)
+    try:
+        env_values = load_repo_example_template_env_values(root)
+    except Exception:  # noqa: BLE001 - safe fallback to tracked sample values only
+        return values
+    for key, value in env_values.items():
+        values[key] = _normalize_repo_local_example_value(value, root=root)
+    return values
+
+
+def _normalize_tracked_repo_local_payload(
+    payload: Dict[str, object],
+    *,
+    root: Path,
+    sample_values: Dict[str, str],
+) -> Dict[str, object]:
+    """Normalize tracked repo-local MCP payload paths and env values.
+
+    Args:
+        payload (Dict[str, object]): Payload to normalize in place.
+        root (Path): Repository root.
+        sample_values (Dict[str, str]): Safe replacement values for tracked env keys.
+
+    Returns:
+        Dict[str, object]: Normalized payload.
+    """
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
         return payload
-    return sanitized
+    for server in servers.values():
+        if not isinstance(server, dict):
+            continue
+        _normalize_repo_local_server_payload(server, root=root, sample_values=sample_values)
+    return payload
+
+
+def _normalize_repo_local_server_payload(
+    server: Dict[str, object],
+    *,
+    root: Path,
+    sample_values: Dict[str, str],
+) -> None:
+    """Normalize one tracked repo-local MCP server payload in place.
+
+    Args:
+        server (Dict[str, object]): Server payload to normalize.
+        root (Path): Repository root.
+        sample_values (Dict[str, str]): Safe replacement values for tracked env keys.
+    """
+    command = server.get('command')
+    if isinstance(command, str):
+        server['command'] = _normalize_repo_local_path_token(command, root=root)
+
+    args = server.get('args')
+    if isinstance(args, list):
+        server['args'] = [
+            _normalize_repo_local_path_token(arg, root=root) if isinstance(arg, str) else arg
+            for arg in args
+        ]
+
+    env = server.get('env')
+    if not isinstance(env, dict):
+        return
+    for key, raw in tuple(env.items()):
+        if not isinstance(raw, str):
+            continue
+        if key == 'PYTHONPATH':
+            env[key] = _normalize_repo_local_pythonpath(raw, root=root)
+            continue
+        if key in TRACKED_REPO_LOCAL_ENV_KEYS:
+            env[key] = sample_values.get(key, raw)
+            continue
+        env[key] = _normalize_repo_local_path_token(raw, root=root)
+
+
+def _normalize_repo_local_pythonpath(value: str, *, root: Path) -> str:
+    """Rewrite repo-root absolute PYTHONPATH entries into portable relative entries.
+
+    Args:
+        value (str): Raw PYTHONPATH value.
+        root (Path): Repository root.
+
+    Returns:
+        str: Normalized PYTHONPATH value.
+    """
+    parts = [part for part in value.split(os.pathsep) if part]
+    if not parts:
+        return value
+    normalized_parts = [_normalize_repo_local_path_token(part, root=root) for part in parts]
+    return os.pathsep.join(normalized_parts)
+
+
+def _normalize_repo_local_path_token(value: str, *, root: Path) -> str:
+    """Normalize one repo-managed path token to a repo-relative string when safe.
+
+    Args:
+        value (str): Raw string value.
+        root (Path): Repository root.
+
+    Returns:
+        str: Normalized string value.
+    """
+    raw = str(value or '').strip()
+    if not raw:
+        return raw
+    if raw.startswith(SQLITE_URL_PREFIX):
+        return SQLITE_URL_PREFIX + _normalize_repo_local_path_token(
+            raw[len(SQLITE_URL_PREFIX) :],
+            root=root,
+        )
+    relative = _repo_relative_from_absolute(raw, root=root)
+    if relative is None:
+        return raw.replace('\\', '/')
+    return _render_repo_relative_path(relative)
+
+
+def _normalize_repo_local_example_value(value: str, *, root: Path) -> str:
+    """Normalize one safe example value for tracked repo-local rendering.
+
+    Args:
+        value (str): Example value from tracked env sources.
+        root (Path): Repository root.
+
+    Returns:
+        str: Normalized example value.
+    """
+    return _normalize_repo_local_path_token(str(value), root=root)
+
+
+def _repo_relative_from_absolute(value: str, *, root: Path) -> Optional[str]:
+    """Return repo-relative suffix when one absolute path lives under the repo root.
+
+    Args:
+        value (str): Candidate path string.
+        root (Path): Repository root.
+
+    Returns:
+        Optional[str]: Relative suffix, or None when the value is not under the repo root.
+    """
+    normalized = str(value or '').strip().replace('\\', '/')
+    root_text = str(root.resolve()).replace('\\', '/').rstrip('/')
+    if not normalized or not root_text:
+        return None
+    normalized_key = normalized.lower()
+    root_key = root_text.lower()
+    if normalized_key == root_key:
+        return ''
+    prefix = root_text + '/'
+    if normalized_key.startswith(prefix.lower()):
+        return normalized[len(prefix) :]
+    return None
+
+
+def _render_repo_relative_path(relative: str) -> str:
+    """Render one repo-relative path token for tracked repo-local MCP payloads.
+
+    Args:
+        relative (str): Repo-relative suffix.
+
+    Returns:
+        str: Portable relative path token.
+    """
+    normalized = str(relative or '').strip().replace('\\', '/')
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized if normalized else '.'
 
 
 def _render_local_payload(
