@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 9/10 completed
-- Last Updated: 2026-03-27
+- State: archived
+- Progress: 10/10 completed
+- Last Updated: 2026-03-26
+
+---
+
+## Completed Work
 
 ---
 
@@ -34,5 +38,5 @@
 
 - [x] 2.1 Run targeted tests and lint checks for the repo-local MCP sync helper.
 - [x] 2.2 Re-run full policy after regenerating `.ai/mcp/mcp.json`.
-- [ ] 2.3 Archive the change once the implementation commit is merged and the live
+- [x] 2.3 Archive the change once the implementation commit is merged and the live
   baseline is accepted.
