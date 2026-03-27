@@ -1,0 +1,223 @@
+"""Tests for di_effect_tooling.repo.openspec_change_audit."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import di_effect_tooling.repo.openspec_change_audit as module
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
+def _change_folder(tmp_path: Path, name: str = 'my-change') -> Path:
+    folder = tmp_path / 'openspec' / 'changes' / name
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def _write_live_spec(tmp_path: Path, capability: str = 'quality') -> None:
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'spec.md',
+        '# Live Spec\n',
+    )
+
+
+def _write_delta_spec(folder: Path, capability: str = 'quality') -> None:
+    _write(
+        folder / 'specs' / capability / 'spec.md',
+        '# Delta\n\n## ADDED Requirements\n\n'
+        '### Requirement: Demo\nThe system MUST change behavior.\n\n'
+        '#### Scenario: Demo\n- GIVEN x\n- WHEN y\n- THEN z\n',
+    )
+
+
+def _write_proposal(
+    path: Path,
+    *,
+    new=(),
+    modified=('quality',),
+    new_metadata='primary invariant=demo top-level concern; reason=demo routing',
+    modified_metadata='primary invariant=demo proof behavior; change=demo requirement update',
+) -> None:
+    lines = [
+        '# Proposal: Demo Change',
+        '',
+        '## Why',
+        '',
+        'Need a governed change.',
+        '',
+        '## What Changes',
+        '',
+        '- Update OpenSpec surfaces.',
+        '',
+        '## Capabilities',
+        '',
+        '### New Capabilities',
+    ]
+    if new:
+        for capability in new:
+            lines.append(f'- `{capability}`: {new_metadata}')
+    else:
+        lines.append('None.')
+    lines.extend(['', '### Modified Capabilities'])
+    if modified:
+        for capability in modified:
+            lines.append(f'- `{capability}`: {modified_metadata}')
+    else:
+        lines.append('None.')
+    lines.extend(['', '## Impact', '', '- Docs and checks.'])
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def _write_active_tasks(
+    path: Path,
+    *,
+    checked: int = 1,
+    total: int = 2,
+    state: str = 'ready-for-implementation',
+    progress_done=None,
+    progress_total=None,
+) -> None:
+    lines = [
+        '# Tasks: Demo Change',
+        '',
+        '## Status',
+        '',
+        f'- State: {state}',
+        (
+            f'- Progress: {checked if progress_done is None else progress_done}/'
+            f'{total if progress_total is None else progress_total} completed'
+        ),
+        '- Last Updated: 2026-03-24',
+        '',
+        '## 1. Work',
+        '',
+    ]
+    for index in range(total):
+        mark = 'x' if index < checked else ' '
+        lines.append(f'- [{mark}] 1.{index + 1} Item {index + 1}')
+    path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_audit_active_change_folders_returns_all_active_results(tmp_path: Path) -> None:
+    _change_folder(tmp_path, 'change-a')
+    _change_folder(tmp_path, 'change-b')
+    (tmp_path / 'openspec' / 'changes' / 'archive' / 'old-change').mkdir(parents=True)
+
+    audits = module.audit_active_change_folders(tmp_path)
+
+    assert [audit.folder.name for audit in audits] == ['change-a', 'change-b']
+
+
+def test_audit_required_change_scaffold_reports_missing_artifacts(tmp_path: Path) -> None:
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(folder / 'tasks.md', '# Tasks\n')
+
+    issues = module.audit_required_change_scaffold(folder)
+
+    assert any('missing required proposal.md' in issue for issue in issues)
+    assert any('missing required spec delta' in issue for issue in issues)
+
+
+def test_audit_required_change_scaffold_passes_complete_minimum(tmp_path: Path) -> None:
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md')
+    _write(folder / 'tasks.md', '# Tasks\n')
+    _write_delta_spec(folder, 'quality')
+
+    issues = module.audit_required_change_scaffold(folder)
+
+    assert issues == ()
+
+
+def test_audit_openspec_change_folder_passes_complete_change(tmp_path: Path) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md')
+    _write_active_tasks(folder / 'tasks.md')
+    _write(folder / 'design.md', '# Design\n')
+    _write_delta_spec(folder, 'quality')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert audit.errors == ()
+    assert audit.warnings == ()
+
+
+def test_audit_openspec_change_folder_reports_required_and_proposal_mismatches(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', modified=('governance',))
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any(
+        'proposal marks unknown capability `governance` as modified' in error
+        for error in audit.errors
+    )
+    assert any(
+        'delta capability `quality` is not declared in proposal.md' in error
+        for error in audit.errors
+    )
+    assert any(
+        'proposal capability `governance` has no matching delta spec folder' in error
+        for error in audit.errors
+    )
+
+
+def test_audit_openspec_change_folder_requires_design_for_new_capability(
+    tmp_path: Path,
+) -> None:
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', new=('new-capability',), modified=())
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'new-capability')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any(
+        'design.md is required when introducing new capabilities' in error for error in audit.errors
+    )
+    assert audit.warnings == ()
+
+
+def test_audit_openspec_change_folder_reports_tasks_status_and_advisory_warning(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md')
+    _write_active_tasks(folder / 'tasks.md', checked=2, total=2, state='implemented')
+    _write_delta_spec(folder, 'quality')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any('archive the change with' in error for error in audit.errors)
+    assert len(audit.warnings) == 1
+    assert audit.warnings[0].endswith(
+        'my-change: no design.md (advisory - required for cross-boundary changes)'
+    )

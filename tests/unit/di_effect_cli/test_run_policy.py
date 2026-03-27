@@ -269,9 +269,8 @@ def test_policy_steps_section_governance_full_stage(monkeypatch, tmp_path):
         mermaid_config=None,
     )
     target = next(step for step in steps if step.get('label') == 'Check section governance')
-    assert '--trend-baseline' in target['command']
-    assert 'resources/locks/section-governance.baseline.json' in target['command']
-    assert '--fail-on-regression' in target['command']
+    assert '--trend-baseline' not in target['command']
+    assert '--fail-on-regression' not in target['command']
 
 
 def test_policy_steps_include_ty_gate_when_supported(tmp_path):

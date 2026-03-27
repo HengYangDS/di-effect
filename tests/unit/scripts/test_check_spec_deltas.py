@@ -123,7 +123,7 @@ def test_validate_change_folder_rejects_noncanonical_root_spec_file(tmp_path):
 
     assert len(issues) == 1
     assert issues[0].endswith(
-        'openspec/changes/demo: missing required spec delta under specs/<capability>/spec.md.'
+        'openspec/changes/demo: missing required spec delta under specs/<capability>/spec.md'
     )
 
 

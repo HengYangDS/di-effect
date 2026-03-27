@@ -64,7 +64,7 @@ ATLAS_OPTION = typer.Option(
     help='Section-governance atlas JSON path.',
 )
 BASELINE_OPTION = typer.Option(
-    Path(SECTION_GOVERNANCE_BASELINE_PATH),
+    Path(SECTION_GOVERNANCE_BASELINE_PATH) if SECTION_GOVERNANCE_BASELINE_PATH else None,
     '--baseline-path',
     help='Section-governance regression baseline path.',
 )
@@ -134,7 +134,7 @@ HEAD_OPTION = typer.Option(
 def run(
     ctx: typer.Context,
     atlas_path: Path = ATLAS_OPTION,
-    baseline_path: Path = BASELINE_OPTION,
+    baseline_path: Optional[Path] = BASELINE_OPTION,
     section_config: Path = CONFIG_OPTION_PATH,
     output: Path = OUTPUT_JSON_OPTION,
     output_md: Path = OUTPUT_MD_OPTION,
@@ -193,7 +193,7 @@ def _run_section_governance(
     *,
     root: Path,
     atlas_path: Path,
-    baseline_path: Path,
+    baseline_path: Optional[Path],
     section_config: Path,
     changed_only: bool,
     base: Optional[str],
@@ -210,9 +210,9 @@ def _run_section_governance(
         section_config.as_posix(),
         '--atlas-out',
         atlas_path.as_posix(),
-        '--trend-baseline',
-        baseline_path.as_posix(),
     ]
+    if baseline_path is not None:
+        command.extend(['--trend-baseline', baseline_path.as_posix()])
     if changed_only:
         command.append('--changed-only')
         if base:
@@ -536,7 +536,7 @@ def _run(args: SimpleNamespace) -> int:
     """Execute weekly report generation."""
     root = repo_root()
     atlas_path = _abs_path(root, args.atlas_path)
-    baseline_path = _abs_path(root, args.baseline_path)
+    baseline_path = _abs_path(root, args.baseline_path) if args.baseline_path is not None else None
     section_config = _abs_path(root, args.section_config)
     output_json = _abs_path(root, args.output)
     output_md = _abs_path(root, args.output_md)

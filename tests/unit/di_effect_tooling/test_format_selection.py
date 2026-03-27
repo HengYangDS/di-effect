@@ -42,7 +42,8 @@ def test_is_extension_allowed_prefixes():
 def test_is_json_allowed_file_and_prefix():
     assert format_selection.is_json_allowed('resources/locks/release.lock.json') is True
     assert (
-        format_selection.is_json_allowed('resources/locks/section-governance.baseline.json') is True
+        format_selection.is_json_allowed('resources/locks/section-governance.baseline.json')
+        is False
     )
     assert format_selection.is_json_allowed('resources/schema/example.json') is True
     assert (

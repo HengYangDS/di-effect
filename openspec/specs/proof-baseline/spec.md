@@ -97,6 +97,16 @@ once the tracked baseline payload reaches zero live entries.
 - THEN empty tracked pydoclint baseline artifacts MUST be removed
 - AND the official runbook surface MUST stop advertising refresh flows for that retired baseline
 
+#### Scenario: tracked section-governance trend baseline reaches zero regressions
+
+- GIVEN the tracked section-governance trend baseline summary contains zero violating files and
+  zero violations
+- WHEN proof-baseline and governance-reporting surfaces are refreshed
+- THEN the tracked `resources/locks/section-governance.baseline.json` file MUST be removed
+- AND default policy/reporting flows MUST stop passing that baseline path just to preserve a zero
+  shell
+- AND explicit custom baseline paths MUST remain supported for manual regression comparison
+
 ### Requirement: Empty Exception Shells Retire Instead Of Persisting As Waiver Placeholders
 
 The repository MUST retire tracked exception registries and exemption shell files once they no

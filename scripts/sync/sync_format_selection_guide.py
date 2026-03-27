@@ -58,10 +58,6 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'Tracked format compliance baseline.',
     ),
     'resources/locks/release.lock.json': ('Lock', 'Deterministic machine output.'),
-    'resources/locks/section-governance.baseline.json': (
-        'Baseline',
-        'Tracked section-governance trend baseline.',
-    ),
     'resources/packs/examples/manifest.json': ('Dual-format', 'JSON export of TOML manifest.'),
     'resources/registry/resources.json': ('Registry', 'Generated resource registry.'),
     'rules/lint/module_layout.schema.json': ('Tool artifacts', 'Lint schema.'),

@@ -1324,7 +1324,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         section_governance_command.append('--warn-only')
     elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_CHANGED:
         _append_changed_scope(section_governance_command, base=base, head=head)
-    elif section_governance_stage == _SECTION_GOVERNANCE_STAGE_FULL:
+    elif (
+        section_governance_stage == _SECTION_GOVERNANCE_STAGE_FULL
+        and _SECTION_GOVERNANCE_TREND_BASELINE
+    ):
         section_governance_command.extend(
             [
                 '--trend-baseline',

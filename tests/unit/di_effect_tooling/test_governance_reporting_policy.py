@@ -17,6 +17,7 @@ def test_defaults_are_loaded():
     assert governance_reporting_policy.SECTION_GOVERNANCE_CONFIG_PATH.endswith(
         'section_governance.toml'
     )
+    assert governance_reporting_policy.SECTION_GOVERNANCE_BASELINE_PATH is None
     assert governance_reporting_policy.SECTION_GOVERNANCE_HOTSPOT_LIMIT >= 1
     assert (
         governance_reporting_policy.GOVERNANCE_QUALITY_INVENTORY_JSON_PATH

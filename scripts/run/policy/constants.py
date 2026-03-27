@@ -5,6 +5,9 @@
 # ============================================================================
 
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES as DEFAULT_TEXT_SUFFIXES
+from di_effect_tooling.repo.section_governance_policy import (
+    SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH,
+)
 from di_effect_tooling.workflow.policy_runtime import DEFAULT_FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
@@ -186,7 +189,7 @@ SECTION_GOVERNANCE_STAGES = {
     SECTION_GOVERNANCE_STAGE_CHANGED,
     SECTION_GOVERNANCE_STAGE_FULL,
 }
-SECTION_GOVERNANCE_TREND_BASELINE = 'resources/locks/section-governance.baseline.json'
+SECTION_GOVERNANCE_TREND_BASELINE = SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH
 
 POLICY_MODES = {
     POLICY_MODE_FAST,

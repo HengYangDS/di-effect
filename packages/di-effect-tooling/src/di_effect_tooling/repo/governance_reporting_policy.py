@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Optional
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
@@ -86,6 +87,13 @@ def _as_rel_path(raw: object) -> str:
     return normalize_rel_path(raw)
 
 
+def _as_optional_rel_path(raw: object) -> Optional[str]:
+    if not isinstance(raw, str):
+        return None
+    token = normalize_rel_path(raw)
+    return token or None
+
+
 def _as_positive_int(raw: object) -> int:
     if isinstance(raw, int):
         value = raw
@@ -139,7 +147,7 @@ def _apply_payload(payload: dict) -> None:
 
     section_governance = payload['section_governance']
     SECTION_GOVERNANCE_CONFIG_PATH = _as_rel_path(section_governance['config_path'])
-    SECTION_GOVERNANCE_BASELINE_PATH = _as_rel_path(section_governance['baseline_path'])
+    SECTION_GOVERNANCE_BASELINE_PATH = _as_optional_rel_path(section_governance['baseline_path'])
     SECTION_GOVERNANCE_ATLAS_PATH = _as_rel_path(section_governance['atlas_path'])
     SECTION_GOVERNANCE_HISTORY_PATH = _as_rel_path(section_governance['history_path'])
     SECTION_GOVERNANCE_WEEKLY_JSON_PATH = _as_rel_path(section_governance['weekly_json_path'])

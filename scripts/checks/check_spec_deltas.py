@@ -11,8 +11,7 @@ from typing import Optional
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
-from di_effect_tooling.repo.openspec_change_contract import read_openspec_change_contract
+from di_effect_tooling.repo.openspec_change_audit import audit_required_change_scaffold
 from di_effect_tooling.repo.openspec_change_surface import classify_changed_surface
 from di_effect_tooling.repo.openspec_spec_validation import OPEN_SPEC_PREFIXES
 from di_effect_tooling.repo.openspec_spec_validation import is_archive_openspec_path
@@ -21,7 +20,6 @@ from di_effect_tooling.repo.openspec_spec_validation import is_live_capability_s
 from di_effect_tooling.repo.openspec_spec_validation import layout_issue_for_openspec_markdown
 from di_effect_tooling.repo.openspec_spec_validation import validate_delta_spec
 from di_effect_tooling.repo.openspec_spec_validation import validate_live_capability_spec
-from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
 from di_effect_tooling.repo.spec_deltas_policy import IGNORED_PREFIXES
@@ -48,16 +46,8 @@ _validate_domain_spec = _validate_capability_spec
 
 
 def _validate_change_folder(folder: Path) -> List[str]:
-    """Validate a change folder has the required artifacts."""
-    contract = read_openspec_change_contract(folder)
-    issues: List[str] = []
-    rel = normalize_slash_path(str(folder))
-    for artifact in REQUIRED_ACTIVE_CHANGE_ARTIFACTS:
-        if artifact in contract.missing_required_artifacts:
-            issues.append(f'{rel}: missing required {artifact} artifact.')
-    if not contract.has_delta_specs:
-        issues.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md.')
-    return issues
+    """Backward-compatible wrapper for shared required change scaffold audit."""
+    return list(audit_required_change_scaffold(folder))
 
 
 def _validate_delta_spec(path: str, text: str) -> List[str]:

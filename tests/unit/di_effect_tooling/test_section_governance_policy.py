@@ -19,6 +19,7 @@ def test_defaults_are_loaded():
         == '.config/tooling/repo/section_governance.toml'
     )
     assert section_governance_policy.SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH
+    assert section_governance_policy.SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH is None
     assert section_governance_policy.SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE
 
 

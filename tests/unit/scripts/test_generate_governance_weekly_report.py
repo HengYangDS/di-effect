@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 from scripts.maintenance import generate_governance_weekly_report as module
 
 # ============================================================================
@@ -100,3 +102,28 @@ def test_render_markdown_includes_snapshot_table():
     assert '| Tool stacks tracked | 17 |' in markdown
     assert '| Launchable tool stacks | 17 |' in markdown
     assert '| Runtime surface complete | yes |' in markdown
+
+
+def test_run_section_governance_omits_baseline_flag_when_unconfigured(monkeypatch, tmp_path):
+    captured = {}
+
+    def _fake_run_command(command, cwd):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['cwd'] = cwd
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    code = module._run_section_governance(  # noqa: SLF001
+        root=tmp_path,
+        atlas_path=tmp_path / 'atlas.json',
+        baseline_path=None,
+        section_config=tmp_path / 'section_governance.toml',
+        changed_only=False,
+        base=None,
+        head=None,
+    )
+
+    assert code == 0
+    assert captured['cwd'] == tmp_path
+    assert '--trend-baseline' not in captured['command']

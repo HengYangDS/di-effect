@@ -5,12 +5,12 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-27"
 
 [section_governance]
 # Source policy and baseline inputs for section governance analysis.
 config_path = ".config/tooling/repo/section_governance.toml"
-baseline_path = "resources/locks/section-governance.baseline.json"
+baseline_path = ""
 # Generated report artifacts for machine/human consumption.
 atlas_path = "var/reports/compliance/section-governance.json"
 history_path = "var/reports/governance/section-governance-history.jsonl"
