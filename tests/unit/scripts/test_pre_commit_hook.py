@@ -114,3 +114,16 @@ def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
 
     assert result == 0
     assert calls == [['pkg/a.py', 'pkg/b.py'], []]
+
+
+def test_build_pre_commit_env_skips_expensive_semantic_hooks_by_default(monkeypatch):
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_ENFORCE_HEAVY_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_SKIP_HEAVY_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_SKIP_DOC_HEAVY_ENV, raising=False)  # noqa: SLF001
+
+    env = pre_commit_hook._build_pre_commit_env()  # noqa: SLF001
+    skipped = set(str(env['SKIP']).split(','))
+
+    assert {'pydoclint', 'mypy', 'ty'} <= skipped
+    assert {'check-package-data-layout', 'run-package-metadata-policy'} <= skipped

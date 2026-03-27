@@ -1,0 +1,38 @@
+# Tasks: Harden proof lane runtime
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 9/10 completed
+- Last Updated: 2026-03-28
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm proposal scope and out-of-scope boundaries.
+- [x] 0.2 Confirm capability routing metadata and delta spec coverage.
+- [x] 0.3 Confirm design decisions or record why design is lightweight.
+
+---
+
+## Implementation
+
+- [x] 1.1 Stream hook and evidence command output, add heartbeat or timeout controls, and keep
+  Docker-backed execution semantics intact.
+- [x] 1.2 Tighten new-branch `pre-push` diff derivation and extend regression coverage for changed
+  scope recovery.
+- [x] 1.3 Enable safe read-only parallelism and cache-backed overrides in `run_policy --mode full`
+  without changing full-scan scope.
+- [x] 1.4 Update operator-facing docs for the new runtime controls and expected behavior.
+
+---
+
+## Validation
+
+- [x] 2.1 Run targeted unit tests for hook, policy, and evidence-session behavior.
+- [x] 2.2 Run `openspec validate --changes` and `python -m scripts.run.run_policy --mode full`, then
+  capture the resulting evidence and final task state.
+- [ ] 2.3 Land the change through commit/push and then archive or hand off closeout.

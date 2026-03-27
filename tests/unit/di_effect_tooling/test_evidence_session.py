@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -231,3 +232,25 @@ def test_evidence_session_from_args(tmp_path):
 def test_update_latest_index(tmp_path):
     # Just verify it doesn't raise; path structure may vary
     mod.update_latest_index(tmp_path, 'my-check', {'result': 'pass'})
+
+
+def test_evidence_session_run_command_emits_heartbeat_for_silent_command(tmp_path, monkeypatch):
+    ev_dir = tmp_path / 'evidence'
+    session = mod.EvidenceSession(
+        root=tmp_path,
+        evidence_dir=ev_dir,
+        log_name='test.log',
+    )
+    monkeypatch.setenv(mod.COMMAND_HEARTBEAT_SECONDS_ENV, '0.05')
+    monkeypatch.setenv(mod.COMMAND_TIMEOUT_SECONDS_ENV, '0')
+
+    code = session.run_command(
+        [sys.executable, '-c', 'import time; time.sleep(0.2); print("done")'],
+        cwd=tmp_path,
+    )
+    session.close(status='ok', exit_code=code)
+
+    log_text = (ev_dir / 'test.log').read_text(encoding='utf-8')
+    assert code == 0
+    assert 'Command still running after' in log_text
+    assert 'done' in log_text

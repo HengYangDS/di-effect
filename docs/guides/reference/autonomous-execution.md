@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-03-28
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -75,12 +75,24 @@ Enforcement path:
 
 - [`.githooks/pre-commit`](../../../.githooks/pre-commit) starts/uses `gate-dev` and runs gate steps in container.
   It retries transient git `index.lock` contention automatically.
+  Interactive commit flow skips selected expensive semantic hooks by default; use the existing
+  heavy-lane env toggles to restore commit-time enforcement when needed.
+  Long-running commands now stream output directly, emit liveness heartbeats via
+  `DI_EFFECT_PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS`, and support an opt-in timeout through
+  `DI_EFFECT_PRE_COMMIT_COMMAND_TIMEOUT_SECONDS`.
 - [`.githooks/pre-push`](../../../.githooks/pre-push) starts/uses `gate-dev` and runs fast CI smoke in container by default
   (hosted-template sync + consistency checks).
   Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.
   Set `DI_EFFECT_PRE_PUSH_HARDENING=1` to keep hardening enabled in smoke mode.
+  New-branch pushes derive changed scope from the tracked remote default branch merge-base before
+  widening to conservative template checks.
 - Pre-push/pre-commit now short-circuit startup when `gate-dev` is already running to reduce
   repeated `docker compose up` overhead.
+- `python -m scripts.run.run_policy --mode full` may reuse bounded read-only parallel batches and
+  cache-backed safe overrides when the step contract remains repo-wide; tune the worker cap with
+  `DI_EFFECT_POLICY_PARALLEL_FULL_WORKERS`.
+- Shared command evidence surfaces emit heartbeats through `DI_EFFECT_COMMAND_HEARTBEAT_SECONDS`
+  and support opt-in command timeouts through `DI_EFFECT_COMMAND_TIMEOUT_SECONDS`.
 - `scripts.run.run_ci_pipeline` rejects host-local execution unless in hosted CI or break-glass.
 - `just` quality/test/automation entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`,
   `docs`, `doc-checks-fast`, `examples`, `data-platform`, `agentic-*`, `matrix`, `tox-matrix-*`)

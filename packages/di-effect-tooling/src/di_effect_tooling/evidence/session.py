@@ -12,9 +12,13 @@ Boundary: Local filesystem writes only; no external network access.
 import json
 import os
 import platform
+import queue
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
+from typing import IO
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -22,6 +26,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import TextIO
+from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.io.text import read_text
@@ -32,7 +37,6 @@ from di_effect_tooling.cli.runtime import EVIDENCE_DIR_ENV
 from di_effect_tooling.cli.runtime import EVIDENCE_LOG_ENV
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_head_sha
-from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )
@@ -56,6 +60,12 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
+
+COMMAND_HEARTBEAT_SECONDS_ENV = 'DI_EFFECT_COMMAND_HEARTBEAT_SECONDS'
+COMMAND_HEARTBEAT_SECONDS_DEFAULT = 20.0
+COMMAND_TIMEOUT_SECONDS_ENV = 'DI_EFFECT_COMMAND_TIMEOUT_SECONDS'
+COMMAND_TIMEOUT_SECONDS_DEFAULT = 0.0
+COMMAND_TIMEOUT_EXIT_CODE = 124
 
 EVIDENCE_DIR_OPTION = typer.Option(
     None,
@@ -326,10 +336,7 @@ class EvidenceSession:
         Raises:
             RuntimeError: When stdout capture is unavailable for the evidence log.
         """
-        if not self._log_handle:
-            env_dict = dict(env) if env is not None else None
-            result = run_command(command, env=env_dict, cwd=cwd)
-            return result.returncode
+        env_dict = dict(env) if env is not None else None
         proc = subprocess.Popen(  # noqa: S603
             list(command),
             stdout=subprocess.PIPE,
@@ -337,18 +344,24 @@ class EvidenceSession:
             universal_newlines=True,
             encoding='utf-8',
             errors='replace',
-            env=env,
+            env=env_dict,
             cwd=str(cwd) if cwd else None,
+            bufsize=1,
         )
         stdout = proc.stdout
         if stdout is None:
             raise RuntimeError('Expected stdout pipe for evidence logging')
-        for line in stdout:
-            self._log_handle.write(line)
-            self._log_handle.flush()
-            sys.stdout.write(line)
-            sys.stdout.flush()
-        return proc.wait()
+        output_queue, reader = _start_output_reader(stdout)
+        preview, heartbeat_seconds, timeout_seconds = _command_controls(command)
+        return _drain_command_output(
+            proc,
+            output_queue=output_queue,
+            reader=reader,
+            log_handle=self._log_handle,
+            preview=preview,
+            heartbeat_seconds=heartbeat_seconds,
+            timeout_seconds=timeout_seconds,
+        )
 
     def record_latest(self, name: str, *, extra: Optional[Mapping[str, object]] = None) -> None:
         """Record the latest evidence entry in the shared index.
@@ -462,6 +475,237 @@ def _utc_now() -> str:
         str: UTC timestamp string.
     """
     return utc_now()
+
+
+def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
+    """Return a normalized float value from one environment variable.
+
+    Args:
+        name (str): Environment variable name.
+        default (float): Fallback value when the variable is unset or invalid.
+        minimum (float): Minimum accepted value.
+
+    Returns:
+        float: Normalized float value bounded by ``minimum``.
+    """
+    raw = str(os.environ.get(name, '') or '').strip()
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        value = float(default)
+    return value if value >= minimum else minimum
+
+
+def _command_preview(command: Sequence[str], *, max_parts: int = 6) -> str:
+    """Return a short display string for one command.
+
+    Args:
+        command (Sequence[str]): Command parts to render.
+        max_parts (int): Maximum number of parts to include before truncation.
+
+    Returns:
+        str: Human-readable preview string.
+    """
+    parts = [str(part) for part in command]
+    if len(parts) <= max_parts:
+        return ' '.join(parts)
+    return '{0} ...'.format(' '.join(parts[:max_parts]))
+
+
+def _command_controls(command: Sequence[str]) -> Tuple[str, float, float]:
+    """Return preview and liveness controls for one command.
+
+    Args:
+        command (Sequence[str]): Command parts to inspect.
+
+    Returns:
+        Tuple[str, float, float]: Preview, heartbeat seconds, and timeout seconds.
+    """
+    preview = _command_preview(command)
+    heartbeat_seconds = _env_float(
+        COMMAND_HEARTBEAT_SECONDS_ENV,
+        default=COMMAND_HEARTBEAT_SECONDS_DEFAULT,
+        minimum=0.0,
+    )
+    timeout_seconds = _env_float(
+        COMMAND_TIMEOUT_SECONDS_ENV,
+        default=COMMAND_TIMEOUT_SECONDS_DEFAULT,
+        minimum=0.0,
+    )
+    return preview, heartbeat_seconds, timeout_seconds
+
+
+def _start_output_reader(
+    stdout: IO[str],
+) -> Tuple['queue.Queue[Optional[str]]', threading.Thread]:
+    """Start a background reader for one subprocess stdout pipe.
+
+    Args:
+        stdout (IO[str]): Subprocess stdout stream.
+
+    Returns:
+        Tuple[queue.Queue[Optional[str]], threading.Thread]: Output queue and reader thread.
+    """
+    output_queue: 'queue.Queue[Optional[str]]' = queue.Queue()
+
+    def _reader() -> None:
+        try:
+            for line in stdout:
+                output_queue.put(line)
+        finally:
+            output_queue.put(None)
+            stdout.close()
+
+    reader = threading.Thread(target=_reader, daemon=True)
+    reader.start()
+    return output_queue, reader
+
+
+def _emit_command_log(
+    message: str,
+    *,
+    log_handle: Optional[TextIO],
+    file: Optional[TextIO] = None,
+) -> None:
+    """Emit one command liveness message to stdout or stderr and the log.
+
+    Args:
+        message (str): Message to emit.
+        log_handle (Optional[TextIO]): Optional evidence log handle.
+        file (Optional[TextIO]): Optional output stream override.
+    """
+    emit_line(message, file=file)
+    if not log_handle:
+        return
+    log_handle.write(message + '\n')
+    log_handle.flush()
+
+
+def _terminate_process(proc: subprocess.Popen) -> None:
+    """Terminate one subprocess with a bounded kill fallback.
+
+    Args:
+        proc (subprocess.Popen): Running subprocess.
+    """
+    proc.terminate()
+    try:
+        proc.wait(timeout=5.0)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=5.0)
+
+
+def _handle_idle_process(
+    proc: subprocess.Popen,
+    *,
+    reader: threading.Thread,
+    log_handle: Optional[TextIO],
+    preview: str,
+    started: float,
+    last_output: float,
+    last_heartbeat: float,
+    heartbeat_seconds: float,
+    timeout_seconds: float,
+) -> Tuple[Optional[int], float]:
+    """Handle one idle poll interval for a running subprocess.
+
+    Args:
+        proc (subprocess.Popen): Running subprocess.
+        reader (threading.Thread): Background output reader thread.
+        log_handle (Optional[TextIO]): Optional evidence log handle.
+        preview (str): Human-readable command preview.
+        started (float): Command start timestamp from ``time.monotonic``.
+        last_output (float): Timestamp of the last observed output line.
+        last_heartbeat (float): Timestamp of the last emitted heartbeat.
+        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
+        timeout_seconds (float): Maximum allowed runtime before forced termination.
+
+    Returns:
+        Tuple[Optional[int], float]: Optional timeout exit code and updated heartbeat timestamp.
+    """
+    now = time.monotonic()
+    elapsed = now - started
+    if timeout_seconds > 0 and elapsed >= timeout_seconds:
+        _emit_command_log(
+            'ERROR: Command timed out after {0:.1f}s: {1}'.format(elapsed, preview),
+            log_handle=log_handle,
+            file=sys.stderr,
+        )
+        _terminate_process(proc)
+        reader.join(timeout=1.0)
+        return COMMAND_TIMEOUT_EXIT_CODE, last_heartbeat
+    if (
+        heartbeat_seconds > 0
+        and (now - last_output) >= heartbeat_seconds
+        and (now - last_heartbeat) >= heartbeat_seconds
+    ):
+        _emit_command_log(
+            'Command still running after {0:.1f}s: {1}'.format(elapsed, preview),
+            log_handle=log_handle,
+        )
+        return None, now
+    return None, last_heartbeat
+
+
+def _drain_command_output(
+    proc: subprocess.Popen,
+    *,
+    output_queue: 'queue.Queue[Optional[str]]',
+    reader: threading.Thread,
+    log_handle: Optional[TextIO],
+    preview: str,
+    heartbeat_seconds: float,
+    timeout_seconds: float,
+) -> int:
+    """Drain subprocess output while enforcing liveness reporting.
+
+    Args:
+        proc (subprocess.Popen): Running subprocess.
+        output_queue (queue.Queue[Optional[str]]): Queue populated by the reader thread.
+        reader (threading.Thread): Background output reader thread.
+        log_handle (Optional[TextIO]): Optional evidence log handle.
+        preview (str): Human-readable command preview.
+        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
+        timeout_seconds (float): Maximum allowed runtime before forced termination.
+
+    Returns:
+        int: Command exit code.
+    """
+    started = time.monotonic()
+    last_output = started
+    last_heartbeat = started
+    while True:
+        try:
+            item = output_queue.get(timeout=0.5)
+        except queue.Empty:
+            timeout_code, last_heartbeat = _handle_idle_process(
+                proc,
+                reader=reader,
+                log_handle=log_handle,
+                preview=preview,
+                started=started,
+                last_output=last_output,
+                last_heartbeat=last_heartbeat,
+                heartbeat_seconds=heartbeat_seconds,
+                timeout_seconds=timeout_seconds,
+            )
+            if timeout_code is not None:
+                return timeout_code
+            if proc.poll() is not None and output_queue.empty():
+                break
+            continue
+        if item is None:
+            if proc.poll() is not None:
+                break
+            continue
+        if log_handle:
+            log_handle.write(item)
+            log_handle.flush()
+        sys.stdout.write(item)
+        sys.stdout.flush()
+        last_output = time.monotonic()
+    reader.join(timeout=1.0)
+    return proc.wait()
 
 
 def _safe_json(value: object) -> object:

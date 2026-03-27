@@ -207,6 +207,7 @@ CLI_TOOLING_PATHS = {'scripts/_shared/_cli_inventory.py'}
 
 TEXT_SUFFIXES = DEFAULT_TEXT_SUFFIXES
 
-FAST_POLICY_MODES = {POLICY_MODE_FAST, POLICY_MODE_LOCAL}
+# Safe cache-backed overrides apply to full scans too; they do not alter scan scope.
+FAST_POLICY_MODES = {POLICY_MODE_FAST, POLICY_MODE_LOCAL, POLICY_MODE_FULL}
 CLEAR_PYTHONPATH_LABELS = {'Check pipeline specs'}
 FAST_STEP_ENV_OVERRIDES = DEFAULT_FAST_STEP_ENV_OVERRIDES

@@ -30,6 +30,8 @@ from scripts.run.policy import shared as policy_shared
 _POLICY_PARALLEL_READONLY_ENV = 'DI_EFFECT_POLICY_PARALLEL_READONLY'
 _POLICY_PARALLEL_WORKERS_ENV = 'DI_EFFECT_POLICY_PARALLEL_WORKERS'
 _POLICY_PARALLEL_DEFAULT_WORKERS = 3
+_POLICY_PARALLEL_FULL_WORKERS_ENV = 'DI_EFFECT_POLICY_PARALLEL_FULL_WORKERS'
+_POLICY_PARALLEL_FULL_DEFAULT_WORKERS = 2
 _POLICY_TIMING_EVENTS_ENV = 'DI_EFFECT_POLICY_TIMING_EVENTS'
 _POLICY_TIMING_EVENTS_DEFAULT = 'var/reports/quality/policy-step-timings.jsonl'
 _POLICY_PERF_ENFORCE_ENV = 'DI_EFFECT_POLICY_PERF_ENFORCE'
@@ -201,14 +203,20 @@ def _record_timing_telemetry(
 
 def _parallel_readonly_enabled(args: SimpleNamespace) -> bool:
     """Return whether read-only batch parallelism is enabled."""
-    if args.policy_mode not in {'fast', 'local'}:
+    if args.policy_mode not in {'fast', 'local', 'full'}:
         return False
     default = not bool(getattr(args, 'verbose_output', False))
     return _env_enabled(_POLICY_PARALLEL_READONLY_ENV, default=default)
 
 
-def _parallel_workers() -> int:
+def _parallel_workers(policy_mode: str) -> int:
     """Return worker count for read-only parallel batches."""
+    if str(policy_mode or '').strip().lower() == 'full':
+        return _env_int(
+            _POLICY_PARALLEL_FULL_WORKERS_ENV,
+            default=_POLICY_PARALLEL_FULL_DEFAULT_WORKERS,
+            minimum=1,
+        )
     return _env_int(
         _POLICY_PARALLEL_WORKERS_ENV,
         default=_POLICY_PARALLEL_DEFAULT_WORKERS,
@@ -246,7 +254,7 @@ def _run_parallel_batch(
     execute,
 ) -> tuple:
     """Run one read-only batch in parallel with deterministic completion handling."""
-    workers = min(_parallel_workers(), len(batch))
+    workers = min(_parallel_workers(args.policy_mode), len(batch))
     evidence.emit(
         'Running {0} read-only checks in parallel (workers={1}).'.format(
             len(batch),

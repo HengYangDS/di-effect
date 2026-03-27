@@ -202,6 +202,12 @@ def test_policy_execution_parallel_readonly_enabled_by_default(monkeypatch):
     assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
 
 
+def test_policy_execution_parallel_readonly_enabled_in_full_mode(monkeypatch):
+    args = SimpleNamespace(changed_only=False, policy_mode='full', verbose_output=False)
+    monkeypatch.delenv('DI_EFFECT_POLICY_PARALLEL_READONLY', raising=False)
+    assert policy_execution._parallel_readonly_enabled(args) is True  # noqa: SLF001
+
+
 def test_policy_execution_parallel_readonly_classifier():
     assert (
         policy_execution._is_read_only_parallel_step(  # noqa: SLF001
@@ -417,6 +423,17 @@ def test_step_env_applies_step_specific_overrides():
 
     assert step_env['PYTHONPATH'] == 'repo-root'
     assert step_env['DI_EFFECT_MODULE_LAYOUT_FULL'] == '1'
+
+
+def test_step_env_applies_safe_cache_overrides_in_full_mode():
+    step_env = run_policy._step_env(  # noqa: SLF001
+        'Check markdown lint',
+        {},
+        policy_mode='full',
+        step={},
+    )
+
+    assert step_env['DI_EFFECT_MARKDOWN_LINT_CACHE'] == '1'
 
 
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):

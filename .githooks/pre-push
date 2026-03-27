@@ -531,6 +531,53 @@ def _is_zero_sha(value: str) -> bool:
     return value == _ZERO_GIT_SHA
 
 
+def _collect_diff_names(root: Path, revision_range: str) -> Optional[Set[str]]:
+    """Return changed file names for one revision range."""
+    code, stdout, _stderr = _run_capture(
+        [_git_executable(), 'diff', '--name-only', revision_range],
+        cwd=root,
+    )
+    if code != 0:
+        return None
+    changed: Set[str] = set()
+    for rel in stdout.splitlines():
+        token = rel.strip().replace('\\', '/')
+        if token:
+            changed.add(token)
+    return changed
+
+
+def _resolve_remote_default_head(root: Path) -> Optional[str]:
+    """Return the symbolic remote default head ref when available."""
+    code, stdout, _stderr = _run_capture(
+        [_git_executable(), 'symbolic-ref', 'refs/remotes/origin/HEAD'],
+        cwd=root,
+    )
+    if code != 0:
+        return None
+    ref = stdout.strip()
+    return ref or None
+
+
+def _resolve_new_branch_changed_files(root: Path, local_sha: str) -> Optional[Set[str]]:
+    """Derive changed files for a new-branch push using remote default merge-base."""
+    default_ref = _resolve_remote_default_head(root)
+    if not default_ref:
+        return None
+    merge_base = ''
+    for command in (
+        [_git_executable(), 'merge-base', '--fork-point', default_ref, local_sha],
+        [_git_executable(), 'merge-base', default_ref, local_sha],
+    ):
+        code, stdout, _stderr = _run_capture(command, cwd=root)
+        if code == 0 and stdout.strip():
+            merge_base = stdout.strip()
+            break
+    if not merge_base:
+        return None
+    return _collect_diff_names(root, '{0}..{1}'.format(merge_base, local_sha))
+
+
 def _collect_push_changed_files(root: Path, stdin_payload: str) -> Optional[Set[str]]:
     """Collect changed files for refs being pushed; return None when unknown."""
     payload = stdin_payload.strip()
@@ -549,18 +596,15 @@ def _collect_push_changed_files(root: Path, stdin_payload: str) -> Optional[Set[
         if _is_zero_sha(local_sha):
             continue
         if _is_zero_sha(remote_sha):
-            # New branch/tag push: derive-safe changed scope is ambiguous.
+            derived = _resolve_new_branch_changed_files(root, local_sha)
+            if derived is None:
+                return None
+            changed.update(derived)
+            continue
+        derived = _collect_diff_names(root, f'{remote_sha}..{local_sha}')
+        if derived is None:
             return None
-        code, stdout, _stderr = _run_capture(
-            [_git_executable(), 'diff', '--name-only', f'{remote_sha}..{local_sha}'],
-            cwd=root,
-        )
-        if code != 0:
-            return None
-        for rel in stdout.splitlines():
-            token = rel.strip().replace('\\', '/')
-            if token:
-                changed.add(token)
+        changed.update(derived)
     return changed
 
 

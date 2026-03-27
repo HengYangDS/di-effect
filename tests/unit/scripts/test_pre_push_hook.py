@@ -84,3 +84,29 @@ def test_compose_base_command_uses_canonical_tools_env_file(monkeypatch, tmp_pat
     command = pre_push_hook._compose_base_command(tmp_path)  # noqa: SLF001
 
     assert command[:4] == ['docker', 'compose', '--env-file', str(env_file)]
+
+
+def test_collect_push_changed_files_derives_scope_for_new_branch_push(monkeypatch, tmp_path: Path):
+    calls = []
+
+    def _fake_capture(command, *, cwd, env=None):  # noqa: ANN001
+        _ = cwd
+        _ = env
+        calls.append(list(command))
+        if command[1:3] == ['symbolic-ref', 'refs/remotes/origin/HEAD']:
+            return (0, 'refs/remotes/origin/dev\n', '')
+        if command[1:4] == ['merge-base', '--fork-point', 'refs/remotes/origin/dev']:
+            return (0, 'abc123\n', '')
+        if command[1:3] == ['diff', '--name-only']:
+            return (0, 'docs/guide.md\npackages/demo.py\n', '')
+        raise AssertionError(command)
+
+    monkeypatch.setattr(pre_push_hook, '_run_capture', _fake_capture)
+
+    changed = pre_push_hook._collect_push_changed_files(  # noqa: SLF001
+        tmp_path,
+        'refs/heads/feature abc refs/heads/feature {0}\n'.format('0' * 40),
+    )
+
+    assert changed == {'docs/guide.md', 'packages/demo.py'}
+    assert any(command[1:3] == ['symbolic-ref', 'refs/remotes/origin/HEAD'] for command in calls)
