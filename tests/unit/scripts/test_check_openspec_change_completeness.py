@@ -59,9 +59,7 @@ def _write_proposal(
     new: Tuple[str, ...] = (),
     modified: Tuple[str, ...] = ('quality',),
     new_metadata: str = 'primary invariant=demo top-level concern; reason=demo routing',
-    modified_metadata: str = (
-        'primary invariant=demo proof behavior; via=proof-baseline; change=demo requirement update'
-    ),
+    modified_metadata: str = 'primary invariant=demo proof behavior; change=demo requirement update',
 ) -> None:
     lines = [
         '# Proposal: Demo Change',
@@ -277,7 +275,7 @@ def test_check_folder_fails_when_modified_capability_missing_live_spec(tmp_path:
     assert len(warnings) == 1
 
 
-def test_check_folder_fails_when_modified_capability_lacks_primary_invariant(
+def test_check_folder_fails_when_modified_capability_lacks_change_metadata(
     tmp_path: Path,
 ) -> None:
     _write_live_spec(tmp_path, 'quality')
@@ -286,17 +284,17 @@ def test_check_folder_fails_when_modified_capability_lacks_primary_invariant(
     _write_proposal(
         folder / 'proposal.md',
         modified=('quality',),
-        modified_metadata='via=proof-baseline; change=demo requirement update',
+        modified_metadata='primary invariant=demo proof behavior',
     )
     _write_active_tasks(folder / 'tasks.md')
     _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert any('missing `primary invariant=` metadata' in error for error in errors)
+    assert any('missing `change=` metadata' in error for error in errors)
     assert len(warnings) == 1
 
 
-def test_check_folder_fails_when_modified_capability_lacks_via_metadata(tmp_path: Path) -> None:
+def test_check_folder_allows_modified_capability_without_via_metadata(tmp_path: Path) -> None:
     _write_live_spec(tmp_path, 'quality')
     folder = _change_folder(tmp_path)
     (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
@@ -307,13 +305,14 @@ def test_check_folder_fails_when_modified_capability_lacks_via_metadata(tmp_path
     )
     _write_active_tasks(folder / 'tasks.md')
     _write_delta_spec(folder, 'quality')
+    (folder / 'design.md').write_text('# Design', encoding='utf-8')
 
     errors, warnings = _check_folder(folder)
-    assert any('missing `via=` sub-capability metadata' in error for error in errors)
-    assert len(warnings) == 1
+    assert errors == []
+    assert warnings == []
 
 
-def test_check_folder_fails_when_modified_capability_via_is_not_live_registry_entry(
+def test_check_folder_fails_when_modified_capability_uses_legacy_via_metadata(
     tmp_path: Path,
 ) -> None:
     _write_live_spec(tmp_path, 'quality')
@@ -328,7 +327,7 @@ def test_check_folder_fails_when_modified_capability_via_is_not_live_registry_en
     _write_delta_spec(folder, 'quality')
 
     errors, warnings = _check_folder(folder)
-    assert any('routes via unknown sub-capability `unknown-route`' in error for error in errors)
+    assert any('uses legacy `via=` metadata' in error for error in errors)
     assert len(warnings) == 1
 
 

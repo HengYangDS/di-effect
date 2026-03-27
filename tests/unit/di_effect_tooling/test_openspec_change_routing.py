@@ -6,8 +6,11 @@
 
 from pathlib import Path
 from typing import List
+from typing import Optional
 
-from di_effect_tooling.repo import openspec_change_routing as module
+import di_effect_tooling.repo.openspec_change_routing as module
+from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION
+from di_effect_tooling.repo.openspec_proposal_metadata import NEW_CAPABILITIES_SECTION
 
 # ============================================================================
 # Helpers
@@ -26,6 +29,89 @@ def _write_live_capability(tmp_path: Path, *, capability: str, purpose: str = 'd
         '### Requirement: Existing\n'
         'The system MUST keep behavior.\n\n'
         '#### Scenario: Existing\n- GIVEN x\n- WHEN y\n- THEN z\n'.format(purpose),
+    )
+
+
+def _write_family_catalog(tmp_path: Path, *families: str) -> None:
+    descriptions = {
+        'agent-surfaces': (
+            'Capabilities that govern neutral agent entrypoints, shared skills, and '
+            'coordination surfaces.'
+        ),
+        'proof': 'Capabilities that govern proof thresholds, proof lanes, and retained evidence.',
+        'spec-governance': (
+            'Capabilities that govern OpenSpec lifecycle authority, topology, and validation.'
+        ),
+    }
+    lines = ['[meta]', 'version = 1', '']
+    for family in families:
+        lines.extend(
+            [
+                '[families.{0}]'.format(family),
+                'description = "{0}"'.format(descriptions[family]),
+                '',
+            ]
+        )
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'families.toml',
+        '\n'.join(lines).rstrip() + '\n',
+    )
+
+
+def _write_profile(
+    tmp_path: Path,
+    *,
+    capability: str,
+    family: str,
+    owner_object: str,
+    primary_invariant: str,
+    routing_question: str,
+    aliases: Optional[List[str]] = None,
+) -> None:
+    aliases = aliases or []
+    alias_text = ', '.join('"{0}"'.format(alias) for alias in aliases)
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'capability.toml',
+        'family = "{0}"\n'
+        'owner_object = "{1}"\n'
+        'primary_invariant = "{2}"\n'
+        'routing_question = "{3}"\n'
+        'decision_axes = ["lifecycle", "surface", "consumer", "authority"]\n'
+        'aliases = [{4}]\n\n'
+        '[recommended_facets]\n'
+        'lifecycle = ["validation"]\n'
+        'surface = ["docs"]\n'
+        'consumer = ["human"]\n'
+        'authority = ["repo-local"]\n'.format(
+            family,
+            owner_object,
+            primary_invariant,
+            routing_question,
+            alias_text,
+        ),
+    )
+
+
+def _write_profiled_live_capability(
+    tmp_path: Path,
+    *,
+    capability: str,
+    family: str,
+    owner_object: str,
+    primary_invariant: str,
+    routing_question: str,
+    purpose: str = 'demo',
+    aliases: Optional[List[str]] = None,
+) -> None:
+    _write_live_capability(tmp_path, capability=capability, purpose=purpose)
+    _write_profile(
+        tmp_path,
+        capability=capability,
+        family=family,
+        owner_object=owner_object,
+        primary_invariant=primary_invariant,
+        routing_question=routing_question,
+        aliases=aliases,
     )
 
 
@@ -72,10 +158,10 @@ def test_parse_proposal_capability_sections_returns_structured_entries() -> None
             [
                 '## Capabilities',
                 '',
-                '### New Capabilities',
+                '### {0}'.format(NEW_CAPABILITIES_SECTION),
                 'None.',
                 '',
-                '### Modified Capabilities',
+                '### {0}'.format(MODIFIED_CAPABILITIES_SECTION),
                 '- `openspec-validation`: change=demo proof; facet:surface=docs,schema; facet:lifecycle=validation',
                 '',
             ]
@@ -83,8 +169,8 @@ def test_parse_proposal_capability_sections_returns_structured_entries() -> None
     )
 
     assert errors == ()
-    assert seen_titles == ('New Capabilities', 'Modified Capabilities')
-    entry = sections['Modified Capabilities'][0]
+    assert seen_titles == (NEW_CAPABILITIES_SECTION, MODIFIED_CAPABILITIES_SECTION)
+    entry = sections[MODIFIED_CAPABILITIES_SECTION][0]
     assert entry.capability == 'openspec-validation'
     assert entry.change == 'demo proof'
     assert entry.dynamic_facets == {
@@ -94,8 +180,23 @@ def test_parse_proposal_capability_sections_returns_structured_entries() -> None
 
 
 def test_build_routing_signal_snapshot_counts_direct_and_legacy_routes(tmp_path: Path) -> None:
-    _write_live_capability(tmp_path, capability='openspec-validation')
-    _write_live_capability(tmp_path, capability='proof-baseline')
+    _write_family_catalog(tmp_path, 'spec-governance', 'proof')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='openspec-validation',
+        family='spec-governance',
+        owner_object='repo-openspec-validation-layer',
+        primary_invariant='repo-local validation',
+        routing_question='validation?',
+    )
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='proof-baseline',
+        family='proof',
+        owner_object='baseline-proof-gates',
+        primary_invariant='minimum proof thresholds',
+        routing_question='baseline proof thresholds?',
+    )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-active' / 'proposal.md',
         ['- `openspec-validation`: change=demo proof; facet:surface=schema'],
@@ -130,7 +231,15 @@ def test_build_routing_signal_snapshot_counts_direct_and_legacy_routes(tmp_path:
 def test_build_routing_signal_snapshot_tracks_metadata_gaps_and_unresolved_routes(
     tmp_path: Path,
 ) -> None:
-    _write_live_capability(tmp_path, capability='openspec-validation')
+    _write_family_catalog(tmp_path, 'spec-governance')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='openspec-validation',
+        family='spec-governance',
+        owner_object='repo-openspec-validation-layer',
+        primary_invariant='repo-local validation',
+        routing_question='validation?',
+    )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-gap' / 'proposal.md',
         ['- `openspec-validation`: facet:surface=schema'],
@@ -158,20 +267,21 @@ def test_build_routing_signal_snapshot_tracks_metadata_gaps_and_unresolved_route
 
 def test_build_routing_signal_snapshot_normalizes_declared_aliases(
     tmp_path: Path,
-    monkeypatch,
 ) -> None:
-    _write_live_capability(tmp_path, capability='openspec-validation')
+    _write_family_catalog(tmp_path, 'spec-governance')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='openspec-validation',
+        family='spec-governance',
+        owner_object='repo-openspec-validation-layer',
+        primary_invariant='repo-local validation',
+        routing_question='validation?',
+        aliases=['legacy-validation'],
+    )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-alias' / 'proposal.md',
         ['- `legacy-validation`: change=demo proof'],
     )
-    monkeypatch.setattr(
-        module,
-        'capability_alias_map',
-        lambda registry: {'legacy-validation': 'openspec-validation'},
-    )
-    monkeypatch.setattr(module, 'load_openspec_capability_registry', dict)
-    monkeypatch.setattr(module, 'load_capability_families', dict)
 
     snapshot = module.build_routing_signal_snapshot(tmp_path)
 
@@ -184,7 +294,15 @@ def test_build_routing_signal_snapshot_normalizes_declared_aliases(
 def test_build_routing_signal_snapshot_applies_historical_route_rules_and_facet_normalization(
     tmp_path: Path,
 ) -> None:
-    _write_live_capability(tmp_path, capability='agent-surface-contracts')
+    _write_family_catalog(tmp_path, 'agent-surfaces')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='agent-surface-contracts',
+        family='agent-surfaces',
+        owner_object='repo-agent-entrypoints',
+        primary_invariant='backend-neutral repository agent surface contract',
+        routing_question='agent entrypoints and shared skills?',
+    )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'archive' / '2026-03-25-demo' / 'proposal.md',
         [
@@ -207,7 +325,15 @@ def test_build_routing_signal_snapshot_applies_historical_route_rules_and_facet_
 
 
 def test_render_routing_signal_markdown_includes_coverage_and_facets(tmp_path: Path) -> None:
-    _write_live_capability(tmp_path, capability='openspec-validation')
+    _write_family_catalog(tmp_path, 'spec-governance')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='openspec-validation',
+        family='spec-governance',
+        owner_object='repo-openspec-validation-layer',
+        primary_invariant='repo-local validation',
+        routing_question='validation?',
+    )
     _write_proposal(
         tmp_path / 'openspec' / 'changes' / 'demo-active' / 'proposal.md',
         ['- `openspec-validation`: change=demo proof; facet:surface=schema'],
@@ -218,7 +344,7 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets(tmp_path: P
 
     assert '# OpenSpec Routing Signals' in rendered
     assert (
-        '| Capability | Family | Owner Object | Active | Archived | Total | Legacy-Via | Alias | Historical | Last Seen |'
+        '| Capability | Family | Owner Object | Primary Invariant | Active | Archived | Total | Legacy-Via | Alias | Historical | Last Seen |'
         in rendered
     )
     assert '## Capability Routing Aids' in rendered

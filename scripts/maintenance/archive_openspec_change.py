@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -17,10 +16,17 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import resolve_openspec_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_archive_layout import OPENSPEC_ARCHIVE_ROOT
 from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
+from di_effect_tooling.repo.openspec_archive_outcome import active_change_dir
+from di_effect_tooling.repo.openspec_archive_outcome import archive_root
+from di_effect_tooling.repo.openspec_archive_outcome import build_archive_wrapper_command
+from di_effect_tooling.repo.openspec_archive_outcome import classify_archive_failure
+from di_effect_tooling.repo.openspec_archive_outcome import render_archive_failure_lines
+from di_effect_tooling.repo.openspec_archive_outcome import render_archive_postcondition_failure
+from di_effect_tooling.repo.openspec_archive_outcome import verify_archive_postconditions
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -73,20 +79,7 @@ def run(
 
 def _resolve_openspec_command() -> List[str]:
     """Resolve the official OpenSpec CLI command for the current platform."""
-    for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
-        resolved = shutil.which(candidate)
-        if resolved:
-            return [resolved]
-    resolved_ps1 = shutil.which('openspec.ps1')
-    if resolved_ps1:
-        powershell = (
-            shutil.which('pwsh')
-            or shutil.which('powershell')
-            or shutil.which('powershell.exe')
-            or 'powershell.exe'
-        )
-        return [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolved_ps1]
-    return ['openspec']
+    return resolve_openspec_command(strict_powershell_host=True)
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -97,7 +90,13 @@ def _run(args: SimpleNamespace) -> int:
         return 1
 
     root = repo_root()
-    command = [*_resolve_openspec_command(), 'archive', change]
+    active_dir = active_change_dir(root, change)
+    active_change_exists = active_dir.is_dir()
+    try:
+        command = [*_resolve_openspec_command(), 'archive', change]
+    except RuntimeError as exc:
+        emit_line(str(exc))
+        return 1
     if bool(getattr(args, 'yes', False)):
         command.append('--yes')
     if bool(getattr(args, 'skip_specs', False)):
@@ -117,17 +116,43 @@ def _run(args: SimpleNamespace) -> int:
     if stderr:
         emit_line(stderr)
 
-    if int(result.returncode) != 0:
-        emit_line('OpenSpec archive failed before repo-local cleanup.')
-        return int(result.returncode)
+    active_change_still_exists = active_change_exists and active_dir.is_dir()
+    failure_reason = classify_archive_failure(
+        returncode=int(result.returncode),
+        stdout=stdout,
+        stderr=stderr,
+        active_change_still_exists=active_change_still_exists,
+    )
+    if failure_reason is not None:
+        retry_command = None
+        if failure_reason == 'spec_patch_drift' and not bool(getattr(args, 'skip_specs', False)):
+            retry_command = build_archive_wrapper_command(
+                change=change,
+                yes=bool(getattr(args, 'yes', False)),
+                skip_specs=bool(getattr(args, 'skip_specs', False)),
+                force_skip_specs=True,
+            )
+        for line in render_archive_failure_lines(
+            failure_reason,
+            retry_command=retry_command,
+        ):
+            emit_line(line)
+        if int(result.returncode) != 0:
+            return int(result.returncode)
+        return 1
 
-    actions = apply_archive_cleanup(root / OPENSPEC_ARCHIVE_ROOT)
+    actions = apply_archive_cleanup(archive_root(root))
     if actions:
         emit_line('Applied repo-local archive cleanup actions:')
         for action in actions:
             emit_line('- {0}'.format(action))
     else:
         emit_line('Archive layout already canonical after official archive.')
+
+    postcondition_failure = verify_archive_postconditions(root, change, stdout)
+    if postcondition_failure is not None:
+        emit_line(render_archive_postcondition_failure(postcondition_failure))
+        return 1
 
     emit_line('Archive closeout completed for {0}.'.format(change))
     return 0

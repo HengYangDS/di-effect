@@ -19,6 +19,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.repo.openspec_tasks_status import parse_openspec_tasks_status
 
 # ============================================================================
 # Exports
@@ -62,12 +63,7 @@ METADATA_CREATED_RE = re.compile(r'^created:\s*(?P<date>\d{4}-\d{2}-\d{2})\s*$')
 ARCHIVE_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
 CANONICAL_ARCHIVE_DIR_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-.+')
 TITLE_RE = re.compile(r'^#\s+(?P<title>.+?)\s*$', flags=re.MULTILINE)
-CHECKBOX_DONE_RE = re.compile(r'(?m)^- \[x\] ')
 CHECKBOX_OPEN_RE = re.compile(r'(?m)^- \[ \] ')
-CHECKBOX_TOTAL_RE = re.compile(r'(?m)^- \[[ x]\] ')
-PROGRESS_RE = re.compile(r'(?m)^- Progress: (?P<done>\d+)/(?P<total>\d+) completed\s*$')
-STATE_RE = re.compile(r'(?m)^- State: (?P<state>[^\r\n]+)\s*$')
-LAST_UPDATED_RE = re.compile(r'(?m)^- Last Updated: \d{4}-\d{2}-\d{2}\s*$')
 HISTORICAL_NOTE_RE = re.compile(r'(?m)^- Historical Note: .*$')
 NONCANONICAL_TRAILING_COMPACT_DATE_RE = re.compile(
     r'^(?P<slug>.+)-(?P<date>\d{8})(?:-(?P<suffix>[A-Za-z0-9._-]+))?$'
@@ -782,21 +778,18 @@ def _archive_tasks_need_sync(text: str) -> bool:
     Returns:
         bool: ``True`` when archive status metadata is missing or inconsistent.
     """
-    checked = len(CHECKBOX_DONE_RE.findall(text))
-    total = len(CHECKBOX_TOTAL_RE.findall(text))
-    if '## Status' not in str(text or ''):
+    status = parse_openspec_tasks_status(text)
+    if not status.has_status_section:
         return True
-    state_match = STATE_RE.search(text)
-    if state_match is None or state_match.group('state').strip().lower() != 'archived':
+    if not status.is_archived:
         return True
-    progress_match = PROGRESS_RE.search(text)
-    if progress_match is None:
+    if not status.has_progress:
         return True
-    if checked != total:
+    if status.checked_count != status.total_count:
         return True
-    if int(progress_match.group('done')) != total or int(progress_match.group('total')) != total:
+    if status.progress_done != status.total_count or status.progress_total != status.total_count:
         return True
-    if LAST_UPDATED_RE.search(text) is None:
+    if not status.has_last_updated:
         return True
     lines = str(text or '').splitlines()
     status_index = next(
@@ -822,13 +815,12 @@ def _sync_archive_tasks_status(text: str) -> str:
     normalized_text = _mark_archive_tasks_complete(text)
     lines = normalized_text.splitlines()
     note_match = HISTORICAL_NOTE_RE.search(normalized_text)
-    checked = len(CHECKBOX_DONE_RE.findall(normalized_text))
-    total = len(CHECKBOX_TOTAL_RE.findall(normalized_text))
+    status = parse_openspec_tasks_status(normalized_text)
     status_lines = [
         '## Status',
         '',
         '- State: archived',
-        '- Progress: {0}/{1} completed'.format(checked, total),
+        '- Progress: {0}/{1} completed'.format(status.checked_count, status.total_count),
         '- Last Updated: {0}'.format(_today_utc()),
     ]
     if note_match is not None:

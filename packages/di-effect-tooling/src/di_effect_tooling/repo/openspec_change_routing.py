@@ -9,7 +9,6 @@ Boundary: Local file reads only when callers provide a repo root.
 # Imports
 # ============================================================================
 
-import re
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -22,19 +21,22 @@ from typing import Tuple
 from di_effect_compat.attrs import define
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_capability_profiles import capability_alias_map
 from di_effect_tooling.repo.openspec_capability_profiles import load_capability_families
 from di_effect_tooling.repo.openspec_capability_profiles import load_capability_family_catalog
 from di_effect_tooling.repo.openspec_capability_profiles import load_openspec_capability_profiles
 from di_effect_tooling.repo.openspec_capability_profiles import validate_capability_profiles
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_axes
-from di_effect_tooling.repo.openspec_dynamic_facets import parse_dynamic_facet_metadata
 from di_effect_tooling.repo.openspec_dynamic_facets import validate_dynamic_facet_mapping
 from di_effect_tooling.repo.openspec_history_normalization import HISTORICAL_ROUTE_AMBIGUOUS
 from di_effect_tooling.repo.openspec_history_normalization import HISTORICAL_ROUTE_OUT_OF_TAXONOMY
 from di_effect_tooling.repo.openspec_history_normalization import normalize_historical_facets
 from di_effect_tooling.repo.openspec_history_normalization import normalize_historical_route
+from di_effect_tooling.repo.openspec_proposal_contract import ProposalCapabilityEntry
+from di_effect_tooling.repo.openspec_proposal_contract import parse_proposal_capability_sections
+from di_effect_tooling.repo.openspec_proposal_contract import read_proposal_capability_contract
+from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION
+from di_effect_tooling.repo.openspec_proposal_metadata import NEW_CAPABILITIES_SECTION
 from di_effect_tooling.repo.openspec_taxonomy import read_live_capability_catalog
 
 # ============================================================================
@@ -63,55 +65,6 @@ ACTIVE_CHANGE_STATE = 'active'
 ARCHIVED_CHANGE_STATE = 'archived'
 _CHANGES_ROOT = Path('openspec/changes')
 _ARCHIVE_DIRNAME = 'archive'
-CAPABILITY_SECTION_RE = re.compile(
-    r'(?ms)^#{2,3}\s+(?P<title>New Capabilities|Modified Capabilities)\s*$'
-    r'(?P<body>.*?)(?=^#{2,3}\s+|\Z)'
-)
-CAPABILITY_BULLET_RE = re.compile(
-    r'(?m)^-\s+(?:`(?P<quoted>[a-z0-9][a-z0-9-]*)`|(?P<plain>[a-z0-9][a-z0-9-]*))'
-    r'(?:\s*:\s*(?P<meta>.+))?$'
-)
-PRIMARY_INVARIANT_RE = re.compile(
-    r'primary invariant\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
-    re.IGNORECASE,
-)
-CHANGE_RE = re.compile(
-    r'change\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
-    re.IGNORECASE,
-)
-REASON_RE = re.compile(
-    r'reason\s*=\s*(?P<value>[^;]+?)(?:\s*;|$)',
-    re.IGNORECASE,
-)
-VIA_RE = re.compile(
-    r'via\s*=\s*`?(?P<value>[a-z0-9][a-z0-9-]*)`?(?:\s*;|$)',
-    re.IGNORECASE,
-)
-
-
-@frozen
-class ProposalCapabilityEntry:
-    """One parsed capability bullet from a proposal.
-
-    Attributes:
-        section (str): Stored `section` value.
-        capability (str): Stored `capability` value.
-        metadata (str): Stored `metadata` value.
-        primary_invariant (Optional[str]): Stored `primary_invariant` value.
-        change (Optional[str]): Stored `change` value.
-        reason (Optional[str]): Stored `reason` value.
-        via (Optional[str]): Stored `via` value.
-        dynamic_facets (Dict[str, Tuple[str, ...]]): Stored `dynamic_facets` value.
-    """
-
-    section: str
-    capability: str
-    metadata: str
-    primary_invariant: Optional[str]
-    change: Optional[str]
-    reason: Optional[str]
-    via: Optional[str]
-    dynamic_facets: Dict[str, Tuple[str, ...]]
 
 
 @frozen
@@ -241,56 +194,6 @@ def archived_change_dirs(root: Path) -> Tuple[Path, ...]:
     return tuple(child for child in sorted(archive_root.iterdir()) if child.is_dir())
 
 
-def parse_proposal_capability_sections(
-    text: str,
-) -> Tuple[Dict[str, Tuple[ProposalCapabilityEntry, ...]], Tuple[str, ...], Tuple[str, ...]]:
-    """Parse proposal capability sections into structured entries.
-
-    Args:
-        text (str): Value for `text`.
-
-    Returns:
-        Tuple[Dict[str, Tuple[ProposalCapabilityEntry, ...]], Tuple[str, ...], Tuple[str, ...]]: Computed result.
-    """
-    sections: Dict[str, Tuple[ProposalCapabilityEntry, ...]] = {}
-    seen_titles: List[str] = []
-    errors: List[str] = []
-
-    for match in CAPABILITY_SECTION_RE.finditer(text):
-        title = match.group('title').strip()
-        seen_titles.append(title)
-        body = match.group('body')
-        stripped = body.strip()
-        if not stripped or stripped.lower().startswith('none'):
-            sections[title] = ()
-            continue
-        entries: List[ProposalCapabilityEntry] = []
-        for raw_line in body.splitlines():
-            line = raw_line.strip()
-            if not line or not line.startswith('- '):
-                continue
-            bullet = CAPABILITY_BULLET_RE.match(line)
-            if bullet is None:
-                errors.append(f'{title}: invalid capability bullet: {line}')
-                continue
-            capability = bullet.group('quoted') or bullet.group('plain') or ''
-            metadata = str(bullet.group('meta') or '').strip()
-            entries.append(
-                ProposalCapabilityEntry(
-                    section=title,
-                    capability=capability,
-                    metadata=metadata,
-                    primary_invariant=_optional_match_value(PRIMARY_INVARIANT_RE, metadata),
-                    change=_optional_match_value(CHANGE_RE, metadata),
-                    reason=_optional_match_value(REASON_RE, metadata),
-                    via=_optional_match_value(VIA_RE, metadata),
-                    dynamic_facets=parse_dynamic_facet_metadata(metadata),
-                )
-            )
-        sections[title] = tuple(entries)
-    return sections, tuple(seen_titles), tuple(errors)
-
-
 def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
     """Return routed proposal entries from active and archived changes.
 
@@ -311,14 +214,16 @@ def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
             proposal_path = folder / 'proposal.md'
             if not proposal_path.is_file():
                 continue
-            proposal_text = read_text(proposal_path, encoding='utf-8-sig', errors='replace')
-            sections, _, _ = parse_proposal_capability_sections(proposal_text)
+            contract = read_proposal_capability_contract(
+                proposal_path,
+                allow_legacy_via=state == ARCHIVED_CHANGE_STATE,
+            )
             entries.extend(
                 _routing_entries_for_folder(
                     root=root,
                     folder=folder,
                     state=state,
-                    sections=sections,
+                    sections=contract.sections,
                     live_capabilities=live_capabilities,
                     alias_map=alias_map,
                 )
@@ -685,7 +590,7 @@ def _routing_entries_for_folder(
     proposal_path = folder / 'proposal.md'
     proposal_rel = _relative_posix_path(root, proposal_path)
     facet_axes = load_dynamic_facet_axes()
-    for section_name in ('New Capabilities', 'Modified Capabilities'):
+    for section_name in (NEW_CAPABILITIES_SECTION, MODIFIED_CAPABILITIES_SECTION):
         for entry in sections.get(section_name, ()):
             route_resolution = _normalize_capability(
                 entry,
@@ -1159,7 +1064,7 @@ def _record_routing_entry(
         accumulators (Mapping[str, _RoutingAccumulator]): Value for `accumulators`.
         facet_counts (Dict[str, Dict[str, _FacetValueUsage]]): Value for `facet_counts`.
     """
-    if entry.section == 'Modified Capabilities' and not entry.change:
+    if entry.section == MODIFIED_CAPABILITIES_SECTION and not entry.change:
         state.entries_without_change += 1
         state.missing_change_entries.append(_missing_change_entry(entry))
     if entry.facet_issues:
@@ -1639,23 +1544,6 @@ def _render_last_seen(signal: Mapping[str, object]) -> str:
     return '{0}:{1}'.format(state, change_name)
 
 
-def _optional_match_value(pattern: re.Pattern[str], text: str) -> Optional[str]:
-    """Return one regex capture-group value, normalized to stripped text.
-
-    Args:
-        pattern (re.Pattern[str]): Value for `pattern`.
-        text (str): Value for `text`.
-
-    Returns:
-        Optional[str]: Computed result.
-    """
-    match = pattern.search(str(text or ''))
-    if match is None:
-        return None
-    value = str(match.group('value') or '').strip()
-    return value or None
-
-
 def _relative_posix_path(root: Path, path: Path) -> str:
     """Return path relative to root using POSIX separators.
 
@@ -1733,9 +1621,13 @@ def _as_dict(value: object) -> Dict[str, object]:
     Returns:
         Dict[str, object]: Computed result.
     """
-    if isinstance(value, dict):
-        return value
-    return {}
+    if not isinstance(value, dict):
+        return {}
+    result: Dict[str, object] = {}
+    for key, item in value.items():
+        if isinstance(key, str):
+            result[key] = item
+    return result
 
 
 def _as_dict_list(value: object) -> List[Dict[str, object]]:
@@ -1749,7 +1641,11 @@ def _as_dict_list(value: object) -> List[Dict[str, object]]:
     """
     if not isinstance(value, list):
         return []
-    return [item for item in value if isinstance(item, dict)]
+    result: List[Dict[str, object]] = []
+    for item in value:
+        if isinstance(item, dict):
+            result.append(_as_dict(item))
+    return result
 
 
 def _as_string_list(value: object) -> List[str]:
