@@ -1,0 +1,284 @@
+# Full Mechanism Coverage and Convergence Map
+
+- **Status**: Active
+- **Last Updated**: 2026-03-27
+
+## Purpose
+
+Prove that the claim-centric living system defined in
+`bp-023-claim-centric-living-system-blueprint.md` fully subsumes the current repository-wide
+mechanism landscape without creating a second truth center.
+
+This blueprint is the "no omissions" convergence map. If an active mechanism family exists in this
+repository and it is not represented here, the target design is incomplete.
+
+---
+
+## Relationship To Existing Blueprints
+
+1. `bp-001-repository-mechanism-landscape.md` records the current mechanism landscape.
+1. `bp-022-repo-ontology-and-repoos-control-plane.md` defines the RepoOS ontology and repo control
+   inputs.
+1. `bp-023-claim-centric-living-system-blueprint.md` defines the target semantic kernel.
+1. This document maps every active mechanism family into that kernel and classifies each one as
+   `keep`, `absorb`, `generate`, or `retire`.
+
+---
+
+## Coverage Baseline
+
+Current tracked scale visible from active repository surfaces on 2026-03-27:
+
+1. `31` package assemblies under `packages/`
+1. `17` tool stacks under `tools/`
+1. `14` script subroots under `scripts/`
+1. `21` OpenSpec capability roots under `openspec/specs/`
+1. `12` tracked skills under `skills/`
+1. `10` DocOS control files under `docs/_meta/`
+1. `8` RepoOS meta control files under `.config/tooling/repo/meta/`
+1. `98` repo policy/control TOML files under `.config/tooling/repo/`
+1. `137` policy steps, `126` policy tools, `53` pre-commit hooks, and `17` tool stacks listed in
+   `docs/_generated/quality_tooling_inventory.md`
+
+The target system is only acceptable if every one of those active surfaces is either:
+
+1. kept as local canonical truth
+1. absorbed as rule/control input
+1. attached as proof or projection leaves
+1. generated as disposable derived output
+1. retired with an explicit bounded sunset
+
+---
+
+## Coverage Laws
+
+### Full Coverage Law
+
+Every active mechanism family must map to exactly one primary claim cluster.
+
+### No-Island Law
+
+The target kernel must not create a parallel architecture island. It may only:
+
+1. resolve existing owner truths
+1. compile rule surfaces
+1. attach proof and projection leaves
+1. generate bounded capsules and graph edges
+1. retire duplicate or obsolete surfaces
+
+### Local-Owner Preservation Law
+
+Domain-local truths remain in their natural roots. The graph stores ownership and relation edges,
+not duplicate local semantics.
+
+### Read-Only Archive Law
+
+Historical evidence remains queryable, but archived and deprecated surfaces do not regain active
+authority through convenience access paths.
+
+---
+
+## Disposition Vocabulary
+
+| Term       | Meaning                                                                 |
+| ---------- | ----------------------------------------------------------------------- |
+| `keep`     | local surface remains canonical for its owned semantics                 |
+| `absorb`   | surface remains local, but its semantics are compiled into kernel graph |
+| `generate` | surface becomes derived-only output                                     |
+| `retire`   | surface is removed after migration closure                              |
+
+---
+
+## Claim Cluster Set
+
+| Claim cluster           | Responsibility                                                   | Canonical owner surfaces kept local                                                                 |
+| ----------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `kernel-governance`     | kernel law, profile, exception, capsule, and universal gate      | future `system/*`, blueprint authority chain                                                        |
+| `openspec-truth`        | live capability truth, active change truth, schema truth         | `openspec/specs/`, `openspec/changes/`, `openspec/config.yaml`, `openspec/schemas/`                 |
+| `decision-truth`        | architecture/process decisions and authoritative architecture    | `docs/adr/current/`, `docs/dec/current/`, active blueprint chain                                    |
+| `docos-governance`      | docs registry, redirects, stable paths, ownership, catalog       | `docs/_meta/`                                                                                       |
+| `repoos-governance`     | repo ontology, surface roles, projection contracts, policy input | `.config/tooling/repo/meta/`, `.config/tooling/repo/*.toml`                                         |
+| `work-control`          | executable work-state routing and provider ownership             | work-tracking policy, provider adapters, YouTrack/GitLab integration surfaces                       |
+| `collaboration-runtime` | seat model, lease model, handoff, agent defaults, skill routing  | `rules/agents/`, `skills/`, `.config/tooling/agents/`, `var/tools/agents/`                          |
+| `mcp-assembly`          | MCP assembly, bridge policy, rendered client configs             | `.config/tooling/mcp/`, MCP pkgdata, bridge code, generated local client configs                    |
+| `proof-fabric`          | checks, test lanes, policy loops, runbooks, evidence closure     | `scripts/checks/`, `scripts/run/`, `tests/`, runbook registry, CI/pre-commit entrypoints            |
+| `runtime-shells`        | Docker-first runtime, tool stacks, execution boundary            | `tools/`, execution-boundary policy, stack registry, launcher contracts                             |
+| `opportunity-evolution` | telemetry-driven opportunity discovery and auto-improvement      | discovery/sync/tune scripts, telemetry streams, opportunity materializers                           |
+| `capability-landscape`  | code assemblies, examples, resources, architecture realizations  | `packages/`, `examples/`, `resources/`, architecture narratives                                     |
+| `historical-memory`     | archive, deprecated baselines, migration traceability            | `openspec/changes/archive/`, planning archive surfaces, deprecated baseline docs retained as memory |
+
+These clusters are project-profile bindings over the reusable kernel contract from `bp-023`. The
+generic kernel remains stable; this repository specializes it by binding local owner surfaces,
+proof leaves, and projections into these clusters.
+
+---
+
+## Top-Level Root Coverage
+
+| Root or stable entrypoint                      | Dominant role now                               | Target plane                     | Primary claim cluster(s)                                                                       | Disposition                      |
+| ---------------------------------------------- | ----------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------- |
+| `README.md`, `AGENTS.md`, `justfile`, CI roots | stable human/agent entrypoints and wrappers     | `Rule` + `Realization` + `Proof` | `kernel-governance`, `proof-fabric`                                                            | `keep + absorb`                  |
+| `.config/`                                     | repo control, policy, runtime, and tool inputs  | `Rule`                           | `repoos-governance`, `work-control`, `mcp-assembly`, `runtime-shells`, `collaboration-runtime` | `keep + absorb`                  |
+| `.ai/`, `.aiassistant/`                        | local client materializations                   | derived                          | `mcp-assembly`                                                                                 | `generate only`                  |
+| `docs/`                                        | decision truth, SSOT, narratives, archives      | `Truth` + `Rule` + `Realization` | `decision-truth`, `docos-governance`, `historical-memory`                                      | `keep + absorb + retire residue` |
+| `openspec/`                                    | live behavior truth and change truth            | `Truth`                          | `openspec-truth`                                                                               | `keep + absorb`                  |
+| `packages/`                                    | code realization assemblies                     | `Realization`                    | `capability-landscape`, adapter hosts in other clusters                                        | `keep + absorb`                  |
+| `scripts/`                                     | proof, projection, orchestration, discovery     | `Realization` + `Proof`          | `proof-fabric`, `opportunity-evolution`                                                        | `keep + absorb`                  |
+| `skills/`                                      | tracked workflow projection layer               | `Realization`                    | `collaboration-runtime`                                                                        | `keep + absorb`                  |
+| `tests/`                                       | executable proof sets                           | `Proof`                          | `proof-fabric`                                                                                 | `keep + absorb`                  |
+| `tools/`                                       | environment shells and compose/runtime wrappers | `Realization`                    | `runtime-shells`, `mcp-assembly`, `work-control`                                               | `keep + absorb`                  |
+| `var/`                                         | runtime state, evidence, telemetry, caches      | `State`                          | `collaboration-runtime`, `proof-fabric`, `opportunity-evolution`                               | `keep + generate`                |
+| `examples/`, `resources/`                      | reference realizations and non-code substrate   | `Realization`                    | `capability-landscape`                                                                         | `keep + absorb`                  |
+
+Nothing active remains outside this root map.
+
+---
+
+## Mechanism Convergence Matrix
+
+### Truth And Rule Owners
+
+| Mechanism family                 | Current owner/control surface                                                           | Semantic role now                                  | Disposition                | Target claim cluster                | Target proof set                                          | Target projection                          | Wave | Notes / sunset                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------- | ----------------------------------- | --------------------------------------------------------- | ------------------------------------------ | ---- | ----------------------------------------------- |
+| OpenSpec live capability specs   | `openspec/specs/<capability>/spec.md`, `capability.toml`, families/template files       | normative live behavior truth                      | `keep + absorb`            | `openspec-truth`                    | `openspec validate`, taxonomy/routing checks              | claim graph edges, claim capsules          | 2    | canonical owner remains local                   |
+| OpenSpec active changes          | `openspec/changes/<change>/`                                                            | normative change intent and delivery decomposition | `keep + absorb`            | `openspec-truth`                    | change completeness, delta validation, archive layout     | task capsules, change routing summaries    | 2    | no central duplicate change model               |
+| OpenSpec schema/config surface   | `openspec/config.yaml`, `openspec/schemas/di-effect-spec-driven/`, templates            | repository-local OpenSpec semantics extension      | `keep + absorb`            | `openspec-truth`                    | schema validate, spec toolchain probe                     | resolved schema bindings in kernel profile | 2    | CLI semantics remain primary                    |
+| ADR current set                  | `docs/adr/current/`                                                                     | architecture decision authority                    | `keep + absorb`            | `decision-truth`                    | ADR metadata, ADR code links, superseded-ref checks       | decision summary projection                | 2    | local decision truth stays local                |
+| DEC current set                  | `docs/dec/current/`                                                                     | tooling/process decision authority                 | `keep + absorb`            | `decision-truth`                    | DEC metadata and link integrity gates                     | decision summary projection                | 2    | no duplication into system graph                |
+| Blueprint authority chain        | `docs/operations/blueprint/README.md`, `bp-020`, active blueprint set                   | executable architecture authority ordering         | `keep + absorb`            | `decision-truth`                    | doc registry, naming, authority-chain consistency         | boot capsule authority slice               | 1    | this document joins that chain                  |
+| DocOS control plane              | `docs/_meta/{registry,redirects,stable_paths,contracts,ownership,taxonomy,catalog,...}` | docs-domain registry/control plane                 | `keep + absorb`            | `docos-governance`                  | DocOS registry, orphan, contract, uniqueness, stable-path | docs graph edges, docs capsules            | 2    | DocOS remains docs-domain owner                 |
+| RepoOS meta plane                | `.config/tooling/repo/meta/*`                                                           | repo-wide ontology and projection control inputs   | `keep + absorb`            | `repoos-governance`                 | repo ontology validation and projection checks            | repo ontology graph and summaries          | 2    | RepoOS is absorbed, not displaced               |
+| Repo policy families             | `.config/tooling/repo/*.toml`                                                           | repository rule/control input surface              | `keep + absorb`            | `repoos-governance`                 | policy registry validation, per-policy checks             | kernel profile bindings                    | 2    | profile binds policy families to claims         |
+| Rules and guidelines             | `rules/`, especially `rules/agents/*` and `rules/guidelines*`                           | human/agent operating rules                        | `keep + absorb`            | `collaboration-runtime`             | link integrity, rule/SSOT alignment                       | boot capsule collaboration slice           | 2    | rules stay concise entrypoints                  |
+| Tracked skills and interfaces    | `skills/*/SKILL.md`, `skills/*/agents/interface.yaml`                                   | tracked workflow layer for humans and agents       | `keep + absorb`            | `collaboration-runtime`             | skills registry and interface validation                  | skill routing capsule                      | 2    | host-specific wrappers remain non-authoritative |
+| Active planning/cutover surfaces | `docs/planning/`, especially active cutover and ecosystem maps                          | transitional execution planning and migration      | `absorb + retire residue`  | `work-control`, `historical-memory` | doc governance plus cutover-specific drills               | migration ledger projections               | 5-8  | keep only still-executable planning truth       |
+| Historical planning/archive set  | `docs/planning/ecosystem/archive/`, historical blueprint evidence                       | read-only migration memory                         | `keep as read-only memory` | `historical-memory`                 | archive integrity, redirects, orphan checks               | archive index                              | 8    | never re-promote to active authority            |
+
+### Execution, Collaboration, And Runtime Coordination
+
+| Mechanism family                    | Current owner/control surface                                                     | Semantic role now                                 | Disposition                      | Target claim cluster                      | Target proof set                                           | Target projection                         | Wave | Notes / sunset                                   |
+| ----------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------- | ----------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- | ---- | ------------------------------------------------ |
+| Work-tracking policy and lock       | `.config/tooling/repo/work_tracking.toml`, provider-lock checks, cutover scripts  | provider ownership and master selection           | `keep + absorb`                  | `work-control`                            | provider readiness, single-master, adapter-only, reconcile | work-control claim capsules               | 2    | kernel resolves; provider remains local          |
+| YouTrack local-first surface        | `tools/youtrack/`, MCP overlay, bootstrap scripts                                 | local executable task-state provider              | `keep + absorb`                  | `work-control`                            | local stack smoke, channel PoC, master-switch drills       | provider capability bindings              | 2-4  | target single master after cutover               |
+| GitLab execution surface            | CI/workflow/mirror paths, provider adapters, release linkage                      | current default execution truth and mirror        | `keep + absorb + demote`         | `work-control`                            | reconcile, provider boundary, release path checks          | mirror status projections                 | 2-4  | demote to adapter/mirror when cutover closes     |
+| Legacy control-plane CLI/runtime    | `packages/di-effect-cli/src/di_effect_cli/agents/*` and related automation        | local coordination runtime and task-board residue | `absorb then retire`             | `collaboration-runtime`                   | state projection, handoff, control-plane contract checks   | migration adapters only during transition | 3-8  | not a final semantic owner                       |
+| Local coordination runtime state    | `var/tools/agents/*`                                                              | lease files, local board, telemetry views         | `keep as runtime state`          | `collaboration-runtime`                   | doctor/focus/watch/autopilot health checks                 | board, heartbeat, handoff capsules        | 6    | remains auxiliary, never SSOT                    |
+| Agent profiles and seat templates   | `.config/tooling/agents/{profiles,team,git,score}.toml`                           | agent defaults, seat model, git guardrails        | `keep + absorb`                  | `collaboration-runtime`                   | profile contract and runtime checks                        | coordinator/seat capsule defaults         | 2-6  | binds multi-agent behavior into kernel           |
+| MCP assembly truth                  | `.config/tooling/mcp/{assembly,catalog,runtime,targets}.toml`                     | MCP capability/provider/profile truth             | `keep + absorb`                  | `mcp-assembly`                            | validate-assembly, doctor, smoke, render-contract          | rendered client configs, assembly graph   | 2    | primary MCP truth stays here                     |
+| MCP materializations and local AI   | MCP pkgdata JSON, `tools/mcp/*.example.json`, `.ai/mcp/mcp.json`, `.aiassistant/` | packaged materializations and local projections   | `generate only`                  | `mcp-assembly`                            | render/install/smoke/doctor loops                          | disposable local client configs           | 4    | generated; never hand-edited authority           |
+| Execution boundary                  | `.config/tooling/repo/execution_boundary.toml`, runtime boundary docs and checks  | Docker-first runtime constraint and perimeter     | `keep + absorb`                  | `runtime-shells`                          | execution-boundary and runtime-readiness checks            | runtime shell bindings                    | 2-5  | remains hard boundary invariant                  |
+| Tool-stack registry and compose set | `.config/tooling/repo/tool_stack_registry.toml`, `tools/*`, launcher wrappers     | runtime shell inventory and launch semantics      | `keep + absorb`                  | `runtime-shells`                          | tool-stack drift, tools-state, launcher coverage           | runtime shell capsules                    | 3-5  | all 17 stacks map here                           |
+| Autonomy and agentic runtime stacks | `tools/autonomy/`, `tools/agentic/`, related management scripts                   | runtime foundations for autonomous execution      | `keep + absorb + retire residue` | `runtime-shells`, `collaboration-runtime` | runtime doctor, readiness, boundary                        | runtime capability bindings               | 3-7  | retire legacy-only residues inside agentic stack |
+
+### Proof, Projection, And Realization Surfaces
+
+| Mechanism family                   | Current owner/control surface                                                             | Semantic role now                             | Disposition                   | Target claim cluster                                                    | Target proof set                                      | Target projection                              | Wave | Notes / sunset                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------- | ---- | -------------------------------------------------- |
+| Check script fabric                | `scripts/checks/*`                                                                        | fine-grained proof leaves and contract checks | `keep + absorb`               | `proof-fabric`                                                          | existing checks grouped into proof closures           | proof capsules                                 | 3    | leaves attach to claims, not free-float            |
+| Run orchestrators                  | `scripts/run/*`, including `run_policy`, doc bundles, drills, cutover flows               | proof orchestration and bundled acceptance    | `keep + absorb`               | `proof-fabric`                                                          | bundle-level smoke and policy runs                    | proof-set routing graph                        | 3    | universal gate resolves to these bundles           |
+| Test suites                        | `tests/` and proof-lane runners                                                           | executable validation of code and policy      | `keep + absorb`               | `proof-fabric`                                                          | unit/integration/smoke lanes                          | proof-set membership maps                      | 3    | deterministic proof closure required               |
+| Sync and generator fabric          | `scripts/sync/*`, `scripts/generate/*`, `scripts/docs/*`                                  | projection leaves and derived materialization | `keep + absorb`               | `proof-fabric`, `docos-governance`, `repoos-governance`, `mcp-assembly` | drift checks, generated-view validation               | graph, counts, examples, inventories, catalogs | 4    | every projection must declare provenance           |
+| Runbook registry                   | `docs/guides/reference/runbook-registry.md` plus sync sources                             | command SSOT and invocation authority         | `keep + absorb`               | `proof-fabric`                                                          | CLI inventory sync and command validation             | command capsules and resolver hints            | 3-4  | single command registry, no duplicate cheat sheets |
+| Generated documentation views      | `docs/_generated/*.md`, generated summaries, dashboards                                   | disposable operator-facing views              | `generate only`               | `docos-governance`, `repoos-governance`, `proof-fabric`                 | generated-view checks and drift gates                 | summaries, inventories, scorecards             | 4-7  | delete hand-maintained duplicates                  |
+| Quality tooling inventory          | `docs/_generated/quality_tooling_inventory.md`                                            | repository proof-fabric inventory projection  | `generate only`               | `proof-fabric`                                                          | quality inventory validation                          | proof topology snapshots                       | 4    | high-value projection, not canonical source        |
+| Evidence and reports state         | `var/evidence/`, `var/reports/`, `var/artifacts/`, `var/tools/`, `var/tmp/`, `var/cache/` | runtime evidence, reports, state, and caches  | `keep as state`               | `proof-fabric`, `opportunity-evolution`, `collaboration-runtime`        | evidence path/default and var-layout                  | proof capsules, telemetry summaries            | 6    | state only; never semantic owner                   |
+| Repo tooling host for migration    | `packages/di-effect-tooling/src/di_effect_tooling/repo/`                                  | current host for resolver, policy loading     | `keep + absorb + split later` | `repoos-governance`, `kernel-governance`                                | unit tests for repo tooling and ontology views        | graph compiler and resolver host               | 1-5  | temporary host, not final architecture             |
+| Capability assemblies and examples | `packages/di-effect-*`, `examples/`, `resources/`, architecture narratives                | repository realization landscape              | `keep + absorb`               | `capability-landscape`                                                  | package isolation, dependency, layout, example checks | package topology and architecture views        | 3-5  | all 31 packages attach via capability claims       |
+
+### Evolution, History, And Retirement
+
+| Mechanism family                 | Current owner/control surface                                                     | Semantic role now                                | Disposition                | Target claim cluster                      | Target proof set                                   | Target projection                           | Wave | Notes / sunset                            |
+| -------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------- | ----------------------------------------- | -------------------------------------------------- | ------------------------------------------- | ---- | ----------------------------------------- |
+| Opportunity discovery loops      | `scripts/maintenance/discover_*`, `sync_*_opportunity_*`, tuner/report generators | telemetry-driven opportunity and task suggestion | `keep + absorb + refactor` | `opportunity-evolution`                   | discovery accuracy and no-direct-provider-coupling | compression proposals, opportunity capsules | 5-9  | must detach from legacy event assumptions |
+| Handoff/state projection helpers | handoff recovery generators, state projection helpers, routing-signal generators  | recovery, routing, and structured transfer       | `keep + absorb`            | `collaboration-runtime`, `openspec-truth` | handoff-recovery and routing-signal checks         | handoff capsules, projection contracts      | 4-6  | becomes standard kernel service layer     |
+| Deprecated baseline docs         | deprecated control-plane baselines and transitional guides outside archive roots  | migration traceability with outdated semantics   | `retire or archive`        | `historical-memory`                       | redirects, orphan, deprecation-marker checks       | archive index and redirect map              | 7-8  | remove active-authority ambiguity         |
+| OpenSpec archived changes        | `openspec/changes/archive/`                                                       | immutable historical change memory               | `keep as read-only memory` | `historical-memory`                       | archive layout and integrity checks                | archive lookup projections                  | 8    | not active input for new design           |
+
+---
+
+## RepoOS And Other Existing Mechanisms: Subsumption Verdict
+
+### RepoOS
+
+RepoOS is not replaced by the kernel. It is absorbed as the repository-wide rule and projection
+compiler under `repoos-governance`.
+
+Concretely:
+
+1. `.config/tooling/repo/meta/` remains the repo-wide ontology input surface.
+1. `.config/tooling/repo/*.toml` remains the rule/control input family.
+1. `di_effect_tooling.repo.*` remains the temporary compiler/runtime host while the kernel is
+   installed.
+1. The claim kernel becomes the upper semantic resolver that binds RepoOS, DocOS, OpenSpec,
+   work-control, and proof closures into one graph.
+
+Therefore the kernel is a strict supersystem, not a competing subsystem.
+
+### DocOS
+
+DocOS remains the docs-domain control plane. It is not flattened into RepoOS or the kernel.
+
+### OpenSpec
+
+OpenSpec remains the sole live behavior and change truth. The kernel resolves and binds it; it does
+not re-author it.
+
+### Work Control
+
+YouTrack and GitLab remain provider surfaces. The kernel resolves ownership and proof closure above
+them, while provider lock keeps executable truth singular.
+
+---
+
+## Reusability Boundary
+
+The final design is reusable across projects at the level of:
+
+1. claim/authority/proof/projection/exception/transition semantics
+1. capsule and lease model
+1. universal gate and non-drift laws
+1. owner-truth preservation and derived-only rules
+
+This repository-specific specialization lives only in profile bindings:
+
+1. local owner roots
+1. local proof leaves
+1. local projection leaves
+1. local provider adapters
+1. local runtime shells
+
+That is the reuse boundary that keeps the kernel abstract, stable, and portable while keeping the
+profile concrete and executable.
+
+---
+
+## Immediate Convergence Route After This Blueprint
+
+1. Install `system/charter.md`, `system/kernel.schema.json`, `system/profile.toml`, and
+   `system/exceptions.toml`.
+1. Compile the first graph from these already-local owner surfaces:
+   `openspec-truth`, `docos-governance`, `repoos-governance`, and `work-control`.
+1. Attach proof closures for OpenSpec validation, DocOS registry, RepoOS ontology, provider lock,
+   and execution boundary.
+1. Generate the first capsules:
+   `boot`, `claim`, `task`, and `proof`.
+1. Move local coordination from transcript replay to lease plus capsule handoff.
+1. Demote or retire duplicate route summaries, duplicate inventories, and waiver residue.
+
+No code-first destructive refactor should begin before those kernel files and the first claim graph
+exist.
+
+---
+
+## Acceptance Bar For "No Omissions"
+
+This convergence map is only considered complete when all of the following are true:
+
+1. Every active top-level root is bound to at least one claim cluster.
+1. Every major mechanism family in this document has a `keep`, `absorb`, `generate`, or `retire`
+   classification.
+1. No active subsystem can still claim to be an unmodeled extra control plane.
+1. RepoOS, DocOS, OpenSpec, work-control, MCP, proof fabric, runtime shells, and opportunity
+   evolution all resolve into one graph without semantic duplication.
+1. Any new mechanism introduced later must add one new row here or to its approved successor
+   document before merge.
