@@ -16,9 +16,8 @@ from typing import Callable
 from typing import List
 from typing import Optional
 
-import pluggy
-
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.pluggy as pluggy  # noqa: PLR0402
 from di_effect_compat.map_backend import map_backend_info
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.context import current_event_context
@@ -72,7 +71,7 @@ class HookSpecs:
         """Handle emitted events.
 
         Args:
-            event: EventEnvelope to handle.
+            event (EventEnvelope): EventEnvelope to handle.
         """
         _ = event
 
@@ -81,8 +80,8 @@ class HookSpecs:
         """Encode an object into a JSON-safe representation.
 
         Args:
-            obj: Object to encode.
-            obj_type: Declared type of the object.
+            obj (Any): Object to encode.
+            obj_type (type): Declared type of the object.
         """
         _ = (obj, obj_type)
 
@@ -94,7 +93,7 @@ class HookManager:
         """Initialize the hook manager.
 
         Args:
-            sampler: Optional event sampler.
+            sampler (Optional[EventSampler]): Optional event sampler.
         """
         self.pm = pluggy.PluginManager('di_effect_core')
         self.pm.add_hookspecs(HookSpecs)
@@ -104,7 +103,7 @@ class HookManager:
         """Register a plugin after validating its manifest.
 
         Args:
-            plugin: Plugin instance to register.
+            plugin (Any): Plugin instance to register.
         """
         _validate_plugin_manifest(plugin)
         self.pm.register(plugin)
@@ -115,7 +114,7 @@ class HookManager:
         """Unregister a plugin and invoke teardown when available.
 
         Args:
-            plugin: Plugin instance to unregister.
+            plugin (Any): Plugin instance to unregister.
         """
         self._safe_plugin_call(plugin, 'teardown')
         self.pm.unregister(plugin)
@@ -124,8 +123,8 @@ class HookManager:
         """Call a hook on all registered handlers.
 
         Args:
-            hook_name: Hook name to invoke.
-            **kwargs: Arguments passed to handlers.
+            hook_name (str): Hook name to invoke.
+            **kwargs (Any): Arguments passed to handlers.
         """
         for handler in self._iter_hook_handlers(hook_name):
             try:
@@ -143,11 +142,11 @@ class HookManager:
         """Call a hook and collect non-None results.
 
         Args:
-            hook_name: Hook name to invoke.
-            **kwargs: Arguments passed to handlers.
+            hook_name (str): Hook name to invoke.
+            **kwargs (Any): Arguments passed to handlers.
 
         Returns:
-            List of non-None handler results.
+            list: List of non-None handler results.
         """
         results = []
         for handler in self._iter_hook_handlers(hook_name):
@@ -169,7 +168,7 @@ class HookManager:
         """Emit a standardized event envelope.
 
         Args:
-            event: EventEnvelope to emit.
+            event (EventEnvelope): EventEnvelope to emit.
         """
         if self._sampler is not None:
             try:
@@ -184,7 +183,7 @@ class HookManager:
         """Return True when hooks should be emitted.
 
         Returns:
-            True when listeners or a sampler are configured.
+            bool: True when listeners or a sampler are configured.
         """
         if self._sampler is not None:
             return True
@@ -197,12 +196,19 @@ class HookManager:
         """Update the event sampling policy.
 
         Args:
-            sampler: Optional sampler that filters emitted events.
+            sampler (Optional[EventSampler]): Optional sampler that filters emitted events.
         """
         self._sampler = sampler
 
     def _iter_hook_handlers(self, hook_name: str) -> list:
-        """Return iter hook handlers."""
+        """Return iter hook handlers.
+
+        Args:
+            hook_name (str): Input hook name.
+
+        Returns:
+            list: Computed result.
+        """
         hook = getattr(self.pm.hook, hook_name, None)
         if hook is None:
             return []
@@ -219,7 +225,15 @@ class HookManager:
 
     @staticmethod
     def _safe_plugin_call(plugin: Any, method_name: str) -> bool:
-        """Return safe plugin call."""
+        """Return safe plugin call.
+
+        Args:
+            plugin (Any): Input plugin.
+            method_name (str): Input method name.
+
+        Returns:
+            bool: Computed result.
+        """
         handler = getattr(plugin, method_name, None)
         if not callable(handler):
             return True
@@ -240,7 +254,7 @@ def get_global_hooks() -> HookManager:
     """Return the process-global hook manager.
 
     Returns:
-        Singleton HookManager instance.
+        HookManager: Singleton HookManager instance.
 
     Notes:
         Lazily initializes the manager on first access.  Uses a module-level
@@ -265,14 +279,14 @@ def build_hook_context(
     """Build the shared hook context payload.
 
     Args:
-        registry_version: Current registry version.
-        graph_version: Current dependency graph version.
-        path: Resolution path stack for the current execution.
-        scope_name: Active scope name.
-        backend_info: Optional backend metadata override.
+        registry_version (int): Current registry version.
+        graph_version (int): Current dependency graph version.
+        path (List[Any]): Resolution path stack for the current execution.
+        scope_name (str): Active scope name.
+        backend_info (Optional[dict]): Optional backend metadata override.
 
     Returns:
-        Context dictionary merged with ambient event context.
+        dict: Context dictionary merged with ambient event context.
     """
     backend = dict(backend_info) if backend_info is not None else map_backend_info()
     context = {
@@ -292,7 +306,14 @@ def build_hook_context(
 
 
 def _validate_plugin_manifest(plugin: Any) -> None:
-    """Validate plugin manifest."""
+    """Validate plugin manifest.
+
+    Args:
+        plugin (Any): Input plugin.
+
+    Raises:
+        ContractError: Raised when the operation fails.
+    """
     manifest_fn = getattr(plugin, 'manifest', None)
     if not callable(manifest_fn):
         return
@@ -315,14 +336,29 @@ def _validate_plugin_manifest(plugin: Any) -> None:
 
 
 def _require_non_empty_str(manifest: Any, field: str) -> None:
-    """Require non empty str."""
+    """Require non empty str.
+
+    Args:
+        manifest (Any): Input manifest.
+        field (str): Input field.
+
+    Raises:
+        ContractError: Raised when the operation fails.
+    """
     value = getattr(manifest, field, None)
     if not isinstance(value, str) or not value.strip():
         raise ContractError(f'Plugin manifest {field} must be a non-empty string')
 
 
 def _require_schema_version(manifest: Any) -> None:
-    """Require schema version."""
+    """Require schema version.
+
+    Args:
+        manifest (Any): Input manifest.
+
+    Raises:
+        ContractError: Raised when the operation fails.
+    """
     if not hasattr(manifest, 'schema_version'):
         return
     value = getattr(manifest, 'schema_version', None)
@@ -333,7 +369,15 @@ def _require_schema_version(manifest: Any) -> None:
 
 
 def _require_str_sequence(manifest: Any, field: str) -> None:
-    """Require str sequence."""
+    """Require str sequence.
+
+    Args:
+        manifest (Any): Input manifest.
+        field (str): Input field.
+
+    Raises:
+        ContractError: Raised when the operation fails.
+    """
     if not hasattr(manifest, field):
         return
     value = getattr(manifest, field, None)

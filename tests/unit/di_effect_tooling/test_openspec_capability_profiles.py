@@ -7,7 +7,7 @@
 from pathlib import Path
 from typing import Tuple
 
-from di_effect_tooling.repo import openspec_capability_profiles as module
+import di_effect_tooling.repo.openspec_capability_profiles as module
 
 # ============================================================================
 # Helpers

@@ -9,9 +9,15 @@ Boundary: No filesystem writes; formatting is in-memory only.
 # Imports
 # ============================================================================
 
+import importlib
+import re
 from pathlib import Path
 from types import MappingProxyType
+from typing import Any
+from typing import List
+from typing import Match
 from typing import Optional
+from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.lint.paths import MDFORMAT_CONFIG
@@ -33,7 +39,7 @@ __all__ = [
 
 def override_thematic_break_renderer() -> None:
     """Force mdformat to render thematic breaks as '---'."""
-    from mdformat import renderer
+    renderer = cast(Any, importlib.import_module('mdformat.renderer'))
 
     def hr(_node, _context) -> str:
         return '---'
@@ -72,40 +78,65 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
     Raises:
         RuntimeError: If the mdformat config is invalid.
     """
-    import mdformat.plugins
-    from mdformat import _api as mdformat_api
-    from mdformat._conf import DEFAULT_OPTS
-    from mdformat._conf import InvalidConfError
-    from mdformat._conf import read_toml_opts
-    from mdformat._util import detect_newline_type
+    mdformat_plugins = cast(Any, importlib.import_module('mdformat.plugins'))
+    mdformat_api = cast(Any, importlib.import_module('mdformat._api'))
+    mdformat_conf = cast(Any, importlib.import_module('mdformat._conf'))
+    mdformat_util = cast(Any, importlib.import_module('mdformat._util'))
+    default_opts = mdformat_conf.DEFAULT_OPTS
+    invalid_conf_error = mdformat_conf.InvalidConfError
+    read_toml_opts = mdformat_conf.read_toml_opts
+    detect_newline_type = mdformat_util.detect_newline_type
 
     override_thematic_break_renderer()
 
     try:
         toml_opts, _ = read_toml_opts(config_dir or path.parent)
-    except InvalidConfError as exc:
+    except invalid_conf_error as exc:
         raise RuntimeError(str(exc)) from exc
-    opts = {**DEFAULT_OPTS, **toml_opts}
+    opts = {**default_opts, **toml_opts}
     extensions = (
-        list(mdformat.plugins.PARSER_EXTENSIONS)
+        list(mdformat_plugins.PARSER_EXTENSIONS)
         if opts.get('extensions') is None
         else list(opts['extensions'])
     )
     codeformatters = (
-        list(mdformat.plugins.CODEFORMATTERS)
+        list(mdformat_plugins.CODEFORMATTERS)
         if opts.get('codeformatters') is None
         else list(opts['codeformatters'])
     )
+    protected_content, protected_math_blocks = _protect_math_blocks(content)
 
     formatted = cast(
         str,
         mdformat_api.text(
-            content,
+            protected_content,
             options=opts,
             extensions=extensions,
             codeformatters=codeformatters,
             _filename=str(path),
         ),
     )
+    restored = _restore_math_blocks(formatted, protected_math_blocks)
     newline = detect_newline_type(content, opts['end_of_line'])
-    return formatted.replace('\n', newline)
+    return restored.replace('\n', newline)
+
+
+def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
+    """Protect $$...$$ math blocks from mdformat escaping behavior."""
+    blocks: List[str] = []
+
+    def _replace(match: Match[str]) -> str:
+        idx = len(blocks)
+        blocks.append(match.group(0))
+        return '@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx)
+
+    protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
+    return protected, blocks
+
+
+def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
+    """Restore protected $$...$$ math blocks after formatting."""
+    restored = markdown
+    for idx, block in enumerate(blocks):
+        restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
+    return restored

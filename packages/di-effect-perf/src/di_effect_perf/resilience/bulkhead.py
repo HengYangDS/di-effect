@@ -35,10 +35,10 @@ def bulkhead(max_concurrent: int) -> Callable:
     """Limit concurrent executions (bulkhead pattern).
 
     Args:
-        max_concurrent: Maximum concurrent executions
+        max_concurrent (int): Maximum concurrent executions.
 
     Returns:
-        Decorator function
+        Callable: Decorator function.
 
     Example:
         @bulkhead(max_concurrent=10)

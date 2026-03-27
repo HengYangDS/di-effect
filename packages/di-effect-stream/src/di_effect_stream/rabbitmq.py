@@ -40,7 +40,15 @@ def create_rabbitmq_connection(
     *,
     module: Optional[object] = None,
 ) -> Any:
-    """Create a RabbitMQ connection using pika."""
+    """Create a RabbitMQ connection using pika.
+
+    Args:
+        url (str): RabbitMQ connection URL.
+        module (Optional[object]): Optional pika module override.
+
+    Returns:
+        Any: RabbitMQ connection object.
+    """
     url = normalize_non_empty_str(url, field='url')
     driver = module or _RABBITMQ.require('rabbitmq')
     params_class = getattr(driver, 'URLParameters', None)

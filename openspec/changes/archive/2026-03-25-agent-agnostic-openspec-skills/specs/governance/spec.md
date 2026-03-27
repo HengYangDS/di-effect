@@ -1,3 +1,7 @@
+# Delta for governance
+
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary

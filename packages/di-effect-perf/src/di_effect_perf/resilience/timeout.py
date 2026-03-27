@@ -31,10 +31,10 @@ def with_timeout(seconds: float) -> Callable:
     """Add timeout to async effect.
 
     Args:
-        seconds: Timeout in seconds
+        seconds (float): Timeout in seconds.
 
     Returns:
-        Decorator function
+        Callable: Decorator function.
 
     Example:
         @with_timeout(5.0)

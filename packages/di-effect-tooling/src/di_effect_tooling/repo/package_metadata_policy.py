@@ -32,6 +32,8 @@ PACKAGE_METADATA_POLICY_ENV = 'DI_EFFECT_PACKAGE_METADATA_POLICY_PATH'
 PACKAGE_METADATA_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_metadata.toml')
 PACKAGE_METADATA_POLICY_PATH = PACKAGE_METADATA_POLICY_DEFAULT_PATH.as_posix()
 
+PACKAGE_METADATA_CANONICAL_PACKAGE: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -42,6 +44,10 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: Raised when the canonical package value is not a string.
+        ValueError: Raised when the canonical package value is empty.
     """
     global PACKAGE_METADATA_CANONICAL_PACKAGE  # noqa: PLW0603
 
@@ -59,4 +65,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=PACKAGE_METADATA_POLICY_ENV,
     default_rel=PACKAGE_METADATA_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

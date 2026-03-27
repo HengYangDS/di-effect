@@ -10,9 +10,9 @@ import types
 import pytest
 from graphlib import CycleError
 
+import di_effect_compat.attrs as attrs
 import di_effect_core.graph._shared as graph_shared
 import di_effect_core.graph.core as graph_module
-from di_effect_compat import attrs
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.cycle import DependencyCycleError

@@ -42,7 +42,15 @@ __all__ = [
 
 @frozen
 class Event:
-    """Event envelope for event sourcing."""
+    """Event envelope for event sourcing.
+
+    Attributes:
+        event_id (str): Stored event id.
+        event_type (str): Stored event type.
+        payload (Mapping[str, Any]): Stored payload.
+        metadata (PMap[str, object]): Stored metadata.
+        occurred_at (datetime.datetime): Stored occurred at.
+    """
 
     event_id: str
     event_type: str
@@ -53,7 +61,11 @@ class Event:
     )
 
     def __attrs_post_init__(self) -> None:
-        """Normalize identifiers and validate payload types."""
+        """Normalize identifiers and validate payload types.
+
+        Raises:
+            TypeError: Raised when the operation fails.
+        """
         event_id = normalize_non_empty_str(self.event_id, field='event_id')
         event_type = normalize_non_empty_str(self.event_type, field='event_type')
         object.__setattr__(self, 'event_id', event_id)
@@ -72,7 +84,18 @@ def new_event(
     event_id: Optional[str] = None,
     occurred_at: Optional[datetime.datetime] = None,
 ) -> Event:
-    """Create a new normalized event."""
+    """Create a new normalized event.
+
+    Args:
+        event_type (str): Input event type.
+        payload (Mapping[str, Any]): Input payload.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+        event_id (Optional[str]): Input event id.
+        occurred_at (Optional[datetime.datetime]): Input occurred at.
+
+    Returns:
+        Event: Computed result.
+    """
     identifier = event_id or uuid.uuid4().hex
     timestamp = occurred_at or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     return Event(
@@ -95,7 +118,7 @@ class InMemoryEventStore:
         """Append an event to the store.
 
         Args:
-            event: Event to record.
+            event (Event): Event to record.
         """
         self._events.append(event)
 
@@ -103,10 +126,10 @@ class InMemoryEventStore:
         """List stored events.
 
         Args:
-            event_type: Optional event type filter.
+            event_type (Optional[str]): Optional event type filter.
 
         Returns:
-            Tuple of stored events.
+            Tuple[Event, ...]: Tuple of stored events.
         """
         if event_type is None:
             return tuple(self._events)
@@ -117,10 +140,10 @@ class InMemoryEventStore:
         """Get an event by id.
 
         Args:
-            event_id: Event identifier to look up.
+            event_id (str): Event identifier to look up.
 
         Returns:
-            Matching event or `None` if not found.
+            Optional[Event]: Matching event or `None` if not found.
         """
         normalized = normalize_non_empty_str(event_id, field='event_id')
         for event in self._events:
@@ -132,9 +155,9 @@ class InMemoryEventStore:
         """Return a sequence of events for replay.
 
         Args:
-            event_type: Optional event type filter.
+            event_type (Optional[str]): Optional event type filter.
 
         Returns:
-            Sequence of events.
+            Sequence[Event]: Sequence of events.
         """
         return self.list_events(event_type=event_type)

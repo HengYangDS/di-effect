@@ -15,7 +15,7 @@ from typing import Tuple
 from typing import Type
 from typing import Union
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.normalize.path import normalize_dotted_name
 
 # ============================================================================
@@ -43,7 +43,11 @@ DepKey = Union['TypeKey', 'NameKey']
 
 @attrs.frozen
 class TypeKey:
-    """Explicit type-based dependency key."""
+    """Explicit type-based dependency key.
+
+    Attributes:
+        dep_type (Type[Any]): Dependency type used as the lookup key.
+    """
 
     dep_type: Type[Any] = attrs.field()
 
@@ -68,13 +72,22 @@ class TypeKey:
         return self.dep_type.__qualname__
 
     def __str__(self) -> str:
-        """Return the canonical string representation."""
+        """Return the canonical string representation.
+
+        Returns:
+            str: Canonical key string.
+        """
         return self.canonical
 
 
 @attrs.frozen
 class NameKey:
-    """Explicit name-based dependency key."""
+    """Explicit name-based dependency key.
+
+    Attributes:
+        canonical (str): Canonical normalized dependency name.
+        display (Optional[str]): Optional display label for the dependency name.
+    """
 
     canonical: str = attrs.field()
     display: Optional[str] = attrs.field(default=None)
@@ -92,7 +105,11 @@ class NameKey:
         return self.canonical
 
     def __str__(self) -> str:
-        """Return the canonical string representation."""
+        """Return the canonical string representation.
+
+        Returns:
+            str: Canonical key string.
+        """
         return self.canonical
 
 
@@ -102,5 +119,12 @@ class NameKey:
 
 
 def _normalize_name(value: str) -> str:
-    """Normalize name."""
+    """Normalize a dependency name.
+
+    Args:
+        value (str): Raw dependency name.
+
+    Returns:
+        str: Normalized dependency name.
+    """
     return normalize_dotted_name(value, field='NameKey canonical')

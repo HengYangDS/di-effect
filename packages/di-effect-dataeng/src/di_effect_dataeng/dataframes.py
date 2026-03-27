@@ -38,13 +38,34 @@ def asset_to_polars(
     polars_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a Polars DataFrame from an asset or raw data."""
+    """Create a Polars DataFrame from an asset or raw data.
+
+    Args:
+        asset (Any): Asset or raw payload to convert.
+        schema (Optional[Any]): Optional schema forwarded to Polars.
+        polars_module (Optional[object]): Optional Polars module override.
+        **kwargs (Any): Additional keyword arguments forwarded to frame creation.
+
+    Returns:
+        Any: Polars dataframe-like object.
+    """
     payload = _asset_payload(asset)
     return create_polars_frame(payload, schema=schema, polars_module=polars_module, **kwargs)
 
 
 def asset_to_arrow_table(asset: Any, *, arrow_module: Optional[object] = None) -> Any:
-    """Create a PyArrow Table from an asset or mapping."""
+    """Create a PyArrow Table from an asset or mapping.
+
+    Args:
+        asset (Any): Asset or raw payload to convert.
+        arrow_module (Optional[object]): Optional PyArrow module override.
+
+    Returns:
+        Any: PyArrow table-like object.
+
+    Raises:
+        TypeError: If the resolved asset payload is not a mapping.
+    """
     payload = _asset_payload(asset)
     if not isinstance(payload, Mapping):
         raise TypeError('asset data must be a mapping for arrow tables')
@@ -57,7 +78,14 @@ def asset_to_arrow_table(asset: Any, *, arrow_module: Optional[object] = None) -
 
 
 def _asset_payload(asset: Any) -> Any:
-    """Build asset payload."""
+    """Build asset payload.
+
+    Args:
+        asset (Any): Asset or raw payload candidate.
+
+    Returns:
+        Any: Extracted asset payload.
+    """
     if isinstance(asset, DataAsset):
         return asset.data
     return asset

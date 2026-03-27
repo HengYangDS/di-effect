@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import markdown_lint_policy
+import di_effect_tooling.repo.markdown_lint_policy as markdown_lint_policy
 
 # ============================================================================
 # Tests

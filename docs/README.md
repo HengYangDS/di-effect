@@ -10,14 +10,14 @@ research archive, and provides role-based entry points.
 
 ## Start Here
 
-| Role                | Start Here                                               | Time   | Next Steps                                                                                                           |
-| ------------------- | -------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
-| New Developer       | [Getting Started](onboarding/getting-started.md)         | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md)  |
-| Technical Architect | [Core Design](architecture/README.md)                    | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                               |
-| Product Manager     | [Project Status](architecture/framework-overview.md)     | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)    |
-| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md)                |
-| Release Manager     | [Release Hub](operations/release/README.md)              | 10 min | [CHANGELOG](operations/release/CHANGELOG.md) -> [Release Guide](operations/release/gitlab-release-guide.md)          |
-| Researcher          | [Research Index](studies/README.md)                     | 5 min  | [DolphinDB Evaluation](studies/vendors/dolphindb/README.md) -> [Governance](studies/platform/governance/README.md) |
+| Role                | Start Here                                               | Time   | Next Steps                                                                                                          |
+| ------------------- | -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------- |
+| New Developer       | [Getting Started](onboarding/getting-started.md)         | 15 min | [Quick Start Guide](architecture/framework-overview.md) -> [Runbook Registry](guides/reference/runbook-registry.md) |
+| Technical Architect | [Core Design](architecture/README.md)                    | 20 min | [Layers and DSL](architecture/architecture-layers.md) -> [ADR Index](adr/adr-index.md)                              |
+| Product Manager     | [Project Status](architecture/framework-overview.md)     | 15 min | [Ecosystem Plan](planning/ecosystem/eco-001-ecosystem-plan.md) -> [Data Platform](guides/data-platform/README.md)   |
+| SRE / DevOps        | [Runbook Registry](guides/reference/runbook-registry.md) | 10 min | [Operations Guide](guides/data-platform/operations.md) -> [Performance Tuning](guides/perf/README.md)               |
+| Release Manager     | [Release Hub](operations/release/README.md)              | 10 min | [CHANGELOG](operations/release/CHANGELOG.md) -> [Release Guide](operations/release/gitlab-release-guide.md)         |
+| Researcher          | [Research Index](studies/README.md)                      | 5 min  | [DolphinDB Evaluation](studies/vendors/dolphindb/README.md) -> [Governance](studies/platform/governance/README.md)  |
 
 ---
 
@@ -78,8 +78,8 @@ flowchart LR
 
 ### Studies Documentation (Exploratory)
 
-| Section    | Purpose                             | Entry Point                                                    |
-| ---------- | ----------------------------------- | -------------------------------------------------------------- |
+| Section    | Purpose                             | Entry Point                                                   |
+| ---------- | ----------------------------------- | ------------------------------------------------------------- |
 | DolphinDB  | Vendor evaluation (15 categories)   | [dolphindb/README.md](studies/vendors/dolphindb/README.md)    |
 | Governance | Platform governance (14 categories) | [governance/README.md](studies/platform/governance/README.md) |
 
@@ -105,7 +105,7 @@ flowchart LR
 1. Use template: [ADR Template](adr/templates/adr-template.md)
 1. Check dependencies: [ADR Dependency Map](adr/adr-dependency-map.md)
 1. Follow style guide: [Design Style Guide](guides/design/design-style-guide.md)
-1. Register document: [REGISTRY.md](operations/registry-guide.md)
+1. Register document: [Registry Guide](operations/registry-guide.md)
 
 ### Evaluate a New Technology
 
@@ -167,7 +167,7 @@ python -m scripts.run.run_policy
 
 - CI contract: [operations/ci-contract.md](operations/ci-contract.md)
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
-- Document Registry: [REGISTRY.md](operations/registry-guide.md)
+- Document Registry: [Registry Guide](operations/registry-guide.md)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [operations/release/README.md](operations/release/README.md)
@@ -191,14 +191,14 @@ Documentation guidelines:
 - SSOT: follow [Design Style Guide](guides/design/design-style-guide.md)
 - Research: see existing [research documents](studies/README.md) for structure reference
 - ADRs: use [ADR Template](adr/templates/adr-template.md)
-- All docs: register in [REGISTRY.md](operations/registry-guide.md)
+- All docs: register in [Registry Guide](operations/registry-guide.md)
 
 Contribution workflow:
 
-1. Check existing docs in [REGISTRY](operations/registry-guide.md)
+1. Check existing docs in [Registry Guide](operations/registry-guide.md)
 1. Create or update documentation
 1. Run validation: `python -m scripts.run.run_policy`
-1. Register new docs in [REGISTRY.md](operations/registry-guide.md)
+1. Register new docs in [Registry Guide](operations/registry-guide.md)
 1. Update relevant indexes
 
 See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.

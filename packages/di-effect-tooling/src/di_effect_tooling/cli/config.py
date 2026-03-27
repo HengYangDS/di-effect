@@ -19,6 +19,7 @@ from typing import Set
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.cli.output import configure_logging
 from di_effect_tooling.cli.runtime import CLIError
+from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.config.env import env_overrides
 from di_effect_tooling.config.env import env_prefix_from_path
@@ -29,10 +30,8 @@ from di_effect_tooling.repo.root import repo_root
 # Dependency Guard
 # ============================================================================
 
-try:
-    from click.core import ParameterSource
-except ImportError:  # pragma: no cover - click fallback
-    ParameterSource = None
+click_core = getattr(click, 'core', None)
+ParameterSource = getattr(click_core, 'ParameterSource', None)
 
 # ============================================================================
 # Exports

@@ -1,5 +1,7 @@
 # Tasks: Normalize OpenSpec Routing History
 
+---
+
 ## Status
 
 - State: archived

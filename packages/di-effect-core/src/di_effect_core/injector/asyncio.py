@@ -17,6 +17,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Union
 
+import di_effect_core.injector.services.async_resolver as async_resolver  # noqa: PLR0402
 import di_effect_core.keys.core as keys
 from di_effect_compat.map_backend import MapBackend
 from di_effect_core.computation.core import Computation
@@ -24,7 +25,6 @@ from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector
-from di_effect_core.injector.services import async_resolver
 from di_effect_core.injector.services.async_executor import AsyncExecutor
 from di_effect_core.injector.services.async_registry import AsyncRegistryOps
 from di_effect_core.injector.services.async_scopes import AsyncScopes
@@ -54,7 +54,7 @@ class AsyncInjector:
         """Initialize an async injector wrapper.
 
         Args:
-            config: Optional DI configuration override.
+            config (Optional[DIConfig]): Optional DI configuration override.
         """
         self._sync = Injector(config=config)
         self._sync._scope = ScopeManager(
@@ -95,9 +95,9 @@ class AsyncInjector:
         """Record a dependency edge between two keys.
 
         Args:
-            dependent: Dependent key.
-            dependency: Dependency key.
-            lazy: Whether the dependency is lazy.
+            dependent (keys.DepKey): Dependent key.
+            dependency (keys.DepKey): Dependency key.
+            lazy (bool): Whether the dependency is lazy.
         """
         self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
@@ -108,17 +108,17 @@ class AsyncInjector:
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ):
+    ) -> Any:
         """Register a dependency in the async injector.
 
         Args:
-            dep_key: Dependency key or type.
-            factory: Factory callable for name-based registration.
-            scope: Scope for the registration.
-            override: Whether to override existing registration.
+            dep_key (Optional[keys.DepKey]): Dependency key or type.
+            factory (Optional[Any]): Factory callable for name-based registration.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
 
         Returns:
-            Registration instance.
+            Any: Registration instance.
         """
         return self._registry_ops.register(dep_key, factory, scope=scope, override=override)
 
@@ -133,13 +133,13 @@ class AsyncInjector:
         """Register a transient dependency with global cache reuse.
 
         Args:
-            dep_key: Dependency key to register.
-            factory: Factory callable for creating instances.
-            cache_key: Optional callable to add to the cache key.
-            override: Whether to override existing registration.
+            dep_key (keys.DepKey): Dependency key to register.
+            factory (Callable[[], Any]): Factory callable for creating instances.
+            cache_key (Optional[Callable[[], Any]]): Optional callable to add to the cache key.
+            override (bool): Whether to override existing registration.
 
         Returns:
-            Normalized dependency key.
+            keys.DepKey: Normalized dependency key.
         """
         return self._sync.register_cached(
             dep_key,
@@ -158,9 +158,9 @@ class AsyncInjector:
         """Register an alias from one key to another.
 
         Args:
-            alias_key: Alias dependency key.
-            target_key: Target dependency key.
-            override: Whether to override existing alias.
+            alias_key (keys.DepKey): Alias dependency key.
+            target_key (keys.DepKey): Target dependency key.
+            override (bool): Whether to override existing alias.
         """
         self._registry_ops.alias(alias_key, target_key, override=override)
 
@@ -169,10 +169,10 @@ class AsyncInjector:
         """Resolve a dependency asynchronously.
 
         Args:
-            dep_key: Dependency key or type to resolve.
+            dep_key (keys.DepKey): Dependency key or type to resolve.
 
         Returns:
-            Resolved dependency instance.
+            Any: Resolved dependency instance.
         """
         return await self._async_resolver.resolve(dep_key)
 
@@ -184,11 +184,12 @@ class AsyncInjector:
         """Resolve a dependency mapping asynchronously.
 
         Args:
-            dep: Mapping of dependency names to types.
-            overrides: Optional pre-resolved values.
+            dep (Union[Mapping[str, Any], MapBackend[str, Any]]): Mapping of dependency names
+                to types.
+            overrides (Optional[Mapping[str, Any]]): Optional pre-resolved values.
 
         Returns:
-            Dictionary of resolved dependency values.
+            Dict[str, Any]: Dictionary of resolved dependency values.
         """
         return await self._async_resolver.resolve_all(dep, overrides)
 
@@ -201,34 +202,35 @@ class AsyncInjector:
         """Run a computation asynchronously with dependency resolution.
 
         Args:
-            computation: Computation or callable to execute.
-            **overrides: Dependency overrides for the computation.
+            computation (Union[Computation, Callable[..., Any]]): Computation or callable to
+                execute.
+            **overrides (Any): Dependency overrides for the computation.
 
         Returns:
-            Result produced by the computation.
+            Result: Result produced by the computation.
         """
         return await self._async_executor.run(computation, overrides)
 
     # Scopes
-    def scope(self, **bindings: Any):
+    def scope(self, **bindings: Any) -> Any:
         """Enter a request scope asynchronously.
 
         Args:
-            **bindings: Dependency bindings for the scope.
+            **bindings (Any): Dependency bindings for the scope.
 
         Returns:
-            Async scope context manager bound to the scope.
+            Any: Async scope context manager bound to the scope.
         """
         return self._async_scopes.scope(**bindings)
 
-    def session_scope(self, **bindings: Any):
+    def session_scope(self, **bindings: Any) -> Any:
         """Enter a session scope asynchronously.
 
         Args:
-            **bindings: Dependency bindings for the scope.
+            **bindings (Any): Dependency bindings for the scope.
 
         Returns:
-            Async scope context manager bound to the scope.
+            Any: Async scope context manager bound to the scope.
         """
         return self._async_scopes.session_scope(**bindings)
 
@@ -248,19 +250,27 @@ class AsyncInjector:
         """Prune the plan cache based on policy.
 
         Args:
-            strict: Optional override for strict pruning behavior.
+            strict (Optional[bool]): Optional override for strict pruning behavior.
 
         Returns:
-            Dictionary describing removed and remaining entries.
+            dict: Dictionary describing removed and remaining entries.
         """
         return self._sync.plan_cache_prune(strict=strict)
 
     def plan_cache_snapshot(self) -> dict:
-        """Return a snapshot of the plan cache state."""
+        """Return a snapshot of the plan cache state.
+
+        Returns:
+            dict: Snapshot of plan cache state.
+        """
         return self._sync.plan_cache_snapshot()
 
     def diagnostics(self) -> dict:
-        """Return a diagnostic snapshot for debugging."""
+        """Return a diagnostic snapshot for debugging.
+
+        Returns:
+            dict: Diagnostic snapshot for debugging.
+        """
         return self._sync.diagnostics()
 
     # Internal Context
@@ -314,7 +324,14 @@ class AsyncInjector:
 
     # Internal Helpers
     async def _resolve_dependency(self, dep_type: Any) -> Any:
-        """Resolve dependency."""
+        """Resolve a dependency value.
+
+        Args:
+            dep_type (Any): Dependency type or key to resolve.
+
+        Returns:
+            Any: Resolved dependency value.
+        """
         return await self._async_resolver.resolve_dependency(dep_type)
 
 

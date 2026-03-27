@@ -38,10 +38,10 @@ def normalize_path(path: Sequence[str]) -> str:
     """Normalize path segments into a canonical dotted name.
 
     Args:
-        path: Sequence of path segments.
+        path (Sequence[str]): Sequence of path segments.
 
     Returns:
-        Canonical dotted identifier.
+        str: Canonical dotted identifier.
     """
     return _normalize_path(path, field='Path')
 
@@ -50,10 +50,10 @@ def ensure_dep_key(value: DepKey) -> DepKey:
     """Ensure a value is already a DepKey.
 
     Args:
-        value: Candidate dependency key.
+        value (DepKey): Candidate dependency key.
 
     Returns:
-        The provided DepKey.
+        DepKey: The provided dependency key.
 
     Raises:
         TypeError: If the value is not a DepKey.
@@ -67,10 +67,10 @@ def normalize_dep_key(value: Any) -> DepKey:
     """Coerce a value into a DepKey when possible.
 
     Args:
-        value: Candidate dependency key or dependency type.
+        value (Any): Candidate dependency key or dependency type.
 
     Returns:
-        DepKey instance.
+        DepKey: Normalized dependency key instance.
 
     Raises:
         TypeError: If the value cannot be coerced into a DepKey.
@@ -86,11 +86,11 @@ def name_key_from_path(path: Sequence[str], display: Optional[str] = None) -> Na
     """Construct a NameKey from path segments.
 
     Args:
-        path: Sequence of path segments.
-        display: Optional display label override.
+        path (Sequence[str]): Sequence of path segments.
+        display (Optional[str]): Optional display label override.
 
     Returns:
-        NameKey with normalized canonical value.
+        NameKey: Name key with normalized canonical value.
     """
     canonical = normalize_path(path)
     return NameKey(canonical=canonical, display=display)

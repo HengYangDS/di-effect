@@ -37,7 +37,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SOURCE: Optional[str] = None
 DEFAULT_TARGET: Optional[str] = None
 _DEFAULT_SOURCE_CANDIDATES = ('origin/dev', 'origin/develop', 'dev', 'develop')
-_DEFAULT_TARGET_CANDIDATES = ('origin/main', 'origin/master', 'main', 'master')
 
 # ============================================================================
 # CLI
@@ -164,13 +163,10 @@ def _resolve_default_source_ref(root: Path) -> Optional[str]:
 
 
 def _resolve_default_target_ref(root: Path) -> Optional[str]:
-    """Resolve default target ref from remote default branch or common branch names."""
+    """Resolve default target ref from the remote default branch."""
     remote_default = resolve_remote_default_branch(root)
     if remote_default and git_ref_exists(root, remote_default):
         return remote_default
-    for candidate in _DEFAULT_TARGET_CANDIDATES:
-        if git_ref_exists(root, candidate):
-            return candidate
     return None
 
 

@@ -285,18 +285,51 @@ def _append_history(path: Path, entry: Dict[str, object]) -> None:
         handle.write(json.dumps(entry, sort_keys=True) + '\n')
 
 
-def _quality_counts(payload: Dict[str, object]) -> Dict[str, int]:
-    """Extract uncovered script counts from a quality inventory payload."""
+def _quality_counts(payload: Dict[str, object]) -> Dict[str, object]:
+    """Extract quality tooling and runtime-surface counts from inventory payload."""
     summary = payload.get('summary') if isinstance(payload.get('summary'), dict) else {}
     tool_stacks = payload.get('tool_stacks') if isinstance(payload.get('tool_stacks'), dict) else {}
     tier_counts = (
         tool_stacks.get('tier_counts') if isinstance(tool_stacks.get('tier_counts'), dict) else {}
     )
+    launcher_counts = (
+        tool_stacks.get('launcher_counts')
+        if isinstance(tool_stacks.get('launcher_counts'), dict)
+        else {}
+    )
+    tool_stack_count = int(tool_stacks.get('stack_count', 0))
+    launchable_tool_stack_count = int(
+        summary.get('launchable_tool_stack_count', tool_stacks.get('launchable_count', 0))
+    )
     return {
         'uncovered_check_script_count': int(summary.get('uncovered_check_script_count', 0)),
         'uncovered_run_script_count': int(summary.get('uncovered_run_script_count', 0)),
-        'tool_stack_count': int(tool_stacks.get('stack_count', 0)),
+        'tool_stack_count': tool_stack_count,
         'default_enabled_tool_stack_count': int(tool_stacks.get('default_enabled_count', 0)),
+        'launchable_tool_stack_count': launchable_tool_stack_count,
+        'launcher_coverage_pct': float(
+            summary.get('launcher_coverage_pct', tool_stacks.get('launcher_coverage_pct', 0.0))
+        ),
+        'compose_launcher_tool_stack_count': int(
+            summary.get(
+                'compose_launcher_tool_stack_count',
+                tool_stacks.get('compose_launcher_count', 0),
+            )
+        ),
+        'delegated_launcher_tool_stack_count': int(
+            summary.get(
+                'delegated_launcher_tool_stack_count',
+                tool_stacks.get('delegated_launcher_count', 0),
+            )
+        ),
+        'multi_variant_tool_stack_count': int(
+            summary.get('multi_variant_tool_stack_count', tool_stacks.get('multi_variant_count', 0))
+        ),
+        'readme_only_tool_stack_count': int(launcher_counts.get('readme-only', 0)),
+        'runtime_surface_complete': (
+            tool_stack_count == launchable_tool_stack_count
+            and int(launcher_counts.get('readme-only', 0)) == 0
+        ),
         'primary_tool_stack_count': int(tier_counts.get('primary', 0)),
         'exploratory_tool_stack_count': int(tier_counts.get('exploratory', 0)),
     }
@@ -315,6 +348,8 @@ def _build_quality_snapshot(
     current_runs = current['uncovered_run_script_count']
     previous_checks = int((previous or {}).get('uncovered_check_script_count', 0))
     previous_runs = int((previous or {}).get('uncovered_run_script_count', 0))
+    current_launchable = int(current.get('launchable_tool_stack_count', 0))
+    previous_launchable = int((previous or {}).get('launchable_tool_stack_count', 0))
     within_threshold = current_checks <= int(max_uncovered_checks) and current_runs <= int(
         max_uncovered_runs
     )
@@ -325,6 +360,7 @@ def _build_quality_snapshot(
             'delta_uncovered_check_script_count': current_checks - previous_checks,
             'uncovered_run_script_count': current_runs,
             'delta_uncovered_run_script_count': current_runs - previous_runs,
+            'delta_launchable_tool_stack_count': current_launchable - previous_launchable,
             'max_uncovered_checks': int(max_uncovered_checks),
             'max_uncovered_runs': int(max_uncovered_runs),
             'within_threshold': within_threshold,
@@ -448,6 +484,30 @@ def _render_markdown(report: Dict[str, object]) -> str:
             '| Default-enabled tool stacks | {0} |'.format(
                 int(quality_inventory.get('default_enabled_tool_stack_count', 0))
             ),
+            '| Launchable tool stacks | {0} |'.format(
+                int(quality_inventory.get('launchable_tool_stack_count', 0))
+            ),
+            '| Delta launchable tool stacks | {0} |'.format(
+                int(quality_inventory.get('delta_launchable_tool_stack_count', 0))
+            ),
+            '| Launcher coverage | {0}% |'.format(
+                quality_inventory.get('launcher_coverage_pct', 0.0)
+            ),
+            '| Compose-launcher stacks | {0} |'.format(
+                int(quality_inventory.get('compose_launcher_tool_stack_count', 0))
+            ),
+            '| Delegated-launcher stacks | {0} |'.format(
+                int(quality_inventory.get('delegated_launcher_tool_stack_count', 0))
+            ),
+            '| Multi-variant tool stacks | {0} |'.format(
+                int(quality_inventory.get('multi_variant_tool_stack_count', 0))
+            ),
+            '| Readme-only tool stacks | {0} |'.format(
+                int(quality_inventory.get('readme_only_tool_stack_count', 0))
+            ),
+            '| Runtime surface complete | {0} |'.format(
+                'yes' if bool(quality_inventory.get('runtime_surface_complete')) else 'no'
+            ),
             '| Max uncovered checks | {0} |'.format(
                 int(quality_inventory.get('max_uncovered_checks', 0))
             ),
@@ -539,7 +599,16 @@ def _run(args: SimpleNamespace) -> int:
             'uncovered_run_script_count': int(
                 report.get('quality_inventory', {}).get('uncovered_run_script_count', 0)
             ),
+            'launchable_tool_stack_count': int(
+                report.get('quality_inventory', {}).get('launchable_tool_stack_count', 0)
+            ),
+            'launcher_coverage_pct': float(
+                report.get('quality_inventory', {}).get('launcher_coverage_pct', 0.0)
+            ),
             'within_threshold': bool(report.get('quality_inventory', {}).get('within_threshold')),
+            'runtime_surface_complete': bool(
+                report.get('quality_inventory', {}).get('runtime_surface_complete')
+            ),
         },
     )
     write_text(ensure_output_file(output_json), json.dumps(report, indent=2, sort_keys=True) + '\n')

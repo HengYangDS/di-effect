@@ -9,6 +9,7 @@ Boundary: Does not manage credential storage or rotation.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Mapping
 from typing import Optional
 
@@ -44,7 +45,14 @@ __all__ = [
 
 @frozen
 class AwsCredentials:
-    """AWS credentials resolved from environment variables."""
+    """AWS credentials resolved from environment variables.
+
+    Attributes:
+        access_key_id (str): Stored access key id.
+        secret_access_key (str): Stored secret access key.
+        session_token (Optional[str]): Stored session token.
+        region (Optional[str]): Stored region.
+    """
 
     access_key_id: str
     secret_access_key: str
@@ -68,7 +76,14 @@ class AwsCredentials:
 
 
 def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
-    """Resolve AWS region from environment variables."""
+    """Resolve AWS region from environment variables.
+
+    Args:
+        environ (Optional[Mapping[str, str]]): Input environ.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     region = env_module.get_env_raw('AWS_REGION', environ=environ)
     if not region:
         region = env_module.get_env_raw('AWS_DEFAULT_REGION', environ=environ)
@@ -78,7 +93,14 @@ def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[
 
 
 def load_aws_credentials(environ: Optional[Mapping[str, str]] = None) -> Optional[AwsCredentials]:
-    """Load AWS credentials from environment variables."""
+    """Load AWS credentials from environment variables.
+
+    Args:
+        environ (Optional[Mapping[str, str]]): Input environ.
+
+    Returns:
+        Optional[AwsCredentials]: Computed result.
+    """
     access_key_id = env_module.get_env_raw('AWS_ACCESS_KEY_ID', environ=environ)
     secret_access_key = env_module.get_env_raw('AWS_SECRET_ACCESS_KEY', environ=environ)
     if not access_key_id or not secret_access_key:
@@ -100,8 +122,19 @@ def create_boto3_session(
     region: Optional[str] = None,
     profile: Optional[str] = None,
     boto3_module: Optional[object] = None,
-):
-    """Create a boto3 Session using env or explicit credentials."""
+) -> Any:
+    """Create a boto3 Session using env or explicit credentials.
+
+    Args:
+        environ (Optional[Mapping[str, str]]): Input environ.
+        credentials (Optional[AwsCredentials]): Input credentials.
+        region (Optional[str]): Input region.
+        profile (Optional[str]): Input profile.
+        boto3_module (Optional[object]): Input boto3 module.
+
+    Returns:
+        Any: Computed result.
+    """
     creds = credentials or load_aws_credentials(environ=environ)
     resolved_region = region or resolve_aws_region(environ=environ)
     module = boto3_module or _BOTO3.require('boto3_session')
@@ -128,9 +161,23 @@ def create_boto3_client(
     region: Optional[str] = None,
     profile: Optional[str] = None,
     boto3_module: Optional[object] = None,
-    **kwargs,
-):
-    """Create a boto3 client for a given service."""
+    **kwargs: Any,
+) -> Any:
+    """Create a boto3 client for a given service.
+
+    Args:
+        service_name (str): Input service name.
+        session (Optional[object]): Input session.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        credentials (Optional[AwsCredentials]): Input credentials.
+        region (Optional[str]): Input region.
+        profile (Optional[str]): Input profile.
+        boto3_module (Optional[object]): Input boto3 module.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        Any: Computed result.
+    """
     active_session = session or create_boto3_session(
         environ=environ,
         credentials=credentials,
@@ -154,9 +201,23 @@ def create_boto3_resource(
     region: Optional[str] = None,
     profile: Optional[str] = None,
     boto3_module: Optional[object] = None,
-    **kwargs,
-):
-    """Create a boto3 resource for a given service."""
+    **kwargs: Any,
+) -> Any:
+    """Create a boto3 resource for a given service.
+
+    Args:
+        service_name (str): Input service name.
+        session (Optional[object]): Input session.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        credentials (Optional[AwsCredentials]): Input credentials.
+        region (Optional[str]): Input region.
+        profile (Optional[str]): Input profile.
+        boto3_module (Optional[object]): Input boto3 module.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        Any: Computed result.
+    """
     active_session = session or create_boto3_session(
         environ=environ,
         credentials=credentials,
@@ -176,8 +237,18 @@ def create_boto3_resource(
 # ============================================================================
 
 
-def _resolve_boto3_session_factory(module: object):
-    """Resolve boto3 session factory."""
+def _resolve_boto3_session_factory(module: object) -> Any:
+    """Resolve boto3 session factory.
+
+    Args:
+        module (object): Input module.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     session_factory = getattr(module, 'Session', None)
     if callable(session_factory):
         return session_factory

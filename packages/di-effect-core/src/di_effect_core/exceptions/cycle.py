@@ -29,7 +29,11 @@ __all__ = ['DependencyCycleError']
 
 
 class DependencyCycleError(Error):
-    """Dependency cycle detected."""
+    """Dependency cycle detected.
+
+    Attributes:
+        default_code: Default structured error code for dependency cycles.
+    """
 
     default_code = 'DI-GRAPH-001'
 
@@ -46,12 +50,12 @@ class DependencyCycleError(Error):
         """Initialize a dependency cycle error.
 
         Args:
-            cycle: Sequence of dependency keys in the cycle.
-            entrypoint: Optional entrypoint key for the cycle.
-            registry_version: Optional registry version indicator.
-            scope: Optional scope name.
-            path: Optional path of dependency keys.
-            lazy: Whether the cycle is from lazy dependencies.
+            cycle (Sequence[DepKey]): Sequence of dependency keys in the cycle.
+            entrypoint (Optional[DepKey]): Optional entrypoint key for the cycle.
+            registry_version (Optional[int]): Optional registry version indicator.
+            scope (Optional[str]): Optional scope name.
+            path (Optional[Sequence[DepKey]]): Optional path of dependency keys.
+            lazy (bool): Whether the cycle is from lazy dependencies.
         """
         cycle_labels = [key_display(item) for item in cycle]
         cycle_str = ' -> '.join(cycle_labels)

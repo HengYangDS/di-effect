@@ -9,7 +9,6 @@ Boundary: Does not run metrics servers.
 # Imports
 # ============================================================================
 
-from typing import TYPE_CHECKING
 from typing import Any
 from typing import Dict
 from typing import Optional
@@ -19,12 +18,8 @@ from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_observability.manifest import PluginManifest
 
-if TYPE_CHECKING:  # pragma: no cover
-    from prometheus_client import Counter
-    from prometheus_client import Histogram
-else:
-    Counter = Any
-    Histogram = Any
+Counter = Any
+Histogram = Any
 
 # ============================================================================
 # Dependency Guard
@@ -73,7 +68,15 @@ class MetricsCollector:
         self._prometheus = _PROMETHEUS.require('MetricsCollector') if available else None
 
     def _get_counter(self, name: str, documentation: str = '') -> Optional[Counter]:
-        """Return counter."""
+        """Return counter.
+
+        Args:
+            name (str): Item name.
+            documentation (str): Input documentation.
+
+        Returns:
+            Optional[Counter]: Computed result.
+        """
         if not self._available or self._prometheus is None:
             return None
         labelnames = _COUNTER_LABELS.get(name, _DEFAULT_LABELS)
@@ -86,7 +89,15 @@ class MetricsCollector:
         return self.counters[name]
 
     def _get_histogram(self, name: str, documentation: str = '') -> Optional[Histogram]:
-        """Return histogram."""
+        """Return histogram.
+
+        Args:
+            name (str): Item name.
+            documentation (str): Input documentation.
+
+        Returns:
+            Optional[Histogram]: Computed result.
+        """
         if not self._available or self._prometheus is None:
             return None
         labelnames = _HISTOGRAM_LABELS.get(name, _DEFAULT_LABELS)
@@ -104,9 +115,9 @@ class MetricsCollector:
         """Increment a counter metric.
 
         Args:
-            metric_name: Metric name to increment.
-            tags: Optional label mapping.
-            documentation: Optional metric documentation override.
+            metric_name (str): Metric name to increment.
+            tags (Optional[dict]): Optional label mapping.
+            documentation (str): Optional metric documentation override.
         """
         counter = self._get_counter(metric_name, documentation)
         if counter is not None:
@@ -122,10 +133,10 @@ class MetricsCollector:
         """Record a duration in a histogram metric.
 
         Args:
-            metric_name: Metric name to record.
-            duration_ms: Duration value in milliseconds.
-            tags: Optional label mapping.
-            documentation: Optional metric documentation override.
+            metric_name (str): Metric name to record.
+            duration_ms (float): Duration value in milliseconds.
+            tags (Optional[dict]): Optional label mapping.
+            documentation (str): Optional metric documentation override.
         """
         histogram = self._get_histogram(metric_name, documentation)
         if histogram is not None:
@@ -136,7 +147,7 @@ def get_metrics_collector() -> MetricsCollector:
     """Return a shared MetricsCollector instance.
 
     Returns:
-        MetricsCollector singleton.
+        MetricsCollector: MetricsCollector singleton.
     """
     collector = globals().get('_metrics_collector')
     if collector is None:
@@ -152,8 +163,8 @@ class MetricsPlugin:
         """Initialize the metrics plugin.
 
         Args:
-            collector: Optional MetricsCollector override.
-            enabled: Whether metrics are enabled.
+            collector (Optional[MetricsCollector]): Optional MetricsCollector override.
+            enabled (bool): Whether metrics are enabled.
         """
         self.enabled = bool(enabled)
         self.collector: Optional[MetricsCollector] = None
@@ -164,11 +175,11 @@ class MetricsPlugin:
             self.collector = collector
 
     @hookimpl
-    def on_event(self, event):  # noqa: C901
+    def on_event(self, event: Any) -> None:  # noqa: C901
         """Handle hook events and emit metrics.
 
         Args:
-            event: Hook event payload.
+            event (Any): Hook event payload.
         """
         if not self.enabled or self.collector is None:
             return
@@ -232,7 +243,7 @@ class MetricsPlugin:
         """Return plugin manifest metadata.
 
         Returns:
-            PluginManifest describing the metrics plugin.
+            PluginManifest: PluginManifest describing the metrics plugin.
         """
         return PluginManifest(
             name='metrics.prometheus',

@@ -1,45 +1,47 @@
-# Delta for <Capability>
+# Delta for CAPABILITY_NAME
+
+---
 
 ## ADDED Requirements
 
-### Requirement: <Name>
+### Requirement: REQUIREMENT_NAME
 
-The system MUST <behavior>.
+The system MUST DESCRIBE_BEHAVIOR.
 
-#### Scenario: <Name>
+#### Scenario: SCENARIO_NAME
 
-- GIVEN <precondition>
-- WHEN <action>
-- THEN <result>
+- GIVEN PRECONDITION
+- WHEN ACTION
+- THEN RESULT
 
 ---
 
 ## MODIFIED Requirements
 
-### Requirement: <Existing Name>
+### Requirement: EXISTING_REQUIREMENT_NAME
 
-The system MUST <updated behavior>.
+The system MUST DESCRIBE_UPDATED_BEHAVIOR.
 
-#### Scenario: <Name>
+#### Scenario: SCENARIO_NAME
 
-- GIVEN <precondition>
-- WHEN <action>
-- THEN <result>
+- GIVEN PRECONDITION
+- WHEN ACTION
+- THEN RESULT
 
 ---
 
 ## RENAMED Requirements
 
-### Requirement: <Old Name>
+### Requirement: OLD_REQUIREMENT_NAME
 
-- FROM: <old name>
-- TO: <new name>
+- FROM: OLD_REQUIREMENT_NAME
+- TO: NEW_REQUIREMENT_NAME
 
 ---
 
 ## REMOVED Requirements
 
-### Requirement: <Name>
+### Requirement: REMOVED_REQUIREMENT_NAME
 
-- Reason: <why removed>
-- Migration: <what replaces it>
+- Reason: WHY_REMOVED
+- Migration: REPLACEMENT_OR_MIGRATION_PATH

@@ -8,13 +8,13 @@ Compilation optimization and caching, constructor injection, Lazy[T], lifecycle 
 ## Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [Testing and Acceptance Standards](implementation-reference.md#testing-and-acceptance-standards)
+- **Previous**: [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)
 - **Next**: [Lifecycle and Diagnostics](#lifecycle-and-diagnostics)
 - **Reading Time**: 20 minutes
 
 ---
 
-## This Document Covers
+## Remaining Coverage
 
 - Section 1. Progressive compilation
 - Section 2. Global cache

@@ -1,5 +1,7 @@
 # Design: Neutralize Skill Machine Interface
 
+---
+
 ## Context
 
 The repository already enforces two important invariants correctly: live workflow truth is

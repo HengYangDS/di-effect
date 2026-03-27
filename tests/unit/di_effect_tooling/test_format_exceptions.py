@@ -6,7 +6,7 @@
 
 from datetime import date
 
-from di_effect_tooling.format import exceptions as format_exceptions
+import di_effect_tooling.format.exceptions as format_exceptions
 
 # ============================================================================
 # Tests

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from di_effect_cli.doctor import plugins
+import di_effect_cli.doctor.plugins as plugins
 
 # ============================================================================
 # Tests

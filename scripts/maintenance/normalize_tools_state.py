@@ -1,4 +1,4 @@
-"""Normalize tool state from tools/ into var/tools."""
+"""Normalize tool state and legacy tool backups into var/tools."""
 
 # ============================================================================
 # Imports
@@ -27,12 +27,17 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+LEGACY_TOOLS_BACKUP_ROOT = Path('var') / 'backups' / 'tools-state'
+CANONICAL_TOOLS_BACKUP_ROOT = Path('var') / 'tools' / 'backups' / 'tools-state'
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Normalize tools/ state into var/tools.', add_completion=False)
+app = typer.Typer(
+    help='Normalize tools/ state and legacy tool backups into var/tools.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -58,22 +63,16 @@ def run(
     var_tools_root = root / 'var' / 'tools'
     actions: List[str] = []
 
-    if not tools_root.exists():
-        emit_line('tools/ directory not found.')
-        return 0
-
-    targets = sorted(iter_paths_by_root_glob(root, TOOLS_STATE_PATTERNS))
-    if not targets:
-        emit_line('No tool state to normalize.')
-        return 0
-
-    for src in targets:
-        try:
-            rel = src.relative_to(tools_root)
-        except ValueError:
-            continue
-        dst = var_tools_root / rel
-        _move_path(src, dst, actions, args.apply)
+    if tools_root.exists():
+        targets = sorted(iter_paths_by_root_glob(root, TOOLS_STATE_PATTERNS))
+        for src in targets:
+            try:
+                rel = src.relative_to(tools_root)
+            except ValueError:
+                continue
+            dst = var_tools_root / rel
+            _move_path(src, dst, actions, args.apply)
+    _normalize_legacy_tool_backups(root, actions, apply=args.apply)
 
     if not actions:
         emit_line('No normalization needed.')
@@ -152,6 +151,45 @@ def _move_path(src: Path, dst: Path, actions: List[str], apply: bool) -> None:
         actions.append(f'MOVE {src} -> {target}')
     except OSError as exc:
         actions.append(f'SKIP {src} -> {target} ({exc})')
+
+
+def _normalize_legacy_tool_backups(root: Path, actions: List[str], *, apply: bool) -> None:
+    """Move legacy tool backup snapshots under var/tools/backups."""
+    legacy_root = root / LEGACY_TOOLS_BACKUP_ROOT
+    if not legacy_root.exists():
+        return
+    canonical_root = root / CANONICAL_TOOLS_BACKUP_ROOT
+    _move_path(legacy_root, canonical_root, actions, apply)
+    _prune_empty_dirs(
+        legacy_root.parent,
+        stop_at=root / 'var',
+        actions=actions,
+        apply=apply,
+    )
+
+
+def _prune_empty_dirs(
+    path: Path,
+    *,
+    stop_at: Path,
+    actions: List[str],
+    apply: bool,
+) -> None:
+    """Remove empty legacy directories after normalization."""
+    current = path
+    while current.exists() and current != stop_at:
+        try:
+            is_empty = not any(current.iterdir())
+        except OSError:
+            return
+        if not is_empty:
+            return
+        if not apply:
+            actions.append(f'RMDIR {current}')
+            return
+        current.rmdir()
+        actions.append(f'RMDIR {current}')
+        current = current.parent
 
 
 # ============================================================================

@@ -19,9 +19,9 @@ from typing import Tuple
 from typing import Type
 from typing import cast
 
+import di_effect_core.markers.kinds as kinds  # noqa: PLR0402
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.keys.core import DepKey
-from di_effect_core.markers import kinds
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy
@@ -59,12 +59,12 @@ def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registratio
     """Create an instance using a registration factory.
 
     Args:
-        _injector: Injector invoking the creation (unused but reserved).
-        _key: Dependency key for the registration (unused but reserved).
-        reg: Registration providing the factory.
+        _injector (InjectorContext): Injector invoking the creation (unused but reserved).
+        _key (DepKey): Dependency key for the registration (unused but reserved).
+        reg (Registration): Registration providing the factory.
 
     Returns:
-        Instantiated object produced by the factory.
+        Any: Instantiated object produced by the factory.
 
     Raises:
         ContractError: If __post_init__ raises a supported exception.
@@ -88,11 +88,11 @@ def build_ctor_factory(
     """Build a constructor factory that resolves DI parameters.
 
     Args:
-        injector: Injector used to resolve dependencies.
-        cls: Class to construct.
+        injector (InjectorContext): Injector used to resolve dependencies.
+        cls (Type[Any]): Class to construct.
 
     Returns:
-        Tuple of (factory, dependency map).
+        Tuple[Callable[[], Any], Mapping[str, Any]]: Tuple of (factory, dependency map).
 
     Examples:
         >>> factory, dep_map = build_ctor_factory(injector, Service)
@@ -113,11 +113,11 @@ def build_provider_factory(
     """Build a provider factory that resolves DI parameters.
 
     Args:
-        injector: Injector used to resolve dependencies.
-        provider: Provider callable.
+        injector (InjectorContext): Injector used to resolve dependencies.
+        provider (Callable[..., Any]): Provider callable.
 
     Returns:
-        Tuple of (factory, dependency map).
+        Tuple[Callable[[], Any], Mapping[str, Any]]: Tuple of (factory, dependency map).
 
     Raises:
         ContractError: If provider is async in a sync injector.
@@ -138,7 +138,15 @@ def build_ctor_factory_async(
     injector: 'AsyncInjectorContext',
     cls: Type[Any],
 ) -> Tuple[Callable[..., Any], Mapping[str, Any]]:
-    """Build an async constructor factory that resolves DI parameters."""
+    """Build an async constructor factory that resolves DI parameters.
+
+    Args:
+        injector (AsyncInjectorContext): Input injector.
+        cls (Type[Any]): Input cls.
+
+    Returns:
+        Tuple[Callable[..., Any], Mapping[str, Any]]: Computed result.
+    """
     dep = _collect_dep_map(cls.__init__)
 
     async def factory() -> Any:
@@ -152,7 +160,15 @@ def build_provider_factory_async(
     injector: 'AsyncInjectorContext',
     provider: Callable[..., Any],
 ) -> Tuple[Callable[..., Any], Mapping[str, Any]]:
-    """Build an async provider factory that resolves DI parameters."""
+    """Build an async provider factory that resolves DI parameters.
+
+    Args:
+        injector (AsyncInjectorContext): Input injector.
+        provider (Callable[..., Any]): Input provider.
+
+    Returns:
+        Tuple[Callable[..., Any], Mapping[str, Any]]: Computed result.
+    """
     dep = _collect_dep_map(provider)
     is_async = is_async_callable(provider)
 
@@ -171,7 +187,14 @@ def build_provider_factory_async(
 
 
 def _collect_dep_map(fn: Callable[..., Any]) -> Dict[str, Any]:
-    """Collect injectable dependencies from annotated parameters."""
+    """Collect injectable dependencies from annotated parameters.
+
+    Args:
+        fn (Callable[..., Any]): Input fn.
+
+    Returns:
+        Dict[str, Any]: Computed result.
+    """
     sig = inspect.signature(fn)
     hints = get_type_hints_cached(fn)
 
@@ -201,7 +224,15 @@ def _resolve_params(
     injector: 'InjectorContext',
     dep: Mapping[str, Any],
 ) -> Dict[str, Any]:
-    """Resolve dependency mapping for a sync factory."""
+    """Resolve dependency mapping for a sync factory.
+
+    Args:
+        injector (InjectorContext): Input injector.
+        dep (Mapping[str, Any]): Input dep.
+
+    Returns:
+        Dict[str, Any]: Computed result.
+    """
     from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
 
     return {name: resolve_dependency(injector, dep_type) for name, dep_type in dep.items()}
@@ -211,7 +242,15 @@ async def _resolve_params_async(
     injector: 'AsyncInjectorContext',
     dep: Mapping[str, Any],
 ) -> Dict[str, Any]:
-    """Resolve dependency mapping for an async factory."""
+    """Resolve dependency mapping for an async factory.
+
+    Args:
+        injector (AsyncInjectorContext): Input injector.
+        dep (Mapping[str, Any]): Input dep.
+
+    Returns:
+        Dict[str, Any]: Computed result.
+    """
     resolved: Dict[str, Any] = {}
     for name, dep_type in dep.items():
         resolved[name] = await injector._resolve_dependency(dep_type)

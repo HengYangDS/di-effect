@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.packaging import requirements as requirement_utils
+import di_effect_stdlib.packaging.requirements as requirement_utils
 
 # ============================================================================
 # Tests

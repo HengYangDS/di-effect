@@ -7,7 +7,7 @@
 import importlib
 from pathlib import Path
 
-from di_effect_tooling.repo import doc_format_policy
+import di_effect_tooling.repo.doc_format_policy as doc_format_policy
 
 # ============================================================================
 # Tests

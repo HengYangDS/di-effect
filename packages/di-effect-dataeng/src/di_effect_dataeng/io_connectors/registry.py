@@ -63,12 +63,12 @@ def register_object_store_io(  # noqa: C901, PLR0915
     """Register object store IO handlers on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        s3_client: Optional boto3 client instance.
-        oss_bucket: Optional OSS bucket handle.
-        ftp_class: Optional FTP client class override.
-        boto3_module: Optional boto3 module override.
-        oss2_module: Optional oss2 module override.
+        io_manager (IOManager): IOManager to register handlers on.
+        s3_client (Optional[object]): Optional boto3 client instance.
+        oss_bucket (Optional[object]): Optional OSS bucket handle.
+        ftp_class (Optional[object]): Optional FTP client class override.
+        boto3_module (Optional[object]): Optional boto3 module override.
+        oss2_module (Optional[object]): Optional oss2 module override.
     """
     from di_effect_dataeng.io_connectors.base import _coerce_bytes
     from di_effect_dataeng.io_connectors.base import _count_rows
@@ -178,7 +178,7 @@ def register_binlog_io(io_manager: IOManager) -> None:
     """Register binlog source handler on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
+        io_manager (IOManager): IOManager to register handlers on.
     """
     from di_effect_dataeng.io_connectors.binlog import read_binlog_source
 
@@ -197,9 +197,9 @@ def register_rdbms_io(
     """Register RDBMS IO handlers on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        executor: Optional executor override for SQL execution.
-        sqlalchemy_module: Optional SQLAlchemy module override.
+        io_manager (IOManager): IOManager to register handlers on.
+        executor (Optional[object]): Optional executor override for SQL execution.
+        sqlalchemy_module (Optional[object]): Optional SQLAlchemy module override.
     """
     from di_effect_dataeng.io_connectors.rdbms import read_rdbms_source
     from di_effect_dataeng.io_connectors.rdbms import write_rdbms_sink
@@ -222,8 +222,8 @@ def register_duckdb_io(
     """Register DuckDB IO handlers on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        module: Optional duckdb module override.
+        io_manager (IOManager): IOManager to register handlers on.
+        module (Optional[object]): Optional duckdb module override.
     """
     from di_effect_dataeng.io_connectors.duckdb import read_duckdb_source
     from di_effect_dataeng.io_connectors.duckdb import write_duckdb_sink
@@ -248,10 +248,10 @@ def register_file_io(
     """Register file IO handlers on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        pandas_module: Optional pandas module override.
-        polars_module: Optional polars module override.
-        arrow_module: Optional pyarrow module override.
+        io_manager (IOManager): IOManager to register handlers on.
+        pandas_module (Optional[object]): Optional pandas module override.
+        polars_module (Optional[object]): Optional polars module override.
+        arrow_module (Optional[object]): Optional pyarrow module override.
     """
     from di_effect_dataeng.io_connectors.files import read_file_source
     from di_effect_dataeng.io_connectors.files import write_file_sink
@@ -287,10 +287,10 @@ def register_dolphindb_io(
     """Register DolphinDB source/sink handlers on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        client: Optional DolphinDb client override.
-        reader: Optional read handler override.
-        writer: Optional write handler override.
+        io_manager (IOManager): IOManager to register handlers on.
+        client (Optional[DolphinDbClient]): Optional DolphinDb client override.
+        reader (Optional[object]): Optional read handler override.
+        writer (Optional[object]): Optional write handler override.
     """
     from di_effect_dataeng.io_connectors.base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors.base import _count_rows
@@ -343,7 +343,7 @@ def register_api_io(io_manager: IOManager) -> None:
     """Register HTTP API source handler on an IOManager.
 
     Args:
-        io_manager: IOManager to register handlers on.
+        io_manager (IOManager): IOManager to register handlers on.
     """
     from di_effect_dataeng.io_connectors.api import read_api_source
 
@@ -365,9 +365,9 @@ def register_redis_snapshot_io(
     with core Redis commands.
 
     Args:
-        io_manager: IOManager to register handlers on.
-        client: Optional Redis client override.
-        module: Optional redis module override.
+        io_manager (IOManager): IOManager to register handlers on.
+        client (Optional[Any]): Optional Redis client override.
+        module (Optional[object]): Optional redis module override.
     """
     from di_effect_dataeng.io_connectors.base import _resolve_params
 
@@ -401,14 +401,28 @@ def register_redis_snapshot_io(
 
 
 def _coerce_optional_int(value: object) -> Optional[int]:
-    """Coerce optional int."""
+    """Coerce optional int.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Optional[int]: Computed result.
+    """
     if value is None:
         return None
     return _coerce_int(value, default=0)
 
 
 def _coerce_optional_str(value: object) -> Optional[str]:
-    """Coerce optional str."""
+    """Coerce optional str.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if value is None:
         return None
     if isinstance(value, str):
@@ -417,7 +431,14 @@ def _coerce_optional_str(value: object) -> Optional[str]:
 
 
 def _coerce_str_sequence(value: object) -> Optional[Sequence[str]]:
-    """Coerce str sequence."""
+    """Coerce str sequence.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Optional[Sequence[str]]: Computed result.
+    """
     if value is None:
         return None
     if isinstance(value, str):

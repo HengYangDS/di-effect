@@ -54,7 +54,7 @@ class BatchExecutor:
         """Initialize the executor.
 
         Args:
-            max_concurrent: Maximum concurrent tasks per event loop.
+            max_concurrent (int): Maximum concurrent tasks per event loop.
         """
         self.max_concurrent = max_concurrent
         self._semaphores = weakref.WeakKeyDictionary()
@@ -66,7 +66,11 @@ class BatchExecutor:
         }
 
     def _get_semaphore(self) -> asyncio.Semaphore:
-        """Return semaphore."""
+        """Return semaphore.
+
+        Returns:
+            asyncio.Semaphore: Computed result.
+        """
         return cast(
             asyncio.Semaphore,
             get_loop_resource(
@@ -77,7 +81,14 @@ class BatchExecutor:
         )
 
     async def _call_task(self, task: Task) -> Any:
-        """Return call task."""
+        """Return call task.
+
+        Args:
+            task (Task): Input task.
+
+        Returns:
+            Any: Computed result.
+        """
         value = task() if callable(task) else task
         if inspect.isawaitable(value):
             return await value
@@ -87,10 +98,10 @@ class BatchExecutor:
         """Execute a single task under concurrency control.
 
         Args:
-            task: Awaitable task or callable returning an awaitable.
+            task (Task): Awaitable task or callable returning an awaitable.
 
         Returns:
-            Result containing success value or captured exception.
+            Result[Exception, Any]: Result containing success value or captured exception.
         """
         async with self._get_semaphore():
             self._stats['total'] += 1
@@ -117,11 +128,11 @@ class BatchExecutor:
         """Execute a batch of tasks.
 
         Args:
-            tasks: Iterable of tasks to execute.
-            fail_fast: Whether to stop on the first failure.
+            tasks (Iterable[Task]): Iterable of tasks to execute.
+            fail_fast (bool): Whether to stop on the first failure.
 
         Returns:
-            List of task results.
+            List[Result[Exception, Any]]: List of task results.
         """
         if fail_fast:
             results: List[Result[Exception, Any]] = []
@@ -136,7 +147,11 @@ class BatchExecutor:
         return cast(List[Result[Exception, Any]], await asyncio.gather(*coros))
 
     def get_stats(self) -> dict:
-        """Return a copy of execution statistics."""
+        """Return a copy of execution statistics.
+
+        Returns:
+            dict: Computed result.
+        """
         return self._stats.copy()
 
     def reset_stats(self) -> None:

@@ -14,7 +14,7 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
@@ -51,10 +51,10 @@ class Effect(Generic[R, E, T]):
         """Lift a value into an Effect.
 
         Args:
-            value: Value to wrap.
+            value (T): Value to wrap.
 
         Returns:
-            Effect that returns Success of the value.
+            Effect[R, E, T]: Effect that returns Success of the value.
         """
         return Effect(lambda _ctx: Result.success(value))
 
@@ -62,10 +62,10 @@ class Effect(Generic[R, E, T]):
         """Map the success value of the Effect.
 
         Args:
-            f: Mapping function for the success value.
+            f (Callable[[T], U]): Mapping function for the success value.
 
         Returns:
-            Effect with mapped success value.
+            Effect[R, E, U]: Effect with mapped success value.
         """
         return Effect(lambda ctx: self._fn(ctx).map(f))
 
@@ -73,10 +73,10 @@ class Effect(Generic[R, E, T]):
         """Chain Effects while threading the context.
 
         Args:
-            f: Function returning the next Effect.
+            f (Callable[[T], 'Effect[R, E, U]']): Function returning the next Effect.
 
         Returns:
-            Chained Effect.
+            Effect[R, E, U]: Chained Effect.
         """
 
         def _chained(ctx: R) -> Result[E, U]:
@@ -88,10 +88,10 @@ class Effect(Generic[R, E, T]):
         """Use a fallback Effect when the current one fails.
 
         Args:
-            other: Fallback Effect.
+            other (Effect[R, E, T]): Fallback Effect.
 
         Returns:
-            Effect that falls back on failure.
+            Effect[R, E, T]: Effect that falls back on failure.
         """
 
         def _fallback(ctx: R) -> Result[E, T]:
@@ -103,10 +103,10 @@ class Effect(Generic[R, E, T]):
         """Combine two Effects into an Effect of tuples.
 
         Args:
-            other: Effect to combine with.
+            other (Effect[R, E, U]): Effect to combine with.
 
         Returns:
-            Effect producing a tuple of both results.
+            Effect[R, E, Tuple[T, U]]: Effect producing a tuple of both results.
         """
         return self.flat_map(lambda left: other.map(lambda right: (left, right)))
 
@@ -114,25 +114,53 @@ class Effect(Generic[R, E, T]):
         """Run the Effect with the provided context.
 
         Args:
-            ctx: Context value for the Effect.
+            ctx (R): Context value for the Effect.
 
         Returns:
-            Result of running the Effect.
+            Result[E, T]: Result of running the Effect.
         """
         return self._fn(ctx)
 
     def __lshift__(self, f: Callable[[T], U]) -> 'Effect[R, E, U]':
-        """Alias for map."""
+        """Alias for map.
+
+        Args:
+            f (Callable[[T], U]): Input f.
+
+        Returns:
+            Effect[R, E, U]: Computed result.
+        """
         return self.map(f)
 
     def __rshift__(self, f: Callable[[T], 'Effect[R, E, U]']) -> 'Effect[R, E, U]':
-        """Alias for flat_map."""
+        """Alias for flat_map.
+
+        Args:
+            f (Callable[[T], 'Effect[R, E, U]']): Input f.
+
+        Returns:
+            Effect[R, E, U]: Computed result.
+        """
         return self.flat_map(f)
 
     def __or__(self, other: 'Effect[R, E, T]') -> 'Effect[R, E, T]':
-        """Alias for alt."""
+        """Alias for alt.
+
+        Args:
+            other (Effect[R, E, T]): Input other.
+
+        Returns:
+            Effect[R, E, T]: Computed result.
+        """
         return self.alt(other)
 
     def __matmul__(self, other: 'Effect[R, E, U]') -> 'Effect[R, E, Tuple[T, U]]':
-        """Alias for zip."""
+        """Alias for zip.
+
+        Args:
+            other (Effect[R, E, U]): Input other.
+
+        Returns:
+            Effect[R, E, Tuple[T, U]]: Computed result.
+        """
         return self.zip(other)

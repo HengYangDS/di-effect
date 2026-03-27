@@ -1,5 +1,7 @@
 # Proposal: Derive OpenSpec Routing Signals
 
+---
+
 ## Why
 
 The repository already enforces the static side of OpenSpec taxonomy governance: live

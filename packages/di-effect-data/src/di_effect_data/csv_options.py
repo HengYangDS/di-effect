@@ -90,10 +90,10 @@ def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOpt
     """Normalize generic CSV options from parameter mapping.
 
     Args:
-        params: Optional parameter mapping.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Normalized CSVOptions instance.
+        CSVOptions: Normalized `CSVOptions` instance.
 
     Raises:
         TypeError: If parameter types are invalid.
@@ -150,10 +150,10 @@ def resolve_csv_reader_options(
     """Resolve stdlib CSV reader options from parameters.
 
     Args:
-        params: Optional parameter mapping.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Mapping of stdlib CSV reader options.
+        MutableMapping[str, object]: Mapping of stdlib CSV reader options.
     """
     options = resolve_csv_options(params)
     resolved = _resolve_common_stdlib_options(options)
@@ -169,10 +169,10 @@ def resolve_csv_writer_options(
     """Resolve stdlib CSV writer options and fieldnames.
 
     Args:
-        params: Optional parameter mapping.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Tuple of writer options and optional fieldnames.
+        Tuple[MutableMapping[str, object], Optional[Sequence[str]]]: Writer options and optional field names.
     """
     options = resolve_csv_options(params)
     resolved = _resolve_common_stdlib_options(options)
@@ -190,10 +190,10 @@ def resolve_csv_pandas_options(
     """Resolve pandas CSV options from parameters.
 
     Args:
-        params: Optional parameter mapping.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Mapping of pandas CSV options.
+        MutableMapping[str, object]: Mapping of pandas CSV options.
     """
     options = resolve_csv_options(params)
     resolved: MutableMapping[str, object] = {
@@ -215,10 +215,10 @@ def resolve_csv_polars_options(
     """Resolve Polars CSV options from parameters.
 
     Args:
-        params: Optional parameter mapping.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Mapping of Polars CSV options.
+        MutableMapping[str, object]: Mapping of Polars CSV options.
     """
     options = resolve_csv_options(params)
     resolved: MutableMapping[str, object] = {
@@ -239,7 +239,17 @@ def resolve_csv_polars_options(
 
 
 def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str, object]:
-    """Ensure params."""
+    """Ensure params.
+
+    Args:
+        params (Optional[Mapping[str, object]]): Optional CSV parameter mapping.
+
+    Returns:
+        MutableMapping[str, object]: Mutable copy of the parameter mapping.
+
+    Raises:
+        TypeError: If `params` is not a mapping.
+    """
     if params is None:
         return {}
     if not isinstance(params, Mapping):
@@ -248,7 +258,19 @@ def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str
 
 
 def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> bool:
-    """Resolve csv bool."""
+    """Resolve a boolean CSV option.
+
+    Args:
+        params (Mapping[str, object]): CSV parameter mapping.
+        key (str): Parameter key to resolve.
+        default (bool): Default value when the key is missing.
+
+    Returns:
+        bool: Resolved boolean value.
+
+    Raises:
+        TypeError: If the configured value cannot be interpreted as boolean.
+    """
     if key not in params:
         return default
     value = params.get(key)
@@ -264,7 +286,16 @@ def _resolve_csv_bool(params: Mapping[str, object], key: str, default: bool) -> 
 
 
 def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> str:
-    """Resolve csv char."""
+    """Resolve a required single-character CSV option.
+
+    Args:
+        params (Mapping[str, object]): CSV parameter mapping.
+        key (str): Parameter key to resolve.
+        default (str): Default value when the key is missing.
+
+    Returns:
+        str: Resolved single-character value.
+    """
     if key in params:
         value = normalize_optional_char(params.get(key), field=key)
         return value if value is not None else default
@@ -272,14 +303,32 @@ def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> s
 
 
 def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> Optional[str]:
-    """Resolve csv optional char."""
+    """Resolve an optional single-character CSV option.
+
+    Args:
+        params (Mapping[str, object]): CSV parameter mapping.
+        key (str): Parameter key to resolve.
+
+    Returns:
+        Optional[str]: Resolved single-character value or `None`.
+    """
     if key not in params:
         return None
     return normalize_optional_char(params.get(key), field=key)
 
 
 def _resolve_csv_quoting(value: object) -> str:
-    """Resolve csv quoting."""
+    """Resolve CSV quoting mode.
+
+    Args:
+        value (object): Raw quoting configuration value.
+
+    Returns:
+        str: Normalized quoting mode name.
+
+    Raises:
+        ValueError: If the quoting value is unsupported.
+    """
     if value is None:
         return 'none'
     if isinstance(value, int):
@@ -296,14 +345,31 @@ def _resolve_csv_quoting(value: object) -> str:
 
 
 def _quoting_to_csv(quoting: str) -> int:
-    """Return quoting to csv."""
+    """Return stdlib CSV quoting constant.
+
+    Args:
+        quoting (str): Normalized quoting mode name.
+
+    Returns:
+        int: Stdlib `csv` quoting constant.
+
+    Raises:
+        ValueError: If the quoting mode is unsupported.
+    """
     if quoting in _CSV_QUOTING_FROM_STR:
         return _CSV_QUOTING_FROM_STR[quoting]
     raise ValueError('csv.quoting must be one of: none, minimal, all, nonnumeric')
 
 
 def _resolve_common_stdlib_options(options: CSVOptions) -> MutableMapping[str, object]:
-    """Resolve common stdlib options."""
+    """Resolve common stdlib options.
+
+    Args:
+        options (CSVOptions): Normalized CSV options.
+
+    Returns:
+        MutableMapping[str, object]: Common stdlib CSV options mapping.
+    """
     resolved: MutableMapping[str, object] = {
         'quoting': _quoting_to_csv(options.quoting),
         'delimiter': options.delimiter,

@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import work_tracking_policy
+import di_effect_tooling.repo.work_tracking_policy as work_tracking_policy
 
 # ============================================================================
 # Tests

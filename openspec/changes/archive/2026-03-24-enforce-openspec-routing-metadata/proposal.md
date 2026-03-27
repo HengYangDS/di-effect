@@ -1,5 +1,7 @@
 # Proposal: Enforce OpenSpec Routing Metadata
 
+---
+
 ## Why
 
 The repository now documents `primary invariant` and `sub-capability` routing, but active

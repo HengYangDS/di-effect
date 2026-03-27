@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_stdlib.io import paths as path_utils
+import di_effect_stdlib.io.paths as path_utils
 
 # ============================================================================
 # Tests

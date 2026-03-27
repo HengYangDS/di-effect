@@ -300,7 +300,9 @@ def _run(args) -> int:
             paths=getattr(args, 'paths', []),
         )
         if relevant is None:
-            emit_line('Unable to resolve git changed files; running full package metadata policy sync.')
+            emit_line(
+                'Unable to resolve git changed files; running full package metadata policy sync.'
+            )
         elif not relevant:
             emit_line('No package metadata policy inputs changed; skipping.')
             return 0

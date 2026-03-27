@@ -1,5 +1,7 @@
 # Design: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
+---
+
 ## Context
 
 The repository already follows the official OpenSpec lifecycle more closely than before:

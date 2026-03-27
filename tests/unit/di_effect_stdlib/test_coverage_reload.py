@@ -33,10 +33,10 @@ def test_stdlib_init_reload():
 
 
 def test_stdlib_constants_reload():
-    from di_effect_stdlib.constants import bools as bool_constants
-    from di_effect_stdlib.constants import limits as limit_constants
-    from di_effect_stdlib.constants import strings as string_constants
-    from di_effect_stdlib.constants import types as type_constants
+    import di_effect_stdlib.constants.bools as bool_constants
+    import di_effect_stdlib.constants.limits as limit_constants
+    import di_effect_stdlib.constants.strings as string_constants
+    import di_effect_stdlib.constants.types as type_constants
 
     bool_constants = importlib.reload(bool_constants)
     limit_constants = importlib.reload(limit_constants)
@@ -52,12 +52,12 @@ def test_stdlib_constants_reload():
 
 
 def test_stdlib_typeguards_reload():
-    from di_effect_stdlib.typeguards import _shared as shared_guards
-    from di_effect_stdlib.typeguards import collections as collections_guards
-    from di_effect_stdlib.typeguards import errors as error_guards
-    from di_effect_stdlib.typeguards import lists as list_guards
-    from di_effect_stdlib.typeguards import numbers as number_guards
-    from di_effect_stdlib.typeguards import typing as typing_guards
+    import di_effect_stdlib.typeguards._shared as shared_guards
+    import di_effect_stdlib.typeguards.collections as collections_guards
+    import di_effect_stdlib.typeguards.errors as error_guards
+    import di_effect_stdlib.typeguards.lists as list_guards
+    import di_effect_stdlib.typeguards.numbers as number_guards
+    import di_effect_stdlib.typeguards.typing as typing_guards
 
     shared_guards = importlib.reload(shared_guards)
     collections_guards = importlib.reload(collections_guards)
@@ -80,7 +80,7 @@ def test_stdlib_typeguards_reload():
 
 
 def test_stdlib_logging_shared_reload(monkeypatch):
-    from di_effect_stdlib.logging import _shared as logging_shared
+    import di_effect_stdlib.logging._shared as logging_shared
 
     logging_shared = importlib.reload(logging_shared)
     assert logging_shared._level_to_int('info') == logging.INFO

@@ -51,12 +51,12 @@ def run_with_hooks(
     """Run a computation while emitting hook events.
 
     Args:
-        injector: Injector providing hook manager and versions.
-        computation: Computation being executed.
-        runner: Zero-arg callable that executes the computation.
+        injector (InjectorContext): Injector providing hook manager and versions.
+        computation (Computation): Computation being executed.
+        runner (Callable[[], Result]): Zero-arg callable that executes the computation.
 
     Returns:
-        Result returned by the runner.
+        Result: Result returned by the runner.
 
     Examples:
         >>> result = run_with_hooks(injector, computation, runner)
@@ -101,10 +101,10 @@ def emit_plan_event(
     """Emit a plan event through the hook system.
 
     Args:
-        injector: Injector providing hook manager and versions.
-        name: Event name to emit.
-        plan: Execution plan associated with the event.
-        duration_ms: Optional duration to attach to the event.
+        injector (InjectorContext): Injector providing hook manager and versions.
+        name (str): Event name to emit.
+        plan (ExecutionPlan): Execution plan associated with the event.
+        duration_ms (Optional[float]): Optional duration to attach to the event.
 
     Examples:
         >>> emit_plan_event(injector, 'di.plan.compile', plan, duration_ms=12.3)

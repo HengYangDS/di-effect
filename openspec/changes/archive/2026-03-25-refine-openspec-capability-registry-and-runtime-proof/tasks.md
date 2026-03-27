@@ -1,10 +1,12 @@
 # Tasks: Refine OpenSpec Capability Registry And Runtime Proof
 
+---
+
 ## Status
 
 - State: archived
-- Progress: 12/12 completed
-- Last Updated: 2026-03-25
+- Progress: 16/16 completed
+- Last Updated: 2026-03-26
 - Historical Note: This archive entry was normalized from a legacy flat proposal note; original task and design artifacts were not preserved in the source layout.
 
 ---

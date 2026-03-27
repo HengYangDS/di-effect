@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import ty_baseline_policy
+import di_effect_tooling.repo.ty_baseline_policy as ty_baseline_policy
 
 # ============================================================================
 # Tests

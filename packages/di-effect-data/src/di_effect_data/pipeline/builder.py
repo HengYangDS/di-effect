@@ -15,7 +15,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.normalize.strings import normalize_non_empty_str

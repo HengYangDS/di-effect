@@ -23,6 +23,10 @@ __all__ = ['ContractError']
 
 
 class ContractError(Error):
-    """Contract violation (version mismatch, etc.)."""
+    """Contract violation (version mismatch, etc.).
+
+    Attributes:
+        default_code: Default structured error code for contract violations.
+    """
 
     default_code = 'DI-CONTRACT-001'

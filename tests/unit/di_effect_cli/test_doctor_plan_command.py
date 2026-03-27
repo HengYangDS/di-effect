@@ -9,8 +9,8 @@ import re
 
 from typer.testing import CliRunner
 
-from di_effect_cli.doctor import app as doctor_app
-from di_effect_cli.doctor.commands import plan as plan_command
+import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.commands.plan as plan_command
 
 ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 

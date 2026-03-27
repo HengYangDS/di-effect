@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import List
 from typing import Optional
@@ -211,9 +210,7 @@ def _collect_bom_targets(root: Path, changed_files: Optional[List[str]]) -> List
 
 
 def _should_inline_targets(targets: List[str]) -> bool:
-    """Return True when target list is safe for inline CLI args."""
-    if os.name != 'nt':
-        return True
+    """Return True when target list is safe for inline CLI args on any platform."""
     if not targets:
         return True
     total_len = sum(len(path) for path in targets) + len(targets) * 2

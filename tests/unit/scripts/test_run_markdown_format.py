@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from scripts.run import run_markdown_format
+import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 
 # ============================================================================
 # Tests
@@ -14,7 +14,7 @@ from scripts.run import run_markdown_format
 def test_protect_math_blocks_collects_each_block():
     source = 'before\n$$\\mathrm{ROI}=\\frac{a}{b}$$\nmiddle\n$$x_{t+1}=x_t+u_t$$\nafter\n'
 
-    protected, blocks = run_markdown_format._protect_math_blocks(source)  # noqa: SLF001
+    protected, blocks = mdformat_utils._protect_math_blocks(source)  # noqa: SLF001
 
     assert len(blocks) == 2
     assert blocks[0] == '$$\\mathrm{ROI}=\\frac{a}{b}$$'
@@ -28,8 +28,8 @@ def test_restore_math_blocks_roundtrip_preserves_formula_bytes():
         'prefix\n$$J_t(u_t)=\\mu_t^\\top u_t-\\frac{\\lambda}{2}u_t^\\top\\Sigma_tu_t$$\nsuffix\n'
     )
 
-    protected, blocks = run_markdown_format._protect_math_blocks(source)  # noqa: SLF001
-    restored = run_markdown_format._restore_math_blocks(protected, blocks)  # noqa: SLF001
+    protected, blocks = mdformat_utils._protect_math_blocks(source)  # noqa: SLF001
+    restored = mdformat_utils._restore_math_blocks(protected, blocks)  # noqa: SLF001
 
     assert restored == source
 
@@ -37,9 +37,9 @@ def test_restore_math_blocks_roundtrip_preserves_formula_bytes():
 def test_restore_math_blocks_after_external_rewrite_keeps_math_unchanged():
     source = 'line A\n$$T_{\\mathrm{T2O}}=T_{\\mathrm{md}}+T_{\\mathrm{gw}}$$\nline B\n'
 
-    protected, blocks = run_markdown_format._protect_math_blocks(source)  # noqa: SLF001
+    protected, blocks = mdformat_utils._protect_math_blocks(source)  # noqa: SLF001
     rewritten = protected.replace('line A', 'line A updated')
-    restored = run_markdown_format._restore_math_blocks(rewritten, blocks)  # noqa: SLF001
+    restored = mdformat_utils._restore_math_blocks(rewritten, blocks)  # noqa: SLF001
 
     assert '$$T_{\\mathrm{T2O}}=T_{\\mathrm{md}}+T_{\\mathrm{gw}}$$' in restored
     assert 'line A updated' in restored

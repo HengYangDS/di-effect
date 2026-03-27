@@ -71,6 +71,65 @@ def test_probe_commands_include_routing_signals_generator():
     ]
 
 
+def test_probe_commands_use_shared_local_openspec_resolution(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'resolve_local_openspec_command',
+        lambda: ['C:/tools/openspec.cmd'],
+    )
+    monkeypatch.setattr(
+        module,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: [
+            'C:/tools/npx.cmd',
+            '--yes',
+            package,
+        ],
+    )
+
+    commands = module._probe_commands()  # noqa: SLF001
+    openspec = next(row for row in commands if row['label'] == 'openspec')
+
+    assert openspec['command_candidates'] == [
+        ['C:/tools/openspec.cmd', '--help'],
+        ['C:/tools/npx.cmd', '--yes', '@fission-ai/openspec', '--help'],
+    ]
+
+
+def test_probe_commands_keep_npx_fallbacks_when_local_openspec_missing(monkeypatch):
+    monkeypatch.setattr(module, 'resolve_local_openspec_command', lambda: None)
+    monkeypatch.setattr(
+        module,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: [
+            'C:/tools/npx.cmd',
+            '--yes',
+            package,
+        ],
+    )
+
+    commands = module._probe_commands()  # noqa: SLF001
+    openspec = next(row for row in commands if row['label'] == 'openspec')
+
+    assert openspec['command_candidates'] == [
+        ['C:/tools/npx.cmd', '--yes', '@fission-ai/openspec', '--help']
+    ]
+
+
+def test_probe_commands_drop_npx_fallback_when_optional_resolution_missing(monkeypatch):
+    monkeypatch.setattr(module, 'resolve_local_openspec_command', lambda: None)
+    monkeypatch.setattr(
+        module,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: None,
+    )
+
+    commands = module._probe_commands()  # noqa: SLF001
+    openspec = next(row for row in commands if row['label'] == 'openspec')
+
+    assert openspec['command_candidates'] == []
+
+
 def test_run_writes_pass_report(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

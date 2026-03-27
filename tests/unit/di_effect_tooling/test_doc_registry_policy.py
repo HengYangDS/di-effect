@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import doc_registry_policy
+import di_effect_tooling.repo.doc_registry_policy as doc_registry_policy
 
 # ============================================================================
 # Tests

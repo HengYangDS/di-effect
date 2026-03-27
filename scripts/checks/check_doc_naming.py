@@ -6,7 +6,7 @@ Rules (lowercase-kebab-case):
 - Ordered files: NN-lowercase-kebab (e.g. 01-executive-intent.md)
   Only allowed in specific directories (dec/, blueprint/, etc.)
 - ADRs: ADR-NNN-TITLE.md (industry standard, uppercase allowed)
-- README.md: exempt everywhere
+- README.md and REGISTRY.md: exempt everywhere
 - Forbidden: NN_UPPER_SNAKE.md (old style)
 """
 
@@ -32,12 +32,12 @@ from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_DIRS
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_FILES
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_FORBIDDEN_PATTERN
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GENERAL_PATTERN
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_DIRS
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_PATTERN
-from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_DIRS
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

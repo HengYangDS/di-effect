@@ -41,10 +41,10 @@ def pmap(value: Optional[Mapping[KMap, VMap]] = None) -> PMap[KMap, VMap]:
     """Return a persistent map from an optional mapping.
 
     Args:
-        value: Optional mapping to convert.
+        value (Optional[Mapping[KMap, VMap]]): Optional mapping to convert.
 
     Returns:
-        Persistent map with the provided contents.
+        PMap[KMap, VMap]: Persistent map with the provided contents.
     """
     return map_backend(value)
 
@@ -53,9 +53,9 @@ def to_pmap(value: Optional[Mapping[KMap, VMap]]) -> PMap[KMap, VMap]:
     """Convert an optional mapping into a persistent map.
 
     Args:
-        value: Mapping to convert, or None for an empty map.
+        value (Optional[Mapping[KMap, VMap]]): Mapping to convert, or None for an empty map.
 
     Returns:
-        Persistent map with the provided contents.
+        PMap[KMap, VMap]: Persistent map with the provided contents.
     """
     return pmap(value)

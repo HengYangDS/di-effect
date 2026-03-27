@@ -9,12 +9,13 @@ Boundary: No DI or policy logic.
 # Imports
 # ============================================================================
 
-from typing import Iterable
+from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
+from importlib import import_module
+from typing import Any
 from typing import Optional
 from typing import TypeVar
-
-from pyrsistent import pset as _pset
-from pyrsistent.typing import PSet
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -31,6 +32,7 @@ __all__ = [
 # ============================================================================
 
 TSet = TypeVar('TSet')
+PSet = AbstractSet
 
 # ============================================================================
 # Public API
@@ -41,23 +43,51 @@ def pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
     """Return a persistent set from an optional iterable.
 
     Args:
-        value: Optional iterable to convert.
+        value (Optional[Iterable[TSet]]): Optional iterable to convert.
 
     Returns:
-        Persistent set with the provided contents.
+        PSet[TSet]: Persistent set with the provided contents.
     """
     if value is None:
-        return _pset()
-    return _pset(value)
+        return cast(PSet[TSet], _pset())
+    return cast(PSet[TSet], _pset(value))
 
 
 def to_pset(value: Optional[Iterable[TSet]]) -> PSet[TSet]:
     """Convert an optional iterable into a persistent set.
 
     Args:
-        value: Iterable to convert, or None for an empty set.
+        value (Optional[Iterable[TSet]]): Iterable to convert, or None for an empty set.
 
     Returns:
-        Persistent set with the provided contents.
+        PSet[TSet]: Persistent set with the provided contents.
     """
     return pset(value)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _load_pyrsistent() -> Any:
+    """Import pyrsistent or raise an explicit ImportError.
+
+    Returns:
+        Any: Imported pyrsistent module.
+
+    Raises:
+        ImportError: If pyrsistent is not installed.
+    """
+    try:
+        return cast(Any, import_module('pyrsistent'))
+    except ImportError as exc:
+        raise ImportError('pyrsistent is required for persistent set utilities') from exc
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_PYRSISTENT = _load_pyrsistent()
+_pset = _PYRSISTENT.pset

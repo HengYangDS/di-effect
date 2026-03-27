@@ -51,10 +51,26 @@ class SqlExecutor(Protocol):
     """Minimal SQL executor protocol."""
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> object:
-        """Execute SQL from a file path."""
+        """Execute SQL from a file path.
+
+        Args:
+            path (str): Filesystem path.
+            params (Mapping[str, object]): Input params.
+
+        Returns:
+            object: Computed result.
+        """
 
     def fetch_path(self, path: str, params: Mapping[str, object]) -> object:
-        """Fetch results from SQL in a file path."""
+        """Fetch results from SQL in a file path.
+
+        Args:
+            path (str): Filesystem path.
+            params (Mapping[str, object]): Input params.
+
+        Returns:
+            object: Computed result.
+        """
 
 
 # ============================================================================
@@ -63,7 +79,14 @@ class SqlExecutor(Protocol):
 
 
 def read_sql_file(path: str) -> str:
-    """Read SQL contents from a file path or resource URI."""
+    """Read SQL contents from a file path or resource URI.
+
+    Args:
+        path (str): Filesystem path.
+
+    Returns:
+        str: Computed result.
+    """
     normalized = normalize_non_empty_str(path, field='path')
     resolved = resolve_resource_path(normalized, resource_type='sql')
     return resolved.read_text(encoding='utf-8')
@@ -74,7 +97,18 @@ def resolve_sql_mode(
     *,
     mode: Optional[str] = None,
 ) -> str:
-    """Resolve SQL execution mode from metadata or override."""
+    """Resolve SQL execution mode from metadata or override.
+
+    Args:
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+        mode (Optional[str]): Input mode.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     raw = mode
     if raw is None and metadata is not None:
         raw_value = metadata.get(SQL_MODE)
@@ -93,7 +127,18 @@ def build_sql_params(
     metadata: Mapping[str, object],
     runtime_ctx: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
-    """Build SQL params from metadata and runtime context."""
+    """Build SQL params from metadata and runtime context.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        runtime_ctx (Optional[Mapping[str, object]]): Input runtime ctx.
+
+    Returns:
+        Mapping[str, object]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     raw_params = metadata.get(SQL_PARAMS, {})
     if raw_params and not isinstance(raw_params, Mapping):
         message = '{0} must be a mapping'.format(SQL_PARAMS)
@@ -114,7 +159,20 @@ def run_sql_step(
     params: Mapping[str, object],
     mode: str,
 ) -> object:
-    """Execute or fetch SQL based on mode."""
+    """Execute or fetch SQL based on mode.
+
+    Args:
+        executor (SqlExecutor): Input executor.
+        path (str): Filesystem path.
+        params (Mapping[str, object]): Input params.
+        mode (str): Input mode.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if is_resource_uri(path) or path.startswith('file://'):
         path = str(resolve_resource_path(path, resource_type='sql'))
     mode = normalize_non_empty_str(mode, field=SQL_MODE, lower=True)
@@ -132,7 +190,14 @@ def run_sql_step(
 
 
 def _normalize_schedule_value(value: object) -> Optional[str]:
-    """Normalize schedule value."""
+    """Normalize schedule value.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if value is None:
         return None
     if isinstance(value, datetime):

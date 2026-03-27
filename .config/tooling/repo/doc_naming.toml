@@ -2,13 +2,13 @@
 # Doc Naming Policy
 # ============================================================================
 #
-# Naming convention: lowercase-kebab-case (universal, no exceptions)
+# Naming convention: lowercase-kebab-case with tracked convention-file exceptions
 #
 # Categories:
 #   general  — lowercase-kebab-case (e.g. framework-overview.md)
 #   ordered  — NN-lowercase-kebab (e.g. 01-executive-intent.md)
 #   adr      — adr-NNN-lowercase-kebab (e.g. adr-001-immutability.md)
-#   readme   — README.md only
+#   readme   — README.md / REGISTRY.md convention files
 #
 # Ordered files (NN- prefix) are allowed ONLY in directories that require
 # explicit reading order: dec/, blueprint/, planning/ subdirs,
@@ -21,7 +21,7 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-03-23"
+updated = "2026-03-26"
 
 [patterns]
 # General docs: lowercase-kebab-case
@@ -35,7 +35,7 @@ forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
 # Files exempt from all naming rules
-exempt = ["README.md"]
+exempt = ["README.md", "REGISTRY.md"]
 # Directories where NN- ordered prefix is allowed
 ordered_dirs = [
   "dec",

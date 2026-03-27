@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import matrix_tests_runner
@@ -93,7 +92,9 @@ def test_run_tests_load_runtime_env_uses_shared_runtime_loader(monkeypatch, tmp_
     assert captured['root'] == tmp_path
     assert captured['env_file'] == '.config/env/integration/.env.integration.local'
     assert captured['no_env_file'] is False
-    assert duckdb_calls == [({'PYTHONPATH': 'repo-path', 'DI_EFFECT_IT_DUCKDB_PATH': 'var/tmp/tests.duckdb'}, tmp_path)]
+    assert duckdb_calls == [
+        ({'PYTHONPATH': 'repo-path', 'DI_EFFECT_IT_DUCKDB_PATH': 'var/tmp/tests.duckdb'}, tmp_path)
+    ]
     assert emitted == ['E2E env loaded from {0}'.format(tmp_path / '.env.integration.local')]
 
 

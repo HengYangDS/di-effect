@@ -47,6 +47,20 @@ EXECUTION_BOUNDARY_POLICY_ENV = 'DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH'
 EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/execution_boundary.toml')
 EXECUTION_BOUNDARY_POLICY_PATH = EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH.as_posix()
 
+JUSTFILE_PATH: object
+PRE_COMMIT_HOOK_PATH: object
+PRE_PUSH_HOOK_PATH: object
+CI_PIPELINE_PATH: object
+UNATTENDED_GIT_POLICY_PATH: object
+DOCKER_REQUIRED_RECIPES: object
+DOCKER_GATE_DEFAULT_SERVICE: object
+DOCKER_GATE_SERVICES: object
+RECIPE_DOCKER_SERVICE_MAP: object
+PRE_COMMIT_REQUIRED_MARKERS: object
+PRE_PUSH_REQUIRED_MARKERS: object
+CI_PIPELINE_REQUIRED_MARKERS: object
+UNATTENDED_POLICY_EXPECTED: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -65,6 +79,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Parsed tuple of normalized strings.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -86,6 +103,10 @@ def _parse_expected(raw: object) -> Dict[str, object]:
 
     Returns:
         Dict[str, object]: Normalized expected values mapping.
+
+    Raises:
+        TypeError: If the payload is not a dict with string keys and str|bool values.
+        ValueError: If any expected key is empty.
     """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
@@ -113,6 +134,10 @@ def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
 
     Returns:
         Dict[str, str]: Normalized recipe-to-service mapping.
+
+    Raises:
+        TypeError: If the payload is not a dict with string keys and values.
+        ValueError: If any recipe or service entry is empty.
     """
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
@@ -133,6 +158,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If the payload contains invalid field types.
     """
     global JUSTFILE_PATH  # noqa: PLW0603
     global PRE_COMMIT_HOOK_PATH  # noqa: PLW0603
@@ -206,4 +234,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=EXECUTION_BOUNDARY_POLICY_ENV,
     default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

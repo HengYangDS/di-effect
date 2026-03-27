@@ -1,5 +1,7 @@
 # Delta for Taxonomy Governance
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Capability Registry Makes Routing Criteria Executable

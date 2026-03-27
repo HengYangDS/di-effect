@@ -50,7 +50,19 @@ def validate_metadata(  # noqa: C901 - explicit validation path
     profile: Optional[str] = None,
     policy_engine: Optional[PolicyEngine] = None,
 ) -> list:
-    """Validate metadata keys, types, and policy semantics."""
+    """Validate metadata keys, types, and policy semantics.
+
+    Args:
+        metadata (Optional[Mapping[object, object]]): Metadata mapping.
+        registry (Optional[MetadataRegistry]): Input registry.
+        strict (bool): Input strict.
+        scope (Optional[str]): Input scope.
+        profile (Optional[str]): Input profile.
+        policy_engine (Optional[PolicyEngine]): Input policy engine.
+
+    Returns:
+        list: Computed result.
+    """
     issues = []
     if not metadata:
         return issues
@@ -148,7 +160,18 @@ def _validate_required_keys(
     strict: bool,
     scope: Optional[str],
 ) -> list:
-    """Validate required keys."""
+    """Validate required keys.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        registry (MetadataRegistry): Input registry.
+        profile (str): Input profile.
+        strict (bool): Input strict.
+        scope (Optional[str]): Input scope.
+
+    Returns:
+        list: Computed result.
+    """
     issues = []
     selected = registry.get_profile(profile)
     if selected is None:
@@ -179,7 +202,16 @@ def _validate_required_keys(
 
 
 def _validate_value_type(key: str, value: object, registry_key: RegistryKey) -> Optional[str]:
-    """Validate value type."""
+    """Validate value type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        registry_key (RegistryKey): Input registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     validator = _TYPE_VALIDATORS.get(registry_key.type)
     if validator is None:
         return "metadata '{0}' has unsupported type '{1}'".format(key, registry_key.type)
@@ -187,42 +219,96 @@ def _validate_value_type(key: str, value: object, registry_key: RegistryKey) -> 
 
 
 def _validate_str_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate str type."""
+    """Validate str type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, str):
         return "metadata '{0}' must be a string".format(key)
     return None
 
 
 def _validate_bool_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate bool type."""
+    """Validate bool type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, bool):
         return "metadata '{0}' must be a boolean".format(key)
     return None
 
 
 def _validate_int_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate int type."""
+    """Validate int type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, int) or isinstance(value, bool):
         return "metadata '{0}' must be an integer".format(key)
     return None
 
 
 def _validate_float_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate float type."""
+    """Validate float type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return "metadata '{0}' must be a number".format(key)
     return None
 
 
 def _validate_dict_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate dict type."""
+    """Validate dict type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, Mapping):
         return "metadata '{0}' must be a mapping".format(key)
     return None
 
 
 def _validate_list_str_type(key: str, value: object, _registry_key: RegistryKey) -> Optional[str]:
-    """Validate list str type."""
+    """Validate list str type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        _registry_key (RegistryKey): Input  registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, (list, tuple)):
         return "metadata '{0}' must be a list of strings".format(key)
     if not all(isinstance(item, str) for item in value):
@@ -231,7 +317,16 @@ def _validate_list_str_type(key: str, value: object, _registry_key: RegistryKey)
 
 
 def _validate_enum_type(key: str, value: object, registry_key: RegistryKey) -> Optional[str]:
-    """Validate enum type."""
+    """Validate enum type.
+
+    Args:
+        key (str): Lookup key.
+        value (object): Input value.
+        registry_key (RegistryKey): Input registry key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if not isinstance(value, str):
         return "metadata '{0}' must be a string".format(key)
     if registry_key.enum and value not in registry_key.enum:

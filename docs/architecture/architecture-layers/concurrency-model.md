@@ -18,14 +18,14 @@
 - No lock overhead
 - Use for CLI tools and single-request scripts
 
-**Tier 2: ThreadSafeInjector (multi-threaded)**
+#### Tier 2: ThreadSafeInjector (multi-threaded)
 
 - Lock-free reads, Scope writes locked
 - ScopeManager uses `threading.Lock`
 - ~5% overhead (depends on write ratio)
 - Use for Flask/Django, thread-pool jobs
 
-**Tier 3: AsyncInjector (async)**
+#### Tier 3: AsyncInjector (async)
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks

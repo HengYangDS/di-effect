@@ -56,6 +56,11 @@ def test_root_agents_exempt(tmp_path: Path) -> None:
     assert _check_filename_casing(tmp_path) == []
 
 
+def test_registry_exempt(tmp_path: Path) -> None:
+    _make_files(tmp_path, ['docs/ssot/REGISTRY.md'])
+    assert _check_filename_casing(tmp_path) == []
+
+
 def test_tracked_git_case_drift_detected(tmp_path: Path, monkeypatch) -> None:
     _make_files(tmp_path, ['rules/agents/agents.md'])
 
@@ -69,7 +74,7 @@ def test_tracked_git_case_drift_detected(tmp_path: Path, monkeypatch) -> None:
 
 def test_convention_files_exempt(tmp_path: Path) -> None:
     for stem in _CONVENTION_STEMS:
-        assert stem in {'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'SKILL'}
+        assert stem in {'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'REGISTRY', 'SKILL'}
 
 
 def test_skip_dirs_defined() -> None:

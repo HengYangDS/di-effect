@@ -32,7 +32,11 @@ __all__ = ['DependencyNotFoundError']
 
 
 class DependencyNotFoundError(Error):
-    """Dependency missing from registry with suggestions."""
+    """Dependency missing from registry with suggestions.
+
+    Attributes:
+        default_code: Default structured error code for missing dependencies.
+    """
 
     default_code = 'DI-REG-001'
 
@@ -47,11 +51,11 @@ class DependencyNotFoundError(Error):
         """Initialize a missing dependency error.
 
         Args:
-            dep_key: Dependency key that was not found.
-            path: Dependency resolution path.
-            registry_keys: Keys registered in the registry.
-            registry_version: Registry version identifier.
-            scope: Optional scope name.
+            dep_key (DepKey): Dependency key that was not found.
+            path (Sequence[DepKey]): Dependency resolution path.
+            registry_keys (Iterable[DepKey]): Keys registered in the registry.
+            registry_version (int): Registry version identifier.
+            scope (Optional[str]): Optional scope name.
         """
         suggestions = self._suggest(dep_key, registry_keys)
         msg = f'Cannot resolve: {key_display(dep_key)}'
@@ -72,6 +76,14 @@ class DependencyNotFoundError(Error):
 
     @staticmethod
     def _suggest(dep_key: DepKey, registry_keys: Iterable[DepKey]) -> List[str]:
-        """Return suggest."""
+        """Return close-match suggestions for a missing dependency key.
+
+        Args:
+            dep_key (DepKey): Dependency key that could not be resolved.
+            registry_keys (Iterable[DepKey]): Registered dependency keys to compare against.
+
+        Returns:
+            List[str]: Suggested dependency labels ordered by similarity.
+        """
         names = [key_display(key) for key in registry_keys]
         return difflib.get_close_matches(key_display(dep_key), names, n=3)

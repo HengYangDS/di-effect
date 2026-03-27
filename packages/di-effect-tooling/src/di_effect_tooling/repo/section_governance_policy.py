@@ -42,13 +42,24 @@ SECTION_GOVERNANCE_EXCEPTION_REGISTRY_DEFAULT_PATH = (
     '.config/tooling/repo/section_governance_exceptions.toml'
 )
 
+SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH: object
+SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH: object
+SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _as_optional_rel_path(raw: object) -> Optional[str]:
-    """Return normalized optional relative path token."""
+    """Return normalized optional relative path token.
+
+    Args:
+        raw (object): Candidate path token.
+
+    Returns:
+        Optional[str]: Normalized path token, or None when the input is invalid or empty.
+    """
     if not isinstance(raw, str):
         return None
     token = normalize_rel_path(raw)
@@ -56,7 +67,14 @@ def _as_optional_rel_path(raw: object) -> Optional[str]:
 
 
 def _as_optional_name(raw: object) -> Optional[str]:
-    """Return normalized optional profile name."""
+    """Return normalized optional profile name.
+
+    Args:
+        raw (object): Candidate profile name.
+
+    Returns:
+        Optional[str]: Normalized profile name, or None when the input is invalid or empty.
+    """
     if not isinstance(raw, str):
         return None
     token = raw.strip()
@@ -64,7 +82,11 @@ def _as_optional_name(raw: object) -> Optional[str]:
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply payload values into module state."""
+    """Apply payload values into module state.
+
+    Args:
+        payload (dict): Parsed policy payload.
+    """
     global SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH  # noqa: PLW0603
     global SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH  # noqa: PLW0603
     global SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE  # noqa: PLW0603
@@ -92,4 +114,5 @@ _POLICY_PAYLOAD = load_toml_policy(
     env_key=SECTION_GOVERNANCE_POLICY_ENV,
     default_rel=SECTION_GOVERNANCE_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {})
+if True:
+    _apply_payload(_POLICY_PAYLOAD if isinstance(_POLICY_PAYLOAD, dict) else {})

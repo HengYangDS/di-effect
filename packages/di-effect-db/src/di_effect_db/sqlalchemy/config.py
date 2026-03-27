@@ -31,7 +31,12 @@ __all__ = [
 
 @frozen
 class SqlAlchemyEngineConfig:
-    """SQLAlchemy engine configuration."""
+    """SQLAlchemy engine configuration.
+
+    Attributes:
+        url (str): SQLAlchemy engine URL.
+        engine_kwargs (Mapping[str, object]): Additional keyword arguments for engine creation.
+    """
 
     url: str
     engine_kwargs: Mapping[str, object] = field(factory=dict)
@@ -44,7 +49,11 @@ class SqlAlchemyEngineConfig:
 
 @frozen
 class SqlAlchemySessionConfig:
-    """SQLAlchemy session factory configuration."""
+    """SQLAlchemy session factory configuration.
+
+    Attributes:
+        session_kwargs (Mapping[str, object]): Additional keyword arguments for session creation.
+    """
 
     session_kwargs: Mapping[str, object] = field(factory=dict)
 

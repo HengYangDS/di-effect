@@ -1,5 +1,7 @@
 # Proposal: Derive OpenSpec Taxonomy Overview
 
+---
+
 ## Why
 
 The repository already treats live capability `design.md` files as the checked routing

@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import optional_dependencies_policy
+import di_effect_tooling.repo.optional_dependencies_policy as optional_dependencies_policy
 
 # ============================================================================
 # Tests

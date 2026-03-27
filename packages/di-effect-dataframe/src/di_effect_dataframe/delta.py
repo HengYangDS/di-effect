@@ -47,7 +47,17 @@ def load_delta_table(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> object:
-    """Load a Delta table."""
+    """Load a Delta table.
+
+    Args:
+        path (str): Filesystem path.
+        storage_options (Optional[Mapping[str, object]]): Input storage options.
+        module (Optional[object]): Input module.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        object: Computed result.
+    """
     path = normalize_non_empty_str(path, field='path')
     deltalake = _resolve_deltalake(module)
     table_cls = getattr(deltalake, 'DeltaTable', None)
@@ -63,7 +73,17 @@ def delta_table_to_arrow(
     filters: Optional[Sequence[object]] = None,
     **kwargs: Any,
 ) -> object:
-    """Materialize a Delta table as a PyArrow table."""
+    """Materialize a Delta table as a PyArrow table.
+
+    Args:
+        table (object): Input table.
+        columns (Optional[Sequence[str]]): Input columns.
+        filters (Optional[Sequence[object]]): Input filters.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        object: Computed result.
+    """
     to_arrow = getattr(table, 'to_pyarrow_table', None)
     to_arrow = require_callable(to_arrow, message='table.to_pyarrow_table not found')
     return to_arrow(columns=columns, filters=filters, **kwargs)
@@ -76,7 +96,17 @@ def delta_table_to_pandas(
     filters: Optional[Sequence[object]] = None,
     **kwargs: Any,
 ) -> object:
-    """Materialize a Delta table as a pandas DataFrame."""
+    """Materialize a Delta table as a pandas DataFrame.
+
+    Args:
+        table (object): Input table.
+        columns (Optional[Sequence[str]]): Input columns.
+        filters (Optional[Sequence[object]]): Input filters.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        object: Computed result.
+    """
     to_pandas = getattr(table, 'to_pandas', None)
     if callable(to_pandas):
         return to_pandas(columns=columns, filters=filters, **kwargs)
@@ -95,7 +125,19 @@ def write_delta_table(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> object:
-    """Write a Delta table using deltalake writer."""
+    """Write a Delta table using deltalake writer.
+
+    Args:
+        path (str): Filesystem path.
+        data (object): Input data.
+        mode (Optional[str]): Input mode.
+        storage_options (Optional[Mapping[str, object]]): Input storage options.
+        module (Optional[object]): Input module.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        object: Computed result.
+    """
     path = normalize_non_empty_str(path, field='path')
     deltalake = _resolve_deltalake(module)
     writer_module = getattr(deltalake, 'writer', None)
@@ -116,7 +158,14 @@ def write_delta_table(
 
 
 def _resolve_deltalake(module: Optional[object]) -> object:
-    """Resolve deltalake."""
+    """Resolve deltalake.
+
+    Args:
+        module (Optional[object]): Input module.
+
+    Returns:
+        object: Computed result.
+    """
     if module is not None:
         return module
     return _DELTALAKE.require('di_effect_dataframe.delta')

@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_compat import pydantic as compat
+import di_effect_compat.pydantic as compat
 
 # ============================================================================
 # Tests

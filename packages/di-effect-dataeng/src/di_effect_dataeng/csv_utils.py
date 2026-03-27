@@ -48,13 +48,13 @@ def read_csv_rows(
     """Read CSV rows from disk.
 
     Args:
-        path: CSV file path.
-        infer_types: Whether to coerce scalar types.
-        encoding: Text encoding to use.
-        params: Optional CSV parameter overrides.
+        path (Path): CSV file path.
+        infer_types (bool): Whether to coerce scalar types.
+        encoding (str): Text encoding to use.
+        params (Optional[Mapping[str, object]]): Optional CSV parameter overrides.
 
     Returns:
-        List of row mappings.
+        list: List of row mappings.
     """
     rows = []
     options = resolve_csv_reader_options(params)
@@ -79,10 +79,10 @@ def write_csv_rows(
     """Write CSV rows to disk.
 
     Args:
-        path: CSV file path.
-        rows: Row mappings to write.
-        encoding: Text encoding to use.
-        params: Optional CSV parameter overrides.
+        path (Path): CSV file path.
+        rows (Iterable[Mapping[str, object]]): Row mappings to write.
+        encoding (str): Text encoding to use.
+        params (Optional[Mapping[str, object]]): Optional CSV parameter overrides.
     """
     row_list = list(rows)
     options, fieldnames = resolve_csv_writer_options(params)
@@ -109,13 +109,13 @@ def read_csv_payload(
     """Read CSV rows from a bytes payload.
 
     Args:
-        payload: CSV content as bytes.
-        infer_types: Whether to coerce scalar types.
-        encoding: Text encoding to use.
-        params: Optional CSV parameter overrides.
+        payload (bytes): CSV content as bytes.
+        infer_types (bool): Whether to coerce scalar types.
+        encoding (str): Text encoding to use.
+        params (Optional[Mapping[str, object]]): Optional CSV parameter overrides.
 
     Returns:
-        List of row mappings.
+        list: List of row mappings.
     """
     options = resolve_csv_reader_options(params)
     options_any = cast(Dict[str, Any], options)
@@ -139,12 +139,12 @@ def write_csv_payload(
     """Write CSV rows to a bytes payload.
 
     Args:
-        rows: Row mappings to write.
-        encoding: Text encoding to use.
-        params: Optional CSV parameter overrides.
+        rows (Iterable[Mapping[str, object]]): Row mappings to write.
+        encoding (str): Text encoding to use.
+        params (Optional[Mapping[str, object]]): Optional CSV parameter overrides.
 
     Returns:
-        CSV bytes payload.
+        bytes: CSV bytes payload.
     """
     row_list = list(rows)
     options, fieldnames = resolve_csv_writer_options(params)
@@ -167,7 +167,14 @@ def write_csv_payload(
 
 
 def _infer_scalar(value: object) -> object:
-    """Infer scalar."""
+    """Infer scalar.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        object: Computed result.
+    """
     if value is None or not isinstance(value, str):
         return value
     text = value.strip()

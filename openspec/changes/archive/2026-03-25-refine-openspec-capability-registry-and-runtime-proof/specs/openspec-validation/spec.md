@@ -1,5 +1,7 @@
 # Delta for Openspec Validation
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent

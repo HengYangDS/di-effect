@@ -10,6 +10,7 @@ Boundary: No pooling or sync session management.
 # ============================================================================
 
 from typing import Any
+from typing import AsyncIterator
 from typing import Awaitable
 from typing import Callable
 from typing import Mapping
@@ -49,8 +50,18 @@ async def async_session_scope(
     key: str = DEFAULT_SESSION_KEY,
     bindings: Optional[Mapping[str, object]] = None,
     close: Optional[Callable[[Any], Any]] = None,
-):
-    """Bind an async session to the request scope."""
+) -> AsyncIterator[Any]:
+    """Bind an async session to the request scope.
+
+    Args:
+        factory (Callable[[], Awaitable[Any]]): Factory producing the session object.
+        key (str): Scope binding key for the session.
+        bindings (Optional[Mapping[str, object]]): Optional scope bindings to seed.
+        close (Optional[Callable[[Any], Any]]): Optional session close hook.
+
+    Yields:
+        Any: Active session bound to the request scope.
+    """
     session = await _maybe_await(factory())
     builder = context_builder(key, bindings)
     with builder.scope(session):
@@ -69,8 +80,23 @@ async def async_transaction_scope(
     close: Optional[Callable[[Any], Any]] = None,
     commit: Optional[Callable[[Any], Any]] = None,
     rollback: Optional[Callable[[Any], Any]] = None,
-):
-    """Bind an async session and manage transaction commit/rollback."""
+) -> AsyncIterator[Any]:
+    """Bind an async session and manage transaction commit/rollback.
+
+    Args:
+        factory (Callable[[], Awaitable[Any]]): Factory producing the session object.
+        key (str): Scope binding key for the session.
+        bindings (Optional[Mapping[str, object]]): Optional scope bindings to seed.
+        close (Optional[Callable[[Any], Any]]): Optional session close hook.
+        commit (Optional[Callable[[Any], Any]]): Optional transaction commit hook.
+        rollback (Optional[Callable[[Any], Any]]): Optional transaction rollback hook.
+
+    Yields:
+        Any: Active transactional session bound to the request scope.
+
+    Raises:
+        DEFAULT_SAFE_EXCEPTIONS: If the managed transaction body raises a safe exception.
+    """
     session = await _maybe_await(factory())
     builder = context_builder(key, bindings)
     with builder.scope(session):
@@ -93,8 +119,19 @@ async def async_connection_scope(
     bindings: Optional[Mapping[str, object]] = None,
     acquire: Optional[Callable[[Any], Any]] = None,
     release: Optional[Callable[[Any, Any], Any]] = None,
-):
-    """Bind an async connection from a pool to the request scope."""
+) -> AsyncIterator[Any]:
+    """Bind an async connection from a pool to the request scope.
+
+    Args:
+        pool (Any): Connection pool used to acquire a connection.
+        key (str): Scope binding key for the connection.
+        bindings (Optional[Mapping[str, object]]): Optional scope bindings to seed.
+        acquire (Optional[Callable[[Any], Any]]): Optional connection acquisition hook.
+        release (Optional[Callable[[Any, Any], Any]]): Optional connection release hook.
+
+    Yields:
+        Any: Active connection bound to the request scope.
+    """
     connection = await _acquire_connection_async(pool, acquire)
     builder = context_builder(key, bindings)
     with builder.scope(connection):

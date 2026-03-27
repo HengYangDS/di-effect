@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_CONFIG
 from di_effect_tooling.lint.paths import DOCSTR_COVERAGE_STRICT_CONFIG
 from scripts.run.policy import shared as policy_shared
@@ -17,6 +18,36 @@ from scripts.run.policy import targets as policy_targets
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _append_diff_window(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
+    """Append diff-window flags in stable order."""
+    if base:
+        command.extend(['--base', base])
+    if head:
+        command.extend(['--head', head])
+
+
+def _append_changed_scope(command: List[str], *, base: Optional[str], head: Optional[str]) -> None:
+    """Append changed-only flags with optional diff window."""
+    command.append('--changed-only')
+    _append_diff_window(command, base=base, head=head)
+
+
+def _extend_scoped_targets(
+    command: List[str],
+    targets: Optional[List[str]],
+    *,
+    label: str,
+) -> bool:
+    """Extend a command with inline targets when still under the shared budget."""
+    if not targets:
+        return False
+    if policy_targets._should_inline_targets(targets):
+        command.extend(targets)
+        return True
+    emit_line('{0} targets too long for inline args; using full-scope fallback.'.format(label))
+    return False
 
 
 def _append_pydoclint_step(
@@ -33,8 +64,7 @@ def _append_pydoclint_step(
         if not pydoclint_targets:
             return
     command = [sys.executable, 'scripts/run/run_pydoclint.py']
-    if pydoclint_targets:
-        command.extend(pydoclint_targets)
+    _extend_scoped_targets(command, pydoclint_targets, label='pydoclint')
     steps.append(policy_shared._make_step('Check pydoclint', command, requires=['python']))
 
 
@@ -58,9 +88,41 @@ def _append_docstr_coverage_step(
         '--docstr-config',
         str(config_path),
     ]
-    if docstr_targets:
-        command.extend(docstr_targets)
+    _extend_scoped_targets(command, docstr_targets, label='docstring coverage')
     steps.append(policy_shared._make_step('Check docstring coverage', command, requires=['python']))
+
+
+def _append_public_import_contracts_step(
+    steps: List[dict],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+) -> None:
+    """Append public import contract step for relevant markdown and Python changes."""
+    _ = root
+    targets: Optional[List[str]] = None
+    if changed_only and changed_files is not None:
+        allowed_paths = ('docs/', 'examples/', 'packages/', 'scripts/', 'tests/', 'tools/')
+        targets = sorted(
+            {
+                path
+                for path in changed_files
+                if path == 'README.md'
+                or (
+                    path.endswith('.md')
+                    and (
+                        path.startswith(('docs/', 'examples/', 'packages/')) or path == 'README.md'
+                    )
+                )
+                or (path.endswith('.py') and path.startswith(allowed_paths))
+            }
+        )
+        if not targets:
+            return
+    command = [sys.executable, 'scripts/checks/check_public_import_contracts.py']
+    _extend_scoped_targets(command, targets, label='public import contracts')
+    steps.append(policy_shared._make_step('Check public import contracts', command))
 
 
 def _append_mypy_step(
@@ -77,8 +139,7 @@ def _append_mypy_step(
         if not mypy_targets:
             return
     command = [sys.executable, 'scripts/run/run_mypy.py']
-    if mypy_targets:
-        command.extend(mypy_targets)
+    _extend_scoped_targets(command, mypy_targets, label='mypy')
     steps.append(policy_shared._make_step('Check mypy', command, requires=['python', 'pyproject']))
 
 
@@ -100,8 +161,7 @@ def _append_ty_step(
         if not ty_targets:
             return
     command = [sys.executable, 'scripts/run/run_ty.py']
-    if ty_targets:
-        command.extend(ty_targets)
+    _extend_scoped_targets(command, ty_targets, label='ty')
     steps.append(policy_shared._make_step('Check ty', command, requires=['python', 'pyproject']))
 
 
@@ -110,6 +170,8 @@ def _build_py36_step(
     *,
     changed_only: bool,
     changed_files: Optional[List[str]],
+    base: Optional[str],
+    head: Optional[str],
 ) -> Optional[dict]:
     """Build py36 compatibility step when applicable."""
     py36_targets: Optional[List[str]] = None
@@ -118,8 +180,12 @@ def _build_py36_step(
         if not py36_targets:
             return None
     command = [sys.executable, 'scripts/checks/check_py36_compat.py']
-    if py36_targets:
-        command.extend(py36_targets)
+    if py36_targets and not _extend_scoped_targets(
+        command,
+        py36_targets,
+        label='Python 3.6 compatibility',
+    ):
+        _append_changed_scope(command, base=base, head=head)
     return policy_shared._make_step(
         'Check Python 3.6 compatibility',
         command,

@@ -38,12 +38,12 @@ def assert_manifest(
     """Assert that a plugin exposes a valid manifest.
 
     Args:
-        plugin: Plugin instance to validate.
-        require_capabilities: Capabilities that must be present.
-        require_events: Event names that must be present.
+        plugin (object): Plugin instance to validate.
+        require_capabilities (Optional[Iterable[str]]): Capabilities that must be present.
+        require_events (Optional[Iterable[str]]): Event names that must be present.
 
     Returns:
-        Validated plugin manifest.
+        PluginManifest: Validated plugin manifest.
 
     Raises:
         AssertionError: If the manifest schema or requirements do not match.

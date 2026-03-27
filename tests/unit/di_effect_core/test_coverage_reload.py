@@ -38,7 +38,7 @@ def test_core_package_reload():
 
 
 def test_core_constants_reload():
-    from di_effect_core import constants as core_constants
+    import di_effect_core.constants as core_constants
 
     core_constants = importlib.reload(core_constants)
     assert core_constants.DEFAULT_ENCODING == 'utf-8'
@@ -54,7 +54,7 @@ def test_core_constants_reload():
 
 
 def test_pmap_reload_roundtrip():
-    from di_effect_core.collections import pmap as pmap_mod
+    import di_effect_core.collections.pmap as pmap_mod
 
     pmap_mod = importlib.reload(pmap_mod)
     result = pmap_mod.pmap({'alpha': 1})

@@ -15,8 +15,8 @@ import di_effect_cli.agents.commands.commit.staging as commit_staging
 import di_effect_cli.agents.commands.diagnostics as diagnostics_cmd
 import di_effect_cli.agents.commands.runtime as runtime_cmd
 import di_effect_cli.agents.commands.tasks as tasks_cmd
-from di_effect_cli.agents.commands import validators
-from di_effect_cli.agents.core import constants
+import di_effect_cli.agents.commands.validators as validators
+import di_effect_cli.agents.core.constants as constants
 
 # ============================================================================
 # Helpers

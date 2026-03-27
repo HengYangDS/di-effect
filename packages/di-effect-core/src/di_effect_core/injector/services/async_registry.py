@@ -44,7 +44,7 @@ class AsyncRegistryOps:
         """Initialize registry operations.
 
         Args:
-            ctx: Async injector context.
+            ctx (AsyncInjectorContext): Async injector context.
         """
         self._ctx = ctx
 
@@ -58,9 +58,9 @@ class AsyncRegistryOps:
         """Record a dependency edge between two keys.
 
         Args:
-            dependent: Dependent key.
-            dependency: Dependency key.
-            lazy: Whether the dependency is lazy.
+            dependent (keys.DepKey): Dependent key.
+            dependency (keys.DepKey): Dependency key.
+            lazy (bool): Whether the dependency is lazy.
         """
         dependent_key = normalize_dep_key(dependent)
         dependency_key = normalize_dep_key(dependency)
@@ -78,17 +78,17 @@ class AsyncRegistryOps:
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ):
+    ) -> Any:
         """Register a dependency or use as a class decorator.
 
         Args:
-            dep_key: Dependency key or type.
-            factory: Optional factory for name-based registration.
-            scope: Scope for the registration.
-            override: Whether to override existing registration.
+            dep_key (Optional[keys.DepKey]): Dependency key or type.
+            factory (Optional[Callable[..., Any]]): Optional factory for name-based registration.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
 
         Returns:
-            Registered dependency key or decorator result.
+            Any: Registered dependency key or decorator result.
 
         Raises:
             TypeError: If a name-based key is provided without a factory.
@@ -150,9 +150,9 @@ class AsyncRegistryOps:
         """Register an alias from one key to another.
 
         Args:
-            alias_key: Alias dependency key.
-            target_key: Target dependency key.
-            override: Whether to override existing alias.
+            alias_key (keys.DepKey): Alias dependency key.
+            target_key (keys.DepKey): Target dependency key.
+            override (bool): Whether to override existing alias.
         """
         alias_dep = normalize_dep_key(alias_key)
         target_dep = normalize_dep_key(target_key)

@@ -35,7 +35,15 @@ _CRON_BASELINE = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
 
 def _infer_schedule_granularity(schedule: str, *, croniter_optional: object) -> Optional[str]:
-    """Infer schedule granularity."""
+    """Infer schedule granularity.
+
+    Args:
+        schedule (str): Schedule expression to inspect.
+        croniter_optional (object): Optional croniter dependency wrapper.
+
+    Returns:
+        Optional[str]: Inferred schedule granularity.
+    """
     if not schedule or not isinstance(schedule, str):
         return None
     raw = schedule.strip()
@@ -61,7 +69,15 @@ def _infer_schedule_granularity_with_croniter(
     *,
     croniter_optional: object,
 ) -> Optional[str]:
-    """Infer schedule granularity with croniter."""
+    """Infer schedule granularity with croniter.
+
+    Args:
+        schedule (str): Schedule expression to inspect.
+        croniter_optional (object): Optional croniter dependency wrapper.
+
+    Returns:
+        Optional[str]: Inferred schedule granularity.
+    """
     if croniter_optional is None or not optional_available(croniter_optional):
         return None
     try:
@@ -79,7 +95,14 @@ def _infer_schedule_granularity_with_croniter(
 
 
 def _granularity_from_seconds(seconds: float) -> Optional[str]:
-    """Return granularity from seconds."""
+    """Return granularity from seconds.
+
+    Args:
+        seconds (float): Interval size in seconds.
+
+    Returns:
+        Optional[str]: Inferred schedule granularity.
+    """
     if seconds <= 0:
         return None
     day = 24 * 60 * 60
@@ -95,7 +118,14 @@ def _granularity_from_seconds(seconds: float) -> Optional[str]:
 
 
 def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
-    """Infer schedule granularity from fields."""
+    """Infer schedule granularity from fields.
+
+    Args:
+        value (str): Cron expression to inspect.
+
+    Returns:
+        Optional[str]: Inferred schedule granularity.
+    """
     parts = value.split()
     if len(parts) != _CRON_FIELD_COUNT:
         return None

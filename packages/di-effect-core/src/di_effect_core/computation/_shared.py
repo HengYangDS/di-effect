@@ -61,7 +61,14 @@ _MARKER_MODE_STRICT = 'strict'
 
 @cache
 def _cached_signature(fn: Callable) -> inspect.Signature:
-    """Return cached callable signature."""
+    """Return cached callable signature.
+
+    Args:
+        fn (Callable): Input fn.
+
+    Returns:
+        inspect.Signature: Computed result.
+    """
     return inspect.signature(fn)
 
 
@@ -70,7 +77,15 @@ def _infer_dep_map(
     *,
     selection: Optional[MapBackendSelection] = None,
 ) -> MapBackend:
-    """Build a MapBackend of {param_name: target_type} from annotated params of *fn*."""
+    """Build a MapBackend of {param_name: target_type} from annotated params of *fn*.
+
+    Args:
+        fn (Callable[..., Any]): Input fn.
+        selection (Optional[MapBackendSelection]): Input selection.
+
+    Returns:
+        MapBackend: Computed result.
+    """
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
 
@@ -104,7 +119,15 @@ def _format_dependency_contract_error(
     fn: Callable[..., Any],
     report: ValidationReport,
 ) -> str:
-    """Format a human-readable error message from a validation report."""
+    """Format a human-readable error message from a validation report.
+
+    Args:
+        fn (Callable[..., Any]): Input fn.
+        report (ValidationReport): Input report.
+
+    Returns:
+        str: Computed result.
+    """
     name = getattr(fn, '__qualname__', None) or getattr(fn, '__name__', None) or '<callable>'
     lines = [
         f'Dependency annotation contract violation for {name}().',
@@ -122,7 +145,16 @@ def _dependency_contract_error(
     *,
     diagnostics: Optional[Mapping[str, Any]] = None,
 ) -> ContractError:
-    """Create a ContractError from a validation report with optional diagnostics."""
+    """Create a ContractError from a validation report with optional diagnostics.
+
+    Args:
+        fn (Callable[..., Any]): Input fn.
+        report (ValidationReport): Input report.
+        diagnostics (Optional[Mapping[str, Any]]): Input diagnostics.
+
+    Returns:
+        ContractError: Computed result.
+    """
     message = _format_dependency_contract_error(fn, report)
     if diagnostics:
         return ContractError(message, diagnostics=diagnostics)
@@ -130,7 +162,14 @@ def _dependency_contract_error(
 
 
 def _format_dependency_issue(issue_item: ValidationIssue) -> str:
-    """Format a single ValidationIssue as ``- CODE: message [hint]``."""
+    """Format a single ValidationIssue as ``- CODE: message [hint]``.
+
+    Args:
+        issue_item (ValidationIssue): Input issue item.
+
+    Returns:
+        str: Computed result.
+    """
     code = issue_item.code or 'DI-COMP-DEP'
     message = issue_item.message
     hint = _MARKER_FIX_HINTS.get(code)
@@ -140,7 +179,17 @@ def _format_dependency_issue(issue_item: ValidationIssue) -> str:
 
 
 def _normalize_marker_mode(value: Any) -> str:
-    """Normalize *value* (bool, str, or None) into 'off', 'warn', or 'strict'."""
+    """Normalize *value* (bool, str, or None) into 'off', 'warn', or 'strict'.
+
+    Args:
+        value (Any): Input value.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if value is True:
         return _MARKER_MODE_STRICT
     if value is False or value is None:
@@ -157,7 +206,14 @@ def _normalize_marker_mode(value: Any) -> str:
 
 
 def _marker_coverage(fn: Callable[..., Any]) -> dict:
-    """Compute marker annotation coverage stats for *fn*'s parameters."""
+    """Compute marker annotation coverage stats for *fn*'s parameters.
+
+    Args:
+        fn (Callable[..., Any]): Input fn.
+
+    Returns:
+        dict: Computed result.
+    """
     sig = _cached_signature(fn)
     hints = get_type_hints_cached(fn)
     total = 0

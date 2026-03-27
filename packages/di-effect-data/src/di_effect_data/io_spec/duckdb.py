@@ -39,12 +39,12 @@ def duckdb_source(
     """Build a DuckDB source spec.
 
     Args:
-        table: Optional table name.
-        database: Optional database path.
-        params: Optional parameter mapping.
+        table (Optional[str]): Optional table name.
+        database (Optional[str]): Optional database path.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Source spec mapping.
+        Dict[str, object]: Source spec mapping.
     """
     payload: Dict[str, object] = {'source.type': 'duckdb'}
     if table is not None:
@@ -65,13 +65,13 @@ def duckdb_sink(
     """Build a DuckDB sink spec.
 
     Args:
-        table: Table name.
-        database: Optional database path.
-        mode: Optional sink mode.
-        params: Optional parameter mapping.
+        table (str): Table name.
+        database (Optional[str]): Optional database path.
+        mode (Optional[str]): Optional sink mode.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Sink spec mapping.
+        Dict[str, object]: Sink spec mapping.
     """
     payload: Dict[str, object] = {
         'sink.type': 'duckdb',

@@ -38,7 +38,7 @@ class PolicyEngine:
         """Initialize the policy engine.
 
         Args:
-            rules: Optional iterable of rules to register.
+            rules (Optional[Iterable[PolicyRule]]): Optional iterable of rules to register.
         """
         self._rules: StrategyRegistry[PolicyRule] = StrategyRegistry()
         if rules:
@@ -49,8 +49,8 @@ class PolicyEngine:
         """Register a policy rule with optional priority.
 
         Args:
-            rule: PolicyRule to register.
-            priority: Priority for evaluation ordering.
+            rule (PolicyRule): Policy rule to register.
+            priority (int): Priority for evaluation ordering.
         """
         self._rules.register(rule, priority=priority)
 
@@ -58,7 +58,7 @@ class PolicyEngine:
         """Remove a policy rule by identity.
 
         Args:
-            rule: PolicyRule to remove.
+            rule (PolicyRule): Policy rule to remove.
         """
         self._rules.unregister(rule)
 
@@ -67,17 +67,21 @@ class PolicyEngine:
         self._rules.clear()
 
     def snapshot(self) -> Tuple[PolicyRule, ...]:
-        """Return a stable snapshot of policy rules in execution order."""
+        """Return a stable snapshot of policy rules in execution order.
+
+        Returns:
+            Tuple[PolicyRule, ...]: Policy rules in execution order.
+        """
         return tuple(self._rules.snapshot())
 
     def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
         """Evaluate all rules for the given context.
 
         Args:
-            context: PolicyContext to evaluate.
+            context (PolicyContext): Policy context to evaluate.
 
         Returns:
-            Tuple of ValidationIssue items.
+            Tuple[ValidationIssue, ...]: Validation issues emitted by all rules.
         """
         issues = []
         for rule in self._rules:

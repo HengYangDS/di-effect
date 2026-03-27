@@ -12,8 +12,8 @@ from datetime import timezone
 
 import pytest
 
+import di_effect_stdlib.logging.formatting as log_format
 from di_effect_core.serde.core import safe_encode
-from di_effect_stdlib.logging import formatting as log_format
 
 # ============================================================================
 # Tests

@@ -2,7 +2,7 @@ name: di-effect-prefect
 
 services:
   prefect-server:
-    image: mirror.gcr.io/prefecthq/prefect:2-latest
+    image: prefecthq/prefect:3.6.23-python3.12
     container_name: di-effect-prefect-prefect-server
     restart: unless-stopped
     environment:
@@ -28,7 +28,7 @@ services:
     - tools_default
 
   prefect-worker:
-    image: mirror.gcr.io/prefecthq/prefect:2-latest
+    image: prefecthq/prefect:3.6.23-python3.12
     container_name: di-effect-prefect-prefect-worker
     restart: unless-stopped
     depends_on:

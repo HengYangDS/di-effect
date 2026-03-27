@@ -11,8 +11,8 @@ Boundary: Does not implement plugin inspection logic.
 
 from typing import Any
 
+import di_effect_cli.doctor.plugins as plugins
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.serializers import emit_json
 
@@ -33,8 +33,8 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
     """Register the plugins command with the doctor CLI.
 
     Args:
-        doctor: Typer app for doctor commands.
-        typer: Typer module for CLI options.
+        doctor (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
     """
     json_option = typer.Option(
         False,

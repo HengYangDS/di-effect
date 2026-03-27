@@ -22,8 +22,8 @@ from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 
 # ============================================================================
 # Config
@@ -59,7 +59,7 @@ _DEFAULTS = SimpleNamespace(
     project_name=_optional_profile_text(_PROFILE['defaults']['project_name'])
     or AUTONOMY_COMPOSE_PROJECT_NAME,
     runtime_image=_optional_profile_text(_PROFILE['defaults']['runtime_image'])
-    or AUTONOMY_GATE_IMAGE,
+    or autonomy_gate_image(),
     fail_on_error=bool(_PROFILE['defaults']['fail_on_error']),
 )
 

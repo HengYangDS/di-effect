@@ -40,6 +40,8 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
+from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
+from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
 
 # ============================================================================
 # Config
@@ -711,13 +713,34 @@ def _collect_tool_stack_inventory() -> Dict[str, object]:
     }
     areas = set()
     default_enabled_stacks = []
+    launcher_counts = dict.fromkeys(TOOL_STACK_LAUNCHER_KINDS, 0)
+    launchable_count = 0
+    compose_launcher_count = 0
+    delegated_launcher_count = 0
+    multi_variant_count = 0
+    profiled_launcher_count = 0
+    curated_action_count = 0
     entries: List[Dict[str, object]] = []
     for item in TOOL_STACK_REGISTRY:
+        surface = tool_stack_runtime_surface(item)
         areas.add(item.area)
         tier_counts[item.tier] = int(tier_counts.get(item.tier, 0)) + 1
         proof_lane_counts[item.proof_lane] = int(proof_lane_counts.get(item.proof_lane, 0)) + 1
+        launcher_counts[surface.launcher] = int(launcher_counts.get(surface.launcher, 0)) + 1
         if item.default_enabled:
             default_enabled_stacks.append(item.name)
+        if surface.unified_launcher:
+            launchable_count += 1
+        if surface.launcher == 'compose':
+            compose_launcher_count += 1
+        if surface.delegated_launcher:
+            delegated_launcher_count += 1
+        if surface.multi_variant:
+            multi_variant_count += 1
+        if surface.launcher_profiles:
+            profiled_launcher_count += 1
+        if any(not profile.passthrough_actions for profile in surface.launcher_profiles):
+            curated_action_count += 1
         entries.append(
             {
                 'name': item.name,
@@ -725,17 +748,50 @@ def _collect_tool_stack_inventory() -> Dict[str, object]:
                 'tier': item.tier,
                 'proof_lane': item.proof_lane,
                 'default_enabled': bool(item.default_enabled),
+                'launcher': surface.launcher,
+                'launcher_targets': list(surface.launcher_targets),
+                'unified_launcher': bool(surface.unified_launcher),
+                'variant_names': list(surface.variant_names),
                 'readme': item.readme,
                 'compose': list(item.compose),
+                'launcher_profile_count': len(surface.launcher_profiles),
+                'launcher_profiles': [
+                    {
+                        'variant': profile.variant,
+                        'target': profile.target,
+                        'actions': list(profile.actions),
+                        'action_aliases': [
+                            '{0}={1}'.format(alias, action)
+                            for alias, action in profile.action_aliases
+                        ],
+                        'default_args': list(profile.default_args),
+                        'example_actions': list(profile.example_actions),
+                        'passthrough_actions': bool(profile.passthrough_actions),
+                        'forward_action': bool(profile.forward_action),
+                    }
+                    for profile in surface.launcher_profiles
+                ],
             }
         )
     entries.sort(key=lambda row: (str(row['area']), str(row['name'])))
     default_enabled_stacks.sort()
+    stack_count = len(entries)
+    launcher_coverage_pct = (
+        0.0 if stack_count == 0 else round((launchable_count / stack_count) * 100.0, 2)
+    )
     return {
-        'stack_count': len(entries),
+        'stack_count': stack_count,
         'area_count': len(areas),
         'default_enabled_count': len(default_enabled_stacks),
         'default_enabled_stacks': default_enabled_stacks,
+        'launchable_count': launchable_count,
+        'launcher_coverage_pct': launcher_coverage_pct,
+        'compose_launcher_count': compose_launcher_count,
+        'delegated_launcher_count': delegated_launcher_count,
+        'multi_variant_count': multi_variant_count,
+        'profiled_launcher_count': profiled_launcher_count,
+        'curated_action_count': curated_action_count,
+        'launcher_counts': launcher_counts,
         'tier_counts': tier_counts,
         'proof_lane_counts': proof_lane_counts,
         'stacks': entries,
@@ -772,6 +828,22 @@ def _build_payload(root: Path) -> Dict[str, object]:
         ),
         'default_enabled_tool_stack_count': int(
             tool_stack_inventory.get('default_enabled_count', 0)
+        ),
+        'launchable_tool_stack_count': int(tool_stack_inventory.get('launchable_count', 0)),
+        'launcher_coverage_pct': float(tool_stack_inventory.get('launcher_coverage_pct', 0.0)),
+        'compose_launcher_tool_stack_count': int(
+            tool_stack_inventory.get('compose_launcher_count', 0)
+        ),
+        'delegated_launcher_tool_stack_count': int(
+            tool_stack_inventory.get('delegated_launcher_count', 0)
+        ),
+        'multi_variant_tool_stack_count': int(tool_stack_inventory.get('multi_variant_count', 0)),
+        'profiled_launcher_tool_stack_count': int(
+            tool_stack_inventory.get('profiled_launcher_count', 0)
+        ),
+        'curated_action_tool_stack_count': int(tool_stack_inventory.get('curated_action_count', 0)),
+        'readme_only_tool_stack_count': int(
+            dict(tool_stack_inventory.get('launcher_counts', {})).get('readme-only', 0)
         ),
         'default_proof_tool_stack_count': int(
             dict(tool_stack_inventory.get('proof_lane_counts', {})).get('default', 0)
@@ -829,6 +901,20 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         '- default-enabled tool stacks: {0}'.format(
             summary.get('default_enabled_tool_stack_count', 0)
         ),
+        '- launchable tool stacks: {0}'.format(summary.get('launchable_tool_stack_count', 0)),
+        '- launcher coverage: {0}%'.format(summary.get('launcher_coverage_pct', 0.0)),
+        '- compose-launcher stacks: {0}'.format(
+            summary.get('compose_launcher_tool_stack_count', 0)
+        ),
+        '- delegated-launcher stacks: {0}'.format(
+            summary.get('delegated_launcher_tool_stack_count', 0)
+        ),
+        '- multi-variant tool stacks: {0}'.format(summary.get('multi_variant_tool_stack_count', 0)),
+        '- profiled-launcher stacks: {0}'.format(
+            summary.get('profiled_launcher_tool_stack_count', 0)
+        ),
+        '- curated-action stacks: {0}'.format(summary.get('curated_action_tool_stack_count', 0)),
+        '- readme-only tool stacks: {0}'.format(summary.get('readme_only_tool_stack_count', 0)),
         '- default-proof tool stacks: {0}'.format(summary.get('default_proof_tool_stack_count', 0)),
         '- direct-referenced scripts: {0}'.format(summary.get('direct_referenced_script_count', 0)),
         '- transitively covered scripts: {0}'.format(summary.get('covered_script_count', 0)),
@@ -912,25 +998,80 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines.extend(
         [
             '',
-            '| Stack | Tier | Proof Lane | Default Enabled | Area | Compose Files | Readme |',
-            '| --- | --- | --- | --- | --- | --- | --- |',
+            '| Launcher | Count |',
+            '| --- | ---: |',
+        ]
+    )
+    launcher_counts = tool_stacks.get('launcher_counts', {})
+    if not isinstance(launcher_counts, dict):
+        launcher_counts = {}
+    for launcher in TOOL_STACK_LAUNCHER_KINDS:
+        lines.append('| `{0}` | {1} |'.format(launcher, int(launcher_counts.get(launcher, 0))))
+
+    lines.extend(
+        [
+            '',
+            '| Stack | Tier | Proof Lane | Default Enabled | Area | Launcher | Variants | Profiles | Compose Files | Readme |',
+            '| --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |',
         ]
     )
     for stack in tool_stacks.get('stacks', []):
         if not isinstance(stack, dict):
             continue
         compose = ','.join(_string_list(stack.get('compose')))
+        variants = ','.join(_string_list(stack.get('variant_names')))
         lines.append(
-            '| `{0}` | `{1}` | `{2}` | {3} | `{4}` | `{5}` | `{6}` |'.format(
+            '| `{0}` | `{1}` | `{2}` | {3} | `{4}` | `{5}` | `{6}` | {7} | `{8}` | `{9}` |'.format(
                 _table_cell(_safe_string(stack.get('name'))),
                 _table_cell(_safe_string(stack.get('tier'))),
                 _table_cell(_safe_string(stack.get('proof_lane'))),
                 'yes' if bool(stack.get('default_enabled')) else 'no',
                 _table_cell(_safe_string(stack.get('area'))),
+                _table_cell(_safe_string(stack.get('launcher'))),
+                _table_cell(variants),
+                int(stack.get('launcher_profile_count', 0)),
                 _table_cell(compose),
                 _table_cell(_safe_string(stack.get('readme'))),
             )
         )
+
+    delegated_profile_rows = []
+    for stack in tool_stacks.get('stacks', []):
+        if not isinstance(stack, dict):
+            continue
+        for profile in stack.get('launcher_profiles', []):
+            if not isinstance(profile, dict):
+                continue
+            delegated_profile_rows.append((stack, profile))
+    if delegated_profile_rows:
+        lines.extend(
+            [
+                '',
+                '### Delegated Launcher Profiles',
+                '',
+                '| Stack | Variant | Target | Mode | Actions | Aliases | Default Args | Example Actions | Forward Action |',
+                '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+            ]
+        )
+        for stack, profile in delegated_profile_rows:
+            mode = 'passthrough' if bool(profile.get('passthrough_actions')) else 'declared'
+            actions = ','.join(_string_list(profile.get('actions')))
+            aliases = ','.join(_string_list(profile.get('action_aliases')))
+            default_args = ' '.join(_string_list(profile.get('default_args')))
+            examples = ','.join(_string_list(profile.get('example_actions')))
+            lines.append(
+                '| `{0}` | `{1}` | `{2}` | `{3}` | `{4}` | `{5}` | `{6}` | `{7}` | {8} |'.format(
+                    _table_cell(_safe_string(stack.get('name'))),
+                    _table_cell(_safe_string(profile.get('variant'))),
+                    _table_cell(_safe_string(profile.get('target'))),
+                    mode,
+                    _table_cell(actions),
+                    _table_cell(aliases),
+                    _table_cell(default_args),
+                    _table_cell(examples),
+                    'yes' if bool(profile.get('forward_action')) else 'no',
+                )
+            )
 
     lines.extend(
         [

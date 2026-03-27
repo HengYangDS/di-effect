@@ -46,7 +46,17 @@ def filesystem_for(
     fsspec_module: Optional[object] = None,
     **kwargs: Any,
 ) -> object:
-    """Build an fsspec filesystem for a protocol."""
+    """Build an fsspec filesystem for a protocol.
+
+    Args:
+        protocol (str): Filesystem protocol to resolve.
+        storage_options (Optional[Mapping[str, object]]): Optional storage options.
+        fsspec_module (Optional[object]): Optional fsspec module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to `fsspec.filesystem`.
+
+    Returns:
+        object: Resolved fsspec filesystem object.
+    """
     protocol = normalize_non_empty_str(protocol, field='protocol')
     fsspec = _resolve_fsspec(fsspec_module)
     filesystem = getattr(fsspec, 'filesystem', None)
@@ -64,7 +74,18 @@ def open_file(
     fsspec_module: Optional[object] = None,
     **kwargs: Any,
 ) -> object:
-    """Open a single file via fsspec."""
+    """Open a single file via fsspec.
+
+    Args:
+        path (str): Path to open.
+        mode (str): File mode passed to `fsspec.open`.
+        storage_options (Optional[Mapping[str, object]]): Optional storage options.
+        fsspec_module (Optional[object]): Optional fsspec module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to `fsspec.open`.
+
+    Returns:
+        object: File-like object or opener returned by fsspec.
+    """
     path = normalize_non_empty_str(path, field='path')
     fsspec = _resolve_fsspec(fsspec_module)
     opener = getattr(fsspec, 'open', None)
@@ -82,7 +103,21 @@ def open_files(
     fsspec_module: Optional[object] = None,
     **kwargs: Any,
 ) -> object:
-    """Open multiple files via fsspec."""
+    """Open multiple files via fsspec.
+
+    Args:
+        paths (Sequence[str]): Paths to open.
+        mode (str): File mode passed to `fsspec.open_files`.
+        storage_options (Optional[Mapping[str, object]]): Optional storage options.
+        fsspec_module (Optional[object]): Optional fsspec module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to `fsspec.open_files`.
+
+    Returns:
+        object: Collection returned by `fsspec.open_files`.
+
+    Raises:
+        ValueError: If `paths` is empty.
+    """
     if not paths:
         raise ValueError('paths must be a non-empty sequence')
     fsspec = _resolve_fsspec(fsspec_module)
@@ -99,7 +134,14 @@ def open_files(
 
 
 def _resolve_fsspec(module: Optional[object]) -> object:
-    """Resolve fsspec."""
+    """Resolve fsspec.
+
+    Args:
+        module (Optional[object]): Optional fsspec module override.
+
+    Returns:
+        object: Active fsspec module.
+    """
     if module is not None:
         return module
     return _FSSPEC.require('di_effect_dataframe.fsspec')

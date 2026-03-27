@@ -15,9 +15,9 @@ from typing import Union
 import pytest
 
 import di_effect_stdlib.casting.converters as converters_module
+import di_effect_stdlib.casting.strategies as strategies_module
 from di_effect_core.constants import MAX_DELIMITER_LENGTH
 from di_effect_core.result.outcomes import Failure
-from di_effect_stdlib.casting import strategies as strategies_module
 from di_effect_stdlib.casting.core import cast
 from di_effect_stdlib.casting.core import cast_result
 from di_effect_stdlib.casting.core import try_cast

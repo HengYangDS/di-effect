@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 from scripts.checks import check_markdown_format_idempotence
 
 # ============================================================================
@@ -15,8 +16,8 @@ from scripts.checks import check_markdown_format_idempotence
 
 def test_protect_restore_math_blocks_roundtrip():
     text = 'A\n\n$$\na = b + c\n$$\n\nB\n'
-    protected, blocks = check_markdown_format_idempotence._protect_math_blocks(text)  # noqa: SLF001
-    restored = check_markdown_format_idempotence._restore_math_blocks(protected, blocks)  # noqa: SLF001
+    protected, blocks = mdformat_utils._protect_math_blocks(text)  # noqa: SLF001
+    restored = mdformat_utils._restore_math_blocks(protected, blocks)  # noqa: SLF001
     assert restored == text
 
 
@@ -38,7 +39,7 @@ def test_format_once_returns_input_when_mdformat_opts_missing(tmp_path: Path, mo
     def _raise_missing_opts(*_args, **_kwargs):
         raise ModuleNotFoundError("No module named 'mdformat'")
 
-    monkeypatch.setattr(check_markdown_format_idempotence, '_resolve_opts', _raise_missing_opts)
+    monkeypatch.setattr(check_markdown_format_idempotence, 'format_markdown', _raise_missing_opts)
     assert (
         check_markdown_format_idempotence._format_once(  # noqa: SLF001
             path=path,

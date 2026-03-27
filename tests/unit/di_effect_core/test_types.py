@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_core import types
+import di_effect_core.types as types
 
 # ============================================================================
 # Tests

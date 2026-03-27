@@ -15,6 +15,7 @@ proof_lane = "default"
 default_enabled = true
 readme = "tools/agentic/README.md"
 compose = ["tools/agentic/docker-compose.agentic-tools.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "autonomy"
@@ -27,6 +28,26 @@ compose = [
   "tools/autonomy/docker-compose.autonomy-dev.yml",
   "tools/autonomy/docker-compose.temporal.yml",
 ]
+launcher = "runtime-manager"
+[[stack.launcher_profile]]
+variant = "autonomy-dev"
+target = "scripts.maintenance.manage_autonomy_runtime"
+actions = ["start", "stop", "restart", "status", "doctor", "recover", "reap-orphans"]
+action_aliases = ["down=stop", "ps=status", "up=start"]
+default_args = ["--runtime", "auto"]
+example_actions = ["doctor", "recover", "reap-orphans"]
+passthrough_actions = false
+forward_action = true
+
+[[stack.launcher_profile]]
+variant = "temporal"
+target = "scripts.maintenance.manage_temporal_runtime"
+actions = ["start", "stop", "restart", "status", "doctor", "recover"]
+action_aliases = ["down=stop", "ps=status", "up=start"]
+default_args = []
+example_actions = ["doctor", "recover"]
+passthrough_actions = false
+forward_action = true
 
 [[stack]]
 name = "mcp"
@@ -36,6 +57,16 @@ proof_lane = "default"
 default_enabled = true
 readme = "tools/mcp/README.md"
 compose = []
+launcher = "module"
+[[stack.launcher_profile]]
+variant = ""
+target = "di_effect_tooling.mcp"
+actions = []
+action_aliases = []
+default_args = []
+example_actions = ["doctor", "smoke", "install", "validate-assembly", "explain-profile"]
+passthrough_actions = true
+forward_action = true
 
 [[stack]]
 name = "integration"
@@ -43,8 +74,9 @@ area = "shared_integrations"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/integration/README.md"
 compose = ["tools/integration/docker-compose.integration.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "airflow"
@@ -52,8 +84,9 @@ area = "dag_scheduler_tools"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/airflow/README.md"
 compose = ["tools/airflow/docker-compose.airflow.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "dagster"
@@ -61,8 +94,9 @@ area = "dag_scheduler_tools"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/dagster/README.md"
 compose = ["tools/dagster/docker-compose.dagster.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "prefect"
@@ -70,8 +104,9 @@ area = "dag_scheduler_tools"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/prefect/README.md"
 compose = ["tools/prefect/docker-compose.prefect.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "dolphinscheduler"
@@ -79,8 +114,9 @@ area = "dag_scheduler_tools"
 tier = "exploratory"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/dolphinscheduler/README.md"
 compose = ["tools/dolphinscheduler/docker-compose.dolphinscheduler.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "dbt"
@@ -88,8 +124,9 @@ area = "data_and_metadata"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/dbt/README.md"
 compose = ["tools/dbt/docker-compose.dbt.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "datahub"
@@ -97,8 +134,9 @@ area = "data_and_metadata"
 tier = "exploratory"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/datahub/README.md"
 compose = ["tools/datahub/docker-compose.datahub.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "data_map"
@@ -108,6 +146,7 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/data_map/README.md"
 compose = ["tools/data_map/docker-compose.data-map.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "dolphindb"
@@ -115,8 +154,18 @@ area = "data_and_metadata"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/dolphindb/README.md"
 compose = []
+launcher = "script"
+[[stack.launcher_profile]]
+variant = ""
+target = "tools/dolphindb/scripts/bootstrap_admin.py"
+actions = ["bootstrap-admin"]
+action_aliases = ["bootstrap=bootstrap-admin", "bootstrap_admin=bootstrap-admin"]
+default_args = []
+example_actions = ["bootstrap-admin"]
+passthrough_actions = false
+forward_action = false
 
 [[stack]]
 name = "lineage"
@@ -124,8 +173,9 @@ area = "data_and_metadata"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/lineage/README.md"
 compose = ["tools/lineage/docker-compose.marquez.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "bi"
@@ -133,11 +183,12 @@ area = "analytics_and_observability"
 tier = "exploratory"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/bi/README.md"
 compose = [
   "tools/bi/docker-compose.metabase.yml",
   "tools/bi/docker-compose.superset.yml",
 ]
+launcher = "compose"
 
 [[stack]]
 name = "monitoring"
@@ -145,8 +196,9 @@ area = "analytics_and_observability"
 tier = "extended"
 proof_lane = "manual"
 default_enabled = false
-readme = ""
+readme = "tools/monitoring/README.md"
 compose = ["tools/monitoring/docker-compose.monitoring.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "youtrack"
@@ -156,6 +208,7 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/youtrack/README.md"
 compose = ["tools/youtrack/docker-compose.youtrack.yml"]
+launcher = "compose"
 
 [[stack]]
 name = "likec4"
@@ -165,3 +218,13 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/likec4/README.md"
 compose = []
+launcher = "module"
+[[stack.launcher_profile]]
+variant = ""
+target = "di_effect_tooling.tools.likec4"
+actions = []
+action_aliases = []
+default_args = []
+example_actions = ["gen"]
+passthrough_actions = true
+forward_action = true

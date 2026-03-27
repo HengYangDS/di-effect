@@ -1,5 +1,7 @@
 # Delta for Control Plane Coordination
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Multi-Agent Shared State Isolation

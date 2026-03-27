@@ -1,6 +1,6 @@
 """Tests for di_effect_tooling.repo.openspec_dynamic_facets."""
 
-from di_effect_tooling.repo import openspec_dynamic_facets as module
+import di_effect_tooling.repo.openspec_dynamic_facets as module
 
 
 def test_parse_dynamic_facet_metadata_keeps_unique_ordered_values() -> None:

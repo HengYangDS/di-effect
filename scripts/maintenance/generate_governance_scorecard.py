@@ -259,8 +259,21 @@ def _quality_inventory_signal(
         if isinstance(tool_stacks.get('proof_lane_counts'), dict)
         else {}
     )
+    launcher_counts = (
+        tool_stacks.get('launcher_counts')
+        if isinstance(tool_stacks.get('launcher_counts'), dict)
+        else {}
+    )
     uncovered_checks = int(summary.get('uncovered_check_script_count', 0))
     uncovered_runs = int(summary.get('uncovered_run_script_count', 0))
+    tool_stack_count = int(tool_stacks.get('stack_count', 0))
+    launchable_tool_stack_count = int(
+        summary.get('launchable_tool_stack_count', tool_stacks.get('launchable_count', 0))
+    )
+    runtime_surface_complete = (
+        tool_stack_count == launchable_tool_stack_count
+        and int(launcher_counts.get('readme-only', 0)) == 0
+    )
     within_threshold = uncovered_checks <= int(
         quality_max_uncovered_checks
     ) and uncovered_runs <= int(quality_max_uncovered_runs)
@@ -270,8 +283,29 @@ def _quality_inventory_signal(
         'max_uncovered_checks': int(quality_max_uncovered_checks),
         'max_uncovered_runs': int(quality_max_uncovered_runs),
         'within_threshold': within_threshold,
-        'tool_stack_count': int(tool_stacks.get('stack_count', 0)),
+        'tool_stack_count': tool_stack_count,
         'default_enabled_tool_stack_count': int(tool_stacks.get('default_enabled_count', 0)),
+        'launchable_tool_stack_count': launchable_tool_stack_count,
+        'launcher_coverage_pct': float(
+            summary.get('launcher_coverage_pct', tool_stacks.get('launcher_coverage_pct', 0.0))
+        ),
+        'compose_launcher_tool_stack_count': int(
+            summary.get(
+                'compose_launcher_tool_stack_count',
+                tool_stacks.get('compose_launcher_count', 0),
+            )
+        ),
+        'delegated_launcher_tool_stack_count': int(
+            summary.get(
+                'delegated_launcher_tool_stack_count',
+                tool_stacks.get('delegated_launcher_count', 0),
+            )
+        ),
+        'multi_variant_tool_stack_count': int(
+            summary.get('multi_variant_tool_stack_count', tool_stacks.get('multi_variant_count', 0))
+        ),
+        'readme_only_tool_stack_count': int(launcher_counts.get('readme-only', 0)),
+        'runtime_surface_complete': runtime_surface_complete,
         'primary_tool_stack_count': int(tier_counts.get('primary', 0)),
         'exploratory_tool_stack_count': int(tier_counts.get('exploratory', 0)),
         'default_proof_tool_stack_count': int(proof_lane_counts.get('default', 0)),
@@ -364,6 +398,7 @@ def _build_payload(
         if overall >= float(minimum_score)
         and not has_regression
         and bool(quality_inventory.get('within_threshold'))
+        and bool(quality_inventory.get('runtime_surface_complete'))
         else 'review'
     )
     return {
@@ -450,6 +485,25 @@ def _render_markdown(payload: Dict[str, object]) -> str:
         ),
         '- Default-enabled tool stacks: {0}'.format(
             int(quality_inventory.get('default_enabled_tool_stack_count', 0))
+        ),
+        '- Launchable tool stacks: {0}'.format(
+            int(quality_inventory.get('launchable_tool_stack_count', 0))
+        ),
+        '- Launcher coverage: {0}%'.format(quality_inventory.get('launcher_coverage_pct', 0.0)),
+        '- Compose-launcher stacks: {0}'.format(
+            int(quality_inventory.get('compose_launcher_tool_stack_count', 0))
+        ),
+        '- Delegated-launcher stacks: {0}'.format(
+            int(quality_inventory.get('delegated_launcher_tool_stack_count', 0))
+        ),
+        '- Multi-variant tool stacks: {0}'.format(
+            int(quality_inventory.get('multi_variant_tool_stack_count', 0))
+        ),
+        '- Readme-only tool stacks: {0}'.format(
+            int(quality_inventory.get('readme_only_tool_stack_count', 0))
+        ),
+        '- Runtime surface complete: {0}'.format(
+            'yes' if bool(quality_inventory.get('runtime_surface_complete')) else 'no'
         ),
         '- Default-proof tool stacks: {0}'.format(
             int(quality_inventory.get('default_proof_tool_stack_count', 0))

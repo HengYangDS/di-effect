@@ -40,6 +40,9 @@ __all__ = [
 class RedisCache(AsyncCacheBase):
     """Redis-based distributed cache.
 
+    Attributes:
+        cache_feature (str): Feature label used for cache instrumentation.
+
     Example:
         >>> cache = RedisCache()
         >>> # configure via DI_EFFECT_REDIS_HOST / DI_EFFECT_REDIS_PORT or pass host/port
@@ -48,22 +51,22 @@ class RedisCache(AsyncCacheBase):
         ...     return expensive_computation()
     """
 
-    cache_feature = 'perf.cached_redis'
+    cache_feature: str = 'perf.cached_redis'
 
     def __init__(
         self,
         host: Optional[str] = None,
         port: Optional[int] = None,
         db: Optional[int] = None,
-        **kwargs,
+        **kwargs: Any,
     ):
         """Initialize Redis cache.
 
         Args:
-            host: Redis host
-            port: Redis port
-            db: Redis database number
-            **kwargs: Additional redis connection parameters
+            host (Optional[str]): Redis host.
+            port (Optional[int]): Redis port.
+            db (Optional[int]): Redis database number.
+            **kwargs (Any): Additional Redis connection parameters.
         """
         redis = _AIREDIS.require('RedisCache')
         settings = resolve_redis_settings(host=host, port=port, db=db)
@@ -73,10 +76,10 @@ class RedisCache(AsyncCacheBase):
         """Get value from cache.
 
         Args:
-            key: Cache key
+            key (str): Cache key.
 
         Returns:
-            Cached value or None
+            Optional[Any]: Cached value or `None`.
         """
         value = await self.redis.get(key)
         if value is None:
@@ -87,9 +90,9 @@ class RedisCache(AsyncCacheBase):
         """Set value in cache.
 
         Args:
-            key: Cache key
-            value: Value to cache
-            ttl: Time to live in seconds
+            key (str): Cache key.
+            value (Any): Value to cache.
+            ttl (Optional[int]): Time to live in seconds.
         """
         serialized = pickle.dumps(value)  # nosec B301
         if ttl:
@@ -101,7 +104,7 @@ class RedisCache(AsyncCacheBase):
         """Delete key from cache.
 
         Args:
-            key: Cache key
+            key (str): Cache key.
         """
         await self.redis.delete(key)
 

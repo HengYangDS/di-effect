@@ -31,14 +31,6 @@ from scripts.checks import check_section_governance
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _MARKDOWN_SUFFIXES = ('.md', '.markdown', '.mdx')
-_DIFF_BASE_FALLBACK = (
-    'origin/main',
-    'origin/master',
-    'main',
-    'master',
-    'HEAD~1',
-    'HEAD',
-)
 
 # ============================================================================
 # CLI
@@ -141,7 +133,6 @@ def _resolve_changed_paths(root: Path, *, base: Optional[str], head: Optional[st
         root,
         clean_base,
         use_upstream=True,
-        fallback=_DIFF_BASE_FALLBACK,
     )
     changed = git_changed_files(root, base=resolved_base, head=clean_head)
     return [] if changed is None else changed

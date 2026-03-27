@@ -68,15 +68,19 @@ DEFAULT_PLUGIN_CACHE_PATH = cache_file_path('cli_plugins.json')
 # ============================================================================
 
 
-def inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List[PluginInfo]:
+def inspect_plugins(
+    typer: Any,
+    *,
+    reserved: Optional[Iterable[str]] = None,
+) -> List[PluginInfo]:
     """Inspect plugin entry points for status and manifests.
 
     Args:
-        typer: Typer module reference.
-        reserved: Optional set of reserved command names.
+        typer (Any): Typer module reference.
+        reserved (Optional[Iterable[str]]): Optional set of reserved command names.
 
     Returns:
-        A list of plugin inspection results.
+        List[PluginInfo]: Plugin inspection results.
     """
     return _inspect_plugins(typer, reserved=reserved)
 
@@ -85,17 +89,17 @@ def write_plugin_snapshot(payload: List[dict]) -> None:
     """Write plugin inspection payload to the evidence directory.
 
     Args:
-        payload: Serialized plugin inspection payload.
+        payload (List[dict]): Serialized plugin inspection payload.
     """
     _write_plugin_snapshot(payload)
 
 
-def register_plugins(app, typer) -> None:
+def register_plugins(app: Any, typer: Any) -> None:
     """Register discovered plugins with the CLI app.
 
     Args:
-        app: Typer application to register plugins on.
-        typer: Typer module reference.
+        app (Any): Typer application to register plugins on.
+        typer (Any): Typer module reference.
     """
     _register_plugins(app, typer)
 
@@ -104,7 +108,7 @@ def resolve_plugins_cache_context() -> Optional[dict]:
     """Return plugin cache context when enabled.
 
     Returns:
-        Optional[dict]: Cache context payload with path + entries, or None.
+        Optional[dict]: Cache context payload with path and entries, or None.
     """
     if not _resolve_plugin_cache_enabled():
         return None
@@ -238,7 +242,14 @@ def _entrypoint_origin_token(module: Optional[str]) -> Optional[str]:
 
 
 def _iter_entry_points(group: str) -> Iterable[object]:
-    """Return iter entry points."""
+    """Return entry points for the configured plugin group.
+
+    Args:
+        group (str): Entry-point group name to inspect.
+
+    Returns:
+        Iterable[object]: Entry-point objects for the requested group.
+    """
     try:
         eps = cast(Any, entry_points())
     except (AttributeError, TypeError, ValueError):
@@ -259,7 +270,15 @@ def _iter_entry_points(group: str) -> Iterable[object]:
 
 
 def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optional[str]]:
-    """Return entrypoint details."""
+    """Return value and distribution details for an entry point.
+
+    Args:
+        ep (object): Entry-point object to inspect.
+
+    Returns:
+        Tuple[Optional[str], Optional[str], Optional[str]]: Entry-point value,
+            distribution name, and distribution version.
+    """
     value = getattr(ep, 'value', None)
     if value is None:
         module = getattr(ep, 'module', None)
@@ -285,7 +304,14 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
 
 
 def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
-    """Resolve manifest."""
+    """Resolve a plugin manifest payload when available.
+
+    Args:
+        plugin (Optional[object]): Loaded plugin object or factory result.
+
+    Returns:
+        Optional[dict]: Normalized manifest payload, or None when unavailable.
+    """
     if plugin is None:
         return None
     manifest_attr = getattr(plugin, 'manifest', None)
@@ -302,10 +328,19 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
     return manifest_payload(manifest)
 
 
-def _coerce_plugin(plugin: object, typer) -> Optional[object]:
-    """Coerce plugin."""
+def _coerce_plugin(plugin: object, typer: Any) -> Optional[object]:
+    """Coerce a loaded object into a Typer application.
+
+    Args:
+        plugin (object): Loaded plugin object or plugin factory.
+        typer (Any): Typer module reference used for instance checks.
+
+    Returns:
+        Optional[object]: Typer application instance, or None when coercion fails.
+    """
     if isinstance(plugin, typer.Typer):
-        return cast(object, plugin)
+        plugin_object: object = plugin
+        return plugin_object
     plugin_factory = _optional_callable(plugin, message='plugin factory')
     if plugin_factory is not None:
         try:
@@ -313,7 +348,8 @@ def _coerce_plugin(plugin: object, typer) -> Optional[object]:
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return None
         if isinstance(candidate, typer.Typer):
-            return cast(object, candidate)
+            candidate_object: object = candidate
+            return candidate_object
     return None
 
 
@@ -322,7 +358,15 @@ def _optional_callable(
     *,
     message: str,
 ) -> Optional[Callable[..., Any]]:
-    """Return a callable or None for optional call paths."""
+    """Return a callable object for optional call paths.
+
+    Args:
+        value (Any): Candidate object to validate as callable.
+        message (str): Error context for callable validation.
+
+    Returns:
+        Optional[Callable[..., Any]]: Callable object, or None when unavailable.
+    """
     if value is None:
         return None
     try:
@@ -332,7 +376,11 @@ def _optional_callable(
 
 
 def _resolve_evidence_dir() -> Optional[Path]:
-    """Resolve evidence dir."""
+    """Resolve the evidence directory for plugin snapshots.
+
+    Returns:
+        Optional[Path]: Evidence directory path, or None when unavailable.
+    """
     env_dir = get_env_raw(EVIDENCE_DIR_ENV)
     if env_dir:
         return Path(env_dir).expanduser()
@@ -344,7 +392,11 @@ def _resolve_evidence_dir() -> Optional[Path]:
 
 
 def _write_plugin_snapshot(payload: List[dict]) -> None:
-    """Write plugin snapshot."""
+    """Write the plugin snapshot payload to disk.
+
+    Args:
+        payload (List[dict]): Serialized plugin inspection payload.
+    """
     evidence_dir = _resolve_evidence_dir()
     if evidence_dir is None:
         return
@@ -356,8 +408,20 @@ def _write_plugin_snapshot(payload: List[dict]) -> None:
         return
 
 
-def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List[PluginInfo]:
-    """Return inspect plugins."""
+def _inspect_plugins(
+    typer: Any,
+    *,
+    reserved: Optional[Iterable[str]] = None,
+) -> List[PluginInfo]:
+    """Inspect plugins and return detailed status models.
+
+    Args:
+        typer (Any): Typer module reference.
+        reserved (Optional[Iterable[str]]): Reserved command names.
+
+    Returns:
+        List[PluginInfo]: Plugin inspection results.
+    """
     plugins: List[PluginInfo] = []
     reserved_names = set(reserved or ())
     for ep in _iter_entry_points(PLUGIN_GROUP):
@@ -440,8 +504,13 @@ def _inspect_plugins(typer, *, reserved: Optional[Iterable[str]] = None) -> List
     return plugins
 
 
-def _register_plugins(app, typer) -> None:
-    """Register plugins."""
+def _register_plugins(app: Any, typer: Any) -> None:
+    """Register inspected plugins on the root Typer application.
+
+    Args:
+        app (Any): Root Typer application.
+        typer (Any): Typer module reference.
+    """
     infos = _inspect_plugins(typer, reserved=RESERVED_COMMANDS)
     for info in infos:
         if info.status == 'loaded' and info.app is not None:

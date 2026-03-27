@@ -46,10 +46,10 @@ class ResourcePool:
         """Initialize a resource pool.
 
         Args:
-            factory: Callable that creates a new resource.
-            max_size: Maximum pool size.
-            keepalive_s: Optional keepalive interval in seconds.
-            close: Optional close callable for resources.
+            factory (Callable[[], Any]): Callable that creates a new resource.
+            max_size (int): Maximum pool size.
+            keepalive_s (Optional[float]): Optional keepalive interval in seconds.
+            close (Optional[Callable[[Any], Any]]): Optional close callable for resources.
         """
         self._factory = factory
         self._max_size = _normalize_pool_size(max_size, field='max_size')
@@ -62,16 +62,31 @@ class ResourcePool:
 
     @property
     def max_size(self) -> int:
-        """Return the maximum pool size."""
+        """Return the maximum pool size.
+
+        Returns:
+            int: Computed result.
+        """
         return self._max_size
 
     @property
     def keepalive_s(self) -> float:
-        """Return the keepalive interval in seconds."""
+        """Return the keepalive interval in seconds.
+
+        Returns:
+            float: Computed result.
+        """
         return self._keepalive_s
 
     def _should_refresh(self, last_used: float) -> bool:
-        """Return whether refresh."""
+        """Return whether refresh.
+
+        Args:
+            last_used (float): Input last used.
+
+        Returns:
+            bool: Computed result.
+        """
         if self._keepalive_s <= 0:
             return False
         return (_now() - last_used) > self._keepalive_s
@@ -80,10 +95,10 @@ class ResourcePool:
         """Acquire a resource from the pool.
 
         Args:
-            timeout: Optional timeout in seconds.
+            timeout (Optional[float]): Optional timeout in seconds.
 
         Returns:
-            Resource instance.
+            Any: Resource instance.
 
         Raises:
             RuntimeError: When the pool is closed.
@@ -121,7 +136,7 @@ class ResourcePool:
         """Release a resource back to the pool.
 
         Args:
-            resource: Resource instance to release.
+            resource (Any): Resource instance to release.
         """
         if resource is None:
             return
@@ -153,10 +168,10 @@ class ResourcePool:
         """Yield a resource from the pool.
 
         Args:
-            timeout: Optional timeout in seconds.
+            timeout (Optional[float]): Optional timeout in seconds.
 
         Yields:
-            Resource instance.
+            Any: Resource instance.
         """
         resource = self.acquire(timeout=timeout)
         try:
@@ -175,14 +190,36 @@ def _now() -> float:
 
 
 def _normalize_pool_size(value: int, *, field: str) -> int:
-    """Normalize pool size."""
+    """Normalize pool size.
+
+    Args:
+        value (int): Input value.
+        field (str): Input field.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(value, int) or value <= 0:
         raise ValueError(f'{field} must be a positive integer')
     return value
 
 
 def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
-    """Normalize keepalive."""
+    """Normalize keepalive.
+
+    Args:
+        value (Optional[float]): Input value.
+        field (str): Input field.
+
+    Returns:
+        float: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if value is None:
         return 0.0
     if not isinstance(value, (int, float)) or value < 0:
@@ -191,7 +228,12 @@ def _normalize_keepalive(value: Optional[float], *, field: str) -> float:
 
 
 def _close_resource(resource: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    """Close resource."""
+    """Close resource.
+
+    Args:
+        resource (Any): Input resource.
+        close (Optional[Callable[[Any], Any]]): Input close.
+    """
     if close is not None:
         close(resource)
         return

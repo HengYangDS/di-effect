@@ -1,5 +1,7 @@
 # Proposal: Bind OpenSpec Requirements to Sub-capabilities
 
+---
+
 ## Why
 
 The repository already routes active proposals through canonical sub-capabilities, and each live capability publishes a boundary registry in `design.md`. That is necessary, but it is not sufficient: the live current-truth requirements themselves still do not declare which sub-capability owns each requirement block.

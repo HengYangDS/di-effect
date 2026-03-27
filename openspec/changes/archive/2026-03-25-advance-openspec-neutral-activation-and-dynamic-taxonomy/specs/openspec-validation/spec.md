@@ -1,5 +1,7 @@
 # Delta for OpenSpec Validation
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Direct Capability Routing And Dynamic Facets Are Validated

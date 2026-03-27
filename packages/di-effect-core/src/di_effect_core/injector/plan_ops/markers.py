@@ -13,9 +13,11 @@ from typing import TYPE_CHECKING
 from typing import Any
 from typing import Callable
 from typing import Union
+from typing import cast
 
 from di_effect_core.computation._shared import _normalize_marker_mode
 from di_effect_core.computation.core import Computation
+from di_effect_core.result.base import Result
 
 # ============================================================================
 # Exports
@@ -33,6 +35,8 @@ __all__ = [
 if TYPE_CHECKING:
     from di_effect_core.injector.protocols import InjectorContext
 
+_ResultCallable = Callable[..., Result[Any, Any]]
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -45,27 +49,38 @@ def prepare_computation(
     """Normalize and validate a computation for execution.
 
     Args:
-        injector: Injector providing marker policy.
-        computation: Computation or callable to normalize.
+        injector (InjectorContext): Injector providing marker policy.
+        computation (Union[Computation, Callable[..., Any]]): Computation or callable to normalize.
 
     Returns:
-        Computation instance ready for execution.
+        Computation: Computation instance ready for execution.
+
+    Raises:
+        TypeError: If computation is neither a Computation nor a callable.
 
     Examples:
         >>> computation = prepare_computation(injector, computation)
     """
-    if not isinstance(computation, Computation):
-        computation = Computation.from_function(computation, strict=False)
-    require_markers(injector, computation)
-    return computation
+    if isinstance(computation, Computation):
+        normalized = computation
+    elif callable(computation):
+        callable_computation = cast(_ResultCallable, computation)
+        normalized = Computation.from_function(
+            callable_computation,
+            strict=False,
+        )
+    else:
+        raise TypeError('Computation must be a Computation or callable')
+    require_markers(injector, normalized)
+    return normalized
 
 
 def require_markers(injector: 'InjectorContext', computation: Computation) -> None:
     """Enforce marker policy for a computation.
 
     Args:
-        injector: Injector providing marker policy and diagnostics.
-        computation: Computation to validate.
+        injector (InjectorContext): Injector providing marker policy and diagnostics.
+        computation (Computation): Computation to validate.
 
     Examples:
         >>> require_markers(injector, computation)

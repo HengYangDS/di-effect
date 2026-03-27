@@ -66,6 +66,22 @@ class InjectorContext(Protocol):
     _map_backend_info: dict
     _global_cache: Optional[GlobalCache]
 
+    @property
+    def registry(self) -> Registry:
+        """Return the registry used by injector collaborators."""
+        ...
+
+    def resolve(self, dep_key: DepKey) -> Any:
+        """Resolve a dependency key synchronously.
+
+        Args:
+            dep_key (DepKey): Dependency key to resolve.
+
+        Returns:
+            Any: Resolved dependency value.
+        """
+        ...
+
 
 class AsyncResolveOps(Protocol):
     """Protocol for async resolution helpers."""
@@ -78,11 +94,11 @@ class AsyncResolveOps(Protocol):
         """Resolve a mapping of dependencies asynchronously.
 
         Args:
-            dep: Dependency mapping or backend to resolve.
-            overrides: Optional overrides applied during resolution.
+            dep (Union[Mapping[str, Any], MapBackend[str, Any]]): Dependency mapping or backend to resolve.
+            overrides (Optional[Mapping[str, Any]]): Optional overrides applied during resolution.
 
         Returns:
-            Dictionary of resolved dependency values.
+            Dict[str, Any]: Dictionary of resolved dependency values.
         """
         ...
 
@@ -133,10 +149,21 @@ class AsyncInjectorContext(Protocol):
         """Resolve a dependency key asynchronously.
 
         Args:
-            dep_key: Dependency key to resolve.
+            dep_key (DepKey): Dependency key to resolve.
 
         Returns:
-            Awaitable resolving to the dependency value.
+            Awaitable[Any]: Awaitable resolving to the dependency value.
+        """
+        ...
+
+    def _resolve_dependency(self, dep_type: Any) -> Awaitable[Any]:
+        """Resolve a dependency descriptor asynchronously.
+
+        Args:
+            dep_type (Any): Dependency descriptor to resolve.
+
+        Returns:
+            Awaitable[Any]: Awaitable resolving to the dependency value.
         """
         ...
 
@@ -146,7 +173,11 @@ class InjectorLike(Protocol):
     """Runtime-checkable protocol for injector wrappers."""
 
     def diagnostics(self) -> dict:
-        """Return diagnostics about the injector state."""
+        """Return diagnostics about the injector state.
+
+        Returns:
+            dict: Diagnostics about the injector state.
+        """
         ...
 
     @property
@@ -158,13 +189,17 @@ class InjectorLike(Protocol):
         """Prune the plan cache based on policy.
 
         Args:
-            strict: Optional override for strict pruning behavior.
+            strict (Optional[bool]): Optional override for strict pruning behavior.
 
         Returns:
-            Dictionary describing removed and remaining entries.
+            dict: Dictionary describing removed and remaining entries.
         """
         ...
 
     def plan_cache_snapshot(self) -> dict:
-        """Return a snapshot of plan cache entries."""
+        """Return a snapshot of plan cache entries.
+
+        Returns:
+            dict: Snapshot of plan cache entries.
+        """
         ...

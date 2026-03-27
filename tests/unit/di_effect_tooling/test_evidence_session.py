@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from di_effect_tooling.evidence import session as mod
+import di_effect_tooling.evidence.session as mod
 
 # ============================================================================
 # _utc_now

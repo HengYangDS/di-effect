@@ -59,12 +59,12 @@ def run(
     """Run a computation with plan caching enabled.
 
     Args:
-        injector: Injector providing caching and resolution behavior.
-        computation: Computation or callable to run.
-        overrides: Dependency overrides by name.
+        injector (InjectorContext): Injector providing caching and resolution behavior.
+        computation (Union[Computation, Callable[..., Any]]): Computation or callable to run.
+        overrides (Mapping[str, Any]): Dependency overrides by name.
 
     Returns:
-        Result produced by the computation.
+        Result: Result produced by the computation.
 
     Examples:
         >>> result = run(injector, computation, overrides={})
@@ -84,12 +84,12 @@ def run_with_metrics(
     """Run a computation and return resolution metrics.
 
     Args:
-        injector: Injector providing caching and resolution behavior.
-        computation: Computation or callable to run.
-        overrides: Dependency overrides by name.
+        injector (InjectorContext): Injector providing caching and resolution behavior.
+        computation (Union[Computation, Callable[..., Any]]): Computation or callable to run.
+        overrides (Mapping[str, Any]): Dependency overrides by name.
 
     Returns:
-        Tuple of (Result, ResolutionMetrics).
+        Tuple[Result, ResolutionMetrics]: Result and resolution metrics.
 
     Examples:
         >>> result, metrics = run_with_metrics(injector, computation, overrides={})
@@ -137,14 +137,14 @@ def run_computation(
     """Run a computation using cache when available.
 
     Args:
-        injector: Injector providing caching and resolution behavior.
-        computation: Computation to run.
-        overrides: Dependency overrides by name.
-        comp_key: Cache key for the computation.
-        entry: Optional cached plan entry.
+        injector (InjectorContext): Injector providing caching and resolution behavior.
+        computation (Computation): Computation to run.
+        overrides (Mapping[str, Any]): Dependency overrides by name.
+        comp_key (object): Cache key for the computation.
+        entry (Optional[_PlanCacheEntry]): Optional cached plan entry.
 
     Returns:
-        Tuple of (Result, compilation_time_ms).
+        Tuple[Result, float]: Result and compilation time in milliseconds.
 
     Examples:
         >>> result, compile_ms = run_computation(injector, computation, overrides, comp_key=key)

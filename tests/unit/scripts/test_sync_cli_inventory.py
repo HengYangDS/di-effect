@@ -34,6 +34,11 @@ def test_render_updated_runbook_preserves_unrelated_content(monkeypatch):
             '| `python -m demo` | Demo | `demo.py` |',
         ],
     )
+    monkeypatch.setattr(
+        sync_cli_inventory,
+        'format_markdown',
+        lambda _path, text, *, config_dir=None: text,
+    )
     updated = sync_cli_inventory._render_updated_runbook(  # noqa: SLF001
         content=content,
         runbook=runbook,
@@ -64,6 +69,11 @@ def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
         '_build_formatted_table',
         lambda **_kwargs: ['| Command | Purpose | Source |', '| --- | --- | --- |'],
     )
+    monkeypatch.setattr(
+        sync_cli_inventory,
+        'format_markdown',
+        lambda _path, text, *, config_dir=None: text,
+    )
     updated = sync_cli_inventory._render_updated_runbook(  # noqa: SLF001
         content=content,
         runbook=runbook,
@@ -78,7 +88,7 @@ def test_render_updated_runbook_preserves_marker_padding(monkeypatch):
     )
 
 
-def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, monkeypatch):
+def test_run_check_detects_runbook_formatting_drift(tmp_path: Path, monkeypatch):
     runbook = tmp_path / 'docs' / 'ssot' / 'guides' / 'reference' / 'runbook-registry.md'
     runbook.parent.mkdir(parents=True, exist_ok=True)
     runbook.write_text(
@@ -97,6 +107,11 @@ def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, m
     monkeypatch.setattr(sync_cli_inventory, 'resolve_mdformat_config_dir', lambda _root: None)
     monkeypatch.setattr(
         sync_cli_inventory,
+        'format_markdown',
+        lambda _path, text, *, config_dir=None: text.replace('\n\n\n', '\n\n'),
+    )
+    monkeypatch.setattr(
+        sync_cli_inventory,
         '_build_formatted_table',
         lambda **_kwargs: [
             '| Command | Purpose | Source |',
@@ -109,7 +124,7 @@ def test_run_check_ignores_unrelated_markdown_formatting_drift(tmp_path: Path, m
         SimpleNamespace(check=True, cache=False, cache_path=None),
     )
 
-    assert code == 0
+    assert code == 1
 
 
 def test_resolve_runbook_registry_prefers_current_path(tmp_path: Path):

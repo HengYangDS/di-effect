@@ -14,6 +14,7 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
@@ -44,7 +45,16 @@ __all__ = [
 
 
 def datahub_dataset_urn(platform: str, name: str, *, env: str = 'PROD') -> str:
-    """Build a DataHub dataset URN."""
+    """Build a DataHub dataset URN.
+
+    Args:
+        platform (str): Input platform.
+        name (str): Item name.
+        env (str): Input env.
+
+    Returns:
+        str: Computed result.
+    """
     platform_name = normalize_non_empty_str(platform, field='platform')
     dataset_name = normalize_non_empty_str(name, field='name')
     env_name = normalize_non_empty_str(env, field='env')
@@ -60,7 +70,19 @@ def build_datahub_catalog_payload(
     schema: Optional[Mapping[str, Any]] = None,
     custom_properties: Optional[Mapping[str, Any]] = None,
 ) -> Mapping[str, Any]:
-    """Build a minimal DataHub payload from a catalog entry."""
+    """Build a minimal DataHub payload from a catalog entry.
+
+    Args:
+        entry (CatalogEntry): Input entry.
+        platform (str): Input platform.
+        env (str): Input env.
+        platform_instance (Optional[str]): Input platform instance.
+        schema (Optional[Mapping[str, Any]]): Input schema.
+        custom_properties (Optional[Mapping[str, Any]]): Input custom properties.
+
+    Returns:
+        Mapping[str, Any]: Computed result.
+    """
     asset_name = _asset_name(entry.asset)
     urn = datahub_dataset_urn(platform, asset_name, env=env)
     metadata = dict(entry.metadata)
@@ -99,7 +121,24 @@ def emit_datahub_catalog(
     emit_mce: Optional[bool] = None,
     **emitter_kwargs: Any,
 ) -> Mapping[str, Any]:
-    """Emit a DataHub catalog payload using a provided emitter."""
+    """Emit a DataHub catalog payload using a provided emitter.
+
+    Args:
+        entry (CatalogEntry): Input entry.
+        platform (str): Input platform.
+        env (str): Input env.
+        platform_instance (Optional[str]): Input platform instance.
+        schema (Optional[Mapping[str, Any]]): Input schema.
+        custom_properties (Optional[Mapping[str, Any]]): Input custom properties.
+        emitter (Optional[Any]): Input emitter.
+        emitter_factory (Optional[Any]): Input emitter factory.
+        datahub_module (Optional[Any]): Input datahub module.
+        emit_mce (Optional[bool]): Input emit mce.
+        **emitter_kwargs (Any): Input emitter kwargs.
+
+    Returns:
+        Mapping[str, Any]: Computed result.
+    """
     payload = build_datahub_catalog_payload(
         entry,
         platform=platform,
@@ -143,7 +182,14 @@ def emit_datahub_catalog(
 
 
 def _asset_name(asset: DataAssetRef) -> str:
-    """Return asset name."""
+    """Return asset name.
+
+    Args:
+        asset (DataAssetRef): Input asset.
+
+    Returns:
+        str: Computed result.
+    """
     return normalize_non_empty_str(asset.name, field='asset')
 
 
@@ -157,7 +203,23 @@ def _build_datahub_mce(
     custom_properties: Optional[Mapping[str, Any]],
     datahub_module: Any,
 ) -> Any:
-    """Build datahub mce."""
+    """Build datahub mce.
+
+    Args:
+        entry (CatalogEntry): Input entry.
+        platform (str): Input platform.
+        env (str): Input env.
+        platform_instance (Optional[str]): Input platform instance.
+        schema (Optional[Mapping[str, Any]]): Input schema.
+        custom_properties (Optional[Mapping[str, Any]]): Input custom properties.
+        datahub_module (Any): Input datahub module.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     _ = schema
     asset_name = _asset_name(entry.asset)
     metadata = dict(entry.metadata)
@@ -167,9 +229,13 @@ def _build_datahub_mce(
     metadata_str = {str(key): str(value) for key, value in metadata.items() if value is not None}
 
     try:
-        mce_builder = importlib.import_module(f'{datahub_module.__name__}.emitter.mce_builder')
-        schema_classes = importlib.import_module(
-            f'{datahub_module.__name__}.metadata.schema_classes'
+        mce_builder = cast(
+            Any,
+            importlib.import_module(f'{datahub_module.__name__}.emitter.mce_builder'),
+        )
+        schema_classes = cast(
+            Any,
+            importlib.import_module(f'{datahub_module.__name__}.metadata.schema_classes'),
         )
     except ImportError as exc:
         raise AttributeError(f'Failed to import datahub schema classes: {exc}') from exc
@@ -203,7 +269,20 @@ def _resolve_datahub_emitter(
     datahub_module: Optional[Any],
     emitter_kwargs: Mapping[str, Any],
 ) -> Any:
-    """Resolve datahub emitter."""
+    """Resolve datahub emitter.
+
+    Args:
+        emitter (Optional[Any]): Input emitter.
+        emitter_factory (Optional[Any]): Input emitter factory.
+        datahub_module (Optional[Any]): Input datahub module.
+        emitter_kwargs (Mapping[str, Any]): Input emitter kwargs.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     if emitter is not None:
         return emitter
     if emitter_factory is not None:

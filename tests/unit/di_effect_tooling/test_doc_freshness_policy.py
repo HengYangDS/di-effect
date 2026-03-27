@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import doc_freshness_policy
+import di_effect_tooling.repo.doc_freshness_policy as doc_freshness_policy
 
 # ============================================================================
 # Tests

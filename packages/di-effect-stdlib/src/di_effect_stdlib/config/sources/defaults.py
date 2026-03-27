@@ -41,12 +41,12 @@ class DefaultSource:
         """Resolve a config candidate from class defaults.
 
         Args:
-            name: Field name to resolve.
-            owner: Config class containing defaults.
-            _overrides: Override mapping (unused).
+            name (str): Field name to resolve.
+            owner (Type[Any]): Config class containing defaults.
+            _overrides (Dict[str, Any]): Override mapping, unused by this source.
 
         Returns:
-            ConfigCandidate when a default exists, otherwise None.
+            Optional[ConfigCandidate]: ConfigCandidate when a default exists, otherwise None.
         """
         if hasattr(owner, name):
             return ConfigCandidate(getattr(owner, name), 'default')

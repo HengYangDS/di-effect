@@ -70,9 +70,10 @@ def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, Any]]:
     Returns:
         Sequence[Mapping[str, Any]]: Normalized error mappings (may be empty).
     """
-    if hasattr(error, 'errors'):
+    errors_method = getattr(error, 'errors', None)
+    if callable(errors_method):
         try:
-            errors = list(error.errors())
+            errors = list(errors_method())
         except (AttributeError, RuntimeError, TypeError, ValueError):
             return ()
         return [entry for entry in errors if isinstance(entry, Mapping)]

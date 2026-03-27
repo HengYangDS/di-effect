@@ -1,5 +1,7 @@
 # Tasks: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
+---
+
 ## Status
 
 - State: archived

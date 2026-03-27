@@ -64,7 +64,11 @@ class OrchestrationAdapter(Protocol):
     """Minimal adapter contract for orchestration exports."""
 
     def manifest(self) -> 'AdapterManifest':  # pragma: no cover
-        """Return adapter manifest metadata."""
+        """Return adapter manifest metadata.
+
+        Returns:
+            AdapterManifest: Adapter manifest metadata.
+        """
         ...
 
     def validate(
@@ -78,13 +82,13 @@ class OrchestrationAdapter(Protocol):
         """Validate a pipeline spec for export.
 
         Args:
-            spec: Pipeline specification.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            List of validation issues.
+            list: Validation issues.
         """
         ...
 
@@ -121,7 +125,15 @@ class OrchestrationAdapter(Protocol):
 
 @frozen
 class AdapterManifest:
-    """Adapter manifest describing capabilities and export formats."""
+    """Adapter manifest describing capabilities and export formats.
+
+    Attributes:
+        name (str): Adapter name.
+        adapter_type (str): Adapter type identifier.
+        export_formats (Tuple[str, ...]): Supported export format names.
+        capabilities (Tuple[str, ...]): Supported capability identifiers.
+        version (Optional[str]): Optional adapter version string.
+    """
 
     name: str
     adapter_type: str

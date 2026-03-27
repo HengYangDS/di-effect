@@ -8,7 +8,7 @@ import importlib
 
 import pytest
 
-from di_effect_core.config import parsing
+import di_effect_core.config.parsing as parsing
 
 # ============================================================================
 # Tests

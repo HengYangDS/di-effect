@@ -33,8 +33,8 @@ def write_output(path: str, payload: str) -> None:
     """Write formatted output to stdout or a file.
 
     Args:
-        path: Output path or "-" for stdout.
-        payload: Content to emit.
+        path (str): Output path or "-" for stdout.
+        payload (str): Content to emit.
     """
     if path == '-':
         rich_print(payload)
@@ -49,8 +49,8 @@ def write_plain_output(path: Optional[str], payload: str) -> None:
     """Write plain text output to stdout or a file.
 
     Args:
-        path: Output path, "-" for stdout, or None for stdout.
-        payload: Content to emit.
+        path (Optional[str]): Output path, "-" for stdout, or None for stdout.
+        payload (str): Content to emit.
     """
     if path is None or path == '-':
         sys.stdout.write(payload)

@@ -1,4 +1,6 @@
-# Design: <Title>
+# Design: CHANGE_TITLE
+
+---
 
 ## Context
 
@@ -10,43 +12,43 @@
 
 **Goals:**
 
-- <item>
+- GOAL_ITEM
 
 **Non-Goals:**
 
-- <item>
+- NON_GOAL_ITEM
 
 ---
 
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
-  - <command or artifact>
+  - OFFICIAL_SURFACE_OR_ARTIFACT
 - Repo-local extensions retained:
-  - <policy or helper>
+  - REPO_LOCAL_POLICY_OR_HELPER
 - Rejected parallel workflow:
-  - <what was rejected and why>
+  - REJECTED_OPTION_AND_REASON
 
 ---
 
 ## Decisions
 
-- <decision>: <rationale>
+- DECISION: RATIONALE
 
 ---
 
 ## Risks / Trade-offs
 
-- <risk>: <mitigation>
+- RISK: MITIGATION
 
 ---
 
 ## Migration Plan
 
-- <step>
+- MIGRATION_STEP
 
 ---
 
 ## Open Questions
 
-- <question>
+- OPEN_QUESTION

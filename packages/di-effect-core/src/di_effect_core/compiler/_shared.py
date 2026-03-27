@@ -17,7 +17,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_id
@@ -58,7 +58,14 @@ class _DependencySnapshot:
 
 
 def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
-    """Return computation identity."""
+    """Return computation identity.
+
+    Args:
+        computation (Computation): Input computation.
+
+    Returns:
+        Dict[str, Optional[object]]: Computed result.
+    """
     fn = getattr(computation, '_fn', computation)
     name = getattr(fn, '__name__', None)
     qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
@@ -76,7 +83,14 @@ def _computation_identity(computation: Computation) -> Dict[str, Optional[object
 
 
 def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
-    """Return dependency identity."""
+    """Return dependency identity.
+
+    Args:
+        dep (_PlanDependency): Input dep.
+
+    Returns:
+        Dict[str, Optional[object]]: Computed result.
+    """
     return {
         'name': dep.name,
         'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
@@ -87,7 +101,14 @@ def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
 
 
 def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
-    """Return snapshot identity."""
+    """Return snapshot identity.
+
+    Args:
+        snapshot (_DependencySnapshot): Input snapshot.
+
+    Returns:
+        Dict[str, Optional[object]]: Computed result.
+    """
     return {
         'requested_key': key_id(snapshot.requested),
         'resolved_key': key_id(snapshot.resolved),
@@ -98,14 +119,28 @@ def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[obje
 def _sorted_dependency_identities(
     dependencies: Tuple[_PlanDependency, ...],
 ) -> List[Dict[str, Optional[object]]]:
-    """Return sorted dependency identities."""
+    """Return sorted dependency identities.
+
+    Args:
+        dependencies (Tuple[_PlanDependency, ...]): Input dependencies.
+
+    Returns:
+        List[Dict[str, Optional[object]]]: Computed result.
+    """
     return [_dependency_identity(dep) for dep in dependencies]
 
 
 def _sorted_snapshot_identities(
     snapshots: Tuple[_DependencySnapshot, ...],
 ) -> List[Dict[str, Optional[object]]]:
-    """Return sorted snapshot identities."""
+    """Return sorted snapshot identities.
+
+    Args:
+        snapshots (Tuple[_DependencySnapshot, ...]): Input snapshots.
+
+    Returns:
+        List[Dict[str, Optional[object]]]: Computed result.
+    """
     entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
     return sorted(
         entries,
@@ -117,6 +152,13 @@ def _sorted_snapshot_identities(
 
 
 def _plan_fingerprint(payload: Dict[str, object]) -> str:
-    """Return plan fingerprint."""
+    """Return plan fingerprint.
+
+    Args:
+        payload (Dict[str, object]): Input payload.
+
+    Returns:
+        str: Computed result.
+    """
     data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(data.encode('utf-8')).hexdigest()

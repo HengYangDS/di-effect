@@ -66,10 +66,35 @@ Migration note (2026-03-17):
 - `proof_lane` answers whether the repo treats that stack as `default`, `scheduled`, or `manual`
   proof.
 - `default_enabled` distinguishes default-path stacks from opt-in surfaces.
-- `scripts/checks/check_tool_stack_drift.py` enforces that every `tools/<stack>/` directory is
+- [`scripts/checks/check_tool_stack_drift.py`](../scripts/checks/check_tool_stack_drift.py) enforces that every `tools/<stack>/` directory is
   declared and that posture semantics stay consistent.
 - `scheduled` is intentionally unused until a stack has recurring proof wired into the repo's
   actual execution lanes; config presence alone is not enough.
+
+---
+
+## Unified Launcher
+
+- List tracked operational surfaces:
+  `python -m di_effect_tooling.tools.stacks list`
+- Inspect one stack:
+  `python -m di_effect_tooling.tools.stacks show <stack>`
+- Start/stop/status common stacks through the canonical launcher:
+  `python -m di_effect_tooling.tools.stacks up <stack>`
+  `python -m di_effect_tooling.tools.stacks down <stack>`
+  `python -m di_effect_tooling.tools.stacks ps <stack>`
+- Run arbitrary compose-backed actions through the registry surface:
+  `python -m di_effect_tooling.tools.stacks run agentic exec -- openspec openspec --version`
+- Multi-variant stacks must select a variant explicitly:
+  `python -m di_effect_tooling.tools.stacks up bi --variant metabase`
+- Specialized stacks keep their native semantics under the unified entrypoint:
+  `autonomy` delegates to runtime managers,
+  `mcp` delegates to `python -m di_effect_tooling.mcp`,
+  `likec4` delegates to `python -m di_effect_tooling.tools.likec4`,
+  and `dolphindb` delegates to tracked helper scripts.
+- `just` wrappers mirror the same surface:
+  `tool-stacks`, `tool-stack-show`, `tool-stack-command`, `tool-stack-run`,
+  `tool-stack-up`, `tool-stack-down`, and `tool-stack-ps`.
 
 ---
 
@@ -83,33 +108,33 @@ Layout order follows the same capability-domain SSOT as
 - [Agentic toolchain stack](agentic/README.md): OpenSpec runtime stack; state in `var/tools/agentic/`.
 - [Autonomy runtime](autonomy/README.md): Docker-only autonomy runtime stack (scheduler service + dev UX scripts);
   state in `var/tools/autonomy/`.
-- [MCP tooling](mcp/README.md): MCP server templates/examples and install docs; runtime state in `var/tools/mcp/`.
+- [MCP tooling](mcp/README.md): generated MCP examples and install docs; tracked MCP SSOT under [`.config/tooling/mcp/`](../.config/tooling/mcp/); runtime state in `var/tools/mcp/`.
 
 ### Shared Integrations
 
-- Integration subtree: shared services (Postgres/MySQL/Redis/etc); state in
+- [Integration subtree](integration/README.md): shared services (Postgres/MySQL/Redis/etc); state in
   `var/tools/integration/`.
 
 ### DAG / Scheduler Tools
 
-- Airflow subtree: compose + DAG stubs; state in `var/tools/airflow/`.
-- Dagster subtree: config; state in `var/tools/dagster/`.
-- Prefect subtree: flows/config; state in `var/tools/prefect/`.
-- DolphinScheduler subtree: config; state in `var/tools/dolphinscheduler/`.
+- [Airflow subtree](airflow/README.md): compose + DAG stubs; state in `var/tools/airflow/`.
+- [Dagster subtree](dagster/README.md): config; state in `var/tools/dagster/`.
+- [Prefect subtree](prefect/README.md): flows/config; state in `var/tools/prefect/`.
+- [DolphinScheduler subtree](dolphinscheduler/README.md): config; state in `var/tools/dolphinscheduler/`.
 
 ### Data and Metadata
 
-- dbt subtree: config; state in `var/tools/dbt/`.
-- DataHub subtree: config; state in `var/tools/datahub/`.
+- [dbt subtree](dbt/README.md): config; state in `var/tools/dbt/`.
+- [DataHub subtree](datahub/README.md): config; state in `var/tools/datahub/`.
 - [Data map stack](data_map/README.md): state in `var/tools/data_map/`. See [tools/data_map/README.md](data_map/README.md)
   for scripts.
-- DolphinDB subtree: scripts; state in `var/tools/dolphindb/`.
-- Lineage subtree: utilities; state in `var/tools/lineage/`.
+- [DolphinDB subtree](dolphindb/README.md): scripts; state in `var/tools/dolphindb/`.
+- [Lineage subtree](lineage/README.md): utilities; state in `var/tools/lineage/`.
 
 ### Analytics and Observability
 
-- BI subtree: Superset/Metabase stacks; state in `var/tools/bi/{superset,metabase}`.
-- Monitoring subtree: monitoring stack; state in `var/tools/monitoring/`.
+- [BI subtree](bi/README.md): Superset/Metabase stacks; state in `var/tools/bi/{superset,metabase}`.
+- [Monitoring subtree](monitoring/README.md): monitoring stack; state in `var/tools/monitoring/`.
 
 ### Work-Tracking Coordination
 

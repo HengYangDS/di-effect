@@ -34,7 +34,16 @@ __all__ = [
 
 @frozen
 class PluginManifest:
-    """Manifest describing plugin capabilities and event coverage."""
+    """Manifest describing plugin capabilities and event coverage.
+
+    Attributes:
+        name (str): Plugin name.
+        plugin_type (str): Plugin category or adapter type.
+        capabilities (Tuple[str, ...]): Capabilities exposed by the plugin.
+        events (Tuple[str, ...]): Event names emitted or handled by the plugin.
+        schema_version (int): Event schema version supported by the plugin.
+        version (Optional[str]): Optional plugin version string.
+    """
 
     name: str
     plugin_type: str
@@ -44,7 +53,11 @@ class PluginManifest:
     version: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
-        """Normalize fields after initialization."""
+        """Normalize fields after initialization.
+
+        Raises:
+            ValueError: Raised when schema_version is not a positive integer.
+        """
         object.__setattr__(self, 'name', normalize_non_empty_str(self.name, field='name'))
         object.__setattr__(
             self, 'plugin_type', normalize_non_empty_str(self.plugin_type, field='plugin_type')

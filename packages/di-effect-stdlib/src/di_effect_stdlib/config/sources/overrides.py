@@ -41,12 +41,12 @@ class OverrideSource:
         """Resolve a config candidate from overrides.
 
         Args:
-            name: Field name to resolve.
-            _owner: Config class (unused).
-            overrides: Override mapping.
+            name (str): Field name to resolve.
+            _owner (Type[Any]): Config class, unused by this source.
+            overrides (Dict[str, Any]): Override mapping.
 
         Returns:
-            ConfigCandidate when an override exists, otherwise None.
+            Optional[ConfigCandidate]: ConfigCandidate when an override exists, otherwise None.
         """
         if name in overrides:
             return ConfigCandidate(overrides[name], 'overrides')

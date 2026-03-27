@@ -1,5 +1,7 @@
 # Proposal: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
+---
+
 ## Why
 
 The repository has already corrected the gross OpenSpec layout issues, but the current

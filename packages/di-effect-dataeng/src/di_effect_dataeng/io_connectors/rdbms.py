@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_dataeng.io_connectors.base import _coerce_row_payload
@@ -65,7 +66,20 @@ def read_rdbms_source(  # noqa: C901 - explicit connector branching
     executor: Optional[object] = None,
     sqlalchemy_module: Optional[object] = None,
 ) -> object:
-    """Read rows from an RDBMS source using SQLAlchemy or sqlite fallback."""
+    """Read rows from an RDBMS source using SQLAlchemy or sqlite fallback.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        executor (Optional[object]): Input executor.
+        sqlalchemy_module (Optional[object]): Input sqlalchemy module.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        TypeError: Raised when the operation fails.
+    """
     params = _resolve_params(metadata, 'source.params')
     resource_uri = metadata.get(RESOURCE_URI)
     sql_path = str(resource_uri) if resource_uri else None
@@ -111,8 +125,12 @@ def read_rdbms_source(  # noqa: C901 - explicit connector branching
             run_sql_step(executor_obj, path=str(sql_path), params=sql_params, mode=sql_mode)
         )
 
-    if hasattr(active_executor, 'fetch_sql') and sql_mode != SQL_MODE_EXECUTE:
-        fetch_sql = active_executor.fetch_sql
+    fetch_sql_attr = getattr(active_executor, 'fetch_sql', None)
+    if fetch_sql_attr is not None and sql_mode != SQL_MODE_EXECUTE:
+        fetch_sql = require_callable(
+            fetch_sql_attr,
+            message='rdbms executor fetch_sql not callable',
+        )
         table_name = _normalize_identifier(str(table), field='source.table')
         result = fetch_sql(
             build_select_sql(
@@ -124,8 +142,12 @@ def read_rdbms_source(  # noqa: C901 - explicit connector branching
         )
         return _normalize_rows(result)
 
-    if hasattr(active_executor, 'execute_sql'):
-        execute_sql = active_executor.execute_sql
+    execute_sql_attr = getattr(active_executor, 'execute_sql', None)
+    if execute_sql_attr is not None:
+        execute_sql = require_callable(
+            execute_sql_attr,
+            message='rdbms executor execute_sql not callable',
+        )
         table_name = _normalize_identifier(str(table), field='source.table')
         return execute_sql(
             build_select_sql(
@@ -162,7 +184,22 @@ def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
     executor: Optional[object] = None,
     sqlalchemy_module: Optional[object] = None,
 ) -> object:
-    """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback."""
+    """Write rows to an RDBMS sink using SQLAlchemy or sqlite fallback.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        rows (object): Input rows.
+        executor (Optional[object]): Input executor.
+        sqlalchemy_module (Optional[object]): Input sqlalchemy module.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        TypeError: Raised when the operation fails.
+        AttributeError: Raised when the operation fails.
+    """
     sink_table = metadata.get('sink.table')
     if sink_table is None:
         raise ValueError('sink.table is required for rdbms sink')
@@ -198,8 +235,14 @@ def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
             mode=mode,
         )
 
-    if mode == 'overwrite' and hasattr(active_executor, 'execute_sql'):
-        execute_sql = active_executor.execute_sql
+    execute_sql_attr = getattr(active_executor, 'execute_sql', None)
+    execute_sql = None
+    if execute_sql_attr is not None:
+        execute_sql = require_callable(
+            execute_sql_attr,
+            message='rdbms executor execute_sql not callable',
+        )
+    if mode == 'overwrite' and execute_sql is not None:
         execute_sql(
             build_delete_all_sql(
                 table,
@@ -207,8 +250,7 @@ def write_rdbms_sink(  # noqa: C901 - explicit sink flow and backend branching
             )
         )
 
-    if hasattr(active_executor, 'execute_sql'):
-        execute_sql = active_executor.execute_sql
+    if execute_sql is not None:
         columns = [str(column) for column in row_list[0]] if row_list else []
         for column in columns:
             _normalize_identifier(column, field='sink.columns')
@@ -240,7 +282,21 @@ def _read_sqlite_rows(
     params: Mapping[str, object],
     mode: str,
 ) -> object:
-    """Read SQLite rows."""
+    """Read SQLite rows.
+
+    Args:
+        database (str): Input database.
+        table (Optional[str]): Input table.
+        sql_path (Optional[str]): Input sql path.
+        params (Mapping[str, object]): Input params.
+        mode (str): Input mode.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not database:
         raise ValueError('source.params.database is required for sqlite fallback')
     conn = sqlite3.connect(database)
@@ -279,7 +335,20 @@ def _write_sqlite_rows(
     rows: Sequence[Mapping[str, object]],
     mode: str,
 ) -> int:
-    """Write SQLite rows."""
+    """Write SQLite rows.
+
+    Args:
+        database (str): Input database.
+        table (str): Input table.
+        rows (Sequence[Mapping[str, object]]): Input rows.
+        mode (str): Input mode.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not database:
         raise ValueError('sink.database is required for sqlite fallback')
     if not rows:

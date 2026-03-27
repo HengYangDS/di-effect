@@ -485,6 +485,30 @@ style-opportunities-apply:
     just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --apply --strict"
 
 # ==============================================================================
+# Tool Stack Operations
+# ==============================================================================
+tool-stacks:
+    python -m di_effect_tooling.tools.stacks list
+
+tool-stack-show stack:
+    @python -c "import subprocess, sys; stack='{{ stack }}'.strip(); sys.exit('Error: tool-stack-show requires stack.' if not stack else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'show', stack]))"
+
+tool-stack-command stack action variant='' args='':
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-command requires stack and action.' if (not stack or not action) else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'command', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+
+tool-stack-run stack action variant='' args='':
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-run requires stack and action.' if (not stack or not action) else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'run', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+
+tool-stack-up stack variant='' args='':
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-up requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'up', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+
+tool-stack-down stack variant='' args='':
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-down requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'down', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+
+tool-stack-ps stack variant='' args='':
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-ps requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'ps', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+
+# ==============================================================================
 # Airflow Operations
 # ==============================================================================
 airflow-pause:

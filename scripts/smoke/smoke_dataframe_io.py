@@ -93,8 +93,8 @@ def _smoke_parquet_feather(
 def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, Any]:
     """Load dependencies."""
     apply_sys_path(SCRIPT_ROOT)
-    from di_effect_core.optional import optional
-    from di_effect_core.optional import optional_available
+    from di_effect_core.optional.core import optional
+    from di_effect_core.optional.core import optional_available
     from di_effect_dataframe.frames import create_polars_frame
     from di_effect_dataframe.io import create_pandas_frame
     from di_effect_dataframe.io import read_csv

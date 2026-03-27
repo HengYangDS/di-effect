@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.packaging import pyproject_layout as mod
+import di_effect_tooling.packaging.pyproject_layout as mod
 
 # ============================================================================
 # _is_table_separator

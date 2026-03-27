@@ -694,6 +694,7 @@ _collect_changed_package_python_targets = policy_targets._collect_changed_packag
 _collect_changed_python_targets = policy_targets._collect_changed_python_targets
 _append_pydoclint_step = policy_python_steps._append_pydoclint_step
 _append_docstr_coverage_step = policy_python_steps._append_docstr_coverage_step
+_append_public_import_contracts_step = policy_python_steps._append_public_import_contracts_step
 _append_mypy_step = policy_python_steps._append_mypy_step
 _append_ty_step = policy_python_steps._append_ty_step
 _build_py36_step = policy_python_steps._build_py36_step
@@ -706,6 +707,7 @@ _collect_cli_smoke_targets = policy_change_flags._collect_cli_smoke_targets
 _collect_bom_targets = policy_targets._collect_bom_targets
 _should_inline_bom_targets = policy_targets._should_inline_targets
 _should_inline_doc_targets = policy_targets._should_inline_targets
+_should_inline_ruff_targets = policy_targets._should_inline_targets
 _has_missing_cli_scripts = policy_change_flags._has_missing_cli_scripts
 _resolve_cli_change_flags = policy_change_flags._resolve_cli_change_flags
 
@@ -1366,6 +1368,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         root,
         changed_only=changed_only,
         changed_files=changed_files,
+        base=base,
+        head=head,
     )
     doc_checks_enabled = not (
         docs_changed_only and docs_scoped_files is not None and not markdown_targets_for_checks
@@ -1584,23 +1588,23 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['packages'],
         ),
         _make_step(
-            'Check tier dependencies',
-            [sys.executable, 'scripts/checks/check_tier_dependencies.py'],
-            requires=['packages', 'planning'],
+            'Check assembly dependency contracts',
+            [sys.executable, 'scripts/checks/check_assembly_dependency_contracts.py'],
+            requires=['packages'],
         ),
         _make_step(
-            'Check internal imports policy sync',
-            [
-                sys.executable,
-                '-m',
-                'scripts.sync.sync_internal_imports_policy',
-                '--check',
-            ],
-            requires=['packages', 'tests', 'examples', 'scripts', 'tools', 'config'],
+            'Check package import contracts',
+            [sys.executable, 'scripts/checks/check_package_import_contracts.py'],
+            requires=['packages', 'config'],
         ),
         _make_step(
-            'Check internal imports',
-            [sys.executable, 'scripts/checks/check_internal_imports.py'],
+            'Check module dependency contracts',
+            [sys.executable, 'scripts/checks/check_module_dependency_contracts.py'],
+            requires=['packages', 'config'],
+        ),
+        _make_step(
+            'Check import boundary contracts',
+            [sys.executable, 'scripts/checks/check_import_boundary_contracts.py'],
             requires=['packages', 'tests', 'examples', 'scripts', 'tools', 'config'],
         ),
         _make_step(
@@ -1686,8 +1690,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check config layout', [sys.executable, 'scripts/checks/check_config_layout.py']
         ),
         _make_step(
-            'Check layered defaults',
-            [sys.executable, 'scripts/checks/check_layered_defaults.py'],
+            'Check action profile contracts',
+            [sys.executable, 'scripts/checks/check_action_profile_contracts.py'],
             requires=['scripts', 'config'],
         ),
         _make_step('Check tool-stack drift', tool_stack_drift_command, requires=['text']),
@@ -2207,6 +2211,9 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 step['disabled'] = True
     ruff_targets = _collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
+        if not _should_inline_ruff_targets(ruff_targets):
+            emit_line('Ruff targets too long for inline args; using default Ruff scope.')
+            ruff_targets = _ruff_default_paths()
         steps.extend(
             [
                 _make_step(
@@ -2222,6 +2229,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             ]
         )
     _append_pydoclint_step(
+        steps,
+        root=root,
+        changed_only=changed_only,
+        changed_files=changed_files,
+    )
+    _append_public_import_contracts_step(
         steps,
         root=root,
         changed_only=changed_only,

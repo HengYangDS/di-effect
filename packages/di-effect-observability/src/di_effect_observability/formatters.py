@@ -10,6 +10,7 @@ Boundary: Does not emit telemetry.
 # ============================================================================
 
 import json
+from typing import Any
 
 from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.injector.config import ResolutionMetrics
@@ -36,10 +37,10 @@ class TextFormatter:
         """Format graph statistics as text.
 
         Args:
-            stats: Graph statistics to format.
+            stats (GraphStatistics): Graph statistics to format.
 
         Returns:
-            Human-readable statistics string.
+            str: Human-readable statistics string.
         """
         max_dep = (
             f'{stats.max_dependencies[1]} ({stats.max_dependencies[2]})'
@@ -60,10 +61,10 @@ class TextFormatter:
         """Format resolution metrics as text.
 
         Args:
-            metrics: Resolution metrics to format.
+            metrics (ResolutionMetrics): Resolution metrics to format.
 
         Returns:
-            Human-readable metrics string.
+            str: Human-readable metrics string.
         """
         data = metrics.to_dict()
         return (
@@ -81,13 +82,13 @@ class TextFormatter:
 class JSONFormatter:
     """JSON formatter for structured logs."""
 
-    def format(self, data_obj) -> str:
+    def format(self, data_obj: Any) -> str:
         """Format a serializable object to JSON.
 
         Args:
-            data_obj: Object with a to_dict method.
+            data_obj (Any): Object with a ``to_dict`` method.
 
         Returns:
-            JSON string.
+            str: JSON string.
         """
         return json.dumps(safe_encode(data_obj.to_dict()), indent=2)

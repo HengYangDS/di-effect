@@ -33,21 +33,36 @@ __all__ = [
 
 @frozen
 class CostProfile:
-    """Simple cost profile for run estimation."""
+    """Simple cost profile for run estimation.
+
+    Attributes:
+        cpu_per_s (float): Stored cpu per s.
+        memory_mb_per_s (float): Stored memory mb per s.
+        row_cost (float): Stored row cost.
+    """
 
     cpu_per_s: float
     memory_mb_per_s: float
     row_cost: float = 0.0
 
     def __attrs_post_init__(self) -> None:
-        """Validate profile values."""
+        """Validate profile values.
+
+        Raises:
+            ValueError: Raised when the operation fails.
+        """
         if self.cpu_per_s < 0 or self.memory_mb_per_s < 0 or self.row_cost < 0:
             raise ValueError('cost profile values must be non-negative')
 
 
 @frozen
 class BudgetDecision:
-    """Budget evaluation result."""
+    """Budget evaluation result.
+
+    Attributes:
+        status (str): Stored status.
+        ratio (float): Stored ratio.
+    """
 
     status: str
     ratio: float
@@ -64,14 +79,14 @@ def estimate_run_cost(
     """Estimate run cost from resource usage.
 
     Args:
-        duration_s: Run duration in seconds.
-        cpu: CPU units consumed.
-        memory_mb: Memory in MB consumed.
-        rows: Optional row count processed.
-        profile: Cost profile to apply.
+        duration_s (float): Run duration in seconds.
+        cpu (float): CPU units consumed.
+        memory_mb (float): Memory in MB consumed.
+        rows (Optional[int]): Optional row count processed.
+        profile (CostProfile): Cost profile to apply.
 
     Returns:
-        Estimated run cost.
+        float: Estimated run cost.
 
     Raises:
         ValueError: If inputs are negative.
@@ -96,14 +111,14 @@ def evaluate_budget(
     """Evaluate a cost against budget thresholds.
 
     Args:
-        cost: Estimated cost.
-        budget: Budget limit.
-        warn: Warn threshold ratio.
-        throttle: Throttle threshold ratio.
-        freeze: Freeze threshold ratio.
+        cost (float): Estimated cost.
+        budget (float): Budget limit.
+        warn (float): Warn threshold ratio.
+        throttle (float): Throttle threshold ratio.
+        freeze (float): Freeze threshold ratio.
 
     Returns:
-        Budget decision with status and ratio.
+        BudgetDecision: Budget decision with status and ratio.
 
     Raises:
         ValueError: If budget is non-positive.
@@ -130,13 +145,13 @@ def build_cost_snapshot(
     """Build a cost snapshot payload.
 
     Args:
-        cost: Estimated cost.
-        budget: Budget limit.
-        decision: Optional precomputed decision.
-        metadata: Optional extra metadata to include.
+        cost (float): Estimated cost.
+        budget (float): Budget limit.
+        decision (Optional[BudgetDecision]): Optional precomputed decision.
+        metadata (Optional[Mapping[str, object]]): Optional extra metadata to include.
 
     Returns:
-        Cost snapshot mapping.
+        Mapping[str, object]: Cost snapshot mapping.
     """
     if decision is None:
         decision = evaluate_budget(cost, budget=budget)

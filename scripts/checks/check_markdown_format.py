@@ -28,6 +28,9 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_ALLOWED_FENCE_LANGS
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_BASH_PROMPT_PREFIXES
+from di_effect_tooling.repo.doc_format_policy import DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES
 from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.cache import load_cache_entries
@@ -56,25 +59,9 @@ ADR_SECTION_PARTS_MIN = 4
 PACKAGE_README_PARTS = 3
 MAX_HEADING_LEVEL = 6
 _WINDOWS_LONG_PATH_THRESHOLD = 248
-ALLOWED_FENCE_LANGS = {
-    'bash',
-    'diff',
-    'groovy',
-    'ini',
-    'json',
-    'markdown',
-    'mermaid',
-    'powershell',
-    'promql',
-    'pycon',
-    'python',
-    'sql',
-    'text',
-    'toml',
-    'yaml',
-}
-BASH_PROMPT_PREFIXES = ('$ ',)
-POWERSHELL_PROMPT_PREFIXES = ('PS> ',)
+MYST_DIRECTIVE_FENCE_RE = re.compile(r'^\{[a-z0-9_-]+\}$')
+BASH_PROMPT_PREFIXES = DOC_FORMAT_BASH_PROMPT_PREFIXES
+POWERSHELL_PROMPT_PREFIXES = DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES
 
 # ============================================================================
 # CLI
@@ -423,6 +410,13 @@ def _heading_space_error(rel_path: Path, line_no: int, stripped: str) -> Optiona
     return None
 
 
+def _is_allowed_fence_lang(token: str) -> bool:
+    """Return whether one fence token is allowed by repo policy."""
+    if token in DOC_FORMAT_ALLOWED_FENCE_LANGS:
+        return True
+    return bool(MYST_DIRECTIVE_FENCE_RE.fullmatch(token))
+
+
 def _check_code_blocks(lines: list, rel_path: Path) -> list:
     """Check code block formatting and language identifiers."""
     errors = []
@@ -463,7 +457,7 @@ def _check_code_blocks(lines: list, rel_path: Path) -> list:
                         )
                     if lang != lang.lower():
                         errors.append(f'{rel_path}:{line_no} code fence language must be lowercase')
-                    if lang not in ALLOWED_FENCE_LANGS:
+                    if not _is_allowed_fence_lang(lang):
                         errors.append(
                             f'{rel_path}:{line_no} unsupported code fence language "{lang}"'
                         )

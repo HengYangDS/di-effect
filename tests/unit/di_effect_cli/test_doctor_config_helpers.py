@@ -8,9 +8,9 @@ import json
 
 import pytest
 
+import di_effect_cli.doctor.config as config
 import di_effect_stdlib.config.loaders.files as file_loaders
 from di_effect_cli.cli import require_typer
-from di_effect_cli.doctor import config
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import env_prefix_from_path

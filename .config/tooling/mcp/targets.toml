@@ -1,0 +1,37 @@
+# ============================================================================
+# MCP Target Rules SSOT
+# ============================================================================
+#
+# Purpose:
+# - Keep target-specific MCP payload mutations in tracked config instead of Python branches.
+# - Declare local-client compatibility fallbacks explicitly.
+#
+# Scope:
+# - Target rules apply after template + shared profile rendering.
+# - Assembly remains responsible for capability/provider/profile composition.
+# - Runtime remains responsible for env bootstrap and smoke defaults.
+
+schema_version = 1
+default_target = "default"
+
+[targets.default]
+description = "No target-specific MCP payload mutations."
+
+[targets."local-client"]
+description = "AI, Junie, and repo-local clients that need stdio-safe MCP payloads."
+remove_servers = ["desktop-commander"]
+
+[[targets."local-client".replace_servers]]
+name = "memory"
+if_args_contain = ["mcp-ai-memory@"]
+replace_with_server = "memory-lite"
+fallback_command = "npx"
+fallback_args = ["-y", "@modelcontextprotocol/server-memory@2026.1.26"]
+remove_keys = ["env"]
+set_meta = { description = "Local-client fallback memory endpoint replacing semantic memory.", priority = "P1" }
+
+[aliases]
+ai = "local-client"
+junie = "local-client"
+repo-local = "local-client"
+repo-local-ai = "local-client"

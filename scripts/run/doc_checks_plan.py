@@ -7,7 +7,6 @@
 import importlib.util
 import os
 import sys
-from pathlib import Path
 from typing import Callable
 from typing import Dict
 from typing import List
@@ -23,6 +22,7 @@ from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LYCHEE_SCOPE
 from di_effect_tooling.lint.paths import CODESPELL_CONFIG
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
+from di_effect_tooling.lint.vale_runtime import has_vale as has_vale_runtime
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
@@ -423,19 +423,7 @@ def _has_codespell() -> bool:
 
 def _has_vale() -> bool:
     """Return True when vale is available."""
-    env_override = os.getenv('DI_EFFECT_VALE_BIN')
-    if env_override:
-        path = Path(env_override).expanduser()
-        if path.exists():
-            return True
-    if find_executable('vale'):
-        return True
-    local_app = os.getenv('LOCALAPPDATA')
-    if local_app:
-        winget_link = Path(local_app) / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
-        if winget_link.exists():
-            return True
-    return False
+    return has_vale_runtime()
 
 
 def _build_doc_links_command(

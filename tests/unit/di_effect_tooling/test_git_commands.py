@@ -6,7 +6,7 @@
 
 from unittest.mock import patch
 
-from di_effect_tooling.git import commands as mod
+import di_effect_tooling.git.commands as mod
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -124,19 +124,39 @@ def test_resolve_diff_base_prefers_remote_default_branch():
     assert result == 'origin/develop'
 
 
-def test_resolve_diff_base_prefers_main_before_master_without_remote_default():
+def test_resolve_diff_base_prefers_head_parent_without_remote_default():
     seen = []
 
     def _fake_ref_exists(_root, ref):  # noqa: ANN001
         seen.append(ref)
-        return ref == 'origin/main'
+        return ref == 'HEAD~1'
 
     with patch.object(mod, 'resolve_upstream', return_value=None), patch.object(
         mod, 'resolve_remote_default_branch', return_value=None
     ), patch.object(mod, 'git_ref_exists', side_effect=_fake_ref_exists):
         result = mod.resolve_diff_base(ROOT, None, use_upstream=False)
-    assert result == 'origin/main'
-    assert seen == ['origin/main']
+    assert result == 'HEAD~1'
+    assert seen == ['HEAD~1']
+
+
+def test_resolve_diff_base_appends_generic_fallbacks_after_custom_candidates():
+    seen = []
+
+    def _fake_ref_exists(_root, ref):  # noqa: ANN001
+        seen.append(ref)
+        return ref == 'HEAD~1'
+
+    with patch.object(mod, 'resolve_upstream', return_value=None), patch.object(
+        mod, 'resolve_remote_default_branch', return_value=None
+    ), patch.object(mod, 'git_ref_exists', side_effect=_fake_ref_exists):
+        result = mod.resolve_diff_base(
+            ROOT,
+            None,
+            use_upstream=False,
+            fallback=('origin/custom-default',),
+        )
+    assert result == 'HEAD~1'
+    assert seen == ['origin/custom-default', 'HEAD~1']
 
 
 # ============================================================================

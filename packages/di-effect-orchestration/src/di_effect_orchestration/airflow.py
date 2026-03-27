@@ -9,6 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+import importlib
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -16,8 +17,9 @@ from typing import Any
 from typing import Callable
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.optional.core import require_optional
 from di_effect_core.policy.engine import PolicyEngine
@@ -58,7 +60,14 @@ TaskFactory = Callable[[PipelineSpec, StepSpec, Mapping[str, object]], Mapping[s
 
 @attrs.define(slots=True)
 class AirflowAdapter:
-    """Airflow adapter with deterministic export and metadata validation."""
+    """Airflow adapter with deterministic export and metadata validation.
+
+    Attributes:
+        registry (MetadataRegistry): Metadata registry used for validation and export.
+        defaults (Mapping[str, object]): Default export metadata applied to task payloads.
+        export_format (str): Default export format name.
+        task_factory (Optional[TaskFactory]): Optional task factory override for DAG generation.
+    """
 
     registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
     defaults: Mapping[str, object] = attrs.field(factory=dict)
@@ -76,13 +85,13 @@ class AirflowAdapter:
         """Validate a pipeline spec for Airflow export.
 
         Args:
-            spec: Pipeline specification.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            List of validation issues.
+            list: Validation issues.
         """
         return spec.validate(
             registry=self.registry,
@@ -92,7 +101,11 @@ class AirflowAdapter:
         )
 
     def manifest(self) -> AdapterManifest:
-        """Return adapter manifest metadata."""
+        """Return adapter manifest metadata.
+
+        Returns:
+            AdapterManifest: Adapter manifest metadata.
+        """
         return AdapterManifest(
             name='airflow',
             adapter_type=ADAPTER_KIND_ORCHESTRATION,
@@ -119,12 +132,12 @@ class AirflowAdapter:
         """Export a pipeline spec into Airflow artifacts.
 
         Args:
-            spec: Pipeline specification.
-            context: Optional adapter context.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            export_format: Export format override.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification.
+            context (Optional[AdapterContext]): Optional adapter context.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            export_format (Optional[str]): Export format override.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
             object: Mapping payload or Airflow DAG, depending on export_format.
@@ -157,7 +170,14 @@ class AirflowAdapter:
 
 
 def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
-    """Map airflow policy."""
+    """Map pipeline metadata into Airflow policy fields.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline or step metadata payload.
+
+    Returns:
+        dict: Airflow policy mapping derived from the metadata.
+    """
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['pool'] = metadata['resource.queue']
@@ -173,12 +193,24 @@ def _map_airflow_policy(metadata: Mapping[str, object]) -> dict:
 
 
 def _ensure_airflow() -> Any:
-    """Ensure airflow."""
+    """Ensure the Airflow optional dependency is available.
+
+    Returns:
+        Any: Imported Airflow dependency handle.
+    """
     return require_optional(_AIRFLOW, feature='airflow', label='airflow')
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Return export step."""
+    """Build an exported Airflow step payload.
+
+    Args:
+        step (StepSpec): Pipeline step specification.
+        metadata (Mapping[str, object]): Step metadata payload.
+
+    Returns:
+        dict: Exported step payload.
+    """
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_airflow_policy(metadata)
     return payload
@@ -190,16 +222,33 @@ def _build_airflow_dag(
     *,
     task_factory: Optional[TaskFactory] = None,
 ) -> Any:
-    """Build airflow dag."""
+    """Build an Airflow DAG from exported pipeline payloads.
+
+    Args:
+        spec (PipelineSpec): Pipeline specification to export.
+        export_payload (Mapping[str, object]): Export payload produced by the adapter.
+        task_factory (Optional[TaskFactory]): Optional task factory override.
+
+    Returns:
+        Any: Airflow DAG instance.
+
+    Raises:
+        DependencyError: If Airflow imports are unavailable.
+    """
     _ = export_payload
     _ensure_airflow()
     try:
-        from airflow.providers.standard.operators.python import PythonOperator
-        from airflow.sdk import DAG
+        airflow_python = cast(
+            Any,
+            importlib.import_module('airflow.providers.standard.operators.python'),
+        )
+        airflow_sdk = cast(Any, importlib.import_module('airflow.sdk'))
+        python_operator_cls = airflow_python.PythonOperator
+        dag_cls = airflow_sdk.DAG
     except ImportError as exc:
         raise DependencyError(f'Airflow import failed: {exc}') from exc
 
-    dag = DAG(
+    dag = dag_cls(
         dag_id=spec.name,
         schedule=spec.schedule,
         start_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
@@ -212,7 +261,7 @@ def _build_airflow_dag(
         if task_factory is not None:
             task_kwargs = dict(task_factory(spec, step, export_payload) or {})
         python_callable = task_kwargs.pop('python_callable', step.fn)
-        task = PythonOperator(
+        task = python_operator_cls(
             task_id=step.name,
             python_callable=python_callable,
             retries=step.retries,

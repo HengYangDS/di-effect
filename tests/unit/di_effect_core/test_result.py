@@ -8,7 +8,7 @@ import importlib
 
 import pytest
 
-from di_effect_core.result import base as base_module
+import di_effect_core.result.base as base_module
 from di_effect_core.result.base import Result
 from di_effect_core.result.base import UnwrapError
 from di_effect_core.result.base import _next_error
@@ -230,7 +230,7 @@ def test_to_log_dict_redacts_metadata():
 
 
 def test_outcomes_module_reload_and_variants():
-    from di_effect_core.result import outcomes
+    import di_effect_core.result.outcomes as outcomes
 
     original_sealed = Result._sealed
     Result._sealed = False
@@ -325,7 +325,7 @@ def test_result_logging_wrappers():
 
 
 def test_resolve_outcomes_cache_refresh():
-    from di_effect_core.result import outcomes
+    import di_effect_core.result.outcomes as outcomes
 
     original = base_module._cached_outcomes
     try:

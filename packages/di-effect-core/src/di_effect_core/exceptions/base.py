@@ -35,7 +35,11 @@ MAX_CONTEXT_KEYS = 8
 
 
 class Error(Exception):
-    """Framework base error with structured context."""
+    """Framework base error with structured context.
+
+    Attributes:
+        default_code (Optional[str]): Default error code used when no explicit code is provided.
+    """
 
     __slots__ = ('code', 'context', 'diagnostics', 'message')
     default_code: Optional[str] = None
@@ -44,9 +48,9 @@ class Error(Exception):
         """Initialize the error with message, code, and context.
 
         Args:
-            message: Error message text.
-            code: Optional error code override.
-            **context: Structured context values.
+            message (str): Error message text.
+            code (Optional[str]): Optional error code override.
+            **context (Any): Structured context values.
         """
         super().__init__(message)
         self.message = message
@@ -66,10 +70,10 @@ class Error(Exception):
         """Return a new error with additional context merged in.
 
         Args:
-            **context: Context values to merge.
+            **context (Any): Context values to merge.
 
         Returns:
-            New error instance with merged context.
+            Error: New error instance with merged context.
         """
         merged = self.context.to_dict()
         merged.update(context)
@@ -79,10 +83,10 @@ class Error(Exception):
         """Return a new error with the provided code.
 
         Args:
-            code: Error code to assign.
+            code (str): Error code to assign.
 
         Returns:
-            New error instance with updated code.
+            Error: New error instance with updated code.
         """
         return self.__class__(
             self.message,
@@ -94,7 +98,7 @@ class Error(Exception):
         """Serialize error details for structured logging.
 
         Returns:
-            Mapping with type, message, code, and context.
+            Dict[str, Any]: Mapping with type, message, code, and context.
         """
         context = self.context.to_dict()
         diagnostics = context.get('diagnostics')
@@ -112,7 +116,7 @@ class Error(Exception):
         """Return a stable fingerprint for grouping errors.
 
         Returns:
-            Fingerprint string combining type and optional code.
+            str: Fingerprint string combining type and optional code.
         """
         if self.code:
             return f'{self.__class__.__name__}:{self.code}'
@@ -125,7 +129,14 @@ class Error(Exception):
 
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
-    """Return limit context."""
+    """Limit structured context to the configured number of keys.
+
+    Args:
+        context (Mapping[str, Any]): Structured context values.
+
+    Returns:
+        Dict[str, Any]: Context limited to the configured key budget.
+    """
     if len(context) <= MAX_CONTEXT_KEYS:
         return dict(context)
     items = list(context.items())[-MAX_CONTEXT_KEYS:]

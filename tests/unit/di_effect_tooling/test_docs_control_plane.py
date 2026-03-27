@@ -2,17 +2,14 @@
 
 from pathlib import Path
 
-from di_effect_tooling.docs.control_plane import (
-    iter_registry_documents,
-    load_redirect_entries,
-    load_toml_payload,
-    resolve_redirect_target,
-    resolve_repo_path,
-    utc_now_timestamp,
-    utc_today,
-    utc_today_iso,
-)
-
+from di_effect_tooling.docs.control_plane import iter_registry_documents
+from di_effect_tooling.docs.control_plane import load_redirect_entries
+from di_effect_tooling.docs.control_plane import load_toml_payload
+from di_effect_tooling.docs.control_plane import resolve_redirect_target
+from di_effect_tooling.docs.control_plane import resolve_repo_path
+from di_effect_tooling.docs.control_plane import utc_now_timestamp
+from di_effect_tooling.docs.control_plane import utc_today
+from di_effect_tooling.docs.control_plane import utc_today_iso
 
 # ============================================================================
 # load_toml_payload

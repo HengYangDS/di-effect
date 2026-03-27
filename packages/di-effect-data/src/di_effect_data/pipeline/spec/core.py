@@ -9,16 +9,16 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
+import importlib
 from collections import Counter
+from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from graphlib import CycleError
-
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.computation.core import Computation
@@ -59,13 +59,33 @@ __all__ = [
 ]
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
+CycleError = _GRAPHLIB.CycleError
+
+# ============================================================================
 # Public API
 # ============================================================================
 
 
 @attrs.frozen
 class StepSpec:
-    """Pipeline step definition for orchestration export."""
+    """Pipeline step definition for orchestration export.
+
+    Attributes:
+        name (str): Stored name.
+        fn (StepCallable): Stored fn.
+        deps (Optional[PMap[str, object]]): Stored deps.
+        inputs (Tuple[str, ...]): Stored inputs.
+        outputs (Tuple[str, ...]): Stored outputs.
+        retries (int): Stored retries.
+        timeout_s (Optional[int]): Stored timeout s.
+        tags (Tuple[str, ...]): Stored tags.
+        metadata (PMap[str, object]): Stored metadata.
+        run_context (Optional[RunContext]): Stored run context.
+    """
 
     name: str
     fn: StepCallable
@@ -120,14 +140,26 @@ class StepSpec:
         """Return a Computation wrapper for the step callable.
 
         Returns:
-            Computation instance for execution.
+            Computation: Computation instance for execution.
         """
         return _step_computation(self.fn)
 
 
 @attrs.frozen
 class PipelineSpec:
-    """Orchestrator-neutral pipeline specification."""
+    """Orchestrator-neutral pipeline specification.
+
+    Attributes:
+        name (str): Stored name.
+        steps (Tuple[StepSpec, ...]): Stored steps.
+        edges (Tuple[Edge, ...]): Stored edges.
+        run_context (Optional[RunContext]): Stored run context.
+        schedule (Optional[str]): Stored schedule.
+        mode (str): Stored mode.
+        owner (Optional[str]): Stored owner.
+        tags (Tuple[str, ...]): Stored tags.
+        metadata (PMap[str, object]): Stored metadata.
+    """
 
     name: str
     steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
@@ -181,7 +213,7 @@ class PipelineSpec:
         """Return step names in the current order.
 
         Returns:
-            Tuple of step names.
+            Tuple[str, ...]: Tuple of step names.
         """
         return tuple(step.name for step in self.steps)
 
@@ -197,10 +229,10 @@ class PipelineSpec:
         """Return the StepSpec for a named step.
 
         Args:
-            name: Step name to resolve.
+            name (str): Step name to resolve.
 
         Returns:
-            StepSpec instance.
+            StepSpec: StepSpec instance.
         """
         return self.step_map()[name]
 
@@ -208,10 +240,10 @@ class PipelineSpec:
         """Return the effective RunContext for a step.
 
         Args:
-            step: StepSpec to resolve.
+            step (StepSpec): StepSpec to resolve.
 
         Returns:
-            Step-level RunContext or pipeline RunContext.
+            Optional[RunContext]: Step-level RunContext or pipeline RunContext.
         """
         if step.run_context is not None:
             return step.run_context
@@ -222,7 +254,7 @@ class PipelineSpec:
         """Return edges in deterministic order.
 
         Returns:
-            Tuple of unique edges.
+            Tuple[Edge, ...]: Tuple of unique edges.
         """
         return _unique_edges(self.edges)
 
@@ -230,7 +262,7 @@ class PipelineSpec:
         """Return topologically ordered step names.
 
         Returns:
-            Tuple of ordered step names.
+            Tuple[str, ...]: Tuple of ordered step names.
         """
         return _topological_order(self.step_names(), self.deterministic_edges())
 
@@ -238,7 +270,7 @@ class PipelineSpec:
         """Return topologically ordered StepSpec instances.
 
         Returns:
-            Tuple of ordered step specs.
+            Tuple[StepSpec, ...]: Tuple of ordered step specs.
         """
         step_map = self.step_map()
         return tuple(step_map[name] for name in self.ordered_step_names())
@@ -253,11 +285,11 @@ class PipelineSpec:
         """Merge pipeline and step metadata for execution.
 
         Args:
-            step: StepSpec to resolve.
-            defaults: Optional default metadata mapping.
+            step (StepSpec): StepSpec to resolve.
+            defaults (Optional[Mapping[str, object]]): Optional default metadata mapping.
 
         Returns:
-            Combined metadata for the step.
+            PMap[str, object]: Combined metadata for the step.
         """
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
@@ -273,13 +305,13 @@ class PipelineSpec:
         """Validate pipeline structure and metadata.
 
         Args:
-            registry: Optional metadata registry override.
-            strict: Whether to escalate warnings to errors.
-            profile: Metadata validation profile name.
-            policy_engine: Optional policy engine override.
+            registry (Optional[MetadataRegistry]): Optional metadata registry override.
+            strict (bool): Whether to escalate warnings to errors.
+            profile (Optional[str]): Metadata validation profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            List of validation issues.
+            list: List of validation issues.
         """
         issues = []
         registry = registry or DEFAULT_METADATA_REGISTRY
@@ -460,10 +492,10 @@ class PipelineSpec:
         """Raise when validation detects errors.
 
         Args:
-            registry: Optional metadata registry override.
-            strict: Whether to escalate warnings to errors.
-            profile: Metadata validation profile name.
-            policy_engine: Optional policy engine override.
+            registry (Optional[MetadataRegistry]): Optional metadata registry override.
+            strict (bool): Whether to escalate warnings to errors.
+            profile (Optional[str]): Metadata validation profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Raises:
             ValueError: When validation errors are present.

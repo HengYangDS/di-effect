@@ -35,10 +35,10 @@ def has_incompatible_plans(plans: Iterable[dict]) -> bool:
     """Return whether plans include incompatible entries.
 
     Args:
-        plans: Plan snapshots to evaluate.
+        plans (Iterable[dict]): Plan snapshots to evaluate.
 
     Returns:
-        True when any plan is incompatible, otherwise False.
+        bool: True when any plan is incompatible, otherwise False.
     """
     return any(not plan.get('compatible', True) for plan in plans)
 
@@ -47,11 +47,12 @@ def filter_plans(plans: Iterable[dict], filter_value: Optional[str]) -> List[dic
     """Filter plan snapshots by status.
 
     Args:
-        plans: Plan snapshots to filter.
-        filter_value: Status selector (all, ok, valid, invalid, incompatible).
+        plans (Iterable[dict]): Plan snapshots to filter.
+        filter_value (Optional[str]): Status selector (all, ok, valid, invalid,
+            incompatible).
 
     Returns:
-        A list of plans matching the filter.
+        List[dict]: Plans matching the filter.
 
     Raises:
         ValueError: If the filter value is not supported.
@@ -78,10 +79,10 @@ def load_plan_snapshot(path: str) -> dict:
     """Load a plan cache snapshot from JSON input.
 
     Args:
-        path: Input path or "-" for stdin.
+        path (str): Input path or "-" for stdin.
 
     Returns:
-        Parsed snapshot payload.
+        dict: Parsed snapshot payload.
 
     Raises:
         ValueError: If the JSON payload is invalid.

@@ -6,7 +6,6 @@
 # ============================================================================
 
 import json
-import shutil
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -25,6 +24,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.servers.spec_native import spec_bridge_status
+from di_effect_tooling.process.commands import resolve_openspec_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_FULL_CHAIN_DRILL_REPORT_JSON
@@ -118,15 +118,21 @@ def _run(args: SimpleNamespace) -> int:
     runtime_contract_json = openspec_runtime_contract_named_report_json('full_chain')
     probe_json = openspec_toolchain_probe_named_report_json('full_chain')
 
+    try:
+        step_definitions = _steps(
+            routing_json=routing_json,
+            routing_md=routing_md,
+            mcp_smoke_json=mcp_smoke_json,
+            container_mcp_smoke_json=container_mcp_smoke_json,
+            runtime_contract_json=runtime_contract_json,
+            probe_json=probe_json,
+        )
+    except RuntimeError as exc:
+        emit_line(str(exc))
+        return 1
+
     steps: List[Dict[str, object]] = []
-    for step in _steps(
-        routing_json=routing_json,
-        routing_md=routing_md,
-        mcp_smoke_json=mcp_smoke_json,
-        container_mcp_smoke_json=container_mcp_smoke_json,
-        runtime_contract_json=runtime_contract_json,
-        probe_json=probe_json,
-    ):
+    for step in step_definitions:
         result = _run_step(
             root=root,
             label=str(step['label']),
@@ -410,20 +416,7 @@ def _activation_contract_snapshot(root: Path) -> Dict[str, object]:
 
 def _resolve_openspec_command() -> List[str]:
     """Resolve the official OpenSpec CLI command for the current platform."""
-    for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
-        resolved = shutil.which(candidate)
-        if resolved:
-            return [resolved]
-    resolved_ps1 = shutil.which('openspec.ps1')
-    if resolved_ps1:
-        powershell = (
-            shutil.which('pwsh')
-            or shutil.which('powershell')
-            or shutil.which('powershell.exe')
-            or 'powershell.exe'
-        )
-        return [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolved_ps1]
-    return ['openspec']
+    return resolve_openspec_command(strict_powershell_host=True)
 
 
 def _tail(text: str, *, limit: int = 1200) -> str:

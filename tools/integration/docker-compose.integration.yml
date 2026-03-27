@@ -3,7 +3,7 @@ name: di-effect-integration
 services:
   postgres:
     container_name: di-effect-integration-postgres
-    image: mirror.gcr.io/library/postgres:15
+    image: postgres:17.9
     environment:
       POSTGRES_USER: ${DI_EFFECT_IT_POSTGRES_USER}
       POSTGRES_PASSWORD: ${DI_EFFECT_IT_POSTGRES_PASSWORD}
@@ -22,7 +22,7 @@ services:
 
   mysql:
     container_name: di-effect-integration-mysql
-    image: mirror.gcr.io/library/mysql:8
+    image: mysql:8.4.8
     environment:
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
@@ -44,7 +44,7 @@ services:
 
   mysql-bootstrap:
     container_name: di-effect-integration-mysql-bootstrap
-    image: mirror.gcr.io/library/mysql:8
+    image: mysql:8.4.8
     depends_on:
     - mysql
     environment:
@@ -93,7 +93,7 @@ services:
 
   redis:
     container_name: di-effect-integration-redis
-    image: mirror.gcr.io/library/redis:7
+    image: redis:8.6.1
     ports:
     - ${DI_EFFECT_IT_REDIS_PORT}:6379
     healthcheck:
@@ -108,7 +108,7 @@ services:
 
   rabbitmq:
     container_name: di-effect-integration-rabbitmq
-    image: mirror.gcr.io/library/rabbitmq:3-management
+    image: rabbitmq:4.2.5-management
     environment:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${DI_EFFECT_IT_RABBITMQ_PASSWORD}
@@ -127,7 +127,7 @@ services:
 
   kafka:
     container_name: di-effect-integration-kafka
-    image: mirror.gcr.io/redpandadata/redpanda:v23.3.12
+    image: mirror.gcr.io/redpandadata/redpanda:v25.3.11
     command:
     - redpanda
     - start

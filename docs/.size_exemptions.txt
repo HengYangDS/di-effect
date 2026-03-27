@@ -1,6 +1,6 @@
 # Temporary size exemptions (option 1: no split)
 # Paths are relative to docs/.
-REGISTRY.md
+operations/registry-guide.md
 architecture/framework-overview.md
 architecture/lifecycle-and-diagnostics.md
 guides/data-platform/README.md

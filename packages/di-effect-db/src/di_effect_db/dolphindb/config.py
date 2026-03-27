@@ -33,7 +33,13 @@ __all__ = [
 
 @frozen
 class DdbConfig:
-    """DolphinDB connection configuration."""
+    """DolphinDB connection configuration.
+
+    Attributes:
+        url (str): DolphinDB endpoint URL.
+        user (Optional[str]): Optional user name for authentication.
+        password (Optional[str]): Optional password for authentication.
+    """
 
     url: str
     user: Optional[str] = None
@@ -52,7 +58,15 @@ class DdbConfig:
 
 @frozen
 class DdbPoolConfig:
-    """Configuration for a DolphinDB session pool."""
+    """Configuration for a DolphinDB session pool.
+
+    Attributes:
+        url (str): DolphinDB endpoint URL.
+        user (Optional[str]): Optional user name for authentication.
+        password (Optional[str]): Optional password for authentication.
+        pool_size (int): Maximum number of pooled sessions.
+        keepalive_s (Optional[float]): Optional keepalive interval in seconds.
+    """
 
     url: str
     user: Optional[str] = None

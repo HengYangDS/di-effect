@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_dataeng import csv_utils
+import di_effect_dataeng.csv_utils as csv_utils
 
 # ============================================================================
 # Tests

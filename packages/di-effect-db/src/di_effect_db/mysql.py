@@ -48,7 +48,23 @@ def create_mysql_connection(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a MySQL connection using PyMySQL."""
+    """Create a MySQL connection using PyMySQL.
+
+    Args:
+        host (str): Database host name.
+        user (Optional[str]): Optional database user.
+        password (Optional[str]): Optional database password.
+        database (Optional[str]): Optional database name.
+        port (int): Database port.
+        module (Optional[object]): Optional PyMySQL module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `pymysql.connect`.
+
+    Returns:
+        Any: Database connection object returned by the driver.
+
+    Raises:
+        ValueError: If the port is not a positive integer.
+    """
     host = normalize_non_empty_str(host, field='host')
     user = normalize_optional_str(user, field='user')
     password = normalize_optional_str(password, field='password')
@@ -80,7 +96,22 @@ def create_mysql_pool(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> ResourcePool:
-    """Create a simple MySQL connection pool."""
+    """Create a simple MySQL connection pool.
+
+    Args:
+        host (str): Database host name.
+        user (Optional[str]): Optional database user.
+        password (Optional[str]): Optional database password.
+        database (Optional[str]): Optional database name.
+        port (int): Database port.
+        max_size (int): Maximum pool size.
+        keepalive_s (Optional[float]): Optional keepalive period in seconds.
+        module (Optional[object]): Optional PyMySQL module override.
+        **kwargs (Any): Extra keyword arguments forwarded to connection creation.
+
+    Returns:
+        ResourcePool: Pool that opens MySQL connections on demand.
+    """
 
     def factory() -> Any:
         return create_mysql_connection(

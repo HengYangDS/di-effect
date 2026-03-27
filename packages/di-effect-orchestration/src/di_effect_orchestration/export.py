@@ -46,7 +46,14 @@ StepExporter = Callable[[StepSpec, Mapping[str, object]], Mapping[str, object]]
 
 
 def callable_ref(fn: object) -> str:
-    """Return a deterministic string reference for a callable."""
+    """Return a deterministic string reference for a callable.
+
+    Args:
+        fn (object): Callable-like object to identify.
+
+    Returns:
+        str: Deterministic module-qualified callable reference.
+    """
     module = getattr(fn, '__module__', 'unknown')
     module_name = module.rsplit('.', 1)[-1]
     name = getattr(fn, '__qualname__', getattr(fn, '__name__', 'callable'))
@@ -57,7 +64,15 @@ def derive_run_id(
     metadata: Mapping[str, object],
     context: Optional[AdapterContext],
 ) -> Optional[str]:
-    """Derive a deterministic run identifier from metadata/context."""
+    """Derive a deterministic run identifier from metadata/context.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline metadata payload.
+        context (Optional[AdapterContext]): Optional adapter runtime context.
+
+    Returns:
+        Optional[str]: Derived run identifier, or None when unavailable.
+    """
     if context and context.run_id:
         return context.run_id
     if metadata.get('trigger.type') == 'event':
@@ -68,7 +83,15 @@ def derive_run_id(
 
 
 def base_task_payload(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Base task payload shared across adapter exports."""
+    """Build the base task payload shared across adapter exports.
+
+    Args:
+        step (StepSpec): Pipeline step specification.
+        metadata (Mapping[str, object]): Resolved step metadata payload.
+
+    Returns:
+        dict: Base task payload for orchestration adapters.
+    """
     return {
         'task_id': step.name,
         'callable': callable_ref(step.fn),
@@ -95,6 +118,19 @@ def build_export_payload(
     pipeline_policy: Optional[Mapping[str, object]] = None,
 ) -> Mapping[str, object]:
     """Build a deterministic export payload for adapter-specific exports.
+
+    Args:
+        spec (PipelineSpec): Pipeline specification to export.
+        context (Optional[AdapterContext]): Optional adapter runtime context.
+        registry (MetadataRegistry): Metadata registry used for validation and IR.
+        defaults (Optional[Mapping[str, object]]): Default metadata to merge into
+            pipeline and step metadata.
+        strict (bool): Whether validation errors should fail export.
+        profile (Optional[str]): Optional metadata validation profile.
+        policy_engine (Optional[PolicyEngine]): Optional policy engine override.
+        step_exporter (StepExporter): Adapter-specific step export function.
+        pipeline_policy (Optional[Mapping[str, object]]): Optional pipeline-level
+            policy payload to attach to the export.
 
     Returns:
         Mapping[str, object]: Export payload for adapter-specific exports.

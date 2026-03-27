@@ -41,7 +41,15 @@ def _require_source_ts(event: Mapping[str, object]) -> str:
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int."""
+    """Coerce a value into an integer.
+
+    Args:
+        value (object): Value to coerce into an integer.
+        default (int): Default integer returned when coercion fails.
+
+    Returns:
+        int: Coerced integer value.
+    """
     if value is None:
         return default
     if isinstance(value, bool):

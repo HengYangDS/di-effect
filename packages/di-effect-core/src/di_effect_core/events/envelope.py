@@ -37,7 +37,17 @@ __all__ = [
 
 @frozen
 class EventEnvelope:
-    """Standard event envelope for hooks."""
+    """Standard event envelope for hooks.
+
+    Attributes:
+        name (str): Event name.
+        timestamp (float): Event creation timestamp in seconds.
+        schema_version (int): Schema version carried by the envelope.
+        severity (str): Event severity label.
+        payload (Mapping[str, object]): Event payload values.
+        context (Mapping[str, object]): Bound context attached to the event.
+        tags (Tuple[str, ...]): Normalized event tags.
+    """
 
     name: str
     timestamp: float
@@ -51,7 +61,7 @@ class EventEnvelope:
         """Serialize the envelope into a dictionary payload.
 
         Returns:
-            Mapping with envelope metadata and payload/context.
+            dict: Mapping with envelope metadata and payload/context.
         """
         return {
             'name': self.name,
@@ -77,16 +87,16 @@ def build_event(
     """Build a normalized event envelope.
 
     Args:
-        name: Event name.
-        severity: Severity label.
-        payload: Optional payload mapping.
-        context: Optional context mapping to merge with bound context.
-        tags: Optional sequence of tags.
-        timestamp: Optional explicit timestamp (seconds).
-        schema_version: Optional schema version override.
+        name (str): Event name.
+        severity (str): Severity label.
+        payload (Optional[Mapping[str, object]]): Optional payload mapping.
+        context (Optional[Mapping[str, object]]): Optional context mapping to merge with bound context.
+        tags (Optional[Sequence[str]]): Optional sequence of tags.
+        timestamp (Optional[float]): Optional explicit timestamp in seconds.
+        schema_version (Optional[int]): Optional schema version override.
 
     Returns:
-        EventEnvelope with normalized payload and context.
+        EventEnvelope: Event envelope with normalized payload and context.
     """
     merged_context = event_context_map(context)
     return EventEnvelope(

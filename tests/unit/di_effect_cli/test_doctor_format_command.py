@@ -6,9 +6,9 @@
 
 from typer.testing import CliRunner
 
-from di_effect_cli.doctor import app as doctor_app
-from di_effect_cli.doctor import scaffold
-from di_effect_cli.doctor.commands import format as format_command
+import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.commands.format as format_command
+import di_effect_cli.doctor.scaffold as scaffold
 
 # ============================================================================
 # Tests

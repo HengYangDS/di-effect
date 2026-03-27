@@ -23,6 +23,10 @@ __all__ = ['DependencyError']
 
 
 class DependencyError(Error):
-    """Optional dependency resolution error."""
+    """Optional dependency resolution error.
+
+    Attributes:
+        default_code: Default structured error code for optional dependency failures.
+    """
 
     default_code = 'DI-OPT-001'

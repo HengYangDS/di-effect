@@ -36,7 +36,16 @@ def create_sqlalchemy_engine(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a SQLAlchemy engine."""
+    """Create a SQLAlchemy engine.
+
+    Args:
+        url (str): SQLAlchemy database URL.
+        module (Optional[object]): Optional SQLAlchemy module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `create_engine`.
+
+    Returns:
+        Any: SQLAlchemy engine instance.
+    """
     url = normalize_non_empty_str(url, field='url')
     driver = module or _SQLALCHEMY.require('sqlalchemy')
     create_engine = getattr(driver, 'create_engine', None)
@@ -50,7 +59,19 @@ def create_sqlalchemy_session_factory(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a SQLAlchemy session factory."""
+    """Create a SQLAlchemy session factory.
+
+    Args:
+        engine (Any): SQLAlchemy engine bound to the session factory.
+        module (Optional[object]): Optional SQLAlchemy module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `sessionmaker`.
+
+    Returns:
+        Any: SQLAlchemy session factory.
+
+    Raises:
+        AttributeError: If the SQLAlchemy ORM module is unavailable.
+    """
     driver = module or _SQLALCHEMY.require('sqlalchemy')
     orm = getattr(driver, 'orm', None)
     if orm is None:

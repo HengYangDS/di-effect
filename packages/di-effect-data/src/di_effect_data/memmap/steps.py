@@ -51,22 +51,22 @@ def memmap_source_step(  # noqa: PLR0913
     """Build a memmap source step specification.
 
     Args:
-        name: Step name.
-        path: Memmap path.
-        dtype: Data type.
-        shape: Memmap shape.
-        outputs: Optional output names.
-        mode: Memmap mode.
-        order: Memory order.
-        offset: Byte offset.
-        layout: Optional layout identifier.
-        manifest: Optional manifest filename.
-        shard_rows: Optional shard rows count.
-        files: Optional list of filenames.
-        metadata: Optional extra metadata.
+        name (str): Step name.
+        path (str): Memmap path.
+        dtype (str): Data type.
+        shape (Sequence[int]): Memmap shape.
+        outputs (Optional[Sequence[str]]): Optional output names.
+        mode (str): Memmap mode.
+        order (str): Memory order.
+        offset (int): Byte offset.
+        layout (Optional[str]): Optional layout identifier.
+        manifest (Optional[str]): Optional manifest filename.
+        shard_rows (Optional[int]): Optional shard rows count.
+        files (Optional[Sequence[str]]): Optional list of filenames.
+        metadata (Optional[Mapping[str, object]]): Optional extra metadata.
 
     Returns:
-        Step specification.
+        StepSpec: Step specification.
     """
     source = {
         'source.type': 'memmap',
@@ -113,22 +113,22 @@ def memmap_sink_step(  # noqa: PLR0913
     """Build a memmap sink step specification.
 
     Args:
-        name: Step name.
-        path: Memmap path.
-        dtype: Data type.
-        shape: Memmap shape.
-        inputs: Optional input names.
-        mode: Memmap mode.
-        order: Memory order.
-        offset: Byte offset.
-        layout: Optional layout identifier.
-        manifest: Optional manifest filename.
-        shard_rows: Optional shard rows count.
-        files: Optional list of filenames.
-        metadata: Optional extra metadata.
+        name (str): Step name.
+        path (str): Memmap path.
+        dtype (str): Data type.
+        shape (Sequence[int]): Memmap shape.
+        inputs (Optional[Sequence[str]]): Optional input names.
+        mode (str): Memmap mode.
+        order (str): Memory order.
+        offset (int): Byte offset.
+        layout (Optional[str]): Optional layout identifier.
+        manifest (Optional[str]): Optional manifest filename.
+        shard_rows (Optional[int]): Optional shard rows count.
+        files (Optional[Sequence[str]]): Optional list of filenames.
+        metadata (Optional[Mapping[str, object]]): Optional extra metadata.
 
     Returns:
-        Step specification.
+        StepSpec: Step specification.
     """
     sink = {
         'sink.type': 'memmap',

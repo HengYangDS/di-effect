@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import pytest
+
 import di_effect_tooling.mcp.runtime.pycharm as module
 
 # ============================================================================
@@ -64,3 +66,36 @@ def test_default_pycharm_root_uses_jetbrains_config_home_when_present(monkeypatc
     resolved = module.default_pycharm_root('PyCharm2025.3')
 
     assert resolved == str(target)
+
+
+def test_default_pycharm_root_prefers_latest_installed_version_without_override(
+    monkeypatch,
+    tmp_path,
+):
+    base = tmp_path / 'jetbrains-config'
+    (base / 'PyCharm2025.3').mkdir(parents=True)
+    latest = base / 'PyCharm2026.1'
+    latest.mkdir(parents=True)
+    monkeypatch.delenv(module.PYCHARM_CONFIG_ROOT_ENV, raising=False)
+    monkeypatch.delenv(module.PYCHARM_VERSION_ENV, raising=False)
+    monkeypatch.setenv(module.JETBRAINS_CONFIG_HOME_ENV, str(base))
+    monkeypatch.delenv(module.XDG_CONFIG_HOME_ENV, raising=False)
+
+    resolved = module.default_pycharm_root()
+
+    assert resolved == str(latest)
+
+
+def test_default_pycharm_root_requires_explicit_target_when_no_install_exists(
+    monkeypatch,
+    tmp_path,
+):
+    base = tmp_path / 'jetbrains-config'
+    base.mkdir(parents=True)
+    monkeypatch.delenv(module.PYCHARM_CONFIG_ROOT_ENV, raising=False)
+    monkeypatch.delenv(module.PYCHARM_VERSION_ENV, raising=False)
+    monkeypatch.setenv(module.JETBRAINS_CONFIG_HOME_ENV, str(base))
+    monkeypatch.delenv(module.XDG_CONFIG_HOME_ENV, raising=False)
+
+    with pytest.raises(ValueError, match='No installed PyCharm config directory was found'):
+        module.default_pycharm_root()

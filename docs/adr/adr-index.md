@@ -1,7 +1,7 @@
 # ADR Index (di-effect-core)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-26
 - **Reference map**: This document
 
 ---
@@ -49,6 +49,10 @@ change filenames.
 - ADR-017 Higher-Kinded Types Simulation (Accepted)
 - ADR-022 Operator Overloading and Algebraic Laws Specification (Accepted)
 - ADR-021 Configuration Adapter and Syntax Sugar Specification (Accepted)
+
+### Repository architecture and governance
+
+- ADR-038 Repo Ontology and Projection Control Plane (Accepted)
 
 ### Runtime and lifecycle
 
@@ -142,3 +146,4 @@ change filenames.
 | ADR-035 | Orchestration Adapter Contract                        | Accepted   | Extension | Implementation gates: parity tests + deterministic export ordering + policy registry (`di_effect_data/pkgdata/policy/registry.toml`) lint |
 | ADR-036 | Resource Limits and Safety Boundaries Placement       | Accepted   | Global    | Core vs perf vs observability package boundaries SSOT                                                                                     |
 | ADR-037 | Unified IR Foundation and Audit Envelope              | Accepted   | Extension | Pipeline IR + Substrait logical IR + audit envelope                                                                                       |
+| ADR-038 | Repo Ontology and Projection Control Plane            | Accepted   | Global    | Repo-wide Truth/Rule/Realization/Proof/State ontology and RepoOS control-plane boundary                                                   |

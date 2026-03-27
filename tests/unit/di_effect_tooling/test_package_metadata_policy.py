@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import package_metadata_policy
+import di_effect_tooling.repo.package_metadata_policy as package_metadata_policy
 
 # ============================================================================
 # Tests

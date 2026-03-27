@@ -31,7 +31,14 @@ __all__ = [
 
 
 def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
-    """Load policy registry from TOML."""
+    """Load policy registry from TOML.
+
+    Args:
+        path (Optional[str]): Optional filesystem path overriding the packaged registry.
+
+    Returns:
+        MetadataRegistry: Loaded metadata registry instance.
+    """
     if path:
         with open(path, 'rb') as handle:
             data = tomllib.load(handle)

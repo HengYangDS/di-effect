@@ -128,7 +128,7 @@ Follow the classic translation triad:
 
 ---
 
-## Core Concepts
+## Quick Map Core Concepts
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

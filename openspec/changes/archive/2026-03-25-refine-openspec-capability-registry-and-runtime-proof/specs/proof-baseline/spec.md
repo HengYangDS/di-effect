@@ -1,5 +1,7 @@
 # Delta for Proof Baseline
 
+---
+
 ## REMOVED Requirements
 
 ### Requirement: Live Workflow Guidance Stays Backend-Neutral

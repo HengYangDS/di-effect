@@ -17,11 +17,11 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_cli.doctor.config as config_ops
+import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.scaffold as scaffold
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import config as config_ops
-from di_effect_cli.doctor import io_utils
-from di_effect_cli.doctor import scaffold
-from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_prefix_from_path
@@ -47,8 +47,8 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
     """Register the init command with the doctor CLI.
 
     Args:
-        app: Typer app for doctor commands.
-        typer: Typer module for CLI options.
+        app (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
     """
     script_option = typer.Option(
         None,
@@ -103,9 +103,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
     completions_output_option = typer.Option(
         None,
         '--completions-output',
-        help='Completions output directory (defaults to {0}).'.format(
-            COMPLETIONS_ARTIFACTS_ROOT
-        ),
+        help='Completions output directory (defaults to {0}).'.format(COMPLETIONS_ARTIFACTS_ROOT),
     )
     shells_option = typer.Option(
         None,

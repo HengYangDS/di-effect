@@ -6,7 +6,7 @@
 
 from types import SimpleNamespace
 
-from di_effect_tooling.mcp.runtime import venv as venv_module
+import di_effect_tooling.mcp.runtime.venv as venv_module
 
 # ============================================================================
 # Tests

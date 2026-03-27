@@ -1,5 +1,7 @@
 # Design: Derive OpenSpec Taxonomy Overview
 
+---
+
 ## Context
 
 The repository has already converged on the right live taxonomy truth surface: each

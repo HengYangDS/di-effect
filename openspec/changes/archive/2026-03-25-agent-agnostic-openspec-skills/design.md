@@ -1,5 +1,7 @@
 # Design: Agent-Agnostic OpenSpec Skills
 
+---
+
 ## Context
 
 The repository already uses official OpenSpec CLI semantics correctly for active changes,

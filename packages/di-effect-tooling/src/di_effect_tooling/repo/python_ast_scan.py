@@ -44,14 +44,25 @@ _TYPE_ALIAS_NODE = getattr(ast, 'TypeAlias', None)
 
 
 class ImportTarget(NamedTuple):
-    """Imported module target with location."""
+    """Imported module target with location.
+
+    Attributes:
+        module (str): Imported module path.
+        lineno (int): Source line where the import appears.
+    """
 
     module: str
     lineno: int
 
 
 class SymbolDefinition(NamedTuple):
-    """Top-level symbol definition with location and kind."""
+    """Top-level symbol definition with location and kind.
+
+    Attributes:
+        name (str): Symbol name.
+        lineno (int): Source line where the symbol is defined.
+        kind (str): Symbol definition kind.
+    """
 
     name: str
     lineno: int
@@ -59,7 +70,12 @@ class SymbolDefinition(NamedTuple):
 
 
 class TypeVarDefinition(NamedTuple):
-    """TypeVar variable definition with location."""
+    """TypeVar variable definition with location.
+
+    Attributes:
+        name (str): Variable name bound to a TypeVar call.
+        lineno (int): Source line where the binding appears.
+    """
 
     name: str
     lineno: int
@@ -463,7 +479,14 @@ def _inline_script_payload(
 
 
 def _iter_target_names(target: ast.AST) -> Iterable[str]:
-    """Yield local names from assignment targets."""
+    """Yield local names from assignment targets.
+
+    Args:
+        target (ast.AST): Assignment target node to inspect.
+
+    Yields:
+        str: Local target name discovered in the assignment target.
+    """
     if isinstance(target, ast.Name):
         yield target.id
         return
@@ -474,7 +497,14 @@ def _iter_target_names(target: ast.AST) -> Iterable[str]:
 
 
 def _is_typevar_call(node: ast.AST) -> bool:
-    """Return whether node is a TypeVar(...) call."""
+    """Return whether node is a TypeVar(...) call.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+
+    Returns:
+        bool: ``True`` when the node is a TypeVar call.
+    """
     if not isinstance(node, ast.Call):
         return False
     func = node.func
@@ -486,7 +516,14 @@ def _is_typevar_call(node: ast.AST) -> bool:
 
 
 def _type_alias_name(node: ast.AST) -> Optional[str]:
-    """Return type-alias name when node is a supported alias definition."""
+    """Return type-alias name when node is a supported alias definition.
+
+    Args:
+        node (ast.AST): AST node to inspect.
+
+    Returns:
+        Optional[str]: Type-alias name when the node is a supported alias definition.
+    """
     if _TYPE_ALIAS_NODE is None or not isinstance(node, _TYPE_ALIAS_NODE):
         return None
     name = getattr(node, 'name', None)

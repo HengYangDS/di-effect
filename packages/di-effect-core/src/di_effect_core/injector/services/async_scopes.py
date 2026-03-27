@@ -11,6 +11,7 @@ Boundary: No registry mutation or plan execution logic.
 
 import time
 from typing import Any
+from typing import AsyncIterator
 from typing import Mapping
 
 from di_effect_compat.contextlib import asynccontextmanager
@@ -42,13 +43,20 @@ class AsyncScopes:
         """Initialize async scope helpers.
 
         Args:
-            ctx: Async injector context.
+            ctx (AsyncInjectorContext): Async injector context.
         """
         self._ctx = ctx
 
     @asynccontextmanager
-    async def scope(self, **bindings: Any):
-        """Enter a request scope asynchronously."""
+    async def scope(self, **bindings: Any) -> AsyncIterator[AsyncInjectorContext]:
+        """Enter a request scope asynchronously.
+
+        Args:
+            **bindings (Any): Dependency bindings used to seed the request scope.
+
+        Yields:
+            AsyncInjectorContext: Injector context bound to the active request scope.
+        """
         async with _scope_context_async(
             self._ctx,
             scope_name='request',
@@ -58,8 +66,15 @@ class AsyncScopes:
             yield injector
 
     @asynccontextmanager
-    async def session_scope(self, **bindings: Any):
-        """Enter a session scope asynchronously."""
+    async def session_scope(self, **bindings: Any) -> AsyncIterator[AsyncInjectorContext]:
+        """Enter a session scope asynchronously.
+
+        Args:
+            **bindings (Any): Dependency bindings used to seed the session scope.
+
+        Yields:
+            AsyncInjectorContext: Injector context bound to the active session scope.
+        """
         async with _scope_context_async(
             self._ctx,
             scope_name='session',
@@ -81,8 +96,18 @@ async def _scope_context_async(
     scope_name: str,
     enter_scope: Any,
     bindings: Mapping[str, Any],
-):
-    """Return scope context async."""
+) -> AsyncIterator[AsyncInjectorContext]:
+    """Return scope context async.
+
+    Args:
+        injector (AsyncInjectorContext): Injector context associated with the scope.
+        scope_name (str): Scope name emitted in hook events.
+        enter_scope (Any): Scope entry callable used to bind the scope.
+        bindings (Mapping[str, Any]): Dependency bindings used to seed the scope.
+
+    Yields:
+        AsyncInjectorContext: Injector context bound to the active scope.
+    """
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
         context = build_hook_context(

@@ -38,12 +38,12 @@ def build_schema_checkpoint(
     """Build a schema checkpoint from data columns.
 
     Args:
-        data: Data object with columns/schema.
-        name: Schema name.
-        version: Schema version.
+        data (Any): Data object with columns/schema.
+        name (str): Schema name.
+        version (str): Schema version.
 
     Returns:
-        Schema checkpoint mapping.
+        Mapping[str, object]: Schema checkpoint mapping.
     """
     columns = _columns(data)
     return {
@@ -63,12 +63,12 @@ def validate_schema_checkpoint(
     """Validate data against a schema checkpoint.
 
     Args:
-        data: Data object with columns/schema.
-        checkpoint: Schema checkpoint mapping.
-        allow_extra: Whether to allow extra columns.
+        data (Any): Data object with columns/schema.
+        checkpoint (Mapping[str, object]): Schema checkpoint mapping.
+        allow_extra (bool): Whether to allow extra columns.
 
     Returns:
-        True when data matches the checkpoint.
+        bool: `True` when data matches the checkpoint.
 
     Raises:
         TypeError: If checkpoint schema is invalid.
@@ -100,7 +100,17 @@ def validate_schema_checkpoint(
 
 
 def _columns(data: Any) -> Tuple[str, ...]:
-    """Return columns."""
+    """Return columns.
+
+    Args:
+        data (Any): Data object exposing mapping, `columns`, or `schema.names`.
+
+    Returns:
+        Tuple[str, ...]: Normalized column names.
+
+    Raises:
+        TypeError: If `data` does not expose supported column metadata.
+    """
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)
     columns = getattr(data, 'columns', None)
@@ -114,6 +124,13 @@ def _columns(data: Any) -> Tuple[str, ...]:
 
 
 def _hash_columns(columns: Sequence[str]) -> str:
-    """Return hash columns."""
+    """Return a stable hash for columns.
+
+    Args:
+        columns (Sequence[str]): Ordered column names to hash.
+
+    Returns:
+        str: SHA-256 hash for the provided columns.
+    """
     payload = ','.join(columns).encode('utf-8')
     return hashlib.sha256(payload).hexdigest()

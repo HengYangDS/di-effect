@@ -1,0 +1,139 @@
+# ============================================================================
+# MCP Component Catalog SSOT
+# ============================================================================
+#
+# Purpose:
+# - Keep concrete component/resource/server ownership out of assembly.toml.
+# - Model concrete export ids, source servers, and exported names in one place.
+#
+# Scope:
+# - Assembly composes providers/profiles/gates from catalog component ids.
+# - Target rules adapt rendered payloads after assembly resolution.
+
+schema_version = 1
+
+[components.shared_core]
+resource = "mcp.shared.json"
+description = "Core shared MCP servers."
+
+[components.shared_core.exports.filesystem]
+source_server = "filesystem"
+export_name = "filesystem"
+
+[components.shared_core.exports.fetch]
+source_server = "fetch"
+export_name = "fetch"
+
+[components.shared_core.exports.github]
+source_server = "github"
+export_name = "github"
+
+[components.shared_core.exports.puppeteer]
+source_server = "puppeteer"
+export_name = "puppeteer"
+
+[components.shared_core.exports.docker]
+source_server = "docker"
+export_name = "docker"
+
+[components.shared_core.exports.sequential-thinking]
+source_server = "sequential-thinking"
+export_name = "sequential-thinking"
+
+[components.shared_core.exports.everything]
+source_server = "everything"
+export_name = "everything"
+
+[components.shared_core.exports.echarts]
+source_server = "echarts"
+export_name = "echarts"
+
+[components.shared_core.exports.desktop-commander]
+source_server = "desktop-commander"
+export_name = "desktop-commander"
+
+[components.memory_base]
+resource = "mcp.memory-base.shared.json"
+description = "Fallback memory endpoints shared by baseline profiles."
+
+[components.memory_base.exports.memory-base-graph]
+source_server = "memory"
+export_name = "memory"
+
+[components.memory_base.exports.memory-lite]
+source_server = "memory-lite"
+export_name = "memory-lite"
+
+[components.docs_shared]
+resource = "mcp.docs.shared.json"
+description = "Version-aware docs + local docs endpoint."
+
+[components.docs_shared.exports.context7]
+source_server = "context7"
+export_name = "context7"
+
+[components.docs_shared.exports.docs-mcp-server]
+source_server = "docs-mcp-server"
+export_name = "docs-mcp-server"
+
+[components.memory_semantic]
+resource = "mcp.memory.shared.json"
+required_env = ["DATABASE_URL", "REDIS_URL"]
+description = "Semantic memory overlay overriding baseline `memory`."
+
+[components.memory_semantic.exports.memory-semantic-graph]
+source_server = "memory"
+export_name = "memory"
+replaces = ["memory-base-graph"]
+
+[components.memory_semantic.exports.memory-local]
+source_server = "memory-local"
+export_name = "memory-local"
+
+[components.skills_shared]
+resource = "mcp.skills.shared.json"
+description = "Local skills loading + curated registry discovery."
+
+[components.skills_shared.exports.local-skills]
+source_server = "local-skills"
+export_name = "local-skills"
+
+[components.skills_shared.exports.skills-search]
+source_server = "skills-search"
+export_name = "skills-search"
+
+[components.data_platform_shared]
+resource = "mcp.data-platform.shared.json"
+description = "Data-platform validation connectors."
+
+[components.data_platform_shared.exports.mysql]
+source_server = "mysql"
+export_name = "mysql"
+
+[components.data_platform_shared.exports.mssql-reader]
+source_server = "mssql-reader"
+export_name = "mssql-reader"
+
+[components.data_platform_shared.exports.duckdb]
+source_server = "duckdb"
+export_name = "duckdb"
+
+[components.gitlab_shared]
+resource = "mcp.gitlab.shared.json"
+description = "GitLab-first overlay (optionally with official GitHub MCP server)."
+
+[components.gitlab_shared.exports.gitlab]
+source_server = "gitlab"
+export_name = "gitlab"
+
+[components.gitlab_shared.exports.github-official]
+source_server = "github-official"
+export_name = "github-official"
+
+[components.youtrack_shared]
+resource = "mcp.youtrack.shared.json"
+description = "YouTrack issue lifecycle integration."
+
+[components.youtrack_shared.exports.youtrack]
+source_server = "youtrack"
+export_name = "youtrack"

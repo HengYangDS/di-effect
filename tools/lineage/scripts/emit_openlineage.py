@@ -41,6 +41,7 @@ def _resolve_openlineage_endpoint() -> str:
             return endpoint
     raise RuntimeError('DI_EFFECT_OPENLINEAGE_URL is required')
 
+
 # ============================================================================
 # Main
 # ============================================================================

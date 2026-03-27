@@ -28,7 +28,14 @@ __all__ = ['PolicyContext']
 
 @frozen
 class PolicyContext:
-    """Inputs for policy evaluation."""
+    """Inputs for policy evaluation.
+
+    Attributes:
+        data (Mapping[str, object]): Primary data inspected by policy rules.
+        scope (Optional[str]): Optional scope name used for rule filtering.
+        strict (bool): Whether policy evaluation should treat warnings as hard failures.
+        meta (Mapping[str, object]): Supplemental metadata for policy evaluation.
+    """
 
     data: Mapping[str, object]
     scope: Optional[str] = None
@@ -39,10 +46,10 @@ class PolicyContext:
         """Return a value from the context data mapping.
 
         Args:
-            key: Lookup key.
-            default: Default value when missing.
+            key (str): Lookup key.
+            default (Optional[object]): Default value when missing.
 
         Returns:
-            Context value or default.
+            Optional[object]: Context value or default.
         """
         return self.data.get(key, default)

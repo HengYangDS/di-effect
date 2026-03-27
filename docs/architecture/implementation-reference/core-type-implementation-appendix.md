@@ -10,7 +10,7 @@
 
 - **Document Series**: 03 Implementation Guide (Appendix)
 
-- **Parent**: [Core Type Implementation](01_core-type-implementation.md)
+- **Parent**: [Core Type Implementation](core-type-implementation.md)
 
 ## result/base.py
 
@@ -29,7 +29,7 @@ from typing import Optional
 from typing import Set
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.types import E
@@ -106,7 +106,7 @@ from typing import Generic
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError

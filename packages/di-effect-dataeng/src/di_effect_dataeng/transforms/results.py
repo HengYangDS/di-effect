@@ -32,7 +32,13 @@ __all__ = [
 
 @frozen
 class TransformResult:
-    """Result of running a single transform step."""
+    """Result of running a single transform step.
+
+    Attributes:
+        name (str): Transform step name.
+        data (Any): Output produced by the transform step.
+        metadata (Mapping[str, Any]): Metadata emitted by the transform step.
+    """
 
     name: str
     data: Any
@@ -41,7 +47,12 @@ class TransformResult:
 
 @frozen
 class TransformReport:
-    """Aggregated transform results."""
+    """Aggregated transform results.
+
+    Attributes:
+        output (Any): Final transform output after all steps complete.
+        steps (Tuple[TransformResult, ...]): Per-step transform results in execution order.
+    """
 
     output: Any
     steps: Tuple[TransformResult, ...] = field(factory=tuple)

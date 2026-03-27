@@ -11,8 +11,9 @@ Boundary: No scope lifecycle management.
 
 from typing import Any
 from typing import Optional
+from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.keys.core import DepKey
@@ -40,10 +41,10 @@ class ScopeContext:
         """Return a scoped instance or fall back to the parent.
 
         Args:
-            dep_key: Dependency key to look up.
+            dep_key (DepKey): Dependency key to look up.
 
         Returns:
-            Scoped instance or None when not found.
+            Optional[Any]: Scoped instance or `None` when not found.
         """
         result = self._get_raw(dep_key)
         return None if result is SCOPE_MISSING else result
@@ -52,17 +53,27 @@ class ScopeContext:
         """Return a new ScopeContext with the instance set.
 
         Args:
-            dep_key: Dependency key to bind.
-            instance: Instance to store.
+            dep_key (DepKey): Dependency key to bind.
+            instance (Any): Instance to store.
 
         Returns:
-            New ScopeContext with updated instances.
+            ScopeContext: New scope context with updated instances.
         """
         key = ensure_dep_key(dep_key)
-        return attrs.evolve(self, _instances=self._instances.set(key, instance))
+        return cast(
+            'ScopeContext',
+            attrs.evolve(self, _instances=self._instances.set(key, instance)),
+        )
 
     def _get_raw(self, dep_key: DepKey) -> Any:
-        """Return a scoped instance or SCOPE_MISSING (internal)."""
+        """Return a scoped instance or SCOPE_MISSING (internal).
+
+        Args:
+            dep_key (DepKey): Dependency key to look up.
+
+        Returns:
+            Any: Stored scoped instance or the ``SCOPE_MISSING`` sentinel.
+        """
         key = ensure_dep_key(dep_key)
         value = self._instances.get(key, SCOPE_MISSING)
         if value is not SCOPE_MISSING:

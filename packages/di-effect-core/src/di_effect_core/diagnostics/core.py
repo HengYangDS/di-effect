@@ -15,7 +15,7 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports
@@ -32,7 +32,13 @@ __all__ = [
 
 @attrs.frozen
 class DiagnosticsReport(MappingABC):
-    """Structured diagnostics payload."""
+    """Structured diagnostics payload.
+
+    Attributes:
+        code (Optional[str]): Optional diagnostic code.
+        message (Optional[str]): Optional diagnostic message.
+        payload (Mapping[str, Any]): Additional diagnostic payload fields.
+    """
 
     code: Optional[str] = None
     message: Optional[str] = None
@@ -49,12 +55,12 @@ class DiagnosticsReport(MappingABC):
         """Coerce an arbitrary payload into a DiagnosticsReport.
 
         Args:
-            payload: DiagnosticsReport, mapping, or raw value.
-            code: Optional diagnostic code override.
-            message: Optional diagnostic message override.
+            payload (Any): DiagnosticsReport, mapping, or raw value.
+            code (Optional[str]): Optional diagnostic code override.
+            message (Optional[str]): Optional diagnostic message override.
 
         Returns:
-            DiagnosticsReport instance.
+            DiagnosticsReport: Diagnostics report instance.
         """
         if isinstance(payload, DiagnosticsReport):
             return payload
@@ -71,7 +77,7 @@ class DiagnosticsReport(MappingABC):
         """Return the payload as a dictionary with code/message.
 
         Returns:
-            Mapping that includes payload plus code/message fields.
+            dict: Mapping that includes payload plus code/message fields.
         """
         data = dict(self.payload)
         if self.code is not None and 'code' not in data:
@@ -81,7 +87,17 @@ class DiagnosticsReport(MappingABC):
         return data
 
     def __getitem__(self, key: str) -> Any:
-        """Return a payload field by key."""
+        """Return a payload field by key.
+
+        Args:
+            key (str): Payload key to resolve.
+
+        Returns:
+            Any: Payload value for the requested key.
+
+        Raises:
+            KeyError: If the key is not exposed by the diagnostics report.
+        """
         if key in self.payload:
             return self.payload[key]
         if key == 'code' and self.code is not None:
@@ -91,7 +107,11 @@ class DiagnosticsReport(MappingABC):
         raise KeyError(key)
 
     def __iter__(self) -> Iterator[str]:
-        """Iterate over payload keys including code/message."""
+        """Iterate over payload keys including code/message.
+
+        Yields:
+            str: Exposed payload key.
+        """
         seen = set()
         for key in self.payload:
             seen.add(key)
@@ -102,7 +122,11 @@ class DiagnosticsReport(MappingABC):
             yield 'message'
 
     def __len__(self) -> int:
-        """Return the number of exposed fields."""
+        """Return the number of exposed fields.
+
+        Returns:
+            int: Number of exposed fields.
+        """
         count = len(self.payload)
         if self.code is not None and 'code' not in self.payload:
             count += 1

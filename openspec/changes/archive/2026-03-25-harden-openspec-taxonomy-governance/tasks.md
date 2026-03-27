@@ -1,5 +1,7 @@
 # Tasks: Harden OpenSpec Taxonomy Governance
 
+---
+
 ## Status
 
 - State: archived

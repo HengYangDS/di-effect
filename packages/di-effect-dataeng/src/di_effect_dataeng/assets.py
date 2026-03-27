@@ -32,7 +32,15 @@ __all__ = [
 
 @frozen
 class DataAsset:
-    """Immutable data asset wrapper with metadata."""
+    """Immutable data asset wrapper with metadata.
+
+    Attributes:
+        name (str): Canonical asset name.
+        data (Any): Wrapped asset payload.
+        metadata (Mapping[str, Any]): Metadata attached to the asset.
+        owner (Optional[str]): Optional asset owner identifier.
+        description (Optional[str]): Optional human-readable description.
+    """
 
     name: str
     data: Any
@@ -41,7 +49,11 @@ class DataAsset:
     description: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
-        """Normalize fields and validate metadata after initialization."""
+        """Normalize fields and validate metadata after initialization.
+
+        Raises:
+            TypeError: If metadata is not a mapping.
+        """
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if self.owner is not None:
@@ -55,7 +67,14 @@ class DataAsset:
         object.__setattr__(self, 'metadata', dict(self.metadata))
 
     def with_metadata(self, **updates: Any) -> 'DataAsset':
-        """Return a new asset with updated metadata."""
+        """Return a new asset with updated metadata.
+
+        Args:
+            **updates (Any): Metadata entries to merge into the asset.
+
+        Returns:
+            DataAsset: New asset with merged metadata.
+        """
         merged = dict(self.metadata)
         merged.update(updates)
         return DataAsset(

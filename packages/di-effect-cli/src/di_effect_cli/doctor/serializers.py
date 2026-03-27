@@ -36,10 +36,10 @@ def safe_json(value: object) -> object:
     """Normalize values into JSON-safe primitives.
 
     Args:
-        value: Value to normalize for JSON serialization.
+        value (object): Value to normalize for JSON serialization.
 
     Returns:
-        A JSON-safe value composed of primitives, lists, and dicts.
+        object: JSON-safe value composed of primitives, lists, and dicts.
     """
     if value is None:
         return None
@@ -96,10 +96,10 @@ def format_value(value: object) -> str:
     """Format a value for CLI display.
 
     Args:
-        value: Value to format for display.
+        value (object): Value to format for display.
 
     Returns:
-        A JSON string when possible, falling back to repr.
+        str: JSON string when possible, falling back to repr.
     """
     if value is None:
         return 'null'
@@ -113,7 +113,7 @@ def emit_json(payload: Any) -> None:
     """Emit JSON to stdout.
 
     Args:
-        payload: Payload to serialize to JSON.
+        payload (Any): Payload to serialize to JSON.
     """
     sys.stdout.write(json_line(payload))
     sys.stdout.flush()

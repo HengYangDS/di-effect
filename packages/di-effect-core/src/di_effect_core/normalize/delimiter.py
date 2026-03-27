@@ -26,11 +26,11 @@ def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
     """Normalize a delimiter string value.
 
     Args:
-        value: Value to validate as a delimiter.
-        field: Field name used in error messages.
+        value (object): Value to validate as a delimiter.
+        field (str): Field name used in error messages.
 
     Returns:
-        Normalized delimiter string.
+        str: Normalized delimiter string.
 
     Raises:
         TypeError: If the value is not a string.

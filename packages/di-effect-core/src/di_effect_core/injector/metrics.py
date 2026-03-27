@@ -12,7 +12,7 @@ Boundary: No resolution logic; only metric aggregation.
 from typing import List
 from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.injector.config import ResolutionMetrics
 
 # ============================================================================
@@ -34,22 +34,22 @@ class AggregatedMetrics:
     """Aggregated resolution metrics across multiple operations.
 
     Attributes:
-        total_operations: Total number of resolution operations.
-        total_resolution_time_ms: Sum of all resolution times.
-        total_cache_hits: Sum of all cache hits.
-        total_cache_misses: Sum of all cache misses.
-        total_dependencies_resolved: Sum of all dependencies resolved.
-        total_compilation_time_ms: Sum of all compilation times.
-        max_stack_depth: Maximum stack depth observed across all operations.
-        max_graph_size: Maximum graph size observed across all operations.
-        max_cache_pressure: Maximum cache pressure observed across all operations.
-        max_singleton_count: Maximum singleton cache size observed.
-        max_singletons_limit: Maximum configured singleton limit observed (None when disabled).
-        avg_resolution_time_ms: Average resolution time per operation.
-        avg_cache_hit_rate: Average cache hit rate across all operations.
-        p50_resolution_time_ms: 50th percentile (median) resolution time.
-        p95_resolution_time_ms: 95th percentile resolution time.
-        p99_resolution_time_ms: 99th percentile resolution time.
+        total_operations (int): Total number of resolution operations.
+        total_resolution_time_ms (float): Sum of all resolution times.
+        total_cache_hits (int): Sum of all cache hits.
+        total_cache_misses (int): Sum of all cache misses.
+        total_dependencies_resolved (int): Sum of all dependencies resolved.
+        total_compilation_time_ms (float): Sum of all compilation times.
+        max_stack_depth (int): Maximum stack depth observed across all operations.
+        max_graph_size (int): Maximum graph size observed across all operations.
+        max_cache_pressure (float): Maximum cache pressure observed across all operations.
+        max_singleton_count (int): Maximum singleton cache size observed.
+        max_singletons_limit (Optional[int]): Maximum configured singleton limit observed.
+        avg_resolution_time_ms (float): Average resolution time per operation.
+        avg_cache_hit_rate (float): Average cache hit rate across all operations.
+        p50_resolution_time_ms (float): 50th percentile (median) resolution time.
+        p95_resolution_time_ms (float): 95th percentile resolution time.
+        p99_resolution_time_ms (float): 99th percentile resolution time.
     """
 
     total_operations: int
@@ -73,7 +73,7 @@ class AggregatedMetrics:
         """Serialize aggregated metrics to dictionary.
 
         Returns:
-            Dictionary with all aggregated metric values.
+            dict: Dictionary with all aggregated metric values.
         """
         return {
             'total_operations': self.total_operations,
@@ -119,7 +119,7 @@ class MetricsAggregator:
         """Record metrics from a resolution operation.
 
         Args:
-            metrics: ResolutionMetrics from resolve_with_metrics().
+            metrics (ResolutionMetrics): ResolutionMetrics from resolve_with_metrics().
 
         Examples:
             >>> aggregator = MetricsAggregator()
@@ -144,7 +144,7 @@ class MetricsAggregator:
         """Get number of recorded metrics.
 
         Returns:
-            Number of metrics recorded.
+            int: Number of metrics recorded.
 
         Examples:
             >>> aggregator = MetricsAggregator()
@@ -159,7 +159,7 @@ class MetricsAggregator:
         """Compute aggregated metrics summary.
 
         Returns:
-            AggregatedMetrics with totals, averages, and percentiles.
+            AggregatedMetrics: Metrics summary with totals, averages, and percentiles.
 
         Raises:
             ValueError: If no metrics have been recorded.
@@ -232,11 +232,11 @@ def _percentile(sorted_values: List[float], percentile: int) -> float:
     """Calculate percentile from sorted values.
 
     Args:
-        sorted_values: Sorted list of numeric values.
-        percentile: Percentile to calculate (0-100).
+        sorted_values (List[float]): Sorted list of numeric values.
+        percentile (int): Percentile to calculate (0-100).
 
     Returns:
-        Value at the specified percentile.
+        float: Value at the specified percentile.
 
     Examples:
         >>> _percentile([1.0, 2.0, 3.0, 4.0, 5.0], 50)

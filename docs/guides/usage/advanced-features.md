@@ -138,7 +138,7 @@ injector = Injector()
 @injector.register
 class ConfigLoader:
     def load(self) -> dict:
-        return {"db_url": "postgresql://host"}
+        return {"db_url": "postgresql://localhost"}
 
 
 # Constructor injection (auto-resolve __init__ parameters)

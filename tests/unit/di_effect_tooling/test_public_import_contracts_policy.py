@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import public_import_contracts_policy
+import di_effect_tooling.repo.public_import_contracts_policy as public_import_contracts_policy
 
 # ============================================================================
 # Tests

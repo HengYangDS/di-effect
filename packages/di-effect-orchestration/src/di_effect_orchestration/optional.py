@@ -40,20 +40,48 @@ __all__ = [
 
 
 def airflow_available(override: Optional[bool] = None) -> bool:
-    """Return whether apache-airflow is available."""
+    """Return whether apache-airflow is available.
+
+    Args:
+        override (Optional[bool]): Optional availability override.
+
+    Returns:
+        bool: Whether apache-airflow is available.
+    """
     return optional_available(_AIRFLOW, override)
 
 
 def dagster_available(override: Optional[bool] = None) -> bool:
-    """Return whether dagster is available."""
+    """Return whether dagster is available.
+
+    Args:
+        override (Optional[bool]): Optional availability override.
+
+    Returns:
+        bool: Whether dagster is available.
+    """
     return optional_available(_DAGSTER, override)
 
 
 def prefect_available(override: Optional[bool] = None) -> bool:
-    """Return whether prefect is available."""
+    """Return whether prefect is available.
+
+    Args:
+        override (Optional[bool]): Optional availability override.
+
+    Returns:
+        bool: Whether prefect is available.
+    """
     return optional_available(_PREFECT, override)
 
 
 def dolphinscheduler_available(override: Optional[bool] = None) -> bool:
-    """Return whether apache-dolphinscheduler is available."""
+    """Return whether apache-dolphinscheduler is available.
+
+    Args:
+        override (Optional[bool]): Optional availability override.
+
+    Returns:
+        bool: Whether apache-dolphinscheduler is available.
+    """
     return optional_available(_DOLPHINSCHEDULER, override)

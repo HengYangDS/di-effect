@@ -16,10 +16,10 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_cli.doctor.config as config_ops
+import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import config as config_ops
-from di_effect_cli.doctor import io_utils
-from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.exceptions.config import ConfigError
@@ -46,8 +46,8 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
     """Register the config command with the doctor CLI.
 
     Args:
-        doctor: Typer app for doctor commands.
-        typer: Typer module for CLI options.
+        doctor (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
     """
     script_option = typer.Option(
         None,

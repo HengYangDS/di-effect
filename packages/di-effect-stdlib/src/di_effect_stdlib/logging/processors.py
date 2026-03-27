@@ -26,10 +26,7 @@ from di_effect_stdlib.logging._shared import _get_thread_info
 # Dependency Guard
 # ============================================================================
 
-try:
-    from structlog.typing import Processor
-except ImportError:
-    Processor = Callable[..., Any]
+Processor = Callable[..., Any]
 
 # ============================================================================
 # Exports
@@ -51,12 +48,12 @@ def add_system_metadata(_logger: Any, _method_name: str, event_dict: dict) -> di
     """Add system metadata to every log entry.
 
     Args:
-        _logger: Structlog logger instance (unused).
-        _method_name: Structlog method name (unused).
-        event_dict: Event dictionary to enrich.
+        _logger (Any): Structlog logger instance (unused).
+        _method_name (str): Structlog method name (unused).
+        event_dict (dict): Event dictionary to enrich.
 
     Returns:
-        Updated event dictionary with system metadata.
+        dict: Updated event dictionary with system metadata.
 
     Notes:
         Adds node/pid/tid/thread and optional correlation_id.
@@ -79,12 +76,12 @@ def add_timestamp(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add an ISO 8601 UTC timestamp to the event dictionary.
 
     Args:
-        _logger: Structlog logger instance (unused).
-        _method_name: Structlog method name (unused).
-        event_dict: Event dictionary to enrich.
+        _logger (Any): Structlog logger instance (unused).
+        _method_name (str): Structlog method name (unused).
+        event_dict (dict): Event dictionary to enrich.
 
     Returns:
-        Updated event dictionary with a timestamp.
+        dict: Updated event dictionary with a timestamp.
     """
     event_dict['timestamp'] = datetime.now(timezone.utc).isoformat()
     return event_dict
@@ -94,12 +91,12 @@ def add_logger_name(_logger: Any, _method_name: str, event_dict: dict) -> dict:
     """Add logger name to the event dictionary.
 
     Args:
-        _logger: Structlog logger instance (unused).
-        _method_name: Structlog method name (unused).
-        event_dict: Event dictionary to enrich.
+        _logger (Any): Structlog logger instance (unused).
+        _method_name (str): Structlog method name (unused).
+        event_dict (dict): Event dictionary to enrich.
 
     Returns:
-        Updated event dictionary with logger name when available.
+        dict: Updated event dictionary with logger name when available.
 
     Notes:
         Structlog doesn't include logger name by default.
@@ -114,12 +111,12 @@ def safe_encode_event_dict(_logger: Any, _method_name: str, event_dict: dict) ->
     """Safely encode event values for JSON output.
 
     Args:
-        _logger: Structlog logger instance (unused).
-        _method_name: Structlog method name (unused).
-        event_dict: Event dictionary to encode.
+        _logger (Any): Structlog logger instance (unused).
+        _method_name (str): Structlog method name (unused).
+        event_dict (dict): Event dictionary to encode.
 
     Returns:
-        Encoded event dictionary.
+        dict: Encoded event dictionary.
     """
     encoded = {}
     for key, value in event_dict.items():
@@ -140,6 +137,15 @@ def _build_default_processors(
 ) -> List[Processor]:
     """Build default processor chain.
 
+    Args:
+        structlog_mod (Any): Input structlog mod.
+        json_output (bool): Input json output.
+        pretty (bool): Input pretty.
+        safe_encode_values (bool): Input safe encode values.
+
+    Returns:
+        List[Processor]: Ordered list of structlog processors.
+
     Processor order matters:
     1. merge_contextvars: Merge contextvars into event_dict
     2. add_log_level: Add 'level' field
@@ -149,9 +155,6 @@ def _build_default_processors(
     6. StackInfoRenderer: Format stack traces
     7. format_exc_info: Format exception info
     8. Renderer: JSON or Console
-
-    Returns:
-        Ordered list of structlog processors.
     """
     processors: List[Processor] = [
         structlog_mod.contextvars.merge_contextvars,

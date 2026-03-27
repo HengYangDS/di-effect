@@ -46,10 +46,10 @@ def normalize_header_name(name: str) -> str:
     """Normalize a header name for comparisons.
 
     Args:
-        name: Header name to normalize.
+        name (str): Header name to normalize.
 
     Returns:
-        Lowercased, non-empty header name.
+        str: Lowercased, non-empty header name.
     """
     return normalize_non_empty_str(name, field='header', lower=True)
 
@@ -58,11 +58,11 @@ def coerce_header_value(value: Any, field: str) -> Optional[str]:
     """Coerce a header value to a normalized string.
 
     Args:
-        value: Header value to coerce.
-        field: Field name used in error messages.
+        value (Any): Header value to coerce.
+        field (str): Field name used in error messages.
 
     Returns:
-        Normalized string value or None when empty.
+        Optional[str]: Normalized string value or None when empty.
 
     Raises:
         TypeError: If the value is not str/bytes.
@@ -80,10 +80,10 @@ def iter_headers(headers: Optional[Mapping[object, Any]]) -> Iterable[Tuple[obje
     """Return an iterable of header items.
 
     Args:
-        headers: Mapping of header keys to values.
+        headers (Optional[Mapping[object, Any]]): Mapping of header keys to values.
 
     Returns:
-        Iterable of header (key, value) pairs.
+        Iterable[Tuple[object, Any]]: Iterable of header (key, value) pairs.
     """
     if not headers:
         return []
@@ -94,11 +94,11 @@ def find_header_value(headers: Optional[Mapping[object, Any]], name: str) -> Opt
     """Find a header value by name (case-insensitive).
 
     Args:
-        headers: Mapping of header keys to values.
-        name: Header name to search for.
+        headers (Optional[Mapping[object, Any]]): Mapping of header keys to values.
+        name (str): Header name to search for.
 
     Returns:
-        Matching header value or None if missing.
+        Optional[Any]: Matching header value or None if missing.
     """
     normalized = normalize_header_name(name)
     for key, value in iter_headers(headers):
@@ -112,10 +112,10 @@ def header_mapping_from(headers: Any) -> Optional[Mapping[object, Any]]:
     """Normalize input to a mapping of header keys to values.
 
     Args:
-        headers: Header mapping or iterable of pairs.
+        headers (Any): Header mapping or iterable of pairs.
 
     Returns:
-        Mapping of headers or None when input is invalid.
+        Optional[Mapping[object, Any]]: Mapping of headers or None when input is invalid.
     """
     if not headers:
         return None

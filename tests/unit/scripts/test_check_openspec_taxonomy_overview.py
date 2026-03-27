@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_OVERVIEW_BEGIN
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_OVERVIEW_END
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_README_PATH
@@ -23,6 +25,26 @@ def _write(path: Path, text: str) -> None:
 
 
 def _write_live_capability(tmp_path: Path, capability: str) -> None:
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'families.toml',
+        '[meta]\nversion = 1\n\n'
+        '[families.spec-governance]\n'
+        'description = "Capabilities that govern OpenSpec lifecycle authority."\n',
+    )
+    _write(
+        tmp_path / 'openspec' / 'specs' / capability / 'capability.toml',
+        'family = "spec-governance"\n'
+        'owner_object = "openspec-change-folders"\n'
+        'primary_invariant = "change state transition and active-to-archive semantics"\n'
+        'routing_question = "Is the change about when a change is required?"\n'
+        'decision_axes = ["lifecycle", "surface", "consumer", "authority"]\n'
+        'aliases = []\n\n'
+        '[recommended_facets]\n'
+        'lifecycle = ["authoring"]\n'
+        'surface = ["docs"]\n'
+        'consumer = ["human"]\n'
+        'authority = ["repo-local"]\n',
+    )
     _write(
         tmp_path / 'openspec' / 'specs' / capability / 'spec.md',
         '# Spec\n\n## Purpose\n\n{0} purpose\n\n## Requirements\n\n'
@@ -58,11 +80,26 @@ def test_main_passes_when_overview_matches(tmp_path, monkeypatch):
     monkeypatch.setattr(
         module,
         'render_live_taxonomy_overview',
-        lambda root, require_registry_alignment=True: render_live_taxonomy_overview(root),
+        lambda root, require_profile_alignment=True: render_live_taxonomy_overview(root),
     )
 
     assert module.main() == 0
     assert any('check passed' in line for line in emitted)
+
+
+def test_collect_issues_accepts_mdformat_normalized_overview(tmp_path):
+    _write_live_capability(tmp_path, 'change-lifecycle')
+    _write_readme(tmp_path, render_live_taxonomy_overview(tmp_path))
+
+    readme_path = tmp_path / OPENSPEC_TAXONOMY_README_PATH
+    formatted = format_markdown(
+        readme_path,
+        readme_path.read_text(encoding='utf-8'),
+        config_dir=resolve_mdformat_config_dir(tmp_path),
+    )
+    readme_path.write_text(formatted, encoding='utf-8')
+
+    assert module._collect_issues(tmp_path) == []  # noqa: SLF001
 
 
 def test_collect_issues_reports_missing_markers(tmp_path, monkeypatch):
@@ -71,7 +108,7 @@ def test_collect_issues_reports_missing_markers(tmp_path, monkeypatch):
     monkeypatch.setattr(
         module,
         'render_live_taxonomy_overview',
-        lambda root, require_registry_alignment=True: render_live_taxonomy_overview(root),
+        lambda root, require_profile_alignment=True: render_live_taxonomy_overview(root),
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -88,7 +125,7 @@ def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
     monkeypatch.setattr(
         module,
         'render_live_taxonomy_overview',
-        lambda root, require_registry_alignment=True: render_live_taxonomy_overview(root),
+        lambda root, require_profile_alignment=True: render_live_taxonomy_overview(root),
     )
 
     assert module.main() == 1

@@ -28,9 +28,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.policy_loader import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
-from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_GATE_IMAGE
 
 # ============================================================================
 # Config
@@ -65,7 +65,6 @@ _DEFAULTS = SimpleNamespace(
 )
 _AUTONOMY_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 _AUTONOMY_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
-_GITLAB_CI_LOCAL_HELPER_IMAGE = AUTONOMY_GATE_IMAGE
 _GITLAB_CI_LOCAL_MATRIX_CONCURRENCY = '1'
 _AUTONOMY_DOCKER_DOCTOR_TIMEOUT_SECONDS = '180'
 _PROFILE_SMOKE = 'smoke'
@@ -226,6 +225,7 @@ def _stage_commands(
         raise ValueError(message)
 
     python = sys.executable
+    helper_image = autonomy_gate_image()
     compose_exec_runtime = [
         'docker',
         'compose',
@@ -265,7 +265,7 @@ def _stage_commands(
             '--gitlab-extra-arg',
             '--helper-image',
             '--gitlab-extra-arg',
-            _GITLAB_CI_LOCAL_HELPER_IMAGE,
+            helper_image,
             '--gitlab-extra-arg',
             '--concurrency',
             '--gitlab-extra-arg',
@@ -320,6 +320,7 @@ def _stage_commands(
     base = _base_stage_commands(
         runtime_matrix_command=runtime_matrix_command,
         tox_matrix_command=tox_matrix_command,
+        helper_image=helper_image,
         include_governance_health_gate=False,
         include_policy_gate=False,
         policy_fast=bool(fast),
@@ -489,6 +490,7 @@ def _base_stage_commands(
     *,
     runtime_matrix_command: Sequence[str],
     tox_matrix_command: Sequence[str],
+    helper_image: str,
     include_governance_health_gate: bool = True,
     include_policy_gate: bool = True,
     policy_fast: bool = False,
@@ -561,7 +563,7 @@ def _base_stage_commands(
                 'docker',
                 'image',
                 'inspect',
-                _GITLAB_CI_LOCAL_HELPER_IMAGE,
+                helper_image,
             ],
         },
         {

@@ -8,7 +8,7 @@
 ## Core Type System Specification
 
 - **Document Series**: 02 Type System (Part 1/2)
-- **Previous**: [Module Dependencies and Extensions](../architecture-layers.md#module-dependencies-and-extensions)
+- **Previous**: [Module Dependencies and Extensions](../architecture-layers/module-dependencies-and-extensions.md)
 - **Next**: [Type Constraints and Generics](#type-constraints-and-generics)
 - **Reading Time**: 25 minutes
 
@@ -37,7 +37,7 @@ For cross-links and navigation, use the section index above.
 
 - **Document Series**: 02 Type System (Part 2/2)
 - **Previous**: [Core Type System Specification](#core-type-system-specification)
-- **Next**: [Core Type Implementation](../implementation-reference.md#core-type-implementation)
+- **Next**: [Core Type Implementation](../implementation-reference/core-type-implementation.md)
 - **Reading Time**: 15 minutes
 
 ### This Document Covers
@@ -84,7 +84,7 @@ TypeVars = (R, E, T)
 > **Design standard**: This section defines the type variable management standard for
 > implementation.
 
-**Single source principle**
+##### Single Source Principle
 
 **Requirement**: All modules must import type variables from the single source; do not redefine
 locally. **Allowed usage**:
@@ -117,7 +117,7 @@ R = TypeVar("R")
 R = TypeVar("R", covariant=True)  # incorrect variance
 ```
 
-**Type variable registry**
+##### Type Variable Registry
 
 **Core type variables** (implemented in `packages/di-effect-core/src/di_effect_core/types.py`):
 
@@ -132,7 +132,7 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the
 registry (ADR-009).
 
-**types.py design standard**
+##### types.py Design Standard
 
 **File location**: `packages/di-effect-core/src/di_effect_core/types.py`
 
@@ -217,7 +217,7 @@ Doc reference: 02.02 Section 5.2
 **Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via
 `di_effect_core.types` to avoid dual entry points and type drift.
 
-**Naming rules summary**
+##### Naming Rules Summary
 
 | Suffix    | Meaning       | Example                | Use case                                     |
 | --------- | ------------- | ---------------------- | -------------------------------------------- |
@@ -225,7 +225,7 @@ Doc reference: 02.02 Section 5.2
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
 
-**Variance selection decision tree**
+##### Variance Selection Decision Tree
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
@@ -241,7 +241,7 @@ flowchart LR
  class Covariant,Contravariant,Invariant layer2
 ```
 
-**Conservative strategy**
+##### Conservative Strategy
 
 **Design principle**: The framework adopts a **conservative variance strategy**.
 
@@ -273,7 +273,7 @@ DataConsumer = Callable[[T_contra], None]
 EventListener = Callable[[T_contra], None]
 ```
 
-**Implementation checks**
+##### Implementation Checks
 
 **Automated checks** (configure during implementation):
 
@@ -362,7 +362,7 @@ flowchart LR
 
 ### Next Steps
 
-Read [Core Type Implementation](../implementation-reference.md#core-type-implementation) for
+Read [Core Type Implementation](../implementation-reference/core-type-implementation.md) for
 implementation details.
 
 - **Copyright**: (c) 2026 di-effect Project

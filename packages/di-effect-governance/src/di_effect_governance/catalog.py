@@ -35,7 +35,14 @@ __all__ = [
 
 @frozen
 class CatalogEntry:
-    """Catalog entry for a governed asset."""
+    """Catalog entry for a governed asset.
+
+    Attributes:
+        asset (DataAssetRef): Governed asset reference.
+        description (Optional[str]): Optional catalog description.
+        schema (Optional[Mapping[str, Any]]): Optional schema metadata.
+        metadata (Mapping[str, Any]): Additional catalog metadata.
+    """
 
     asset: DataAssetRef
     description: Optional[str] = None
@@ -43,7 +50,11 @@ class CatalogEntry:
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
-        """Validate schema and normalize metadata."""
+        """Validate schema and normalize metadata.
+
+        Raises:
+            TypeError: If ``schema`` or ``metadata`` is not a mapping.
+        """
         if self.schema is not None and not isinstance(self.schema, Mapping):
             raise TypeError('schema must be a mapping')
         if not isinstance(self.metadata, Mapping):
@@ -62,7 +73,7 @@ class Catalog:
         """Register a catalog entry.
 
         Args:
-            entry: Catalog entry to store.
+            entry (CatalogEntry): Catalog entry to store.
         """
         self._entries[entry.asset.key] = entry
 
@@ -70,13 +81,17 @@ class Catalog:
         """Retrieve a catalog entry by asset key.
 
         Args:
-            asset_key: Asset key identifier.
+            asset_key (str): Asset key identifier.
 
         Returns:
-            Catalog entry or `None` if missing.
+            Optional[CatalogEntry]: Catalog entry if present, otherwise `None`.
         """
         return self._entries.get(asset_key)
 
     def list_entries(self) -> Tuple[CatalogEntry, ...]:
-        """List all catalog entries."""
+        """List all catalog entries.
+
+        Returns:
+            Tuple[CatalogEntry, ...]: Registered catalog entries.
+        """
         return tuple(self._entries.values())

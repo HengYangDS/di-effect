@@ -12,7 +12,6 @@ Boundary: Does not mutate git state or working tree.
 import os
 import subprocess
 from pathlib import Path
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -44,6 +43,7 @@ __all__ = [
 
 _CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 _MANIFEST_CACHE: Tuple[str, Optional[float], Optional[List[str]]] = ('', None, None)
+_GENERIC_DIFF_BASE_FALLBACK = ('HEAD~1', 'HEAD')
 
 # ============================================================================
 # Public API
@@ -276,6 +276,28 @@ def resolve_diff_base(
     Returns:
         str: Resolved base ref.
     """
+    preferred = _resolve_preferred_diff_base(root, base=base, use_upstream=use_upstream)
+    if preferred is not None:
+        return preferred
+    return _resolve_fallback_diff_base(root, fallback=fallback)
+
+
+def _resolve_preferred_diff_base(
+    root: Path,
+    *,
+    base: Optional[str],
+    use_upstream: bool,
+) -> Optional[str]:
+    """Return one preferred diff-base ref before generic fallback probing.
+
+    Args:
+        root (Path): Repository root.
+        base (Optional[str]): Explicit base ref.
+        use_upstream (bool): Whether upstream lookup is enabled.
+
+    Returns:
+        Optional[str]: Preferred diff-base ref when one resolves.
+    """
     if base:
         return base
     env_base = get_env('DI_EFFECT_DIFF_BASE', default=None)
@@ -285,21 +307,44 @@ def resolve_diff_base(
         upstream = resolve_upstream(root)
         if upstream:
             return upstream
-    remote_default = resolve_remote_default_branch(root)
-    if remote_default:
-        return remote_default
-    candidates: Iterable[str] = fallback or (
-        'origin/main',
-        'origin/master',
-        'main',
-        'master',
-        'HEAD~1',
-        'HEAD',
-    )
-    for candidate in candidates:
+    return resolve_remote_default_branch(root)
+
+
+def _resolve_fallback_diff_base(root: Path, *, fallback: Optional[Sequence[str]]) -> str:
+    """Return the first existing fallback diff-base ref.
+
+    Args:
+        root (Path): Repository root.
+        fallback (Optional[Sequence[str]]): Ordered caller-provided fallback refs.
+
+    Returns:
+        str: First existing fallback diff-base ref, or ``HEAD``.
+    """
+    for candidate in _diff_base_candidates(fallback):
         if git_ref_exists(root, candidate):
             return candidate
     return 'HEAD'
+
+
+def _diff_base_candidates(fallback: Optional[Sequence[str]]) -> Tuple[str, ...]:
+    """Return ordered unique diff-base fallback candidates.
+
+    Args:
+        fallback (Optional[Sequence[str]]): Ordered caller-provided fallback refs.
+
+    Returns:
+        Tuple[str, ...]: Ordered unique fallback ref names.
+    """
+    if fallback is None:
+        return _GENERIC_DIFF_BASE_FALLBACK
+    seen = set()
+    merged = []
+    for candidate in [*fallback, *_GENERIC_DIFF_BASE_FALLBACK]:
+        if not candidate or candidate in seen:
+            continue
+        seen.add(candidate)
+        merged.append(candidate)
+    return tuple(merged)
 
 
 def _load_manifest_changed_files(root: Path) -> Optional[List[str]]:

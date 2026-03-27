@@ -60,8 +60,15 @@ def resolve_step_metadata(
 ) -> Tuple[PMap[str, object], list]:
     """Resolve policy metadata and apply conflict rules.
 
+    Args:
+        pipeline_meta (Optional[Mapping[str, object]]): Pipeline-level metadata.
+        step_meta (Optional[Mapping[str, object]]): Step-level metadata.
+        defaults (Optional[Mapping[str, object]]): Optional default metadata values.
+        step_timeout_s (Optional[int]): Optional step timeout used for SLA clamping.
+        strict (bool): Whether conflicts should be reported at error level.
+
     Returns:
-        (resolved_metadata, issues)
+        Tuple[PMap[str, object], list]: Tuple of resolved metadata and validation issues.
     """
     pipeline_meta = pipeline_meta or {}
     step_meta = step_meta or {}
@@ -114,7 +121,14 @@ def resolve_step_metadata(
 
 
 def _is_number(value: object) -> bool:
-    """Return whether number."""
+    """Return whether a value is a non-bool number.
+
+    Args:
+        value (object): Value to inspect.
+
+    Returns:
+        bool: True when the value is an int or float but not bool.
+    """
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
@@ -123,7 +137,16 @@ def _apply_lower_bounds(
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
 ) -> Dict[str, object]:
-    """Apply lower bounds."""
+    """Apply lower bounds for overlapping policy values.
+
+    Args:
+        merged (Union[Mapping[str, object], MapBackend[str, object]]): Merged metadata payload.
+        pipeline_meta (Mapping[str, object]): Pipeline-level metadata values.
+        step_meta (Mapping[str, object]): Step-level metadata values.
+
+    Returns:
+        Dict[str, object]: Metadata payload with lower-bound overrides applied.
+    """
     to_dict = getattr(merged, 'to_dict', None)
     if callable(to_dict):
         payload = to_dict()

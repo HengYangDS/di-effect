@@ -179,6 +179,48 @@ def test_run_doctor_flags_host_residue_when_required(monkeypatch):
     assert 'host_windows_scheduler_tasks_detected' in doctor['issues']
 
 
+def test_run_doctor_flags_process_query_failure(monkeypatch):
+    monkeypatch.setattr(
+        service,
+        '_run_temporal_action',
+        lambda **_kwargs: {'exit_code': 0, 'issues': [], 'report': {}},
+    )
+    monkeypatch.setattr(
+        service,
+        '_scheduler_status',
+        lambda **_kwargs: {
+            'running': False,
+            'healthy': False,
+            'orphan_count': 0,
+            'process_query_error': 'No PowerShell host found on PATH.',
+        },
+    )
+    monkeypatch.setattr(
+        service,
+        '_inspect_windows_scheduler_tasks',
+        lambda: {'supported': False, 'query_exit_code': 0, 'detected': []},
+    )
+    monkeypatch.setattr(service.audit_process_lifecycle, '_run', lambda _args: 0)  # noqa: SLF001
+    monkeypatch.setattr(service, '_read_audit_snapshot', lambda _args: {'available': False})
+    monkeypatch.setattr(
+        service,
+        '_mcp_cleanup',
+        lambda clean: {'exit_code': 0, 'targets': 0, 'cleaned': clean},  # noqa: ARG005
+    )
+
+    doctor = service._run_doctor(  # noqa: SLF001
+        args=_args(),
+        require_running=False,
+        require_healthy=False,
+        require_orphan_free=True,
+        require_startup=False,
+        strict_audit=False,
+        cleanup_mcp=False,
+    )
+    assert doctor['exit_code'] == 1
+    assert 'host_process_query_failed' in doctor['issues']
+
+
 def test_inspect_windows_scheduler_tasks_detects_prefixed_entries(monkeypatch):
     monkeypatch.setattr(service.os, 'name', 'nt', raising=False)
 
@@ -207,6 +249,46 @@ def test_list_process_rows_uses_resolved_powershell(monkeypatch):
 
     assert service._list_process_rows() == []  # noqa: SLF001
     assert captured['command'][0] == 'pwsh'
+
+
+def test_run_reap_orphans_flags_process_query_failure(monkeypatch):
+    statuses = iter(
+        [
+            {
+                'running': False,
+                'healthy': False,
+                'orphan_count': 0,
+                'process_query_error': 'No PowerShell host found on PATH.',
+            },
+            {
+                'running': False,
+                'healthy': False,
+                'orphan_count': 0,
+                'process_query_error': 'No PowerShell host found on PATH.',
+            },
+        ]
+    )
+    monkeypatch.setattr(service, '_scheduler_status', lambda **_kwargs: next(statuses))  # noqa: SLF001
+    monkeypatch.setattr(
+        service,
+        '_terminate_legacy_processes',
+        lambda force: {'exit_code': 0, 'cleaned': force, 'targets': 0, 'pids': []},  # noqa: ARG005
+    )
+    monkeypatch.setattr(
+        service,
+        '_disable_windows_scheduler_tasks',
+        lambda: {'exit_code': 0, 'records': [], 'detected': [], 'disabled': [], 'failed': []},
+    )
+    monkeypatch.setattr(
+        service,
+        '_remove_host_residue_files',
+        lambda: {'exit_code': 0, 'removed': [], 'failed': []},
+    )
+
+    payload = service._run_reap_orphans(force=False, max_heartbeat_age_seconds=300)  # noqa: SLF001
+
+    assert payload['exit_code'] == 1
+    assert 'host_process_query_failed' in payload['issues']
 
 
 def test_run_recover_fails_when_host_cleanup_fails(monkeypatch):

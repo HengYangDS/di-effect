@@ -39,7 +39,17 @@ def validate_policy_semantics(
     strict: bool = False,
     policy_engine: Optional[PolicyEngine] = None,
 ) -> list:
-    """Apply semantic validation rules for policy metadata."""
+    """Apply semantic validation rules for policy metadata.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata payload to validate.
+        scope (Optional[str]): Validation scope such as ``pipeline`` or ``step``.
+        strict (bool): Whether to emit strict-policy issues.
+        policy_engine (Optional[PolicyEngine]): Optional policy engine override.
+
+    Returns:
+        list: Validation issues returned by the policy engine.
+    """
     if not metadata:
         return []
     engine = policy_engine or DEFAULT_POLICY_ENGINE
@@ -53,12 +63,26 @@ def validate_policy_semantics(
 
 
 def _policy_pipeline_rule(context: PolicyContext) -> list:
-    """Return policy pipeline rule."""
+    """Run the pipeline metadata policy rule.
+
+    Args:
+        context (PolicyContext): Policy evaluation context.
+
+    Returns:
+        list: Validation issues for pipeline metadata.
+    """
     return validate_pipeline_semantics(context.data, context.strict)
 
 
 def _policy_step_rule(context: PolicyContext) -> list:
-    """Return policy step rule."""
+    """Run the step metadata policy rule.
+
+    Args:
+        context (PolicyContext): Policy evaluation context.
+
+    Returns:
+        list: Validation issues for step metadata.
+    """
     return validate_step_semantics(context.data, context.strict)
 
 

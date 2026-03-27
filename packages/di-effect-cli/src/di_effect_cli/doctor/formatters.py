@@ -30,10 +30,10 @@ def format_diagnostics(payload: dict) -> str:
     """Format diagnostics payload for CLI output.
 
     Args:
-        payload: Diagnostics payload emitted by the doctor command.
+        payload (dict): Diagnostics payload emitted by the doctor command.
 
     Returns:
-        A formatted diagnostics report string.
+        str: A formatted diagnostics report string.
     """
     plan = payload.get('plan_cache', {}) or {}
     graph = payload.get('graph', {}) or {}
@@ -91,14 +91,21 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
     """Format plan cache snapshot for CLI output.
 
     Args:
-        snapshot: Snapshot payload emitted by the doctor command.
+        snapshot (dict): Snapshot payload emitted by the doctor command.
 
     Returns:
-        A formatted plan snapshot report string.
+        str: A formatted plan snapshot report string.
     """
 
     def _format_timestamp(value: Optional[float]) -> str:
-        """Format timestamp."""
+        """Format a plan timestamp for text output.
+
+        Args:
+            value (Optional[float]): UNIX timestamp in seconds, if present.
+
+        Returns:
+            str: ISO-8601 UTC timestamp or ``-`` when absent.
+        """
         if value is None:
             return '-'
         return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(value))

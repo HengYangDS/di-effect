@@ -1,0 +1,118 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+status = "active"
+description = "Canonical plane and role mapping for top-level repository surfaces."
+
+[[surface]]
+path = "openspec/specs"
+plane = "truth"
+role = "capability_truth"
+primary_asset_kind = "Capability"
+notes = "Live behavior and governance capability truth."
+
+[[surface]]
+path = "docs/adr/current"
+plane = "truth"
+role = "decision_truth"
+primary_asset_kind = "Decision"
+notes = "Architecture decision authority."
+
+[[surface]]
+path = "docs/dec/current"
+plane = "truth"
+role = "decision_truth"
+primary_asset_kind = "Decision"
+notes = "Tooling and process decision authority."
+
+[[surface]]
+path = ".config/tooling/repo"
+plane = "rule"
+role = "repo_policy_contracts"
+primary_asset_kind = "Policy"
+notes = "Repository policy contracts outside the RepoOS meta subroot."
+
+[[surface]]
+path = ".config/tooling/repo/meta"
+plane = "rule"
+role = "repo_meta_control"
+primary_asset_kind = "Policy"
+notes = "Repo-wide ontology and projection control inputs."
+
+[[surface]]
+path = "docs/_meta"
+plane = "rule"
+role = "docs_domain_control"
+primary_asset_kind = "Policy"
+notes = "Documentation-domain control plane only; not whole-repo meta truth."
+
+[[surface]]
+path = "rules"
+plane = "rule"
+role = "operational_entrypoints"
+primary_asset_kind = "StableEntrypoint"
+notes = "Operational guidance and stable agent entrypoints."
+
+[[surface]]
+path = "packages"
+plane = "realization"
+role = "assemblies"
+primary_asset_kind = "Assembly"
+notes = "Installable realization surfaces."
+
+[[surface]]
+path = "docs"
+plane = "realization"
+role = "narrative_projection"
+primary_asset_kind = "Narrative"
+notes = "Human-facing narratives and indexes except decision-truth subroots."
+
+[[surface]]
+path = "skills"
+plane = "realization"
+role = "capability_projection"
+primary_asset_kind = "Narrative"
+notes = "Agent-facing workflow projections and interfaces."
+
+[[surface]]
+path = "examples"
+plane = "realization"
+role = "reference_narratives"
+primary_asset_kind = "Narrative"
+notes = "Runnable reference narratives and example surfaces."
+
+[[surface]]
+path = "scripts"
+plane = "realization"
+role = "actions"
+primary_asset_kind = "Action"
+notes = "Executable action and maintenance surfaces."
+
+[[surface]]
+path = "tools"
+plane = "realization"
+role = "environment_shells"
+primary_asset_kind = "EnvironmentShell"
+notes = "Tool runtime shells and compose surfaces."
+
+[[surface]]
+path = "resources"
+plane = "realization"
+role = "resource_packs"
+primary_asset_kind = "ResourcePack"
+notes = "Logical non-code resource substrate."
+
+[[surface]]
+path = "tests"
+plane = "proof"
+role = "proof_sets"
+primary_asset_kind = "ProofSet"
+notes = "Canonical proof surfaces."
+
+[[surface]]
+path = "var"
+plane = "state"
+role = "runtime_state"
+primary_asset_kind = "StateStream"
+notes = "Runtime artifacts, reports, caches, and evidence state."

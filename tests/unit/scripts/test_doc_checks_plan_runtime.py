@@ -24,9 +24,9 @@ def test_has_vale_delegates_to_shared_runtime(monkeypatch):
     assert calls == ['called']
 
 
-def test_build_doc_check_steps_includes_active_doc_contract_checks(monkeypatch):
+def test_build_doc_check_steps_includes_vale_step_when_runtime_available(monkeypatch):
     monkeypatch.setattr(doc_checks_plan, '_has_codespell', lambda: False)
-    monkeypatch.setattr(doc_checks_plan, '_has_vale', lambda: False)
+    monkeypatch.setattr(doc_checks_plan, '_has_vale', lambda: True)
 
     steps = doc_checks_plan.build_doc_check_steps(
         rel_all=['README.md'],
@@ -46,11 +46,7 @@ def test_build_doc_check_steps_includes_active_doc_contract_checks(monkeypatch):
     labels = [step['label'] for step in steps]
     commands = {step['label']: step['command'] for step in steps}
 
-    assert 'Check public import contracts' in labels
-    assert 'Check active doc OpenSpec links' in labels
-    assert (
-        'scripts.checks.check_public_import_contracts' in commands['Check public import contracts']
-    )
-    assert (
-        'scripts.checks.check_active_doc_spec_links' in commands['Check active doc OpenSpec links']
-    )
+    assert 'Check prose lint (vale)' in labels
+    assert 'scripts.run.run_vale' in commands['Check prose lint (vale)']
+    assert '--include-ssot' in commands['Check prose lint (vale)']
+    assert 'README.md' in commands['Check prose lint (vale)']

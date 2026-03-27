@@ -19,6 +19,28 @@ def _write(path: Path, content: str) -> Path:
     return path
 
 
+def _write_module(root: Path, package: str, module_name: str, content: str) -> Path:
+    src_root = root / 'packages' / package / 'src'
+    module_file = src_root.joinpath(*module_name.split('.')).with_suffix('.py')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    package_parts = module_name.split('.')[:-1]
+    for index in range(len(package_parts)):
+        package_dir = src_root.joinpath(*package_parts[: index + 1])
+        init_file = package_dir / '__init__.py'
+        if not init_file.exists():
+            init_file.write_text('__all__ = []\n', encoding='utf-8')
+    module_file.write_text(content, encoding='utf-8')
+    return module_file
+
+
+def _write_package_init(root: Path, package: str, module_name: str, content: str) -> Path:
+    src_root = root / 'packages' / package / 'src'
+    init_file = src_root.joinpath(*module_name.split('.'), '__init__.py')
+    init_file.parent.mkdir(parents=True, exist_ok=True)
+    init_file.write_text(content, encoding='utf-8')
+    return init_file
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -60,7 +82,7 @@ def test_scan_markdown_flags_nested_exception_namespace_forwarding() -> None:
     assert 'from di_effect_core.exceptions.cycle import DependencyCycleError' in issues[0]
 
 
-def test_scan_markdown_allows_non_forwarded_module_imports() -> None:
+def test_scan_markdown_flags_top_level_package_child_module_imports() -> None:
     issues = module._scan_markdown(  # noqa: SLF001
         'README.md',
         '\n'.join(
@@ -74,7 +96,32 @@ def test_scan_markdown_allows_non_forwarded_module_imports() -> None:
         ),
     )
 
-    assert issues == []
+    assert len(issues) == 2
+    assert 'README.md:2:' in issues[0]
+    assert 'import di_effect_core.constants as constants' in issues[0]
+    assert 'README.md:3:' in issues[1]
+    assert 'import di_effect_core.markers.kinds as kinds' in issues[1]
+
+
+def test_scan_markdown_flags_top_level_package_child_module_imports_with_alias(
+    tmp_path: Path,
+) -> None:
+    _write_module(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.adapters',
+        '__all__ = []\n',
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo import adapters as adapters_module\n```\n',
+        tmp_path,
+    )
+
+    assert len(issues) == 1
+    assert 'README.md:2:' in issues[0]
+    assert 'import di_effect_demo.adapters as adapters_module' in issues[0]
 
 
 def test_scan_markdown_allows_negative_example_context() -> None:
@@ -105,6 +152,81 @@ def test_collect_issues_scans_python_files_when_explicitly_targeted(tmp_path: Pa
     assert len(issues) == 1
     assert 'demo.py:1:' in issues[0]
     assert 'from di_effect_core.result.base import Result' in issues[0]
+
+
+def test_collect_issues_flags_python_package_root_child_module_imports(tmp_path: Path) -> None:
+    _write_module(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.constants',
+        '__all__ = []\n',
+    )
+    source = _write(
+        tmp_path / 'demo.py',
+        'from di_effect_demo import constants\n',
+    )
+
+    issues = module._collect_issues(tmp_path, [source.as_posix()])  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'demo.py:1:' in issues[0]
+    assert 'import di_effect_demo.constants as constants' in issues[0]
+
+
+def test_collect_issues_flags_docstring_only_boundary_subpackage_child_module_imports(
+    tmp_path: Path,
+) -> None:
+    _write_package_init(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.boundary',
+        '"""Boundary-only subpackage."""\n',
+    )
+    _write_module(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.boundary.adapters',
+        '__all__ = []\n',
+    )
+    source = _write(
+        tmp_path / 'demo.py',
+        'from di_effect_demo.boundary import adapters as boundary_adapters\n',
+    )
+
+    issues = module._collect_issues(tmp_path, [source.as_posix()])  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'demo.py:1:' in issues[0]
+    assert 'import di_effect_demo.boundary.adapters as boundary_adapters' in issues[0]
+
+
+def test_collect_issues_allows_exempt_boundary_subpackage(tmp_path: Path, monkeypatch) -> None:
+    init_path = _write_package_init(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.facade',
+        '"""Approved facade subpackage."""\n',
+    )
+    _write_module(
+        tmp_path,
+        'di-effect-demo',
+        'di_effect_demo.facade.adapters',
+        '__all__ = []\n',
+    )
+    source = _write(
+        tmp_path / 'demo.py',
+        'from di_effect_demo.facade import adapters as facade_adapters\n',
+    )
+    rel_init = init_path.relative_to(tmp_path).as_posix()
+    monkeypatch.setattr(
+        module,
+        'is_package_init_boundary_exempt',
+        lambda rel_path: rel_path == rel_init,
+    )
+
+    issues = module._collect_issues(tmp_path, [source.as_posix()])  # noqa: SLF001
+
+    assert issues == []
 
 
 def test_main_reports_contract_violations(tmp_path: Path, monkeypatch) -> None:

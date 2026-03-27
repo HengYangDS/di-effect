@@ -13,7 +13,6 @@ import json
 import random
 import time
 from typing import Mapping
-from typing import Optional
 from urllib.error import HTTPError
 from urllib.error import URLError
 from urllib.parse import urlencode
@@ -41,7 +40,22 @@ __all__ = [
 
 
 def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PLR0912, PLR0915
-    """Read payloads from an HTTP API source."""
+    """Read payloads from an HTTP API source.
+
+    Args:
+        metadata (Mapping[str, object]): Source metadata describing the request and decoding rules.
+
+    Returns:
+        object: Response payload decoded according to source metadata.
+
+    Raises:
+        HTTPError: If the server returns a non-retryable status or retries are exhausted.
+        URLError: If network resolution or connection fails after retries.
+        OSError: If the underlying transport fails after retries.
+        RuntimeError: If request construction or response handling fails after retries.
+        TypeError: If request metadata is structurally invalid.
+        ValueError: If the source metadata contains an invalid URL or retry configuration.
+    """
     url = metadata.get('source.url') or metadata.get('source.uri')
     if not url:
         raise ValueError('source.url is required for api source')
@@ -109,7 +123,6 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
                 body = _coerce_bytes(raw_body)
     attempts = max(attempts, 1)
     attempt = 0
-    last_error: Optional[Exception] = None
     while attempt < attempts:
         attempt += 1
         try:
@@ -122,14 +135,11 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
             timeout_value = _coerce_float(timeout) if timeout is not None else None
             with urlopen(request, timeout=timeout_value) as response:  # nosec B310  # noqa: S310
                 payload = response.read()
-            last_error = None
             break
         except HTTPError as exc:
-            last_error = exc
             if exc.code not in status_set or attempt >= attempts:
                 raise
-        except URLError as exc:
-            last_error = exc
+        except URLError:
             if attempt >= attempts:
                 raise
         except (
@@ -137,8 +147,7 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
             RuntimeError,
             TypeError,
             ValueError,
-        ) as exc:  # pragma: no cover - safety net
-            last_error = exc
+        ):  # pragma: no cover - safety net
             if attempt >= attempts:
                 raise
         if wait_s > 0:
@@ -146,8 +155,6 @@ def read_api_source(metadata: Mapping[str, object]) -> object:  # noqa: C901, PL
             if jitter_s > 0:
                 delay += random.random() * jitter_s  # nosec B311  # noqa: S311
             time.sleep(delay)
-    if last_error is not None:
-        raise last_error
     fmt = metadata.get('source.format') or params.get('format')
     if fmt:
         fmt_key = normalize_non_empty_str(fmt, field='source.format', lower=True)

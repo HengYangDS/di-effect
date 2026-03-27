@@ -1,5 +1,7 @@
 # Tasks: Refine OpenSpec Taxonomy Boundaries
 
+---
+
 ## Status
 
 - State: archived

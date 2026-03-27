@@ -17,7 +17,7 @@ from typing import Mapping
 from typing import Optional
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pmap import to_pmap

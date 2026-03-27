@@ -1,5 +1,7 @@
 # Design: Stabilize Hook Tool Env Loading
 
+---
+
 ## Context
 
 The repository already treats `.config/env/tools/.env.tools.local` and

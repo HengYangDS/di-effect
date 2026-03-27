@@ -8,11 +8,11 @@ import json
 import sys
 import types
 
-from di_effect_cli.doctor import app as doctor_app
-from di_effect_cli.doctor import formatters
-from di_effect_cli.doctor import io_utils
-from di_effect_cli.doctor import plugins
-from di_effect_cli.doctor import scripts
+import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.formatters as formatters
+import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.plugins as plugins
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.core import Injector

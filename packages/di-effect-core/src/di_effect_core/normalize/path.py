@@ -29,11 +29,11 @@ def normalize_dotted_name(value: object, *, field: str) -> str:
     """Normalize a dotted identifier into canonical form.
 
     Args:
-        value: Input value to normalize.
-        field: Field name used in error messages.
+        value (object): Input value to normalize.
+        field (str): Field name used in error messages.
 
     Returns:
-        Canonical dotted identifier.
+        str: Canonical dotted identifier.
 
     Raises:
         TypeError: If the value is not a string.
@@ -52,11 +52,11 @@ def normalize_path(path: Sequence[str], *, field: str) -> str:
     """Normalize a sequence of path segments into dotted form.
 
     Args:
-        path: Sequence of path segments.
-        field: Field name used in error messages.
+        path (Sequence[str]): Sequence of path segments.
+        field (str): Field name used in error messages.
 
     Returns:
-        Canonical dotted identifier.
+        str: Canonical dotted identifier.
 
     Raises:
         TypeError: If any segment is not a string.

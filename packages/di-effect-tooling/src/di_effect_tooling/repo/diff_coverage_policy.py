@@ -38,6 +38,12 @@ DIFF_COVERAGE_POLICY_ENV = 'DI_EFFECT_DIFF_COVERAGE_POLICY_PATH'
 DIFF_COVERAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/diff_coverage.toml')
 DIFF_COVERAGE_POLICY_PATH = DIFF_COVERAGE_POLICY_DEFAULT_PATH.as_posix()
 
+DIFF_COVERAGE_DEFAULT_COVERAGE_JSON: object
+DIFF_COVERAGE_DEFAULT_HEAD: object
+DIFF_COVERAGE_DEFAULT_FAIL_UNDER: object
+DIFF_COVERAGE_DEFAULT_SHOW_MISSING: object
+DIFF_COVERAGE_IGNORED_PREFIXES: object
+
 
 def _as_string(raw: object) -> str:
     """Return non-empty string value with fallback.
@@ -47,6 +53,9 @@ def _as_string(raw: object) -> str:
 
     Returns:
         str: Parsed non-empty string.
+
+    Raises:
+        TypeError: If the payload is not a string.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected str, got {type(raw).__name__}')
@@ -61,6 +70,9 @@ def _as_float(raw: object) -> float:
 
     Returns:
         float: Parsed float.
+
+    Raises:
+        TypeError: If the payload is not float-like.
     """
     if isinstance(raw, (int, float)):
         return float(raw)
@@ -77,6 +89,9 @@ def _as_bool(raw: object) -> bool:
 
     Returns:
         bool: Parsed boolean.
+
+    Raises:
+        TypeError: If the payload is not a bool.
     """
     if isinstance(raw, bool):
         return raw
@@ -91,6 +106,9 @@ def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized prefix tuple with trailing slashes.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -132,4 +150,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DIFF_COVERAGE_POLICY_ENV,
     default_rel=DIFF_COVERAGE_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

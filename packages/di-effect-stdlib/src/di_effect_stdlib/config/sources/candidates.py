@@ -28,7 +28,12 @@ __all__ = [
 
 @frozen
 class ConfigCandidate:
-    """Resolved configuration value with source metadata."""
+    """Resolved configuration value with source metadata.
+
+    Attributes:
+        value (Any): Resolved configuration value.
+        source (str): Source identifier that produced the value.
+    """
 
     value: Any
     source: str

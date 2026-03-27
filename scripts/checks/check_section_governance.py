@@ -105,6 +105,7 @@ class _FileResult:
     would_update: bool = False
     suppressed_issues: int = 0
 
+
 # ============================================================================
 # CLI
 # ============================================================================
@@ -218,7 +219,6 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
 # ============================================================================
 # Helpers
 # ============================================================================
-
 
 _normalize_globs = policy_helpers._normalize_globs
 _as_string_tuple = policy_helpers._as_string_tuple

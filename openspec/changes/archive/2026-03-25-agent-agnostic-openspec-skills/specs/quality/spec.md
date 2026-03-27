@@ -1,3 +1,7 @@
+# Delta for quality
+
+---
+
 ## ADDED Requirements
 
 ### Requirement: Live Workflow Guidance Stays Backend-Neutral

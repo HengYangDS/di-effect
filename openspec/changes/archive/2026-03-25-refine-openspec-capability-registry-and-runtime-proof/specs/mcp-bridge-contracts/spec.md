@@ -1,5 +1,7 @@
 # Delta for Mcp Bridge Contracts
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: OpenSpec MCP Bridge Proof Reuses Native Smoke

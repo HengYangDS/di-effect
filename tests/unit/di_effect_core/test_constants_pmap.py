@@ -20,7 +20,7 @@ def test_core_package_exports():
 
 
 def test_core_constants_values():
-    from di_effect_core import constants as core_constants
+    import di_effect_core.constants as core_constants
 
     assert core_constants.DEFAULT_ENCODING == 'utf-8'
     assert core_constants.DEFAULT_MAX_COLLECTION_SIZE > 0
@@ -35,7 +35,7 @@ def test_core_constants_values():
 
 
 def test_pmap_helpers():
-    from di_effect_core.collections import pmap as pmap_mod
+    import di_effect_core.collections.pmap as pmap_mod
 
     data = {'alpha': 1}
     result = pmap_mod.pmap(data)
@@ -46,8 +46,8 @@ def test_pmap_helpers():
 
 
 def test_exception_types_smoke():
-    from di_effect_core.exceptions import config as exc_config
-    from di_effect_core.exceptions import optional as exc_optional
+    import di_effect_core.exceptions.config as exc_config
+    import di_effect_core.exceptions.optional as exc_optional
 
     config_error = exc_config.ConfigError('missing config')
     assert isinstance(config_error, Exception)

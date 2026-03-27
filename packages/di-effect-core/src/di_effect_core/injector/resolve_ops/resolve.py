@@ -81,11 +81,11 @@ def resolve(injector: 'InjectorContext', dep_key: DepKey) -> Any:
     """Resolve a dependency key through the registry and scopes.
 
     Args:
-        injector: Injector providing registry, scopes, and graph context.
-        dep_key: Dependency key to resolve.
+        injector (InjectorContext): Injector providing registry, scopes, and graph context.
+        dep_key (DepKey): Dependency key to resolve.
 
     Returns:
-        Resolved dependency instance.
+        Any: Resolved dependency instance.
 
     Raises:
         DependencyCycleError: If the key is already in the resolution stack.
@@ -131,11 +131,11 @@ def resolve_with_metrics(
     """Resolve a dependency and return resolution metrics.
 
     Args:
-        injector: Injector providing registry and scope context.
-        dep_key: Dependency key to resolve.
+        injector (InjectorContext): Injector providing registry and scope context.
+        dep_key (DepKey): Dependency key to resolve.
 
     Returns:
-        Tuple of (instance, ResolutionMetrics).
+        Tuple[Any, ResolutionMetrics]: Tuple of (instance, ResolutionMetrics).
 
     Examples:
         >>> instance, metrics = resolve_with_metrics(injector, dep_key)
@@ -200,12 +200,12 @@ def resolve_all(
     """Resolve a mapping of dependencies with overrides.
 
     Args:
-        injector: Injector providing resolution behavior.
-        dep: Mapping of dependency names to dependency types.
-        overrides: Explicit dependency values by name.
+        injector (InjectorContext): Injector providing resolution behavior.
+        dep (Union[Mapping[str, Any], MapBackend[str, Any]]): Mapping of dependency names to dependency types.
+        overrides (Optional[Mapping[str, Any]]): Explicit dependency values by name.
 
     Returns:
-        Dict of resolved dependencies merged with overrides.
+        Dict[str, Any]: Dict of resolved dependencies merged with overrides.
 
     Examples:
         >>> resolved = resolve_all(injector, computation.dep, overrides={})
@@ -225,11 +225,11 @@ def resolve_dependency(injector: 'InjectorContext', dep_type: Any) -> Any:
     """Resolve a dependency from a type or key marker.
 
     Args:
-        injector: Injector providing registry and scope context.
-        dep_type: Dependency descriptor or type.
+        injector (InjectorContext): Injector providing registry and scope context.
+        dep_type (Any): Dependency descriptor or type.
 
     Returns:
-        Resolved dependency instance.
+        Any: Resolved dependency instance.
 
     Raises:
         TypeError: If the dependency descriptor is unsupported.
@@ -256,11 +256,11 @@ def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> Any:
     """Create a lazy resolver for a dependency.
 
     Args:
-        injector: Injector providing resolution behavior.
-        dep_key: Dependency key to resolve lazily.
+        injector (InjectorContext): Injector providing resolution behavior.
+        dep_key (DepKey): Dependency key to resolve lazily.
 
     Returns:
-        Lazy wrapper for deferred resolution.
+        Any: Lazy wrapper for deferred resolution.
 
     Examples:
         >>> lazy_dep = make_lazy_instance(injector, dep_key)
@@ -279,12 +279,12 @@ def resolve_precompiled(
     """Resolve a dependency using a precompiled registration.
 
     Args:
-        injector: Injector providing registry and scope context.
-        key: Dependency key to resolve.
-        reg: Registration to use for resolution.
+        injector (InjectorContext): Injector providing registry and scope context.
+        key (DepKey): Dependency key to resolve.
+        reg (Registration): Registration to use for resolution.
 
     Returns:
-        Resolved dependency instance.
+        Any: Resolved dependency instance.
 
     Raises:
         DependencyCycleError: If the key is already in the resolution stack.
@@ -314,16 +314,17 @@ def resolve_registered(
     """Resolve a dependency from a registry entry.
 
     Args:
-        injector: Injector providing scopes and cache policies.
-        key: Dependency key to resolve.
-        reg: Registration metadata for resolution.
-        stack: Current resolution stack for cycle detection.
+        injector (InjectorContext): Injector providing scopes and cache policies.
+        key (DepKey): Dependency key to resolve.
+        reg (Registration): Registration metadata for resolution.
+        stack (Tuple[DepKey, ...]): Current resolution stack for cycle detection.
 
     Returns:
-        Resolved dependency instance.
+        Any: Resolved dependency instance.
 
     Raises:
         ResolutionDepthExceededError: If stack depth exceeds the configured limit.
+        _RESOLVE_HOOK_EXCEPTIONS: Raised when the operation fails.
 
     Examples:
         >>> instance = resolve_registered(injector, key, reg, stack=())

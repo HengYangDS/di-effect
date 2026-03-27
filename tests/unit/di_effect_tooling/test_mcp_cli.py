@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.mcp import cli as cli_module
+import di_effect_tooling.mcp.cli as cli_module
 from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 
 # ============================================================================
@@ -273,6 +273,54 @@ def test_install_auto_resolves_all_pycharm_servers_for_non_default_profile(monke
         == 0
     )
     assert captured['pycharm_servers'] == 'all'
+
+
+def test_install_fails_when_pycharm_root_cannot_be_resolved(monkeypatch, tmp_path):
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module, 'load_template_text', lambda: '{"mcpServers":{"di-effect-ssot":{}}}'
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {'mcpServers': {'mysql': {}, 'duckdb': {}}},
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(tmp_path / 'mcp.json')}],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_pycharm_servers',
+        lambda *_args, **_kwargs: ['di-effect-ssot'],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_pycharm_root',
+        lambda *_args: (_ for _ in ()).throw(
+            ValueError('No installed PyCharm config directory was found under /tmp/jetbrains')
+        ),
+    )
+
+    with pytest.raises(SystemExit, match='No installed PyCharm config directory was found'):
+        cli_module.install(
+            None,
+            clients=None,
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=False,
+            junie_config=None,
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='agentic-verify',
+        )
 
 
 def test_install_sanitizes_local_client_configs(monkeypatch, tmp_path):

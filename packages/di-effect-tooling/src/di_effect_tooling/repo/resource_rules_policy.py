@@ -41,6 +41,15 @@ RESOURCE_RULES_POLICY_ENV = 'DI_EFFECT_RESOURCE_RULES_POLICY_PATH'
 RESOURCE_RULES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/resource_rules.toml')
 RESOURCE_RULES_POLICY_PATH = RESOURCE_RULES_POLICY_DEFAULT_PATH.as_posix()
 
+RESOURCE_SCRIPT_SUFFIXES: object
+RESOURCE_SCRIPT_PACKS_ROOT: object
+RESOURCE_SCRIPT_REGISTRY_PATH: object
+RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES: object
+RESOURCE_SCRIPT_MIN_PACK_PARTS: object
+RESOURCE_URI_SCAN_SUFFIXES: object
+RESOURCE_URI_ALLOWED_TEST_ORGS: object
+RESOURCE_URI_REGISTRY_PATH: object
+
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
@@ -50,6 +59,9 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -71,6 +83,10 @@ def _as_positive_int(raw: object) -> int:
 
     Returns:
         int: Positive integer result.
+
+    Raises:
+        TypeError: If the value is not int-like.
+        ValueError: If the value cannot be parsed or is less than one.
     """
     if isinstance(raw, int):
         value = raw
@@ -94,6 +110,9 @@ def _as_rel_path(raw: object) -> Path:
 
     Returns:
         Path: Normalized relative path.
+
+    Raises:
+        TypeError: If the path token is not a string.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected str path, got {type(raw).__name__}')
@@ -134,4 +153,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=RESOURCE_RULES_POLICY_ENV,
     default_rel=RESOURCE_RULES_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

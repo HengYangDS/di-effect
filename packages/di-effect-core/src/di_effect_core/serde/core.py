@@ -30,7 +30,7 @@ from typing_extensions import Protocol
 from typing_extensions import TypeAlias
 from typing_extensions import runtime_checkable
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
@@ -81,6 +81,9 @@ _ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
 class Shapeable(Protocol):
     """Protocol for objects exposing a shape attribute.
 
+    Attributes:
+        shape (Any): Shape metadata exposed by array-like objects.
+
     Examples:
         >>> class Tensor:
         ...     shape = (2, 3)
@@ -106,13 +109,13 @@ def safe_encode(
     """Encode objects into JSON-safe structures.
 
     Args:
-        obj: Object to encode.
-        _seen: Internal cycle-detection set (do not pass directly).
-        _max_collection_size: Maximum items to encode per collection.
-        _depth: Internal recursion depth counter (do not pass directly).
+        obj (Any): Object to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set (do not pass directly).
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Internal recursion depth counter (do not pass directly).
 
     Returns:
-        JSON-serializable representation of the object.
+        Any: JSON-serializable representation of the object.
 
     Examples:
         >>> safe_encode({'key': 'value'})
@@ -146,10 +149,10 @@ class SafeJSONEncoder(json.JSONEncoder):
         """Use safe_encode for objects not handled by the base encoder.
 
         Args:
-            o: Object to encode.
+            o (Any): Object to encode.
 
         Returns:
-            JSON-serializable representation.
+            Any: JSON-serializable representation.
         """
         # noinspection PyBroadException
         try:
@@ -170,7 +173,17 @@ def _safe_encode_impl(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> Any:
-    """Safely encode any object to a JSON-serializable format."""
+    """Safely encode any object to a JSON-serializable format.
+
+    Args:
+        obj (Any): Object to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        Any: JSON-serializable representation of the object.
+    """
     obj_type = type(obj)
 
     encoder = _get_encoder(obj_type)
@@ -195,7 +208,14 @@ def _safe_encode_impl(
 
 
 def _safe_fallback(obj: Any) -> Any:
-    """Return safe fallback."""
+    """Return a safe fallback representation.
+
+    Args:
+        obj (Any): Object that could not be safely encoded.
+
+    Returns:
+        Any: Fallback representation for the object.
+    """
     try:
         return repr(obj)
     except _FALLBACK_EXCEPTIONS:
@@ -218,7 +238,17 @@ def _encode_primitive(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> Any:
-    """Encode primitive values."""
+    """Encode primitive values.
+
+    Args:
+        obj (Any): Primitive value to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        Any: Original primitive value.
+    """
     return obj
 
 
@@ -233,7 +263,17 @@ def _encode_collection_type(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> Any:
-    """Encode collection type."""
+    """Encode collection type.
+
+    Args:
+        obj (Any): Collection value to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        Any: JSON-safe encoded collection value.
+    """
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
@@ -250,7 +290,17 @@ def _encode_temporal(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode temporal values."""
+    """Encode temporal values.
+
+    Args:
+        obj (Any): Temporal value to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        str: ISO-formatted temporal string.
+    """
     return str(obj.isoformat())
 
 
@@ -265,7 +315,17 @@ def _encode_str_convertible(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode values convertible to string."""
+    """Encode values convertible to string.
+
+    Args:
+        obj (Any): Value convertible to string.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        str: String representation of the value.
+    """
     return str(obj)
 
 
@@ -276,7 +336,17 @@ def _encode_bytes(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode bytes."""
+    """Encode bytes.
+
+    Args:
+        obj (bytes): Byte payload to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        str: Decoded text or hexadecimal representation.
+    """
     try:
         return obj.decode(DEFAULT_ENCODING)
     except UnicodeDecodeError:
@@ -290,7 +360,17 @@ def _encode_enum(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> Any:
-    """Encode enum."""
+    """Encode enum.
+
+    Args:
+        obj (enum.Enum): Enum value to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        Any: JSON-safe representation of the enum value.
+    """
     return safe_encode(
         obj.value, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth + 1
     )
@@ -303,12 +383,29 @@ def _encode_exception(
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> SerializedExceptionDict:
-    """Encode exception."""
+    """Encode exception.
+
+    Args:
+        obj (Exception): Exception to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set.
+        _max_collection_size (int): Maximum items to encode per collection.
+        _depth (int): Current recursion depth.
+
+    Returns:
+        SerializedExceptionDict: Serialized exception payload.
+    """
     return serialize_exception(obj, recursive=False, seen=_seen)
 
 
 def _get_encoder(obj_type: Type[Any]) -> Optional[EncoderFunc]:
-    """Resolve encoder for a type with caching and subclass matching."""
+    """Resolve encoder for a type with caching and subclass matching.
+
+    Args:
+        obj_type (Type[Any]): Type whose encoder should be resolved.
+
+    Returns:
+        Optional[EncoderFunc]: Registered encoder for the type when available.
+    """
     if obj_type in _RESOLVED_ENCODERS_CACHE:
         return _RESOLVED_ENCODERS_CACHE[obj_type]
 
@@ -329,7 +426,17 @@ def _get_encoder(obj_type: Type[Any]) -> Optional[EncoderFunc]:
 
 
 def _encode_collection(obj: Any, seen: Set[int], max_size: int, depth: int = 0) -> Any:
-    """Encode a collection with size limits, cycle detection, and depth guard."""
+    """Encode a collection with size limits, cycle detection, and depth guard.
+
+    Args:
+        obj (Any): Collection value to encode.
+        seen (Set[int]): Object ids already visited during traversal.
+        max_size (int): Maximum items to encode for a collection.
+        depth (int): Current recursion depth.
+
+    Returns:
+        Any: JSON-safe encoded collection payload.
+    """
     seen.add(id(obj))
     next_depth = depth + 1
 

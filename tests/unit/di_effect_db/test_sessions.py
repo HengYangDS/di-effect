@@ -8,9 +8,9 @@ import queue
 
 import pytest
 
+import di_effect_db.sessions.pool as pool_module
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_db.sessions import pool as pool_module
 from di_effect_db.sessions.async_scope import async_connection_scope
 from di_effect_db.sessions.async_scope import async_session_scope
 from di_effect_db.sessions.async_scope import async_transaction_scope

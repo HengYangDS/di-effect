@@ -26,6 +26,27 @@ Repository proof keeps two MCP evidence layers separate:
 
 ---
 
+## Truth Model
+
+- Tracked MCP truth lives under [`.config/tooling/mcp/`](../../.config/tooling/mcp/):
+  - [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml):
+    capability/provider/profile/gate composition.
+  - [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml):
+    component ownership plus explicit export id / source server / export name selection.
+  - [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml):
+    target-specific payload adaptation rules.
+  - [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml):
+    runtime defaults and smoke/doctor policy.
+- Packaged JSON under
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/)
+  is a tracked materialization layer for concrete command payloads consumed by render/install flows.
+- `tools/mcp/*.example.json` is generated projection output for human inspection and copy/bootstrap use.
+  It is not an authority surface and must not be edited as if it were source.
+- Legacy combined examples are intentionally removed; profile-level composition truth belongs to
+  `assembly.toml` plus `explain-profile`, not hand-merged example JSON.
+
+---
+
 ## Layout
 
 - Template config (placeholders for repo root + Python).
@@ -46,7 +67,7 @@ Repository proof keeps two MCP evidence layers separate:
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json).
 - Data-platform shared overlay profile.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json).
-- Generated MCP JSON examples (derived from pkgdata SSOT via sync script).
+- Generated MCP JSON examples (derived from packaged MCP materializations via sync script).
   Path: `tools/mcp/mcp*.example.json`.
 - Default MCP runtime requirements.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml).
@@ -54,6 +75,10 @@ Repository proof keeps two MCP evidence layers separate:
   Path: [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml).
 - MCP assembly SSOT (capabilities/providers/components/profiles/gates).
   Path: [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml).
+- MCP component/export catalog SSOT.
+  Path: [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml).
+- MCP target adaptation SSOT.
+  Path: [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml).
 - MCP runtime + servers live under `di_effect_tooling.mcp` (package code).
 - Native spec toolchain MCP server:
   `openspec` (`openspec`, `spec_bridge_status`, `spec_toolchain_probe`).
@@ -67,13 +92,13 @@ Repository proof keeps two MCP evidence layers separate:
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
 - Repo-local AI config lives at `.ai/mcp/mcp.json` and is maintained via
   `python -m scripts.sync.sync_local_mcp_config` or `just mcp-local-sync`.
-- Repo-local `.ai` rendering applies local-safety overrides after SSOT profile composition:
-  `memory` is downgraded to the official stdio-safe `@modelcontextprotocol/server-memory`
-  when semantic `mcp-ai-memory` would be rendered, and `desktop-commander` is omitted from the
-  repo-local output because it currently does not complete MCP initialization reliably in this
-  environment.
-- `python -m di_effect_tooling.mcp install` applies the same local-safety overrides when writing
+- Repo-local `.ai` rendering applies tracked target rules after SSOT profile composition:
+  `memory` is replaced with the stdio-safe fallback and `desktop-commander` is removed for the
+  `local-client` target family.
+- `python -m di_effect_tooling.mcp install` applies the same tracked target rules when writing
   AI Assistant or Junie MCP config files.
+- Refresh generated example projections with:
+  `python -m scripts.sync.sync_mcp_examples`.
 - Install the home AI Assistant MCP config with `just mcp-ai-install`.
 - Smoke the home AI Assistant MCP config with `just mcp-ai-smoke`.
 - Refresh and validate the home AI Assistant MCP config end-to-end with `just mcp-ai-refresh`.

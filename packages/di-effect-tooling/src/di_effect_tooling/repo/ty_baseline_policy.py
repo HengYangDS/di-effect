@@ -43,7 +43,20 @@ TY_BASELINE_ALLOW_INCREASE_ENV: object
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
-    """Return normalized required string from policy payload."""
+    """Return normalized required string from policy payload.
+
+    Args:
+        raw (object): Raw string-like payload.
+        label (str): Field label used in validation errors.
+        normalize_path (bool): When True, normalize the string as a relative path.
+
+    Returns:
+        str: Normalized non-empty string value.
+
+    Raises:
+        TypeError: If the payload is not a string.
+        ValueError: If the normalized string is empty.
+    """
     if not isinstance(raw, str):
         raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
     token = normalize_rel_path(raw) if normalize_path else raw.strip()
@@ -53,7 +66,11 @@ def _as_required_string(raw: object, *, label: str, normalize_path: bool = False
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply policy payload values into module constants."""
+    """Apply policy payload values into module constants.
+
+    Args:
+        payload (dict): Parsed policy payload.
+    """
     global TY_BASELINE_DEFAULT_PATH  # noqa: PLW0603
     global TY_BASELINE_ALLOW_INCREASE_ENV  # noqa: PLW0603
 

@@ -731,7 +731,7 @@ from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_db.dolphindb.client import DolphinDbSession
 
 io_manager = IOManager()
-ddb_client = DolphinDbSession("host:8848", user="admin", password="123456")
+ddb_client = DolphinDbSession("localhost:8848", user="admin", password="123456")
 register_dolphindb_io(io_manager, client=ddb_client)
 ```
 

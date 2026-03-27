@@ -43,7 +43,16 @@ def create_mssql_connection(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create an MSSQL connection using pyodbc."""
+    """Create an MSSQL connection using pyodbc.
+
+    Args:
+        dsn (str): Connection DSN or connection string.
+        module (Optional[object]): Optional pyodbc module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `pyodbc.connect`.
+
+    Returns:
+        Any: Database connection object returned by the driver.
+    """
     dsn = normalize_non_empty_str(dsn, field='dsn')
     driver = module or _MSSQL.require('mssql')
     connect = getattr(driver, 'connect', None)
@@ -59,7 +68,18 @@ def create_mssql_pool(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> ResourcePool:
-    """Create a simple MSSQL connection pool."""
+    """Create a simple MSSQL connection pool.
+
+    Args:
+        dsn (str): Connection DSN or connection string.
+        max_size (int): Maximum pool size.
+        keepalive_s (Optional[float]): Optional keepalive period in seconds.
+        module (Optional[object]): Optional pyodbc module override.
+        **kwargs (Any): Extra keyword arguments forwarded to connection creation.
+
+    Returns:
+        ResourcePool: Pool that opens MSSQL connections on demand.
+    """
 
     def factory() -> Any:
         return create_mssql_connection(dsn, module=module, **kwargs)

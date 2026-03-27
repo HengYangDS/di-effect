@@ -38,10 +38,38 @@ def test_collect_readiness_ready_when_all_available(monkeypatch):
         stderr = ''
 
     monkeypatch.setattr(emulators, 'find_executable', _fake_find)
+    monkeypatch.setattr(emulators, 'resolve_npx_command', lambda *args, **kwargs: None)
     monkeypatch.setattr(emulators, 'run_command', lambda *args, **kwargs: _Result())  # noqa: ARG005
     readiness = emulators._collect_readiness()  # noqa: SLF001
     assert readiness['docker_daemon_ready'] is True
     assert readiness['act_ready'] is True
+    assert readiness['gitlab_ready'] is True
+
+
+def test_collect_readiness_accepts_npx_gitlab_fallback(monkeypatch):
+    def _fake_find(name):  # noqa: ANN001
+        table = {
+            'docker': '/usr/bin/docker',
+            'act': '/usr/bin/act',
+        }
+        return table.get(name)
+
+    class _Result:
+        returncode = 0
+        stdout = 'ok'
+        stderr = ''
+
+    monkeypatch.setattr(emulators, 'find_executable', _fake_find)
+    monkeypatch.setattr(
+        emulators,
+        'resolve_npx_command',
+        lambda package, *, install_hint, required=False: ['/usr/bin/npx', '--yes', package],
+    )
+    monkeypatch.setattr(emulators, 'run_command', lambda *args, **kwargs: _Result())  # noqa: ARG005
+
+    readiness = emulators._collect_readiness()  # noqa: SLF001
+
+    assert readiness['gitlab_ci_local_available'] is True
     assert readiness['gitlab_ready'] is True
 
 

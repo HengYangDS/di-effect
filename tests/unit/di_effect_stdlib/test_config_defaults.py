@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.config import defaults
+import di_effect_stdlib.config.defaults as defaults
 
 # ============================================================================
 # Tests

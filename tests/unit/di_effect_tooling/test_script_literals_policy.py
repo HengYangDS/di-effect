@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import script_literals_policy
+import di_effect_tooling.repo.script_literals_policy as script_literals_policy
 
 # ============================================================================
 # Tests

@@ -1,0 +1,131 @@
+# ============================================================================
+# Import Boundary Contracts
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+
+[scan]
+roots = [
+  "packages",
+  "tests",
+  "examples",
+  "scripts",
+  "tools",
+]
+internal_module_exempt_path_prefixes = [
+  "packages/di-effect-core/",
+  "tests/unit/di_effect_core/",
+]
+
+[rules]
+forbidden_internal_module_prefixes = [
+  "di_effect_core.compiler._shared",
+  "di_effect_core.injector.plan_cache",
+  "di_effect_core.injector.plan_ops",
+  "di_effect_core.injector.resolve_ops",
+  "di_effect_core.injector.resolution",
+  "di_effect_core.injector.services",
+]
+forbidden_core_primitive_class_names = [
+  "Effect",
+  "Computation",
+  "Injector",
+  "AsyncInjector",
+  "ThreadSafeInjector",
+  "Result",
+]
+
+[contracts]
+target_asset_kind = "Assembly"
+target_surface_role = "assemblies"
+
+[[source_scope]]
+source_scope_id = "prf:repo-tests"
+source_asset_kind = "ProofSet"
+source_surface_role = "proof_sets"
+path_prefix = "tests/"
+allowed_target_ids = [
+  "pkg:di-effect-ai",
+  "pkg:di-effect-api",
+  "pkg:di-effect-async",
+  "pkg:di-effect-cli",
+  "pkg:di-effect-cloud",
+  "pkg:di-effect-collections",
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+  "pkg:di-effect-data",
+  "pkg:di-effect-dataeng",
+  "pkg:di-effect-dataframe",
+  "pkg:di-effect-db",
+  "pkg:di-effect-distributed",
+  "pkg:di-effect-events",
+  "pkg:di-effect-fp",
+  "pkg:di-effect-governance",
+  "pkg:di-effect-observability",
+  "pkg:di-effect-orchestration",
+  "pkg:di-effect-perf",
+  "pkg:di-effect-reactive",
+  "pkg:di-effect-saga",
+  "pkg:di-effect-security",
+  "pkg:di-effect-serialization",
+  "pkg:di-effect-stdlib",
+  "pkg:di-effect-stream",
+  "pkg:di-effect-system",
+  "pkg:di-effect-test",
+  "pkg:di-effect-text",
+  "pkg:di-effect-tooling",
+  "pkg:di-effect-validators",
+  "pkg:di-effect-web",
+]
+
+[[source_scope]]
+source_scope_id = "nar:repo-examples"
+source_asset_kind = "Narrative"
+source_surface_role = "reference_narratives"
+path_prefix = "examples/"
+allowed_target_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+  "pkg:di-effect-data",
+  "pkg:di-effect-dataeng",
+  "pkg:di-effect-dataframe",
+  "pkg:di-effect-db",
+  "pkg:di-effect-governance",
+  "pkg:di-effect-orchestration",
+  "pkg:di-effect-stdlib",
+  "pkg:di-effect-stream",
+]
+
+[[source_scope]]
+source_scope_id = "act:repo-scripts"
+source_asset_kind = "Action"
+source_surface_role = "actions"
+path_prefix = "scripts/"
+allowed_target_ids = [
+  "pkg:di-effect-cli",
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+  "pkg:di-effect-data",
+  "pkg:di-effect-dataframe",
+  "pkg:di-effect-db",
+  "pkg:di-effect-stdlib",
+  "pkg:di-effect-stream",
+  "pkg:di-effect-tooling",
+]
+
+[[source_scope]]
+source_scope_id = "sh:repo-tools"
+source_asset_kind = "EnvironmentShell"
+source_surface_role = "environment_shells"
+path_prefix = "tools/"
+allowed_target_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-data",
+  "pkg:di-effect-governance",
+  "pkg:di-effect-orchestration",
+  "pkg:di-effect-stdlib",
+  "pkg:di-effect-tooling",
+]

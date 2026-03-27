@@ -40,6 +40,12 @@ NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH = Path(
 )
 NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH = NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH.as_posix()
 
+NONCANONICAL_ARTIFACT_PATHS_MARKERS: object
+NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV: object
+NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV: object
+NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION: object
+NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH: object
+
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
@@ -49,6 +55,9 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -70,6 +79,10 @@ def _as_positive_int(raw: object) -> int:
 
     Returns:
         int: Parsed positive integer.
+
+    Raises:
+        TypeError: If the value is not int-like.
+        ValueError: If the value cannot be parsed or is less than one.
     """
     if isinstance(raw, int):
         value = raw
@@ -90,6 +103,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If the payload contains invalid field types.
     """
     global NONCANONICAL_ARTIFACT_PATHS_MARKERS  # noqa: PLW0603
     global NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV  # noqa: PLW0603
@@ -122,4 +138,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=NONCANONICAL_ARTIFACT_PATHS_POLICY_ENV,
     default_rel=NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

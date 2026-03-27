@@ -70,10 +70,13 @@ class CheckpointStore:
         """Load a checkpoint payload by key.
 
         Args:
-            key: Checkpoint identifier.
+            key (str): Checkpoint identifier.
 
         Returns:
-            Stored checkpoint payload or None when missing.
+            Optional[Mapping[str, object]]: Stored checkpoint payload or None when missing.
+
+        Raises:
+            NotImplementedError: Raised when the operation fails.
         """
         raise NotImplementedError
 
@@ -81,8 +84,11 @@ class CheckpointStore:
         """Persist a checkpoint payload by key.
 
         Args:
-            key: Checkpoint identifier.
-            checkpoint: Mapping payload to persist.
+            key (str): Checkpoint identifier.
+            checkpoint (Mapping[str, object]): Mapping payload to persist.
+
+        Raises:
+            NotImplementedError: Raised when the operation fails.
         """
         raise NotImplementedError
 
@@ -98,10 +104,10 @@ class MemoryCheckpointStore(CheckpointStore):
         """Load a checkpoint payload by key.
 
         Args:
-            key: Checkpoint identifier.
+            key (str): Checkpoint identifier.
 
         Returns:
-            Stored checkpoint payload or None when missing.
+            Optional[Mapping[str, object]]: Stored checkpoint payload or None when missing.
         """
         return self._items.get(normalize_non_empty_str(key, field='key'))
 
@@ -109,33 +115,33 @@ class MemoryCheckpointStore(CheckpointStore):
         """Save a checkpoint payload in memory.
 
         Args:
-            key: Checkpoint identifier.
-            checkpoint: Mapping payload to persist.
-
-        Raises:
-            TypeError: When checkpoint is not a mapping.
+            key (str): Checkpoint identifier.
+            checkpoint (Mapping[str, object]): Mapping payload to persist.
         """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         self._items[normalize_non_empty_str(key, field='key')] = dict(payload)
 
 
 class FileCheckpointStore(CheckpointStore):
-    """File-backed checkpoint store.
-
-    Args:
-        path: File path or directory for checkpoint storage.
-    """
+    """File-backed checkpoint store."""
 
     def __init__(self, path: str) -> None:
         """Initialize a file-backed checkpoint store.
 
         Args:
-            path: File path or directory for checkpoint storage.
+            path (str): File path or directory for checkpoint storage.
         """
         self._path = Path(normalize_non_empty_str(path, field='path'))
 
     def _resolve_path(self, key: str) -> Path:
-        """Resolve path."""
+        """Resolve path.
+
+        Args:
+            key (str): Lookup key.
+
+        Returns:
+            Path: Computed result.
+        """
         key = normalize_non_empty_str(key, field='key')
         if self._path.suffix:
             return self._path
@@ -146,13 +152,10 @@ class FileCheckpointStore(CheckpointStore):
         """Load a checkpoint payload from disk.
 
         Args:
-            key: Checkpoint identifier.
+            key (str): Checkpoint identifier.
 
         Returns:
-            Stored checkpoint payload or None when missing.
-
-        Raises:
-            TypeError: When the checkpoint payload is not a mapping.
+            Optional[Mapping[str, object]]: Stored checkpoint payload or None when missing.
         """
         path = self._resolve_path(key)
         if not path.exists():
@@ -164,11 +167,8 @@ class FileCheckpointStore(CheckpointStore):
         """Persist a checkpoint payload to disk.
 
         Args:
-            key: Checkpoint identifier.
-            checkpoint: Mapping payload to persist.
-
-        Raises:
-            TypeError: When checkpoint is not a mapping.
+            key (str): Checkpoint identifier.
+            checkpoint (Mapping[str, object]): Mapping payload to persist.
         """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         path = self._resolve_path(key)
@@ -181,10 +181,6 @@ class RedisCheckpointStore(CheckpointStore):
 
     Compatible with Redis-protocol engines (for example, Dragonfly) when used
     with core Redis commands.
-
-    Args:
-        client: Redis client instance.
-        **kwargs: Not supported; raises if provided.
     """
 
     def __init__(
@@ -196,8 +192,8 @@ class RedisCheckpointStore(CheckpointStore):
         """Initialize a Redis-backed checkpoint store.
 
         Args:
-            client: Redis client instance.
-            **kwargs: Unsupported extra options.
+            client (Optional[Any]): Redis client instance.
+            **kwargs (Any): Unsupported extra options.
 
         Raises:
             ValueError: When client is missing or kwargs are provided.
@@ -212,13 +208,10 @@ class RedisCheckpointStore(CheckpointStore):
         """Load a checkpoint payload from Redis.
 
         Args:
-            key: Checkpoint identifier.
+            key (str): Checkpoint identifier.
 
         Returns:
-            Stored checkpoint payload or None when missing.
-
-        Raises:
-            TypeError: When the checkpoint payload is not a mapping.
+            Optional[Mapping[str, object]]: Stored checkpoint payload or None when missing.
         """
         key = normalize_non_empty_str(key, field='key')
         raw = self._client.get(key)
@@ -233,11 +226,8 @@ class RedisCheckpointStore(CheckpointStore):
         """Persist a checkpoint payload to Redis.
 
         Args:
-            key: Checkpoint identifier.
-            checkpoint: Mapping payload to persist.
-
-        Raises:
-            TypeError: When checkpoint is not a mapping.
+            key (str): Checkpoint identifier.
+            checkpoint (Mapping[str, object]): Mapping payload to persist.
         """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
@@ -245,13 +235,7 @@ class RedisCheckpointStore(CheckpointStore):
 
 
 class PostgresCheckpointStore(CheckpointStore):
-    """Postgres-backed checkpoint store (JSON payload).
-
-    Args:
-        connection: DB-API connection.
-        table: Table name for checkpoint storage.
-        **kwargs: Not supported; raises if provided.
-    """
+    """Postgres-backed checkpoint store (JSON payload)."""
 
     def __init__(
         self,
@@ -263,9 +247,9 @@ class PostgresCheckpointStore(CheckpointStore):
         """Initialize a Postgres-backed checkpoint store.
 
         Args:
-            connection: DB-API connection.
-            table: Table name for checkpoint storage.
-            **kwargs: Unsupported extra options.
+            connection (Optional[Any]): DB-API connection.
+            table (str): Table name for checkpoint storage.
+            **kwargs (Any): Unsupported extra options.
 
         Raises:
             ValueError: When connection is missing or kwargs are provided.
@@ -294,13 +278,10 @@ class PostgresCheckpointStore(CheckpointStore):
         """Load a checkpoint payload from Postgres.
 
         Args:
-            key: Checkpoint identifier.
+            key (str): Checkpoint identifier.
 
         Returns:
-            Stored checkpoint payload or None when missing.
-
-        Raises:
-            TypeError: When the stored payload is not a mapping.
+            Optional[Mapping[str, object]]: Stored checkpoint payload or None when missing.
         """
         key = normalize_non_empty_str(key, field='key')
         cursor = self._connection.cursor()
@@ -336,11 +317,8 @@ class PostgresCheckpointStore(CheckpointStore):
         """Persist a checkpoint payload to Postgres.
 
         Args:
-            key: Checkpoint identifier.
-            checkpoint: Mapping payload to persist.
-
-        Raises:
-            TypeError: When checkpoint is not a mapping.
+            key (str): Checkpoint identifier.
+            checkpoint (Mapping[str, object]): Mapping payload to persist.
         """
         payload = _require_mapping(checkpoint, message='checkpoint must be a mapping')
         key = normalize_non_empty_str(key, field='key')
@@ -370,12 +348,12 @@ def resolve_checkpoint_store(
     """Resolve a checkpoint store based on metadata.
 
     Args:
-        metadata: Metadata payload containing checkpoint settings.
-        default_type: Default store type when not specified.
-        factories: Optional mapping of store factories by type.
+        metadata (Mapping[str, object]): Metadata payload containing checkpoint settings.
+        default_type (str): Default store type when not specified.
+        factories (Optional[Mapping[str, Any]]): Optional mapping of store factories by type.
 
     Returns:
-        Tuple of resolved store type and store instance.
+        Tuple[str, CheckpointStore]: Tuple of resolved store type and store instance.
 
     Raises:
         ValueError: When required metadata is missing or unsupported.

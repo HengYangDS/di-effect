@@ -1,4 +1,4 @@
-# <Capability> Specification
+# CAPABILITY_NAME Specification
 
 ---
 
@@ -10,12 +10,12 @@ Describe the stable behavior this capability owns.
 
 ## Requirements
 
-### Requirement: <Name>
+### Requirement: REQUIREMENT_NAME
 
-The system MUST <behavior>.
+The system MUST DESCRIBE_BEHAVIOR.
 
-#### Scenario: <Name>
+#### Scenario: SCENARIO_NAME
 
-- GIVEN <precondition>
-- WHEN <action>
-- THEN <result>
+- GIVEN PRECONDITION
+- WHEN ACTION
+- THEN RESULT

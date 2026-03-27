@@ -1,6 +1,6 @@
 """Check that all Markdown filenames use lowercase.
 
-Convention filenames (README, CHANGELOG, LICENSE, CONTRIBUTING, SKILL) and
+Convention filenames (README, CHANGELOG, LICENSE, CONTRIBUTING, REGISTRY, SKILL) and
 platform-required paths (.gitlab/) are exempt.
 
 Usage:
@@ -32,7 +32,9 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 # Types and Constants
 # ============================================================================
 
-_CONVENTION_STEMS = frozenset({'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'SKILL'})
+_CONVENTION_STEMS = frozenset(
+    {'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'REGISTRY', 'SKILL'}
+)
 
 _ROOT_ALLOWED_PATHS = frozenset({'AGENTS.md'})
 

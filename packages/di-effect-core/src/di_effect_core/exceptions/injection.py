@@ -23,6 +23,10 @@ __all__ = ['InjectionError']
 
 
 class InjectionError(Error):
-    """Injection/runtime error."""
+    """Injection/runtime error.
+
+    Attributes:
+        default_code: Default structured error code for injection failures.
+    """
 
     default_code = 'DI-INJECT-001'

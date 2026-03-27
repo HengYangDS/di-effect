@@ -42,14 +42,14 @@ __all__ = [
 # ============================================================================
 
 
-def get_logger(name: str = 'di-effect'):
+def get_logger(name: str = 'di-effect') -> Any:
     """Return a structured logger if available.
 
     Args:
-        name: Logger name.
+        name (str): Logger name.
 
     Returns:
-        Logger instance.
+        Any: Logger instance.
     """
     if optional_available(_STDLIB_LOGGING) and optional_available(_STRUCTLOG):
         try:
@@ -70,15 +70,19 @@ class StructuredLoggingPlugin:
         """Initialize the logging plugin.
 
         Args:
-            logger: Optional logger override.
-            enabled: Whether logging is enabled.
+            logger (Optional[Any]): Optional logger override.
+            enabled (bool): Whether logging is enabled.
         """
         self._logger = logger or get_logger()
         self.enabled = enabled
 
     @hookimpl
-    def on_event(self, event):
-        """Handle hook events and emit structured logs."""
+    def on_event(self, event: Any) -> None:
+        """Handle hook events and emit structured logs.
+
+        Args:
+            event (Any): Hook event envelope to encode and log.
+        """
         if not self.enabled:
             return
         payload = _safe_encode_mapping(event.payload)
@@ -91,7 +95,11 @@ class StructuredLoggingPlugin:
         level(event.name, **payload)
 
     def manifest(self) -> PluginManifest:
-        """Return plugin manifest metadata."""
+        """Return plugin manifest metadata.
+
+        Returns:
+            PluginManifest: Plugin manifest metadata.
+        """
         return PluginManifest(
             name='logging.structured',
             plugin_type='observability',
@@ -110,5 +118,12 @@ class StructuredLoggingPlugin:
 
 
 def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
-    """Return safe encode mapping."""
+    """Return a safely encoded mapping.
+
+    Args:
+        values (Mapping[str, Any]): Mapping whose values should be safely encoded.
+
+    Returns:
+        dict: Mapping with encoded values.
+    """
     return {key: safe_encode(value) for key, value in values.items()}

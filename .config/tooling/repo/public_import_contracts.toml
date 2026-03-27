@@ -13,6 +13,11 @@ targets = [
   "docs/**/*.md",
   "examples/**/*.md",
   "packages/*/README.md",
+  "packages/**/*.py",
+  "scripts/**/*.py",
+  "tests/**/*.py",
+  "tools/**/*.py",
+  "examples/**/*.py",
 ]
 code_fence_languages = ["python", "pycon"]
 allow_context_tokens = [

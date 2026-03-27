@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.format import checks as format_checks
+import di_effect_tooling.format.checks as format_checks
 
 # ============================================================================
 # Tests

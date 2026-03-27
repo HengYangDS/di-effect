@@ -14,7 +14,7 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry.registry import MetadataRegistry
@@ -46,7 +46,13 @@ __all__ = [
 
 @attrs.define(slots=True)
 class DagsterAdapter:
-    """Dagster adapter with deterministic export and metadata validation."""
+    """Dagster adapter with deterministic export and metadata validation.
+
+    Attributes:
+        registry (MetadataRegistry): Metadata registry used for validation and export.
+        defaults (Mapping[str, object]): Default export metadata applied to payloads.
+        export_format (str): Default export format name.
+    """
 
     registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
     defaults: Mapping[str, object] = attrs.field(factory=dict)
@@ -63,13 +69,13 @@ class DagsterAdapter:
         """Validate a pipeline spec for Dagster export.
 
         Args:
-            spec: Pipeline specification.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            List of validation issues.
+            list: Validation issues.
         """
         return spec.validate(
             registry=self.registry,
@@ -79,7 +85,11 @@ class DagsterAdapter:
         )
 
     def manifest(self) -> AdapterManifest:
-        """Return adapter manifest metadata."""
+        """Return adapter manifest metadata.
+
+        Returns:
+            AdapterManifest: Adapter manifest metadata.
+        """
         return AdapterManifest(
             name='dagster',
             adapter_type=ADAPTER_KIND_ORCHESTRATION,
@@ -106,15 +116,15 @@ class DagsterAdapter:
         """Export a pipeline spec into Dagster artifacts.
 
         Args:
-            spec: Pipeline specification.
-            context: Optional adapter context.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            export_format: Export format override.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification.
+            context (Optional[AdapterContext]): Optional adapter context.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            export_format (Optional[str]): Export format override.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            Export payload mapping.
+            Mapping[str, object]: Export payload mapping.
 
         Raises:
             ValueError: If an unsupported export format is requested.
@@ -149,7 +159,14 @@ class DagsterAdapter:
 
 
 def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
-    """Return partition tag."""
+    """Return the Dagster partition tag for metadata.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline or step metadata payload.
+
+    Returns:
+        Optional[str]: Partition tag string, or None when metadata does not define one.
+    """
     key = metadata.get('partition.key')
     granularity = metadata.get('partition.granularity')
     if key and granularity:
@@ -162,7 +179,14 @@ def _partition_tag(metadata: Mapping[str, object]) -> Optional[str]:
 
 
 def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
-    """Map dagster policy."""
+    """Map metadata into Dagster policy fields.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline or step metadata payload.
+
+    Returns:
+        dict: Dagster policy mapping derived from the metadata.
+    """
     mapped: Dict[str, object] = {}
     tags: Dict[str, object] = {}
     if 'resource.queue' in metadata:
@@ -184,7 +208,15 @@ def _map_dagster_policy(metadata: Mapping[str, object]) -> dict:
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Return export step."""
+    """Build an exported Dagster step payload.
+
+    Args:
+        step (StepSpec): Pipeline step specification.
+        metadata (Mapping[str, object]): Resolved step metadata payload.
+
+    Returns:
+        dict: Exported Dagster step payload.
+    """
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dagster_policy(metadata)
     payload['assets'] = {

@@ -34,12 +34,26 @@ _DATASET_PREFIX = 'ds://'
 
 
 def _is_dataset_id(value: str) -> bool:
-    """Return whether dataset ID."""
+    """Return whether a value is a dataset ID.
+
+    Args:
+        value (str): Value to inspect.
+
+    Returns:
+        bool: True when the value uses the dataset prefix.
+    """
     return bool(value) and value.startswith(_DATASET_PREFIX)
 
 
 def _collect_dataset_ids(steps: Sequence['StepSpec']) -> Tuple[str, ...]:
-    """Return collect dataset IDs."""
+    """Collect dataset IDs referenced by steps.
+
+    Args:
+        steps (Sequence[StepSpec]): Step specifications to inspect.
+
+    Returns:
+        Tuple[str, ...]: Sorted dataset IDs referenced by the steps.
+    """
     dataset_ids = set()
     for step in steps:
         for dataset_id in (*step.inputs, *step.outputs):

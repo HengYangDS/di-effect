@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import package_data_layout_policy
+import di_effect_tooling.repo.package_data_layout_policy as package_data_layout_policy
 
 # ============================================================================
 # Tests

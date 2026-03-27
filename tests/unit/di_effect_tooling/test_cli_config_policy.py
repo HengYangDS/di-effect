@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import cli_config_policy
+import di_effect_tooling.repo.cli_config_policy as cli_config_policy
 
 # ============================================================================
 # Tests

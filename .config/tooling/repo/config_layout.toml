@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-26"
 
 [config_root]
 # Allowed first-level directories/files under `.config/`.
@@ -167,8 +167,8 @@ path = "config_layout.toml"
 label = "config layout policy"
 
 [[tooling_repo.required]]
-path = "layered_defaults.toml"
-label = "layered defaults policy"
+path = "action_profile_contracts.toml"
+label = "action profile contracts"
 
 [[tooling_repo.required]]
 path = "commit_message.toml"
@@ -239,12 +239,16 @@ path = "markdown_lint.toml"
 label = "markdown lint policy"
 
 [[tooling_repo.required]]
-path = "internal_imports.toml"
-label = "internal imports policy"
+path = "import_boundary_contracts.toml"
+label = "import boundary contracts"
 
 [[tooling_repo.required]]
-path = "tier_dependencies.toml"
-label = "tier dependencies policy"
+path = "assembly_dependency_contracts.toml"
+label = "assembly dependency contracts"
+
+[[tooling_repo.required]]
+path = "module_dependency_contracts.toml"
+label = "module dependency contracts"
 
 [[tooling_repo.required]]
 path = "doc_registry.toml"

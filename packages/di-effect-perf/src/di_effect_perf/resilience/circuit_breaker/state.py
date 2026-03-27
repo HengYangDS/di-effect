@@ -19,7 +19,13 @@ __all__ = [
 
 
 class CircuitBreakerState:
-    """Circuit breaker states."""
+    """Circuit breaker states.
+
+    Attributes:
+        CLOSED: Normal operating state that permits requests.
+        OPEN: Rejection state that blocks requests after failures.
+        HALF_OPEN: Probe state that tests whether the service recovered.
+    """
 
     CLOSED = 'closed'  # Normal operation
     OPEN = 'open'  # Reject all requests

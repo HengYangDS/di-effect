@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.io import text as text_io
+import di_effect_stdlib.io.text as text_io
 
 # ============================================================================
 # Tests

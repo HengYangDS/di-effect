@@ -150,7 +150,7 @@ Code** (omit if not applicable).
 - Split section files may use `NN_X_TITLE.md` to preserve ordering; keep `X` to a single digit and
   avoid deeper numeric stacking.
 - Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
-- Allowed exceptions: `README.md`, `adr-template.md`, `REGISTRY.md`.
+- Allowed exceptions: `README.md`, `adr-template.md`.
 - In headers and cross-references, prefer descriptive titles; use a file path or Doc ID when
   disambiguation is needed.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).

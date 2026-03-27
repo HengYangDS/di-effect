@@ -46,8 +46,8 @@ class GlobalCache:
         """Initialize the cache with size and TTL limits.
 
         Args:
-            maxsize: Maximum number of cache entries.
-            ttl_s: Time-to-live in seconds for each entry.
+            maxsize (int): Maximum number of cache entries.
+            ttl_s (int): Time-to-live in seconds for each entry.
 
         Raises:
             ValueError: If maxsize or ttl_s is not positive.
@@ -63,10 +63,10 @@ class GlobalCache:
         """Get a cached value or the missing sentinel.
 
         Args:
-            key: Cache key to lookup.
+            key (Any): Cache key to lookup.
 
         Returns:
-            Cached value or missing sentinel.
+            Any: Cached value or missing sentinel.
         """
         with self._lock:
             return self._cache.get(key, _MISSING)
@@ -75,8 +75,8 @@ class GlobalCache:
         """Store a value in the cache.
 
         Args:
-            key: Cache key to set.
-            value: Value to store.
+            key (Any): Cache key to set.
+            value (Any): Value to store.
         """
         with self._lock:
             self._cache[key] = value
@@ -95,11 +95,11 @@ def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
     """Return the process-global cache instance.
 
     Args:
-        maxsize: Maximum number of cache entries.
-        ttl_s: Time-to-live in seconds for each entry.
+        maxsize (int): Maximum number of cache entries.
+        ttl_s (int): Time-to-live in seconds for each entry.
 
     Returns:
-        GlobalCache singleton.
+        GlobalCache: Process-global cache singleton.
 
     Raises:
         ContractError: If the cache already exists with different settings.
@@ -137,10 +137,10 @@ def is_missing(value: Any) -> bool:
     """Return True if the value matches the cache missing sentinel.
 
     Args:
-        value: Value to check.
+        value (Any): Value to check.
 
     Returns:
-        True when value is the internal missing sentinel.
+        bool: ``True`` when value is the internal missing sentinel.
     """
     return value is _MISSING
 

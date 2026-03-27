@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
-import ast
 import re
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -26,6 +23,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.lint.gate_policy import DOC_MODULES_DEFAULT_PATHS
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.import_surface_analysis import resolve_module_file
+from di_effect_tooling.repo.import_surface_analysis import symbol_exists
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -47,10 +46,6 @@ ALLOW_CONTEXT_TOKENS = (
     '# old',
 )
 IMPORT_RE = re.compile(r'^\s*(?:>>> ?)?from\s+(di_effect_[A-Za-z0-9_.]+)\s+import\s+(.+)$')
-
-_SOURCE_ROOTS_CACHE: Dict[str, Tuple[Path, ...]] = {}
-_MODULE_FILE_CACHE: Dict[Tuple[str, str], Optional[Path]] = {}
-_MODULE_EXPORT_CACHE: Dict[str, Tuple[str, ...]] = {}
 
 # ============================================================================
 # CLI
@@ -176,11 +171,12 @@ def _scan_numbered_lines(
         line = str(raw_line or '')
         lower = line.lower()
         match = IMPORT_RE.match(line)
-        if match is None or _allows_context(lower, previous_line):
+        comment_fragment = _comment_fragment(lower)
+        if match is None or _allows_context(comment_fragment, previous_line):
             previous_line = lower.strip() if line.strip() else ''
             continue
         module = str(match.group(1)).strip()
-        module_file = _resolve_module_file(root, module)
+        module_file = resolve_module_file(root, module)
         if module_file is None:
             issues.append(
                 '{0}:{1}: import module `{2}` does not exist in repository sources'.format(
@@ -192,7 +188,7 @@ def _scan_numbered_lines(
             previous_line = lower.strip() if line.strip() else ''
             continue
         for symbol in _split_imported_symbols(str(match.group(2) or '')):
-            if _symbol_exists(module_file, symbol):
+            if symbol_exists(module_file, symbol):
                 continue
             issues.append(
                 (
@@ -204,10 +200,18 @@ def _scan_numbered_lines(
     return issues
 
 
-def _allows_context(current_line: str, previous_line: str) -> bool:
+def _allows_context(comment_fragment: str, previous_line: str) -> bool:
     """Return whether surrounding text marks one import as intentionally invalid."""
-    haystack = '\n'.join(part for part in (previous_line, current_line) if part)
+    haystack = '\n'.join(part for part in (previous_line, comment_fragment) if part)
     return any(token in haystack for token in ALLOW_CONTEXT_TOKENS)
+
+
+def _comment_fragment(line: str) -> str:
+    """Return the inline comment fragment for one line, normalized for matching."""
+    parts = line.split('#', 1)
+    if len(parts) < 2:
+        return ''
+    return '# {0}'.format(parts[1].strip())
 
 
 def _split_imported_symbols(raw: str) -> Tuple[str, ...]:
@@ -224,106 +228,6 @@ def _split_imported_symbols(raw: str) -> Tuple[str, ...]:
         if base:
             symbols.append(base)
     return tuple(symbols)
-
-
-def _source_roots(root: Path) -> Tuple[Path, ...]:
-    """Return package source roots for the repository."""
-    key = root.resolve().as_posix()
-    cached = _SOURCE_ROOTS_CACHE.get(key)
-    if cached is not None:
-        return cached
-    packages_root = root / 'packages'
-    roots = tuple(sorted(path for path in packages_root.glob('*/src') if path.is_dir()))
-    _SOURCE_ROOTS_CACHE[key] = roots
-    return roots
-
-
-def _resolve_module_file(root: Path, module: str) -> Optional[Path]:
-    """Resolve one import module to a repository file."""
-    cache_key = (root.resolve().as_posix(), module)
-    if cache_key in _MODULE_FILE_CACHE:
-        return _MODULE_FILE_CACHE[cache_key]
-    rel_path = Path(*module.split('.'))
-    for src_root in _source_roots(root):
-        package_init = src_root / rel_path / '__init__.py'
-        if package_init.is_file():
-            _MODULE_FILE_CACHE[cache_key] = package_init
-            return package_init
-        module_file = (src_root / rel_path).with_suffix('.py')
-        if module_file.is_file():
-            _MODULE_FILE_CACHE[cache_key] = module_file
-            return module_file
-    _MODULE_FILE_CACHE[cache_key] = None
-    return None
-
-
-def _symbol_exists(module_file: Path, symbol: str) -> bool:
-    """Return True when one imported symbol exists in the owning module or package."""
-    if module_file.name == '__init__.py' and _child_module_exists(module_file.parent, symbol):
-        return True
-    return symbol in _module_exports(module_file)
-
-
-def _child_module_exists(package_dir: Path, symbol: str) -> bool:
-    """Return True when a package exposes a real child module matching the symbol."""
-    return (package_dir / f'{symbol}.py').is_file() or (
-        package_dir / symbol / '__init__.py'
-    ).is_file()
-
-
-def _module_exports(module_file: Path) -> Tuple[str, ...]:
-    """Return top-level names bound by one module."""
-    key = module_file.resolve().as_posix()
-    cached = _MODULE_EXPORT_CACHE.get(key)
-    if cached is not None:
-        return cached
-    source = read_text(module_file, encoding='utf-8-sig', errors='replace')
-    try:
-        tree = ast.parse(source, filename=str(module_file))
-    except SyntaxError:
-        _MODULE_EXPORT_CACHE[key] = ()
-        return ()
-    exports = set()
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            exports.add(node.name)
-            continue
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                exports.add(alias.asname or alias.name.split('.', 1)[0])
-            continue
-        if isinstance(node, ast.ImportFrom):
-            for alias in node.names:
-                exports.add(alias.asname or alias.name)
-            continue
-        if isinstance(node, ast.Assign):
-            exports.update(_assigned_names(node.targets))
-            continue
-        if isinstance(node, ast.AnnAssign):
-            exports.update(_assigned_name(node.target))
-    result = tuple(sorted(exports))
-    _MODULE_EXPORT_CACHE[key] = result
-    return result
-
-
-def _assigned_names(targets: Iterable[ast.expr]) -> Tuple[str, ...]:
-    """Return assigned names from one assignment target list."""
-    names = []
-    for target in targets:
-        names.extend(_assigned_name(target))
-    return tuple(names)
-
-
-def _assigned_name(target: ast.expr) -> Tuple[str, ...]:
-    """Return assigned names from one assignment target."""
-    if isinstance(target, ast.Name):
-        return (target.id,)
-    if isinstance(target, (ast.Tuple, ast.List)):
-        names = []
-        for element in target.elts:
-            names.extend(_assigned_name(element))
-        return tuple(names)
-    return ()
 
 
 # ============================================================================

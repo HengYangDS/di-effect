@@ -50,8 +50,8 @@ class AsyncExecutor:
         """Initialize the async executor.
 
         Args:
-            ctx: Async injector context.
-            resolver: Async dependency resolver.
+            ctx (injector_protocols.AsyncInjectorContext): Async injector context.
+            resolver (injector_protocols.AsyncResolveOps): Async dependency resolver.
         """
         self._ctx = ctx
         self._resolver = resolver
@@ -61,7 +61,15 @@ class AsyncExecutor:
         computation: Union[Computation, Callable[..., Any]],
         overrides: Mapping[str, Any],
     ) -> Result:
-        """Run a computation asynchronously with dependency resolution."""
+        """Run a computation asynchronously with dependency resolution.
+
+        Args:
+            computation (Union[Computation, Callable[..., Any]]): Computation or callable to run.
+            overrides (Mapping[str, Any]): Dependency overrides by name.
+
+        Returns:
+            Result: Result produced by the computation.
+        """
         prepared = self._ctx._executor.prepare_computation(computation)
         resolved_dependencies = await self._resolver.resolve_all(prepared.dep, overrides)
         ctx = dict(resolved_dependencies)
@@ -85,7 +93,15 @@ class AsyncExecutor:
         computation: Computation,
         runner: Callable[[], Awaitable[Result]],
     ) -> Result:
-        """Run with hooks async."""
+        """Run a computation runner while emitting async hook events.
+
+        Args:
+            computation (Computation): Computation being executed.
+            runner (Callable[[], Awaitable[Result]]): Async runner producing the result.
+
+        Returns:
+            Result: Result returned by the computation runner.
+        """
         if not self._ctx._hooks.has_listeners():
             return await runner()
         hook_context = build_hook_context(
@@ -122,7 +138,11 @@ class AsyncExecutor:
 
 
 def _perf_counter() -> float:
-    """Return perf counter value."""
+    """Return perf counter value.
+
+    Returns:
+        float: Monotonic performance-counter value.
+    """
     import time
 
     return time.perf_counter()

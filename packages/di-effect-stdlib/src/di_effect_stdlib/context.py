@@ -39,11 +39,11 @@ def get_context_value(key: str, default: Any = None) -> Any:
     """Retrieve a value from the current scoped context.
 
     Args:
-        key: Context key to look up.
-        default: Default value when the key is missing.
+        key (str): Context key to look up.
+        default (Any): Default value when the key is missing.
 
     Returns:
-        Stored value or the provided default.
+        Any: Stored value or the provided default.
     """
     ctx = _GLOBAL_CONTEXT.get()
     return ctx.get(key, default) if ctx is not None else default
@@ -53,8 +53,8 @@ def set_context_value(key: str, value: Any) -> None:
     """Set a value in the current scoped context.
 
     Args:
-        key: Context key to set.
-        value: Value to store under the key.
+        key (str): Context key to set.
+        value (Any): Value to store under the key.
     """
     ctx = _GLOBAL_CONTEXT.get()
     ctx_copy = ctx.copy() if ctx is not None else {}
@@ -67,10 +67,10 @@ def scoped_context(**kwargs: Any) -> Iterator[None]:
     """Temporarily layer scoped context values.
 
     Args:
-        **kwargs: Context values to apply for the duration.
+        **kwargs (Any): Context values to apply for the duration.
 
     Yields:
-        None.
+        None: None.
 
     Examples:
         >>> with scoped_context(precision=4):
@@ -99,13 +99,17 @@ class ScopedContextVar(Generic[T]):
         """Initialize the scoped context variable.
 
         Args:
-            name: Context variable name.
-            default: Default value when unset.
+            name (str): Context variable name.
+            default (Optional[T]): Default value when unset.
         """
         self._var: ContextVar[Optional[T]] = ContextVar(name, default=default)
 
     def get(self) -> Optional[T]:
-        """Return the current value."""
+        """Return the current value.
+
+        Returns:
+            Optional[T]: Computed result.
+        """
         return self._var.get()
 
     @contextmanager
@@ -113,10 +117,10 @@ class ScopedContextVar(Generic[T]):
         """Temporarily set the value within a context.
 
         Args:
-            value: Value to set for the duration.
+            value (T): Value to set for the duration.
 
         Yields:
-            None.
+            None: None.
         """
         token = self._var.set(value)
         try:

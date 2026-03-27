@@ -36,7 +36,24 @@ __all__ = [
 
 @frozen
 class BiContract:
-    """BI semantic contract extracted from pipeline metadata."""
+    """BI semantic contract extracted from pipeline metadata.
+
+    Attributes:
+        model (str): Stored model.
+        metrics (Tuple[str, ...]): Stored metrics.
+        workspace (Optional[str]): Stored workspace.
+        catalog_name (Optional[str]): Stored catalog name.
+        catalog_owner (Optional[str]): Stored catalog owner.
+        catalog_tier (Optional[str]): Stored catalog tier.
+        schema_name (Optional[str]): Stored schema name.
+        schema_version (Optional[str]): Stored schema version.
+        governance_classification (Optional[str]): Stored governance classification.
+        governance_redact_keys (Tuple[str, ...]): Stored governance redact keys.
+        ownership_team (Optional[str]): Stored ownership team.
+        ownership_contact (Optional[str]): Stored ownership contact.
+        quality_profile (Optional[str]): Stored quality profile.
+        lineage_emit (Optional[bool]): Stored lineage emit.
+    """
 
     model: str
     metrics: Tuple[str, ...]
@@ -57,7 +74,7 @@ class BiContract:
         """Convert the contract to a serializable dictionary.
 
         Returns:
-            Dictionary payload for the contract.
+            Dict[str, object]: Dictionary payload for the contract.
         """
         payload: Dict[str, object] = {
             'model': self.model,
@@ -81,7 +98,17 @@ class BiContract:
 
 
 def build_bi_contract(metadata: Mapping[str, object]) -> BiContract:
-    """Build a BI contract from pipeline metadata."""
+    """Build a BI contract from pipeline metadata.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+
+    Returns:
+        BiContract: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
 
@@ -110,7 +137,17 @@ def build_bi_contract(metadata: Mapping[str, object]) -> BiContract:
 
 
 def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
-    """Build a BI contract from a PipelineSpec."""
+    """Build a BI contract from a PipelineSpec.
+
+    Args:
+        spec (PipelineSpec): Input spec.
+
+    Returns:
+        BiContract: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(spec, PipelineSpec):
         raise TypeError('spec must be a PipelineSpec')
     return build_bi_contract(spec.metadata.to_dict())
@@ -122,7 +159,18 @@ def bi_contract_from_spec(spec: PipelineSpec) -> BiContract:
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:
-    """Return required str."""
+    """Return required str.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     value = metadata.get(key)
     if value is None:
         raise ValueError(f'{key} is required')
@@ -130,7 +178,15 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
 
 
 def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
-    """Return optional str."""
+    """Return optional str.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     value = metadata.get(key)
     if value is None:
         return None
@@ -138,7 +194,18 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
 
 
 def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
-    """Return optional bool."""
+    """Return optional bool.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        Optional[bool]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     value = metadata.get(key)
     if value is None:
         return None
@@ -148,7 +215,18 @@ def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
 
 
 def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
-    """Return optional str sequence."""
+    """Return optional str sequence.
+
+    Args:
+        value (object): Input value.
+        field (str): Input field.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if value is None:
         return ()
     if not isinstance(value, (list, tuple)):
@@ -157,6 +235,12 @@ def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
 
 
 def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
-    """Return maybe set."""
+    """Return maybe set.
+
+    Args:
+        payload (Dict[str, object]): Input payload.
+        key (str): Lookup key.
+        value (Optional[object]): Input value.
+    """
     if value is not None:
         payload[key] = value

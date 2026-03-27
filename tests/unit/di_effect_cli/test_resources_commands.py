@@ -9,8 +9,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from di_effect_cli import resources as resources_module
-from di_effect_cli.resources import commands as resources_commands
+import di_effect_cli.resources as resources_module
+import di_effect_cli.resources.commands as resources_commands
 from di_effect_stdlib.resources.resolver import ResolvedResource
 
 # ============================================================================

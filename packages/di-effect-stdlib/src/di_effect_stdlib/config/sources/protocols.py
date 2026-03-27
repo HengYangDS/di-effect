@@ -43,10 +43,10 @@ class ConfigSource(Protocol):
         """Return a candidate value or None if not available.
 
         Args:
-            name: Field name to resolve.
-            owner: Config class providing defaults.
-            overrides: Override mapping for the resolution.
+            name (str): Field name to resolve.
+            owner (Type[Any]): Config class providing defaults.
+            overrides (Dict[str, Any]): Override mapping for the resolution.
 
         Returns:
-            ConfigCandidate when a value is available, otherwise None.
+            Optional[ConfigCandidate]: ConfigCandidate when a value is available, otherwise None.
         """

@@ -1,12 +1,18 @@
 """Tests for doc naming policy helpers."""
+
 # ============================================================================
 # Imports
 # ============================================================================
+
 import importlib
-from di_effect_tooling.repo import doc_naming_policy
+
+import di_effect_tooling.repo.doc_naming_policy as doc_naming_policy
+
 # ============================================================================
 # Tests
 # ============================================================================
+
+
 def test_defaults_are_loaded():
     assert doc_naming_policy.DOC_NAMING_GENERAL_PATTERN.startswith('^[a-z]')
     assert 'README.md' in doc_naming_policy.DOC_NAMING_EXEMPT_FILES
@@ -14,7 +20,9 @@ def test_defaults_are_loaded():
     assert len(doc_naming_policy.DOC_NAMING_ORDERED_DIRS) > 0
     # Legacy aliases still work
     assert doc_naming_policy.DOC_NAMING_NAME_PATTERN == doc_naming_policy.DOC_NAMING_GENERAL_PATTERN
-    assert doc_naming_policy.DOC_NAMING_ROOT_ALLOW_FILES == doc_naming_policy.DOC_NAMING_EXEMPT_FILES
+    assert (
+        doc_naming_policy.DOC_NAMING_ROOT_ALLOW_FILES == doc_naming_policy.DOC_NAMING_EXEMPT_FILES
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

@@ -1,7 +1,7 @@
 [metadata]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-25"
+updated = "2026-03-26"
 description = "Paths that agents and automation hard-depend on. Renaming or removing any entry requires updating all consumers first."
 
 # ── Agent entry points ──────────────────────────────────────────────
@@ -122,6 +122,14 @@ freeze_level = "soft"
 description = "Defines DocOS architecture, control plane, and migration roadmap"
 
 [[stable_path]]
+path = "docs/operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md"
+reason = "Repo-wide ontology and RepoOS landing blueprint"
+consumers = ["all-agents", "architecture-committee", "doc-governance"]
+audience = "both"
+freeze_level = "soft"
+description = "Defines the repo-wide ontology, RepoOS control-plane layout, and migration waves"
+
+[[stable_path]]
 path = "docs/_meta/catalog.json"
 reason = "Generated document catalog — consumed by search and agents"
 consumers = ["all-agents", "portal-search"]
@@ -176,3 +184,75 @@ consumers = ["generate_docos_artifacts", "portal"]
 audience = "both"
 freeze_level = "hard"
 description = "Groups documents into navigable collections for portal and agents"
+
+[[stable_path]]
+path = ".config/tooling/repo/meta/README.md"
+reason = "Repo-wide ontology control-plane entrypoint"
+consumers = ["all-agents", "repo-policy", "architecture-views"]
+audience = "both"
+freeze_level = "soft"
+description = "Explains the repo-wide ontology control plane and its canonical input files"
+
+[[stable_path]]
+path = ".config/tooling/repo/meta/asset_kinds.toml"
+reason = "RepoOS canonical asset-kind taxonomy"
+consumers = ["repo-ontology", "repo-policy", "architecture-views"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines the canonical repo-wide asset-kind vocabulary and ID prefixes"
+
+[[stable_path]]
+path = ".config/tooling/repo/meta/relation_types.toml"
+reason = "RepoOS canonical relation vocabulary"
+consumers = ["repo-ontology", "repo-policy", "architecture-views"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines the canonical repo-wide relation names used by RepoOS projections"
+
+[[stable_path]]
+path = ".config/tooling/repo/meta/surface_roles.toml"
+reason = "RepoOS canonical plane and surface-role mapping"
+consumers = ["repo-ontology", "repo-policy", "architecture-views"]
+audience = "agent"
+freeze_level = "hard"
+description = "Maps top-level and key subroot repository surfaces to canonical planes and primary asset kinds"
+
+[[stable_path]]
+path = ".config/tooling/repo/meta/projection_contracts.toml"
+reason = "RepoOS canonical projection contract registry"
+consumers = ["repo-ontology", "repo-policy", "architecture-views"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines rebuildable projection contracts over canonical repo-wide inputs"
+
+[[stable_path]]
+path = ".config/tooling/repo/assembly_dependency_contracts.toml"
+reason = "Canonical assembly dependency contracts"
+consumers = ["repo-policy", "package-governance", "architecture-views"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines typed assembly-to-assembly dependency contracts independent of legacy tier plans"
+
+[[stable_path]]
+path = ".config/tooling/repo/action_profile_contracts.toml"
+reason = "Canonical action profile-loading contracts"
+consumers = ["repo-policy", "automation-governance"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines typed action profile-loading contracts for governed automation scripts"
+
+[[stable_path]]
+path = ".config/tooling/repo/import_boundary_contracts.toml"
+reason = "Canonical import boundary contracts"
+consumers = ["repo-policy", "architecture-views", "proof-governance"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines typed non-package import-boundary contracts and core-internal guardrails without a global tier matrix"
+
+[[stable_path]]
+path = ".config/tooling/repo/module_dependency_contracts.toml"
+reason = "Canonical module dependency contracts"
+consumers = ["repo-policy", "architecture-views", "proof-governance"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines same-assembly module-to-module dependency contracts for governed internal scopes"

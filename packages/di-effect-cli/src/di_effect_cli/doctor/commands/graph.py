@@ -12,10 +12,10 @@ Boundary: Does not implement graph diagnostics logic.
 from typing import Any
 from typing import Optional
 
+import di_effect_cli.doctor.formatters as formatters
+import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import formatters
-from di_effect_cli.doctor import io_utils
-from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.serializers import emit_json
 
 # ============================================================================
@@ -35,8 +35,8 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
     """Register the graph command with the doctor CLI.
 
     Args:
-        doctor: Typer app for doctor commands.
-        typer: Typer module for CLI options.
+        doctor (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
     """
 
     @doctor.command('graph')

@@ -65,7 +65,16 @@ EventList = List[Event]
 
 @frozen
 class KafkaSourceConfig:
-    """Normalized Kafka source config."""
+    """Normalized Kafka source config.
+
+    Attributes:
+        topics (Tuple[str, ...]): Kafka topics to subscribe to.
+        bootstrap_servers (str): Broker bootstrap servers.
+        group_id (Optional[str]): Optional consumer group identifier.
+        max_messages (int): Maximum messages to collect in one batch.
+        timeout_s (float): Consumer timeout in seconds.
+        value_format (str): Payload decoding format hint.
+    """
 
     topics: Tuple[str, ...]
     bootstrap_servers: str
@@ -97,10 +106,10 @@ def parse_kafka_source_config(metadata: Metadata) -> KafkaSourceConfig:
     """Parse metadata into a KafkaSourceConfig.
 
     Args:
-        metadata: Source metadata mapping.
+        metadata (Metadata): Source metadata mapping.
 
     Returns:
-        Normalized KafkaSourceConfig instance.
+        KafkaSourceConfig: Normalized KafkaSourceConfig instance.
 
     Raises:
         TypeError: When metadata or params are invalid.
@@ -152,12 +161,12 @@ def create_kafka_consumer(
     """Create a Kafka consumer for the given topics.
 
     Args:
-        topics: Iterable of topic names.
-        module: Optional kafka-python module override.
-        **kwargs: Additional KafkaConsumer keyword arguments.
+        topics (Iterable[str]): Iterable of topic names.
+        module (Optional[object]): Optional kafka-python module override.
+        **kwargs (Any): Additional KafkaConsumer keyword arguments.
 
     Returns:
-        KafkaConsumer instance.
+        Any: KafkaConsumer instance.
 
     Raises:
         ValueError: When topics are empty.
@@ -175,11 +184,11 @@ def build_kafka_events(messages: Iterable[Any], *, value_format: str = 'auto') -
     """Convert Kafka messages to event dicts.
 
     Args:
-        messages: Iterable of Kafka messages.
-        value_format: Payload format hint ('auto', 'json', 'text').
+        messages (Iterable[Any]): Iterable of Kafka messages.
+        value_format (str): Payload format hint ('auto', 'json', 'text').
 
     Returns:
-        List of normalized event dictionaries.
+        EventList: List of normalized event dictionaries.
     """
     return [_event_from_message(message, value_format=value_format) for message in messages]
 
@@ -192,11 +201,11 @@ def read_kafka_source(
     """Read Kafka events using source metadata.
 
     Args:
-        metadata: Source metadata mapping.
-        module: Optional kafka-python module override.
+        metadata (Metadata): Source metadata mapping.
+        module (Optional[object]): Optional kafka-python module override.
 
     Returns:
-        List of normalized event dictionaries.
+        EventList: List of normalized event dictionaries.
 
     Raises:
         DependencyError: When the Kafka consumer cannot be created.
@@ -224,8 +233,8 @@ def register_kafka_io(io_manager: IOManager, *, module: Optional[object] = None)
     """Register a Kafka source handler with an IOManager.
 
     Args:
-        io_manager: IOManager to register with.
-        module: Optional kafka-python module override.
+        io_manager (IOManager): IOManager to register with.
+        module (Optional[object]): Optional kafka-python module override.
 
     Raises:
         AttributeError: When io_manager lacks register_source.
@@ -260,18 +269,18 @@ def kafka_source_step(
     """Build a Kafka source StepSpec.
 
     Args:
-        name: Step name.
-        topics: Kafka topic list.
-        bootstrap_servers: Kafka bootstrap servers.
-        outputs: Optional output dataset names.
-        group_id: Optional consumer group id.
-        max_messages: Maximum messages to read per batch.
-        timeout_s: Consumer timeout in seconds.
-        value_format: Payload format hint ('auto', 'json', 'text').
-        metadata: Optional additional metadata.
+        name (str): Step name.
+        topics (Sequence[str]): Kafka topic list.
+        bootstrap_servers (str): Kafka bootstrap servers.
+        outputs (Optional[Sequence[str]]): Optional output dataset names.
+        group_id (Optional[str]): Optional consumer group id.
+        max_messages (int): Maximum messages to read per batch.
+        timeout_s (float): Consumer timeout in seconds.
+        value_format (str): Payload format hint ('auto', 'json', 'text').
+        metadata (Optional[Metadata]): Optional additional metadata.
 
     Returns:
-        StepSpec configured for Kafka ingestion.
+        StepSpec: StepSpec configured for Kafka ingestion.
     """
     source = {
         'source.type': 'kafka',
@@ -303,7 +312,18 @@ def kafka_source_step(
 
 
 def _parse_topics(value: object) -> Tuple[str, ...]:
-    """Parse topics."""
+    """Parse topics.
+
+    Args:
+        value (object): Topic collection or comma-separated topic string.
+
+    Returns:
+        Tuple[str, ...]: Normalized topic names.
+
+    Raises:
+        TypeError: When ``value`` is not a supported topic representation.
+        ValueError: When no non-empty topic names are provided.
+    """
     if isinstance(value, (list, tuple)):
         topics = [normalize_non_empty_str(item, field='topic') for item in value]
         if not topics:
@@ -318,7 +338,14 @@ def _parse_topics(value: object) -> Tuple[str, ...]:
 
 
 def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
-    """Parse kafka uri."""
+    """Parse a Kafka URI into bootstrap servers and topics.
+
+    Args:
+        uri (str): Kafka URI or raw bootstrap server string.
+
+    Returns:
+        Tuple[str, Tuple[str, ...]]: Bootstrap servers and parsed topics.
+    """
     uri = normalize_non_empty_str(uri, field='source.uri')
     if '://' not in uri:
         return uri, ()
@@ -343,7 +370,15 @@ def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
 
 
 def _decode_value(value: Any, *, value_format: str) -> Any:
-    """Decode value."""
+    """Decode a Kafka message value.
+
+    Args:
+        value (Any): Raw message value.
+        value_format (str): Payload format hint.
+
+    Returns:
+        Any: Decoded payload value.
+    """
     if isinstance(value, bytes):
         value = value.decode('utf-8')
     if value_format in ('json', 'jsonl'):
@@ -365,7 +400,14 @@ def _decode_value(value: Any, *, value_format: str) -> Any:
 
 
 def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
-    """Format kafka timestamp."""
+    """Format a Kafka timestamp in UTC.
+
+    Args:
+        timestamp_ms (Optional[object]): Kafka timestamp in milliseconds.
+
+    Returns:
+        Optional[str]: ISO-like UTC timestamp or ``None`` when unavailable.
+    """
     if timestamp_ms is None:
         return None
     if not isinstance(timestamp_ms, (int, float)):
@@ -378,7 +420,15 @@ def _format_kafka_timestamp(timestamp_ms: Optional[object]) -> Optional[str]:
 
 
 def _event_from_message(message: Any, *, value_format: str) -> Event:
-    """Return event from message."""
+    """Convert a Kafka message into an event mapping.
+
+    Args:
+        message (Any): Kafka message object or payload.
+        value_format (str): Payload format hint.
+
+    Returns:
+        Event: Normalized event mapping.
+    """
     payload = getattr(message, 'value', message)
     payload = _decode_value(payload, value_format=value_format)
     event = dict(payload) if isinstance(payload, Mapping) else {'payload': payload}
@@ -410,7 +460,16 @@ def _event_from_message(message: Any, *, value_format: str) -> Event:
 
 
 def _collect_messages(consumer: Any, *, max_messages: int, timeout_s: float) -> List[Any]:
-    """Return collect messages."""
+    """Collect up to ``max_messages`` from a consumer.
+
+    Args:
+        consumer (Any): Consumer object exposing ``poll`` or iteration.
+        max_messages (int): Maximum number of messages to collect.
+        timeout_s (float): Poll timeout in seconds.
+
+    Returns:
+        List[Any]: Collected Kafka messages.
+    """
     messages: List[Any] = []
     poll = getattr(consumer, 'poll', None)
     if callable(poll):

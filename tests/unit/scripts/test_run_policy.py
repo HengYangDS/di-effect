@@ -453,7 +453,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check doc filename casing']['requires'] == ['markdown']
     assert by_label['Check doc path guidance']['requires'] == ['markdown']
     assert by_label['Check OpenSpec archive layout']['requires'] == []
-    assert by_label['Check layered defaults']['requires'] == ['scripts', 'config']
+    assert by_label['Check action profile contracts']['requires'] == ['scripts', 'config']
     assert by_label['Check MCP render contract']['requires'] == ['mcp', 'config']
     assert by_label['Check tools state']['requires'] == ['tools', 'config']
     assert by_label['Check test layout']['requires'] == ['tests']
@@ -477,15 +477,15 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
     assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
     assert by_label['Generate governance scorecard']['requires'] == ['governance_reporting']
-    assert by_label['Check internal imports policy sync']['requires'] == [
+    assert by_label['Check package import contracts']['requires'] == [
         'packages',
-        'tests',
-        'examples',
-        'scripts',
-        'tools',
         'config',
     ]
-    assert by_label['Check internal imports']['requires'] == [
+    assert by_label['Check module dependency contracts']['requires'] == [
+        'packages',
+        'config',
+    ]
+    assert by_label['Check import boundary contracts']['requires'] == [
         'packages',
         'tests',
         'examples',
@@ -520,15 +520,27 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
     )
     by_label = {step['label']: step for step in steps}
     pydoclint_step = by_label['Check pydoclint']
+    public_import_step = by_label['Check public import contracts']
     docstr_step = by_label['Check docstring coverage']
 
     assert pydoclint_step['requires'] == ['python']
     assert docstr_step['requires'] == ['python']
     assert 'scripts/run/demo.py' in pydoclint_step['command']
+    assert 'scripts/run/demo.py' in public_import_step['command']
     assert 'scripts/run/demo.py' in docstr_step['command']
     assert (
         run_policy._should_run_step(  # noqa: SLF001
             pydoclint_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            public_import_step,
             changed_only=True,
             flags=flags,
             changed_files=changed_files,
@@ -546,6 +558,39 @@ def test_policy_steps_run_pydoclint_and_docstring_coverage_for_script_python_cha
         )
         is True
     )
+
+
+def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
+    doc_path = tmp_path / 'docs' / 'guide.md'
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+    changed_files = ['docs/guide.md']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    public_import_step = by_label['Check public import contracts']
+
+    assert public_import_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_public_import_contracts.py',
+        'docs/guide.md',
+    ]
 
 
 def test_policy_steps_skip_ty_baseline_steps_without_ty_baseline_changes(tmp_path):

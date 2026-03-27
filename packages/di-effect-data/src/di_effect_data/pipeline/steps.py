@@ -15,8 +15,9 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -76,7 +77,23 @@ def step(
     metadata: Optional[Mapping[str, object]] = None,
     run_context: Optional[RunContext] = None,
 ) -> Callable[..., object]:
-    """Decorate a function as a pipeline step."""
+    """Decorate a function as a pipeline step.
+
+    Args:
+        _fn (Optional[Callable[..., object]]): Input  fn.
+        name (Optional[str]): Item name.
+        deps (Optional[Mapping[str, object]]): Input deps.
+        inputs (Optional[Sequence[str]]): Input inputs.
+        outputs (Optional[Sequence[str]]): Input outputs.
+        retries (int): Input retries.
+        timeout_s (Optional[int]): Input timeout s.
+        tags (Optional[Sequence[str]]): Input tags.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+        run_context (Optional[RunContext]): Input run context.
+
+    Returns:
+        Callable[..., object]: Computed result.
+    """
     from di_effect_data.pipeline.spec.core import StepSpec
 
     normalized_inputs = _normalize_optional_names(inputs, field='step inputs')
@@ -120,8 +137,7 @@ def extract_step(
 
     Args:
         name (str): Step name.
-        source (Mapping[str, object]): Source metadata mapping (keys must be namespaced,
-            for example source.type).
+        source (Mapping[str, object]): Source metadata mapping (keys must be namespaced, for example source.type).
         outputs (Optional[Sequence[str]]): Optional output dataset names.
         inputs (Optional[Sequence[str]]): Optional input dataset names.
         retries (int): Retry count.
@@ -177,8 +193,7 @@ def load_step(
 
     Args:
         name (str): Step name.
-        sink (Mapping[str, object]): Sink metadata mapping (keys must be namespaced,
-            for example sink.type).
+        sink (Mapping[str, object]): Sink metadata mapping (keys must be namespaced, for example sink.type).
         inputs (Optional[Sequence[str]]): Optional input dataset names.
         outputs (Optional[Sequence[str]]): Optional output dataset names.
         retries (int): Retry count.
@@ -253,8 +268,8 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
         StepSpec: Step specification.
 
     Raises:
-        TypeError: If params is not a mapping.
         ValueError: If dialect is missing for non-resource URIs or conflicts with resource_uri.
+        TypeError: If params is not a mapping.
     """
     from di_effect_data.pipeline.spec.core import StepSpec
     from di_effect_stdlib.resources.resolver import is_resource_uri
@@ -376,7 +391,17 @@ def pipeline(
     run_context: Optional[RunContext] = None,
     require_run_context: bool = False,
 ) -> 'PipelineBuilder':
-    """Create a pipeline builder."""
+    """Create a pipeline builder.
+
+    Args:
+        name (str): Item name.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+        run_context (Optional[RunContext]): Input run context.
+        require_run_context (bool): Input require run context.
+
+    Returns:
+        PipelineBuilder: Computed result.
+    """
     from di_effect_data.pipeline.builder import PipelineBuilder
 
     builder = PipelineBuilder(name=name)
@@ -399,7 +424,16 @@ def _apply_defaults(
     default_retries: Optional[int],
     default_timeout_s: Optional[int],
 ) -> 'StepSpec':
-    """Apply defaults."""
+    """Apply defaults.
+
+    Args:
+        step (StepSpec): Input step.
+        default_retries (Optional[int]): Input default retries.
+        default_timeout_s (Optional[int]): Input default timeout s.
+
+    Returns:
+        StepSpec: Computed result.
+    """
     retries = step.retries
     if default_retries is not None and retries == 0:
         retries = default_retries
@@ -407,12 +441,25 @@ def _apply_defaults(
     if default_timeout_s is not None and timeout_s is None:
         timeout_s = default_timeout_s
     if retries != step.retries or timeout_s != step.timeout_s:
-        return attrs.evolve(step, retries=retries, timeout_s=timeout_s)
+        return cast(
+            'StepSpec',
+            attrs.evolve(step, retries=retries, timeout_s=timeout_s),
+        )
     return step
 
 
 def _resolve_step(step: 'StepLike') -> 'StepSpec':
-    """Resolve step."""
+    """Resolve step.
+
+    Args:
+        step (StepLike): Input step.
+
+    Returns:
+        StepSpec: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     from di_effect_data.pipeline.spec.core import StepSpec
 
     if isinstance(step, StepSpec):
@@ -430,7 +477,14 @@ def _resolve_step(step: 'StepLike') -> 'StepSpec':
 
 
 def _step_name(value: object) -> str:
-    """Return step name."""
+    """Return step name.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        str: Computed result.
+    """
     name = getattr(value, '__name__', None)
     if name:
         return str(name)
@@ -493,7 +547,15 @@ def _merge_step_metadata(
     base: Mapping[str, object],
     metadata: Optional[Mapping[str, object]],
 ) -> Mapping[str, object]:
-    """Merge step metadata."""
+    """Merge step metadata.
+
+    Args:
+        base (Mapping[str, object]): Input base.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        Mapping[str, object]: Computed result.
+    """
     merged = dict(metadata or {})
     merged.update(base)
     return merged
@@ -504,7 +566,19 @@ def _fanout_edges_from_steps(
     upstream: str,
     downstreams: Sequence[str],
 ) -> Tuple['Edge', ...]:
-    """Return fanout edges from steps."""
+    """Return fanout edges from steps.
+
+    Args:
+        steps (Tuple['StepSpec', ...]): Input steps.
+        upstream (str): Input upstream.
+        downstreams (Sequence[str]): Input downstreams.
+
+    Returns:
+        Tuple['Edge', ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     upstream = normalize_non_empty_str(upstream, field='fanout upstream')
     downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')
     if not downstreams:

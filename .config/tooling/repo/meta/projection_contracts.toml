@@ -1,0 +1,61 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+status = "active"
+description = "Projection contracts that derive views from canonical repo inputs."
+
+[[projection]]
+name = "docos"
+owner = "architecture-committee"
+canonical_inputs = [
+  "docs/_meta",
+  "docs",
+  "rules",
+  "skills",
+  "openspec",
+  "packages/**/README.md",
+  "tools/**/README.md",
+  "examples/**/README.md",
+]
+outputs = [
+  "docs/_meta/catalog.json",
+  "docs/_meta/agent_manifest.json",
+  "docs/_generated",
+]
+authority = "derived"
+rule = "DocOS may project repo-wide surfaces for discovery, but it remains the documentation-domain control plane only."
+
+[[projection]]
+name = "architecture_views"
+owner = "architecture-committee"
+canonical_inputs = [
+  ".config/tooling/repo/meta",
+  "openspec/specs",
+  "docs/adr/current",
+  "docs/dec/current",
+]
+outputs = [
+  "tools/likec4/models",
+  "docs/_generated",
+]
+authority = "derived"
+rule = "Architecture renderers are rebuildable views over repo ontology and decision truth."
+
+[[projection]]
+name = "repo_reports"
+owner = "architecture-committee"
+canonical_inputs = [
+  ".config/tooling/repo/meta",
+  "tests",
+  "scripts",
+  "tools",
+  "var/evidence",
+]
+outputs = [
+  "docs/_generated",
+  "var/reports",
+  "var/evidence",
+]
+authority = "derived"
+rule = "Proof and governance reports summarize canonical inputs and emitted state without becoming truth themselves."

@@ -70,9 +70,7 @@ _NODE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)@\{')
 _EDGE_RE = re.compile(r'^\s*([A-Za-z0-9_]+)\s*-[.\-]*>\s*([A-Za-z0-9_]+)')
 _LABEL_RE = re.compile(r'label:\s*"([^"]+)"')
 
-_GRAPHVIZ_BIN_CANDIDATES = (
-    Path('C:/Program Files/Graphviz/bin'),
-    Path('C:/Program Files (x86)/Graphviz/bin'),
+_COMMON_GRAPHVIZ_BIN_CANDIDATES = (
     Path('/opt/homebrew/bin'),
     Path('/usr/local/bin'),
     Path('/opt/local/bin'),
@@ -431,7 +429,7 @@ def _resolve_graphviz_bin_dir() -> Optional[Path]:
     unflatten_from_path = find_executable('unflatten')
     if dot_from_path and unflatten_from_path:
         return Path(dot_from_path).resolve().parent
-    for candidate in _GRAPHVIZ_BIN_CANDIDATES:
+    for candidate in _iter_graphviz_bin_candidates():
         resolved = _resolve_graphviz_bin_override(str(candidate))
         if resolved is not None:
             return resolved
@@ -461,6 +459,22 @@ def _resolve_graphviz_bin_override(raw: str) -> Optional[Path]:
     if resolved_command:
         return _resolve_graphviz_bin_candidate(Path(resolved_command))
     return None
+
+
+def _iter_graphviz_bin_candidates() -> List[Path]:
+    """Return plausible Graphviz bin directories across supported host platforms."""
+    candidates: List[Path] = []
+    for env_key in ('ProgramW6432', 'PROGRAMFILES', 'ProgramFiles(x86)'):
+        raw = str(os.environ.get(env_key) or '').strip()
+        if not raw:
+            continue
+        candidate = Path(raw) / 'Graphviz' / 'bin'
+        if candidate not in candidates:
+            candidates.append(candidate)
+    for candidate in _COMMON_GRAPHVIZ_BIN_CANDIDATES:
+        if candidate not in candidates:
+            candidates.append(candidate)
+    return candidates
 
 
 def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:

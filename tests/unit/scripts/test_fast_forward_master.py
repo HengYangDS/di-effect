@@ -41,23 +41,18 @@ def test_resolve_default_target_ref_prefers_remote_default_branch():
         module.git_ref_exists = original_exists
 
 
-def test_resolve_default_target_ref_prefers_origin_main_before_master():
-    seen = []
-
-    def _fake_ref_exists(_root, ref):  # noqa: ANN001
-        seen.append(ref)
-        return ref == 'origin/main'
-
+def test_resolve_default_target_ref_returns_none_without_remote_default():
     original_resolve = module.resolve_remote_default_branch
     original_exists = module.git_ref_exists
     try:
         module.resolve_remote_default_branch = lambda _root: None  # noqa: E731
-        module.git_ref_exists = _fake_ref_exists
-        assert module._resolve_default_target_ref(module.SCRIPT_ROOT) == 'origin/main'  # noqa: SLF001
+        module.git_ref_exists = lambda *_args, **_kwargs: (_ for _ in ()).throw(  # noqa: E731
+            AssertionError('git_ref_exists must not run when remote default is missing')
+        )
+        assert module._resolve_default_target_ref(module.SCRIPT_ROOT) is None  # noqa: SLF001
     finally:
         module.resolve_remote_default_branch = original_resolve
         module.git_ref_exists = original_exists
-    assert seen == ['origin/main']
 
 
 def test_run_requires_source_when_default_resolution_fails(monkeypatch, capsys):

@@ -68,3 +68,30 @@ def test_load_script_app_supports_dataclass_annotations(tmp_path):
 
     app = generate_completions._load_script_app(script_path)  # noqa: SLF001
     assert app.value == 'ok'
+
+
+def test_shell_available_powershell_uses_shared_host_resolution(monkeypatch):
+    monkeypatch.setattr(
+        generate_completions,
+        'resolve_windows_powershell_host',
+        lambda *, required: 'C:/Program Files/PowerShell/7/pwsh.exe',
+    )
+
+    assert generate_completions._shell_available('powershell') is True  # noqa: SLF001
+
+
+def test_shell_available_powershell_returns_false_without_host(monkeypatch):
+    observed = {'required': None}
+
+    def _fake_resolve_windows_powershell_host(*, required):
+        observed['required'] = required
+        return
+
+    monkeypatch.setattr(
+        generate_completions,
+        'resolve_windows_powershell_host',
+        _fake_resolve_windows_powershell_host,
+    )
+
+    assert generate_completions._shell_available('powershell') is False  # noqa: SLF001
+    assert observed['required'] is False

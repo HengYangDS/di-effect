@@ -8,8 +8,8 @@ import json
 
 from typer.testing import CliRunner
 
-from di_effect_cli.doctor import app as doctor_app
-from di_effect_cli.doctor import plugins
+import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.plugins as plugins
 
 # ============================================================================
 # Tests

@@ -1,5 +1,7 @@
 # Delta for Provider Boundaries
 
+---
+
 ## REMOVED Requirements
 
 ### Requirement: Tracked Skill Interfaces Stay Backend-Neutral

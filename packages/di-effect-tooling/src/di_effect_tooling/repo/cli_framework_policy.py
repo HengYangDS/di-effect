@@ -58,6 +58,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: Raised when the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')

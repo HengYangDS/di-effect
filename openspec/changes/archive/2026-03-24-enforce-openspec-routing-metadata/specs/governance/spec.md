@@ -1,5 +1,7 @@
 # Delta for Governance
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Capability Taxonomy Governance

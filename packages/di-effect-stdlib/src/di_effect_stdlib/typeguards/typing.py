@@ -31,10 +31,10 @@ def is_none_value(obj: Any) -> bool:
     """Return True when value is None.
 
     Args:
-        obj: Value to inspect.
+        obj (Any): Value to inspect.
 
     Returns:
-        True when obj is None.
+        bool: True when obj is None.
     """
     return obj is None
 
@@ -43,10 +43,10 @@ def has_type_args(args: tuple) -> bool:
     """Check if type args tuple is non-empty and first arg is not Any.
 
     Args:
-        args: Tuple of type arguments from get_args()
+        args (tuple): Tuple of type arguments from get_args().
 
     Returns:
-        True if args exist and first arg is not typing.Any
+        bool: True if args exist and first arg is not typing.Any.
 
     Examples:
         >>> has_type_args((int,))

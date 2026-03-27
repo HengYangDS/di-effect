@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import package_build_targets_policy
+import di_effect_tooling.repo.package_build_targets_policy as package_build_targets_policy
 
 # ============================================================================
 # Tests

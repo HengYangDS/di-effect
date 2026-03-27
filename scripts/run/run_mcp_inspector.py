@@ -23,7 +23,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
-from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
@@ -340,11 +340,16 @@ def _run_smoke(args: SimpleNamespace, root: Path, rendered_path: Path) -> int:
 
 def _run_inspector_probe(args: SimpleNamespace, root: Path) -> int:
     """Run a non-interactive inspector probe command."""
-    npx_path = find_executable('npx')
-    if npx_path is None:
-        emit_line('MCP inspector probe skipped: npx not found.')
+    try:
+        command = list(
+            resolve_npx_command(
+                args.inspector_package,
+                install_hint='Install Node.js/npm so npx is available on PATH.',
+            )
+        )
+    except SystemExit:
         return 1
-    command = [npx_path, '-y', args.inspector_package, '--help']
+    command.append('--help')
     try:
         result = run_command(
             command,

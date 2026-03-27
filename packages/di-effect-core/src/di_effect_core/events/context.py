@@ -13,6 +13,7 @@ import contextvars
 import uuid
 from contextlib import contextmanager
 from typing import Dict
+from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
@@ -33,7 +34,11 @@ __all__ = [
 
 
 def new_scope_id() -> str:
-    """Generate a new scope identifier."""
+    """Generate a new scope identifier.
+
+    Returns:
+        str: New scope identifier.
+    """
     return uuid.uuid4().hex
 
 
@@ -45,18 +50,18 @@ def event_context(
     scope_id: Optional[object] = None,
     trace_id: Optional[object] = None,
     span_id: Optional[object] = None,
-):
+) -> Iterator[None]:
     """Bind event context values for emitted envelopes.
 
     Args:
-        correlation_id: Correlation identifier to bind.
-        run_id: Run identifier to bind.
-        scope_id: Scope identifier to bind.
-        trace_id: Trace identifier to bind.
-        span_id: Span identifier to bind.
+        correlation_id (Optional[object]): Correlation identifier to bind.
+        run_id (Optional[object]): Run identifier to bind.
+        scope_id (Optional[object]): Scope identifier to bind.
+        trace_id (Optional[object]): Trace identifier to bind.
+        span_id (Optional[object]): Span identifier to bind.
 
     Yields:
-        None.
+        None: Context manager scope with bound event identifiers.
     """
     tokens = []
     if correlation_id is not None:
@@ -80,7 +85,7 @@ def current_event_context() -> Dict[str, object]:
     """Return the currently bound event context values.
 
     Returns:
-        Mapping of context keys to values currently bound.
+        Dict[str, object]: Mapping of context keys to values currently bound.
     """
     context: Dict[str, object] = {}
     correlation = _correlation_id.get()
@@ -105,10 +110,10 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
     """Return a mutable event context with current bindings merged.
 
     Args:
-        context: Optional base mapping to merge into.
+        context (Optional[Mapping[str, object]]): Optional base mapping to merge into.
 
     Returns:
-        Mutable dictionary including current event bindings.
+        Dict[str, object]: Mutable dictionary including current event bindings.
     """
     current = current_event_context()
     if context is None:
@@ -127,7 +132,14 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
 
 
 def _coerce_context_id(value: Optional[object]) -> Optional[str]:
-    """Helper for normalizing context identifiers."""
+    """Helper for normalizing context identifiers.
+
+    Args:
+        value (Optional[object]): Candidate context identifier.
+
+    Returns:
+        Optional[str]: Normalized context identifier.
+    """
     if value is None:
         return None
     text = value.strip() if isinstance(value, str) else str(value).strip()

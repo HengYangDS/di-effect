@@ -28,6 +28,8 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.control_plane import utc_today
 from di_effect_tooling.docs.control_plane import utc_today_iso
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.output import ensure_output_file
@@ -102,6 +104,7 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Run registry synchronization from the selected source."""
     root = repo_root()
+    config_dir = resolve_mdformat_config_dir(root)
     ssot_root = resolve_repo_path(root, args.ssot_root)
     taxonomy_path = resolve_repo_path(root, args.taxonomy)
     registry_path = resolve_repo_path(root, args.registry)
@@ -124,6 +127,7 @@ def _run(args: SimpleNamespace) -> int:
     documents = _sync_documents(existing, current_paths, domains, prune=args.prune)
     toml_output = _render_registry_toml(documents, domains)
     md_output = _render_registry_md(documents, domains)
+    md_output = format_markdown(registry_md_path, md_output, config_dir=config_dir)
     registry_changed = _write_or_check(registry_path, toml_output, check=args.check)
     registry_md_changed = _write_or_check(registry_md_path, md_output, check=args.check)
     if args.check and (registry_changed or registry_md_changed):

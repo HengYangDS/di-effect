@@ -41,13 +41,13 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
     """Create a doctor plugin scaffold.
 
     Args:
-        plugin_dir: Output directory for the scaffold.
-        plugin_name: CLI command name for the plugin.
-        force: Whether to overwrite existing content.
-        dry_run: Whether to skip filesystem writes.
+        plugin_dir (Path): Output directory for the scaffold.
+        plugin_name (str): CLI command name for the plugin.
+        force (bool): Whether to overwrite existing content.
+        dry_run (bool): Whether to skip filesystem writes.
 
     Returns:
-        List of created or planned paths.
+        List[Path]: Created or planned paths.
 
     Raises:
         ValueError: If plugin name or destination path is invalid.
@@ -175,10 +175,10 @@ def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
     """Find the repo root for completions generation.
 
     Args:
-        start: Optional start path; defaults to cwd.
+        start (Optional[Path]): Optional start path; defaults to cwd.
 
     Returns:
-        The repo root path if found, otherwise None.
+        Optional[Path]: Repo root path if found, otherwise None.
     """
     current = start or Path.cwd()
     if start is not None and not current.exists():

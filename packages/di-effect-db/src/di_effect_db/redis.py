@@ -54,7 +54,22 @@ def create_redis_client(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a Redis client using redis-py."""
+    """Create a Redis client using redis-py.
+
+    Args:
+        url (Optional[str]): Input url.
+        host (Optional[str]): Input host.
+        port (Optional[int]): Input port.
+        db (Optional[int]): Input db.
+        module (Optional[object]): Input module.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     driver = module or _REDIS.require('redis')
 
     if url:
@@ -94,7 +109,26 @@ def read_redis_snapshot(
     include_types: Optional[Sequence[str]] = None,
     **kwargs: Any,
 ) -> Mapping[str, object]:
-    """Read a Redis key snapshot using SCAN."""
+    """Read a Redis key snapshot using SCAN.
+
+    Args:
+        client (Optional[Any]): Input client.
+        url (Optional[str]): Input url.
+        host (Optional[str]): Input host.
+        port (Optional[int]): Input port.
+        db (Optional[int]): Input db.
+        match (Optional[str]): Input match.
+        count (int): Input count.
+        decode (bool): Input decode.
+        include_types (Optional[Sequence[str]]): Input include types.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        Mapping[str, object]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if client is None:
         client = create_redis_client(
             url=url,
@@ -120,7 +154,14 @@ def read_redis_snapshot(
 
 
 def _decode_value(value: Any) -> Any:
-    """Decode value."""
+    """Decode value.
+
+    Args:
+        value (Any): Input value.
+
+    Returns:
+        Any: Computed result.
+    """
     if isinstance(value, bytes):
         return value.decode('utf-8')
     if isinstance(value, Mapping):
@@ -131,7 +172,17 @@ def _decode_value(value: Any) -> Any:
 
 
 def _resolve_cursor(value: Any) -> Tuple[int, Any]:
-    """Resolve cursor."""
+    """Resolve cursor.
+
+    Args:
+        value (Any): Input value.
+
+    Returns:
+        Tuple[int, Any]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if isinstance(value, (list, tuple)) and len(value) == _CURSOR_PAIR_LEN:
         cursor, batch = value
         try:
@@ -149,7 +200,18 @@ def _snapshot_from_client(  # noqa: C901
     decode: bool,
     include_types: Optional[Sequence[str]],
 ) -> Mapping[str, object]:
-    """Return snapshot from client."""
+    """Return snapshot from client.
+
+    Args:
+        client (Any): Input client.
+        match (Optional[str]): Input match.
+        count (int): Input count.
+        decode (bool): Input decode.
+        include_types (Optional[Sequence[str]]): Input include types.
+
+    Returns:
+        Mapping[str, object]: Computed result.
+    """
     cursor = 0
     snapshot: dict = {}
     while True:

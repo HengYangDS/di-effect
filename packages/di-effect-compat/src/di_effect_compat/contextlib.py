@@ -33,10 +33,10 @@ except (ImportError, AttributeError):  # pragma: no cover - Python < 3.7
         """Provide a no-op context manager.
 
         Args:
-            enter_result: Optional value yielded on enter.
+            enter_result (Optional[object]): Optional value yielded on enter.
 
         Yields:
-            Value yielded on enter.
+            Optional[object]: Value yielded on enter.
 
         Examples:
             >>> with nullcontext(42) as value:

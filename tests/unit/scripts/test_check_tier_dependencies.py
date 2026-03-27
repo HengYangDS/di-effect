@@ -1,4 +1,4 @@
-"""Tests for tier dependency checks."""
+"""Tests for scripts.checks.check_assembly_dependency_contracts."""
 
 # ============================================================================
 # Imports
@@ -6,9 +6,32 @@
 
 from pathlib import Path
 
-import pytest
+from scripts.checks import check_assembly_dependency_contracts as module
 
-from scripts.checks import check_tier_dependencies
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _write_pyproject(path: Path, *, name: str, dependencies) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    dependency_lines = ['dependencies = [']
+    for dependency in dependencies:
+        dependency_lines.append(f'  "{dependency}",')
+    dependency_lines.append(']')
+    path.write_text(
+        '\n'.join(
+            [
+                '[project]',
+                f'name = "{name}"',
+                'version = "0.1.0"',
+                *dependency_lines,
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
 
 # ============================================================================
 # Tests
@@ -24,43 +47,38 @@ def test_core_forbidden_dependencies_detects_attrs():
         'optional-dependencies': {},
     }
 
-    assert check_tier_dependencies._core_forbidden_dependencies(project) == ['attrs']
+    assert module._core_forbidden_dependencies(project) == ['attrs']
 
 
-def test_core_forbidden_dependencies_allows_compat_only():
-    project = {
-        'dependencies': [
-            'di-effect-compat>=0.3.0',
-            'pyrsistent>=0.18.0',
-        ],
-        'optional-dependencies': {
-            'docs': ['sphinx>=7.2'],
-        },
-    }
-
-    assert check_tier_dependencies._core_forbidden_dependencies(project) == []
-
-
-def test_plan_path_uses_policy_candidates(tmp_path: Path, monkeypatch):
-    candidate = tmp_path / 'docs' / 'custom' / 'plan.md'
-    candidate.parent.mkdir(parents=True, exist_ok=True)
-    candidate.write_text('| package | dependencies |\n| --- | --- |\n', encoding='utf-8')
-    monkeypatch.setattr(
-        check_tier_dependencies,
-        'TIER_DEPENDENCIES_PLAN_CANDIDATES',
-        ('docs/custom/plan.md',),
+def test_main_passes_for_matching_contracts(monkeypatch, tmp_path):
+    pyproject = tmp_path / 'packages' / 'di-effect-core' / 'pyproject.toml'
+    _write_pyproject(
+        pyproject,
+        name='di-effect-core',
+        dependencies=['di-effect-compat>=0.3.0'],
     )
-
-    assert check_tier_dependencies._plan_path(tmp_path) == candidate  # noqa: SLF001
-
-
-def test_plan_path_raises_when_candidates_missing(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_iter_pyproject_paths', lambda root: (pyproject,))
     monkeypatch.setattr(
-        check_tier_dependencies,
-        'TIER_DEPENDENCIES_PLAN_CANDIDATES',
-        ('docs/missing-a.md', 'docs/missing-b.md'),
+        module,
+        'ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES',
+        {'di-effect-core': ('di-effect-compat',)},
     )
+    monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS', ())
 
-    with pytest.raises(FileNotFoundError) as exc:
-        check_tier_dependencies._plan_path(tmp_path)  # noqa: SLF001
-    assert 'docs/missing-a.md' in str(exc.value)
+    assert module.main() == 0
+
+
+def test_main_reports_missing_contract_row(monkeypatch, tmp_path):
+    pyproject = tmp_path / 'packages' / 'di-effect-core' / 'pyproject.toml'
+    _write_pyproject(
+        pyproject,
+        name='di-effect-core',
+        dependencies=['di-effect-compat>=0.3.0'],
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_iter_pyproject_paths', lambda root: (pyproject,))
+    monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES', {})
+    monkeypatch.setattr(module, 'ASSEMBLY_DEPENDENCY_CONTRACTS_CORE_FORBIDDEN_EXTERNAL_DEPS', ())
+
+    assert module.main() == 1

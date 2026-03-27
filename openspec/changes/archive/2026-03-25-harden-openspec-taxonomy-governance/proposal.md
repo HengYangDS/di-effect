@@ -1,5 +1,7 @@
 # Proposal: Harden OpenSpec Taxonomy Governance
 
+---
+
 ## Why
 
 The repository already documents a two-level OpenSpec taxonomy, but the current contract

@@ -46,7 +46,17 @@ def create_polars_frame(
     polars_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a Polars DataFrame from data."""
+    """Create a Polars DataFrame from data.
+
+    Args:
+        data (Any): Source data used to build the dataframe.
+        schema (Optional[Any]): Optional schema forwarded to Polars.
+        polars_module (Optional[object]): Optional Polars module override.
+        **kwargs (Any): Additional keyword arguments forwarded to the dataframe factory.
+
+    Returns:
+        Any: Polars dataframe-like object.
+    """
     module = polars_module or _POLARS.require('polars')
     frame_factory = getattr(module, 'DataFrame', None)
     frame_factory = require_callable(frame_factory, message='polars DataFrame factory not found')
@@ -57,14 +67,29 @@ def create_polars_frame(
 
 
 def polars_to_arrow(frame: Any) -> Any:
-    """Convert a Polars DataFrame to a PyArrow Table."""
+    """Convert a Polars DataFrame to a PyArrow Table.
+
+    Args:
+        frame (Any): Polars dataframe-like object.
+
+    Returns:
+        Any: PyArrow table-like object.
+    """
     converter = getattr(frame, 'to_arrow', None)
     converter = require_callable(converter, message='polars DataFrame to_arrow method not found')
     return converter()
 
 
 def arrow_to_polars(table: Any, *, polars_module: Optional[object] = None) -> Any:
-    """Convert a PyArrow Table to a Polars DataFrame."""
+    """Convert a PyArrow Table to a Polars DataFrame.
+
+    Args:
+        table (Any): PyArrow table-like object.
+        polars_module (Optional[object]): Optional Polars module override.
+
+    Returns:
+        Any: Polars dataframe-like object.
+    """
     module = polars_module or _POLARS.require('polars')
     converter = getattr(module, 'from_arrow', None)
     converter = require_callable(converter, message='polars from_arrow helper not found')
@@ -76,7 +101,15 @@ def create_arrow_table(
     *,
     arrow_module: Optional[object] = None,
 ) -> Any:
-    """Create a PyArrow Table from a mapping."""
+    """Create a PyArrow Table from a mapping.
+
+    Args:
+        data (Mapping[str, Any]): Mapping used to build the table.
+        arrow_module (Optional[object]): Optional PyArrow module override.
+
+    Returns:
+        Any: PyArrow table-like object.
+    """
     module = arrow_module or _PYARROW.require('pyarrow')
     table_class = getattr(module, 'Table', None)
     from_pydict = getattr(table_class, 'from_pydict', None) if table_class else None

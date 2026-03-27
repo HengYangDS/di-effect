@@ -32,6 +32,7 @@ from di_effect_tooling.cli.runtime import get_typer_command
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_windows_powershell_host
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
@@ -148,11 +149,7 @@ def _shell_available(shell: str) -> bool:
     if shell == 'fish':
         return _shell_command_ok('fish')
     if shell == 'powershell':
-        return (
-            os.name == 'nt'
-            or find_executable('pwsh') is not None
-            or find_executable('powershell') is not None
-        )
+        return resolve_windows_powershell_host(required=False) is not None
     return False
 
 
@@ -208,7 +205,7 @@ def _load_script_app(path: Path) -> object:
 def _load_app(root: Path, command: str, source: str) -> object:
     """Load app."""
     if command.strip().startswith('di-effect'):
-        from di_effect_cli import doctor as doctor_module
+        import di_effect_cli.doctor as doctor_module
 
         return doctor_module._build_app()
     path = root / source

@@ -15,7 +15,7 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.compiler._shared import _computation_identity
 from di_effect_core.compiler._shared import _DependencySnapshot
 from di_effect_core.compiler._shared import _plan_fingerprint
@@ -55,6 +55,17 @@ PLAN_SCHEMA_VERSION = 1
 class ExecutionPlan:
     """Compiled execution plan for a computation.
 
+    Attributes:
+        plan_id (str): Stored plan id.
+        computation (Computation): Stored computation.
+        dependencies (Tuple['_PlanDependency', ...]): Stored dependencies.
+        precompiled (Tuple[Tuple[str, DepKey, Registration], ...]): Stored precompiled.
+        lazy (Tuple[Tuple[str, DepKey], ...]): Stored lazy.
+        dynamic (Tuple[Tuple[str, Any], ...]): Stored dynamic.
+        dep_snapshot (Tuple['_DependencySnapshot', ...]): Stored dep snapshot.
+        registry_version (int): Stored registry version.
+        graph_version (int): Stored graph version.
+
     Notes:
         Fields are grouped by concern: identity (plan_id, computation),
         resolution buckets (dependencies, precompiled, lazy, dynamic),
@@ -77,7 +88,7 @@ class ExecutionPlan:
         """Serialize the execution plan into a JSON-friendly mapping.
 
         Returns:
-            Dictionary with plan metadata, dependency snapshots, and counts.
+            dict: Dictionary with plan metadata, dependency snapshots, and counts.
         """
         return {
             'schema_version': PLAN_SCHEMA_VERSION,
@@ -99,12 +110,19 @@ class ExecutionPlan:
         """Serialize the execution plan to formatted JSON.
 
         Returns:
-            JSON string representation of the plan metadata.
+            str: JSON string representation of the plan metadata.
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
     def _snapshot_mismatch_counts(self, registry: Registry) -> Tuple[int, int]:
-        """Return snapshot mismatch counts."""
+        """Return snapshot mismatch counts.
+
+        Args:
+            registry (Registry): Input registry.
+
+        Returns:
+            Tuple[int, int]: Computed result.
+        """
         alias_mismatches = 0
         registration_mismatches = 0
         for snapshot in self.dep_snapshot:
@@ -125,7 +143,15 @@ class ExecutionPlan:
         *,
         limit: int = 5,
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-        """Return snapshot mismatch samples."""
+        """Return snapshot mismatch samples.
+
+        Args:
+            registry (Registry): Input registry.
+            limit (int): Input limit.
+
+        Returns:
+            Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]: Computed result.
+        """
         if limit <= 0:
             return [], []
         alias_samples: List[Dict[str, Any]] = []
@@ -160,10 +186,10 @@ class ExecutionPlan:
         """Return True when dependency snapshots still match the registry.
 
         Args:
-            registry: Registry to compare against stored snapshots.
+            registry (Registry): Registry to compare against stored snapshots.
 
         Returns:
-            True when alias and registration snapshots match current registry.
+            bool: True when alias and registration snapshots match current registry.
         """
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         return alias_mismatches == 0 and registration_mismatches == 0
@@ -177,12 +203,12 @@ class ExecutionPlan:
         """Build a compatibility report against current registry state.
 
         Args:
-            registry: Registry to compare against stored snapshots.
-            registry_version: Current registry version.
-            graph_version: Current dependency graph version.
+            registry (Registry): Registry to compare against stored snapshots.
+            registry_version (int): Current registry version.
+            graph_version (int): Current dependency graph version.
 
         Returns:
-            Dictionary with mismatch counts and sample discrepancies.
+            dict: Dictionary with mismatch counts and sample discrepancies.
         """
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         alias_samples, registration_samples = self._snapshot_mismatch_samples(registry)
@@ -204,12 +230,12 @@ class ExecutionPlan:
         """Return True when plan versions and snapshots match current state.
 
         Args:
-            registry: Registry to compare against stored snapshots.
-            registry_version: Current registry version.
-            graph_version: Current dependency graph version.
+            registry (Registry): Registry to compare against stored snapshots.
+            registry_version (int): Current registry version.
+            graph_version (int): Current dependency graph version.
 
         Returns:
-            True when registry versions match and snapshots are still valid.
+            bool: True when registry versions match and snapshots are still valid.
         """
         if registry_version != self.registry_version:
             return False
@@ -227,13 +253,13 @@ def compile_execution_plan(
     """Compile a computation into an execution plan.
 
     Args:
-        computation: Computation to compile.
-        registry: Registry used to resolve dependencies.
-        registry_version: Current registry version.
-        graph_version: Current graph version.
+        computation (Computation): Computation to compile.
+        registry (Registry): Registry used to resolve dependencies.
+        registry_version (int): Current registry version.
+        graph_version (int): Current graph version.
 
     Returns:
-        ExecutionPlan with dependency snapshots and metadata.
+        ExecutionPlan: ExecutionPlan with dependency snapshots and metadata.
     """
     # Sort once per compilation; the plan cache (Executor layer) prevents
     # redundant compilations for the same computation + registry version.
@@ -356,7 +382,18 @@ def _fingerprint_payload(
     registry_version: int,
     graph_version: int,
 ) -> Dict[str, object]:
-    """Build fingerprint payload."""
+    """Build fingerprint payload.
+
+    Args:
+        computation (Computation): Input computation.
+        dependencies (Tuple[_PlanDependency, ...]): Input dependencies.
+        dep_snapshot (Tuple[_DependencySnapshot, ...]): Input dep snapshot.
+        registry_version (int): Input registry version.
+        graph_version (int): Input graph version.
+
+    Returns:
+        Dict[str, object]: Computed result.
+    """
     return {
         'schema_version': PLAN_SCHEMA_VERSION,
         'computation': _computation_identity(computation),

@@ -41,7 +41,13 @@ PolicyHandler = Callable[[PolicyContext], Iterable[ValidationIssue]]
 
 @frozen
 class PolicyRule:
-    """Policy rule with optional scope filtering."""
+    """Policy rule with optional scope filtering.
+
+    Attributes:
+        name (str): Rule name used for reporting and registration.
+        handler (PolicyHandler): Callable that evaluates the rule.
+        scopes (Tuple[str, ...]): Optional scope filter restricting rule execution.
+    """
 
     name: str
     handler: PolicyHandler
@@ -51,10 +57,10 @@ class PolicyRule:
         """Return True when the rule applies to the given scope.
 
         Args:
-            scope: Scope name to check.
+            scope (Optional[str]): Scope name to check.
 
         Returns:
-            True if rule should run for the scope.
+            bool: True if rule should run for the scope.
         """
         if scope is None:
             return True
@@ -66,10 +72,10 @@ class PolicyRule:
         """Evaluate the rule against a policy context.
 
         Args:
-            context: PolicyContext to evaluate.
+            context (PolicyContext): PolicyContext to evaluate.
 
         Returns:
-            Tuple of ValidationIssue items (empty when no issues).
+            Tuple[ValidationIssue, ...]: Tuple of ValidationIssue items, empty when no issues.
         """
         if not self.applies(context.scope):
             return ()

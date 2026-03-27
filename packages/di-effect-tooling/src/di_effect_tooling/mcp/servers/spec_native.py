@@ -36,7 +36,8 @@ from di_effect_tooling.mcp.servers.shared import bootstrap_repo_paths
 from di_effect_tooling.mcp.servers.shared import build_repo_paths
 from di_effect_tooling.mcp.servers.shared import ensure_env
 from di_effect_tooling.mcp.servers.shared import fastmcp
-from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_local_openspec_command
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.openspec_artifact_defaults import (
     OPENSPEC_TOOLCHAIN_PROBE_MCP_REPORT_JSON,
@@ -149,11 +150,12 @@ def spec_bridge_status() -> Dict[str, object]:
     Returns:
         Dict[str, object]: Local executable and adapter availability snapshot.
     """
+    local_openspec = resolve_local_openspec_command()
     result: Dict[str, object] = {
         'repo_root': REPO_PATHS.root.as_posix(),
         'executables': {
-            'openspec': bool(find_executable('openspec') or find_executable('openspec.cmd')),
-            'npx': bool(find_executable('npx') or find_executable('npx.cmd')),
+            'openspec': local_openspec is not None,
+            'npx': _resolve_openspec_npx_command() is not None,
         },
     }
     _append_tool_event(
@@ -220,16 +222,43 @@ def _run_openspec_command(
         Dict[str, object]: Command execution payload.
     """
     argv = _normalize_args(args)
-    candidates = [
-        ['openspec', *argv],
-        ['openspec.cmd', *argv],
-        ['npx', '--yes', '@fission-ai/openspec', *argv],
-        ['npx.cmd', '--yes', '@fission-ai/openspec', *argv],
-    ]
+    candidates = _build_openspec_candidates(argv)
     return _run_candidates(
         tool='openspec',
         candidates=candidates,
         timeout_seconds=timeout_seconds,
+    )
+
+
+def _build_openspec_candidates(argv: Sequence[str]) -> List[List[str]]:
+    """Build ordered OpenSpec command candidates for the current host.
+
+    Args:
+        argv (Sequence[str]): Input argv.
+
+    Returns:
+        List[List[str]]: Computed result.
+    """
+    candidates: List[List[str]] = []
+    local_openspec = resolve_local_openspec_command()
+    if local_openspec is not None:
+        candidates.append([*local_openspec, *argv])
+    npx_openspec = _resolve_openspec_npx_command()
+    if npx_openspec is not None:
+        candidates.append([*npx_openspec, *argv])
+    return candidates
+
+
+def _resolve_openspec_npx_command() -> Optional[Sequence[str]]:
+    """Resolve the npx fallback command for OpenSpec without emitting.
+
+    Returns:
+        Optional[Sequence[str]]: The resolved npx command, if available.
+    """
+    return resolve_npx_command(
+        '@fission-ai/openspec',
+        install_hint='Install Node.js/npm so npx is available on PATH.',
+        required=False,
     )
 
 

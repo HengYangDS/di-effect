@@ -29,11 +29,8 @@ from di_effect_stdlib.logging.processors import _build_default_processors
 
 _STRUCTLOG = optional('structlog')
 
-# Type definitions for structlog (runtime optional).
-try:
-    from structlog.typing import FilteringBoundLogger
-except ImportError:
-    FilteringBoundLogger = Any
+# Type definitions for structlog stay permissive at the compat boundary.
+FilteringBoundLogger = Any
 
 # ============================================================================
 # Exports
@@ -72,13 +69,13 @@ def configure(
     """Configure structlog globally (SSOT).
 
     Args:
-        log_level: Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
-        json_output: Use JSON renderer (True) or console renderer (False)
-        pretty: Pretty-print JSON (only if json_output=True)
-        stream: Output stream (default: stdout)
-        processors: Custom processor list (overrides defaults)
-        safe_encode_values: Encode event values via core safe_encode.
-        **kwargs: Additional arguments passed to structlog.configure()
+        log_level (str): Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
+        json_output (bool): Use JSON renderer (True) or console renderer (False)
+        pretty (bool): Pretty-print JSON (only if json_output=True)
+        stream (TextIO): Output stream (default: stdout)
+        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
+        safe_encode_values (bool): Encode event values via core safe_encode.
+        **kwargs (Any): Additional arguments passed to structlog.configure()
 
     Examples:
         # Production (JSON, compact)
@@ -127,14 +124,14 @@ def configure_defaults(
     """Set default logging configuration for auto-configure.
 
     Args:
-        log_level: Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
-        json_output: Use JSON renderer (True) or console renderer (False)
-        pretty: Pretty-print JSON (only if json_output=True)
-        stream: Output stream (default: stdout)
-        processors: Custom processor list (overrides defaults)
-        safe_encode_values: Encode event values via core safe_encode.
-        auto_configure: Whether get_logger should auto-configure.
-        **kwargs: Additional arguments passed to structlog.configure().
+        log_level (str): Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
+        json_output (bool): Use JSON renderer (True) or console renderer (False)
+        pretty (bool): Pretty-print JSON (only if json_output=True)
+        stream (TextIO): Output stream (default: stdout)
+        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
+        safe_encode_values (bool): Encode event values via core safe_encode.
+        auto_configure (bool): Whether get_logger should auto-configure.
+        **kwargs (Any): Additional arguments passed to structlog.configure().
     """
     _state.default_config = dict(
         log_level=log_level,
@@ -149,7 +146,11 @@ def configure_defaults(
 
 
 def set_auto_configure(enabled: bool) -> None:
-    """Enable or disable auto-configuration for get_logger()."""
+    """Enable or disable auto-configuration for get_logger().
+
+    Args:
+        enabled (bool): Input enabled.
+    """
     _state.auto_configure = bool(enabled)
 
 
@@ -159,9 +160,9 @@ def configure_production(
     """Configure logging for production.
 
     Args:
-        log_level: Minimum log level.
-        stream: Output stream for log events.
-        safe_encode_values: Whether to JSON-encode values safely.
+        log_level (str): Minimum log level.
+        stream (TextIO): Output stream for log events.
+        safe_encode_values (bool): Whether to JSON-encode values safely.
 
     Examples:
         configure_production(log_level='WARNING', safe_encode_values=True)
@@ -181,9 +182,9 @@ def configure_development(
     """Configure logging for development.
 
     Args:
-        log_level: Minimum log level.
-        stream: Output stream for log events.
-        safe_encode_values: Whether to JSON-encode values safely.
+        log_level (str): Minimum log level.
+        stream (TextIO): Output stream for log events.
+        safe_encode_values (bool): Whether to JSON-encode values safely.
 
     Examples:
         configure_development()
@@ -214,12 +215,12 @@ def get_logger(
     """Get a structlog bound logger.
 
     Args:
-        name: Logger name (usually __name__)
-        auto_configure: Override auto-configure behavior for this call.
-        **initial_context: Initial context to bind
+        name (Optional[str]): Logger name (usually __name__)
+        auto_configure (Optional[bool]): Override auto-configure behavior for this call.
+        **initial_context (Any): Initial context to bind
 
     Returns:
-        Bound structlog logger.
+        BoundLogger: Bound structlog logger.
 
     Raises:
         RuntimeError: If logging is not configured and auto-configure is disabled.

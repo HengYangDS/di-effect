@@ -82,7 +82,20 @@ CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH = ''
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
-    """Return normalized required string from policy payload."""
+    """Return normalized required string from policy payload.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+        normalize_path (bool): Input normalize path.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(raw, str):
         raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
     token = normalize_rel_path(raw) if normalize_path else raw.strip()
@@ -92,7 +105,19 @@ def _as_required_string(raw: object, *, label: str, normalize_path: bool = False
 
 
 def _as_string_tuple(raw: object, *, label: str, normalize_paths: bool = False) -> Tuple[str, ...]:
-    """Return normalized tuple of strings from a TOML list."""
+    """Return normalized tuple of strings from a TOML list.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+        normalize_paths (bool): Input normalize paths.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     values = []
@@ -106,7 +131,19 @@ def _as_string_tuple(raw: object, *, label: str, normalize_paths: bool = False) 
 
 
 def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
-    """Return normalized tuple[(old, new), ...] for literal replacement pairs."""
+    """Return normalized tuple[(old, new), ...] for literal replacement pairs.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+
+    Returns:
+        Tuple[Tuple[str, str], ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     pairs = []
@@ -125,7 +162,19 @@ def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
 
 
 def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
-    """Return normalized tuple[(pattern, replacement), ...] from doc-fix tables."""
+    """Return normalized tuple[(pattern, replacement), ...] from doc-fix tables.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+
+    Returns:
+        Tuple[Tuple[str, str], ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     entries = []

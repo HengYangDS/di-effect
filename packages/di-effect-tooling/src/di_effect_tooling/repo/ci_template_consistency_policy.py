@@ -48,7 +48,20 @@ CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS: object
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
-    """Return normalized required string from policy payload."""
+    """Return normalized required string from policy payload.
+
+    Args:
+        raw (object): Candidate policy value.
+        label (str): Field label used in diagnostics.
+        normalize_path (bool): Whether to normalize the value as a relative path.
+
+    Returns:
+        str: Normalized non-empty string value.
+
+    Raises:
+        TypeError: If ``raw`` is not a string.
+        ValueError: If the normalized string is empty.
+    """
     if not isinstance(raw, str):
         raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
     token = normalize_rel_path(raw) if normalize_path else raw.strip()
@@ -58,7 +71,18 @@ def _as_required_string(raw: object, *, label: str, normalize_path: bool = False
 
 
 def _as_string_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
-    """Return normalized tuple of strings from a TOML list."""
+    """Return normalized tuple of strings from a TOML list.
+
+    Args:
+        raw (object): Candidate list value.
+        label (str): Field label used in diagnostics.
+
+    Returns:
+        Tuple[str, ...]: Normalized tuple of non-empty string items.
+
+    Raises:
+        TypeError: If ``raw`` or any contained item is not a string list.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     values = []
@@ -72,7 +96,11 @@ def _as_string_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply policy payload values into module constants."""
+    """Apply policy payload values into module constants.
+
+    Args:
+        payload (dict): Parsed policy payload.
+    """
     global CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH  # noqa: PLW0603
     global CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH  # noqa: PLW0603
     global CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS  # noqa: PLW0603

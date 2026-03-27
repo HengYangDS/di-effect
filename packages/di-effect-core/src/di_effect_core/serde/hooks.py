@@ -41,12 +41,12 @@ def safe_encode_with_hooks(
     """Encode objects using hook overrides before safe encoding.
 
     Args:
-        obj: Object to encode.
-        _seen: Internal cycle-detection set (do not pass directly).
-        _max_collection_size: Maximum items to encode per collection.
+        obj (Any): Object to encode.
+        _seen (Optional[Set[int]]): Internal cycle-detection set (do not pass directly).
+        _max_collection_size (int): Maximum items to encode per collection.
 
     Returns:
-        JSON-serializable representation of the object.
+        Any: JSON-serializable representation of the object.
 
     Examples:
         >>> safe_encode_with_hooks({'key': 'value'})
@@ -78,10 +78,10 @@ class SafeJSONEncoderWithHooks(SafeJSONEncoder):
         """Encode objects using hooks before falling back to default.
 
         Args:
-            o: Object to encode.
+            o (Any): Object to encode.
 
         Returns:
-            JSON-serializable representation.
+            Any: JSON-serializable representation.
         """
         try:
             return safe_encode_with_hooks(o)

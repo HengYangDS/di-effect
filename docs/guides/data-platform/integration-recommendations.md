@@ -92,9 +92,9 @@ Key takeaways:
 - Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability     | Service          | Compose                                                               | URL                 | Default                                  |
-| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------- | ---------------------------------------- |
-| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8080`  | `admin/__SET_ME__`                       |
+| Capability     | Service          | Compose                                                               | URL                      | Default                                  |
+| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
+| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8084`  | `admin/__SET_ME__`                       |
 | Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://localhost:3000`  | no auth (local)                          |
 | Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
 | Orchestration  | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |

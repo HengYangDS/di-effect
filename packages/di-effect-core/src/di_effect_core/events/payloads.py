@@ -47,20 +47,20 @@ def dependency_event(
     context: Mapping[str, object],
     *,
     duration_ms: Optional[float] = None,
-    error: Optional[Exception] = None,
+    error: Optional[BaseException] = None,
 ) -> EventEnvelope:
     """Build an event envelope for dependency resolution.
 
     Args:
-        name: Event name.
-        dep_type: Dependency type or key label source.
-        scope_name: Active scope name.
-        context: Base event context to merge.
-        duration_ms: Optional duration in milliseconds.
-        error: Optional exception to include in the payload.
+        name (str): Event name.
+        dep_type (Any): Dependency type or key label source.
+        scope_name (str): Active scope name.
+        context (Mapping[str, object]): Base event context to merge.
+        duration_ms (Optional[float]): Optional duration in milliseconds.
+        error (Optional[BaseException]): Optional exception to include in the payload.
 
     Returns:
-        EventEnvelope for dependency activity.
+        EventEnvelope: EventEnvelope for dependency activity.
 
     Notes:
         Error presence raises severity to error and adds error metadata.
@@ -102,13 +102,13 @@ def computation_event(
     """Build an event envelope for computation execution.
 
     Args:
-        name: Event name.
-        computation: Computation or effect object.
-        context: Base event context to merge.
-        duration_ms: Optional duration in milliseconds.
+        name (str): Event name.
+        computation (Any): Computation or effect object.
+        context (Mapping[str, object]): Base event context to merge.
+        duration_ms (Optional[float]): Optional duration in milliseconds.
 
     Returns:
-        EventEnvelope for computation activity.
+        EventEnvelope: EventEnvelope for computation activity.
     """
     payload: Dict[str, object] = {
         'computation': comp_label(computation),
@@ -129,19 +129,19 @@ def plan_event(
     context: Mapping[str, object],
     *,
     duration_ms: Optional[float] = None,
-    error: Optional[Exception] = None,
+    error: Optional[BaseException] = None,
 ) -> EventEnvelope:
     """Build an event envelope for plan execution.
 
     Args:
-        name: Event name.
-        plan: Execution plan instance or compatible object.
-        context: Base event context to merge.
-        duration_ms: Optional duration in milliseconds.
-        error: Optional exception to include in the payload.
+        name (str): Event name.
+        plan (Any): Execution plan instance or compatible object.
+        context (Mapping[str, object]): Base event context to merge.
+        duration_ms (Optional[float]): Optional duration in milliseconds.
+        error (Optional[BaseException]): Optional exception to include in the payload.
 
     Returns:
-        EventEnvelope for plan activity.
+        EventEnvelope: EventEnvelope for plan activity.
 
     Notes:
         Error presence raises severity to error and adds error metadata.
@@ -185,16 +185,16 @@ def plan_cache_event(
     """Build an event envelope for plan cache changes.
 
     Args:
-        name: Event name.
-        context: Base event context to merge.
-        removed: Count of removed entries.
-        remaining: Count of remaining entries.
-        mode: Cache policy or mode label.
-        plan_ids: Optional list of plan identifiers.
-        reason: Optional reason for the change.
+        name (str): Event name.
+        context (Mapping[str, object]): Base event context to merge.
+        removed (int): Count of removed entries.
+        remaining (int): Count of remaining entries.
+        mode (str): Cache policy or mode label.
+        plan_ids (Optional[Sequence[str]]): Optional list of plan identifiers.
+        reason (Optional[str]): Optional reason for the change.
 
     Returns:
-        EventEnvelope for cache activity.
+        EventEnvelope: EventEnvelope for cache activity.
     """
     payload: Dict[str, object] = {
         'removed': removed,
@@ -224,14 +224,14 @@ def scope_event(
     """Build an event envelope for scope activity.
 
     Args:
-        name: Event name.
-        scope_name: Scope name associated with the event.
-        context: Base event context to merge.
-        bindings: Optional mapping of bindings to include.
-        stats: Optional scope statistics to include.
+        name (str): Event name.
+        scope_name (str): Scope name associated with the event.
+        context (Mapping[str, object]): Base event context to merge.
+        bindings (Optional[Mapping[str, object]]): Optional mapping of bindings to include.
+        stats (Optional[Mapping[str, object]]): Optional scope statistics to include.
 
     Returns:
-        EventEnvelope for scope activity.
+        EventEnvelope: EventEnvelope for scope activity.
     """
     payload: Dict[str, object] = {
         'scope': scope_name,
@@ -261,16 +261,16 @@ def optional_event(
     """Build an event envelope for optional dependency resolution.
 
     Args:
-        name: Event name.
-        package: Package name being checked.
-        spec: Optional requirement specifier.
-        status: Optional status label.
-        version: Optional resolved version.
-        error: Optional exception to include in the payload.
-        context: Base event context to merge.
+        name (str): Event name.
+        package (str): Package name being checked.
+        spec (Optional[str]): Optional requirement specifier.
+        status (Optional[str]): Optional status label.
+        version (Optional[str]): Optional resolved version.
+        error (Optional[Exception]): Optional exception to include in the payload.
+        context (Mapping[str, object]): Base event context to merge.
 
     Returns:
-        EventEnvelope for optional dependency activity.
+        EventEnvelope: EventEnvelope for optional dependency activity.
 
     Notes:
         Error presence raises severity to error and adds error metadata.

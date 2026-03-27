@@ -79,6 +79,9 @@ def resolve_runtime_provider(
 
     Returns:
         Dict[str, object]: Runtime selection payload.
+
+    Raises:
+        ConfigError: If the requested work or runtime provider token is empty or unsupported.
     """
     work_token = str(work_provider or '').strip().lower()
     if not work_token:
@@ -111,7 +114,14 @@ def resolve_runtime_provider(
 
 
 def runtime_provider_capabilities(runtime_provider: str) -> Dict[str, object]:
-    """Return capability map for a runtime provider."""
+    """Return capability map for a runtime provider.
+
+    Args:
+        runtime_provider (str): Runtime provider token to resolve.
+
+    Returns:
+        Dict[str, object]: Capability payload for the runtime provider.
+    """
     provider = _normalize_runtime_provider_token(runtime_provider)
     raw = dict(_RUNTIME_CAPABILITIES.get(provider) or {})
     return {
@@ -130,7 +140,17 @@ def runtime_provider_capabilities(runtime_provider: str) -> Dict[str, object]:
 
 
 def _normalize_runtime_provider_name(value: str) -> str:
-    """Normalize and validate a runtime provider token."""
+    """Normalize and validate a runtime provider token.
+
+    Args:
+        value (str): Runtime provider token to normalize.
+
+    Returns:
+        str: Normalized runtime provider token.
+
+    Raises:
+        ConfigError: If the provider token is empty or unsupported.
+    """
     token = str(value or '').strip().lower()
     if not token:
         raise ConfigError('Empty runtime provider value', key='runtime_provider')
@@ -145,7 +165,17 @@ def _normalize_runtime_provider_name(value: str) -> str:
 
 
 def _normalize_runtime_provider_token(value: str) -> str:
-    """Normalize runtime provider token without allow-list validation."""
+    """Normalize runtime provider token without allow-list validation.
+
+    Args:
+        value (str): Runtime provider token to normalize.
+
+    Returns:
+        str: Normalized runtime provider token.
+
+    Raises:
+        ConfigError: If the provider token is empty.
+    """
     token = str(value or '').strip().lower()
     if not token:
         raise ConfigError('Empty runtime provider value', key='runtime_provider')

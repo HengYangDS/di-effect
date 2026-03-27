@@ -1,5 +1,7 @@
 # Delta for quality
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Skill Interface Contract Stays Backend-Neutral

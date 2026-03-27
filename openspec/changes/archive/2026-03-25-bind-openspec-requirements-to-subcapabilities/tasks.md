@@ -1,5 +1,7 @@
 # Tasks: Bind OpenSpec Requirements to Sub-capabilities
 
+---
+
 ## Status
 
 - State: archived

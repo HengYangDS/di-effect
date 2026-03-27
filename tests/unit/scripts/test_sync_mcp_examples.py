@@ -16,35 +16,6 @@ from scripts.sync import sync_mcp_examples
 # ============================================================================
 
 
-def _seed_docs_memory_sources(tmp_path: Path) -> None:
-    docs_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.DOCS_SHARED_FILE
-    memory_base_path = (
-        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_BASE_SHARED_FILE
-    )
-    memory_path = (
-        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_SHARED_FILE
-    )
-    docs_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(
-        docs_path,
-        json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
-    )
-    write_text(
-        memory_base_path,
-        json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
-    )
-    write_text(
-        memory_path,
-        json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
-    )
-
-
 def test_resolve_example_target_path():
     target = sync_mcp_examples._resolve_example_target_path('mcp.docs.shared.json')  # noqa: SLF001
     assert target.as_posix() == 'tools/mcp/mcp.docs.shared.example.json'
@@ -102,7 +73,6 @@ def test_replace_placeholders_recursively():
 
 
 def test_sync_examples_writes_and_check_passes(tmp_path: Path):
-    _seed_docs_memory_sources(tmp_path)
     source_name = 'mcp.docs.shared.json'
     source_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / source_name
     source_path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +128,6 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
 
 
 def test_sync_examples_check_detects_drift(tmp_path: Path):
-    _seed_docs_memory_sources(tmp_path)
     source_name = 'mcp.skills.shared.json'
     source_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / source_name
     target_path = tmp_path / sync_mcp_examples._resolve_example_target_path(source_name)  # noqa: SLF001
@@ -190,55 +159,30 @@ def test_sync_examples_check_detects_drift(tmp_path: Path):
     )
 
 
-def test_sync_legacy_docs_memory_example_merges_segment_sources(tmp_path: Path):
-    docs_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.DOCS_SHARED_FILE
-    memory_base_path = (
-        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_BASE_SHARED_FILE
-    )
-    memory_path = (
-        tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / sync_mcp_examples.MEMORY_SHARED_FILE
-    )
-    legacy_path = (
-        tmp_path / sync_mcp_examples.TOOLS_MCP_DIR / sync_mcp_examples.DOCS_MEMORY_LEGACY_EXAMPLE
-    )
-    docs_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(
-        docs_path,
-        json.dumps({'mcpServers': {'context7': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
-    )
-    write_text(
-        memory_base_path,
-        json.dumps({'mcpServers': {'memory-lite': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
-    )
-    write_text(
-        memory_path,
-        json.dumps({'mcpServers': {'memory': {'command': 'npx'}}}, indent=2),
-        encoding='utf-8',
-        ensure_parent=True,
+def test_sync_examples_removes_legacy_docs_memory_projection(tmp_path: Path):
+    legacy_path = tmp_path / sync_mcp_examples.TOOLS_MCP_DIR / 'mcp.docs-memory.shared.example.json'
+    write_text(legacy_path, '{}\n', encoding='utf-8', ensure_parent=True)
+
+    assert (
+        sync_mcp_examples._sync_examples(  # noqa: SLF001
+            tmp_path,
+            check=True,
+            source_files=(),
+            sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
+        )
+        == 1
     )
 
-    stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
-        tmp_path,
-        check=False,
-        sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
+    assert (
+        sync_mcp_examples._sync_examples(  # noqa: SLF001
+            tmp_path,
+            check=False,
+            source_files=(),
+            sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
+        )
+        == 0
     )
-    assert stale is None
-    assert updated == legacy_path.resolve()
-    payload = json.loads(legacy_path.read_text(encoding='utf-8'))
-    assert 'Generated from' in payload['_comment']
-    assert list(payload['mcpServers']) == ['context7', 'memory-lite', 'memory']
-
-    stale, updated = sync_mcp_examples._sync_legacy_docs_memory_example(  # noqa: SLF001
-        tmp_path,
-        check=True,
-        sample_values=dict(sync_mcp_examples.PLACEHOLDER_SAMPLE_VALUES),
-    )
-    assert stale is None
-    assert updated is None
+    assert not legacy_path.exists()
 
 
 def test_build_placeholder_sample_values_reads_tools_env_example(monkeypatch, tmp_path: Path):

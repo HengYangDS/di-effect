@@ -33,19 +33,23 @@ from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.target_batches import batch_python_targets_by_package
+from scripts.run import matrix_tests_env as conda_env_helpers
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_normalize_root = conda_env_helpers._normalize_root
+_conda_root_from_exe = conda_env_helpers._conda_root_from_exe
+_build_home_conda_env_dirs = conda_env_helpers._build_home_conda_env_dirs
+_build_windows_system_conda_env_dirs = conda_env_helpers._build_windows_system_conda_env_dirs
 
 
 MYPY_ENV_OVERRIDE = 'DI_EFFECT_MYPY_PYTHON'
 MYPY_CONDA_ENVS_ENV = 'DI_EFFECT_MYPY_CONDA_ENVS'
 MYPY_ENV_ROOT = '.conda/envs'
 MYPY_TYPED_AST_FALLBACK_ENV = 'DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK'
-MYPY_HOME_ENV_ROOTS = ('miniconda3/envs', 'anaconda3/envs', 'miniforge3/envs', 'mambaforge/envs')
 PREFERRED_ENV_NAMES = (
     'py312',
     'py311',
@@ -243,28 +247,6 @@ def _python_env_executable(env_root: Path, name: str) -> Path:
     return env_root / name / 'bin' / 'python'
 
 
-def _normalize_root(value: Optional[Path]) -> Optional[Path]:
-    """Normalize one existing root path."""
-    if value is None:
-        return None
-    try:
-        resolved = value.expanduser().resolve()
-    except OSError:
-        return None
-    return resolved if resolved.exists() else None
-
-
-def _conda_root_from_exe(path: Path) -> Optional[Path]:
-    """Return conda/mamba root from one executable path."""
-    name = path.name.lower()
-    if not name.startswith(('conda', 'mamba', 'micromamba')):
-        return None
-    root = path.parent
-    if root.name.lower() in ('scripts', 'condabin', 'bin'):
-        root = root.parent
-    return _normalize_root(root)
-
-
 def _append_unique_root(roots: List[Path], candidate: Path) -> None:
     """Append one candidate root when not already present."""
     if candidate not in roots:
@@ -320,6 +302,11 @@ def _candidate_env_roots_from_cmd() -> Tuple[Path, ...]:
     return tuple(roots)
 
 
+def _candidate_windows_system_env_roots() -> Tuple[Path, ...]:
+    """Return candidate system-level Windows conda env roots."""
+    return tuple(_build_windows_system_conda_env_dirs())
+
+
 def _candidate_env_roots() -> Tuple[Path, ...]:
     """Return candidate conda env roots for mypy interpreter discovery."""
     roots = []
@@ -336,9 +323,11 @@ def _candidate_env_roots() -> Tuple[Path, ...]:
     for candidate in _candidate_env_roots_from_process_env():
         _append_unique_root(roots, candidate)
 
-    _append_unique_root(roots, Path.home() / MYPY_ENV_ROOT)
-    for rel_path in MYPY_HOME_ENV_ROOTS:
-        _append_unique_root(roots, Path.home() / rel_path)
+    for candidate in _build_home_conda_env_dirs(Path.home()):
+        _append_unique_root(roots, candidate)
+    if os.name == 'nt':
+        for candidate in _candidate_windows_system_env_roots():
+            _append_unique_root(roots, candidate)
 
     for candidate in _candidate_env_roots_from_cmd():
         _append_unique_root(roots, candidate)

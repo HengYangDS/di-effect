@@ -38,7 +38,16 @@ def read_ftp_object(
     params: Optional[Mapping[str, object]] = None,
     ftp_class: Optional[object] = None,
 ) -> bytes:
-    """Read bytes from an FTP path."""
+    """Read bytes from an FTP path.
+
+    Args:
+        uri (str): Input uri.
+        params (Optional[Mapping[str, object]]): Input params.
+        ftp_class (Optional[object]): Input ftp class.
+
+    Returns:
+        bytes: Computed result.
+    """
     active_params = dict(params or {})
     ftp, path = _resolve_ftp_client(uri, params=active_params, ftp_class=ftp_class)
     chunks = []
@@ -67,7 +76,17 @@ def _write_ftp_object(
     params: Mapping[str, object],
     ftp_class: Optional[object],
 ) -> int:
-    """Write ftp object."""
+    """Write ftp object.
+
+    Args:
+        uri (str): Input uri.
+        data (object): Input data.
+        params (Mapping[str, object]): Input params.
+        ftp_class (Optional[object]): Input ftp class.
+
+    Returns:
+        int: Computed result.
+    """
     ftp, path = _resolve_ftp_client(uri, params=params, ftp_class=ftp_class)
     payload = _coerce_bytes(data)
     stor = getattr(ftp, 'storbinary', None)
@@ -85,7 +104,19 @@ def _resolve_ftp_client(  # noqa: C901
     params: Mapping[str, object],
     ftp_class: Optional[object],
 ) -> Tuple[object, str]:
-    """Resolve ftp client."""
+    """Resolve ftp client.
+
+    Args:
+        uri (str): Input uri.
+        params (Mapping[str, object]): Input params.
+        ftp_class (Optional[object]): Input ftp class.
+
+    Returns:
+        Tuple[object, str]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     parsed = urlparse(normalize_non_empty_str(uri, field='ftp uri'))
     if parsed.scheme != 'ftp':
         raise ValueError('ftp uri must start with ftp://')
@@ -130,7 +161,15 @@ def _resolve_ftp_client(  # noqa: C901
 
 
 def _coerce_int(value: object, default: int) -> int:
-    """Coerce int."""
+    """Coerce int.
+
+    Args:
+        value (object): Input value.
+        default (int): Input default.
+
+    Returns:
+        int: Computed result.
+    """
     if value is None:
         return default
     if isinstance(value, bool):
@@ -148,7 +187,17 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object) -> float:
-    """Coerce float."""
+    """Coerce float.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        float: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if value is None:
         raise ValueError('timeout_s must be provided')
     if isinstance(value, bool):

@@ -1,5 +1,7 @@
 # Delta for Proof Lane Execution
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts

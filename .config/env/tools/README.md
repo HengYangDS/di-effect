@@ -48,16 +48,26 @@ Runtime env templates for tool stacks.
 ```bash
 python -m scripts.maintenance.sync_tools_env_local --check
 python -m scripts.maintenance.sync_tools_env_local --apply
+python -m scripts.maintenance.sync_tools_env_local --apply --promote-shared-usernames
 ```
 
 The sync command preserves local values, rewrites ordering to template order, and drops extra keys
-that are no longer part of the canonical template.
+that are no longer part of the canonical template. It also backfills the shared
+`DI_EFFECT_TOOLS_SERVICE_*` / `DI_EFFECT_TOOLS_ADMIN_*` masters from legacy local service keys and
+re-renders the governed auth/DSN aliases from those masters.
+
+- Canonical-username adoption: `--promote-shared-usernames` rewrites the shared master usernames to
+  the template defaults (`service` / `admin`) while preserving the local passwords. When that
+  rewrite changes stateful usernames, the command prints the affected runtime surfaces and state
+  directories so you can recreate roles or reset local state deliberately before the next restart.
 
 - Default-value rule: do not use `${VAR:-default}` or `env_var('VAR', 'default')` in governed
   tool configs. Track defaults once in `.env.tools.example`; use compose-only alias overrides when
   container runtime paths differ from host paths (for example dbt/lineage runtime internals).
+
 - Published-port rule: if a compose service keeps a fixed container port, publish it via an env key
   (for example `*_HOST_PORT`) instead of a numeric literal in `ports:`.
+
 - Endpoint rule: host-facing URLs in `.env.tools.example` must stay aligned with the canonical
   published-port keys they depend on (for example `AIRFLOW_API_BASE_URL`, `DI_EFFECT_OPENLINEAGE_URL`,
   `YOUTRACK_MCP_URL`).
@@ -99,6 +109,10 @@ Optional globals:
 - `DI_EFFECT_DEFAULT_HOST`
 - `DI_EFFECT_DEFAULT_BIND_HOST`
 - `DI_EFFECT_DEFAULT_PORT`
+- `DI_EFFECT_TOOLS_SERVICE_USER` / `DI_EFFECT_TOOLS_SERVICE_PASSWORD` for the default local
+  service-account family rendered into Postgres/MySQL/RabbitMQ/DolphinDB/dbt/DataHub/Marquez keys
+- `DI_EFFECT_TOOLS_ADMIN_USER` / `DI_EFFECT_TOOLS_ADMIN_PASSWORD` for the default local admin
+  family rendered into Airflow/Superset/DolphinScheduler/Grafana plus local root-password aliases
 - `AUTONOMY_*` for docker-first autonomy scheduler runtime tuning
   (`AUTONOMY_PROFILE`, `AUTONOMY_CYCLE_STAGE`, `AUTONOMY_VERIFY_MODE`, etc.).
 

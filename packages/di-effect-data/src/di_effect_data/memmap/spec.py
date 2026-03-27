@@ -50,7 +50,16 @@ _MANIFEST_VERSION = 1
 
 @frozen
 class MemmapSpec:
-    """Normalized memmap spec."""
+    """Normalized memmap spec.
+
+    Attributes:
+        path (str): Stored path.
+        dtype (str): Stored dtype.
+        shape (Tuple[int, ...]): Stored shape.
+        mode (str): Stored mode.
+        order (str): Stored order.
+        offset (int): Stored offset.
+    """
 
     path: str
     dtype: str
@@ -60,7 +69,11 @@ class MemmapSpec:
     offset: int = 0
 
     def __attrs_post_init__(self) -> None:
-        """Validate and normalize memmap spec fields."""
+        """Validate and normalize memmap spec fields.
+
+        Raises:
+            ValueError: Raised when the operation fails.
+        """
         object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
         object.__setattr__(self, 'dtype', normalize_non_empty_str(self.dtype, field='dtype'))
         if not isinstance(self.shape, tuple) or not self.shape:
@@ -78,7 +91,19 @@ class MemmapSpec:
 
 @frozen
 class MemmapDirSpec:
-    """Normalized memmap directory spec."""
+    """Normalized memmap directory spec.
+
+    Attributes:
+        path (str): Stored path.
+        dtype (str): Stored dtype.
+        shape (Tuple[int, ...]): Stored shape.
+        mode (str): Stored mode.
+        order (str): Stored order.
+        offset (int): Stored offset.
+        manifest (str): Stored manifest.
+        shard_rows (Optional[int]): Stored shard rows.
+        files (Tuple[str, ...]): Stored files.
+    """
 
     path: str
     dtype: str
@@ -91,7 +116,11 @@ class MemmapDirSpec:
     files: Tuple[str, ...] = ()
 
     def __attrs_post_init__(self) -> None:
-        """Validate and normalize memmap directory spec fields."""
+        """Validate and normalize memmap directory spec fields.
+
+        Raises:
+            ValueError: Raised when the operation fails.
+        """
         object.__setattr__(self, 'path', normalize_non_empty_str(self.path, field='path'))
         object.__setattr__(self, 'dtype', normalize_non_empty_str(self.dtype, field='dtype'))
         if not isinstance(self.shape, tuple) or not self.shape:
@@ -123,7 +152,14 @@ class MemmapDirSpec:
 
 @frozen
 class MemmapDir:
-    """Loaded memmap directory."""
+    """Loaded memmap directory.
+
+    Attributes:
+        spec (MemmapDirSpec): Stored spec.
+        files (Tuple[str, ...]): Stored files.
+        arrays (Tuple[Any, ...]): Stored arrays.
+        manifest (Mapping[str, object]): Stored manifest.
+    """
 
     spec: MemmapDirSpec
     files: Tuple[str, ...]
@@ -135,10 +171,10 @@ def format_memmap_shape(shape: Sequence[int]) -> str:
     """Format a shape tuple into the metadata string form.
 
     Args:
-        shape: Sequence of positive integer dimensions.
+        shape (Sequence[int]): Sequence of positive integer dimensions.
 
     Returns:
-        Comma-separated shape string.
+        str: Comma-separated shape string.
 
     Raises:
         TypeError: If the shape is not a sequence of integers.
@@ -171,22 +207,22 @@ def memmap_metadata(  # noqa: C901 - explicit metadata assembly
     """Build memmap metadata mapping.
 
     Args:
-        dtype: Data type name.
-        shape: Shape sequence.
-        mode: Optional memmap mode.
-        order: Optional memory order.
-        offset: Optional byte offset.
-        layout: Optional layout identifier.
-        manifest: Optional manifest filename.
-        shard_rows: Optional shard row count.
-        files: Optional list of file names for directory layout.
+        dtype (str): Data type name.
+        shape (Sequence[int]): Shape sequence.
+        mode (Optional[str]): Optional memmap mode.
+        order (Optional[str]): Optional memory order.
+        offset (Optional[int]): Optional byte offset.
+        layout (Optional[str]): Optional layout identifier.
+        manifest (Optional[str]): Optional manifest filename.
+        shard_rows (Optional[int]): Optional shard row count.
+        files (Optional[Sequence[str]]): Optional list of file names for directory layout.
 
     Returns:
-        Metadata mapping for memmap configuration.
+        Mapping[str, object]: Metadata mapping for memmap configuration.
 
     Raises:
-        TypeError: If files is not a list or tuple.
         ValueError: If offset, shard_rows, or shape values are invalid.
+        TypeError: If files is not a list or tuple.
     """
     payload: Dict[str, object] = {
         'memmap.dtype': normalize_non_empty_str(dtype, field='memmap.dtype'),
@@ -234,12 +270,12 @@ def memmap_spec_from_metadata(
     """Build a memmap spec from metadata.
 
     Args:
-        metadata: Metadata mapping containing memmap keys.
-        path_key: Key containing the file path.
-        default_mode: Mode to use when none is specified.
+        metadata (Mapping[str, object]): Metadata mapping containing memmap keys.
+        path_key (str): Key containing the file path.
+        default_mode (str): Mode to use when none is specified.
 
     Returns:
-        Parsed memmap spec.
+        MemmapSpec: Parsed memmap spec.
 
     Raises:
         TypeError: If metadata is not a mapping.
@@ -279,12 +315,12 @@ def memmap_dir_spec_from_metadata(
     """Build a memmap directory spec from metadata.
 
     Args:
-        metadata: Metadata mapping containing memmap keys.
-        path_key: Key containing the directory path.
-        default_mode: Mode to use when none is specified.
+        metadata (Mapping[str, object]): Metadata mapping containing memmap keys.
+        path_key (str): Key containing the directory path.
+        default_mode (str): Mode to use when none is specified.
 
     Returns:
-        Parsed memmap directory spec.
+        MemmapDirSpec: Parsed memmap directory spec.
 
     Raises:
         TypeError: If metadata or file list types are invalid.
@@ -335,7 +371,18 @@ def memmap_dir_spec_from_metadata(
 
 
 def _coerce_shape(value: object) -> Tuple[int, ...]:
-    """Coerce shape."""
+    """Coerce shape.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Tuple[int, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(value, (list, tuple)):
         parts = []
         for item in value:
@@ -365,7 +412,18 @@ def _coerce_shape(value: object) -> Tuple[int, ...]:
 
 
 def _normalize_layout(value: object) -> str:
-    """Normalize layout."""
+    """Normalize layout.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if value is None:
         return 'file'
     if not isinstance(value, str):
@@ -377,7 +435,15 @@ def _normalize_layout(value: object) -> str:
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int."""
+    """Coerce int.
+
+    Args:
+        value (object): Input value.
+        default (int): Input default.
+
+    Returns:
+        int: Computed result.
+    """
     if value is None:
         return default
     if isinstance(value, bool):

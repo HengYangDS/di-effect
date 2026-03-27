@@ -38,12 +38,12 @@ def api_source(
     """Build an API source spec.
 
     Args:
-        url: API endpoint URL.
-        fmt: Optional format identifier.
-        params: Optional parameter mapping.
+        url (str): API endpoint URL.
+        fmt (Optional[str]): Optional format identifier.
+        params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
     Returns:
-        Source spec mapping.
+        Dict[str, object]: Source spec mapping.
     """
     payload: Dict[str, object] = {
         'source.type': 'api',

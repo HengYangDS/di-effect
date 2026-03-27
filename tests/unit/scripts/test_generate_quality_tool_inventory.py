@@ -101,6 +101,12 @@ def test_render_markdown_contains_key_sections():
                 'primary_tool_stack_count': 1,
                 'exploratory_tool_stack_count': 1,
                 'default_enabled_tool_stack_count': 1,
+                'launchable_tool_stack_count': 2,
+                'launcher_coverage_pct': 100.0,
+                'compose_launcher_tool_stack_count': 2,
+                'delegated_launcher_tool_stack_count': 0,
+                'multi_variant_tool_stack_count': 0,
+                'readme_only_tool_stack_count': 0,
                 'default_proof_tool_stack_count': 1,
                 'uncovered_check_script_count': 1,
                 'uncovered_run_script_count': 1,
@@ -143,6 +149,18 @@ def test_render_markdown_contains_key_sections():
             },
             'lint_configs': {'files': ['.config/lint/markdown/.markdownlint-cli2.yaml']},
             'tool_stacks': {
+                'launcher_counts': {
+                    'compose': 2,
+                    'runtime-manager': 0,
+                    'module': 0,
+                    'script': 0,
+                    'readme-only': 0,
+                },
+                'launchable_count': 2,
+                'launcher_coverage_pct': 100.0,
+                'compose_launcher_count': 2,
+                'delegated_launcher_count': 0,
+                'multi_variant_count': 0,
                 'tier_counts': {'primary': 1, 'extended': 0, 'exploratory': 1},
                 'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 1},
                 'stacks': [
@@ -152,6 +170,10 @@ def test_render_markdown_contains_key_sections():
                         'proof_lane': 'default',
                         'default_enabled': True,
                         'area': 'runtime_foundations',
+                        'launcher': 'compose',
+                        'launcher_targets': ['docker compose'],
+                        'unified_launcher': True,
+                        'variant_names': ['agentic-tools'],
                         'compose': ['tools/agentic/docker-compose.agentic-tools.yml'],
                         'readme': 'tools/agentic/README.md',
                     },
@@ -161,6 +183,10 @@ def test_render_markdown_contains_key_sections():
                         'proof_lane': 'manual',
                         'default_enabled': False,
                         'area': 'analytics_and_observability',
+                        'launcher': 'compose',
+                        'launcher_targets': ['docker compose'],
+                        'unified_launcher': True,
+                        'variant_names': ['superset'],
                         'compose': ['tools/bi/docker-compose.superset.yml'],
                         'readme': '',
                     },
@@ -180,6 +206,74 @@ def test_render_markdown_contains_key_sections():
     assert '`scripts/checks/check_doc_size.py`' in markdown
 
 
+def test_render_markdown_includes_delegated_launcher_profiles():
+    markdown = module._render_markdown(  # noqa: SLF001
+        {
+            'generated_at_utc': '2026-03-05T00:00:00+00:00',
+            'summary': {
+                'tool_stack_count': 1,
+                'launchable_tool_stack_count': 1,
+                'launcher_coverage_pct': 100.0,
+                'compose_launcher_tool_stack_count': 0,
+                'delegated_launcher_tool_stack_count': 1,
+                'multi_variant_tool_stack_count': 0,
+                'profiled_launcher_tool_stack_count': 1,
+                'curated_action_tool_stack_count': 0,
+                'readme_only_tool_stack_count': 0,
+            },
+            'policy': {'mode_summaries': [], 'steps': []},
+            'pre_commit': {'hooks': []},
+            'justfile': {'recipes': []},
+            'lint_configs': {'files': []},
+            'tool_stacks': {
+                'tier_counts': {'primary': 1, 'extended': 0, 'exploratory': 0},
+                'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 0},
+                'launcher_counts': {
+                    'compose': 0,
+                    'runtime-manager': 0,
+                    'module': 1,
+                    'script': 0,
+                    'readme-only': 0,
+                },
+                'stacks': [
+                    {
+                        'name': 'mcp',
+                        'tier': 'primary',
+                        'proof_lane': 'default',
+                        'default_enabled': True,
+                        'area': 'runtime_foundations',
+                        'launcher': 'module',
+                        'variant_names': [],
+                        'launcher_profile_count': 1,
+                        'launcher_profiles': [
+                            {
+                                'variant': '',
+                                'target': 'di_effect_tooling.mcp',
+                                'actions': [],
+                                'action_aliases': [],
+                                'default_args': [],
+                                'example_actions': ['doctor', 'smoke'],
+                                'passthrough_actions': True,
+                                'forward_action': True,
+                            }
+                        ],
+                        'compose': [],
+                        'readme': 'tools/mcp/README.md',
+                    }
+                ],
+            },
+            'script_coverage': {
+                'uncovered_check_scripts': [],
+                'uncovered_run_scripts': [],
+            },
+        }
+    )
+
+    assert '### Delegated Launcher Profiles' in markdown
+    assert '`di_effect_tooling.mcp`' in markdown
+    assert '`passthrough`' in markdown
+
+
 def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
     monkeypatch.setattr(
         module,
@@ -193,6 +287,8 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
                 default_enabled=True,
                 readme='tools/agentic/README.md',
                 compose=('tools/agentic/docker-compose.agentic-tools.yml',),
+                launcher='compose',
+                launcher_profiles=(),
             ),
             SimpleNamespace(
                 name='bi',
@@ -200,8 +296,10 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
                 tier='exploratory',
                 proof_lane='manual',
                 default_enabled=False,
-                readme='',
+                readme='tools/bi/README.md',
                 compose=('tools/bi/docker-compose.superset.yml',),
+                launcher='compose',
+                launcher_profiles=(),
             ),
         ),
     )
@@ -210,6 +308,14 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
 
     assert payload['stack_count'] == 2
     assert payload['default_enabled_count'] == 1
+    assert payload['launchable_count'] == 2
+    assert payload['launcher_coverage_pct'] == 100.0
+    assert payload['compose_launcher_count'] == 2
+    assert payload['delegated_launcher_count'] == 0
+    assert payload['multi_variant_count'] == 0
+    assert payload['profiled_launcher_count'] == 0
+    assert payload['curated_action_count'] == 0
+    assert payload['launcher_counts']['readme-only'] == 0
     assert payload['tier_counts'] == {
         'primary': 1,
         'extended': 0,
@@ -221,6 +327,8 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
         'manual': 1,
     }
     assert payload['default_enabled_stacks'] == ['agentic']
+    assert payload['stacks'][0]['launcher'] == 'compose'
+    assert payload['stacks'][0]['variant_names'] == ['superset']
     assert payload['stacks'][0]['name'] == 'bi'
     assert payload['stacks'][1]['name'] == 'agentic'
 

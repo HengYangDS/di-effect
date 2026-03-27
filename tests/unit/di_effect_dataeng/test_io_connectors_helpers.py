@@ -7,10 +7,10 @@
 import pytest
 
 import di_effect_dataeng.io_connectors.api as io_connectors_api
+import di_effect_dataeng.io_connectors.base as io_connectors_base
+import di_effect_dataeng.io_connectors.ftp as io_connectors_ftp
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
-from di_effect_dataeng.io_connectors import base as io_connectors_base
-from di_effect_dataeng.io_connectors import ftp as io_connectors_ftp
 
 # ============================================================================
 # Tests

@@ -29,17 +29,29 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.work_tracking.env_contract import GITLAB_PROJECT_ID_ENV as _GITLAB_PROJECT_ID_ENV
-from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_DEFAULT as _GITLAB_TIMEOUT_DEFAULT
+from di_effect_tooling.work_tracking.env_contract import (
+    GITLAB_PROJECT_ID_ENV as _GITLAB_PROJECT_ID_ENV,
+)
+from di_effect_tooling.work_tracking.env_contract import (
+    GITLAB_TIMEOUT_DEFAULT as _GITLAB_TIMEOUT_DEFAULT,
+)
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV as _GITLAB_TIMEOUT_ENV
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TOKEN_ENV as _GITLAB_TOKEN_ENV
 from di_effect_tooling.work_tracking.env_contract import GITLAB_URL_ENV as _GITLAB_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_PROJECT_ENV as _YOUTRACK_PROJECT_ENV
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_DEFAULT as _YOUTRACK_TIMEOUT_DEFAULT
-from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TIMEOUT_ENV as _YOUTRACK_TIMEOUT_ENV
+from di_effect_tooling.work_tracking.env_contract import (
+    YOUTRACK_PROJECT_ENV as _YOUTRACK_PROJECT_ENV,
+)
+from di_effect_tooling.work_tracking.env_contract import (
+    YOUTRACK_TIMEOUT_DEFAULT as _YOUTRACK_TIMEOUT_DEFAULT,
+)
+from di_effect_tooling.work_tracking.env_contract import (
+    YOUTRACK_TIMEOUT_ENV as _YOUTRACK_TIMEOUT_ENV,
+)
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_TOKEN_ENV as _YOUTRACK_TOKEN_ENV
 from di_effect_tooling.work_tracking.env_contract import YOUTRACK_URL_ENV as _YOUTRACK_URL_ENV
-from di_effect_tooling.work_tracking.env_contract import is_generic_placeholder_value as _is_generic_placeholder_value
+from di_effect_tooling.work_tracking.env_contract import (
+    is_generic_placeholder_value as _is_generic_placeholder_value,
+)
 from di_effect_tooling.work_tracking.provider import resolve_work_provider_name
 
 # ============================================================================
@@ -120,19 +132,40 @@ def resolve_task_provider(provider: Optional[str] = None) -> str:
 
 
 def state_supported(provider: Optional[str] = None) -> bool:
-    """Return whether provider supports task state loading."""
+    """Return whether provider supports task state loading.
+
+    Args:
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        bool: Computed result.
+    """
     provider_name = resolve_task_provider(provider)
     return provider_name in _TASK_STATE_PROVIDERS
 
 
 def operation_supported(provider: Optional[str] = None) -> bool:
-    """Return whether provider supports create/update/transition operations."""
+    """Return whether provider supports create/update/transition operations.
+
+    Args:
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        bool: Computed result.
+    """
     provider_name = resolve_task_provider(provider)
     return provider_name in _TASK_OPERATION_PROVIDERS
 
 
 def provider_capabilities(provider: Optional[str] = None) -> Dict[str, object]:
-    """Return task-adapter capabilities for one provider."""
+    """Return task-adapter capabilities for one provider.
+
+    Args:
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        Dict[str, object]: Computed result.
+    """
     provider_name = resolve_task_provider(provider)
     return {
         'provider': provider_name,
@@ -154,6 +187,9 @@ def load_work_item_state(
 
     Returns:
         TaskState: Work-item mapping and adapter metadata.
+
+    Raises:
+        _unsupported_provider_error: Raised when the operation fails.
     """
     capabilities = provider_capabilities(provider)
     provider_name = str(capabilities['provider'])
@@ -204,7 +240,18 @@ def create_work_item(
     *,
     provider: Optional[str] = None,
 ) -> int:
-    """Create one work item through provider adapter."""
+    """Create one work item through provider adapter.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        _unsupported_provider_error: Raised when the operation fails.
+    """
     provider_name = resolve_task_provider(provider)
     _require_supported_provider(
         provider_name,
@@ -229,7 +276,18 @@ def update_work_item(
     *,
     provider: Optional[str] = None,
 ) -> int:
-    """Update one work item through provider adapter."""
+    """Update one work item through provider adapter.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        _unsupported_provider_error: Raised when the operation fails.
+    """
     provider_name = resolve_task_provider(provider)
     _require_supported_provider(
         provider_name,
@@ -254,7 +312,18 @@ def transition_work_item(
     *,
     provider: Optional[str] = None,
 ) -> int:
-    """Transition one work item through provider adapter."""
+    """Transition one work item through provider adapter.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        provider (Optional[str]): Input provider.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        _unsupported_provider_error: Raised when the operation fails.
+    """
     provider_name = resolve_task_provider(provider)
     _require_supported_provider(
         provider_name,
@@ -301,7 +370,14 @@ def _load_control_plane_state_impl() -> TaskState:
 
 
 def _run_task_add_impl(payload: SimpleNamespace) -> int:
-    """Run local control-plane task add command."""
+    """Run local control-plane task add command.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     run_task_add = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(
@@ -313,7 +389,14 @@ def _run_task_add_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_task_update_impl(payload: SimpleNamespace) -> int:
-    """Run local control-plane task update command."""
+    """Run local control-plane task update command.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     run_task_update = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(
@@ -325,7 +408,14 @@ def _run_task_update_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_task_move_impl(payload: SimpleNamespace) -> int:
-    """Run local control-plane task transition command."""
+    """Run local control-plane task transition command.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     run_move = cast(
         Callable[[SimpleNamespace], int],
         _resolve_callable(
@@ -340,7 +430,11 @@ def _run_task_move_impl(payload: SimpleNamespace) -> int:
 
 
 def _load_gitlab_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
-    """Load GitLab-backed work-item state."""
+    """Load GitLab-backed work-item state.
+
+    Returns:
+        Tuple[Dict[str, Dict], Dict[str, object]]: Computed result.
+    """
     try:
         client = _make_gitlab_client()
         return client.load_task_state()
@@ -349,7 +443,14 @@ def _load_gitlab_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
 
 
 def _run_gitlab_task_add_impl(payload: SimpleNamespace) -> int:
-    """Run GitLab create/upsert operation."""
+    """Run GitLab create/upsert operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_gitlab_client()
         return client.create_work_item(payload)
@@ -358,7 +459,14 @@ def _run_gitlab_task_add_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_gitlab_task_update_impl(payload: SimpleNamespace) -> int:
-    """Run GitLab update operation."""
+    """Run GitLab update operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_gitlab_client()
         return client.update_work_item(payload)
@@ -367,7 +475,14 @@ def _run_gitlab_task_update_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_gitlab_task_move_impl(payload: SimpleNamespace) -> int:
-    """Run GitLab transition operation."""
+    """Run GitLab transition operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_gitlab_client()
         return client.transition_work_item(payload)
@@ -386,13 +501,25 @@ class _GitLabTaskClient:
         project_id: str,
         timeout_seconds: int,
     ) -> None:
+        """Initialize the GitLab task adapter.
+
+        Args:
+            base_url (str): Base GitLab URL.
+            token (str): GitLab access token.
+            project_id (str): GitLab project identifier.
+            timeout_seconds (int): HTTP timeout in seconds.
+        """
         self.base_url = base_url.rstrip('/')
         self.token = token
         self.project_id = project_id
         self.timeout_seconds = timeout_seconds
 
     def load_task_state(self) -> Tuple[Dict[str, Dict], Dict[str, object]]:
-        """Load managed task state from GitLab."""
+        """Load managed task state from GitLab.
+
+        Returns:
+            Tuple[Dict[str, Dict], Dict[str, object]]: Computed result.
+        """
         issues = self._list_managed_issues(include_closed=True)
         state: Dict[str, Dict] = {}
         for issue in issues:
@@ -416,7 +543,14 @@ class _GitLabTaskClient:
         }
 
     def create_work_item(self, payload: SimpleNamespace) -> int:
-        """Create one task issue, or update if it already exists."""
+        """Create one task issue, or update if it already exists.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+        """
         task_id = _payload_task_id(payload)
         existing = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
         if existing is not None:
@@ -426,7 +560,17 @@ class _GitLabTaskClient:
         return 0
 
     def update_work_item(self, payload: SimpleNamespace) -> int:
-        """Update one existing task issue."""
+        """Update one existing task issue.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         task_id = _payload_task_id(payload)
         issue = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
         if issue is None:
@@ -442,7 +586,17 @@ class _GitLabTaskClient:
         return 0
 
     def transition_work_item(self, payload: SimpleNamespace) -> int:
-        """Transition task status via GitLab issue state and labels."""
+        """Transition task status via GitLab issue state and labels.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         task_id = _payload_task_id(payload)
         status = _payload_status(payload)
         issue = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
@@ -480,7 +634,15 @@ class _GitLabTaskClient:
         payload: SimpleNamespace,
         existing_labels: List[str],
     ) -> Dict[str, str]:
-        """Build GitLab issue payload from work-item payload."""
+        """Build GitLab issue payload from work-item payload.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+            existing_labels (List[str]): Input existing labels.
+
+        Returns:
+            Dict[str, str]: Computed result.
+        """
         task_id = _payload_task_id(payload)
         status = _payload_status(payload)
         title = str(getattr(payload, 'title', '') or '').strip() or task_id
@@ -503,7 +665,15 @@ class _GitLabTaskClient:
         task_id: str,
         include_closed: bool,
     ) -> Optional[Dict[str, object]]:
-        """Find a managed issue by embedded task marker."""
+        """Find a managed issue by embedded task marker.
+
+        Args:
+            task_id (str): Input task id.
+            include_closed (bool): Input include closed.
+
+        Returns:
+            Optional[Dict[str, object]]: Computed result.
+        """
         issues = self._list_managed_issues(include_closed=include_closed, search=task_id)
         for issue in issues:
             if _extract_task_id(issue) == task_id:
@@ -516,7 +686,15 @@ class _GitLabTaskClient:
         include_closed: bool,
         search: str = '',
     ) -> List[Dict[str, object]]:
-        """List managed issues under the stable task label."""
+        """List managed issues under the stable task label.
+
+        Args:
+            include_closed (bool): Input include closed.
+            search (str): Input search.
+
+        Returns:
+            List[Dict[str, object]]: Computed result.
+        """
         state = 'all' if include_closed else 'opened'
         rows: List[Dict[str, object]] = []
         for page in range(1, _GITLAB_MAX_PAGES + 1):
@@ -544,7 +722,20 @@ class _GitLabTaskClient:
         query: Optional[Mapping[str, str]] = None,
         body: Optional[Mapping[str, object]] = None,
     ) -> object:
-        """Execute one GitLab API request."""
+        """Execute one GitLab API request.
+
+        Args:
+            method (str): Input method.
+            path (str): Filesystem path.
+            query (Optional[Mapping[str, str]]): Input query.
+            body (Optional[Mapping[str, object]]): Input body.
+
+        Returns:
+            object: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         base = '{0}/api/v4/projects/{1}/{2}'.format(
             self.base_url,
             quote(str(self.project_id), safe=''),
@@ -596,7 +787,11 @@ class _GitLabTaskClient:
 
 
 def _load_youtrack_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
-    """Load YouTrack-backed work-item state."""
+    """Load YouTrack-backed work-item state.
+
+    Returns:
+        Tuple[Dict[str, Dict], Dict[str, object]]: Computed result.
+    """
     try:
         client = _make_youtrack_client()
         return client.load_task_state()
@@ -605,7 +800,14 @@ def _load_youtrack_state_impl() -> Tuple[Dict[str, Dict], Dict[str, object]]:
 
 
 def _run_youtrack_task_add_impl(payload: SimpleNamespace) -> int:
-    """Run YouTrack create/upsert operation."""
+    """Run YouTrack create/upsert operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_youtrack_client()
         return client.create_work_item(payload)
@@ -614,7 +816,14 @@ def _run_youtrack_task_add_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_youtrack_task_update_impl(payload: SimpleNamespace) -> int:
-    """Run YouTrack update operation."""
+    """Run YouTrack update operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_youtrack_client()
         return client.update_work_item(payload)
@@ -623,7 +832,14 @@ def _run_youtrack_task_update_impl(payload: SimpleNamespace) -> int:
 
 
 def _run_youtrack_task_move_impl(payload: SimpleNamespace) -> int:
-    """Run YouTrack transition operation."""
+    """Run YouTrack transition operation.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         client = _make_youtrack_client()
         return client.transition_work_item(payload)
@@ -642,13 +858,25 @@ class _YouTrackTaskClient:
         project: str,
         timeout_seconds: int,
     ) -> None:
+        """Initialize the YouTrack task adapter.
+
+        Args:
+            base_url (str): Base YouTrack URL.
+            token (str): YouTrack access token.
+            project (str): YouTrack project identifier.
+            timeout_seconds (int): HTTP timeout in seconds.
+        """
         self.base_url = base_url.rstrip('/')
         self.token = token
         self.project = project
         self.timeout_seconds = timeout_seconds
 
     def load_task_state(self) -> Tuple[Dict[str, Dict], Dict[str, object]]:
-        """Load managed task state from YouTrack issues."""
+        """Load managed task state from YouTrack issues.
+
+        Returns:
+            Tuple[Dict[str, Dict], Dict[str, object]]: Computed result.
+        """
         issues = self._list_managed_issues(include_closed=True)
         state: Dict[str, Dict] = {}
         for issue in issues:
@@ -681,7 +909,14 @@ class _YouTrackTaskClient:
         }
 
     def create_work_item(self, payload: SimpleNamespace) -> int:
-        """Create one task issue, or update if it already exists."""
+        """Create one task issue, or update if it already exists.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+        """
         task_id = _payload_task_id(payload)
         existing = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
         if existing is not None:
@@ -703,7 +938,17 @@ class _YouTrackTaskClient:
         return 0
 
     def update_work_item(self, payload: SimpleNamespace) -> int:
-        """Update one existing task issue."""
+        """Update one existing task issue.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         task_id = _payload_task_id(payload)
         issue = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
         if issue is None:
@@ -730,7 +975,17 @@ class _YouTrackTaskClient:
         return 0
 
     def transition_work_item(self, payload: SimpleNamespace) -> int:
-        """Transition task status via YouTrack resolved state and tags."""
+        """Transition task status via YouTrack resolved state and tags.
+
+        Args:
+            payload (SimpleNamespace): Input payload.
+
+        Returns:
+            int: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         task_id = _payload_task_id(payload)
         status = _payload_status(payload)
         issue = self._find_issue_by_task_id(task_id=task_id, include_closed=True)
@@ -765,7 +1020,15 @@ class _YouTrackTaskClient:
         task_id: str,
         include_closed: bool,
     ) -> Optional[Dict[str, object]]:
-        """Find one managed issue by task marker."""
+        """Find one managed issue by task marker.
+
+        Args:
+            task_id (str): Input task id.
+            include_closed (bool): Input include closed.
+
+        Returns:
+            Optional[Dict[str, object]]: Computed result.
+        """
         issues = self._list_managed_issues(include_closed=include_closed, text=task_id)
         for issue in issues:
             if _extract_youtrack_task_id(issue) == task_id:
@@ -778,7 +1041,18 @@ class _YouTrackTaskClient:
         include_closed: bool,
         text: str = '',
     ) -> List[Dict[str, object]]:
-        """List managed YouTrack issues by project and managed markers."""
+        """List managed YouTrack issues by project and managed markers.
+
+        Args:
+            include_closed (bool): Input include closed.
+            text (str): Input text.
+
+        Returns:
+            List[Dict[str, object]]: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         rows: List[Dict[str, object]] = []
         use_tag_query = True
         page = 0
@@ -830,7 +1104,20 @@ class _YouTrackTaskClient:
         query: Optional[Mapping[str, str]] = None,
         body: Optional[Mapping[str, object]] = None,
     ) -> object:
-        """Execute one YouTrack API request."""
+        """Execute one YouTrack API request.
+
+        Args:
+            method (str): Input method.
+            path (str): Filesystem path.
+            query (Optional[Mapping[str, str]]): Input query.
+            body (Optional[Mapping[str, object]]): Input body.
+
+        Returns:
+            object: Computed result.
+
+        Raises:
+            RuntimeError: Raised when the operation fails.
+        """
         base = '{0}/api/{1}'.format(self.base_url, path.lstrip('/'))
         if query:
             base = '{0}?{1}'.format(base, urlencode(query))
@@ -884,7 +1171,11 @@ class _YouTrackTaskClient:
 
 
 def _make_gitlab_client() -> _GitLabTaskClient:
-    """Build a GitLab task client from environment values."""
+    """Build a GitLab task client from environment values.
+
+    Returns:
+        _GitLabTaskClient: Computed result.
+    """
     base_url = _required_env_value(_GITLAB_URL_ENV, provider='gitlab')
     token = _required_env_value(_GITLAB_TOKEN_ENV, provider='gitlab')
     project_id = _required_env_value(_GITLAB_PROJECT_ID_ENV, provider='gitlab')
@@ -901,7 +1192,11 @@ def _make_gitlab_client() -> _GitLabTaskClient:
 
 
 def _make_youtrack_client() -> _YouTrackTaskClient:
-    """Build a YouTrack task client from environment values."""
+    """Build a YouTrack task client from environment values.
+
+    Returns:
+        _YouTrackTaskClient: Computed result.
+    """
     base_url = _required_env_value(_YOUTRACK_URL_ENV, provider='youtrack')
     token = _required_env_value(_YOUTRACK_TOKEN_ENV, provider='youtrack')
     project = _required_env_value(_YOUTRACK_PROJECT_ENV, provider='youtrack')
@@ -918,7 +1213,17 @@ def _make_youtrack_client() -> _YouTrackTaskClient:
 
 
 def _payload_task_id(payload: SimpleNamespace) -> str:
-    """Extract and validate task id from a payload."""
+    """Extract and validate task id from a payload.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ConfigError: Raised when the operation fails.
+    """
     task_id = str(getattr(payload, 'task_id', '') or '').strip()
     if not task_id:
         raise ConfigError(
@@ -929,13 +1234,27 @@ def _payload_task_id(payload: SimpleNamespace) -> str:
 
 
 def _payload_status(payload: SimpleNamespace) -> str:
-    """Resolve normalized status from payload with a safe default."""
+    """Resolve normalized status from payload with a safe default.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+
+    Returns:
+        str: Computed result.
+    """
     status = str(getattr(payload, 'status', '') or '').strip().lower()
     return status or 'next'
 
 
 def _normalize_labels(raw: object) -> List[str]:
-    """Normalize labels from list or comma-delimited string."""
+    """Normalize labels from list or comma-delimited string.
+
+    Args:
+        raw (object): Input raw.
+
+    Returns:
+        List[str]: Computed result.
+    """
     if isinstance(raw, str):
         raw = [item.strip() for item in raw.split(',')]
     if not isinstance(raw, list):
@@ -988,7 +1307,15 @@ def _coerce_dict_items(raw: object) -> List[Dict[str, object]]:
 
 
 def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str]) -> str:
-    """Resolve task status from tags and then resolved field."""
+    """Resolve task status from tags and then resolved field.
+
+    Args:
+        issue (Mapping[str, object]): Input issue.
+        tags (List[str]): Input tags.
+
+    Returns:
+        str: Computed result.
+    """
     status = _youtrack_tag_value(tags, _YOUTRACK_STATUS_PREFIX)
     if status:
         return status
@@ -1003,7 +1330,16 @@ def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str])
 
 
 def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text: str) -> str:
-    """Build one YouTrack issue query string with optional managed-tag filter."""
+    """Build one YouTrack issue query string with optional managed-tag filter.
+
+    Args:
+        project (str): Input project.
+        include_managed_tag (bool): Input include managed tag.
+        text (str): Input text.
+
+    Returns:
+        str: Computed result.
+    """
     query_parts = ['project: {0}'.format(project)]
     if include_managed_tag:
         query_parts.append('tag: {0}'.format(_YOUTRACK_MANAGED_TAG))
@@ -1013,7 +1349,14 @@ def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text
 
 
 def _is_youtrack_invalid_query_error(exc: RuntimeError) -> bool:
-    """Return whether one adapter error indicates a query parsing failure."""
+    """Return whether one adapter error indicates a query parsing failure.
+
+    Args:
+        exc (RuntimeError): Input exc.
+
+    Returns:
+        bool: Computed result.
+    """
     message = str(exc).strip().lower()
     return 'status=400' in message and (
         'invalid_query' in message or '"error_field":"query"' in message
@@ -1021,7 +1364,14 @@ def _is_youtrack_invalid_query_error(exc: RuntimeError) -> bool:
 
 
 def _is_managed_youtrack_issue(issue: Mapping[str, object]) -> bool:
-    """Return whether an issue is managed by di-effect task markers."""
+    """Return whether an issue is managed by di-effect task markers.
+
+    Args:
+        issue (Mapping[str, object]): Input issue.
+
+    Returns:
+        bool: Computed result.
+    """
     tags = _normalize_youtrack_tags(issue.get('tags'))
     if _YOUTRACK_MANAGED_TAG in tags:
         return True
@@ -1029,7 +1379,15 @@ def _is_managed_youtrack_issue(issue: Mapping[str, object]) -> bool:
 
 
 def _youtrack_metadata_value(description: str, key: str) -> str:
-    """Extract one metadata value from generated YouTrack markdown description."""
+    """Extract one metadata value from generated YouTrack markdown description.
+
+    Args:
+        description (str): Input description.
+        key (str): Lookup key.
+
+    Returns:
+        str: Computed result.
+    """
     raw = str(description or '')
     target_key = re.escape(str(key or '').strip().lower())
     if not target_key:
@@ -1042,7 +1400,15 @@ def _youtrack_metadata_value(description: str, key: str) -> str:
 
 
 def _youtrack_tag_value(tags: List[str], prefix: str) -> str:
-    """Return one normalized tag value by prefix."""
+    """Return one normalized tag value by prefix.
+
+    Args:
+        tags (List[str]): Input tags.
+        prefix (str): Input prefix.
+
+    Returns:
+        str: Computed result.
+    """
     target = prefix.lower()
     for tag in tags:
         token = str(tag).strip()
@@ -1052,13 +1418,29 @@ def _youtrack_tag_value(tags: List[str], prefix: str) -> str:
 
 
 def _youtrack_tag_int_value(tags: List[str], prefix: str) -> int:
-    """Return one integer tag value by prefix."""
+    """Return one integer tag value by prefix.
+
+    Args:
+        tags (List[str]): Input tags.
+        prefix (str): Input prefix.
+
+    Returns:
+        int: Computed result.
+    """
     value = _youtrack_tag_value(tags, prefix)
     return _safe_positive_int(value, default=0)
 
 
 def _status_from_issue(*, issue: Mapping[str, object], labels: List[str]) -> str:
-    """Resolve task status from labels and then from GitLab issue state."""
+    """Resolve task status from labels and then from GitLab issue state.
+
+    Args:
+        issue (Mapping[str, object]): Input issue.
+        labels (List[str]): Input labels.
+
+    Returns:
+        str: Computed result.
+    """
     status = _label_value(labels, _GITLAB_STATUS_PREFIX)
     if status:
         return status
@@ -1069,7 +1451,15 @@ def _status_from_issue(*, issue: Mapping[str, object], labels: List[str]) -> str
 
 
 def _label_value(labels: List[str], prefix: str) -> str:
-    """Return one normalized label value by prefix."""
+    """Return one normalized label value by prefix.
+
+    Args:
+        labels (List[str]): Input labels.
+        prefix (str): Input prefix.
+
+    Returns:
+        str: Computed result.
+    """
     target = prefix.lower()
     for label in labels:
         token = str(label).strip()
@@ -1079,7 +1469,15 @@ def _label_value(labels: List[str], prefix: str) -> str:
 
 
 def _label_int_value(labels: List[str], prefix: str) -> int:
-    """Return one integer label value by prefix."""
+    """Return one integer label value by prefix.
+
+    Args:
+        labels (List[str]): Input labels.
+        prefix (str): Input prefix.
+
+    Returns:
+        int: Computed result.
+    """
     value = _label_value(labels, prefix)
     return _safe_positive_int(value, default=0)
 
@@ -1091,7 +1489,17 @@ def _build_gitlab_labels(
     status: str,
     existing_labels: List[str],
 ) -> List[str]:
-    """Build managed labels while preserving unrelated existing labels."""
+    """Build managed labels while preserving unrelated existing labels.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        task_id (str): Input task id.
+        status (str): Input status.
+        existing_labels (List[str]): Input existing labels.
+
+    Returns:
+        List[str]: Computed result.
+    """
     managed_prefixes = (
         _GITLAB_STATUS_PREFIX,
         _GITLAB_SCOPE_PREFIX,
@@ -1147,7 +1555,16 @@ def _build_gitlab_description(
     task_id: str,
     status: str,
 ) -> str:
-    """Build deterministic GitLab issue description for one task payload."""
+    """Build deterministic GitLab issue description for one task payload.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        task_id (str): Input task id.
+        status (str): Input status.
+
+    Returns:
+        str: Computed result.
+    """
     return _build_work_item_description(
         provider='gitlab',
         payload=payload,
@@ -1163,7 +1580,17 @@ def _build_youtrack_tags(
     status: str,
     existing_tags: List[str],
 ) -> List[str]:
-    """Build managed YouTrack tags while preserving unrelated existing tags."""
+    """Build managed YouTrack tags while preserving unrelated existing tags.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        task_id (str): Input task id.
+        status (str): Input status.
+        existing_tags (List[str]): Input existing tags.
+
+    Returns:
+        List[str]: Computed result.
+    """
     managed_prefixes = (
         _YOUTRACK_STATUS_PREFIX,
         _YOUTRACK_SCOPE_PREFIX,
@@ -1217,7 +1644,16 @@ def _build_youtrack_description(
     task_id: str,
     status: str,
 ) -> str:
-    """Build deterministic YouTrack issue description for one task payload."""
+    """Build deterministic YouTrack issue description for one task payload.
+
+    Args:
+        payload (SimpleNamespace): Input payload.
+        task_id (str): Input task id.
+        status (str): Input status.
+
+    Returns:
+        str: Computed result.
+    """
     return _build_work_item_description(
         provider='youtrack',
         payload=payload,
@@ -1291,7 +1727,14 @@ def _build_work_item_description(
 
 
 def _normalize_acceptance(raw: object) -> List[str]:
-    """Normalize acceptance payload to a list of non-empty strings."""
+    """Normalize acceptance payload to a list of non-empty strings.
+
+    Args:
+        raw (object): Input raw.
+
+    Returns:
+        List[str]: Computed result.
+    """
     if isinstance(raw, str):
         token = raw.strip()
         return [token] if token else []
@@ -1306,7 +1749,14 @@ def _normalize_acceptance(raw: object) -> List[str]:
 
 
 def _extract_task_id(issue: Mapping[str, object]) -> str:
-    """Extract task id from issue description marker or fallback label."""
+    """Extract task id from issue description marker or fallback label.
+
+    Args:
+        issue (Mapping[str, object]): Input issue.
+
+    Returns:
+        str: Computed result.
+    """
     description = str(issue.get('description') or '')
     match = _GITLAB_MARKER_RE.search(description)
     if match:
@@ -1316,7 +1766,14 @@ def _extract_task_id(issue: Mapping[str, object]) -> str:
 
 
 def _extract_youtrack_task_id(issue: Mapping[str, object]) -> str:
-    """Extract task id from YouTrack issue marker or managed tag."""
+    """Extract task id from YouTrack issue marker or managed tag.
+
+    Args:
+        issue (Mapping[str, object]): Input issue.
+
+    Returns:
+        str: Computed result.
+    """
     description = str(issue.get('description') or '')
     match = _YOUTRACK_MARKER_RE.search(description)
     if match:
@@ -1326,7 +1783,14 @@ def _extract_youtrack_task_id(issue: Mapping[str, object]) -> str:
 
 
 def _label_token(value: str) -> str:
-    """Normalize text into a label-safe token."""
+    """Normalize text into a label-safe token.
+
+    Args:
+        value (str): Input value.
+
+    Returns:
+        str: Computed result.
+    """
     token = re.sub(r'[^a-z0-9._-]+', '-', str(value or '').strip().lower())
     token = re.sub(r'-{2,}', '-', token).strip('-')
     return token or 'unknown'
@@ -1334,6 +1798,13 @@ def _label_token(value: str) -> str:
 
 def _resolve_callable(*, module_path: str, callable_name: str) -> Callable[..., object]:
     """Resolve one callable from module path without static import edges.
+
+    Args:
+        module_path (str): Input module path.
+        callable_name (str): Input callable name.
+
+    Returns:
+        Callable[..., object]: Computed result.
 
     Raises:
         TypeError: Raised when the resolved module attribute is not callable.
@@ -1350,7 +1821,18 @@ def _resolve_callable(*, module_path: str, callable_name: str) -> Callable[..., 
 
 
 def _required_env_value(name: str, *, provider: str) -> str:
-    """Read one required non-placeholder environment variable."""
+    """Read one required non-placeholder environment variable.
+
+    Args:
+        name (str): Item name.
+        provider (str): Input provider.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ConfigError: Raised when the operation fails.
+    """
     raw = str(os.environ.get(name) or '').strip()
     if not raw or _looks_like_placeholder(raw):
         raise ConfigError(
@@ -1363,7 +1845,14 @@ def _required_env_value(name: str, *, provider: str) -> str:
 
 
 def _looks_like_placeholder(raw: str) -> bool:
-    """Return whether an env value looks like placeholder text."""
+    """Return whether an env value looks like placeholder text.
+
+    Args:
+        raw (str): Input raw.
+
+    Returns:
+        bool: Computed result.
+    """
     return _is_generic_placeholder_value(raw)
 
 
@@ -1440,7 +1929,15 @@ def _classify_state_error(  # noqa: PLR0911
 
 
 def _safe_positive_int(raw: object, *, default: int) -> int:
-    """Parse positive int with fallback."""
+    """Parse positive int with fallback.
+
+    Args:
+        raw (object): Input raw.
+        default (int): Input default.
+
+    Returns:
+        int: Computed result.
+    """
     try:
         value = int(str(raw or '').strip())
     except ValueError:
@@ -1451,7 +1948,11 @@ def _safe_positive_int(raw: object, *, default: int) -> int:
 
 
 def _utc_now_ms() -> int:
-    """Return current UTC timestamp in milliseconds."""
+    """Return current UTC timestamp in milliseconds.
+
+    Returns:
+        int: Computed result.
+    """
     from datetime import datetime
     from datetime import timezone
 
@@ -1464,7 +1965,16 @@ def _require_supported_provider(
     capability: str,
     allowed: Tuple[str, ...],
 ) -> None:
-    """Require provider support for a capability."""
+    """Require provider support for a capability.
+
+    Args:
+        provider_name (str): Input provider name.
+        capability (str): Input capability.
+        allowed (Tuple[str, ...]): Input allowed.
+
+    Raises:
+        _unsupported_provider_error: Raised when the operation fails.
+    """
     if provider_name in allowed:
         return
     raise _unsupported_provider_error(provider_name, capability=capability, allowed=allowed)
@@ -1476,7 +1986,16 @@ def _unsupported_provider_error(
     capability: str,
     allowed: Tuple[str, ...],
 ) -> ConfigError:
-    """Build a normalized unsupported-provider error."""
+    """Build a normalized unsupported-provider error.
+
+    Args:
+        provider_name (str): Input provider name.
+        capability (str): Input capability.
+        allowed (Tuple[str, ...]): Input allowed.
+
+    Returns:
+        ConfigError: Computed result.
+    """
     return ConfigError(
         'Unsupported work provider for task adapter capability',
         key='provider',

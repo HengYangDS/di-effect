@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.mcp.servers import shared as mod
+import di_effect_tooling.mcp.servers.shared as mod
 
 # ============================================================================
 # RepoPaths

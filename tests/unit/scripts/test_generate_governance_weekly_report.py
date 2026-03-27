@@ -48,6 +48,14 @@ def test_build_weekly_payload_computes_delta():
             'primary_tool_stack_count': 3,
             'exploratory_tool_stack_count': 3,
             'default_enabled_tool_stack_count': 3,
+            'launchable_tool_stack_count': 17,
+            'delta_launchable_tool_stack_count': 0,
+            'launcher_coverage_pct': 100.0,
+            'compose_launcher_tool_stack_count': 13,
+            'delegated_launcher_tool_stack_count': 4,
+            'multi_variant_tool_stack_count': 2,
+            'readme_only_tool_stack_count': 0,
+            'runtime_surface_complete': True,
             'within_threshold': True,
         },
     )
@@ -75,6 +83,14 @@ def test_render_markdown_includes_snapshot_table():
                 'primary_tool_stack_count': 3,
                 'exploratory_tool_stack_count': 3,
                 'default_enabled_tool_stack_count': 3,
+                'launchable_tool_stack_count': 17,
+                'delta_launchable_tool_stack_count': 0,
+                'launcher_coverage_pct': 100.0,
+                'compose_launcher_tool_stack_count': 13,
+                'delegated_launcher_tool_stack_count': 4,
+                'multi_variant_tool_stack_count': 2,
+                'readme_only_tool_stack_count': 0,
+                'runtime_surface_complete': True,
                 'within_threshold': True,
             },
         }
@@ -82,3 +98,5 @@ def test_render_markdown_includes_snapshot_table():
     assert '| Files scanned | 10 |' in markdown
     assert '## Quality Tooling Trend' in markdown
     assert '| Tool stacks tracked | 17 |' in markdown
+    assert '| Launchable tool stacks | 17 |' in markdown
+    assert '| Runtime surface complete | yes |' in markdown

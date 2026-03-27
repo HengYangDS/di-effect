@@ -61,19 +61,19 @@ def build_zipper_row(
     """Build a zipper table row.
 
     Args:
-        pk: Primary key value.
-        payload: Serialized payload.
-        source_ts: Source timestamp.
-        source_seq: Source sequence number.
-        ingest_ts: Ingest timestamp.
-        op: Operation type.
-        version: Version number.
-        valid_to_ts: Valid-to timestamp.
-        is_current: Whether the row is current.
-        payload_hash_value: Optional payload hash.
+        pk (str): Primary key value.
+        payload (str): Serialized payload.
+        source_ts (str): Source timestamp.
+        source_seq (int): Source sequence number.
+        ingest_ts (str): Ingest timestamp.
+        op (str): Operation type.
+        version (int): Version number.
+        valid_to_ts (str): Valid-to timestamp.
+        is_current (bool): Whether the row is current.
+        payload_hash_value (Optional[str]): Optional payload hash.
 
     Returns:
-        Zipper row mapping.
+        Row: Zipper row mapping.
     """
     row: Row = {
         'pk': pk,
@@ -96,10 +96,10 @@ def merge_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Row]:
     """Merge CDC events into zipper rows.
 
     Args:
-        events: Iterable of CDC event mappings.
+        events (Iterable[Mapping[str, object]]): Iterable of CDC event mappings.
 
     Returns:
-        List of zipper rows.
+        List[Row]: Zipper rows generated from the events.
     """
     ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
     rows: List[Row] = []
@@ -168,7 +168,15 @@ def apply_cdc_events(
     existing_rows: Iterable[Mapping[str, object]],
     events: Iterable[Mapping[str, object]],
 ) -> List[Row]:
-    """Apply CDC events to an existing zipper table."""
+    """Apply CDC events to an existing zipper table.
+
+    Args:
+        existing_rows (Iterable[Mapping[str, object]]): Existing zipper rows.
+        events (Iterable[Mapping[str, object]]): CDC events to apply.
+
+    Returns:
+        List[Row]: Updated zipper rows after applying the events.
+    """
     rows: List[Row] = [dict(row) for row in existing_rows]
     ordered = sorted(normalize_cdc_events(events), key=event_sort_key)
     if not ordered:

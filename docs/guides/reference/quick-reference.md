@@ -680,7 +680,7 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 
 | Need                | Document                                                                                  |
 | ------------------- | ----------------------------------------------------------------------------------------- |
-| Quick start         | [Quick Start Guide](../../architecture/framework-overview.md#00-quick-start)              |
+| Quick start         | [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide)           |
 | Architecture        | [Architecture Layers and DSL](../../architecture/architecture-layers.md)                  |
 | Type system         | [Core Type System Specification](../../architecture/type-system.md)                       |
 | Implementation      | [Core Type Implementation](../../architecture/implementation-reference.md)                |
@@ -698,4 +698,4 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
 - **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md
   Section 11).
-- **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#00-quick-start) to go deeper.
+- **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.

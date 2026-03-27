@@ -1,5 +1,7 @@
 # Tasks: Derive OpenSpec Routing Signals
 
+---
+
 ## Status
 
 - State: archived

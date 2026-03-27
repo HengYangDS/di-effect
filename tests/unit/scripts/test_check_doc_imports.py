@@ -104,6 +104,74 @@ def test_scan_markdown_allows_negative_example_context(tmp_path: Path) -> None:
     assert issues == []
 
 
+def test_scan_markdown_allows_inline_negative_example_context(tmp_path: Path) -> None:
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.missing import Thing  # old import for migration note\n```\n',
+        tmp_path,
+    )
+
+    assert issues == []
+
+
+def test_scan_markdown_allows_conditional_export_symbols(tmp_path: Path) -> None:
+    _write_module(
+        tmp_path,
+        'di_effect_demo.conditional',
+        '\n'.join(
+            [
+                'FLAG = True',
+                '',
+                'if FLAG:',
+                '    class Thing:',
+                '        pass',
+                '',
+                'else:',
+                '    Thing = object',
+                '',
+            ]
+        ),
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.conditional import Thing\n```\n',
+        tmp_path,
+    )
+
+    assert issues == []
+
+
+def test_scan_markdown_allows_try_guarded_exports(tmp_path: Path) -> None:
+    _write_module(
+        tmp_path,
+        'di_effect_demo.compat',
+        '\n'.join(
+            [
+                'try:',
+                '    from functools import lru_cache as cache',
+                'except ImportError:',
+                '    def cache(fn):',
+                '        return fn',
+                '',
+                'try:',
+                '    from functools import cached_property',
+                'except ImportError:',
+                '    cached_property = property',
+                '',
+            ]
+        ),
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.compat import cache, cached_property\n```\n',
+        tmp_path,
+    )
+
+    assert issues == []
+
+
 def test_collect_issues_scans_explicit_markdown_targets(tmp_path: Path) -> None:
     md_path = _write(
         tmp_path / 'README.md',

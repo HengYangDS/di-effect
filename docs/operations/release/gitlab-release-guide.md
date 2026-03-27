@@ -5,7 +5,7 @@
 
 **Purpose**: Create official GitLab Release for di-effect v0.3.0. Replace the placeholder URLs
 below with the Git host and package endpoints used in your environment. **GitLab URL**:
-<your-gitlab-project-url>
+`YOUR_GITLAB_PROJECT_URL`
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ below with the Git host and package endpoints used in your environment. **GitLab
 
 ## Step 1: Navigate to Release Page
 
-1. Open GitLab: <your-gitlab-project-url>
+1. Open GitLab: `YOUR_GITLAB_PROJECT_URL`
 1. Click **"Deployments"** → **"Releases"** in left sidebar
 1. Click **"New release"** button (top right)
 
@@ -214,7 +214,7 @@ After release creation:
 
 1. **Verify Release Page**
 
-- URL: <your-release-url>
+- URL: `YOUR_RELEASE_URL`
 - Check release notes rendered correctly
 - Verify wheel files are downloadable
 
@@ -231,7 +231,7 @@ After release creation:
 
 1. **Verify Release Link**
 
-- Share with team: <your-release-url>
+- Share with team: `YOUR_RELEASE_URL`
 
 ---
 

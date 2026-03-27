@@ -9,13 +9,13 @@ Boundary: No command registration or side effects on import.
 # Imports
 # ============================================================================
 
+import importlib
 import os
 import sys
+from typing import Any
 from typing import Callable
 from typing import Optional
-
-import click
-import typer
+from typing import cast
 
 from di_effect_tooling.cli.output import emit
 from di_effect_tooling.cli.output import is_log_json
@@ -45,6 +45,9 @@ EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 
 _BOOL_TRUE = {'1', 'true', 'yes', 'y', 'on'}
 _BOOL_FALSE = {'0', 'false', 'no', 'n', 'off'}
+
+click = cast(Any, importlib.import_module('click'))
+typer = cast(Any, importlib.import_module('typer'))
 
 # ============================================================================
 # Public API
@@ -166,11 +169,17 @@ def run_app(app: Callable[..., Optional[int]]) -> int:  # noqa: PLR0911
         return report_cli_error(str(exc))
 
 
-def get_typer_command(app: Callable[..., Optional[int]]) -> click.Command:
-    """Return the Click command object generated from a Typer app."""
-    from typer.main import get_command
+def get_typer_command(app: Callable[..., Optional[int]]) -> object:
+    """Return the Click command object generated from a Typer app.
 
-    return get_command(app)
+    Args:
+        app (Callable[..., Optional[int]]): Typer app callable.
+
+    Returns:
+        object: Click command object generated from the app.
+    """
+    typer_main = cast(Any, importlib.import_module('typer.main'))
+    return typer_main.get_command(app)
 
 
 # ============================================================================

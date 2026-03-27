@@ -39,5 +39,12 @@ PRIMITIVE_TYPES: Tuple[type, ...] = (int, str, float, bool, type(None))
 
 @cache
 def get_type_hints_cached(target: Callable[..., Any]) -> Dict[str, Any]:
-    """Return cached type hints for a callable."""
+    """Return cached type hints for a callable.
+
+    Args:
+        target (Callable[..., Any]): Callable to inspect for annotations.
+
+    Returns:
+        Dict[str, Any]: Cached type-hint mapping for the target.
+    """
     return _get_type_hints(target)

@@ -56,9 +56,7 @@ REQUIRED_CONTRACT_PROFILE_SELECTION = {
     'agentic-team-gitlab': ('gitlab',),
 }
 EXPECTED_ENV_EXAMPLE_SUPPLEMENTS = {
-    'gitlab': (
-        GITLAB_TIMEOUT_ENV,
-    ),
+    'gitlab': (GITLAB_TIMEOUT_ENV,),
     'youtrack': (
         YOUTRACK_TIMEOUT_ENV,
         YOUTRACK_PORT_ENV,

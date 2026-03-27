@@ -1,7 +1,23 @@
-"""Explicit domain boundaries for di-effect-tooling decomposition planning."""
+"""Explicit domain boundaries for di-effect-tooling decomposition planning.
+
+Responsibility: Define tracked tooling-domain ownership and migration rules.
+Usage: Import in governance checks or planning helpers that classify import ownership.
+Boundary: Constants and pure lookup helpers only; no filesystem, process, or network access.
+"""
 
 # ============================================================================
-# Domain Model
+# Exports
+# ============================================================================
+
+__all__ = [
+    'DOMAIN_BOUNDARY_VERSION',
+    'MIGRATION_RULES',
+    'TOOLING_DOMAIN_BOUNDARIES',
+    'domain_owner_for_import',
+]
+
+# ============================================================================
+# Types and Constants
 # ============================================================================
 
 DOMAIN_BOUNDARY_VERSION = '2026-03-22.v1'
@@ -61,7 +77,14 @@ MIGRATION_RULES = (
 
 
 def domain_owner_for_import(import_path: str) -> str:
-    """Resolve owner package by import path prefix."""
+    """Resolve owner package by import path prefix.
+
+    Args:
+        import_path (str): Import path to classify by owning package.
+
+    Returns:
+        str: Package name that owns the import path.
+    """
     path = str(import_path or '').strip()
     if path.startswith('di_effect_orchestration.'):
         return 'di-effect-orchestration'

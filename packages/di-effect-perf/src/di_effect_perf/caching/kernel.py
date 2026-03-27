@@ -50,7 +50,16 @@ _MISSING = object()
 
 
 def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
-    """Generate cache key from function and arguments."""
+    """Generate cache key from function and arguments.
+
+    Args:
+        func (Callable): Function whose invocation should be cached.
+        args (tuple): Positional arguments passed to the function.
+        kwargs (dict): Keyword arguments passed to the function.
+
+    Returns:
+        str: Deterministic cache key for the invocation.
+    """
     qualname = getattr(func, '__qualname__', getattr(func, '__name__', type(func).__name__))
     parts = [func.__module__, qualname]
 
@@ -65,12 +74,26 @@ def make_cache_key(func: Callable, args: tuple, kwargs: dict) -> str:
 
 
 def resolve_key_func(key_func: Optional[Callable]) -> Callable:
-    """Pick key function or default to make_cache_key."""
+    """Pick key function or default to `make_cache_key`.
+
+    Args:
+        key_func (Optional[Callable]): Optional cache key generator override.
+
+    Returns:
+        Callable: Active cache key generator.
+    """
     return key_func or make_cache_key
 
 
 def is_cache_hit_not_none(value: Any) -> bool:
-    """Treat None as cache miss (used by Redis-style caches)."""
+    """Treat `None` as cache miss.
+
+    Args:
+        value (Any): Cached value to inspect.
+
+    Returns:
+        bool: `True` when the value should be treated as a cache hit.
+    """
     return value is not None
 
 
@@ -82,7 +105,19 @@ def sync_cached_call(
     cache_errors: bool,
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Any:
-    """Sync cache flow: get -> compute -> set."""
+    """Run a synchronous cache flow: get -> compute -> set.
+
+    Args:
+        cache_key (str): Cache key for the current invocation.
+        getter (Callable[[str], Any]): Cache getter callable.
+        setter (Callable[[str, Any], None]): Cache setter callable.
+        compute (Callable[[], Any]): Computation executed on cache miss.
+        cache_errors (bool): Whether error-like results should be cached.
+        is_cached (Optional[Callable[[Any], bool]]): Optional predicate used to detect cache hits.
+
+    Returns:
+        Any: Cached or freshly computed result.
+    """
     cached_value = getter(cache_key)
     cached_check = _resolve_cached_checker(is_cached)
     if cached_check(cached_value):
@@ -102,7 +137,19 @@ async def async_cached_call(
     cache_errors: bool,
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Any:
-    """Async cache flow: get -> compute -> set."""
+    """Run an asynchronous cache flow: get -> compute -> set.
+
+    Args:
+        cache_key (str): Cache key for the current invocation.
+        getter (Callable[[str], Any]): Async-compatible cache getter callable.
+        setter (Callable[[str, Any], Any]): Async-compatible cache setter callable.
+        compute (Callable[[], Any]): Async computation executed on cache miss.
+        cache_errors (bool): Whether error-like results should be cached.
+        is_cached (Optional[Callable[[Any], bool]]): Optional predicate used to detect cache hits.
+
+    Returns:
+        Any: Cached or freshly computed result.
+    """
     cached_value = await getter(cache_key)
     cached_check = _resolve_cached_checker(is_cached)
     if cached_check(cached_value):
@@ -124,7 +171,20 @@ def build_async_cached_wrapper(
     feature: Optional[str],
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
-    """Create an async cache wrapper using async_cached_call."""
+    """Create an async cache wrapper using `async_cached_call`.
+
+    Args:
+        func (Callable[..., Any]): Target async function.
+        key_generator (Callable): Cache key generator.
+        getter (Callable[[str], Any]): Async-compatible cache getter callable.
+        setter (Callable[[str, Any], Any]): Async-compatible cache setter callable.
+        cache_errors (bool): Whether error-like results should be cached.
+        feature (Optional[str]): Optional feature label for instrumentation.
+        is_cached (Optional[Callable[[Any], bool]]): Optional predicate used to detect cache hits.
+
+    Returns:
+        Callable[..., Any]: Wrapped async callable with caching.
+    """
 
     async def _call(*args: Any, **kwargs: Any) -> Any:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
@@ -166,16 +226,16 @@ def build_async_cache_decorator(
     """Build an async cache decorator for a function.
 
     Args:
-        func: Target async function.
-        key_func: Cache key generator override.
-        getter: Cache getter callable.
-        setter: Cache setter callable.
-        cache_errors: Whether to cache raised errors.
-        feature: Feature name for instrumentation.
-        is_cached: Optional predicate to detect cached values.
+        func (Callable[..., Any]): Target async function.
+        key_func (Optional[Callable]): Cache key generator override.
+        getter (Callable[[str], Any]): Cache getter callable.
+        setter (Callable[[str, Any], Any]): Cache setter callable.
+        cache_errors (bool): Whether to cache raised errors.
+        feature (str): Feature name for instrumentation.
+        is_cached (Optional[Callable[[Any], bool]]): Optional predicate to detect cached values.
 
     Returns:
-        Decorated async function.
+        Callable[..., Any]: Decorated async function.
     """
     key_generator = resolve_key_func(key_func)
     async_handler = build_async_cached_wrapper(
@@ -204,7 +264,20 @@ def build_sync_cached_wrapper(
     feature: Optional[str],
     is_cached: Optional[Callable[[Any], bool]] = None,
 ) -> Callable[..., Any]:
-    """Create a sync cache wrapper using sync_cached_call."""
+    """Create a sync cache wrapper using `sync_cached_call`.
+
+    Args:
+        func (Callable[..., Any]): Target sync function.
+        key_generator (Callable): Cache key generator.
+        getter (Callable[[str], Any]): Cache getter callable.
+        setter (Callable[[str, Any], Any]): Cache setter callable.
+        cache_errors (bool): Whether error-like results should be cached.
+        feature (Optional[str]): Optional feature label for instrumentation.
+        is_cached (Optional[Callable[[Any], bool]]): Optional predicate used to detect cache hits.
+
+    Returns:
+        Callable[..., Any]: Wrapped sync callable with caching.
+    """
 
     def _call(*args: Any, **kwargs: Any) -> Any:
         norm_args, norm_kwargs = _normalize_call_args(func, args, kwargs)
@@ -235,7 +308,14 @@ def build_sync_cached_wrapper(
 
 
 def _serialize_arg(arg: Any) -> str:
-    """Serialize argument for cache key."""
+    """Serialize argument for cache key.
+
+    Args:
+        arg (Any): Argument value to serialize.
+
+    Returns:
+        str: Stable serialized representation for cache keys.
+    """
     try:
         if isinstance(arg, (str, int, float, bool, type(None))):
             return repr(arg)
@@ -245,7 +325,16 @@ def _serialize_arg(arg: Any) -> str:
 
 
 def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) -> tuple:
-    """Normalize call args."""
+    """Normalize call args.
+
+    Args:
+        func (Callable[..., Any]): Callable whose signature should be applied.
+        args (tuple): Positional arguments passed to the callable.
+        kwargs (dict): Keyword arguments passed to the callable.
+
+    Returns:
+        tuple: Normalized positional and keyword arguments tuple.
+    """
     try:
         signature = inspect.signature(func)
     except (TypeError, ValueError):
@@ -276,7 +365,14 @@ def _normalize_call_args(func: Callable[..., Any], args: tuple, kwargs: dict) ->
 
 
 def _is_result_instance(value: Any) -> bool:
-    """Return whether result instance."""
+    """Return whether a value behaves like a `Result` instance.
+
+    Args:
+        value (Any): Value to inspect.
+
+    Returns:
+        bool: `True` when the value behaves like a `Result`.
+    """
     try:
         return is_result_instance(value) or isinstance(value, Result)
     except (AttributeError, RuntimeError, TypeError, ValueError):
@@ -284,7 +380,15 @@ def _is_result_instance(value: Any) -> bool:
 
 
 def _should_cache_result(result: Any, cache_errors: bool) -> bool:
-    """Return whether cache result."""
+    """Return whether a result should be cached.
+
+    Args:
+        result (Any): Computation result to inspect.
+        cache_errors (bool): Whether error-like results should be cached.
+
+    Returns:
+        bool: `True` when the result should be cached.
+    """
     if _is_result_instance(result):
         return result.is_success() or cache_errors
     if hasattr(result, 'is_right'):
@@ -293,7 +397,14 @@ def _should_cache_result(result: Any, cache_errors: bool) -> bool:
 
 
 def _resolve_cached_checker(is_cached: Optional[Callable[[Any], bool]]) -> Callable[[Any], bool]:
-    """Resolve cached checker."""
+    """Resolve cached checker.
+
+    Args:
+        is_cached (Optional[Callable[[Any], bool]]): Optional cache-hit predicate override.
+
+    Returns:
+        Callable[[Any], bool]: Active predicate used to detect cache hits.
+    """
     if is_cached is not None:
         return is_cached
     return lambda value: value is not _MISSING

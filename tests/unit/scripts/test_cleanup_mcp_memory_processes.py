@@ -45,3 +45,16 @@ def test_list_processes_windows_uses_resolved_powershell(monkeypatch):
 
     assert cleanup._list_processes_windows() == []  # noqa: SLF001
     assert captured['command'][0] == 'pwsh'
+
+
+def test_main_reports_process_query_failure(monkeypatch):
+    lines = []
+    monkeypatch.setattr(cleanup, 'emit_line', lines.append)
+    monkeypatch.setattr(
+        cleanup,
+        '_list_processes',
+        lambda: (_ for _ in ()).throw(RuntimeError('No PowerShell host found on PATH.')),
+    )
+
+    assert cleanup.main() == 1
+    assert lines == ['No PowerShell host found on PATH.']

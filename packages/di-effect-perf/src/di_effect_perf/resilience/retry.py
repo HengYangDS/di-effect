@@ -45,7 +45,16 @@ __all__ = [
 
 @frozen
 class RetryStrategy:
-    """Configuration for retry behavior."""
+    """Configuration for retry behavior.
+
+    Attributes:
+        attempts (int): Maximum number of attempts.
+        wait_strategy (str): Wait strategy name used between attempts.
+        wait_min (float): Minimum wait duration in seconds.
+        wait_max (float): Maximum wait duration in seconds.
+        wait_multiplier (float): Exponential wait multiplier.
+        retry_on (Tuple[type, ...]): Exception types that should be retried.
+    """
 
     attempts: int = 3
     wait_strategy: str = 'exponential'
@@ -61,7 +70,7 @@ class RetryStrategy:
         """Build Tenacity retry configuration kwargs.
 
         Returns:
-            Dictionary of Tenacity settings.
+            dict: Dictionary of Tenacity settings.
         """
         kwargs = {
             'stop': stop_after_attempt(self.attempts),
@@ -89,7 +98,19 @@ def retry(
     wait_multiplier: float = 1.0,
     retry_on: Optional[Tuple[type, ...]] = None,
 ) -> Callable:
-    """Retry decorator for callables or core Effect."""
+    """Build a retry decorator for callables or core Effect values.
+
+    Args:
+        attempts (int): Maximum number of attempts.
+        wait_strategy (str): Wait strategy name used between attempts.
+        wait_min (float): Minimum wait duration in seconds.
+        wait_max (float): Maximum wait duration in seconds.
+        wait_multiplier (float): Exponential wait multiplier.
+        retry_on (Optional[Tuple[type, ...]]): Exception types that should be retried.
+
+    Returns:
+        Callable: Decorator that applies retry semantics.
+    """
     retry_on_types = (Exception,) if retry_on is None else retry_on
     strategy = RetryStrategy(
         attempts=attempts,
@@ -154,7 +175,15 @@ def _require_retry_callable(func: object) -> Callable[..., Any]:
 
 
 def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
-    """Wrap effect."""
+    """Wrap an Effect with retry handling.
+
+    Args:
+        effect (Effect): Effect instance to wrap.
+        strategy (RetryStrategy): Retry strategy configuration.
+
+    Returns:
+        Effect: Effect that retries matching failures.
+    """
 
     def runner(ctx):
         tenacity_kwargs = strategy.to_tenacity_kwargs()

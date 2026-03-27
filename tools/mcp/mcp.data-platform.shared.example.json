@@ -9,7 +9,7 @@
         "mysql:3306/app_db"
       ],
       "env": {
-        "MYSQL_USER": "user",
+        "MYSQL_USER": "service",
         "MYSQL_PASSWORD": "__SET_ME__"
       },
       "_meta": {
@@ -27,7 +27,7 @@
         "SERVER_NAME": "mssql,1433",
         "DATABASE_NAME": "db",
         "SQL_AUTH_MODE": "sql",
-        "SQL_USERNAME": "user",
+        "SQL_USERNAME": "sa",
         "SQL_PASSWORD": "__SET_ME__"
       },
       "_meta": {

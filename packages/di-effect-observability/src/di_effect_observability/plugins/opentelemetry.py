@@ -62,9 +62,9 @@ class OpenTelemetryPlugin:
         """Initialize the OpenTelemetry plugin.
 
         Args:
-            service_name: Service name for telemetry.
-            slow_threshold_ms: Threshold for slow resolve metrics.
-            enabled: Whether to enable the plugin.
+            service_name (str): Service name for telemetry.
+            slow_threshold_ms (float): Threshold for slow resolve metrics.
+            enabled (bool): Whether to enable the plugin.
         """
         self.service_name = service_name
         self.slow_threshold_ms = slow_threshold_ms
@@ -114,8 +114,12 @@ class OpenTelemetryPlugin:
             self.resolve_error_counter = None
 
     @hookimpl
-    def on_event(self, event):
-        """Handle hook events and emit telemetry."""
+    def on_event(self, event: Any) -> None:
+        """Handle hook events and emit telemetry.
+
+        Args:
+            event (Any): Hook event envelope to translate into telemetry.
+        """
         if not self.enabled:
             return
         handler = self._handlers.get(event.name)
@@ -123,7 +127,11 @@ class OpenTelemetryPlugin:
             handler(event)
 
     def manifest(self) -> PluginManifest:
-        """Return plugin manifest metadata."""
+        """Return plugin manifest metadata.
+
+        Returns:
+            PluginManifest: Plugin manifest metadata.
+        """
         return PluginManifest(
             name='opentelemetry',
             plugin_type='observability',
@@ -144,8 +152,12 @@ class OpenTelemetryPlugin:
             ),
         )
 
-    def _handle_resolve_start(self, event) -> None:
-        """Return handle resolve start."""
+    def _handle_resolve_start(self, event: Any) -> None:
+        """Handle resolve-start events.
+
+        Args:
+            event (Any): Hook event envelope for resolve start.
+        """
         tracer = self.tracer
         if tracer is None:
             return
@@ -166,8 +178,12 @@ class OpenTelemetryPlugin:
         context['_otel_span'] = span
         context['_otel_start_time'] = time.perf_counter()
 
-    def _handle_resolve_end(self, event) -> None:
-        """Return handle resolve end."""
+    def _handle_resolve_end(self, event: Any) -> None:
+        """Handle resolve-end events.
+
+        Args:
+            event (Any): Hook event envelope for resolve completion.
+        """
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -203,8 +219,12 @@ class OpenTelemetryPlugin:
                     },
                 )
 
-    def _handle_resolve_error(self, event) -> None:
-        """Return handle resolve error."""
+    def _handle_resolve_error(self, event: Any) -> None:
+        """Handle resolve-error events.
+
+        Args:
+            event (Any): Hook event envelope for resolve failure.
+        """
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         resolve_error_counter = self.resolve_error_counter
@@ -226,8 +246,12 @@ class OpenTelemetryPlugin:
         if label:
             resolve_error_counter.add(1, attributes={'di.dependency': label})
 
-    def _handle_computation_start(self, event) -> None:
-        """Return handle computation start."""
+    def _handle_computation_start(self, event: Any) -> None:
+        """Handle computation-start events.
+
+        Args:
+            event (Any): Hook event envelope for computation start.
+        """
         tracer = self.tracer
         if tracer is None:
             return
@@ -241,8 +265,12 @@ class OpenTelemetryPlugin:
         )
         event.context['_otel_comp_span'] = span
 
-    def _handle_computation_end(self, event) -> None:
-        """Return handle computation end."""
+    def _handle_computation_end(self, event: Any) -> None:
+        """Handle computation-end events.
+
+        Args:
+            event (Any): Hook event envelope for computation completion.
+        """
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -254,8 +282,12 @@ class OpenTelemetryPlugin:
             span.set_attribute('di.duration_ms', duration_ms)
             span.end()
 
-    def _handle_scope_enter(self, event) -> None:
-        """Return handle scope enter."""
+    def _handle_scope_enter(self, event: Any) -> None:
+        """Handle scope-enter events.
+
+        Args:
+            event (Any): Hook event envelope for scope entry.
+        """
         tracer = self.tracer
         if tracer is None:
             return
@@ -276,8 +308,12 @@ class OpenTelemetryPlugin:
         stack = _scope_span_stack.get()
         _scope_span_stack.set((*stack, span))
 
-    def _handle_scope_exit(self, event) -> None:
-        """Return handle scope exit."""
+    def _handle_scope_exit(self, event: Any) -> None:
+        """Handle scope-exit events.
+
+        Args:
+            event (Any): Hook event envelope for scope exit.
+        """
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -305,7 +341,11 @@ class OpenTelemetryPlugin:
 
 
 def _load_otel() -> _OtelState:
-    """Load otel."""
+    """Load OpenTelemetry runtime handles.
+
+    Returns:
+        _OtelState: Cached OpenTelemetry metrics, trace, status, and status-code handles.
+    """
     global _OTEL_STATE  # noqa: PLW0603 - module cache
     if _OTEL_STATE is not None:
         return _OTEL_STATE
@@ -325,7 +365,14 @@ def _load_otel() -> _OtelState:
 
 
 def _backend_label(context: dict) -> str:
-    """Return backend label."""
+    """Return backend label.
+
+    Args:
+        context (dict): Event context mapping that may contain backend metadata.
+
+    Returns:
+        str: Selected backend label.
+    """
     info = context.get('backend.map')
     if not isinstance(info, dict):
         return 'unknown'
@@ -334,14 +381,29 @@ def _backend_label(context: dict) -> str:
 
 
 def _merge_attributes(base: Mapping[str, object], extra: Mapping[str, object]) -> dict:
-    """Merge attributes."""
+    """Merge telemetry attribute mappings.
+
+    Args:
+        base (Mapping[str, object]): Base attribute mapping.
+        extra (Mapping[str, object]): Extra attributes that should override base keys.
+
+    Returns:
+        dict: Merged telemetry attribute mapping.
+    """
     merged = dict(base)
     merged.update(extra)
     return merged
 
 
 def _context_attributes(context: Mapping[str, object]) -> dict:
-    """Return context attributes."""
+    """Return context attributes.
+
+    Args:
+        context (Mapping[str, object]): Event context mapping.
+
+    Returns:
+        dict: Telemetry attributes derived from common context keys.
+    """
     attrs = {}
     for key in ('correlation_id', 'run_id', 'scope_id', 'trace_id', 'span_id'):
         value = context.get(key)

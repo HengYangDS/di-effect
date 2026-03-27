@@ -6,6 +6,9 @@
 
 import sys
 
+import pytest
+
+import di_effect_tooling.process.commands as module
 from di_effect_tooling.process.commands import run_timed_command
 
 # ============================================================================
@@ -40,3 +43,143 @@ def test_run_timed_command_timeout_sets_flag():
     assert result.returncode == 124
     assert result.timed_out is True
     assert result.elapsed >= 0.0
+
+
+def test_resolve_windows_powershell_host_prefers_pwsh(monkeypatch):
+    executables = {'pwsh': '/usr/bin/pwsh'}
+    monkeypatch.setattr(
+        module,
+        'find_executable',
+        executables.get,
+    )
+
+    assert module.resolve_windows_powershell_host() == '/usr/bin/pwsh'
+
+
+def test_resolve_windows_powershell_host_returns_none_when_optional(monkeypatch):
+    monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+
+    assert module.resolve_windows_powershell_host(required=False) is None
+
+
+def test_resolve_windows_powershell_host_raises_when_required(monkeypatch):
+    monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+
+    with pytest.raises(RuntimeError, match='No PowerShell host found on PATH'):
+        module.resolve_windows_powershell_host()
+
+
+def test_resolve_local_openspec_command_prefers_cmd_wrapper(monkeypatch):
+    executables = {'openspec.cmd': 'C:/tools/openspec.cmd'}
+    monkeypatch.setattr(
+        module,
+        'find_executable',
+        executables.get,
+    )
+
+    assert module.resolve_local_openspec_command() == ['C:/tools/openspec.cmd']
+
+
+def test_resolve_local_openspec_command_wraps_powershell_script(monkeypatch):
+    executables = {'openspec.ps1': '/tmp/openspec.ps1'}
+    monkeypatch.setattr(
+        module,
+        'find_executable',
+        executables.get,
+    )
+    monkeypatch.setattr(
+        module,
+        'resolve_windows_powershell_host',
+        lambda required=False: '/usr/bin/pwsh',
+    )
+
+    assert module.resolve_local_openspec_command() == [
+        '/usr/bin/pwsh',
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        '/tmp/openspec.ps1',
+    ]
+
+
+def test_resolve_local_openspec_command_raises_for_unrunnable_ps1_when_strict(monkeypatch):
+    executables = {'openspec.ps1': '/tmp/openspec.ps1'}
+    monkeypatch.setattr(
+        module,
+        'find_executable',
+        executables.get,
+    )
+    monkeypatch.setattr(module, 'resolve_windows_powershell_host', lambda required=False: None)
+
+    with pytest.raises(RuntimeError, match='no PowerShell host'):
+        module.resolve_local_openspec_command(strict_powershell_host=True)
+
+
+def test_resolve_openspec_command_prefers_local_resolution(monkeypatch):
+    observed = {'strict_powershell_host': None}
+
+    def _fake_resolve_local_openspec_command(*, strict_powershell_host):  # noqa: ANN001
+        observed['strict_powershell_host'] = strict_powershell_host
+        return ['C:/tools/openspec.cmd']
+
+    monkeypatch.setattr(
+        module,
+        'resolve_local_openspec_command',
+        _fake_resolve_local_openspec_command,
+    )
+
+    assert module.resolve_openspec_command(strict_powershell_host=True) == ['C:/tools/openspec.cmd']
+    assert observed['strict_powershell_host'] is True
+
+
+def test_resolve_openspec_command_falls_back_to_bare_openspec(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        'resolve_local_openspec_command',
+        lambda *, strict_powershell_host: None,
+    )
+
+    assert module.resolve_openspec_command(strict_powershell_host=True) == ['openspec']
+
+
+def test_resolve_openspec_command_propagates_local_resolution_error(monkeypatch):
+    def _raise_runtime_error(*, strict_powershell_host):  # noqa: ANN001
+        raise RuntimeError('Found openspec.ps1 but no PowerShell host is available on PATH.')
+
+    monkeypatch.setattr(
+        module,
+        'resolve_local_openspec_command',
+        _raise_runtime_error,
+    )
+
+    with pytest.raises(RuntimeError, match='no PowerShell host'):
+        module.resolve_openspec_command(strict_powershell_host=True)
+
+
+def test_resolve_npx_command_returns_explicit_executable_when_available(monkeypatch):
+    executables = {'gitlab-ci-local': 'C:/tools/gitlab-ci-local.cmd'}
+    monkeypatch.setattr(
+        module.shutil,
+        'which',
+        executables.get,
+    )
+
+    assert module.resolve_npx_command(
+        'gitlab-ci-local',
+        exec_name='gitlab-ci-local',
+        install_hint='install it',
+    ) == ['C:/tools/gitlab-ci-local.cmd']
+
+
+def test_resolve_npx_command_returns_none_when_optional_and_unavailable(monkeypatch):
+    monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
+
+    assert (
+        module.resolve_npx_command(
+            '@fission-ai/openspec',
+            install_hint='install it',
+            required=False,
+        )
+        is None
+    )

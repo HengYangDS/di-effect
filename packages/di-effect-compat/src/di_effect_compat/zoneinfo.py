@@ -5,19 +5,24 @@ Usage: Use when constructing timezone objects.
 Boundary: No timezone database management.
 """
 
+from importlib import import_module
+from typing import Any
+from typing import cast
+
 # ============================================================================
 # Dependency Guard
 # ============================================================================
 
 try:
-    from zoneinfo import ZoneInfo
-    from zoneinfo import available_timezones
+    zoneinfo_module = cast(Any, import_module('zoneinfo'))
 except ImportError:
     try:
-        from backports.zoneinfo import ZoneInfo
-        from backports.zoneinfo import available_timezones
+        zoneinfo_module = cast(Any, import_module('backports.zoneinfo'))
     except ImportError as exc:
         raise ImportError('backports.zoneinfo is required on Python < 3.9') from exc
+
+ZoneInfo = zoneinfo_module.ZoneInfo
+available_timezones = zoneinfo_module.available_timezones
 
 # ============================================================================
 # Exports

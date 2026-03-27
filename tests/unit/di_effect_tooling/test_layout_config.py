@@ -2,8 +2,8 @@
 
 import pytest
 
+import di_effect_tooling.repo.layout_config as module
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.repo import layout_config as module
 
 
 def test_coerce_layout_mapping_ignores_meta_table() -> None:

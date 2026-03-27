@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.packaging import pyproject_layout
+import di_effect_tooling.packaging.pyproject_layout as pyproject_layout
 
 # ============================================================================
 # Tests

@@ -71,6 +71,7 @@ def test_runtime_matrix_stage_is_retry_enabled():
         profile='full',
         ci_emulators_mode='both',
     )
+    helper_image = run_autonomy_full_rollout.autonomy_gate_image()
     helper_row = next(
         row
         for row in commands
@@ -79,7 +80,7 @@ def test_runtime_matrix_stage_is_retry_enabled():
     matrix_row = next(row for row in commands if row['label'] == 'run CI emulators gate')
     assert int(matrix_row['max_attempts']) >= 2
     helper_command = list(helper_row['command'])
-    assert helper_command[-3:] == ['image', 'inspect', 'di-effect-autonomy-gate:local']
+    assert helper_command[-3:] == ['image', 'inspect', helper_image]
     patterns = {str(item) for item in list(matrix_row['retry_on_substrings'])}
     assert 'failed to resolve reference' in patterns
     assert 'connectex timeout' in patterns
@@ -87,7 +88,7 @@ def test_runtime_matrix_stage_is_retry_enabled():
     assert '--gitlab-extra-arg' in command
     assert 'if-not-present' in command
     assert '--helper-image' in command
-    assert 'di-effect-autonomy-gate:local' in command
+    assert helper_image in command
     assert '--concurrency' in command
     assert '1' in command
 

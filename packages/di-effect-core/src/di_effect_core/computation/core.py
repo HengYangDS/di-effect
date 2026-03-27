@@ -21,7 +21,7 @@ from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import MapBackendSelection
 from di_effect_compat.map_backend import map_backend
@@ -74,7 +74,16 @@ _DEFAULT_MAP_BACKEND_MODE = 'auto'
 
 @attrs.frozen(slots=False)
 class Computation(Generic[R, E, T]):
-    """Computation wraps a function with dependency metadata."""
+    """Computation wraps a function with dependency metadata.
+
+    Attributes:
+        effect (Effect[R, E, T]): Stored effect.
+        metadata (MapBackend): Stored metadata.
+        map_backend_selection (Optional[MapBackendSelection]): Stored map backend selection.
+        policies (Tuple[Any, ...]): Stored policies.
+        hooks (Tuple[Any, ...]): Stored hooks.
+        dep (MapBackend): Stored dep.
+    """
 
     _fn: Callable[..., Result[E, T]]
     effect: Effect[R, E, T]
@@ -101,14 +110,14 @@ class Computation(Generic[R, E, T]):
         """Create a Computation from a Result-returning callable.
 
         Args:
-            fn: Callable returning a Result.
-            strict: Marker enforcement mode (truthy/falsey or "warn").
-            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
-            diagnostics: Optional extra diagnostic context.
-            map_backend_selection: Optional MapBackend selection override.
+            fn (Callable[..., Result[E, T]]): Callable returning a Result.
+            strict (Any): Marker enforcement mode (truthy/falsey or "warn").
+            diagnostics_level (str): Diagnostics verbosity ("summary" or "debug").
+            diagnostics (Optional[Mapping[str, Any]]): Optional extra diagnostic context.
+            map_backend_selection (Optional[MapBackendSelection]): Optional MapBackend selection override.
 
         Returns:
-            Computation wrapping the callable.
+            Computation[Dict[str, Any], E, T]: Computation wrapping the callable.
 
         Notes:
             Enforces marker contracts based on the strict mode.
@@ -145,11 +154,11 @@ class Computation(Generic[R, E, T]):
         """Create a Computation from a pure callable.
 
         Args:
-            fn: Callable returning a raw value.
-            map_backend_selection: Optional MapBackend selection override.
+            fn (Callable[..., T]): Callable returning a raw value.
+            map_backend_selection (Optional[MapBackendSelection]): Optional MapBackend selection override.
 
         Returns:
-            Computation that wraps the callable in a Success Result.
+            Computation[Dict[str, Any], E, T]: Computation that wraps the callable in a Success Result.
         """
 
         def _run(ctx: Dict[str, Any]) -> Result[E, T]:
@@ -184,8 +193,8 @@ class Computation(Generic[R, E, T]):
         """Raise ContractError if dependency annotations are invalid.
 
         Args:
-            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
-            diagnostics: Optional extra diagnostic context.
+            diagnostics_level (str): Diagnostics verbosity ("summary" or "debug").
+            diagnostics (Optional[Mapping[str, Any]]): Optional extra diagnostic context.
 
         Raises:
             _dependency_contract_error: When dependency annotations are invalid.
@@ -212,11 +221,11 @@ class Computation(Generic[R, E, T]):
         """Warn when dependency annotations are invalid.
 
         Args:
-            diagnostics_level: Diagnostics verbosity ("summary" or "debug").
-            diagnostics: Optional extra diagnostic context.
+            diagnostics_level (str): Diagnostics verbosity ("summary" or "debug").
+            diagnostics (Optional[Mapping[str, Any]]): Optional extra diagnostic context.
 
         Returns:
-            ValidationReport describing missing or invalid markers.
+            ValidationReport: ValidationReport describing missing or invalid markers.
         """
         report = self.validate_dependencies()
         if report.ok:
@@ -239,14 +248,18 @@ class Computation(Generic[R, E, T]):
         return report
 
     def marker_coverage(self) -> dict:
-        """Return dependency marker coverage statistics."""
+        """Return dependency marker coverage statistics.
+
+        Returns:
+            dict: Computed result.
+        """
         return _marker_coverage(self._fn)
 
     def validate_dependencies(self) -> ValidationReport:
         """Validate dependency annotations without changing runtime behavior.
 
         Returns:
-            ValidationReport describing missing or invalid markers.
+            ValidationReport: ValidationReport describing missing or invalid markers.
         """
         sig = _cached_signature(self._fn)
         hints = get_type_hints_cached(self._fn)
@@ -334,10 +347,10 @@ class Computation(Generic[R, E, T]):
         """Map the underlying effect while preserving metadata.
 
         Args:
-            f: Mapping function for the success value.
+            f (Callable[[T], U]): Mapping function for the success value.
 
         Returns:
-            New Computation with mapped effect.
+            Computation[R, E, U]: New Computation with mapped effect.
         """
         mapped_effect = self.effect.map(f)
         updated = attrs.evolve(

@@ -42,7 +42,16 @@ __all__ = [
 
 @frozen
 class ValidationIssue:
-    """Single validation issue."""
+    """Single validation issue.
+
+    Attributes:
+        message (str): Stored message.
+        code (Optional[str]): Stored code.
+        path (Tuple[str, ...]): Stored path.
+        meta (Mapping[str, Any]): Stored meta.
+        level (Optional[str]): Stored level.
+        key (Optional[str]): Stored key.
+    """
 
     message: str
     code: Optional[str] = None
@@ -55,7 +64,7 @@ class ValidationIssue:
         """Serialize the issue into a dictionary payload.
 
         Returns:
-            Mapping with message, code, path, and metadata.
+            dict: Mapping with message, code, path, and metadata.
         """
         return {
             'message': self.message,
@@ -74,20 +83,28 @@ class ValidationIssue:
 
 @frozen
 class ValidationReport(Exception):  # noqa: N818 - report is not an error type
-    """Aggregate validation report."""
+    """Aggregate validation report.
+
+    Attributes:
+        issues (Tuple[ValidationIssue, ...]): Stored issues.
+    """
 
     issues: Tuple[ValidationIssue, ...] = field(factory=tuple)
 
     @property
     def ok(self) -> bool:
-        """Return True when no issues are present."""
+        """Return True when no issues are present.
+
+        Returns:
+            bool: Computed result.
+        """
         return len(self.issues) == 0
 
     def to_dict(self) -> dict:
         """Serialize the report into a dictionary payload.
 
         Returns:
-            Mapping with ok flag and issue list.
+            dict: Mapping with ok flag and issue list.
         """
         return {
             'ok': self.ok,
@@ -102,10 +119,10 @@ class ValidationReport(Exception):  # noqa: N818 - report is not an error type
         """Merge other reports into a new aggregated report.
 
         Args:
-            *reports: Additional ValidationReport instances.
+            *reports (ValidationReport): Additional ValidationReport instances.
 
         Returns:
-            New ValidationReport containing all issues.
+            ValidationReport: New ValidationReport containing all issues.
         """
         items = list(self.issues)
         for report_item in reports:
@@ -130,15 +147,15 @@ def issue(
     """Build a ValidationIssue with optional metadata.
 
     Args:
-        message: Issue message.
-        code: Optional error code.
-        path: Optional path segments describing where the issue occurred.
-        meta: Optional metadata payload.
-        level: Optional severity level.
-        key: Optional logical key for the issue.
+        message (str): Issue message.
+        code (Optional[str]): Optional error code.
+        path (Optional[Sequence[str]]): Optional path segments describing where the issue occurred.
+        meta (Optional[Mapping[str, Any]]): Optional metadata payload.
+        level (Optional[str]): Optional severity level.
+        key (Optional[str]): Optional logical key for the issue.
 
     Returns:
-        ValidationIssue instance.
+        ValidationIssue: ValidationIssue instance.
     """
     return ValidationIssue(
         message=message,
@@ -154,10 +171,10 @@ def report(*issues: ValidationIssue) -> ValidationReport:
     """Create a ValidationReport from issues.
 
     Args:
-        *issues: ValidationIssue instances to include.
+        *issues (ValidationIssue): ValidationIssue instances to include.
 
     Returns:
-        ValidationReport containing the issues.
+        ValidationReport: ValidationReport containing the issues.
     """
     return ValidationReport(tuple(issues))
 
@@ -166,11 +183,11 @@ def validate(predicate: bool, issue_item: ValidationIssue) -> Result[ValidationR
     """Return a Result that fails with a report when predicate is false.
 
     Args:
-        predicate: Condition to check.
-        issue_item: Issue used when the predicate fails.
+        predicate (bool): Condition to check.
+        issue_item (ValidationIssue): Issue used when the predicate fails.
 
     Returns:
-        Success when predicate is true; Failure with ValidationReport otherwise.
+        Result[ValidationReport, None]: Success when predicate is true; Failure with ValidationReport otherwise.
     """
     if predicate:
         return Success(None)
@@ -183,10 +200,10 @@ def validate_all(
     """Collect all failed validations into a report.
 
     Args:
-        checks: Iterable of (ok, issue) tuples.
+        checks (Iterable[Tuple[bool, ValidationIssue]]): Iterable of (ok, issue) tuples.
 
     Returns:
-        ValidationReport containing failed issues.
+        ValidationReport: ValidationReport containing failed issues.
     """
     items = [issue_item for ok, issue_item in checks if not ok]
     return ValidationReport(tuple(items))

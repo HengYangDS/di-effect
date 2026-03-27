@@ -1,5 +1,7 @@
 # Proposal: Agent-Agnostic OpenSpec Skills
 
+---
+
 ## Why
 
 The repository currently mixes three different concerns into one workflow contract:

@@ -1,5 +1,7 @@
 # Proposal: Stabilize Hook Tool Env Loading
 
+---
+
 ## Why
 
 Git hooks currently start Docker-backed gate services by pointing `docker compose` at

@@ -43,10 +43,10 @@ def safe_path_component(value: str) -> str:
     """Return a filesystem-safe path component.
 
     Args:
-        value: Raw value to sanitize.
+        value (str): Raw value to sanitize.
 
     Returns:
-        Sanitized path component.
+        str: Sanitized path component.
     """
     cleaned = ''.join(ch if ch.isalnum() or ch in ('-', '_') else '_' for ch in value.strip())
     return cleaned[:120] if cleaned else 'unknown'
@@ -56,10 +56,10 @@ def xcom_max_bytes_from_env(default: int = 48_000) -> int:
     """Return XCom max payload size from env.
 
     Args:
-        default: Default max byte size.
+        default (int): Default max byte size.
 
     Returns:
-        Max XCom payload bytes.
+        int: Max XCom payload bytes.
     """
     return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_MAX_BYTES', default=default, minimum=1_024)
 
@@ -68,10 +68,10 @@ def xcom_ttl_hours_from_env(default: int = 0) -> int:
     """Return XCom TTL hours from env.
 
     Args:
-        default: Default TTL hours.
+        default (int): Default TTL hours.
 
     Returns:
-        TTL hours value.
+        int: TTL hours value.
     """
     return _read_env_int('DI_EFFECT_AIRFLOW_XCOM_TTL_HOURS', default=default, minimum=0)
 
@@ -80,7 +80,7 @@ def xcom_external_dir_from_env() -> Optional[Path]:
     """Return the XCom external directory override.
 
     Returns:
-        External directory path or None.
+        Optional[Path]: External directory path or None.
     """
     override = get_env_raw('DI_EFFECT_AIRFLOW_XCOM_EXTERNAL_DIR')
     if not override:
@@ -101,16 +101,16 @@ def externalize_payload(
     """Externalize large XCom payloads to disk.
 
     Args:
-        payload: Payload value to serialize.
-        base_dir: Base directory for external storage.
-        key: XCom key identifier.
-        run_id: Run id for namespacing.
-        attempt: Attempt number.
-        max_bytes: Optional max byte threshold override.
-        external_dir: Optional external directory override.
+        payload (object): Payload value to serialize.
+        base_dir (Path): Base directory for external storage.
+        key (str): XCom key identifier.
+        run_id (str): Run id for namespacing.
+        attempt (int): Attempt number.
+        max_bytes (Optional[int]): Optional max byte threshold override.
+        external_dir (Optional[Path]): Optional external directory override.
 
     Returns:
-        Payload value or a file reference dict.
+        object: Payload value or a file reference dict.
     """
     if isinstance(payload, dict) and payload.get('__di_effect_ref__') == 'file':
         return payload
@@ -145,10 +145,10 @@ def materialize_payload(value: object) -> object:
     """Materialize an externalized XCom payload.
 
     Args:
-        value: Payload value or file reference dict.
+        value (object): Payload value or file reference dict.
 
     Returns:
-        Materialized payload value.
+        object: Materialized payload value.
 
     Raises:
         FileNotFoundError: When the external payload file is missing.
@@ -176,13 +176,13 @@ def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths
     """Remove expired externalized XCom payloads.
 
     Args:
-        base_dir: Base directory for external storage.
-        run_id: Current run id (excluded from cleanup).
-        ttl_hours: Optional TTL hours override.
-        external_dir: Optional external directory override.
+        base_dir (Path): Base directory for external storage.
+        run_id (str): Current run id (excluded from cleanup).
+        ttl_hours (Optional[int]): Optional TTL hours override.
+        external_dir (Optional[Path]): Optional external directory override.
 
     Returns:
-        Count of removed directories.
+        int: Count of removed directories.
     """
     if ttl_hours is None:
         ttl_hours = xcom_ttl_hours_from_env()
@@ -220,12 +220,29 @@ def cleanup_external_payloads(  # noqa: C901 - explicit cleanup paths
 
 
 def _external_root(base_dir: Path, external_dir: Optional[Path]) -> Path:
-    """Return external root."""
+    """Return the root directory for externalized XCom payloads.
+
+    Args:
+        base_dir (Path): Base XCom directory.
+        external_dir (Optional[Path]): Optional override directory.
+
+    Returns:
+        Path: Root directory for externalized XCom payloads.
+    """
     return Path(external_dir) if external_dir is not None else base_dir / 'xcom'
 
 
 def _external_run_dir(base_dir: Path, run_id: str, external_dir: Optional[Path]) -> Path:
-    """Return external run dir."""
+    """Return the directory for a run's externalized XCom payloads.
+
+    Args:
+        base_dir (Path): Base XCom directory.
+        run_id (str): Run identifier.
+        external_dir (Optional[Path]): Optional override directory.
+
+    Returns:
+        Path: Run-specific external payload directory.
+    """
     root = _external_root(base_dir, external_dir)
     return root / safe_path_component(run_id)
 

@@ -40,12 +40,12 @@ def optional_with_hooks(
     """Create an optional proxy that emits hook events on resolution.
 
     Args:
-        name: Package name to resolve.
-        spec: Optional version specifier string.
-        import_path: Optional import path override.
+        name (str): Package name to resolve.
+        spec (Optional[str]): Optional version specifier string.
+        import_path (Optional[str]): Optional import path override.
 
     Returns:
-        Optional proxy that emits resolution events.
+        Any: Optional proxy that emits resolution events.
     """
 
     def _emit(event: _OptionalResolveEvent) -> None:

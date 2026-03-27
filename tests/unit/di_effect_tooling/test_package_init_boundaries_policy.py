@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import package_init_boundaries_policy
+import di_effect_tooling.repo.package_init_boundaries_policy as package_init_boundaries_policy
 
 # ============================================================================
 # Tests

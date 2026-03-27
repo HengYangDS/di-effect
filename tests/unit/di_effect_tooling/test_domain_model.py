@@ -1,6 +1,6 @@
 """Tests for di_effect_tooling.domain_model."""
 
-from di_effect_tooling import domain_model
+import di_effect_tooling.domain_model as domain_model
 
 
 def test_domain_model_contains_cross_package_boundaries() -> None:
@@ -18,4 +18,6 @@ def test_domain_owner_for_import() -> None:
         domain_model.domain_owner_for_import('di_effect_governance.temporal_namespace')
         == 'di-effect-governance'
     )
-    assert domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime') == 'di-effect-tooling'
+    assert (
+        domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime') == 'di-effect-tooling'
+    )

@@ -52,7 +52,16 @@ _PANDAS_TYPE_CONFIGS: Final[tuple] = (
 
 
 def _safe_getattr(obj: Any, name: str, fallback: Any = None) -> Any:
-    """Return safe getattr."""
+    """Return safe getattr.
+
+    Args:
+        obj (Any): Input obj.
+        name (str): Item name.
+        fallback (Any): Input fallback.
+
+    Returns:
+        Any: Computed result.
+    """
     try:
         return getattr(obj, name, fallback)
     except _ACCESS_EXCEPTIONS:
@@ -64,7 +73,16 @@ def _get_external_lib_type(
     type_name: str,
     lib: Any,
 ) -> Optional[Type[Any]]:
-    """Get and cache a type from an external library."""
+    """Get and cache a type from an external library.
+
+    Args:
+        lib_name (str): Input lib name.
+        type_name (str): Input type name.
+        lib (Any): Input lib.
+
+    Returns:
+        Optional[Type[Any]]: Computed result.
+    """
     cache = _EXTERNAL_LIB_TYPES[lib_name]
     if type_name not in cache:
         cache[type_name] = _safe_getattr(lib, type_name)
@@ -72,7 +90,15 @@ def _get_external_lib_type(
 
 
 def _try_encode_numpy(obj: Any, np: Any) -> Any:
-    """Try to encode NumPy objects."""
+    """Try to encode NumPy objects.
+
+    Args:
+        obj (Any): Input obj.
+        np (Any): Input np.
+
+    Returns:
+        Any: Computed result.
+    """
     ndarray_t = _get_external_lib_type('numpy', 'ndarray', np)
     if ndarray_t and isinstance(obj, ndarray_t):
         shape = _safe_getattr(obj, 'shape', 'unknown')
@@ -99,7 +125,15 @@ def _try_encode_numpy(obj: Any, np: Any) -> Any:
 
 
 def _try_encode_pandas(obj: Any, pd: Any) -> Any:
-    """Try to encode Pandas objects."""
+    """Try to encode Pandas objects.
+
+    Args:
+        obj (Any): Input obj.
+        pd (Any): Input pd.
+
+    Returns:
+        Any: Computed result.
+    """
     for type_name, prefix in _PANDAS_TYPE_CONFIGS:
         t = _get_external_lib_type('pandas', type_name, pd)
         if t and isinstance(obj, t):
@@ -124,7 +158,15 @@ def _try_encode_pandas(obj: Any, pd: Any) -> Any:
 
 
 def _try_encode_xarray(obj: Any, xr: Any) -> Any:
-    """Try to encode xarray objects."""
+    """Try to encode xarray objects.
+
+    Args:
+        obj (Any): Input obj.
+        xr (Any): Input xr.
+
+    Returns:
+        Any: Computed result.
+    """
     da_t = _get_external_lib_type('xarray', 'DataArray', xr)
     if da_t and isinstance(obj, da_t):
         name = _safe_getattr(obj, 'name', 'unknown')
@@ -145,9 +187,13 @@ def _try_encode_xarray(obj: Any, xr: Any) -> Any:
 
 
 def _load_serde_core() -> Optional[Any]:
-    """Return the serde core module if available."""
+    """Return the serde core module if available.
+
+    Returns:
+        Optional[Any]: Computed result.
+    """
     try:
-        from di_effect_core.serde import core as serde_core
+        import di_effect_core.serde.core as serde_core
     except ImportError:
         return None
     return serde_core
@@ -159,7 +205,14 @@ def _cache_resolved_encoder(
     encoder_func: Callable[[Any, Any], Any],
     lib: Any,
 ) -> None:
-    """Cache a resolved external encoder in serde core."""
+    """Cache a resolved external encoder in serde core.
+
+    Args:
+        serde_core (Any): Input serde core.
+        target_type (Type[Any]): Input target type.
+        encoder_func (Callable[[Any, Any], Any]): Input encoder func.
+        lib (Any): Input lib.
+    """
     if serde_core is None:
         return
     try:
@@ -172,7 +225,15 @@ def _cache_resolved_encoder(
 
 
 def _encode_shapeable(obj: Any, serde_core: Any) -> Optional[str]:
-    """Encode objects that expose a shape attribute."""
+    """Encode objects that expose a shape attribute.
+
+    Args:
+        obj (Any): Input obj.
+        serde_core (Any): Input serde core.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     shapeable = getattr(serde_core, 'Shapeable', None) if serde_core is not None else None
     if shapeable is None or not isinstance(obj, shapeable):
         return None
@@ -189,7 +250,16 @@ def _encode_external_libs(
     target_type: Type[Any],
     serde_core: Any,
 ) -> Optional[Any]:
-    """Try external library encoders."""
+    """Try external library encoders.
+
+    Args:
+        obj (Any): Input obj.
+        target_type (Type[Any]): Input target type.
+        serde_core (Any): Input serde core.
+
+    Returns:
+        Optional[Any]: Computed result.
+    """
     loaded_modules = sys.modules
     for lib_name, encoder_func in _EXTERNAL_ENCODERS.items():
         if lib_name not in loaded_modules:
@@ -206,7 +276,14 @@ def _encode_external_libs(
 
 
 def _fallback_repr(obj: Any) -> Any:
-    """Return a safe repr fallback."""
+    """Return a safe repr fallback.
+
+    Args:
+        obj (Any): Input obj.
+
+    Returns:
+        Any: Computed result.
+    """
     try:
         return repr(obj)
     except _FALLBACK_EXCEPTIONS:
@@ -219,7 +296,15 @@ def _fallback_repr(obj: Any) -> Any:
 
 
 def _encode_external(obj: Any, obj_type: Optional[Type[Any]] = None) -> Any:
-    """Attempt to encode an object from external libraries with caching."""
+    """Attempt to encode an object from external libraries with caching.
+
+    Args:
+        obj (Any): Input obj.
+        obj_type (Optional[Type[Any]]): Input obj type.
+
+    Returns:
+        Any: Computed result.
+    """
     target_type = obj_type or type(obj)
     serde_core = _load_serde_core()
 

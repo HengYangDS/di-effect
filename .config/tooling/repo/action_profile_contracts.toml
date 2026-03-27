@@ -1,0 +1,147 @@
+# ============================================================================
+# Action Profile Contracts
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+
+[contracts]
+action_asset_kind = "Action"
+action_surface_role = "actions"
+profile_asset_kind = "Policy"
+
+[loader]
+module = "di_effect_tooling.repo.policy_loader"
+function = "load_toml_pkgdata_profile_strict"
+package = "di_effect_tooling"
+
+[forbidden]
+script_constant_prefixes = ["DEFAULT_"]
+
+[[action]]
+action_id = "act:run_daily_snapshots"
+script = "scripts/run/run_daily_snapshots.py"
+env_key = "DI_EFFECT_RUN_DAILY_SNAPSHOTS_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/daily_snapshots.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "daily_snapshots.toml"]
+
+[[action]]
+action_id = "act:run_problem_triggered_acceptance"
+script = "scripts/run/run_problem_triggered_acceptance.py"
+env_key = "DI_EFFECT_RUN_PROBLEM_TRIGGERED_ACCEPTANCE_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/problem_triggered_acceptance.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "problem_triggered_acceptance.toml"]
+
+[[action]]
+action_id = "act:run_policy"
+script = "scripts/run/run_policy.py"
+env_key = "DI_EFFECT_RUN_POLICY_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_policy.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_policy.toml"]
+
+[[action]]
+action_id = "act:run_diff_validation"
+script = "scripts/maintenance/run_diff_validation.py"
+env_key = "DI_EFFECT_RUN_DIFF_VALIDATION_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_diff_validation.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_diff_validation.toml"]
+
+[[action]]
+action_id = "act:run_single_agent_orchestrator"
+script = "scripts/maintenance/run_single_agent_orchestrator.py"
+env_key = "DI_EFFECT_RUN_SINGLE_AGENT_ORCHESTRATOR_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_single_agent_orchestrator.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_single_agent_orchestrator.toml"]
+
+[[action]]
+action_id = "act:maintain_autonomy_memory"
+script = "scripts/maintenance/maintain_autonomy_memory.py"
+env_key = "DI_EFFECT_MAINTAIN_AUTONOMY_MEMORY_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/maintain_autonomy_memory.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "maintain_autonomy_memory.toml"]
+
+[[action]]
+action_id = "act:manage_autonomy_runtime"
+script = "scripts/maintenance/manage_autonomy_runtime.py"
+env_key = "DI_EFFECT_MANAGE_AUTONOMY_RUNTIME_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/manage_autonomy_runtime.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "manage_autonomy_runtime.toml"]
+
+[[action]]
+action_id = "act:manage_temporal_runtime"
+script = "scripts/maintenance/manage_temporal_runtime.py"
+env_key = "DI_EFFECT_MANAGE_TEMPORAL_RUNTIME_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/manage_temporal_runtime.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "manage_temporal_runtime.toml"]
+
+[[action]]
+action_id = "act:manage_temporal_schedules"
+script = "scripts/maintenance/manage_temporal_schedules.py"
+env_key = "DI_EFFECT_MANAGE_TEMPORAL_SCHEDULES_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/manage_temporal_schedules.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "manage_temporal_schedules.toml"]
+
+[[action]]
+action_id = "act:run_temporal_governance_cycle"
+script = "scripts/maintenance/run_temporal_governance_cycle.py"
+env_key = "DI_EFFECT_RUN_TEMPORAL_GOVERNANCE_CYCLE_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_temporal_governance_cycle.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_temporal_governance_cycle.toml"]
+
+[[action]]
+action_id = "act:generate_temporal_capacity_report"
+script = "scripts/maintenance/generate_temporal_capacity_report.py"
+env_key = "DI_EFFECT_GENERATE_TEMPORAL_CAPACITY_REPORT_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/generate_temporal_capacity_report.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "generate_temporal_capacity_report.toml"]
+
+[[action]]
+action_id = "act:capture_runtime_process_inventory"
+script = "scripts/maintenance/capture_runtime_process_inventory.py"
+env_key = "DI_EFFECT_CAPTURE_RUNTIME_PROCESS_INVENTORY_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/capture_runtime_process_inventory.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "capture_runtime_process_inventory.toml"]
+
+[[action]]
+action_id = "act:cleanup_host_runtime_residue"
+script = "scripts/maintenance/cleanup_host_runtime_residue.py"
+env_key = "DI_EFFECT_CLEANUP_HOST_RUNTIME_RESIDUE_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/cleanup_host_runtime_residue.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "cleanup_host_runtime_residue.toml"]
+
+[[action]]
+action_id = "act:prune_autonomy_dangling_images"
+script = "scripts/maintenance/prune_autonomy_dangling_images.py"
+env_key = "DI_EFFECT_PRUNE_AUTONOMY_DANGLING_IMAGES_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/prune_autonomy_dangling_images.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "prune_autonomy_dangling_images.toml"]
+
+[[action]]
+action_id = "act:run_autonomy_foundation_rollout"
+script = "scripts/maintenance/run_autonomy_foundation_rollout.py"
+env_key = "DI_EFFECT_RUN_AUTONOMY_FOUNDATION_ROLLOUT_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_autonomy_foundation_rollout.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_autonomy_foundation_rollout.toml"]
+
+[[action]]
+action_id = "act:run_autonomy_full_rollout"
+script = "scripts/maintenance/run_autonomy_full_rollout.py"
+env_key = "DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/run_autonomy_full_rollout.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "run_autonomy_full_rollout.toml"]
+
+[[action]]
+action_id = "act:run_cutover_stage_rollout"
+script = "scripts/maintenance/run_cutover_stage_rollout.py"
+env_key = "DI_EFFECT_RUN_CUTOVER_STAGE_ROLLOUT_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/cutover_stage_rollout.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "cutover_stage_rollout.toml"]
+
+[[action]]
+action_id = "act:capture_rollout_checkpoint"
+script = "scripts/ops/capture_rollout_checkpoint.py"
+env_key = "DI_EFFECT_CAPTURE_ROLLOUT_CHECKPOINT_PROFILE_PATH"
+repo_profile = ".config/tooling/automation/capture_rollout_checkpoint.toml"
+pkgdata_rel = ["pkgdata", "profiles", "automation", "capture_rollout_checkpoint.toml"]

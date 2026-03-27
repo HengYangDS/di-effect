@@ -110,6 +110,23 @@ def test_validate_change_folder_reports_missing_all_required(tmp_path):
     assert len(issues) == 4
 
 
+def test_validate_change_folder_rejects_noncanonical_root_spec_file(tmp_path):
+    folder = tmp_path / 'openspec' / 'changes' / 'demo'
+    folder.mkdir(parents=True)
+    (folder / '.openspec.yaml').write_text('schema: spec-driven\ncreated: 2026-03-21\n')
+    (folder / 'proposal.md').write_text('# Proposal\n', encoding='utf-8')
+    (folder / 'tasks.md').write_text('# Tasks\n', encoding='utf-8')
+    (folder / 'specs' / 'spec.md').parent.mkdir(parents=True, exist_ok=True)
+    (folder / 'specs' / 'spec.md').write_text('# Delta\n', encoding='utf-8')
+
+    issues = module._validate_change_folder(folder)  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert issues[0].endswith(
+        'openspec/changes/demo: missing required spec delta under specs/<capability>/spec.md.'
+    )
+
+
 def test_layout_issue_accepts_capability_design_doc():
     issue = module._layout_issue('openspec/specs/change-lifecycle/design.md')  # noqa: SLF001
     assert issue is None

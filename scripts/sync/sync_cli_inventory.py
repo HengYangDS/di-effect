@@ -13,9 +13,9 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.cli.inventory as cli_inventory
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
-from di_effect_tooling.cli import inventory as cli_inventory
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -313,7 +313,7 @@ def _maybe_update_cache(
 
 
 def _render_updated_runbook(*, content: str, runbook: Path, config_dir: Optional[Path]) -> str:
-    """Render the runbook with only the CLI inventory block refreshed."""
+    """Render the runbook with a refreshed CLI inventory and canonical formatting."""
     lines = content.splitlines()
     updated_lines = _replace_block(
         lines,
@@ -324,7 +324,7 @@ def _render_updated_runbook(*, content: str, runbook: Path, config_dir: Optional
     updated = '\n'.join(updated_lines)
     if content.endswith('\n'):
         updated += '\n'
-    return updated
+    return format_markdown(runbook, updated, config_dir=config_dir)
 
 
 def _run(args) -> int:  # noqa: C901

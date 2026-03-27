@@ -33,11 +33,11 @@ def policy_rule(
     """Decorate a handler as a PolicyRule definition.
 
     Args:
-        name: Rule name to register.
-        scopes: Optional scope names the rule applies to.
+        name (str): Rule name to register.
+        scopes (Optional[Sequence[str]]): Optional scope names the rule applies to.
 
     Returns:
-        Decorator that wraps a handler into a PolicyRule.
+        Callable[[PolicyHandler], PolicyRule]: Decorator that wraps a handler into a PolicyRule.
     """
 
     def decorator(handler: PolicyHandler) -> PolicyRule:

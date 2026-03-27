@@ -30,7 +30,15 @@ __all__ = [
 
 @frozen
 class HybridCacheMetrics:
-    """Runtime metrics used for deciding hybrid cache activation."""
+    """Runtime metrics used for deciding hybrid cache activation.
+
+    Attributes:
+        qps (float): Queries per second.
+        hit_rate (float): Cache hit rate.
+        miss_latency_ms (float): Cache miss latency in milliseconds.
+        cross_process_reuse (bool): Whether cache entries are reused across processes.
+        l2_latency_ms (Optional[float]): Optional L2 cache latency in milliseconds.
+    """
 
     qps: float
     hit_rate: float
@@ -41,7 +49,14 @@ class HybridCacheMetrics:
 
 @frozen
 class HybridCachePolicy:
-    """Decision thresholds for enabling HybridCache."""
+    """Decision thresholds for enabling HybridCache.
+
+    Attributes:
+        min_qps (float): Minimum QPS required to enable hybrid cache.
+        min_hit_rate (float): Minimum hit rate required to enable hybrid cache.
+        min_miss_latency_ms (float): Minimum miss latency required to enable hybrid cache.
+        require_cross_process_reuse (bool): Whether cross-process reuse is required.
+    """
 
     min_qps: float = 200.0
     min_hit_rate: float = 0.60
@@ -52,10 +67,10 @@ class HybridCachePolicy:
         """Return whether metrics satisfy the policy.
 
         Args:
-            metrics: Runtime metrics to evaluate.
+            metrics (HybridCacheMetrics): Runtime metrics to evaluate.
 
         Returns:
-            True if hybrid cache should be enabled.
+            bool: True if hybrid cache should be enabled.
         """
         return (
             metrics.qps >= self.min_qps
@@ -69,5 +84,13 @@ def should_enable_hybrid_cache(
     metrics: HybridCacheMetrics,
     policy: Optional[HybridCachePolicy] = None,
 ) -> bool:
-    """Return True if metrics satisfy the hybrid cache activation policy."""
+    """Return True if metrics satisfy the hybrid cache activation policy.
+
+    Args:
+        metrics (HybridCacheMetrics): Runtime metrics to evaluate.
+        policy (Optional[HybridCachePolicy]): Optional policy override.
+
+    Returns:
+        bool: True if hybrid cache should be enabled.
+    """
     return (policy or HybridCachePolicy()).should_enable(metrics)

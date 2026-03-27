@@ -37,16 +37,16 @@ __all__ = [
 class ResourceLimitError(ContractError):
     """Base exception for resource limit violations.
 
+    Attributes:
+        limit_name (str): Name of the limit that was exceeded.
+        limit_value (Any): The enforced limit value.
+        actual_value (Any): The value that exceeded the limit.
+        context (PMap[str, Any]): Additional context for debugging.
+
     Enforced limits prevent:
     - Stack overflow (resolution depth)
     - Memory exhaustion (cache size, graph size)
     - Indefinite blocking (timeouts)
-
-    Attributes:
-        limit_name: Name of the limit that was exceeded.
-        limit_value: The enforced limit value.
-        actual_value: The value that exceeded the limit.
-        context: Additional context for debugging.
     """
 
     limit_name: str
@@ -66,11 +66,11 @@ class ResourceLimitError(ContractError):
         """Initialize the resource limit error.
 
         Args:
-            message: Human-readable error message.
-            limit_name: Name of the limit that was exceeded.
-            limit_value: Configured limit value.
-            actual_value: Value that exceeded the limit.
-            context: Optional structured context for debugging.
+            message (str): Human-readable error message.
+            limit_name (str): Name of the limit that was exceeded.
+            limit_value (Any): Configured limit value.
+            actual_value (Any): Value that exceeded the limit.
+            context (Optional[dict]): Optional structured context for debugging.
         """
         super().__init__(message)
         self.limit_name = limit_name
@@ -86,10 +86,12 @@ class ResolutionDepthExceededError(ResourceLimitError):
     1. A pathologically deep dependency graph (design smell)
     2. An infinite loop due to circular dependencies with lazy indirection
 
+
     Recovery strategies:
     - Flatten the dependency graph
     - Use lazy dependencies to break cycles
     - Increase max_resolution_depth if legitimately needed (rare)
+
 
     Example:
         >>> injector.resolve(DeepService)  # 101 levels deep
@@ -106,9 +108,9 @@ class ResolutionDepthExceededError(ResourceLimitError):
         """Initialize a resolution depth exceeded error.
 
         Args:
-            depth: Observed resolution depth.
-            limit: Configured depth limit.
-            resolution_path: Optional dependency path for debugging.
+            depth (int): Observed resolution depth.
+            limit (int): Configured depth limit.
+            resolution_path (Optional[list]): Optional dependency path for debugging.
         """
         resolution_path = resolution_path or []
         super().__init__(
@@ -131,11 +133,13 @@ class ResolutionTimeoutError(ResourceLimitError):
     - Deadlock in dependency initialization
     - Resource contention (locks, network)
 
+
     Recovery strategies:
     - Move blocking operations to lazy initialization
     - Use async factories for I/O-bound work
     - Implement circuit breaker for external dependencies
     - Increase timeout if P99 latency requires it
+
 
     Example:
         >>> injector.resolve(SlowService, timeout_ms=1000)
@@ -152,9 +156,9 @@ class ResolutionTimeoutError(ResourceLimitError):
         """Initialize a resolution timeout error.
 
         Args:
-            timeout_ms: Configured timeout in milliseconds.
-            elapsed_ms: Optional elapsed time in milliseconds.
-            dep_key: Optional dependency key being resolved.
+            timeout_ms (int): Configured timeout in milliseconds.
+            elapsed_ms (Optional[float]): Optional elapsed time in milliseconds.
+            dep_key (Optional[Any]): Optional dependency key being resolved.
         """
         super().__init__(
             f'Resolution timed out after {timeout_ms}ms',
@@ -176,11 +180,13 @@ class FactoryTimeoutError(ResourceLimitError):
     - Factory has expensive computation
     - Factory is waiting on locks or resources
 
+
     Recovery strategies:
     - Move I/O to lazy initialization or background tasks
     - Cache expensive computations externally
     - Use async factories for I/O-bound work
     - Profile and optimize factory logic
+
 
     Example:
         >>> @factory_timeout(max_ms=1000)
@@ -200,10 +206,10 @@ class FactoryTimeoutError(ResourceLimitError):
         """Initialize a factory timeout error.
 
         Args:
-            max_time_ms: Configured timeout in milliseconds.
-            elapsed_ms: Observed execution time in milliseconds.
-            factory_name: Optional factory name for debugging.
-            dep_key: Optional dependency key being built.
+            max_time_ms (int): Configured timeout in milliseconds.
+            elapsed_ms (float): Observed execution time in milliseconds.
+            factory_name (Optional[str]): Optional factory name for debugging.
+            dep_key (Optional[Any]): Optional dependency key being built.
         """
         super().__init__(
             f'Factory execution exceeded {max_time_ms}ms (took {elapsed_ms:.1f}ms)',
@@ -229,11 +235,13 @@ class CacheSizeExceededError(ResourceLimitError):
     - Too many singleton dependencies (design smell)
     - Missing cache eviction policy
 
+
     Recovery strategies:
     - Reduce number of singletons (use REQUEST scope)
     - Implement LRU eviction policy
     - Use external caching (Redis, Memcached)
     - Partition dependency graphs into smaller injectors
+
 
     Example:
         >>> injector.register(Service1, scope=Scope.SINGLETON)
@@ -249,8 +257,8 @@ class CacheSizeExceededError(ResourceLimitError):
         """Initialize a cache size exceeded error.
 
         Args:
-            cache_size: Observed cache size.
-            limit: Configured cache size limit.
+            cache_size (int): Observed cache size.
+            limit (int): Configured cache size limit.
         """
         super().__init__(
             f'Singleton cache size {cache_size} exceeds limit {limit}',
@@ -270,11 +278,13 @@ class GraphSizeExceededError(ResourceLimitError):
     - Missing graph partitioning
     - Potential memory exhaustion
 
+
     Recovery strategies:
     - Partition graph into multiple injectors (bounded contexts)
     - Use lazy dependencies to defer graph construction
     - Remove unnecessary dependencies
     - Increase max_graph_size if legitimately needed (rare)
+
 
     Example:
         >>> injector.register(Service1)
@@ -290,8 +300,8 @@ class GraphSizeExceededError(ResourceLimitError):
         """Initialize a graph size exceeded error.
 
         Args:
-            graph_size: Observed graph size.
-            limit: Configured graph size limit.
+            graph_size (int): Observed graph size.
+            limit (int): Configured graph size limit.
         """
         super().__init__(
             f'Dependency graph size {graph_size} exceeds limit {limit}',

@@ -179,14 +179,14 @@ def cast(
     """Cast value to target type with intelligent conversion.
 
     Args:
-        value: Value to convert
-        target: Target type (supports generics: List[int], Dict[str, int], etc.)
-        delim: Delimiter for collection strings (default: ',')
-        _depth: Internal recursion depth counter (do not use)
-        **opts: Type-specific options (e.g., tz for datetime)
+        value (Any): Value to convert.
+        target (Type[T]): Target type (supports generics such as ``List[int]``).
+        delim (str): Delimiter for collection strings.
+        _depth (int): Internal recursion depth counter.
+        **opts (Any): Type-specific options such as timezone hints.
 
     Returns:
-        Converted value
+        T: Converted value.
 
     Raises:
         TypeError: If the target type is unsupported.
@@ -244,14 +244,14 @@ def cast_result(
     """Cast and capture exceptions as Result.
 
     Args:
-        value: Value to convert.
-        target: Target type.
-        delimiter: Delimiter for collection strings.
-        _depth: Internal recursion depth counter (do not use).
-        **options: Type-specific options.
+        value (Any): Value to convert.
+        target (Type[T]): Target type.
+        delimiter (str): Delimiter for collection strings.
+        _depth (int): Internal recursion depth counter.
+        **options (Any): Type-specific options.
 
     Returns:
-        Result containing the cast value or failure.
+        Result[Exception, T]: Result containing the cast value or failure.
 
     Examples:
         >>> result = cast_result('123', int)
@@ -278,15 +278,15 @@ def try_cast(
     """Cast value and return default when conversion fails.
 
     Args:
-        value: Value to convert.
-        target: Target type.
-        delimiter: Delimiter for collection strings.
-        default: Default value to return when casting fails.
-        _depth: Internal recursion depth counter (do not use).
-        **options: Type-specific options.
+        value (Any): Value to convert.
+        target (Type[T]): Target type.
+        delimiter (str): Delimiter for collection strings.
+        default (Any): Default value to return when casting fails.
+        _depth (int): Internal recursion depth counter.
+        **options (Any): Type-specific options.
 
     Returns:
-        Cast value or the default.
+        Any: Cast value or the default.
 
     Examples:
         >>> value = try_cast('abc', int, default=0)
@@ -309,17 +309,39 @@ def try_cast(
 
 
 def _canonical_target(target: Type[Any]) -> Type[Any]:
-    """Canonicalize target."""
+    """Canonicalize a target type alias.
+
+    Args:
+        target (Type[Any]): Target type to normalize.
+
+    Returns:
+        Type[Any]: Canonicalized target type.
+    """
     return typing_cast(Type[Any], _TYPING_ALIAS_MAP.get(target, target))
 
 
 def _canonical_origin(origin: Any) -> Any:
-    """Canonicalize origin."""
+    """Canonicalize a generic origin.
+
+    Args:
+        origin (Any): Generic origin to normalize.
+
+    Returns:
+        Any: Canonicalized origin.
+    """
     return _TYPING_ALIAS_MAP.get(origin, origin)
 
 
 def _validate_cast_inputs(delim: str, depth: int) -> None:
-    """Validate cast inputs."""
+    """Validate cast inputs.
+
+    Args:
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Raises:
+        RecursionError: When cast recursion exceeds the supported depth.
+    """
     if depth > MAX_CAST_RECURSION_DEPTH:
         raise RecursionError(f'Cast recursion depth exceeded: {depth}')
     if depth == 0:
@@ -333,7 +355,18 @@ def _cast_nested(
     depth: int,
     opts: Optional[Dict[str, Any]] = None,
 ) -> Any:
-    """Cast nested."""
+    """Cast a nested value using the shared cast entrypoint.
+
+    Args:
+        value (Any): Value to convert.
+        target (type): Target type.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+        opts (Optional[Dict[str, Any]]): Optional cast options.
+
+    Returns:
+        Any: Converted nested value.
+    """
     options = opts or {}
     return cast(
         value,
@@ -345,7 +378,17 @@ def _cast_nested(
 
 
 def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[Any]:
-    """Cast list generic."""
+    """Cast a generic list value.
+
+    Args:
+        value (Any): Value to convert.
+        args (tuple): Generic element type arguments.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Returns:
+        List[Any]: Converted list value.
+    """
     context = CastContext(
         value=value,
         target=list,
@@ -360,7 +403,17 @@ def _cast_list_generic(value: Any, args: tuple, delim: str, depth: int) -> List[
 
 
 def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[Any, Any]:
-    """Cast dict generic."""
+    """Cast a generic dict value.
+
+    Args:
+        value (Any): Value to convert.
+        args (tuple): Generic key/value type arguments.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Returns:
+        Dict[Any, Any]: Converted dict value.
+    """
     context = CastContext(
         value=value,
         target=dict,
@@ -375,7 +428,17 @@ def _cast_dict_generic(value: Any, args: tuple, delim: str, depth: int) -> Dict[
 
 
 def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tuple[Any, ...]:
-    """Cast tuple generic."""
+    """Cast a generic tuple value.
+
+    Args:
+        value (Any): Value to convert.
+        args (tuple): Generic element type arguments.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Returns:
+        Tuple[Any, ...]: Converted tuple value.
+    """
     context = CastContext(
         value=value,
         target=tuple,
@@ -390,7 +453,17 @@ def _cast_tuple_generic(value: Any, args: tuple, delim: str, depth: int) -> Tupl
 
 
 def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
-    """Cast set generic."""
+    """Cast a generic set value.
+
+    Args:
+        value (Any): Value to convert.
+        args (tuple): Generic element type arguments.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Returns:
+        set: Converted set value.
+    """
     context = CastContext(
         value=value,
         target=set,
@@ -405,7 +478,17 @@ def _cast_set_generic(value: Any, args: tuple, delim: str, depth: int) -> set:
 
 
 def _cast_frozenset_generic(value: Any, args: tuple, delim: str, depth: int) -> frozenset:
-    """Cast frozenset generic."""
+    """Cast a generic frozenset value.
+
+    Args:
+        value (Any): Value to convert.
+        args (tuple): Generic element type arguments.
+        delim (str): Delimiter for collection strings.
+        depth (int): Current recursion depth.
+
+    Returns:
+        frozenset: Converted frozenset value.
+    """
     context = CastContext(
         value=value,
         target=frozenset,

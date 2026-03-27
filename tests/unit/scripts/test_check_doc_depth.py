@@ -1,17 +1,10 @@
 """Tests for scripts.checks.check_doc_depth."""
 
-from typing import List
 from pathlib import Path
+from typing import List
 
-import pytest
-
-from scripts.checks.check_doc_depth import (
-    DEFAULT_MAX_DEPTH,
-    EXEMPT_DIRS,
-    find_deep_directories,
-    main,
-)
-
+from scripts.checks.check_doc_depth import _find_deep_directories as find_deep_directories
+from scripts.checks.check_doc_depth import main
 
 # ============================================================================
 # find_deep_directories

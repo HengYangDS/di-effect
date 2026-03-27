@@ -12,7 +12,7 @@ Boundary: No resolution or execution.
 from typing import Optional
 from typing import Union
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
@@ -40,6 +40,13 @@ class ResourceLimits:
 
     Notes:
         Fields accept ``None`` to disable enforcement.
+
+    Attributes:
+        max_resolution_depth (Optional[int]): Maximum allowed dependency resolution depth.
+        max_graph_size (Optional[int]): Maximum allowed dependency graph size.
+        max_singletons (Optional[int]): Maximum allowed singleton cache size.
+        resolution_timeout_ms (Optional[int]): Maximum total resolution time in milliseconds.
+        factory_timeout_ms (Optional[int]): Maximum factory execution time in milliseconds.
     """
 
     max_resolution_depth: Optional[int] = MAX_RESOLUTION_DEPTH
@@ -49,7 +56,11 @@ class ResourceLimits:
     factory_timeout_ms: Optional[int] = MAX_FACTORY_EXECUTION_TIME_MS
 
     def to_dict(self) -> dict:
-        """Serialize limits to a dictionary."""
+        """Serialize limits to a dictionary.
+
+        Returns:
+            dict: Mapping of resource limit settings.
+        """
         return {
             'max_resolution_depth': self.max_resolution_depth,
             'max_graph_size': self.max_graph_size,
@@ -61,7 +72,23 @@ class ResourceLimits:
 
 @attrs.frozen
 class DIConfig:
-    """Injector configuration for compilation, caching, and limit policies."""
+    """Injector configuration for compilation, caching, and limit policies.
+
+    Attributes:
+        auto_compile (bool): Whether computations should auto-compile after repeated use.
+        compile_threshold (int): Invocation count that triggers compilation.
+        compile_cache_size (int): Maximum number of compiled plans cached per injector.
+        plan_cache_policy (str): Plan cache validation policy.
+        plan_cache_auto_prune (bool): Whether stale plan cache entries should be pruned automatically.
+        share_plan_cache (bool): Whether plan caches are shared across injector instances.
+        use_global_cache (bool): Whether the global singleton cache is enabled.
+        cache_maxsize (int): Maximum size of the runtime cache.
+        cache_ttl (int): Runtime cache TTL in seconds.
+        strict_markers (Union[bool, str]): Marker enforcement mode.
+        diagnostics_level (str): Diagnostics verbosity level.
+        map_backend_mode (Optional[str]): Optional persistent map backend override.
+        limits (ResourceLimits): Resource limit settings for resolution and caching.
+    """
 
     auto_compile: bool = True
     compile_threshold: int = 2
@@ -81,7 +108,7 @@ class DIConfig:
         """Serialize configuration to a dictionary.
 
         Returns:
-            Dictionary with configuration values.
+            dict: Dictionary with configuration values.
         """
         data = {
             'auto_compile': self.auto_compile,
@@ -107,16 +134,16 @@ class ResolutionMetrics:
     """Dependency resolution performance metrics.
 
     Attributes:
-        resolution_time_ms: Total resolution time in milliseconds.
-        cache_hits: Number of cache hits.
-        cache_misses: Number of cache misses.
-        dependencies_resolved: Number of dependencies resolved.
-        compilation_time_ms: Time spent compiling execution plans.
-        max_stack_depth: Maximum resolution stack depth reached.
-        graph_size: Current dependency graph size (number of nodes).
-        cache_pressure: Singleton cache utilization (0.0-1.0).
-        singleton_count: Current singleton cache size.
-        max_singletons: Configured singleton cache limit (None when disabled).
+        resolution_time_ms (float): Total resolution time in milliseconds.
+        cache_hits (int): Number of cache hits.
+        cache_misses (int): Number of cache misses.
+        dependencies_resolved (int): Number of dependencies resolved.
+        compilation_time_ms (float): Time spent compiling execution plans.
+        max_stack_depth (int): Maximum resolution stack depth reached.
+        graph_size (int): Current dependency graph size, in nodes.
+        cache_pressure (float): Singleton cache utilization in the range 0.0 to 1.0.
+        singleton_count (int): Current singleton cache size.
+        max_singletons (Optional[int]): Configured singleton cache limit, or None when disabled.
     """
 
     resolution_time_ms: float
@@ -134,7 +161,7 @@ class ResolutionMetrics:
         """Serialize metrics to a dictionary with hit rate.
 
         Returns:
-            Dictionary with metrics and cache hit rate.
+            dict: Dictionary with metrics and cache hit rate.
         """
         total = self.cache_hits + self.cache_misses
         hit_rate = (self.cache_hits / total) if total else 0.0

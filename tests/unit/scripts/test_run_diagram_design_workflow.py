@@ -112,6 +112,24 @@ def test_resolve_graphviz_bin_dir_accepts_env_override_command_name(monkeypatch,
     assert resolved == graphviz_dir.resolve()
 
 
+def test_resolve_graphviz_bin_dir_uses_programfiles_env_anchor(monkeypatch, tmp_path):
+    program_files = tmp_path / 'Program Files'
+    graphviz_dir = program_files / 'Graphviz' / 'bin'
+    graphviz_dir.mkdir(parents=True, exist_ok=True)
+    (graphviz_dir / 'dot.exe').write_text('dot\n', encoding='utf-8')
+    (graphviz_dir / 'unflatten.exe').write_text('unflatten\n', encoding='utf-8')
+    monkeypatch.delenv('DI_EFFECT_GRAPHVIZ_BIN', raising=False)
+    monkeypatch.setattr(run_diagram_design_workflow.os, 'name', 'nt', raising=False)
+    monkeypatch.setenv('PROGRAMFILES', str(program_files))
+    monkeypatch.delenv('ProgramW6432', raising=False)
+    monkeypatch.delenv('ProgramFiles(x86)', raising=False)
+    monkeypatch.setattr(run_diagram_design_workflow, 'find_executable', lambda _name: None)
+
+    resolved = run_diagram_design_workflow._resolve_graphviz_bin_dir()  # noqa: SLF001
+
+    assert resolved == graphviz_dir.resolve()
+
+
 def test_score_mermaid_text_counts_back_edges_and_hubs():
     text = '\n'.join(
         [

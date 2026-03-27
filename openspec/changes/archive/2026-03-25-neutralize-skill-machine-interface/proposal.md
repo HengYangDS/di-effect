@@ -1,5 +1,7 @@
 # Proposal: Neutralize Skill Machine Interface
 
+---
+
 ## Why
 
 The repository already moved shared workflow truth out of `.codex/` and into tracked

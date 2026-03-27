@@ -40,7 +40,14 @@ Validator = Callable[[Any], ValidationReport]
 def validated(
     validator: Validator,
 ) -> Callable[[Callable[..., Any]], Callable[..., Result[ValidationReport, Any]]]:
-    """Wrap a function and return Result based on validator output."""
+    """Wrap a function and return Result based on validator output.
+
+    Args:
+        validator (Validator): Validator applied to the wrapped function result.
+
+    Returns:
+        Callable[[Callable[..., Any]], Callable[..., Result[ValidationReport, Any]]]: Decorator that validates results.
+    """
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Result[ValidationReport, Any]]:
         async def async_handler(*args: Any, **kwargs: Any) -> Result[ValidationReport, Any]:

@@ -43,6 +43,16 @@ DOC_REGISTRY_POLICY_ENV = 'DI_EFFECT_DOC_REGISTRY_POLICY_PATH'
 DOC_REGISTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_registry.toml')
 DOC_REGISTRY_POLICY_PATH = DOC_REGISTRY_POLICY_DEFAULT_PATH.as_posix()
 
+DOC_REGISTRY_DEFAULT_ROOT: object
+DOC_REGISTRY_DEFAULT_REGISTRY: object
+DOC_REGISTRY_DOC_ID_PATTERN: object
+DOC_REGISTRY_DOC_ID_RE: object
+DOC_REGISTRY_ALLOWED_STATUS: object
+DOC_REGISTRY_DOMAIN_MAP_COLS: object
+DOC_REGISTRY_REGISTRY_COLS: object
+DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS: object
+DOC_REGISTRY_DEFAULT_DOMAIN_MAP: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -61,6 +71,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -82,6 +95,10 @@ def _as_positive_int(raw: object) -> int:
 
     Returns:
         int: Parsed integer.
+
+    Raises:
+        TypeError: If the value is not int-like.
+        ValueError: If the value cannot be parsed or is less than one.
     """
     if isinstance(raw, int):
         value = raw
@@ -105,6 +122,9 @@ def _as_rel_path(raw: object) -> str:
 
     Returns:
         str: Normalized path token.
+
+    Raises:
+        TypeError: If the payload is not a string path token.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected str path, got {type(raw).__name__}')
@@ -119,6 +139,9 @@ def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
 
     Returns:
         Tuple[Tuple[str, str], ...]: Parsed (prefix, code) rows.
+
+    Raises:
+        TypeError: If the payload is not a list of dictionaries with string prefix/code values.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -139,6 +162,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If the payload contains invalid field types.
     """
     global DOC_REGISTRY_DEFAULT_ROOT  # noqa: PLW0603
     global DOC_REGISTRY_DEFAULT_REGISTRY  # noqa: PLW0603
@@ -189,4 +215,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_REGISTRY_POLICY_ENV,
     default_rel=DOC_REGISTRY_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

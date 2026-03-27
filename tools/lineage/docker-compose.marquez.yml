@@ -2,7 +2,7 @@ name: di-effect-lineage
 
 services:
   marquez-db:
-    image: mirror.gcr.io/library/postgres:15
+    image: postgres:17.9
     container_name: di-effect-lineage-marquez-db
     environment:
       POSTGRES_USER: ${MARQUEZ_DB_USER}

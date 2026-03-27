@@ -1,5 +1,7 @@
 # Design: Normalize OpenSpec Routing History
 
+---
+
 ## Context
 
 The repository now has a derived route-signal surface, which is a necessary step toward a

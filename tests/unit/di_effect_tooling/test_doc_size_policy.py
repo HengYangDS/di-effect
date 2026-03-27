@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import doc_size_policy
+import di_effect_tooling.repo.doc_size_policy as doc_size_policy
 
 # ============================================================================
 # Tests

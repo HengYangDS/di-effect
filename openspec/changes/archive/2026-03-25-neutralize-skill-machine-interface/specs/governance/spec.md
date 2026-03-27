@@ -1,5 +1,7 @@
 # Delta for governance
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Tracked Skill Interface Truth Stays Vendor-Neutral

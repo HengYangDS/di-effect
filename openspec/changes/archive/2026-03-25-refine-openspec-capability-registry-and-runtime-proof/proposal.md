@@ -1,5 +1,7 @@
 # Proposal: Refine OpenSpec Capability Registry And Runtime Proof
 
+---
+
 ## Why
 
 The repository already fixed the largest OpenSpec layout mistakes: live capability truth now belongs under `openspec/specs/<capability>/spec.md`, and active-vs-archive state belongs under `openspec/changes/`. That was necessary, but it was not sufficient.

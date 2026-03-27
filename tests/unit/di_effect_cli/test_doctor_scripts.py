@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_cli.doctor import __main__ as doctor_main_module
-from di_effect_cli.doctor import app as doctor_app
-from di_effect_cli.doctor import scripts
+import di_effect_cli.doctor.__main__ as doctor_main_module
+import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_core.injector.core import Injector
 from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import typer

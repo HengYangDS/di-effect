@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import Tuple
 
+from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackLauncherProfile
 from di_effect_tooling.repo.tool_stack_registry_policy import ToolStackRegistryEntry
 from scripts.checks import check_tool_stack_drift
 
@@ -24,6 +25,8 @@ def _entry(
     default_enabled: bool = False,
     readme: str = '',
     compose: Tuple[str, ...] = (),
+    launcher: str = 'readme-only',
+    launcher_profiles: Tuple[ToolStackLauncherProfile, ...] = (),
 ) -> ToolStackRegistryEntry:
     return ToolStackRegistryEntry(
         name=name,
@@ -33,6 +36,8 @@ def _entry(
         default_enabled=default_enabled,
         readme=readme,
         compose=compose,
+        launcher=launcher,
+        launcher_profiles=launcher_profiles,
     )
 
 
@@ -85,6 +90,33 @@ def test_collect_path_issues_flags_hard_coded_compose_path(tmp_path: Path):
     issues = check_tool_stack_drift._collect_path_issues(justfile, tmp_path)  # noqa: SLF001
 
     assert issues == ['justfile:1 contains hard-coded autonomy compose path']
+
+
+def test_collect_path_issues_flags_hard_coded_datahub_compose_path(tmp_path: Path):
+    script_path = tmp_path / 'scripts' / 'demo.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text(
+        "COMPOSE = 'tools/datahub/docker-compose.datahub.yml'\n",
+        encoding='utf-8',
+    )
+
+    issues = check_tool_stack_drift._collect_path_issues(script_path, tmp_path)  # noqa: SLF001
+
+    assert issues == ['scripts/demo.py:1 contains hard-coded datahub compose path']
+
+
+def test_collect_path_issues_flags_hard_coded_autonomy_runtime_image(tmp_path: Path):
+    script_path = tmp_path / 'scripts' / 'demo.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    runtime_image = check_tool_stack_drift.autonomy_gate_image()
+    script_path.write_text(
+        "RUNTIME_IMAGE = '{0}'\n".format(runtime_image),
+        encoding='utf-8',
+    )
+
+    issues = check_tool_stack_drift._collect_path_issues(script_path, tmp_path)  # noqa: SLF001
+
+    assert issues == ['scripts/demo.py:1 contains hard-coded autonomy runtime image']
 
 
 def test_collect_path_issues_flags_project_name_but_ignores_user_agent_suffix(tmp_path: Path):
@@ -157,12 +189,19 @@ def test_collect_registry_issues_flags_undeclared_tool_directory(tmp_path: Path,
     alpha.mkdir(parents=True, exist_ok=True)
     beta.mkdir(parents=True, exist_ok=True)
     (alpha / 'README.md').write_text('# alpha\n', encoding='utf-8')
+    (alpha / 'docker-compose.alpha.yml').write_text('name: di-effect-alpha\n', encoding='utf-8')
     monkeypatch.setattr(
         check_tool_stack_drift,
         'TOOL_STACK_REGISTRY',
-        (_entry('alpha', readme='tools/alpha/README.md'),),
+        (
+            _entry(
+                'alpha',
+                readme='tools/alpha/README.md',
+                compose=('tools/alpha/docker-compose.alpha.yml',),
+                launcher='compose',
+            ),
+        ),
     )
-    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
 
     issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
 
@@ -178,9 +217,8 @@ def test_collect_registry_issues_flags_declared_stack_missing_directory(
     monkeypatch.setattr(
         check_tool_stack_drift,
         'TOOL_STACK_REGISTRY',
-        (_entry('alpha'),),
+        (_entry('alpha', readme='tools/alpha/README.md'),),
     )
-    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
 
     issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
 
@@ -195,6 +233,7 @@ def test_collect_registry_issues_flags_invalid_tier_and_proof_combination(
 ):
     alpha = tmp_path / 'tools' / 'alpha'
     alpha.mkdir(parents=True, exist_ok=True)
+    (alpha / 'docker-compose.alpha.yml').write_text('name: di-effect-alpha\n', encoding='utf-8')
     monkeypatch.setattr(
         check_tool_stack_drift,
         'TOOL_STACK_REGISTRY',
@@ -205,10 +244,11 @@ def test_collect_registry_issues_flags_invalid_tier_and_proof_combination(
                 proof_lane='default',
                 default_enabled=True,
                 readme='tools/alpha/README.md',
+                compose=('tools/alpha/docker-compose.alpha.yml',),
+                launcher='compose',
             ),
         ),
     )
-    monkeypatch.setattr(check_tool_stack_drift, 'REGISTRY_CANONICAL_COMPOSES', {})
 
     issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
 
@@ -220,3 +260,149 @@ def test_collect_registry_issues_flags_invalid_tier_and_proof_combination(
         '.config/tooling/repo/tool_stack_registry.toml: exploratory stack `alpha` '
         'must use proof_lane `manual`'
     ) in issues
+
+
+def test_collect_registry_issues_flags_noncanonical_readme_path(
+    tmp_path: Path,
+    monkeypatch,
+):
+    alpha = tmp_path / 'tools' / 'alpha'
+    alpha.mkdir(parents=True, exist_ok=True)
+    (alpha / 'guide.md').write_text('# alpha\n', encoding='utf-8')
+    (alpha / 'docker-compose.alpha.yml').write_text('name: di-effect-alpha\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (
+            _entry(
+                'alpha',
+                readme='tools/alpha/guide.md',
+                compose=('tools/alpha/docker-compose.alpha.yml',),
+                launcher='compose',
+            ),
+        ),
+    )
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '.config/tooling/repo/tool_stack_registry.toml: stack `alpha` readme must be '
+        'tools/alpha/README.md'
+    ]
+
+
+def test_collect_registry_issues_flags_stack_without_unified_launcher(tmp_path: Path, monkeypatch):
+    alpha = tmp_path / 'tools' / 'alpha'
+    alpha.mkdir(parents=True, exist_ok=True)
+    (alpha / 'README.md').write_text('# alpha\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (_entry('alpha', readme='tools/alpha/README.md'),),
+    )
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '.config/tooling/repo/tool_stack_registry.toml: stack `alpha` has no unified launcher '
+        'surface; declare compose or executable launcher metadata'
+    ]
+
+
+def test_collect_registry_issues_flags_registry_compose_drift_against_tools_dir(
+    tmp_path: Path,
+    monkeypatch,
+):
+    alpha = tmp_path / 'tools' / 'alpha'
+    alpha.mkdir(parents=True, exist_ok=True)
+    (alpha / 'README.md').write_text('# alpha\n', encoding='utf-8')
+    (alpha / 'docker-compose.alpha.yml').write_text('name: di-effect-alpha\n', encoding='utf-8')
+    (alpha / 'docker-compose.beta.yml').write_text('name: di-effect-beta\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (
+            _entry(
+                'alpha',
+                readme='tools/alpha/README.md',
+                compose=('tools/alpha/docker-compose.alpha.yml',),
+                launcher='compose',
+            ),
+        ),
+    )
+
+    issues = check_tool_stack_drift._collect_registry_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        '.config/tooling/repo/tool_stack_registry.toml: stack `alpha` compose '
+        "('tools/alpha/docker-compose.alpha.yml',) != discovered "
+        "('tools/alpha/docker-compose.alpha.yml', 'tools/alpha/docker-compose.beta.yml')"
+    ]
+
+
+def test_collect_default_constant_issues_flags_project_name_drift(tmp_path: Path, monkeypatch):
+    alpha = tmp_path / 'tools' / 'alpha' / 'docker-compose.alpha.yml'
+    alpha.parent.mkdir(parents=True, exist_ok=True)
+    alpha.write_text('name: di-effect-alpha\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        '_default_compose_specs',
+        lambda: (
+            check_tool_stack_drift.DefaultComposeSpec(
+                compose_attr='ALPHA_COMPOSE_REL',
+                project_attr='ALPHA_COMPOSE_PROJECT_NAME',
+                compose_rel='tools/alpha/docker-compose.alpha.yml',
+                project_name='di-effect-alpha-wrong',
+            ),
+        ),
+    )
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        'TOOL_STACK_REGISTRY',
+        (
+            _entry(
+                'alpha',
+                readme='tools/alpha/README.md',
+                compose=('tools/alpha/docker-compose.alpha.yml',),
+                launcher='compose',
+            ),
+        ),
+    )
+
+    issues = check_tool_stack_drift._collect_default_constant_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py: '
+        "ALPHA_COMPOSE_PROJECT_NAME='di-effect-alpha-wrong' != compose declared "
+        "'di-effect-alpha' for tools/alpha/docker-compose.alpha.yml"
+    ]
+
+
+def test_collect_default_constant_issues_flags_undeclared_compose_path(
+    tmp_path: Path,
+    monkeypatch,
+):
+    alpha = tmp_path / 'tools' / 'alpha' / 'docker-compose.alpha.yml'
+    alpha.parent.mkdir(parents=True, exist_ok=True)
+    alpha.write_text('name: di-effect-alpha\n', encoding='utf-8')
+    monkeypatch.setattr(
+        check_tool_stack_drift,
+        '_default_compose_specs',
+        lambda: (
+            check_tool_stack_drift.DefaultComposeSpec(
+                compose_attr='ALPHA_COMPOSE_REL',
+                project_attr='ALPHA_COMPOSE_PROJECT_NAME',
+                compose_rel='tools/alpha/docker-compose.alpha.yml',
+                project_name='di-effect-alpha',
+            ),
+        ),
+    )
+    monkeypatch.setattr(check_tool_stack_drift, 'TOOL_STACK_REGISTRY', ())
+
+    issues = check_tool_stack_drift._collect_default_constant_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py: '
+        "ALPHA_COMPOSE_REL='tools/alpha/docker-compose.alpha.yml' is not declared in "
+        '.config/tooling/repo/tool_stack_registry.toml'
+    ]

@@ -11,9 +11,10 @@ Boundary: No injector resolution logic.
 
 from contextlib import contextmanager
 from typing import Any
+from typing import Iterator
 from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import MapBackendFactory
 from di_effect_compat.map_backend import map_backend
@@ -96,10 +97,10 @@ class ScopeManager:
         """Initialize the scope manager.
 
         Args:
-            version_id: Version identifier for scope cache validity.
-            lock: Optional lock for thread-safe operations.
-            max_singletons: Maximum cached singleton instances.
-            map_backend_factory: Factory for map backend storage.
+            version_id (int): Version identifier for scope cache validity.
+            lock (Optional[Any]): Optional lock for thread-safe operations.
+            max_singletons (Optional[int]): Maximum cached singleton instances.
+            map_backend_factory (Optional[MapBackendFactory]): Factory for map backend storage.
         """
         self._version_id = version_id
         self._map_backend_factory = map_backend_factory or map_backend
@@ -113,7 +114,7 @@ class ScopeManager:
         """Assert that the scope version matches.
 
         Args:
-            version_id: Expected version identifier.
+            version_id (int): Expected version identifier.
 
         Raises:
             ContractError: If the version does not match.
@@ -125,7 +126,7 @@ class ScopeManager:
         """Update the scope version and reset singletons.
 
         Args:
-            version_id: New version identifier.
+            version_id (int): New version identifier.
 
         Raises:
             ContractError: If a scope is currently active.
@@ -142,12 +143,20 @@ class ScopeManager:
     # Scope Context
     @staticmethod
     def current() -> Optional[ScopeContext]:
-        """Return the current request scope context, if any."""
+        """Return the current request scope context, if any.
+
+        Returns:
+            Optional[ScopeContext]: Current request scope context or ``None``.
+        """
         return _current_request_scope.get()
 
     @staticmethod
     def current_session() -> Optional[ScopeContext]:
-        """Return the current session scope context, if any."""
+        """Return the current session scope context, if any.
+
+        Returns:
+            Optional[ScopeContext]: Current session scope context or ``None``.
+        """
         state = _current_session_scope.get()
         if state is None:
             return None
@@ -155,14 +164,14 @@ class ScopeManager:
 
     @staticmethod
     @contextmanager
-    def enter_scope(**bindings: Any):
+    def enter_scope(**bindings: Any) -> Iterator[ScopeContext]:
         """Enter a request scope context.
 
         Args:
-            **bindings: Dependency bindings to seed the scope.
+            **bindings (Any): Dependency bindings to seed the scope.
 
         Yields:
-            ScopeContext for the active scope.
+            ScopeContext: Scope context for the active request scope.
         """
         with _enter_scope_context(_current_request_scope, **bindings) as scope_context:
             yield scope_context
@@ -172,24 +181,24 @@ class ScopeManager:
         """Create a new session token.
 
         Args:
-            **bindings: Dependency bindings to seed the session.
+            **bindings (Any): Dependency bindings to seed the session.
 
         Returns:
-            SessionToken for explicit propagation.
+            SessionToken: Session token for explicit propagation.
         """
         parent_state = _current_session_scope.get()
         return SessionToken(_build_session_state(parent_state, bindings))
 
     @staticmethod
     @contextmanager
-    def bind_session(token: SessionToken):
+    def bind_session(token: SessionToken) -> Iterator[ScopeContext]:
         """Bind a session token to the current context.
 
         Args:
-            token: SessionToken to bind.
+            token (SessionToken): SessionToken to bind.
 
         Yields:
-            ScopeContext for the active session.
+            ScopeContext: Scope context for the active session.
         """
         token_state = token._state
         token_var = _current_session_scope.set(token_state)
@@ -200,19 +209,23 @@ class ScopeManager:
 
     @staticmethod
     def close_session(token: SessionToken) -> None:
-        """Dispose a session token and its instances."""
+        """Dispose a session token and its instances.
+
+        Args:
+            token (SessionToken): Session token to dispose.
+        """
         ScopeManager.clear_session(token)
 
     @staticmethod
     @contextmanager
-    def enter_session(**bindings: Any):
+    def enter_session(**bindings: Any) -> Iterator[ScopeContext]:
         """Enter a session scope context.
 
         Args:
-            **bindings: Dependency bindings to seed the scope.
+            **bindings (Any): Dependency bindings to seed the scope.
 
         Yields:
-            ScopeContext for the active scope.
+            ScopeContext: Scope context for the active session.
         """
         token = ScopeManager.new_session(**bindings)
         with ScopeManager.bind_session(token) as scope_context:
@@ -226,7 +239,8 @@ class ScopeManager:
         """Clear the session scope and dispose instances.
 
         Args:
-            token: Optional SessionToken to clear. Defaults to current session.
+            token (Optional[SessionToken]): Optional SessionToken to clear. Defaults to the
+                current session.
 
         Notes:
             Resets the session scope to an empty context.
@@ -244,10 +258,10 @@ class ScopeManager:
         """Return a request-scoped instance if present.
 
         Args:
-            dep_key: Dependency key to look up.
+            dep_key (DepKey): Dependency key to look up.
 
         Returns:
-            Instance or None when missing.
+            Optional[Any]: Instance or ``None`` when missing.
         """
         result = _get_scoped_instance(_current_request_scope, dep_key)
         return None if result is SCOPE_MISSING else result
@@ -257,8 +271,8 @@ class ScopeManager:
         """Set a request-scoped instance.
 
         Args:
-            dep_key: Dependency key to bind.
-            instance: Instance to store.
+            dep_key (DepKey): Dependency key to bind.
+            instance (Any): Instance to store.
         """
         _set_scoped_instance(
             _current_request_scope,
@@ -272,10 +286,10 @@ class ScopeManager:
         """Return a session-scoped instance if present.
 
         Args:
-            dep_key: Dependency key to look up.
+            dep_key (DepKey): Dependency key to look up.
 
         Returns:
-            Instance or None when missing.
+            Optional[Any]: Instance or ``None`` when missing.
         """
         result = _get_scoped_instance(_current_session_scope, dep_key)
         return None if result is SCOPE_MISSING else result
@@ -285,8 +299,8 @@ class ScopeManager:
         """Set a session-scoped instance.
 
         Args:
-            dep_key: Dependency key to bind.
-            instance: Instance to store.
+            dep_key (DepKey): Dependency key to bind.
+            instance (Any): Instance to store.
         """
         _set_scoped_instance(
             _current_session_scope,
@@ -295,16 +309,21 @@ class ScopeManager:
             'No active session scope. Use ScopeManager.enter_session().',
         )
 
-    def get_instance(self, dep_key: DepKey, reg: Registration, create_instance) -> Any:
+    def get_instance(
+        self,
+        dep_key: DepKey,
+        reg: Registration,
+        create_instance: Any,
+    ) -> Any:
         """Resolve an instance based on the registration scope.
 
         Args:
-            dep_key: Dependency key to resolve.
-            reg: Registration describing the scope.
-            create_instance: Callable to create a new instance.
+            dep_key (DepKey): Dependency key to resolve.
+            reg (Registration): Registration describing the scope.
+            create_instance (Any): Callable to create a new instance.
 
         Returns:
-            Resolved instance.
+            Any: Resolved instance.
 
         Raises:
             InvalidScopeError: If the scope is unknown.
@@ -339,16 +358,21 @@ class ScopeManager:
 
         raise InvalidScopeError(f'Unknown scope: {reg.scope}')
 
-    async def get_instance_async(self, dep_key: DepKey, reg: Registration, create_instance) -> Any:
+    async def get_instance_async(
+        self,
+        dep_key: DepKey,
+        reg: Registration,
+        create_instance: Any,
+    ) -> Any:
         """Resolve an instance asynchronously based on scope.
 
         Args:
-            dep_key: Dependency key to resolve.
-            reg: Registration describing the scope.
-            create_instance: Awaitable factory for new instance.
+            dep_key (DepKey): Dependency key to resolve.
+            reg (Registration): Registration describing the scope.
+            create_instance (Any): Awaitable factory for a new instance.
 
         Returns:
-            Resolved instance.
+            Any: Resolved instance.
 
         Raises:
             InvalidScopeError: If the scope is unknown.
@@ -385,8 +409,12 @@ class ScopeManager:
 
         raise InvalidScopeError(f'Unknown scope: {reg.scope}')
 
-    def iter_singletons(self):
-        """Return an iterator over singleton instances."""
+    def iter_singletons(self) -> Any:
+        """Return an iterator over singleton instances.
+
+        Returns:
+            Any: Iterator over cached singleton entries.
+        """
         return self._singletons.items()
 
     # Internal Helpers
@@ -463,7 +491,7 @@ def current_scope_name() -> str:
     """Return the current active scope name.
 
     Returns:
-        Scope name string ("request", "session", or "global").
+        str: Scope name string ("request", "session", or "global").
 
     Notes:
         Uses thread/context-local state to detect active scopes.

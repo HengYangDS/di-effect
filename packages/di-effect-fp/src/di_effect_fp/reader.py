@@ -13,7 +13,7 @@ from typing import Callable
 from typing import Generic
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
@@ -50,10 +50,10 @@ class Reader(Generic[R, E, T]):
         """Wrap a context-dependent callable into a Reader.
 
         Args:
-            fn: Callable that consumes a context value.
+            fn (Callable[[R], T]): Callable that consumes a context value.
 
         Returns:
-            Reader that yields Success results.
+            Reader[R, Exception, T]: Reader that yields `Success` results.
         """
 
         def run(ctx: R) -> Result[Exception, T]:
@@ -65,10 +65,10 @@ class Reader(Generic[R, E, T]):
         """Run the reader with a context value.
 
         Args:
-            ctx: Context to supply to the reader.
+            ctx (R): Context to supply to the reader.
 
         Returns:
-            Result of the computation.
+            Result[E, T]: Result of the computation.
         """
         return self._effect.run(ctx)
 
@@ -76,10 +76,10 @@ class Reader(Generic[R, E, T]):
         """Map over the successful result.
 
         Args:
-            f: Mapping function for the success value.
+            f (Callable[[T], U]): Mapping function for the success value.
 
         Returns:
-            New Reader with mapped result.
+            Reader[R, E, U]: New Reader with the mapped result.
         """
         return Reader(self._effect.map(f))
 
@@ -87,10 +87,10 @@ class Reader(Generic[R, E, T]):
         """Chain another Reader-producing function.
 
         Args:
-            f: Function that returns another Reader.
+            f (Callable[[T], Reader[R, E, U]]): Function that returns another Reader.
 
         Returns:
-            New Reader that sequences the two computations.
+            Reader[R, E, U]: New Reader that sequences the two computations.
         """
 
         def _lift(value: T) -> Effect[R, E, U]:
@@ -99,5 +99,9 @@ class Reader(Generic[R, E, T]):
         return Reader(self._effect.flat_map(_lift))
 
     def to_effect(self) -> Effect[R, E, T]:
-        """Return the underlying Effect."""
+        """Return the underlying Effect.
+
+        Returns:
+            Effect[R, E, T]: Underlying core Effect.
+        """
         return self._effect

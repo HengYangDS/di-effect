@@ -185,10 +185,12 @@ def main() -> int:
     token_header = get_env('DOLPHINSCHEDULER_TOKEN_HEADER', default='sessionId')
     retries = int(get_env('DOLPHINSCHEDULER_BOOTSTRAP_RETRIES', default='30'))
     sleep_s = float(get_env('DOLPHINSCHEDULER_BOOTSTRAP_SLEEP', default='2'))
-    strict_mode = (
-        get_env('DOLPHINSCHEDULER_BOOTSTRAP_STRICT', default='0').strip().lower()
-        in {'1', 'true', 'yes', 'on'}
-    )
+    strict_mode = get_env('DOLPHINSCHEDULER_BOOTSTRAP_STRICT', default='0').strip().lower() in {
+        '1',
+        'true',
+        'yes',
+        'on',
+    }
 
     last_error: Optional[Exception] = None
     for attempt in range(1, retries + 1):

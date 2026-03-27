@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_core.collections import pmap as pmap_mod
+import di_effect_core.collections.pmap as pmap_mod
 
 # ============================================================================
 # Helpers

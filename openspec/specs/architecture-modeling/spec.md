@@ -12,11 +12,18 @@ Architecture model ownership and modeling-tool truth surfaces.
 
 ### Requirement: Architecture Modeling
 
-The system SHALL use LikeC4 as the single architecture modeling tool
-with Mermaid export for documentation.
+The system SHALL treat the repo-wide ontology control plane as the canonical architecture source and SHALL use LikeC4 with Mermaid export as a derived rendering surface rather than as the sole architecture truth.
 
-#### Scenario: Model validation
+#### Scenario: Derived architecture render is generated from canonical ontology
 
-- GIVEN a `.c4` model file under `tools/likec4/models/`
-- WHEN the LikeC4 CLI validates the model
-- THEN no errors are reported
+- GIVEN canonical repo-ontology inputs under `.config/tooling/repo/meta/` and capability-local truth surfaces
+- WHEN maintainers render architecture views
+- THEN the renderer MUST consume those canonical inputs or a compiled view derived from them
+- AND the produced LikeC4 or Mermaid artifacts MUST remain derived outputs
+
+#### Scenario: Rendered model drift does not override ontology truth
+
+- GIVEN a LikeC4 model or exported Mermaid file drifts from the canonical repo ontology
+- WHEN validation compares the sources
+- THEN the ontology control plane MUST remain authoritative
+- AND maintainers MUST regenerate or correct the rendered model instead of promoting the drifted file to truth

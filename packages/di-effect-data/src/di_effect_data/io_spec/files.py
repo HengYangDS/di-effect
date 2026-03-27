@@ -38,12 +38,12 @@ def file_source(
     """Build a file source spec.
 
     Args:
-        path: File path.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        path (str): File path.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Source spec mapping.
+        Dict[str, object]: Source spec mapping.
     """
     return _file_spec('source', path=path, fmt=fmt, params=params)
 
@@ -57,11 +57,11 @@ def file_sink(
     """Build a file sink spec.
 
     Args:
-        path: File path.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        path (str): File path.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Sink spec mapping.
+        Dict[str, object]: Sink spec mapping.
     """
     return _file_spec('sink', path=path, fmt=fmt, params=params)

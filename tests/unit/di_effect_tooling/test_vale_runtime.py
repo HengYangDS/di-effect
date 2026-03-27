@@ -66,6 +66,36 @@ def test_resolve_vale_bin_falls_back_to_winget_link(tmp_path: Path, monkeypatch)
     assert module.has_vale() is True
 
 
+def test_resolve_vale_bin_falls_back_to_scoop_env_root(tmp_path: Path, monkeypatch):
+    scoop_shim = tmp_path / 'scoop-root' / 'shims' / 'vale.exe'
+    scoop_shim.parent.mkdir(parents=True, exist_ok=True)
+    scoop_shim.write_text('vale\n', encoding='utf-8')
+    monkeypatch.delenv(module.VALE_BIN_ENV, raising=False)
+    monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+    monkeypatch.delenv('LOCALAPPDATA', raising=False)
+    monkeypatch.delenv('APPDATA', raising=False)
+    monkeypatch.setenv('SCOOP', str(tmp_path / 'scoop-root'))
+
+    resolved = module.resolve_vale_bin()
+
+    assert resolved == scoop_shim.resolve()
+
+
+def test_resolve_vale_bin_falls_back_to_chocolatey_install(tmp_path: Path, monkeypatch):
+    chocolatey_bin = tmp_path / 'choco-root' / 'bin' / 'vale.exe'
+    chocolatey_bin.parent.mkdir(parents=True, exist_ok=True)
+    chocolatey_bin.write_text('vale\n', encoding='utf-8')
+    monkeypatch.delenv(module.VALE_BIN_ENV, raising=False)
+    monkeypatch.setattr(module, 'find_executable', lambda _name: None)
+    monkeypatch.delenv('LOCALAPPDATA', raising=False)
+    monkeypatch.delenv('APPDATA', raising=False)
+    monkeypatch.setenv('ChocolateyInstall', str(tmp_path / 'choco-root'))
+
+    resolved = module.resolve_vale_bin()
+
+    assert resolved == chocolatey_bin.resolve()
+
+
 def test_resolve_vale_bin_falls_back_to_common_candidates(tmp_path: Path, monkeypatch):
     candidate = tmp_path / 'usr' / 'local' / 'bin' / 'vale'
     home = tmp_path / 'home'

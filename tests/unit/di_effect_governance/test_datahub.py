@@ -10,8 +10,8 @@ import types
 
 import pytest
 
+import di_effect_governance.datahub as datahub_module
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_governance import datahub as datahub_module
 from di_effect_governance.assets import DataAssetRef
 from di_effect_governance.catalog import CatalogEntry
 from di_effect_governance.datahub import build_datahub_catalog_payload

@@ -14,10 +14,10 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -137,11 +137,15 @@ def _resolve_executable() -> Sequence[str]:
     alias = find_executable('glci')
     if alias:
         return [alias]
-    npx = find_executable('npx')
-    if npx:
-        return [npx, '--yes', 'gitlab-ci-local']
-    emit_line('gitlab-ci-local is not available. Install with `npm i -g gitlab-ci-local`.')
-    raise SystemExit(127)
+    try:
+        return list(
+            resolve_npx_command(
+                'gitlab-ci-local',
+                install_hint='Install with `npm i -g gitlab-ci-local`.',
+            )
+        )
+    except SystemExit:
+        raise SystemExit(127) from None
 
 
 # ============================================================================

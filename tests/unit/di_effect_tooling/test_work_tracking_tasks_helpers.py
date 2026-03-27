@@ -8,8 +8,8 @@ from types import SimpleNamespace
 
 import pytest
 
+import di_effect_tooling.work_tracking.tasks as mod
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.work_tracking import tasks as mod
 
 # ============================================================================
 # _payload_task_id

@@ -1,5 +1,7 @@
 # Delta for Taxonomy Governance
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths

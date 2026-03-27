@@ -2,7 +2,7 @@ name: di-effect-superset
 
 services:
   superset:
-    image: dockerproxy.com/apache/superset:latest
+    image: apache/superset:6.0.0
     container_name: di-effect-superset-superset
     environment:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}

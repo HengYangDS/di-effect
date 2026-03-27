@@ -9,11 +9,13 @@ Boundary: Local file reads only; no network or external execution.
 # Imports
 # ============================================================================
 
+import importlib
 import json
 import os
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Iterable
@@ -23,6 +25,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 from typing import Union
+from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.io.text import read_text as read_text_file
@@ -91,7 +94,8 @@ def fastmcp(app_name: str, json_response: bool = True) -> object:
         object: FastMCP instance or stub.
     """
     try:
-        from mcp.server import fastmcp as fastmcp_module
+        server_module = cast(Any, importlib.import_module('mcp.server'))
+        fastmcp_module = getattr(server_module, 'fastmcp', None)
     except ImportError:  # pragma: no cover - optional dependency
         fastmcp_module = None
 
@@ -110,6 +114,16 @@ def fastmcp(app_name: str, json_response: bool = True) -> object:
                 self._error = 'Missing dependency: install "mcp" to run MCP servers.'
 
             def tool(self, *_args: object, **_kwargs: object) -> Callable[[object], object]:
+                """Return a pass-through decorator for tool registration.
+
+                Args:
+                    *_args (object): Ignored decorator args.
+                    **_kwargs (object): Ignored decorator kwargs.
+
+                Returns:
+                    Callable[[object], object]: Decorator that returns the input function unchanged.
+                """
+
                 def decorator(func):
                     return func
 
@@ -139,11 +153,7 @@ def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
         root=root_path,
         docs_root=root_path / 'docs',
         rules_root=root_path / 'rules',
-        runbook_registry=root_path
-        / 'docs'
-        / 'guides'
-        / 'reference'
-        / 'runbook-registry.md',
+        runbook_registry=root_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md',
     )
 
 

@@ -33,7 +33,7 @@ def _load_singledispatchmethod() -> Callable[..., Any]:
             compat_module = import_module('singledispatchmethod')
         except ImportError as exc:
             raise ImportError('singledispatchmethod is required on Python < 3.8') from exc
-        return cast(Callable[..., Any], compat_module.singledispatchmethod)
+        return cast(Callable[..., Any], cast(Any, compat_module).singledispatchmethod)
 
 
 singledispatchmethod = _load_singledispatchmethod()

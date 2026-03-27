@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_cli.doctor import scaffold
+import di_effect_cli.doctor.scaffold as scaffold
 
 # ============================================================================
 # Tests

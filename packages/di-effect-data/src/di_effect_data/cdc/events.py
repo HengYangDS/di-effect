@@ -70,10 +70,10 @@ def parse_ts(value: str) -> datetime:
     """Parse an ISO-like timestamp into UTC datetime.
 
     Args:
-        value: Timestamp string in ``%Y-%m-%dT%H:%M:%S`` format.
+        value (str): Timestamp string in ``%Y-%m-%dT%H:%M:%S`` format.
 
     Returns:
-        Parsed UTC datetime.
+        datetime: Parsed UTC datetime.
     """
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
@@ -82,10 +82,10 @@ def payload_text(payload: object) -> str:
     """Return a deterministic text representation for payload hashing.
 
     Args:
-        payload: Payload value to normalize.
+        payload (object): Payload value to normalize.
 
     Returns:
-        Normalized payload string.
+        str: Normalized payload string.
     """
     if payload is None:
         return ''
@@ -98,10 +98,10 @@ def payload_hash(payload: object) -> str:
     """Compute a sha256 hash for a payload.
 
     Args:
-        payload: Payload value to hash.
+        payload (object): Payload value to hash.
 
     Returns:
-        Hash string prefixed with ``sha256:``.
+        str: ``.
     """
     payload_str = payload_text(payload)
     digest = hashlib.sha256(payload_str.encode('utf-8')).hexdigest()
@@ -112,10 +112,10 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     """Normalize a CDC event payload.
 
     Args:
-        event: Raw CDC event mapping.
+        event (Mapping[str, object]): Raw CDC event mapping.
 
     Returns:
-        Normalized CDC event mapping.
+        Event: Normalized CDC event mapping.
 
     Raises:
         ValueError: When required fields are missing.
@@ -152,10 +152,10 @@ def normalize_cdc_events(events: Iterable[Mapping[str, object]]) -> List[Event]:
     """Normalize a sequence of CDC events.
 
     Args:
-        events: Iterable of raw CDC events.
+        events (Iterable[Mapping[str, object]]): Iterable of raw CDC events.
 
     Returns:
-        List of normalized events.
+        List[Event]: List of normalized events.
     """
     return [normalize_cdc_event(event) for event in events]
 
@@ -164,10 +164,10 @@ def event_sort_key(event: Mapping[str, object]) -> Tuple[str, datetime, int]:
     """Build a sort key for CDC event ordering.
 
     Args:
-        event: CDC event mapping.
+        event (Mapping[str, object]): CDC event mapping.
 
     Returns:
-        Tuple of (pk, source_ts, source_seq) values.
+        Tuple[str, datetime, int]: Tuple of (pk, source_ts, source_seq) values.
     """
     source_ts = _require_source_ts(event)
     return (
@@ -181,10 +181,10 @@ def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
     """Build a checkpoint ordering key for CDC events.
 
     Args:
-        event: CDC event mapping.
+        event (Mapping[str, object]): CDC event mapping.
 
     Returns:
-        Tuple of (source_ts, source_seq) values.
+        Tuple[datetime, int]: Tuple of (source_ts, source_seq) values.
     """
     source_ts = _require_source_ts(event)
     return (
@@ -199,7 +199,17 @@ def checkpoint_sort_key(event: Mapping[str, object]) -> Tuple[datetime, int]:
 
 
 def _normalize_op(value: object) -> str:
-    """Normalize op."""
+    """Normalize op.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if value is None:
         raise ValueError('cdc op is required')
     op_raw = str(value).strip().lower()

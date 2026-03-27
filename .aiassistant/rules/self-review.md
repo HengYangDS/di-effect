@@ -6,6 +6,8 @@ apply: always
 
 Use this rule file for AI Assistant Self-Review only.
 
+---
+
 ## Review priorities
 
 - Report findings first, ordered by severity.
@@ -13,12 +15,16 @@ Use this rule file for AI Assistant Self-Review only.
 - Prefer concrete file references and explain why the issue matters.
 - Call out cases where changes drift from SSOT, ADRs, runbooks, or package boundaries.
 
+---
+
 ## Repo-specific checks
 
 - Verify changes still respect `AGENTS.md` and the authority order there.
 - Check whether public API or architecture changes should update SSOT or ADR docs first.
 - Prefer repo-standard commands and gates over ad-hoc checks.
 - Flag local-only or generated artifacts that should not become the basis for shared behavior.
+
+---
 
 ## Output shape
 

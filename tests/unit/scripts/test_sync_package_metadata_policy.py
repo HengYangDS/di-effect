@@ -61,7 +61,9 @@ def test_sync_doc_skips_mdformat_when_content_already_current(tmp_path: Path, mo
     monkeypatch.setattr(
         sync_package_metadata_policy,
         'format_markdown',
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('format_markdown should not run')),
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('format_markdown should not run')
+        ),
     )
     monkeypatch.setattr(
         sync_package_metadata_policy,

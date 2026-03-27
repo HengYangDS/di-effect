@@ -1,5 +1,7 @@
 # Delta for Agent Surface Contracts
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Backend-Neutral Root Activation

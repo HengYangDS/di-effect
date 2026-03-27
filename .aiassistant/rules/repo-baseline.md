@@ -7,6 +7,8 @@ apply: always
 Canonical repo instructions live in `AGENTS.md`. Use this rule as a thin adapter for AI Assistant,
 not as an additional source of truth.
 
+---
+
 ## Required baseline
 
 - Read and follow `AGENTS.md` first.
@@ -16,6 +18,8 @@ not as an additional source of truth.
 - Prefer tracked runbooks and repo scripts over ad-hoc commands.
 - Ignore generated or local-only state unless the task explicitly targets it: `.idea/`, `var/`,
   `.gitlab-ci-local/`, caches, build outputs.
+
+---
 
 ## Working focus
 

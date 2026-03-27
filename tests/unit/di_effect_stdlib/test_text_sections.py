@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_stdlib.text import sections
+import di_effect_stdlib.text.sections as sections
 
 # ============================================================================
 # Tests

@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import tool_stack_registry_policy
+import di_effect_tooling.repo.tool_stack_registry_policy as tool_stack_registry_policy
 
 # ============================================================================
 # Tests
@@ -36,18 +36,68 @@ def test_defaults_are_loaded():
         'likec4',
     )
     assert by_name['agentic'].tier == 'primary'
+    assert by_name['agentic'].launcher == 'compose'
     assert by_name['autonomy'].compose == (
         'tools/autonomy/docker-compose.autonomy-dev.yml',
         'tools/autonomy/docker-compose.temporal.yml',
     )
+    assert tuple(profile.target for profile in by_name['autonomy'].launcher_profiles) == (
+        'scripts.maintenance.manage_autonomy_runtime',
+        'scripts.maintenance.manage_temporal_runtime',
+    )
     assert by_name['mcp'].compose == ()
+    assert by_name['mcp'].launcher == 'module'
     assert by_name['bi'].tier == 'exploratory'
+    assert all(
+        entry.readme == 'tools/{0}/README.md'.format(entry.name)
+        for entry in tool_stack_registry_policy.TOOL_STACK_REGISTRY
+    )
     assert (
         tool_stack_registry_policy.validate_tool_stack_registry(
             tool_stack_registry_policy.TOOL_STACK_REGISTRY
         )
         == ()
     )
+
+
+def test_validate_tool_stack_registry_requires_readme_path():
+    issues = tool_stack_registry_policy.validate_tool_stack_registry(
+        (
+            tool_stack_registry_policy.ToolStackRegistryEntry(
+                name='demo',
+                area='supporting_tooling',
+                tier='extended',
+                proof_lane='manual',
+                default_enabled=False,
+                readme='',
+                compose=(),
+                launcher='readme-only',
+                launcher_profiles=(),
+            ),
+        )
+    )
+
+    assert issues == ('stack `demo` must declare a readme path',)
+
+
+def test_validate_tool_stack_registry_requires_module_target():
+    issues = tool_stack_registry_policy.validate_tool_stack_registry(
+        (
+            tool_stack_registry_policy.ToolStackRegistryEntry(
+                name='demo',
+                area='supporting_tooling',
+                tier='extended',
+                proof_lane='manual',
+                default_enabled=False,
+                readme='tools/demo/README.md',
+                compose=(),
+                launcher='module',
+                launcher_profiles=(),
+            ),
+        )
+    )
+
+    assert issues == ('module launcher stack `demo` must declare exactly one profile',)
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
@@ -68,6 +118,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'default_enabled = false',
                 'readme = "tools/demo/README.md"',
                 'compose = ["tools/demo/docker-compose.demo.yml"]',
+                'launcher = "compose"',
             ]
         )
         + '\n',
@@ -80,7 +131,55 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.TOOL_STACK_REGISTRY[0].name == 'demo'
         assert module.TOOL_STACK_REGISTRY[0].readme == 'tools/demo/README.md'
         assert module.TOOL_STACK_REGISTRY[0].compose == ('tools/demo/docker-compose.demo.yml',)
+        assert module.TOOL_STACK_REGISTRY[0].launcher == 'compose'
         assert module.validate_tool_stack_registry(module.TOOL_STACK_REGISTRY) == ()
+    finally:
+        monkeypatch.delenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', raising=False)
+        importlib.reload(module)
+
+
+def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
+    policy_path = tmp_path / 'tool_stack_registry.toml'
+    policy_path.write_text(
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                'owner = "architecture-committee"',
+                'updated = "2026-03-26"',
+                '',
+                '[[stack]]',
+                'name = "demo"',
+                'area = "supporting_tooling"',
+                'tier = "extended"',
+                'proof_lane = "manual"',
+                'default_enabled = false',
+                'readme = "tools/demo/README.md"',
+                'compose = []',
+                'launcher = "module"',
+                '',
+                '[[stack.launcher_profile]]',
+                'variant = ""',
+                'target = "demo.module.cli"',
+                'actions = []',
+                'action_aliases = []',
+                'default_args = []',
+                'example_actions = ["doctor"]',
+                'passthrough_actions = true',
+                'forward_action = true',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', str(policy_path))
+    module = importlib.reload(tool_stack_registry_policy)
+    try:
+        profile = module.TOOL_STACK_REGISTRY[0].launcher_profiles[0]
+        assert module.TOOL_STACK_REGISTRY[0].launcher == 'module'
+        assert profile.target == 'demo.module.cli'
+        assert profile.example_actions == ('doctor',)
+        assert profile.passthrough_actions is True
     finally:
         monkeypatch.delenv('DI_EFFECT_TOOL_STACK_REGISTRY_POLICY_PATH', raising=False)
         importlib.reload(module)

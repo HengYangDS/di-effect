@@ -12,10 +12,13 @@ Boundary: Delegates execution to planners or runners.
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
+from di_effect_core.compiler.spec_plan import PlanRunner
+from di_effect_core.compiler.spec_plan import SpecCompiler
 from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
 from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
 from di_effect_core.computation.core import Computation
@@ -68,7 +71,11 @@ class PipelinePlan:
     ir: Optional[Mapping[str, object]] = None
 
     def ordered_steps(self) -> Tuple[StepSpec, ...]:
-        """Return ordered step specs."""
+        """Return ordered step specs.
+
+        Returns:
+            Tuple[StepSpec, ...]: Computed result.
+        """
         step_map = self.spec.step_map()
         return tuple(step_map[name] for name in self.order)
 
@@ -90,15 +97,15 @@ class PipelineCompiler:
         """Compile a pipeline spec into a plan.
 
         Args:
-            spec: Pipeline specification.
-            registry: Optional metadata registry for validation.
-            strict: Whether to treat warnings as errors.
-            profile: Optional metadata profile name.
-            policy_engine: Optional policy engine for validation.
-            **_kwargs: Ignored extra compiler arguments.
+            spec (PipelineSpec): Pipeline specification.
+            registry (Optional[MetadataRegistry]): Optional metadata registry for validation.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Optional metadata profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine for validation.
+            **_kwargs (object): Ignored extra compiler arguments.
 
         Returns:
-            Compiled pipeline plan.
+            PipelinePlan: Compiled pipeline plan.
 
         Raises:
             RuntimeError: Raised when IR emission fails.
@@ -144,13 +151,13 @@ class PipelineRunner:
         """Execute a pipeline plan locally.
 
         Args:
-            plan: Pipeline plan to execute.
-            overrides: Optional dependency overrides.
-            injector: Optional injector instance.
-            **_kwargs: Ignored extra runner arguments.
+            plan (PipelinePlan): Pipeline plan to execute.
+            overrides (Optional[Mapping[str, object]]): Optional dependency overrides.
+            injector (Optional[Injector]): Optional injector instance.
+            **_kwargs (object): Ignored extra runner arguments.
 
         Returns:
-            Mapping of step name to Result.
+            Mapping[str, Result]: Mapping of step name to Result.
         """
         overrides = dict(overrides or {})
         injector = injector or Injector()
@@ -172,18 +179,18 @@ def compile_pipeline(
     """Compile a pipeline spec using the default compiler.
 
     Args:
-        spec: Pipeline specification.
-        registry: Optional metadata registry for validation.
-        strict: Whether to treat warnings as errors.
-        profile: Optional metadata profile name.
-        policy_engine: Optional policy engine for validation.
+        spec (PipelineSpec): Pipeline specification.
+        registry (Optional[MetadataRegistry]): Optional metadata registry for validation.
+        strict (bool): Whether to treat warnings as errors.
+        profile (Optional[str]): Optional metadata profile name.
+        policy_engine (Optional[PolicyEngine]): Optional policy engine for validation.
 
     Returns:
-        Compiled pipeline plan.
+        PipelinePlan: Compiled pipeline plan.
     """
     return core_compile_spec(
         spec,
-        DEFAULT_PIPELINE_COMPILER,
+        cast(SpecCompiler[PipelineSpec, PipelinePlan], DEFAULT_PIPELINE_COMPILER),
         registry=registry,
         strict=strict,
         profile=profile,
@@ -199,7 +206,18 @@ def validate_spec(
     profile: Optional[str] = 'base',
     policy_engine: Optional[PolicyEngine] = None,
 ) -> Tuple[str, ...]:
-    """Validate a pipeline spec and return deterministic order."""
+    """Validate a pipeline spec and return deterministic order.
+
+    Args:
+        spec (PipelineSpec): Input spec.
+        registry (Optional[MetadataRegistry]): Input registry.
+        strict (bool): Input strict.
+        profile (Optional[str]): Input profile.
+        policy_engine (Optional[PolicyEngine]): Input policy engine.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     plan = compile_pipeline(
         spec,
         registry=registry,
@@ -220,7 +238,20 @@ def run_pipeline_locally(
     profile: Optional[str] = 'base',
     policy_engine: Optional[PolicyEngine] = None,
 ) -> Mapping[str, Result]:
-    """Execute a pipeline locally with Injector."""
+    """Execute a pipeline locally with Injector.
+
+    Args:
+        spec (PipelineSpec): Input spec.
+        overrides (Optional[Mapping[str, object]]): Override values.
+        injector (Optional[Injector]): Input injector.
+        registry (Optional[MetadataRegistry]): Input registry.
+        strict (bool): Input strict.
+        profile (Optional[str]): Input profile.
+        policy_engine (Optional[PolicyEngine]): Input policy engine.
+
+    Returns:
+        Mapping[str, Result]: Computed result.
+    """
     plan = compile_pipeline(
         spec,
         registry=registry,
@@ -230,14 +261,24 @@ def run_pipeline_locally(
     )
     return core_run_plan(
         plan,
-        DEFAULT_PIPELINE_RUNNER,
+        cast(
+            PlanRunner[PipelinePlan, Mapping[str, Result]],
+            DEFAULT_PIPELINE_RUNNER,
+        ),
         overrides=overrides,
         injector=injector,
     )
 
 
 def export_mermaid(spec: PipelineSpec) -> str:
-    """Export a PipelineSpec as a Mermaid flowchart."""
+    """Export a PipelineSpec as a Mermaid flowchart.
+
+    Args:
+        spec (PipelineSpec): Input spec.
+
+    Returns:
+        str: Computed result.
+    """
     lines = ['flowchart TD']
     for name in spec.ordered_step_names():
         lines.append(f'    {name}')

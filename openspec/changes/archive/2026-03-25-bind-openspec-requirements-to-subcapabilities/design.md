@@ -1,5 +1,7 @@
 # Design: Bind OpenSpec Requirements to Sub-capabilities
 
+---
+
 ## Context
 
 The repository already has the right live routing registry surface: `openspec/specs/<capability>/design.md` publishes the canonical sub-capability set, active proposals carry `primary invariant=` and capability-level `via=`, and repo-local checks validate registry structure and proposal routes. The missing layer is the live requirement block itself.

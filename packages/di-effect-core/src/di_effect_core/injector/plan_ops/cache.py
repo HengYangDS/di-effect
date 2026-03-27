@@ -38,11 +38,11 @@ def comp_cache_key(injector: 'InjectorContext', computation: Computation) -> obj
     """Build a stable cache key for computation plan reuse.
 
     Args:
-        injector: Injector providing registry and graph metadata.
-        computation: Computation to key for caching.
+        injector (InjectorContext): Injector providing registry and graph metadata.
+        computation (Computation): Computation to key for caching.
 
     Returns:
-        Hashable cache key for plan cache lookup.
+        object: Hashable cache key for plan cache lookup.
 
     Examples:
         >>> key = comp_cache_key(injector, computation)

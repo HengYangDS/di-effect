@@ -1,5 +1,7 @@
 # Tasks: Agent-Agnostic OpenSpec Skills
 
+---
+
 ## Status
 
 - State: archived

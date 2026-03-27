@@ -11,12 +11,14 @@ Boundary: No business logic or persistence policy.
 
 import functools
 from collections.abc import Mapping as MappingABC
-from typing import TYPE_CHECKING
+from importlib import import_module
+from typing import Any
 from typing import Callable
 from typing import Generic
 from typing import ItemsView as TypingItemsView
 from typing import Iterator as TypingIterator
 from typing import Mapping as TypingMapping
+from typing import NoReturn
 from typing import Optional
 from typing import Tuple
 from typing import TypeVar
@@ -24,22 +26,9 @@ from typing import Union
 from typing import cast
 from typing import overload
 
-import pyrsistent
 from typing_extensions import Protocol
 
-from di_effect_compat import attrs
-
-# ============================================================================
-# Dependency Guard
-# ============================================================================
-
-try:
-    import pyrsistent.typing
-except ImportError as exc:
-    raise ImportError(
-        'pyrsistent.typing is required by di_effect_compat.map_backend; '
-        'install a supported pyrsistent version.'
-    ) from exc
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports
@@ -70,17 +59,17 @@ MapBackendFactory = Callable[
 ]
 _MISSING = object()
 _IMMUTABLES_EXCEPTIONS = (ImportError, OSError)
-
-if TYPE_CHECKING:
-    PMap = pyrsistent.typing.PMap
-    MapData = Union[TypingMapping[KMap, V], PMap[KMap, V]]
-else:
-    MapData = MappingABC
+MapData = Any
 
 
 @attrs.frozen
 class MapBackendSelection(Generic[KMap, V]):
-    """Selected backend factory with metadata."""
+    """Selected backend factory with metadata.
+
+    Attributes:
+        factory (MapBackendFactory[KMap, V]): Stored factory.
+        info (dict): Stored info.
+    """
 
     factory: MapBackendFactory[KMap, V]
     info: dict
@@ -160,7 +149,7 @@ class MapBackend(Protocol[KMap, V]):
         """Return a new backend updated with provided values.
 
         Args:
-            values (Union[TypingMapping[KMap, V], MapBackend[KMap, V]]): Values to merge.
+            values (Union[TypingMapping[KMap, V], 'MapBackend[KMap, V]']): Values to merge.
 
         Returns:
             MapBackend[KMap, V]: Updated backend instance.
@@ -229,15 +218,18 @@ def map_backend(
     """Create a MapBackend from optional values.
 
     Args:
-        values: Initial values to load.
-        mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
-        selection: Optional explicit backend selection.
+        values (Optional[TypingMapping[KMap, V]]): Initial values to load.
+        mode (str): Backend mode ('auto', 'immutables', or 'pyrsistent').
+        selection (Optional[MapBackendSelection[KMap, V]]): Optional explicit backend selection.
 
     Returns:
-        MapBackend instance.
+        MapBackend[KMap, V]: MapBackend instance.
 
     Notes:
         Auto mode selects the first available backend each call.
+
+
+
 
     Examples:
         >>> map_backend({'k': 'v'})
@@ -257,11 +249,18 @@ def map_backend_info(
 ) -> dict:
     """Return metadata about the selected backend.
 
+    Args:
+        mode (str): Input mode.
+        selection (Optional[MapBackendSelection]): Input selection.
+
     Returns:
-        Dict describing the backend mode and version.
+        dict: Dict describing the backend mode and version.
 
     Notes:
         Auto mode selects the first available backend.
+
+
+
 
     Examples:
         >>> map_backend_info()
@@ -273,21 +272,35 @@ def map_backend_info(
 
 
 def map_backend_info_for(selection: MapBackendSelection) -> dict:
-    """Return metadata for an explicit backend selection."""
+    """Return metadata for an explicit backend selection.
+
+    Args:
+        selection (MapBackendSelection): Input selection.
+
+    Returns:
+        dict: Computed result.
+    """
     return dict(selection.info)
 
 
 def select_map_backend(mode: str) -> MapBackendSelection[KMap, V]:
-    """Return a backend selection without mutating global cache."""
+    """Return a backend selection without mutating global cache.
+
+    Args:
+        mode (str): Input mode.
+
+    Returns:
+        MapBackendSelection[KMap, V]: Computed result.
+    """
     factory, info = _select_backend(mode)
     return MapBackendSelection(factory=factory, info=info)
 
 
-def set_map_backend_mode(mode: str) -> dict:
+def set_map_backend_mode(mode: str) -> NoReturn:
     """Set the default backend selection for map_backend().
 
     Args:
-        mode: Backend mode ('auto', 'immutables', or 'pyrsistent').
+        mode (str): Backend mode ('auto', 'immutables', or 'pyrsistent').
 
     Raises:
         RuntimeError: Global backend selection is not supported.
@@ -295,6 +308,9 @@ def set_map_backend_mode(mode: str) -> dict:
     Notes:
         Global backend selection was removed; use select_map_backend() and
         pass the selection explicitly.
+
+
+
 
     Examples:
         >>> set_map_backend_mode('pyrsistent')
@@ -307,7 +323,11 @@ def set_map_backend_mode(mode: str) -> dict:
 
 
 def reset_map_backend_selection() -> None:
-    """Reset cached backend selection for map_backend()."""
+    """Reset cached backend selection for map_backend().
+
+    Raises:
+        RuntimeError: Raised when the operation fails.
+    """
     raise RuntimeError('Global map backend selection was removed; nothing to reset.')
 
 
@@ -316,8 +336,35 @@ def reset_map_backend_selection() -> None:
 # ============================================================================
 
 
+def _load_pyrsistent() -> Any:
+    """Import pyrsistent or raise an explicit ImportError.
+
+    Returns:
+        Any: Imported pyrsistent module.
+
+    Raises:
+        ImportError: If pyrsistent is not installed.
+    """
+    try:
+        return cast(Any, import_module('pyrsistent'))
+    except ImportError as exc:
+        raise ImportError(
+            'pyrsistent is required by di_effect_compat.map_backend; '
+            'install a supported pyrsistent version.'
+        ) from exc
+
+
 def _build_backend_info(*, mode: str, selected: str, version: Optional[str]) -> dict:
-    """Build backend metadata payload."""
+    """Build backend metadata payload.
+
+    Args:
+        mode (str): Input mode.
+        selected (str): Input selected.
+        version (Optional[str]): Input version.
+
+    Returns:
+        dict: Computed result.
+    """
     return {
         'mode': mode,
         'selected': selected,
@@ -328,9 +375,15 @@ def _build_backend_info(*, mode: str, selected: str, version: Optional[str]) -> 
 def _immutables_factory(
     values: Optional[TypingMapping[KMap, V]] = None,
 ) -> MapBackend[KMap, V]:
-    """Build a MapBackend using immutables.Map."""
-    import immutables
+    """Build a MapBackend using immutables.Map.
 
+    Args:
+        values (Optional[TypingMapping[KMap, V]]): Input values.
+
+    Returns:
+        MapBackend[KMap, V]: Computed result.
+    """
+    immutables = _load_immutables()
     data = values if values is not None else {}
     return cast(MapBackend[KMap, V], _MapBackend(immutables.Map(data)))
 
@@ -338,16 +391,32 @@ def _immutables_factory(
 def _pyrsistent_factory(
     values: Optional[TypingMapping[KMap, V]] = None,
 ) -> MapBackend[KMap, V]:
-    """Build a MapBackend using pyrsistent.pmap."""
+    """Build a MapBackend using pyrsistent.pmap.
+
+    Args:
+        values (Optional[TypingMapping[KMap, V]]): Input values.
+
+    Returns:
+        MapBackend[KMap, V]: Computed result.
+    """
     data = values if values is not None else {}
-    return cast(MapBackend[KMap, V], _MapBackend(pyrsistent.pmap(data)))
+    return cast(MapBackend[KMap, V], _MapBackend(_PYRSISTENT.pmap(data)))
+
+
+def _empty_pyrsistent_map() -> MapData:
+    """Return an empty pyrsistent map payload.
+
+    Returns:
+        MapData: Empty persistent map instance.
+    """
+    return _PYRSISTENT.pmap()
 
 
 @attrs.frozen
-class _MapBackend(Generic[KMap, V], MappingABC):
+class _MapBackend(MappingABC[KMap, V]):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
-    _data: MapData = attrs.field(factory=pyrsistent.pmap)
+    _data: MapData = attrs.field(factory=_empty_pyrsistent_map)
     _delete: Optional[Callable[[KMap], MapData]] = attrs.field(
         init=False,
         repr=False,
@@ -419,8 +488,8 @@ class _MapBackend(Generic[KMap, V], MappingABC):
             _MapBackend[KMap, V]: Updated backend instance.
 
         Raises:
-            KeyError: When the key is not present.
             TypeError: When the backend does not support deletion.
+            KeyError: When the key is not present.
         """
         if self._delete is None:
             raise TypeError('MapBackend data does not support delete or remove')
@@ -474,14 +543,24 @@ class _MapBackend(Generic[KMap, V], MappingABC):
 def _select_backend(
     mode: str,
 ) -> Tuple[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]], dict]:
-    """Select backend."""
+    """Select backend.
+
+    Args:
+        mode (str): Input mode.
+
+    Returns:
+        Tuple[Callable[[Optional[TypingMapping[KMap, V]]], MapBackend[KMap, V]], dict]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        _IMMUTABLES_EXCEPTIONS: Raised when the operation fails.
+    """
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto, immutables, or pyrsistent')
 
     if mode in ('auto', 'immutables'):
         try:
-            import immutables
-
+            immutables = _load_immutables()
             info = _build_backend_info(
                 mode=mode,
                 selected='immutables',
@@ -495,14 +574,43 @@ def _select_backend(
     info = _build_backend_info(
         mode=mode,
         selected='pyrsistent',
-        version=getattr(pyrsistent, '__version__', None),
+        version=getattr(_PYRSISTENT, '__version__', None),
     )
     return _pyrsistent_factory, info
 
 
+def _load_immutables() -> Any:
+    """Import immutables or raise an explicit ImportError.
+
+    Returns:
+        Any: Imported immutables module.
+
+    Raises:
+        ImportError: If immutables is not installed.
+    """
+    try:
+        return cast(Any, import_module('immutables'))
+    except ImportError as exc:
+        raise ImportError('immutables is required for immutables map mode') from exc
+
+
 def _is_map_backend(value: object) -> bool:
-    """Return True when value already matches the MapBackend protocol."""
+    """Return True when value already matches the MapBackend protocol.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        bool: Computed result.
+    """
     if not isinstance(value, MappingABC):
         return False
     required = ('set', 'delete', 'update', 'to_dict')
     return all(hasattr(value, attr) for attr in required)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_PYRSISTENT = _load_pyrsistent()

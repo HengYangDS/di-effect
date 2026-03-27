@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_compat import optional as compat
+import di_effect_compat.optional as compat
 
 # ============================================================================
 # Tests

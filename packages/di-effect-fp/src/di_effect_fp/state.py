@@ -14,7 +14,7 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
@@ -51,10 +51,10 @@ class State(Generic[S, E, T]):
         """Wrap a stateful callable into a State.
 
         Args:
-            fn: Callable that transforms state into (value, state).
+            fn (Callable[[S], Tuple[T, S]]): Callable that transforms state into `(value, state)`.
 
         Returns:
-            State that yields Success results.
+            State[S, Exception, T]: State that yields `Success` results.
         """
 
         def run(state: S) -> Result[Exception, Tuple[T, S]]:
@@ -66,10 +66,10 @@ class State(Generic[S, E, T]):
         """Run the stateful computation.
 
         Args:
-            state: Input state.
+            state (S): Input state.
 
         Returns:
-            Result with (value, state).
+            Result[E, Tuple[T, S]]: Result with `(value, state)`.
         """
         return self._fn(state)
 
@@ -77,10 +77,10 @@ class State(Generic[S, E, T]):
         """Map over the success value while preserving state.
 
         Args:
-            f: Mapping function for the value.
+            f (Callable[[T], U]): Mapping function for the value.
 
         Returns:
-            New State with mapped value.
+            State[S, E, U]: New State with the mapped value.
         """
 
         def _mapped(state: S) -> Result[E, Tuple[U, S]]:
@@ -92,10 +92,10 @@ class State(Generic[S, E, T]):
         """Chain another State-producing function.
 
         Args:
-            f: Function that returns another State.
+            f (Callable[[T], State[S, E, U]]): Function that returns another State.
 
         Returns:
-            New State that sequences the two computations.
+            State[S, E, U]: New State that sequences the two computations.
         """
 
         def _chained(state: S) -> Result[E, Tuple[U, S]]:
@@ -108,5 +108,9 @@ class State(Generic[S, E, T]):
         return State(_chained)
 
     def to_effect(self) -> Effect[S, E, Tuple[T, S]]:
-        """Convert to a core Effect."""
+        """Convert to a core Effect.
+
+        Returns:
+            Effect[S, E, Tuple[T, S]]: Core Effect wrapper around the stateful computation.
+        """
         return Effect(self._fn)

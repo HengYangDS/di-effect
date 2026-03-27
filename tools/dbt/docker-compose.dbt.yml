@@ -2,7 +2,7 @@ name: di-effect-dbt
 
 services:
   dbt:
-    image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
+    image: ghcr.io/dbt-labs/dbt-core:1.11.7
     container_name: di-effect-dbt-dbt
     environment:
       DBT_PROFILES_DIR: /opt/dbt
@@ -13,6 +13,7 @@ services:
       DBT_POSTGRES_PASSWORD: ${DBT_POSTGRES_PASSWORD}
       DBT_POSTGRES_DB: ${DBT_POSTGRES_DB}
       DBT_POSTGRES_PORT: ${DBT_POSTGRES_PORT}
+      DBT_BOOTSTRAP_PACKAGES: ${DBT_BOOTSTRAP_PACKAGES}
       DBT_DOCS_HOST: ${DBT_DOCS_HOST}
       DBT_DOCS_PORT: ${DBT_DOCS_PORT}
       PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache

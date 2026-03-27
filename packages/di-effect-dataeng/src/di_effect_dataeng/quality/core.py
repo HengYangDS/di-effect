@@ -39,7 +39,17 @@ __all__ = [
 
 @frozen
 class DataQualityCheck:
-    """Single data quality check definition."""
+    """Single data quality check definition.
+
+    Attributes:
+        name (str): Stable check identifier.
+        predicate (Callable[[Any], bool]): Predicate used to validate data.
+        message (str): Default failure message.
+        code (Optional[str]): Optional issue code override.
+        level (Optional[str]): Optional issue severity level.
+        meta (Mapping[str, Any]): Additional issue metadata.
+        path (Tuple[str, ...]): Path associated with validation failures.
+    """
 
     name: str
     predicate: Callable[[Any], bool]
@@ -52,7 +62,15 @@ class DataQualityCheck:
     def _issue(
         self, message: Optional[str] = None, *, code: Optional[str] = None
     ) -> ValidationIssue:
-        """Return issue."""
+        """Return a validation issue for the check.
+
+        Args:
+            message (Optional[str]): Optional issue message override.
+            code (Optional[str]): Optional issue code override.
+
+        Returns:
+            ValidationIssue: Validation issue for the failed check.
+        """
         return issue(
             message or self.message,
             code=code or self.code,
@@ -63,7 +81,14 @@ class DataQualityCheck:
         )
 
     def evaluate(self, data: Any) -> ValidationReport:
-        """Evaluate the predicate and return a validation report."""
+        """Evaluate the predicate and return a validation report.
+
+        Args:
+            data (Any): Data payload to validate.
+
+        Returns:
+            ValidationReport: Validation report produced by the check.
+        """
         try:
             ok = bool(self.predicate(data))
         except (AttributeError, KeyError, LookupError, RuntimeError, TypeError, ValueError) as exc:
@@ -74,7 +99,15 @@ class DataQualityCheck:
 
 
 def run_quality_checks(data: Any, checks: Iterable[DataQualityCheck]) -> ValidationReport:
-    """Run all checks and return a merged report."""
+    """Run all checks and return a merged report.
+
+    Args:
+        data (Any): Data payload to validate.
+        checks (Iterable[DataQualityCheck]): Checks to evaluate.
+
+    Returns:
+        ValidationReport: Merged validation report from all checks.
+    """
     issues = []
     for check in checks:
         issues.extend(check.evaluate(data).issues)

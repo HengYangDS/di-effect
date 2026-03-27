@@ -57,7 +57,19 @@ def read_duckdb_source(
     module: Optional[object] = None,
     connection_factory: Optional[object] = None,
 ) -> object:
-    """Read rows from a DuckDB source."""
+    """Read rows from a DuckDB source.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        module (Optional[object]): Input module.
+        connection_factory (Optional[object]): Input connection factory.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     params = _resolve_params(metadata, 'source.params')
     resource_uri = metadata.get(RESOURCE_URI)
     sql_path = str(resource_uri) if resource_uri else None
@@ -90,7 +102,20 @@ def write_duckdb_sink(
     module: Optional[object] = None,
     connection_factory: Optional[object] = None,
 ) -> object:
-    """Write rows to a DuckDB sink."""
+    """Write rows to a DuckDB sink.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        rows (object): Input rows.
+        module (Optional[object]): Input module.
+        connection_factory (Optional[object]): Input connection factory.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     sink_table = metadata.get('sink.table')
     if sink_table is None:
         raise ValueError('sink.table is required for duckdb sink')
@@ -124,7 +149,23 @@ def _read_duckdb_rows(
     module: Optional[object],
     connection_factory: Optional[object],
 ) -> object:
-    """Read duckdb rows."""
+    """Read duckdb rows.
+
+    Args:
+        database (str): Input database.
+        table (Optional[str]): Input table.
+        sql_path (Optional[str]): Input sql path.
+        params (Mapping[str, object]): Input params.
+        mode (str): Input mode.
+        module (Optional[object]): Input module.
+        connection_factory (Optional[object]): Input connection factory.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not database:
         raise ValueError('source.params.database is required for duckdb source')
     factory = connection_factory or create_duckdb_connection
@@ -169,7 +210,22 @@ def _write_duckdb_rows(
     module: Optional[object],
     connection_factory: Optional[object],
 ) -> int:
-    """Write duckdb rows."""
+    """Write duckdb rows.
+
+    Args:
+        database (str): Input database.
+        table (str): Input table.
+        rows (Sequence[Mapping[str, object]]): Input rows.
+        mode (str): Input mode.
+        module (Optional[object]): Input module.
+        connection_factory (Optional[object]): Input connection factory.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not database:
         raise ValueError('sink.database is required for duckdb sink')
     if not rows:

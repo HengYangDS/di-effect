@@ -7,9 +7,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
-from typing import Match
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -18,13 +16,13 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.docs.mdformat import override_thematic_break_renderer
+from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
-# Config
+# CLI
 # ============================================================================
 
 PATHS_ARGUMENT = typer.Argument(
@@ -36,10 +34,6 @@ app = typer.Typer(
     help='Check that markdown formatting is idempotent.',
     add_completion=False,
 )
-
-# ============================================================================
-# CLI
-# ============================================================================
 
 
 @app.command()
@@ -79,7 +73,6 @@ def _run(args: SimpleNamespace) -> int:
     config_dir = resolve_mdformat_config_dir(root)
     non_idempotent: List[str] = []
     failures: List[str] = []
-    override_thematic_break_renderer()
 
     for path in candidates:
         try:
@@ -116,79 +109,14 @@ def _read_text(path: Path) -> str:
     return path.read_bytes().decode()
 
 
-def _resolve_opts(path: Path, config_dir: Optional[Path]) -> Tuple[dict, list, list]:
-    """Resolve mdformat options/extensions/codeformatters."""
-    import mdformat.plugins
-    from mdformat._conf import DEFAULT_OPTS
-    from mdformat._conf import read_toml_opts
-
-    opts_source = config_dir or path.parent
-    toml_opts, _ = read_toml_opts(opts_source)
-    opts = {**DEFAULT_OPTS, **toml_opts}
-
-    if opts.get('extensions') is None:
-        extensions = list(mdformat.plugins.PARSER_EXTENSIONS)
-    else:
-        extensions = list(opts['extensions'])
-
-    if opts.get('codeformatters') is None:
-        codeformatters = list(mdformat.plugins.CODEFORMATTERS)
-    else:
-        codeformatters = list(opts['codeformatters'])
-
-    return opts, extensions, codeformatters
-
-
-def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
-    """Protect $$...$$ blocks from formatter escaping behavior."""
-    import re
-
-    blocks: List[str] = []
-
-    def _replace(match: Match[str]) -> str:
-        idx = len(blocks)
-        blocks.append(match.group(0))
-        return '@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx)
-
-    protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
-    return protected, blocks
-
-
-def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
-    """Restore protected $$...$$ math blocks."""
-    restored = markdown
-    for idx, block in enumerate(blocks):
-        restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
-    return restored
-
-
 def _format_once(*, path: Path, content: str, config_dir: Optional[Path]) -> str:
     """Format markdown content once with canonical options."""
     try:
-        from mdformat import _api as mdformat_api
-        from mdformat._util import detect_newline_type
+        return format_markdown(path, content, config_dir=config_dir)
     except ModuleNotFoundError as exc:
         if _is_mdformat_import_error(exc):
             return content
         raise
-
-    try:
-        opts, extensions, codeformatters = _resolve_opts(path, config_dir)
-    except ModuleNotFoundError as exc:
-        if _is_mdformat_import_error(exc):
-            return content
-        raise
-    protected, blocks = _protect_math_blocks(content)
-    formatted = mdformat_api.text(
-        protected,
-        options=opts,
-        extensions=extensions,
-        codeformatters=codeformatters,
-        _filename=str(path),
-    )
-    restored = _restore_math_blocks(formatted, blocks)
-    newline = detect_newline_type(content, opts['end_of_line'])
-    return restored.replace('\n', newline)
 
 
 def _is_mdformat_import_error(exc: ModuleNotFoundError) -> bool:

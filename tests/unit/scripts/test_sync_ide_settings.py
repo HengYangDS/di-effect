@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 
 from scripts.sync import sync_ide_settings as sync
 
@@ -66,6 +67,40 @@ def test_sync_modules_uses_project_relative_module_path():
 
     assert '$PROJECT_DIR$/.config/ide/pycharm/project.iml' in updated
     assert 'file://$PROJECT_DIR$/.config/ide/pycharm/project.iml' in updated
+
+
+def test_sync_junie_preserves_local_interaction_settings(tmp_path: Path):
+    target = tmp_path / '.idea' / 'junie.xml'
+    template = tmp_path / '.config' / 'ide' / 'pycharm' / 'junie.xml'
+    _write(
+        template,
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProject"><![CDATA[{
+  "guidelinesPath": "AGENTS.md"
+}]]></component>
+</project>
+""",
+    )
+    _write(
+        target,
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProject"><![CDATA[{
+  "questionFrequencyLevel": "AskWhenNeeded",
+  "guidelinesPath": "rules\\\\guidelines.md",
+  "mode": "Ask"
+}]]></component>
+</project>
+""",
+    )
+
+    updated = sync._sync_junie(target, template_path=template)  # noqa: SLF001
+
+    assert '"guidelinesPath": "AGENTS.md"' in updated
+    assert 'rules\\\\guidelines.md' not in updated
+    assert '"questionFrequencyLevel": "AskWhenNeeded"' in updated
+    assert '"mode": "Ask"' in updated
 
 
 def test_sync_iml_uses_template_source_roots_for_local_module(tmp_path: Path):
@@ -481,9 +516,22 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
         """<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="JunieProject"><![CDATA[{
-  "questionFrequencyLevel": "NeverAsk",
   "guidelinesPath": "AGENTS.md"
 }]]></component>
+</project>
+""",
+    )
+    _write(
+        template_dir / 'JunieProjectTechnologies.xml',
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProjectTechnologies">
+    <option name="explicitlyEnabledTechs">
+      <set>
+        <option value="junie.python" />
+      </set>
+    </option>
+  </component>
 </project>
 """,
     )
@@ -525,9 +573,23 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
         """<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="JunieProject"><![CDATA[{
-  "questionFrequencyLevel": "NeverAsk",
+  "questionFrequencyLevel": "AskWhenNeeded",
   "guidelinesPath": "rules\\\\guidelines.md"
 }]]></component>
+</project>
+""",
+    )
+    _write(
+        idea_dir / 'JunieProjectTechnologies.xml',
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProjectTechnologies">
+    <option name="explicitlyEnabledTechs">
+      <set>
+        <option value="junie.js" />
+      </set>
+    </option>
+  </component>
 </project>
 """,
     )
@@ -591,6 +653,7 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
         idea_dir / 'inspectionProfiles' / 'Python_3_6_Compatibility.xml'
     ).read_text(encoding='utf-8')
     junie_settings = (idea_dir / 'junie.xml').read_text(encoding='utf-8')
+    junie_technologies = (idea_dir / 'JunieProjectTechnologies.xml').read_text(encoding='utf-8')
 
     assert code == 0
     assert 'packages/di-effect-stdlib/src' in updated
@@ -630,9 +693,83 @@ def test_run_updates_local_module_declared_in_modules_xml(tmp_path: Path, monkey
     assert 'guidelinesPath' in junie_settings
     assert 'AGENTS.md' in junie_settings
     assert 'rules\\\\guidelines.md' not in junie_settings
+    assert 'questionFrequencyLevel' in junie_settings
+    assert 'AskWhenNeeded' in junie_settings
+    assert 'NeverAsk' not in junie_settings
+    assert 'junie.python' in junie_technologies
+    assert 'junie.js' not in junie_technologies
     assert '--changed-only' in changed_only_run_config
     assert 'ruff' in ruff_run_config
     assert (
         'check packages scripts tests examples tools docs conftest.py sitecustomize.py'
         in ruff_run_config
     )
+
+
+def test_run_syncs_additional_top_level_template_files(tmp_path: Path, monkeypatch):
+    template_dir = tmp_path / '.config' / 'ide' / 'pycharm'
+    idea_dir = tmp_path / '.idea'
+    changed: List[str] = []
+    _write(
+        template_dir / 'JunieProjectTechnologies.xml',
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProjectTechnologies">
+    <option name="explicitlyEnabledTechs">
+      <set>
+        <option value="junie.python" />
+      </set>
+    </option>
+  </component>
+</project>
+""",
+    )
+    _write(
+        idea_dir / 'JunieProjectTechnologies.xml',
+        """<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JunieProjectTechnologies">
+    <option name="explicitlyEnabledTechs">
+      <set>
+        <option value="junie.js" />
+      </set>
+    </option>
+  </component>
+</project>
+""",
+    )
+
+    sync._sync_additional_top_level_template_files(  # noqa: SLF001
+        template_dir,
+        idea_dir,
+        managed_names={'project.iml', 'junie.xml'},
+        check=False,
+        changed=changed,
+    )
+
+    junie_technologies = (idea_dir / 'JunieProjectTechnologies.xml').read_text(encoding='utf-8')
+
+    assert str(idea_dir / 'JunieProjectTechnologies.xml') in changed
+    assert 'junie.python' in junie_technologies
+    assert 'junie.js' not in junie_technologies
+
+
+def test_emit_sync_result_reports_out_of_date_files(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(sync, 'emit_line', lambda *parts, **_kwargs: emitted.append(parts[0]))
+
+    code = sync._emit_sync_result(  # noqa: SLF001
+        check=True,
+        changed=[
+            'C:/repo/.idea/junie.xml',
+            'C:/repo/.idea/JunieProjectTechnologies.xml',
+        ],
+    )
+
+    assert code == 1
+    assert emitted == [
+        'IDE settings are out of date:',
+        '- C:/repo/.idea/junie.xml',
+        '- C:/repo/.idea/JunieProjectTechnologies.xml',
+        'Run scripts/sync/sync_ide_settings.py or python -m scripts.run.run_ide_apply',
+    ]

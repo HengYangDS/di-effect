@@ -36,7 +36,17 @@ __all__ = [
 
 @frozen
 class DataApiContract:
-    """Contract describing a data API surface."""
+    """Contract describing a data API surface.
+
+    Attributes:
+        name (str): Stored name.
+        schema_name (str): Stored schema name.
+        classification (Optional[str]): Stored classification.
+        ownership_team (Optional[str]): Stored ownership team.
+        ownership_contact (Optional[str]): Stored ownership contact.
+        sla_max_duration_s (Optional[int]): Stored sla max duration s.
+        freshness_sla_s (Optional[int]): Stored freshness sla s.
+    """
 
     name: str
     schema_name: str
@@ -50,7 +60,7 @@ class DataApiContract:
         """Convert the contract to a serializable dictionary.
 
         Returns:
-            Dictionary payload for the contract.
+            Dict[str, object]: Dictionary payload for the contract.
         """
         payload: Dict[str, object] = {
             'name': self.name,
@@ -67,7 +77,17 @@ class DataApiContract:
 
 
 def build_data_api_contract(metadata: Mapping[str, object]) -> DataApiContract:
-    """Build a Data API contract from pipeline metadata."""
+    """Build a Data API contract from pipeline metadata.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+
+    Returns:
+        DataApiContract: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
 
@@ -85,7 +105,18 @@ def build_data_api_contract(metadata: Mapping[str, object]) -> DataApiContract:
 
 
 def data_api_contract_from_spec(spec: PipelineSpec) -> DataApiContract:
-    """Build a Data API contract from a PipelineSpec."""
+    """Build a Data API contract from a PipelineSpec.
+
+    Args:
+        spec (PipelineSpec): Input spec.
+
+    Returns:
+        DataApiContract: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(spec, PipelineSpec):
         raise TypeError('spec must be a PipelineSpec')
     metadata = spec.metadata
@@ -120,7 +151,15 @@ def _schema_name_from_steps(
     metadata: Mapping[str, object],
     steps: Sequence[StepSpec],
 ) -> Optional[str]:
-    """Return schema name from steps."""
+    """Return schema name from steps.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        steps (Sequence[StepSpec]): Input steps.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     dataset_id = _optional_str(metadata, 'dataset.id')
     if dataset_id:
         schema_name = _schema_name_for_dataset(dataset_id, steps)
@@ -130,7 +169,15 @@ def _schema_name_from_steps(
 
 
 def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Optional[str]:
-    """Return schema name for dataset."""
+    """Return schema name for dataset.
+
+    Args:
+        dataset_id (str): Input dataset id.
+        steps (Sequence[StepSpec]): Input steps.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     for step in steps:
         if dataset_id not in step.outputs:
             continue
@@ -144,7 +191,14 @@ def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Opti
 
 
 def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
-    """Return unique schema name from steps."""
+    """Return unique schema name from steps.
+
+    Args:
+        steps (Sequence[StepSpec]): Input steps.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     candidates = []
     for step in steps:
         if not step.metadata:
@@ -160,7 +214,18 @@ def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
 
 
 def _required_str(metadata: Mapping[str, object], key: str) -> str:
-    """Return required str."""
+    """Return required str.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     value = metadata.get(key)
     if value is None:
         raise ValueError(f'{key} is required')
@@ -168,7 +233,15 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
 
 
 def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
-    """Return optional str."""
+    """Return optional str.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     value = metadata.get(key)
     if value is None:
         return None
@@ -176,7 +249,18 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
 
 
 def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
-    """Return optional int."""
+    """Return optional int.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+        key (str): Lookup key.
+
+    Returns:
+        Optional[int]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     value = metadata.get(key)
     if value is None:
         return None
@@ -186,6 +270,12 @@ def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
 
 
 def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
-    """Return maybe set."""
+    """Return maybe set.
+
+    Args:
+        payload (Dict[str, object]): Input payload.
+        key (str): Lookup key.
+        value (Optional[object]): Input value.
+    """
     if value is not None:
         payload[key] = value

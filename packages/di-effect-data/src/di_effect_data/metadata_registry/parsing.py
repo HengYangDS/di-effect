@@ -36,7 +36,14 @@ __all__ = [
 
 
 def is_valid_metadata_key(key: str) -> bool:
-    """Return True if the key is dot-separated and lower-case."""
+    """Return `True` if the key is dot-separated and lower-case.
+
+    Args:
+        key (str): Metadata key to validate.
+
+    Returns:
+        bool: `True` when the key uses the expected lower-case dot notation.
+    """
     if not key or not isinstance(key, str):
         return False
     if key != key.lower():
@@ -55,26 +62,63 @@ def is_valid_metadata_key(key: str) -> bool:
 
 
 def _ensure_mapping(value: object, message: str) -> Mapping[str, object]:
-    """Ensure mapping."""
+    """Ensure a value is a mapping.
+
+    Args:
+        value (object): Value to validate.
+        message (str): Error message raised when validation fails.
+
+    Returns:
+        Mapping[str, object]: Validated mapping value.
+
+    Raises:
+        TypeError: If `value` is not a mapping.
+    """
     if not isinstance(value, Mapping):
         raise TypeError(message)
     return value
 
 
 def _ensure_sequence(value: object, message: str) -> Sequence[object]:
-    """Ensure sequence."""
+    """Ensure a value is a non-string sequence.
+
+    Args:
+        value (object): Value to validate.
+        message (str): Error message raised when validation fails.
+
+    Returns:
+        Sequence[object]: Validated sequence value.
+
+    Raises:
+        TypeError: If `value` is not a supported sequence.
+    """
     if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
         raise TypeError(message)
     return value
 
 
 def _parse_version(data: Mapping[str, object]) -> str:
-    """Parse version."""
+    """Parse registry version.
+
+    Args:
+        data (Mapping[str, object]): Registry mapping payload.
+
+    Returns:
+        str: Normalized registry version string.
+    """
     return normalize_non_empty_str(data.get('version'), field='policy registry version')
 
 
 def _normalize_scope(scope: object, key: str) -> str:
-    """Normalize scope."""
+    """Normalize scope.
+
+    Args:
+        scope (object): Raw scope value from the registry payload.
+        key (str): Metadata key currently being parsed.
+
+    Returns:
+        str: Normalized scope name.
+    """
     return normalize_choice(
         scope,
         field="policy registry key '{0}' scope".format(key),
@@ -85,7 +129,15 @@ def _normalize_scope(scope: object, key: str) -> str:
 
 
 def _normalize_type(type_name: object, key: str) -> str:
-    """Normalize type."""
+    """Normalize type.
+
+    Args:
+        type_name (object): Raw type value from the registry payload.
+        key (str): Metadata key currently being parsed.
+
+    Returns:
+        str: Normalized type name.
+    """
     return normalize_choice(
         type_name,
         field="policy registry key '{0}' type".format(key),
@@ -96,7 +148,19 @@ def _normalize_type(type_name: object, key: str) -> str:
 
 
 def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str, ...]:
-    """Normalize enum."""
+    """Normalize enum configuration.
+
+    Args:
+        enum_values (object): Raw enum values from the registry payload.
+        type_name (str): Normalized type name for the key.
+        key (str): Metadata key currently being parsed.
+
+    Returns:
+        Tuple[str, ...]: Normalized enum values.
+
+    Raises:
+        ValueError: If enum configuration is invalid for the key type.
+    """
     if type_name != 'enum':
         if enum_values:
             message = "policy registry key '{0}' should not define enum values".format(key)
@@ -113,7 +177,14 @@ def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str,
 
 
 def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryProfile]:
-    """Parse profiles."""
+    """Parse registry profiles.
+
+    Args:
+        data (Mapping[str, object]): Registry mapping payload.
+
+    Returns:
+        Dict[str, RegistryProfile]: Parsed registry profiles keyed by profile name.
+    """
     raw_profiles = _ensure_mapping(
         data.get('profiles', {}), 'policy registry profiles must be a mapping'
     )
@@ -136,7 +207,17 @@ def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryProfile]:
 
 
 def _parse_keys(data: Mapping[str, object]) -> Dict[str, RegistryKey]:
-    """Parse keys."""
+    """Parse registry keys.
+
+    Args:
+        data (Mapping[str, object]): Registry mapping payload.
+
+    Returns:
+        Dict[str, RegistryKey]: Parsed registry keys keyed by metadata key.
+
+    Raises:
+        ValueError: If key entries are invalid, duplicated, or inconsistent.
+    """
     raw_keys = _ensure_sequence(data.get('keys'), 'policy registry keys must be a list')
     keys: Dict[str, RegistryKey] = {}
     for entry in raw_keys:
@@ -180,7 +261,15 @@ def _validate_profile_requirements(
     profiles: Mapping[str, RegistryProfile],
     keys: Mapping[str, RegistryKey],
 ) -> None:
-    """Validate profile requirements."""
+    """Validate profile requirements.
+
+    Args:
+        profiles (Mapping[str, RegistryProfile]): Parsed registry profiles.
+        keys (Mapping[str, RegistryKey]): Parsed registry keys.
+
+    Raises:
+        ValueError: If a profile references an unknown key.
+    """
     for profile in profiles.values():
         for required_key in profile.required:
             if required_key not in keys:
@@ -194,7 +283,14 @@ def _validate_profile_requirements(
 def _parse_registry_mapping(
     data: Mapping[str, object],
 ) -> Tuple[str, Dict[str, RegistryProfile], Dict[str, RegistryKey]]:
-    """Parse registry mapping."""
+    """Parse registry mapping.
+
+    Args:
+        data (Mapping[str, object]): Registry mapping payload.
+
+    Returns:
+        Tuple[str, Dict[str, RegistryProfile], Dict[str, RegistryKey]]: Parsed version, profiles, and keys.
+    """
     mapping = _ensure_mapping(data, 'policy registry must be a mapping')
     version = _parse_version(mapping)
     profiles = _parse_profiles(mapping)

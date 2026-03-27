@@ -30,9 +30,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.collaboration_artifact_defaults import (
-    AGENTIC_VISUALIZER_DASHBOARD_JSON,
-)
+from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_VISUALIZER_DASHBOARD_JSON
 from di_effect_tooling.repo.collaboration_artifact_defaults import AGENTIC_VISUALIZER_INDEX_HTML
 from di_effect_tooling.repo.root import repo_root
 

@@ -7,7 +7,7 @@
 - **Reference map**: [Usage Guides Index](README.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-## Section Index
+## Section Index (Application-Layer Minimization Patterns)
 
 This document is split into focused sections:
 
@@ -78,7 +78,7 @@ def register_data_access(registry: Injector, dsn: str) -> None:
 
 
 injector = Injector()
-register_data_access(injector, dsn="postgresql://host")
+register_data_access(injector, dsn="postgresql://localhost")
 ```
 
 ---
@@ -171,7 +171,7 @@ DB_KEY = NameKey("infra.db.primary")
 alias_map: Dict[DepKey, DepKey] = {TypeKey(Database): DB_KEY}
 
 injector = Injector()
-injector.register(DB_KEY, lambda: Database("postgresql://host"))
+injector.register(DB_KEY, lambda: Database("postgresql://localhost"))
 
 
 def resolve_with_aliases(

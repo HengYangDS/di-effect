@@ -31,7 +31,15 @@ __all__ = [
 
 
 def run_transforms(data: Any, steps: Iterable[TransformStep]) -> TransformReport:
-    """Run all transforms in order and capture step outputs."""
+    """Run all transforms in order and capture step outputs.
+
+    Args:
+        data (Any): Initial input passed to the first transform step.
+        steps (Iterable[TransformStep]): Ordered transform steps to execute.
+
+    Returns:
+        TransformReport: Aggregated transform report with the final output and step results.
+    """
     current = data
     results: List[TransformResult] = []
     for step in steps:

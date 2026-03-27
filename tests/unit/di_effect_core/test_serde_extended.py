@@ -15,8 +15,8 @@ import uuid
 
 import pytest
 
+import di_effect_compat.attrs as attrs
 import di_effect_core.serde.core as serde
-from di_effect_compat import attrs
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_core.hooks.core import hookimpl

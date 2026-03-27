@@ -16,7 +16,7 @@ from typing import List
 from typing import Optional
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_compat.cachetools import LRUCache
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.exceptions.contract import ContractError
@@ -46,7 +46,15 @@ _PLAN_CACHE_POLICIES = frozenset(['valid', 'compatible'])
 
 @attrs.frozen
 class PlanCacheStats:
-    """Compiled plan cache metrics."""
+    """Compiled plan cache metrics.
+
+    Attributes:
+        hits (int): Number of cache hits.
+        misses (int): Number of cache misses.
+        evictions (int): Number of evicted cache entries.
+        size (int): Current cache size.
+        maxsize (int): Configured maximum cache size.
+    """
 
     hits: int
     misses: int
@@ -73,10 +81,10 @@ def normalize_plan_cache_policy(value: object) -> str:
     """Normalize the plan cache policy value.
 
     Args:
-        value: Policy value to normalize.
+        value (object): Policy value to normalize.
 
     Returns:
-        Normalized policy string.
+        str: Normalized policy string.
 
     Raises:
         ValueError: If the policy is not supported.
@@ -95,11 +103,11 @@ def get_plan_cache(*, maxsize: int, share: bool) -> '_PlanCache':
     """Return a plan cache instance based on sharing policy.
 
     Args:
-        maxsize: Maximum entries for the cache.
-        share: Whether to reuse the global cache instance.
+        maxsize (int): Maximum entries for the cache.
+        share (bool): Whether to reuse the global cache instance.
 
     Returns:
-        Plan cache instance.
+        _PlanCache: Plan cache instance.
 
     Raises:
         ContractError: If the shared cache already exists with a different size.

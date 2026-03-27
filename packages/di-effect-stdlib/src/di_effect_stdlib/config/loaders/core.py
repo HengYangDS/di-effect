@@ -69,11 +69,11 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
     """Load configuration using dynaconf (optional dependency).
 
     Args:
-        settings_files: Sequence of settings file paths.
-        **kwargs: Additional Dynaconf keyword arguments.
+        settings_files (Sequence[str]): Sequence of settings file paths.
+        **kwargs (Any): Additional Dynaconf keyword arguments.
 
     Returns:
-        Dictionary of settings.
+        Dict[str, Any]: Dictionary of settings.
 
     Raises:
         ConfigError: If dynaconf is unavailable or loading fails.
@@ -95,11 +95,11 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     """Validate a config mapping with pydantic v1.
 
     Args:
-        model_cls: Pydantic model class.
-        data: Mapping of config values.
+        model_cls (Type[Any]): Pydantic model class.
+        data (Mapping[str, Any]): Mapping of config values.
 
     Returns:
-        Validated model instance.
+        Any: Validated model instance.
 
     Raises:
         ConfigError: If validation fails or pydantic is unavailable.
@@ -123,11 +123,11 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     """Validate a config mapping with pydantic v2.
 
     Args:
-        model_cls: Pydantic model class.
-        data: Mapping of config values.
+        model_cls (Type[Any]): Pydantic model class.
+        data (Mapping[str, Any]): Mapping of config values.
 
     Returns:
-        Validated model instance.
+        Any: Validated model instance.
 
     Raises:
         ConfigError: If validation fails or pydantic is unavailable.
@@ -200,16 +200,16 @@ def load_config(
     """Load a BaseConfig from layered sources plus overrides.
 
     Args:
-        config_cls: BaseConfig subclass to instantiate.
-        files: Optional sequence of config file paths.
-        file_loaders: Loader registry for config file extensions.
-        mappings: Optional sequence of mapping layers.
-        overrides: Optional override mapping applied last.
-        env: Whether to include environment variables.
-        env_case_insensitive: Whether to match env keys case-insensitively.
+        config_cls (Type[C]): BaseConfig subclass to instantiate.
+        files (Optional[Sequence[str]]): Optional sequence of config file paths.
+        file_loaders (Optional[Mapping[str, Callable[[str], Mapping[str, object]]]]): Loader registry for config file extensions.
+        mappings (Optional[Sequence[Mapping[str, Any]]]): Optional sequence of mapping layers.
+        overrides (Optional[Mapping[str, Any]]): Optional override mapping applied last.
+        env (bool): Whether to include environment variables.
+        env_case_insensitive (bool): Whether to match env keys case-insensitively.
 
     Returns:
-        Config instance populated from layered sources.
+        C: Config instance populated from layered sources.
 
     Raises:
         ConfigError: If configuration files or mappings cannot be loaded or validated.

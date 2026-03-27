@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import py36_compat_policy
+import di_effect_tooling.repo.py36_compat_policy as py36_compat_policy
 
 # ============================================================================
 # Tests

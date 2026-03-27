@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import noncanonical_artifact_paths_policy
+import di_effect_tooling.repo.noncanonical_artifact_paths_policy as noncanonical_artifact_paths_policy
 
 # ============================================================================
 # Tests

@@ -8,10 +8,10 @@ import datetime
 
 import pytest
 
+import di_effect_events.adapters as adapters_module
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_where_equal
-from di_effect_events import adapters as adapters_module
 from di_effect_events.adapters import KafkaEventPublisher
 from di_effect_events.adapters import PostgresEventStore
 from di_effect_events.adapters import kafka_publish_event

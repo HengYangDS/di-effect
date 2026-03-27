@@ -51,7 +51,17 @@ def session_scope(
     bindings: Optional[Mapping[str, object]] = None,
     close: Optional[Callable[[Any], Any]] = None,
 ) -> Iterator[Any]:
-    """Bind a session to the request scope."""
+    """Bind a session to the request scope.
+
+    Args:
+        factory (Callable[[], Any]): Input factory.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+        close (Optional[Callable[[Any], Any]]): Input close.
+
+    Yields:
+        Any: Computed result.
+    """
     session = factory()
     builder = context_builder(key, bindings)
     with builder.scope(session):
@@ -71,7 +81,22 @@ def transaction_scope(
     commit: Optional[Callable[[Any], Any]] = None,
     rollback: Optional[Callable[[Any], Any]] = None,
 ) -> Iterator[Any]:
-    """Bind a session and manage transaction commit/rollback."""
+    """Bind a session and manage transaction commit/rollback.
+
+    Args:
+        factory (Callable[[], Any]): Input factory.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+        close (Optional[Callable[[Any], Any]]): Input close.
+        commit (Optional[Callable[[Any], Any]]): Input commit.
+        rollback (Optional[Callable[[Any], Any]]): Input rollback.
+
+    Yields:
+        Any: Computed result.
+
+    Raises:
+        DEFAULT_SAFE_EXCEPTIONS: Raised when the operation fails.
+    """
     session = factory()
     builder = context_builder(key, bindings)
     with builder.scope(session):
@@ -95,7 +120,18 @@ def connection_scope(
     acquire: Optional[Callable[[Any], Any]] = None,
     release: Optional[Callable[[Any, Any], Any]] = None,
 ) -> Iterator[Any]:
-    """Bind a connection from a pool to the request scope."""
+    """Bind a connection from a pool to the request scope.
+
+    Args:
+        pool (Any): Input pool.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+        acquire (Optional[Callable[[Any], Any]]): Input acquire.
+        release (Optional[Callable[[Any, Any], Any]]): Input release.
+
+    Yields:
+        Any: Computed result.
+    """
     connection = _acquire_connection(pool, acquire)
     builder = context_builder(key, bindings)
     with builder.scope(connection):
@@ -106,10 +142,24 @@ def connection_scope(
 
 
 def get_session(key: str = DEFAULT_SESSION_KEY) -> Optional[Any]:
-    """Return the current session from the request scope."""
+    """Return the current session from the request scope.
+
+    Args:
+        key (str): Lookup key.
+
+    Returns:
+        Optional[Any]: Computed result.
+    """
     return context_builder(key).get()
 
 
 def get_connection(key: str = DEFAULT_CONNECTION_KEY) -> Optional[Any]:
-    """Return the current connection from the request scope."""
+    """Return the current connection from the request scope.
+
+    Args:
+        key (str): Lookup key.
+
+    Returns:
+        Optional[Any]: Computed result.
+    """
     return context_builder(key).get()

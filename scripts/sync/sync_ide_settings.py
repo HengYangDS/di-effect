@@ -5,12 +5,14 @@
 # ============================================================================
 
 import io
+import json
 import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
@@ -61,6 +63,7 @@ _ROOT_EXCLUDE_DIRS = (
     'var',
     'venv',
 )
+_JUNIE_CONTROLLED_KEYS = ('guidelinesPath',)
 
 # ============================================================================
 # CLI
@@ -506,6 +509,55 @@ def _sync_inspection_profile(path: Path, *, template_path: Optional[Path] = None
     return _serialize(tree)
 
 
+def _load_junie_settings(path: Path) -> dict:
+    """Load Junie project settings from one XML file."""
+    if not path.exists():
+        return {}
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError:
+        return {}
+    component = _find_component(tree.getroot(), 'JunieProject')
+    if component is None:
+        return {}
+    raw = (component.text or '').strip()
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _render_junie_settings(data: dict) -> str:
+    """Render Junie project settings XML."""
+    payload = json.dumps(data, indent=2, ensure_ascii=True)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<project version="4">\n'
+        f'  <component name="JunieProject"><![CDATA[{payload}]]></component>\n'
+        '</project>\n'
+    )
+
+
+def _sync_junie(path: Path, *, template_path: Optional[Path] = None) -> str:
+    """Return sync Junie settings while preserving local interaction preferences."""
+    template_settings = _load_junie_settings(template_path or path)
+    current_settings = _load_junie_settings(path)
+    updated = dict(current_settings)
+    for key in _JUNIE_CONTROLLED_KEYS:
+        if key in template_settings:
+            updated[key] = template_settings[key]
+        else:
+            updated.pop(key, None)
+    if not updated:
+        for key in _JUNIE_CONTROLLED_KEYS:
+            if key in template_settings:
+                updated[key] = template_settings[key]
+    return _render_junie_settings(updated)
+
+
 def _sync_modules(module_project_path: str) -> str:
     """Return sync modules.xml content for one IDE directory."""
     tree = _project_tree()
@@ -628,6 +680,47 @@ def _sync_template_tree(
         if not check:
             target_path.parent.mkdir(parents=True, exist_ok=True)
             write_text(target_path, updated, encoding='utf-8', newline='\n')
+
+
+def _sync_additional_top_level_template_files(
+    template_root: Path,
+    target_root: Path,
+    *,
+    managed_names: Set[str],
+    check: bool,
+    changed: List[str],
+) -> None:
+    """Sync extra tracked top-level template files not handled by dedicated logic."""
+    if not template_root.exists():
+        return
+    for template_path in sorted(template_root.iterdir()):
+        if not template_path.is_file():
+            continue
+        if template_path.name in managed_names:
+            continue
+        _sync_template_file(
+            template_path,
+            target_root / template_path.name,
+            check,
+            changed,
+        )
+
+
+def _emit_sync_result(*, check: bool, changed: List[str]) -> int:
+    """Emit final sync status and return the matching exit code."""
+    if not changed:
+        emit_line('IDE settings already aligned.')
+        return 0
+    if check:
+        emit_line('IDE settings are out of date:')
+        for item in changed:
+            emit_line(f'- {item}')
+        emit_line('Run scripts/sync/sync_ide_settings.py or python -m scripts.run.run_ide_apply')
+        return 1
+    emit_line('Updated IDE settings:')
+    for item in changed:
+        emit_line(f'- {item}')
+    return 0
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -762,11 +855,26 @@ def _run(args: SimpleNamespace) -> int:
         args.check,
         changed,
     )
-    _sync_template_file(
-        junie_template_path,
+    _sync_generated_file(
         idea_dir / 'junie.xml',
+        _sync_junie(idea_dir / 'junie.xml', template_path=junie_template_path),
         args.check,
         changed,
+    )
+    _sync_additional_top_level_template_files(
+        template_root,
+        idea_dir,
+        managed_names={
+            'MypyPlugin.xml',
+            'misc.xml',
+            'modules.xml',
+            'project.iml',
+            'ruff.xml',
+            'vcs.xml',
+            'junie.xml',
+        },
+        check=args.check,
+        changed=changed,
     )
     _sync_template_tree(
         template_root / 'runConfigurations',
@@ -781,18 +889,7 @@ def _run(args: SimpleNamespace) -> int:
             emit_line(f'- {item}')
         return 2
 
-    if not changed:
-        emit_line('IDE settings already aligned.')
-        return 0
-
-    if args.check:
-        emit_line('IDE settings are out of date. Run scripts/sync/sync_ide_settings.py')
-        return 1
-
-    emit_line('Updated IDE settings:')
-    for item in changed:
-        emit_line(f'- {item}')
-    return 0
+    return _emit_sync_result(check=bool(args.check), changed=changed)
 
 
 # ============================================================================

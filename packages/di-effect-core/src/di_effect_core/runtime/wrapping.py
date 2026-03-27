@@ -47,10 +47,10 @@ def is_async_callable(func: Any) -> bool:
     """Return True when a callable resolves to async.
 
     Args:
-        func: Callable or callable-like object.
+        func (Any): Callable or callable-like object.
 
     Returns:
-        True if the callable is async or wraps an async callable.
+        bool: True if the callable is async or wraps an async callable.
     """
     target = func
     with contextlib.suppress(AttributeError, TypeError, ValueError):
@@ -70,12 +70,12 @@ def wraps(
     """Return a decorator that preserves signatures.
 
     Args:
-        wrapped: Callable being wrapped.
-        feature: Feature label for optional dependency errors.
-        **kwargs: Forwarded keyword arguments for the wrapper.
+        wrapped (Callable[..., Any]): Callable being wrapped.
+        feature (str): Feature label for optional dependency errors.
+        **kwargs (Any): Forwarded keyword arguments for the wrapper.
 
     Returns:
-        Decorator that preserves metadata/signature when possible.
+        Callable[[Callable[..., Any]], Callable[..., Any]]: Decorator that preserves metadata/signature when possible.
 
     Notes:
         Prefers makefun or wrapt when available, otherwise functools.wraps.
@@ -100,13 +100,13 @@ def wraps_async_or_sync(
     """Wrap a callable and dispatch to async/sync handlers.
 
     Args:
-        wrapped: Callable being wrapped.
-        async_handler: Handler for async callables.
-        sync_handler: Handler for sync callables.
-        feature: Feature label for optional dependency errors.
+        wrapped (Callable[..., Any]): Callable being wrapped.
+        async_handler (Callable[..., Any]): Handler for async callables.
+        sync_handler (Callable[..., Any]): Handler for sync callables.
+        feature (str): Feature label for optional dependency errors.
 
     Returns:
-        Wrapper function matching the sync/async nature of the target.
+        Callable[..., Any]: Wrapper function matching the sync/async nature of the target.
     """
     if is_async_callable(wrapped):
 
@@ -133,13 +133,13 @@ def wraps_async_only(
     """Wrap a callable, raising TypeError when applied to sync functions.
 
     Args:
-        wrapped: Callable being wrapped.
-        async_handler: Handler for async callables.
-        feature: Feature label for optional dependency errors.
-        error_message: Optional error message override.
+        wrapped (Callable[..., Any]): Callable being wrapped.
+        async_handler (Callable[..., Any]): Handler for async callables.
+        feature (str): Feature label for optional dependency errors.
+        error_message (Optional[str]): Optional error message override.
 
     Returns:
-        Wrapper that enforces async-only behavior.
+        Callable[..., Any]: Wrapper that enforces async-only behavior.
     """
     if error_message is None:
         if feature and feature != 'wraps_async_only':
@@ -166,7 +166,16 @@ def wraps_async_only(
 def _wrapt_wraps(
     wrapped: Callable[..., Any], *, feature: str, **kwargs: Any
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Return wrapt wraps."""
+    """Return wrapt wraps.
+
+    Args:
+        wrapped (Callable[..., Any]): Input wrapped.
+        feature (str): Input feature.
+        **kwargs (Any): Keyword arguments.
+
+    Returns:
+        Callable[[Callable[..., Any]], Callable[..., Any]]: Computed result.
+    """
     wrapt = _WRAPT.require(feature)
 
     def decorator(wrapper: Callable[..., Any]) -> Callable[..., Any]:

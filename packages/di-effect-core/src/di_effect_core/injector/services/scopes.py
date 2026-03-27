@@ -43,12 +43,19 @@ class Scopes:
         """Initialize scope helpers.
 
         Args:
-            ctx: Injector context.
+            ctx (InjectorContext): Injector context.
         """
         self._ctx = ctx
 
-    def scope(self, **bindings: Any):
-        """Enter a request scope context."""
+    def scope(self, **bindings: Any) -> Any:
+        """Enter a request scope context.
+
+        Args:
+            **bindings (Any): Values bound into the request scope.
+
+        Returns:
+            Any: Request scope context manager.
+        """
         return _scope_context(
             self._ctx._hooks,
             self._ctx._version,
@@ -57,8 +64,15 @@ class Scopes:
             **bindings,
         )
 
-    def session_scope(self, **bindings: Any):
-        """Enter a session scope context."""
+    def session_scope(self, **bindings: Any) -> Any:
+        """Enter a session scope context.
+
+        Args:
+            **bindings (Any): Values bound into the session scope.
+
+        Returns:
+            Any: Session scope context manager.
+        """
         return _session_context(
             self._ctx._hooks,
             self._ctx._version,

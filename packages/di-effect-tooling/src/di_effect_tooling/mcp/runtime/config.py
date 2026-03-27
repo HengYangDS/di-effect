@@ -11,7 +11,6 @@ Boundary: JSON read/write only; no process execution.
 
 import json
 import os
-from copy import deepcopy
 from pathlib import Path
 from typing import Dict
 from typing import Optional
@@ -22,6 +21,8 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_pythonpath
 from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
+from di_effect_tooling.mcp.runtime.targets import apply_mcp_target_payload
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from di_effect_tooling.repo.env import load_env_file
@@ -40,6 +41,7 @@ __all__ = [
     'render_template',
     'render_template_text',
     'sanitize_local_client_mcp_payload',
+    'sanitize_mcp_payload_for_target',
     'write_json',
 ]
 
@@ -198,16 +200,25 @@ def sanitize_local_client_mcp_payload(
     Returns:
         Optional[Dict[str, object]]: Sanitized payload, or ``None`` when no payload is provided.
     """
-    if payload is None:
-        return None
-    sanitized = deepcopy(payload)
-    servers = sanitized.get('mcpServers')
-    if not isinstance(servers, dict):
-        return sanitized
-    if _uses_incompatible_semantic_memory(servers.get('memory')):
-        servers['memory'] = _build_local_client_safe_memory_server(servers)
-    servers.pop('desktop-commander', None)
-    return sanitized
+    return sanitize_mcp_payload_for_target(payload, target=LOCAL_CLIENT_TARGET)
+
+
+def sanitize_mcp_payload_for_target(
+    payload: Optional[Dict[str, object]],
+    *,
+    target: Optional[str] = None,
+) -> Optional[Dict[str, object]]:
+    """Return an MCP payload adapted for one tracked target.
+
+    Args:
+        payload (Optional[Dict[str, object]]): MCP payload to adapt.
+        target (Optional[str]): Canonical target or alias. Uses the tracked default target when
+            omitted.
+
+    Returns:
+        Optional[Dict[str, object]]: Adapted payload, or ``None`` when no payload is provided.
+    """
+    return apply_mcp_target_payload(payload, target=target)
 
 
 def load_repo_template_env_values(root: Path) -> Dict[str, str]:
@@ -286,34 +297,6 @@ def _build_template_vars(repo_root: str, mcp_python: str) -> Dict[str, str]:
     }
     template_vars.update(repo_template_env)
     return template_vars
-
-
-def _uses_incompatible_semantic_memory(server: object) -> bool:
-    if not isinstance(server, dict):
-        return False
-    args = server.get('args')
-    if not isinstance(args, list):
-        return False
-    return any(isinstance(item, str) and 'mcp-ai-memory@' in item for item in args)
-
-
-def _build_local_client_safe_memory_server(servers: Dict[str, object]) -> Dict[str, object]:
-    fallback = servers.get('memory-lite')
-    if isinstance(fallback, dict):
-        result = deepcopy(fallback)
-    else:
-        result = {
-            'command': 'npx',
-            'args': ['-y', '@modelcontextprotocol/server-memory@2026.1.26'],
-        }
-    meta = result.get('_meta')
-    if not isinstance(meta, dict):
-        meta = {}
-        result['_meta'] = meta
-    meta['description'] = 'Local-client fallback memory endpoint replacing semantic memory.'
-    meta['priority'] = 'P1'
-    result.pop('env', None)
-    return result
 
 
 def _build_repo_template_env_values(

@@ -13,10 +13,14 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+
+from di_effect_tooling.mcp.runtime.jetbrains_paths import JETBRAINS_CONFIG_HOME_ENV
+from di_effect_tooling.mcp.runtime.jetbrains_paths import resolve_jetbrains_config_base
 
 # ============================================================================
 # Exports
@@ -32,11 +36,9 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-DEFAULT_PYCHARM_VERSION = 'PyCharm2025.3'
 PYCHARM_PREFIX = 'PyCharm'
 PYCHARM_CONFIG_ROOT_ENV = 'PYCHARM_CONFIG_ROOT'
-JETBRAINS_CONFIG_HOME_ENV = 'JETBRAINS_CONFIG_HOME'
-XDG_CONFIG_HOME_ENV = 'XDG_CONFIG_HOME'
+PYCHARM_VERSION_ENV = 'PYCHARM_VERSION'
 
 # ============================================================================
 # Public API
@@ -51,18 +53,31 @@ def default_pycharm_root(version: Optional[str] = None) -> str:
 
     Returns:
         str: PyCharm config root path.
+
+    Raises:
+        ValueError: Raised when the operation fails.
     """
     env_root = os.environ.get(PYCHARM_CONFIG_ROOT_ENV)
     if env_root:
         return env_root
     base = os.environ.get(JETBRAINS_CONFIG_HOME_ENV) or _jetbrains_base()
-    env_version = os.environ.get('PYCHARM_VERSION')
-    target = version or env_version or DEFAULT_PYCHARM_VERSION
     candidates = _pycharm_candidates(base)
+    env_version = os.environ.get(PYCHARM_VERSION_ENV)
+    if version is None and not env_version and candidates:
+        return os.path.join(base, _select_best_version(candidates))
+    target = version or env_version
     if candidates:
+        if target is None:
+            return os.path.join(base, _select_best_version(candidates))
         if target in candidates:
             return os.path.join(base, target)
         return os.path.join(base, _select_best_version(candidates))
+    if target is None:
+        message = (
+            'No installed PyCharm config directory was found under {0}. '
+            'Set PYCHARM_VERSION or pass --pycharm-config-root / PYCHARM_CONFIG_ROOT explicitly.'
+        ).format(base)
+        raise ValueError(message)
     return os.path.join(base, target)
 
 
@@ -138,19 +153,8 @@ def update_pycharm_servers(config_root: str, server_names: Iterable[str]) -> str
 
 
 def _jetbrains_base() -> str:
-    home = os.path.expanduser('~')
-    platform = str(sys.platform)
-    if platform.startswith('win'):
-        appdata = os.environ.get('APPDATA', '').strip()
-        if appdata:
-            return os.path.join(appdata, 'JetBrains')
-        return os.path.join(home, 'AppData', 'Roaming', 'JetBrains')
-    if platform == 'darwin':
-        return os.path.join(home, 'Library', 'Application Support', 'JetBrains')
-    xdg_config_home = os.environ.get(XDG_CONFIG_HOME_ENV, '').strip()
-    if xdg_config_home:
-        return os.path.join(xdg_config_home, 'JetBrains')
-    return os.path.join(home, '.config', 'JetBrains')
+    home = Path(os.path.expanduser('~'))
+    return str(resolve_jetbrains_config_base(platform=str(sys.platform), env=os.environ, home=home))
 
 
 def _pycharm_candidates(base: str) -> List[str]:

@@ -49,11 +49,11 @@ def expand_env_var(env_var: str, max_depth: int = DEFAULT_MAX_RECURSION_DEPTH) -
     """Expand environment and home tokens in a string.
 
     Args:
-        env_var: Raw value that may include environment references.
-        max_depth: Maximum expansion depth to prevent cycles.
+        env_var (str): Raw value that may include environment references.
+        max_depth (int): Maximum expansion depth to prevent cycles.
 
     Returns:
-        Expanded string value.
+        str: Expanded string value.
 
     Raises:
         RuntimeError: If the expansion depth is exceeded.
@@ -85,12 +85,12 @@ def resolve_env_key(
     """Resolve an environment variable key with optional case folding.
 
     Args:
-        key: Environment variable name to resolve.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping to search.
+        key (str): Environment variable name to resolve.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping to search.
 
     Returns:
-        Resolved key if present, otherwise None.
+        Optional[str]: Resolved key if present, otherwise None.
 
     Examples:
         >>> resolve_env_key('Path', case_insensitive=True)  # doctest: +SKIP
@@ -118,12 +118,12 @@ def get_env_raw(
     """Return raw environment variable value.
 
     Args:
-        key: Environment variable name to read.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping to read from.
+        key (str): Environment variable name to read.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping to read from.
 
     Returns:
-        Raw value or None when missing.
+        Optional[str]: Raw value or None when missing.
 
     Examples:
         >>> get_env_raw('HOME')  # doctest: +SKIP
@@ -148,12 +148,12 @@ def read_env_value(
     """Read an environment variable with missing/empty sentinels.
 
     Args:
-        key: Environment variable name to read.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping to read from.
+        key (str): Environment variable name to read.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping to read from.
 
     Returns:
-        ENV_MISSING for missing, ENV_EMPTY for empty, or the raw value.
+        Any: ENV_MISSING for missing, ENV_EMPTY for empty, or the raw value.
 
     Examples:
         >>> read_env_value('OPTIONAL_KEY')  # doctest: +SKIP
@@ -175,10 +175,10 @@ def with_env(**overrides: str) -> Iterator[None]:
     """Temporarily override environment variables.
 
     Args:
-        **overrides: Environment key/value overrides to apply.
+        **overrides (str): Environment key/value overrides to apply.
 
     Yields:
-        None.
+        None: None.
 
     Examples:
         >>> with with_env(APP_MODE='test'):
@@ -199,7 +199,15 @@ def with_env(**overrides: str) -> Iterator[None]:
 
 
 def _resolve_env_key_cached(key: str, env: Mapping[str, str]) -> Optional[str]:
-    """Resolve an env key using a cached case-folded map."""
+    """Resolve an env key using a cached case-folded map.
+
+    Args:
+        key (str): Lookup key.
+        env (Mapping[str, str]): Input env.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     needle = key.lower()
     cache: Dict[str, str] = _ENV_KEY_CACHE
     env_size = len(env)

@@ -35,10 +35,10 @@ def is_mapping(obj: Any) -> TypeGuard[TypingMapping[Any, Any]]:
     """Return True when object is a Mapping.
 
     Args:
-        obj: Object to inspect.
+        obj (Any): Object to inspect.
 
     Returns:
-        True when obj implements Mapping.
+        TypeGuard[TypingMapping[Any, Any]]: True when obj implements Mapping.
     """
     return isinstance(obj, Mapping)
 
@@ -47,9 +47,9 @@ def is_iterable_not_string(obj: Any) -> TypeGuard[TypingIterable[Any]]:
     """Return True when object is iterable and not str/bytes.
 
     Args:
-        obj: Object to inspect.
+        obj (Any): Object to inspect.
 
     Returns:
-        True when obj is iterable and not a string/bytes.
+        TypeGuard[TypingIterable[Any]]: True when obj is iterable and not a string/bytes.
     """
     return isinstance(obj, Iterable) and not isinstance(obj, (str, bytes))

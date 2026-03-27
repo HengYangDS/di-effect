@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import doc_anchors_policy
+import di_effect_tooling.repo.doc_anchors_policy as doc_anchors_policy
 
 # ============================================================================
 # Tests

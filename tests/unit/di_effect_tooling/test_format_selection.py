@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.format import policy as format_selection
+import di_effect_tooling.format.policy as format_selection
 
 # ============================================================================
 # Tests

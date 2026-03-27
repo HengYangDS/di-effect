@@ -45,6 +45,8 @@ if TYPE_CHECKING:
     from di_effect_core.computation.core import Computation
     from di_effect_core.injector.protocols import InjectorContext
 
+_EMPTY_RESOLUTION_STACK = cast(Tuple[DepKey, ...], ())
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -54,10 +56,10 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
     """Return cached type hints for a callable to avoid repeated resolution.
 
     Args:
-        target: Callable whose annotations should be resolved.
+        target (Callable[..., Any]): Callable whose annotations should be resolved.
 
     Returns:
-        Dict of resolved type hints.
+        Dict[str, Any]: Dict of resolved type hints.
 
     Examples:
         >>> hints = typing_get_type_hints(func)
@@ -71,7 +73,18 @@ def typing_get_type_hints(target: Callable[..., Any]) -> Dict[str, Any]:
 
 
 def _resolve_lazy(injector: 'InjectorContext', target_key: DepKey) -> Any:
-    """Resolve lazy with O(1) cycle detection."""
+    """Resolve lazy with O(1) cycle detection.
+
+    Args:
+        injector (InjectorContext): Input injector.
+        target_key (DepKey): Input target key.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        DependencyCycleError: Raised when the operation fails.
+    """
     # Use set for O(1) membership test
     resolution_set = _resolution_set.get()
     if target_key in resolution_set:
@@ -89,7 +102,14 @@ def _resolve_lazy(injector: 'InjectorContext', target_key: DepKey) -> Any:
 
 
 def _collect_unresolved_edges(graph: DependencyGraph) -> list:
-    """Return collect unresolved edges."""
+    """Return collect unresolved edges.
+
+    Args:
+        graph (DependencyGraph): Input graph.
+
+    Returns:
+        list: Computed result.
+    """
     missing = []
     registry = graph._registry
     for dependent in sorted(graph._edges.keys(), key=key_id):
@@ -115,7 +135,18 @@ def _comp_key(
     registry_version: int,
     graph_version: int,
 ) -> object:
-    """Build comp key."""
+    """Build comp key.
+
+    Args:
+        computation (Computation): Input computation.
+        registry_token (int): Input registry token.
+        graph_token (int): Input graph token.
+        registry_version (int): Input registry version.
+        graph_version (int): Input graph version.
+
+    Returns:
+        object: Computed result.
+    """
     return (
         getattr(computation, '_fn', computation),
         registry_token,
@@ -130,7 +161,16 @@ def _cache_stats(
     dep_items: Tuple[Tuple[str, Any], ...],
     overrides: Mapping[str, Any],
 ) -> Tuple[int, int, int]:
-    """Build cache stats."""
+    """Build cache stats.
+
+    Args:
+        injector (InjectorContext): Input injector.
+        dep_items (Tuple[Tuple[str, Any], ...]): Input dep items.
+        overrides (Mapping[str, Any]): Override values.
+
+    Returns:
+        Tuple[int, int, int]: Computed result.
+    """
     cache_hits = 0
     cache_misses = 0
     deps_resolved = 0
@@ -156,7 +196,8 @@ def _cache_stats(
 
 # Resolution stack tracks dependency resolution order (tuple for order preservation)
 _resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
-    '_resolution_stack', default=()
+    '_resolution_stack',
+    default=_EMPTY_RESOLUTION_STACK,
 )
 
 # Resolution set provides O(1) cycle detection (frozenset for fast membership testing)

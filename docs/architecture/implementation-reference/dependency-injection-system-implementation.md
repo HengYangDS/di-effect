@@ -10,9 +10,9 @@
 
 - **Document Series**: 03 Implementation Guide (Part 2/5)
 
-- **Previous**: [Core Type Implementation](01_core-type-implementation.md)
+- **Previous**: [Core Type Implementation](core-type-implementation.md)
 
-- **Next**: [Utility Implementations](03_utility-implementations.md)
+- **Next**: [Utility Implementations](utility-implementations.md)
 
 - **Reading Time**: 35 minutes
 
@@ -31,7 +31,7 @@ implementation:
 
 **Related document**:
 
-- [Core Type Implementation](01_core-type-implementation.md) - core type definitions
+- [Core Type Implementation](core-type-implementation.md) - core type definitions
   (Effect, Result, Computation)
 
 **Key ADRs applied**:
@@ -143,7 +143,7 @@ from typing import Dict
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.keys.core import DepKey
 
 
@@ -294,7 +294,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [Utility Implementations](03_utility-implementations.md) for:
+Read [Utility Implementations](utility-implementations.md) for:
 
 - Scope/Lazy/Registry utilities
 - Hooks/Plugins extension mechanisms

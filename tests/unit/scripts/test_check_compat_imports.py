@@ -103,6 +103,18 @@ def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> N
     assert hits == [(1, 'from di_effect_compat.graphlib import TopologicalSorter')]
 
 
+def test_scan_file_accepts_direct_graphlib_import(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from graphlib import TopologicalSorter\n',
+    )
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
 def test_find_disallowed_compat_modules_detects_graphlib_wrapper(
     tmp_path: Path,
     monkeypatch,

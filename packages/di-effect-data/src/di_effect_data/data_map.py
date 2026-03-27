@@ -47,13 +47,13 @@ def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
     """Build a data map snapshot for pipeline specs.
 
     Args:
-        specs: Pipeline specs to include in the snapshot.
-        snapshot_time: Snapshot timestamp override (ISO-8601).
-        release_version: Release version to include in the payload.
-        dataset_overrides: Per-dataset metadata overrides.
+        specs (Sequence[PipelineSpec]): Pipeline specs to include in the snapshot.
+        snapshot_time (Optional[str]): Snapshot timestamp override (ISO-8601).
+        release_version (Optional[str]): Release version to include in the payload.
+        dataset_overrides (Optional[Mapping[str, Mapping[str, object]]]): Per-dataset metadata overrides.
 
     Returns:
-        Snapshot payload with datasets and lineage edges.
+        Dict[str, object]: Snapshot payload with datasets and lineage edges.
 
     Raises:
         ValueError: When specs is empty.
@@ -142,7 +142,14 @@ def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
 
 
 def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
-    """Build a simple id -> dataset index from a snapshot."""
+    """Build a simple `id -> dataset` index from a snapshot.
+
+    Args:
+        snapshot (Mapping[str, object]): Snapshot payload containing datasets.
+
+    Returns:
+        Dict[str, Mapping[str, object]]: Dataset index keyed by dataset id.
+    """
     datasets = snapshot.get('datasets')
     if not isinstance(datasets, Iterable):
         return {}
@@ -165,7 +172,19 @@ def filter_data_map_snapshot(  # noqa: C901 - explicit snapshot filtering
     classification: Optional[str] = None,
     text: Optional[str] = None,
 ) -> Tuple[Mapping[str, object], ...]:
-    """Filter datasets in a snapshot by common governance fields."""
+    """Filter datasets in a snapshot by common governance fields.
+
+    Args:
+        snapshot (Mapping[str, object]): Snapshot payload containing datasets.
+        owner (Optional[str]): Optional owner filter.
+        tier (Optional[str]): Optional tier filter.
+        region (Optional[str]): Optional region filter.
+        classification (Optional[str]): Optional classification filter.
+        text (Optional[str]): Optional free-text filter.
+
+    Returns:
+        Tuple[Mapping[str, object], ...]: Filtered dataset entries.
+    """
     datasets = snapshot.get('datasets')
     if not isinstance(datasets, Iterable):
         return ()
@@ -216,7 +235,14 @@ def filter_data_map_snapshot(  # noqa: C901 - explicit snapshot filtering
 
 
 def _normalize_release_version(specs: Sequence[PipelineSpec]) -> Optional[str]:
-    """Normalize release version."""
+    """Normalize release version.
+
+    Args:
+        specs (Sequence[PipelineSpec]): Pipeline specs that may carry release metadata.
+
+    Returns:
+        Optional[str]: Shared release version when all specs agree, otherwise `None`.
+    """
     versions = {spec.metadata.get('release.version') for spec in specs if spec.metadata}
     versions.discard(None)
     if len(versions) == 1:
@@ -229,7 +255,15 @@ def _collect_lineage_edges(
     *,
     release_version: Optional[str],
 ) -> Tuple[Dict[str, object], ...]:
-    """Return collect lineage edges."""
+    """Collect lineage edges for a pipeline spec.
+
+    Args:
+        spec (PipelineSpec): Pipeline spec whose steps should be traversed.
+        release_version (Optional[str]): Optional release version to embed in each edge.
+
+    Returns:
+        Tuple[Dict[str, object], ...]: Lineage edge payloads derived from the spec.
+    """
     edges: List[Dict[str, object]] = []
     for step in spec.steps:
         if not step.inputs or not step.outputs:
@@ -251,7 +285,15 @@ def _collect_lineage_edges(
 def _dataset_schema_from_steps(
     dataset_id: str, steps: Iterable[StepSpec]
 ) -> Optional[Dict[str, str]]:
-    """Return dataset schema from steps."""
+    """Return dataset schema from steps.
+
+    Args:
+        dataset_id (str): Dataset identifier to inspect.
+        steps (Iterable[StepSpec]): Steps that may define schema metadata.
+
+    Returns:
+        Optional[Dict[str, str]]: Schema metadata for the dataset when available.
+    """
     for step in steps:
         if dataset_id not in step.outputs:
             continue

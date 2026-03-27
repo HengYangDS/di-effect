@@ -8,7 +8,7 @@ import datetime
 
 import pytest
 
-from di_effect_core.serde import exceptions
+import di_effect_core.serde.exceptions as exceptions
 
 # ============================================================================
 # Tests

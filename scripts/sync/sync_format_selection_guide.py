@@ -79,12 +79,8 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'Shared MCP overlay example generated from packaged template source.',
     ),
     'tools/mcp/mcp.gitlab.shared.example.json': (
-        'Tool-bound',
-        'Optional GitLab-first MCP shared overlay example.',
-    ),
-    'tools/mcp/mcp.docs-memory.shared.example.json': (
         'Generated',
-        'Legacy docs+memory MCP example generated from segment sources.',
+        'GitLab-first MCP shared overlay example generated from packaged overlay.',
     ),
     'tools/mcp/mcp.docs.shared.example.json': (
         'Generated',

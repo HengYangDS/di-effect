@@ -20,6 +20,8 @@ from typing import Tuple
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.mdformat import format_markdown
+from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.openspec_capability_profiles import CapabilityFamily
 from di_effect_tooling.repo.openspec_capability_profiles import CapabilityProfile
 from di_effect_tooling.repo.openspec_capability_profiles import live_capability_dirs
@@ -220,9 +222,12 @@ def render_live_taxonomy_overview(
         require_profile_alignment=require_profile_alignment,
     )
     facet_catalog = load_dynamic_facet_catalog()
-    return _render_taxonomy_projection(
-        rows,
-        facet_catalog=facet_catalog,
+    return _normalize_taxonomy_overview_markdown(
+        root,
+        _render_taxonomy_projection(
+            rows,
+            facet_catalog=facet_catalog,
+        ),
     )
 
 
@@ -260,7 +265,7 @@ def replace_generated_taxonomy_overview(text: str, new_block: str) -> str:
             'overview markers.'
         )
         raise ValueError(message)
-    body = '{0}\n{1}\n{2}'.format(
+    body = '{0}\n\n{1}\n\n{2}'.format(
         OPENSPEC_TAXONOMY_OVERVIEW_BEGIN,
         str(new_block).strip('\n'),
         OPENSPEC_TAXONOMY_OVERVIEW_END,
@@ -370,6 +375,32 @@ def _render_taxonomy_projection(
     lines.extend(['', '### Recommended Facets', ''])
     lines.extend(_recommended_facet_lines(rows))
     return '\n'.join(lines).rstrip() + '\n'
+
+
+def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
+    """Return one mdformat-normalized taxonomy overview block.
+
+    Args:
+        root (Path): Value for `root`.
+        content (str): Value for `content`.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when markdown normalization is unavailable.
+    """
+    path = root / OPENSPEC_TAXONOMY_README_PATH
+    try:
+        normalized = format_markdown(
+            path,
+            content,
+            config_dir=resolve_mdformat_config_dir(root),
+        )
+    except (ModuleNotFoundError, RuntimeError) as exc:
+        message = 'Failed to normalize OpenSpec taxonomy overview markdown: {0}'.format(exc)
+        raise ValueError(message) from exc
+    return normalized.rstrip('\n') + '\n'
 
 
 def _family_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:

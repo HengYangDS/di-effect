@@ -72,60 +72,7 @@ description = "Issue lifecycle and team coordination integrations."
 cardinality = "optional"
 description = "Data-platform connectors for validation workflows."
 
-# ---------------------------------------------------------------------------
-# Components (renderable overlay units)
-# ---------------------------------------------------------------------------
-[components.shared_core]
-resource = "mcp.shared.json"
-servers = [
-  "filesystem",
-  "fetch",
-  "github",
-  "puppeteer",
-  "docker",
-  "sequential-thinking",
-  "everything",
-  "echarts",
-  "desktop-commander",
-]
-description = "Core shared MCP servers."
-
-[components.memory_base]
-resource = "mcp.memory-base.shared.json"
-servers = ["memory", "memory-lite"]
-description = "Fallback memory endpoints shared by baseline profiles."
-
-[components.docs_shared]
-resource = "mcp.docs.shared.json"
-servers = ["context7", "docs-mcp-server"]
-description = "Version-aware docs + local docs endpoint."
-
-[components.memory_semantic]
-resource = "mcp.memory.shared.json"
-servers = ["memory", "memory-local"]
-overrides = ["memory"]
-required_env = ["DATABASE_URL", "REDIS_URL"]
-description = "Semantic memory overlay overriding baseline `memory`."
-
-[components.skills_shared]
-resource = "mcp.skills.shared.json"
-servers = ["local-skills", "skills-search"]
-description = "Local skills loading + curated registry discovery."
-
-[components.data_platform_shared]
-resource = "mcp.data-platform.shared.json"
-servers = ["mysql", "mssql-reader", "duckdb"]
-description = "Data-platform validation connectors."
-
-[components.gitlab_shared]
-resource = "mcp.gitlab.shared.json"
-servers = ["gitlab", "github-official"]
-description = "GitLab-first overlay (optionally with official GitHub MCP server)."
-
-[components.youtrack_shared]
-resource = "mcp.youtrack.shared.json"
-servers = ["youtrack"]
-description = "YouTrack issue lifecycle integration."
+# Concrete component/resource/server ownership lives in catalog.toml.
 
 # ---------------------------------------------------------------------------
 # Providers (one provider selected per capability)

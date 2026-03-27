@@ -163,13 +163,59 @@ def _load_toml_pkgdata_strict(*, package: str, rel_parts: Tuple[str, ...], label
 
 
 def _type_name(value: object) -> str:
-    """Return a compact type name."""
+    """Return a compact type name.
+
+    Args:
+        value (object): Value whose runtime type name should be rendered.
+
+    Returns:
+        str: Compact runtime type name.
+    """
     return type(value).__name__
 
 
 def _dot_path(path_parts: Tuple[str, ...]) -> str:
-    """Render dotted key path."""
+    """Render dotted key path.
+
+    Args:
+        path_parts (Tuple[str, ...]): Dotted key path parts.
+
+    Returns:
+        str: Rendered dotted key path.
+    """
     return '.'.join(path_parts) if path_parts else '<root>'
+
+
+def _validate_list_item_against_templates(
+    item: object,
+    templates: list,
+    *,
+    path_parts: Tuple[str, ...],
+    source: str,
+) -> None:
+    """Validate one list item against the available template candidates.
+
+    Args:
+        item (object): Candidate list item.
+        templates (list): Template candidates accepted for the list item.
+        path_parts (Tuple[str, ...]): Dotted key path parts.
+        source (str): Source label for diagnostics.
+
+    Raises:
+        ValueError: If no template candidate accepts the item.
+    """
+    for candidate in templates:
+        try:
+            _validate_like_template(
+                item,
+                candidate,
+                path_parts=path_parts,
+                source=source,
+            )
+        except (TypeError, ValueError):
+            continue
+        return
+    raise ValueError(f'{source} has invalid type at {_dot_path(path_parts)}')
 
 
 def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
@@ -184,7 +230,7 @@ def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
     Args:
         value (object): Candidate payload value.
         template (object): Template value from default policy.
-        path_parts (tuple[str, ...]): Dotted key path parts.
+        path_parts (Tuple[str, ...]): Dotted key path parts.
         source (str): Source label for diagnostics.
 
     Raises:
@@ -232,11 +278,10 @@ def _validate_like_template(  # noqa: C901, PLR0911, PLR0912
             )
         if not template:
             return
-        element_template = template[0]
         for index, item in enumerate(value):
-            _validate_like_template(
+            _validate_list_item_against_templates(
                 item,
-                element_template,
+                template,
                 path_parts=(*path_parts, str(index)),
                 source=source,
             )
@@ -318,7 +363,7 @@ def _merge_override_into_base(
     Args:
         base (dict): Mutable base payload.
         override (dict): Override payload.
-        path_parts (tuple[str, ...]): Dotted key path parts.
+        path_parts (Tuple[str, ...]): Dotted key path parts.
         source (str): Source label for diagnostics.
 
     Raises:

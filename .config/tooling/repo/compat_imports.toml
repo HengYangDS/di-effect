@@ -5,14 +5,17 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-26"
 
 [scan]
 extra_paths = [
+  ".githooks",
+  "conftest.py",
   "tests",
   "scripts",
   "examples",
   "tools",
+  "sitecustomize.py",
 ]
 
 [rules]
@@ -20,6 +23,18 @@ disallowed_modules = [
   "contextvars",
   "graphlib",
   "patches",
+]
+disallowed_runtime_modules = ["attrs"]
+disallowed_stdlib_module_symbols = [
+  "contextlib:nullcontext",
+  "functools:cached_property",
+]
+disallowed_typing_symbols = [
+  "Final",
+  "Literal",
+  "ParamSpec",
+  "Protocol",
+  "TypeAlias",
 ]
 disallowed_backports = [
   "async_generator",
@@ -32,5 +47,12 @@ disallowed_backports = [
   "singledispatchmethod",
   "tomli",
 ]
-disallowed_stdlib = ["dataclasses"]
+disallowed_stdlib = [
+  "dataclasses",
+  "importlib.metadata",
+  "importlib.resources",
+  "tomllib",
+  "zoneinfo",
+]
+required_typing_extensions_dependency = "typing-extensions"
 script_toml_modules = ["toml", "tomli", "tomllib"]

@@ -14,7 +14,7 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_stdlib.logging.core import BoundLogger
 from di_effect_stdlib.logging.core import get_logger
@@ -37,6 +37,13 @@ class Timer:
     """Context manager and decorator for measuring execution time.
 
     Automatically logs execution duration with high precision.
+
+    Attributes:
+        name (str): Human-readable timer name.
+        logger (Optional[BoundLogger]): Logger used to emit timing events.
+        log_level (str): Bound logger method used for emission.
+        start_time (float): Monotonic start timestamp.
+        duration (float): Most recent measured duration in seconds.
 
     Examples:
         # As context manager
@@ -69,7 +76,11 @@ class Timer:
         self.log_level = self.log_level.lower()
 
     def start(self) -> 'Timer':
-        """Start the timer."""
+        """Start the timer.
+
+        Returns:
+            Timer: Timer instance with a refreshed start timestamp.
+        """
         self.start_time = time.perf_counter()
         return self
 
@@ -77,7 +88,7 @@ class Timer:
         """Stop the timer and log duration.
 
         Returns:
-            Duration in seconds
+            float: Duration in seconds.
         """
         self.duration = time.perf_counter() - self.start_time
 
@@ -89,15 +100,32 @@ class Timer:
         return self.duration
 
     def __enter__(self) -> 'Timer':
-        """Enter the context manager and start timing."""
+        """Enter the context manager and start timing.
+
+        Returns:
+            Timer: Timer instance used by the context manager.
+        """
         return self.start()
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
-        """Exit the context manager and stop timing."""
+        """Exit the context manager and stop timing.
+
+        Args:
+            exc_type (Any): Exception type raised inside the context, if any.
+            exc_val (Any): Exception value raised inside the context, if any.
+            exc_tb (Any): Exception traceback raised inside the context, if any.
+        """
         self.stop()
 
     def __call__(self, func: Callable[..., Any]) -> Callable[..., Any]:
-        """Wrap a callable to time its execution."""
+        """Wrap a callable to time its execution.
+
+        Args:
+            func (Callable[..., Any]): Callable to wrap.
+
+        Returns:
+            Callable[..., Any]: Wrapped callable that logs execution duration.
+        """
 
         @wraps(func, feature='stdlib.timer')
         def wrapper(*args: Any, **kwargs: Any) -> Any:

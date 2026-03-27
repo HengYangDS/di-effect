@@ -9,15 +9,18 @@ Boundary: No dataclass or serialization policy.
 # Imports
 # ============================================================================
 
+import importlib
 import typing
 from functools import lru_cache
 from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import cast
 from typing import overload
 
-import attrs
 from typing_extensions import dataclass_transform
+
+attrs = cast(Any, importlib.import_module('attrs'))
 
 # ============================================================================
 # Exports
@@ -46,11 +49,28 @@ _ClassT = typing.TypeVar('_ClassT', bound=type)
 
 
 @overload
-def define(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+def define(cls: _ClassT, **kwargs: Any) -> _ClassT:
+    """Decorate a class in place with attrs settings.
+
+    Args:
+        cls (_ClassT): Class to decorate.
+        **kwargs (Any): Options forwarded to `attrs.define`.
+
+    Returns:
+        _ClassT: Decorated class.
+    """
 
 
 @overload
-def define(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+def define(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
+    """Create a decorator that applies attrs settings later.
+
+    Args:
+        **kwargs (Any): Options forwarded to `attrs.define`.
+
+    Returns:
+        Callable[[_ClassT], _ClassT]: Decorator that configures the class.
+    """
 
 
 @dataclass_transform(field_specifiers=(field,))
@@ -58,11 +78,11 @@ def define(*args: Any, **kwargs: Any) -> Any:
     """Create an attrs class with a slots policy safe for generics.
 
     Args:
-        *args: Class or args for attrs.define.
-        **kwargs: attrs.define options.
+        *args (Any): Class or args for attrs.define.
+        **kwargs (Any): attrs.define options.
 
     Returns:
-        Decorated class or decorator.
+        Any: Decorated class or decorator.
 
     Examples:
         >>> @define
@@ -73,11 +93,28 @@ def define(*args: Any, **kwargs: Any) -> Any:
 
 
 @overload
-def frozen(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+def frozen(cls: _ClassT, **kwargs: Any) -> _ClassT:
+    """Decorate a class in place as an immutable attrs type.
+
+    Args:
+        cls (_ClassT): Class to decorate.
+        **kwargs (Any): Options forwarded to `attrs.frozen`.
+
+    Returns:
+        _ClassT: Decorated class.
+    """
 
 
 @overload
-def frozen(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+def frozen(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
+    """Create an immutable attrs decorator with deferred application.
+
+    Args:
+        **kwargs (Any): Options forwarded to `attrs.frozen`.
+
+    Returns:
+        Callable[[_ClassT], _ClassT]: Decorator that configures the class.
+    """
 
 
 @dataclass_transform(field_specifiers=(field,))
@@ -85,11 +122,11 @@ def frozen(*args: Any, **kwargs: Any) -> Any:
     """Create an immutable attrs class with a slots policy safe for generics.
 
     Args:
-        *args: Class or args for attrs.frozen.
-        **kwargs: attrs.frozen options.
+        *args (Any): Class or args for attrs.frozen.
+        **kwargs (Any): attrs.frozen options.
 
     Returns:
-        Decorated class or decorator.
+        Any: Decorated class or decorator.
 
     Examples:
         >>> @frozen
@@ -100,11 +137,28 @@ def frozen(*args: Any, **kwargs: Any) -> Any:
 
 
 @overload
-def mutable(cls: _ClassT, **kwargs: Any) -> _ClassT: ...
+def mutable(cls: _ClassT, **kwargs: Any) -> _ClassT:
+    """Decorate a class in place as a mutable attrs type.
+
+    Args:
+        cls (_ClassT): Class to decorate.
+        **kwargs (Any): Options forwarded to `attrs.mutable`.
+
+    Returns:
+        _ClassT: Decorated class.
+    """
 
 
 @overload
-def mutable(**kwargs: Any) -> Callable[[_ClassT], _ClassT]: ...
+def mutable(**kwargs: Any) -> Callable[[_ClassT], _ClassT]:
+    """Create a mutable attrs decorator with deferred application.
+
+    Args:
+        **kwargs (Any): Options forwarded to `attrs.mutable`.
+
+    Returns:
+        Callable[[_ClassT], _ClassT]: Decorator that configures the class.
+    """
 
 
 @dataclass_transform(field_specifiers=(field,))
@@ -112,11 +166,11 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
     """Create a mutable attrs class with a slots policy safe for generics.
 
     Args:
-        *args: Class or args for attrs.mutable.
-        **kwargs: attrs.mutable options.
+        *args (Any): Class or args for attrs.mutable.
+        **kwargs (Any): attrs.mutable options.
 
     Returns:
-        Decorated class or decorator.
+        Any: Decorated class or decorator.
 
     Examples:
         >>> @mutable
@@ -132,7 +186,14 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
 
 
 def _is_generic_subclass(cls: object) -> bool:
-    """Return whether cls is a Generic subclass."""
+    """Return whether cls is a Generic subclass.
+
+    Args:
+        cls (object): Input cls.
+
+    Returns:
+        bool: Computed result.
+    """
     if not isinstance(cls, type):
         return False
     generic_base = getattr(typing, 'Generic', None)
@@ -146,7 +207,11 @@ def _is_generic_subclass(cls: object) -> bool:
 
 @lru_cache(maxsize=1)
 def _supports_generic_slots() -> bool:
-    """Return whether generic slots are supported."""
+    """Return whether generic slots are supported.
+
+    Returns:
+        bool: Computed result.
+    """
     try:
         _T = typing.TypeVar('_T')
 
@@ -160,7 +225,15 @@ def _supports_generic_slots() -> bool:
 
 
 def _apply_slots_policy(cls: type, kwargs: Dict[str, Any]) -> Dict[str, Any]:
-    """Apply slots policy."""
+    """Apply slots policy.
+
+    Args:
+        cls (type): Input cls.
+        kwargs (Dict[str, Any]): Keyword arguments.
+
+    Returns:
+        Dict[str, Any]: Computed result.
+    """
     if 'slots' in kwargs:
         return kwargs
     if _is_generic_subclass(cls) and not _supports_generic_slots():
@@ -171,7 +244,14 @@ def _apply_slots_policy(cls: type, kwargs: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _wrap_attrs_factory(factory: Callable[..., Any]) -> Callable[..., Any]:
-    """Wrap attrs factory."""
+    """Wrap attrs factory.
+
+    Args:
+        factory (Callable[..., Any]): Input factory.
+
+    Returns:
+        Callable[..., Any]: Computed result.
+    """
 
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         if args:

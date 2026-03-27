@@ -17,13 +17,13 @@ from typing import Optional
 from typing import Type
 from typing import TypeVar
 
+import di_effect_stdlib.config.sources.core as _sources
 from di_effect_core.exceptions.config import ConfigError as _ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.typing.utils import get_type_hints_cached
 from di_effect_stdlib.casting.core import cast_result
-from di_effect_stdlib.config.sources import core as _sources
 from di_effect_stdlib.config.sources.candidates import ConfigCandidate
 from di_effect_stdlib.config.sources.protocols import ConfigSource
 
@@ -55,6 +55,7 @@ class BaseConfig:
     3. Default values defined in the class.
     Invalid casts raise ConfigError.
 
+
     Examples:
         >>> from typing import Optional
         >>> class AppConfig(BaseConfig):
@@ -72,8 +73,8 @@ class BaseConfig:
         """Initialize configuration from sources and overrides.
 
         Args:
-            _sources: Optional config source registry override.
-            **overrides: Explicit field overrides.
+            _sources (Optional[StrategyRegistry[ConfigSource]]): Optional config source registry override.
+            **overrides (Any): Explicit field overrides.
         """
         self._populate(overrides, sources=_sources)
 
@@ -83,7 +84,15 @@ class BaseConfig:
         *,
         sources: Optional[StrategyRegistry[ConfigSource]] = None,
     ) -> None:
-        """Populate instance fields using centralized environment logic."""
+        """Populate instance fields using centralized environment logic.
+
+        Args:
+            overrides (Dict[str, Any]): Override values.
+            sources (Optional[StrategyRegistry[ConfigSource]]): Input sources.
+
+        Raises:
+            error: Raised when the operation fails.
+        """
         hints = get_type_hints_cached(self.__class__)
         registry = _sources.build_config_sources() if sources is None else sources
 
@@ -119,10 +128,10 @@ class BaseConfig:
         """Factory to create config from a dictionary.
 
         Args:
-            data: Mapping of field names to values.
+            data (Dict[str, Any]): Mapping of field names to values.
 
         Returns:
-            Config instance built from the data (defaults applied, env excluded).
+            C: Config instance built from the data (defaults applied, env excluded).
         """
         sources = _sources.build_config_sources(
             include_env=False,
@@ -134,11 +143,8 @@ class BaseConfig:
     def from_env(cls: Type[C]) -> C:
         """Factory to create config purely from environment variables.
 
-        Args:
-            cls: Config class to instantiate.
-
         Returns:
-            Config instance resolved from environment sources.
+            C: Config instance resolved from environment sources.
         """
         sources = _sources.build_config_sources(
             include_overrides=False,
@@ -148,7 +154,11 @@ class BaseConfig:
         return cls(_sources=sources)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert configuration to a dictionary."""
+        """Convert configuration to a dictionary.
+
+        Returns:
+            Dict[str, Any]: Computed result.
+        """
         hints = get_type_hints_cached(self.__class__)
         return {
             name: getattr(self, name)
@@ -157,7 +167,11 @@ class BaseConfig:
         }
 
     def __repr__(self) -> str:
-        """Return a string representation."""
+        """Return a string representation.
+
+        Returns:
+            str: Computed result.
+        """
         fields = ', '.join('{0}={1!r}'.format(k, v) for k, v in self.to_dict().items())
         return '{0}({1})'.format(self.__class__.__name__, fields)
 
@@ -173,7 +187,17 @@ def _resolve_config_value(
     overrides: Dict[str, Any],
     sources: StrategyRegistry[ConfigSource],
 ) -> Optional[ConfigCandidate]:
-    """Resolve a config value from sources."""
+    """Resolve a config value from sources.
+
+    Args:
+        name (str): Item name.
+        owner (Type[Any]): Input owner.
+        overrides (Dict[str, Any]): Override values.
+        sources (StrategyRegistry[ConfigSource]): Input sources.
+
+    Returns:
+        Optional[ConfigCandidate]: Computed result.
+    """
     for source in sources:
         candidate = source.get(name, owner, overrides)
         if candidate is not None:
@@ -182,7 +206,14 @@ def _resolve_config_value(
 
 
 def _is_classvar(hint: Any) -> bool:
-    """Return whether hint is a ClassVar."""
+    """Return whether hint is a ClassVar.
+
+    Args:
+        hint (Any): Input hint.
+
+    Returns:
+        bool: Computed result.
+    """
     origin = getattr(hint, '__origin__', None)
     if origin is ClassVar:
         return True

@@ -40,14 +40,14 @@ def redis_source(
     """Build a Redis source spec payload.
 
     Args:
-        uri: Redis connection URI.
-        match: Key match pattern.
-        decode: Whether to decode string values.
-        count: SCAN count hint.
-        params: Additional parameters for the source.
+        uri (str): Redis connection URI.
+        match (Optional[str]): Key match pattern.
+        decode (Optional[bool]): Whether to decode string values.
+        count (Optional[int]): SCAN count hint.
+        params (Optional[Mapping[str, object]]): Additional parameters for the source.
 
     Returns:
-        Redis source spec payload.
+        Dict[str, object]: Redis source spec payload.
     """
     payload: Dict[str, object] = {
         'source.type': 'redis',

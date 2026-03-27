@@ -37,7 +37,14 @@ __all__ = [
 
 @di.pure
 def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
-    """Provide a DolphinDB client from configuration."""
+    """Provide a DolphinDB client from configuration.
+
+    Args:
+        configuration (Inject[DdbConfig]): Injected DolphinDB client configuration.
+
+    Returns:
+        DolphinDbClient: Configured DolphinDB client.
+    """
     resolved = cast(DdbConfig, configuration)
     return DolphinDbSession(
         resolved.url,
@@ -48,7 +55,14 @@ def dolphindb_client(configuration: Inject[DdbConfig]) -> DolphinDbClient:
 
 @di.pure
 def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool:
-    """Provide a DolphinDB session pool from configuration."""
+    """Provide a DolphinDB session pool from configuration.
+
+    Args:
+        configuration (Inject[DdbPoolConfig]): Injected DolphinDB pool configuration.
+
+    Returns:
+        DolphinDbSessionPool: Configured DolphinDB session pool.
+    """
     resolved = cast(DdbPoolConfig, configuration)
     return DolphinDbSessionPool(
         resolved.url,
@@ -61,6 +75,13 @@ def dolphindb_pool(configuration: Inject[DdbPoolConfig]) -> DolphinDbSessionPool
 
 @di.pure
 def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClient:
-    """Provide a pooled DolphinDB client from a session pool."""
+    """Provide a pooled DolphinDB client from a session pool.
+
+    Args:
+        pool (Inject[DolphinDbSessionPool]): Injected DolphinDB session pool.
+
+    Returns:
+        DolphinDbClient: Pooled DolphinDB client wrapper.
+    """
     resolved = cast(DolphinDbSessionPool, pool)
     return DolphinDbPooledClient(resolved)

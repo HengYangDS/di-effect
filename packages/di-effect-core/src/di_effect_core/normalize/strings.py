@@ -34,12 +34,12 @@ def normalize_non_empty_str(
     """Normalize a required, non-empty string.
 
     Args:
-        value: Value to normalize.
-        field: Field name used in error messages.
-        lower: Whether to lowercase the normalized value.
+        value (object): Value to normalize.
+        field (str): Field name used in error messages.
+        lower (bool): Whether to lowercase the normalized value.
 
     Returns:
-        Normalized string.
+        str: Normalized string.
 
     Raises:
         ValueError: If the value is not a non-empty string.
@@ -61,12 +61,12 @@ def normalize_optional_str(
     """Normalize an optional string value.
 
     Args:
-        value: Value to normalize.
-        field: Field name used in error messages.
-        lower: Whether to lowercase the normalized value.
+        value (object): Value to normalize.
+        field (str): Field name used in error messages.
+        lower (bool): Whether to lowercase the normalized value.
 
     Returns:
-        Normalized string, or None if missing/empty.
+        Optional[str]: Normalized string, or None if missing or empty.
 
     Raises:
         TypeError: If the value is not a string.

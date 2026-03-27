@@ -39,7 +39,13 @@ __all__ = [
 
 @frozen
 class LineageEdge:
-    """Directed lineage edge between assets."""
+    """Directed lineage edge between assets.
+
+    Attributes:
+        upstream (str): Stored upstream.
+        downstream (str): Stored downstream.
+        metadata (Mapping[str, Any]): Stored metadata.
+    """
 
     upstream: str
     downstream: str
@@ -73,7 +79,7 @@ class LineageGraph:
         """Add a LineageEdge to the graph.
 
         Args:
-            edge: Lineage edge to add.
+            edge (LineageEdge): Lineage edge to add.
         """
         self._edges = (*self._edges, edge)
         self._downstream.setdefault(edge.upstream, set()).add(edge.downstream)
@@ -85,9 +91,9 @@ class LineageGraph:
         """Create and add a lineage edge from asset values.
 
         Args:
-            upstream: Upstream asset reference.
-            downstream: Downstream asset reference.
-            metadata: Optional metadata mapping.
+            upstream (Any): Upstream asset reference.
+            downstream (Any): Downstream asset reference.
+            metadata (Optional[Mapping[str, Any]]): Optional metadata mapping.
         """
         edge = LineageEdge(
             upstream=_normalize_asset(upstream, field='upstream'),
@@ -100,10 +106,10 @@ class LineageGraph:
         """Return upstream assets for a given asset.
 
         Args:
-            asset: Asset reference.
+            asset (Any): Asset reference.
 
         Returns:
-            Tuple of upstream asset names.
+            Tuple[str, ...]: Tuple of upstream asset names.
         """
         key = _normalize_asset(asset, field='asset')
         return tuple(sorted(self._upstream.get(key, set())))
@@ -112,10 +118,10 @@ class LineageGraph:
         """Return downstream assets for a given asset.
 
         Args:
-            asset: Asset reference.
+            asset (Any): Asset reference.
 
         Returns:
-            Tuple of downstream asset names.
+            Tuple[str, ...]: Tuple of downstream asset names.
         """
         key = _normalize_asset(asset, field='asset')
         return tuple(sorted(self._downstream.get(key, set())))
@@ -124,13 +130,20 @@ class LineageGraph:
         """Return all lineage edges in the graph.
 
         Returns:
-            Tuple of lineage edges.
+            Tuple[LineageEdge, ...]: Tuple of lineage edges.
         """
         return tuple(self._edges)
 
 
 def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
-    """Build a lineage graph from edges."""
+    """Build a lineage graph from edges.
+
+    Args:
+        edges (Iterable[LineageEdge]): Input edges.
+
+    Returns:
+        LineageGraph: Computed result.
+    """
     graph = LineageGraph()
     for edge in edges:
         graph.add_edge(edge)
@@ -143,7 +156,15 @@ def build_lineage_graph(edges: Iterable[LineageEdge]) -> LineageGraph:
 
 
 def _normalize_asset(asset: Any, *, field: str) -> str:
-    """Normalize asset."""
+    """Normalize asset.
+
+    Args:
+        asset (Any): Input asset.
+        field (str): Input field.
+
+    Returns:
+        str: Computed result.
+    """
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.name, field=field)
     return normalize_non_empty_str(str(asset), field=field)

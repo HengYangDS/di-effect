@@ -60,12 +60,12 @@ def assert_manifest(
     """Assert adapter manifest capabilities and formats.
 
     Args:
-        adapter: Adapter under test.
-        require_capabilities: Capabilities that must be present.
-        require_formats: Export formats that must be present.
+        adapter (OrchestrationAdapter): Adapter under test.
+        require_capabilities (Optional[Iterable[str]]): Capabilities that must be present.
+        require_formats (Optional[Iterable[str]]): Export formats that must be present.
 
     Returns:
-        Adapter manifest.
+        AdapterManifest: Adapter manifest.
 
     Raises:
         AssertionError: If required capabilities or formats are missing.
@@ -89,7 +89,7 @@ def assert_export_payload(payload: Mapping[str, object]) -> None:
     """Assert that an export payload has required keys.
 
     Args:
-        payload: Export payload mapping.
+        payload (Mapping[str, object]): Export payload mapping.
 
     Raises:
         AssertionError: If required keys are missing.
@@ -107,12 +107,12 @@ def assert_export_deterministic(
     """Assert that adapter export is deterministic.
 
     Args:
-        adapter: Adapter under test.
-        spec: Pipeline specification.
-        context: Optional adapter context.
+        adapter (OrchestrationAdapter): Adapter under test.
+        spec (PipelineSpec): Pipeline specification.
+        context (Optional[AdapterContext]): Optional adapter context.
 
     Returns:
-        Export payload mapping.
+        Mapping[str, object]: Export payload mapping.
 
     Raises:
         AssertionError: If export payload differs across runs.
@@ -139,9 +139,9 @@ def assert_export_format_errors(
     """Assert adapter rejects unknown export formats.
 
     Args:
-        adapter: Adapter under test.
-        spec: Pipeline specification.
-        context: Optional adapter context.
+        adapter (OrchestrationAdapter): Adapter under test.
+        spec (PipelineSpec): Pipeline specification.
+        context (Optional[AdapterContext]): Optional adapter context.
 
     Raises:
         AssertionError: If adapter accepts an unknown export format.

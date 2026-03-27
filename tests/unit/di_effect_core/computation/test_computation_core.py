@@ -8,7 +8,7 @@ import warnings
 
 import pytest
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.contract import ContractError

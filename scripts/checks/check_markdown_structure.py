@@ -113,6 +113,8 @@ def run(
 
     for path in candidates:
         rel_path = path.relative_to(root)
+        if _should_skip_structure_checks(rel_path):
+            continue
         issues.extend(_check_file(path, str(rel_path)))
 
     if issues:
@@ -164,6 +166,11 @@ def _load_cache(path: Path) -> dict:
 def _save_cache(path: Path, entries: dict) -> None:
     """Persist cache entries to disk."""
     save_cache_entries(path=path, entries=entries, version=CACHE_VERSION)
+
+
+def _should_skip_structure_checks(rel_path: Path) -> bool:
+    """Return True when structure checks should skip one generated doc path."""
+    return rel_path.parts[:2] == ('docs', '_generated')
 
 
 def _normalize_fingerprint_paths(paths: List[Path], root: Path) -> List[Path]:

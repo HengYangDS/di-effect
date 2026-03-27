@@ -50,7 +50,15 @@ class DolphinDbClient(Protocol):
     """Minimal DolphinDB client protocol."""
 
     def run_script(self, script_path: str, params: Mapping[str, object]) -> object:
-        """Run a DolphinDB script."""
+        """Run a DolphinDB script.
+
+        Args:
+            script_path (str): Input script path.
+            params (Mapping[str, object]): Input params.
+
+        Returns:
+            object: Computed result.
+        """
 
 
 # ============================================================================
@@ -78,7 +86,7 @@ def create_dolphindb_session(
         password (Optional[str]): Optional password override.
 
     Returns:
-        Connected DolphinDB session.
+        Any: Connected DolphinDB session.
     """
     resolved_module = module or _DOLPHINDB.require('create_dolphindb_session')
     if isinstance(config, str):
@@ -108,7 +116,19 @@ def run_dolphindb_script(
     script_path: str,
     params: Optional[Mapping[str, object]] = None,
 ) -> object:
-    """Execute a DolphinDB script on an existing session."""
+    """Execute a DolphinDB script on an existing session.
+
+    Args:
+        session (Any): Input session.
+        script_path (str): Input script path.
+        params (Optional[Mapping[str, object]]): Input params.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        RuntimeError: Raised when the operation fails.
+    """
     params = params or {}
     resolved_path = resolve_resource_path(script_path, resource_type='ddb')
     script_path = str(resolved_path)
@@ -169,11 +189,11 @@ class DolphinDbSession:
         """Run a script file on the session.
 
         Args:
-            script_path: Path to DolphinDB script.
-            params: Optional script parameters.
+            script_path (str): Path to DolphinDB script.
+            params (Optional[Mapping[str, object]]): Optional script parameters.
 
         Returns:
-            Script execution result.
+            object: Script execution result.
         """
         return run_dolphindb_script(self.session, script_path, params=params)
 
@@ -185,11 +205,11 @@ class DolphinDbSession:
         """Run inline DolphinDB script text.
 
         Args:
-            script: Script text to execute.
-            params: Optional script parameters.
+            script (str): Script text to execute.
+            params (Optional[Mapping[str, object]]): Optional script parameters.
 
         Returns:
-            Script execution result.
+            object: Script execution result.
 
         Raises:
             RuntimeError: If the script does not return a result.
@@ -206,8 +226,18 @@ class DolphinDbSession:
 # ============================================================================
 
 
-def _resolve_session_factory(module: object):
-    """Resolve session factory."""
+def _resolve_session_factory(module: object) -> Any:
+    """Resolve session factory.
+
+    Args:
+        module (object): Input module.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     for name in ('session', 'Session'):
         factory = getattr(module, name, None)
         if callable(factory):
@@ -223,7 +253,15 @@ def _connect_session(
     *,
     connect: Optional[Callable[..., Any]] = None,
 ) -> None:
-    """Connect session."""
+    """Connect session.
+
+    Args:
+        session (Any): Input session.
+        url (str): Input url.
+        user (Optional[str]): Input user.
+        password (Optional[str]): Input password.
+        connect (Optional[Callable[..., Any]]): Input connect.
+    """
     connector = connect or getattr(session, 'connect', None)
     if not callable(connector):
         return
@@ -241,7 +279,14 @@ def _connect_session(
 
 
 def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
-    """Return split host port."""
+    """Return split host port.
+
+    Args:
+        url (str): Input url.
+
+    Returns:
+        Tuple[str, Optional[int]]: Computed result.
+    """
     normalized = url
     if '://' in normalized:
         normalized = normalized.split('://', 1)[1]
@@ -256,8 +301,17 @@ def _split_host_port(url: str) -> Tuple[str, Optional[int]]:
     return host, port
 
 
-def _call_with_params(handler, arg: object, params: Mapping[str, object]) -> object:
-    """Return call with params."""
+def _call_with_params(handler: Any, arg: object, params: Mapping[str, object]) -> object:
+    """Return call with params.
+
+    Args:
+        handler (Any): Input handler.
+        arg (object): Input arg.
+        params (Mapping[str, object]): Input params.
+
+    Returns:
+        object: Computed result.
+    """
     if params:
         try:
             return handler(arg, params)
@@ -269,8 +323,18 @@ def _call_with_params(handler, arg: object, params: Mapping[str, object]) -> obj
     return handler(arg)
 
 
-def _resolve_run_file(session: Any):
-    """Resolve run file."""
+def _resolve_run_file(session: Any) -> Any:
+    """Resolve run file.
+
+    Args:
+        session (Any): Input session.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     for name in ('runFile',):
         handler = getattr(session, name, None)
         if callable(handler):
@@ -278,8 +342,18 @@ def _resolve_run_file(session: Any):
     raise AttributeError('dolphindb run file method not found')
 
 
-def _resolve_run_inline(session: Any):
-    """Resolve run inline."""
+def _resolve_run_inline(session: Any) -> Any:
+    """Resolve run inline.
+
+    Args:
+        session (Any): Input session.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     for name in ('run', 'runScript', 'runStream'):
         handler = getattr(session, name, None)
         if callable(handler):

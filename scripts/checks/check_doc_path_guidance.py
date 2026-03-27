@@ -7,6 +7,7 @@
 import re
 from pathlib import Path
 from typing import List
+from typing import Match
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -80,6 +81,21 @@ LINK_REQUIRED_FILES = (
     '.pre-commit-config.yaml',
     'AGENTS.md',
     'NOTICE.md',
+)
+COMMAND_CODE_PREFIXES = (
+    '/opsx:',
+    'codespell',
+    'curl',
+    'docker',
+    'just',
+    'lychee',
+    'mypy',
+    'openspec',
+    'pip',
+    'pre-commit',
+    'python',
+    'ruff',
+    'uv',
 )
 NAVIGATION_CUES = (
     'see ',
@@ -224,9 +240,10 @@ def _collect_legacy_path_issues(path: Path, rel: str) -> List[str]:
             continue
         if in_fence:
             continue
-        if FORBIDDEN_LEGACY_PATH_RE.search(line) is None:
+        masked_line = _mask_command_like_legacy_code_spans(line)
+        if FORBIDDEN_LEGACY_PATH_RE.search(masked_line) is None:
             continue
-        if _allows_legacy_context(line):
+        if _allows_legacy_context(masked_line):
             continue
         issues.append(
             '{0}:{1}: stale legacy path root "docs/ssot" in live guidance'.format(rel, line_no)
@@ -278,23 +295,7 @@ def _looks_like_guidance_path(token: str, line: str) -> bool:
     """Return whether one inline-code token looks like repo path guidance."""
     if ' ' in token or not token:
         return False
-    if token.startswith(
-        (
-            '/opsx:',
-            'codespell',
-            'curl',
-            'docker',
-            'just',
-            'lychee',
-            'mypy',
-            'openspec',
-            'pip',
-            'pre-commit',
-            'python',
-            'ruff',
-            'uv',
-        )
-    ):
+    if token.startswith(COMMAND_CODE_PREFIXES):
         return False
     if token in LINK_REQUIRED_FILES:
         return True
@@ -332,10 +333,31 @@ def _resolve_existing_path(root: Path, doc_path: Path, candidate: str) -> Option
     return None
 
 
-def _is_linked_code_span(line: str, match: re.Match[str]) -> bool:
+def _is_linked_code_span(line: str, match: Match[str]) -> bool:
     """Return whether one inline-code span is already wrapped in a markdown link."""
     start, end = match.span()
     return start > 0 and line[start - 1] == '[' and line[end:].startswith('](')
+
+
+def _mask_command_like_legacy_code_spans(line: str) -> str:
+    """Hide legacy-root mentions inside command examples before prose validation."""
+
+    def replace(match: Match[str]) -> str:
+        token = str(match.group(1)).strip()
+        if 'docs/ssot' in token and _is_command_like_code_span(token):
+            return '`command`'
+        return str(match.group(0))
+
+    return INLINE_CODE_RE.sub(replace, line)
+
+
+def _is_command_like_code_span(token: str) -> bool:
+    """Return whether one inline-code token is a command example."""
+    stripped = token.strip()
+    if ' ' not in stripped:
+        return False
+    head = stripped.split(maxsplit=1)[0]
+    return head.startswith((*COMMAND_CODE_PREFIXES, './', '../', '--')) or head.endswith('.py')
 
 
 def _line_has_navigation_cue(line: str) -> bool:

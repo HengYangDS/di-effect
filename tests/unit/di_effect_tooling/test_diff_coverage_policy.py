@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import diff_coverage_policy
+import di_effect_tooling.repo.diff_coverage_policy as diff_coverage_policy
 
 # ============================================================================
 # Tests

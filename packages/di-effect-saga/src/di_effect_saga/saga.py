@@ -37,14 +37,24 @@ __all__ = [
 
 @frozen
 class SagaStep:
-    """A single saga step with optional compensation."""
+    """A single saga step with optional compensation.
+
+    Attributes:
+        name (str): Step name.
+        action (Callable[[Any], Any]): Forward action for the step.
+        compensate (Optional[Callable[[Any], Any]]): Optional compensation action.
+    """
 
     name: str
     action: Callable[[Any], Any]
     compensate: Optional[Callable[[Any], Any]] = None
 
     def __attrs_post_init__(self) -> None:
-        """Normalize fields and validate callables."""
+        """Normalize fields and validate callables.
+
+        Raises:
+            TypeError: If action or compensate is not callable.
+        """
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if not callable(self.action):
@@ -55,7 +65,14 @@ class SagaStep:
 
 @frozen
 class SagaOutcome:
-    """Outcome of a saga execution."""
+    """Outcome of a saga execution.
+
+    Attributes:
+        completed (Tuple[str, ...]): Step names completed before termination.
+        compensated (Tuple[str, ...]): Step names compensated after failure.
+        result (Any): Final saga state.
+        error (Optional[Exception]): Error raised by the failed step, if any.
+    """
 
     completed: Tuple[str, ...]
     compensated: Tuple[str, ...]
@@ -64,7 +81,15 @@ class SagaOutcome:
 
 
 def run_saga(steps: Iterable[SagaStep], *, initial: Any = None) -> SagaOutcome:
-    """Execute saga steps with compensation on failure."""
+    """Execute saga steps with compensation on failure.
+
+    Args:
+        steps (Iterable[SagaStep]): Saga steps to execute in order.
+        initial (Any): Initial saga state.
+
+    Returns:
+        SagaOutcome: Saga execution outcome.
+    """
     completed: List[SagaStep] = []
     compensated: List[str] = []
     state = initial

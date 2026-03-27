@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import compat_public_api_policy
+import di_effect_tooling.repo.compat_public_api_policy as compat_public_api_policy
 
 # ============================================================================
 # Tests

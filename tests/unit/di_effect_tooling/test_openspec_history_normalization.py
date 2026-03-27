@@ -1,6 +1,6 @@
 """Tests for di_effect_tooling.repo.openspec_history_normalization."""
 
-from di_effect_tooling.repo import openspec_history_normalization as module
+import di_effect_tooling.repo.openspec_history_normalization as module
 
 
 def test_normalize_historical_route_maps_known_legacy_via_rule() -> None:

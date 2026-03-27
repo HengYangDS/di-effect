@@ -51,6 +51,14 @@ SerializedDict: TypeAlias = Dict[str, Any]
 class StructuredException(Protocol):
     """Protocol for structured exceptions with context.
 
+    Attributes:
+        context (Mapping[str, Any]): Structured exception context payload.
+        message (str): Human-readable error message.
+        code (Optional[Union[str, int]]): Optional structured error code.
+        timestamp (datetime.datetime): Exception timestamp.
+        metadata (Dict[str, Any]): Additional structured metadata.
+        fingerprint (str): Stable exception fingerprint.
+
     Examples:
         >>> class MyError(Exception):
         ...     context = {'key': 'value'}
@@ -78,6 +86,15 @@ class StructuredException(Protocol):
 
 class SerializedExceptionDict(TypedDict, total=False):
     """Typed dictionary for serialized exception data.
+
+    Attributes:
+        type (str): Exception type name.
+        message (str): Human-readable exception message.
+        code (Union[str, int]): Optional structured error code.
+        context (Dict[str, Any]): Serialized exception context.
+        cause (Dict[str, Any]): Serialized nested cause/context chain.
+        traceback (str): Serialized traceback text.
+        timestamp (str): Exception timestamp.
 
     Examples:
         >>> data = {'type': 'ValueError', 'message': 'bad value'}
@@ -107,16 +124,16 @@ def serialize_exception(
     """Serialize an exception into a JSON-safe dictionary.
 
     Args:
-        exc: Exception instance to serialize.
-        recursive: Whether to serialize __cause__/__context__ chains.
-        exclude_keys: Context keys to exclude from serialization.
-        depth: Current recursion depth (internal).
-        max_depth: Maximum recursion depth.
-        seen: Set of visited exception ids (internal).
-        include_traceback: Whether to include traceback text.
+        exc (Exception): Exception instance to serialize.
+        recursive (bool): Whether to serialize __cause__/__context__ chains.
+        exclude_keys (Optional[Set[str]]): Context keys to exclude from serialization.
+        depth (int): Current recursion depth (internal).
+        max_depth (int): Maximum recursion depth.
+        seen (Optional[Set[int]]): Set of visited exception ids (internal).
+        include_traceback (bool): Whether to include traceback text.
 
     Returns:
-        SerializedExceptionDict payload.
+        SerializedExceptionDict: Serialized exception payload.
 
     Examples:
         >>> payload = serialize_exception(ValueError('bad'))
@@ -218,7 +235,19 @@ def _extract_exception_chain(
     seen: Set[int],
     include_traceback: bool,
 ) -> Optional[SerializedExceptionDict]:
-    """Extract exception chain (cause or context) recursively."""
+    """Extract exception chain (cause or context) recursively.
+
+    Args:
+        exc (Exception): Root exception.
+        exclude_keys (Optional[Set[str]]): Context keys to exclude from serialization.
+        depth (int): Current recursion depth.
+        max_depth (int): Maximum recursion depth.
+        seen (Set[int]): Visited exception identifiers.
+        include_traceback (bool): Whether traceback text should be included.
+
+    Returns:
+        Optional[SerializedExceptionDict]: Serialized cause/context chain when available.
+    """
     if depth >= max_depth:
         return None
 

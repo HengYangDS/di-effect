@@ -13,7 +13,7 @@ from typing import Dict
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.keys.core import DepKey
 
 # ============================================================================
@@ -32,7 +32,16 @@ __all__ = [
 
 @attrs.frozen
 class GraphStatistics:
-    """Dependency graph statistics data object."""
+    """Dependency graph statistics data object.
+
+    Attributes:
+        node_count (int): Number of nodes in the dependency graph.
+        edge_count (int): Number of directed edges in the dependency graph.
+        scope_distribution (Dict[str, int]): Node counts grouped by scope name.
+        is_dag (bool): Whether the graph is acyclic.
+        avg_dependencies (float): Average dependency count per node.
+        max_dependencies (Optional[Tuple[str, str, int]]): Node with the highest dependency count.
+    """
 
     node_count: int
     edge_count: int
@@ -45,7 +54,7 @@ class GraphStatistics:
         """Serialize statistics into a JSON-friendly mapping.
 
         Returns:
-            Dictionary with summary statistics and max dependency info.
+            dict: Dictionary with summary statistics and max dependency info.
         """
         return {
             'node_count': self.node_count,
@@ -65,7 +74,12 @@ class GraphStatistics:
 
 @attrs.frozen
 class DependencyEdge:
-    """Directed edge between dependency keys."""
+    """Directed edge between dependency keys.
+
+    Attributes:
+        dependency (DepKey): Target dependency referenced by the edge.
+        lazy (bool): Whether the dependency is resolved lazily.
+    """
 
     dependency: DepKey
     lazy: bool = False

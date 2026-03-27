@@ -30,7 +30,16 @@ __all__ = [
 
 @frozen
 class RegistryKey:
-    """Schema for a single policy metadata key."""
+    """Schema for a single policy metadata key.
+
+    Attributes:
+        key (str): Metadata key name.
+        scope (str): Scope where the key may appear.
+        type (str): Declared value type for the key.
+        purpose (str): Human-readable description of the key.
+        example (Any): Example value for documentation or validation hints.
+        enum (Tuple[str, ...]): Allowed values when the key is enum-constrained.
+    """
 
     key: str
     scope: str
@@ -42,7 +51,12 @@ class RegistryKey:
 
 @frozen
 class RegistryProfile:
-    """Validation profile with required keys."""
+    """Validation profile with required keys.
+
+    Attributes:
+        name (str): Profile name.
+        required (Tuple[str, ...]): Required metadata keys for the profile.
+    """
 
     name: str
     required: Tuple[str, ...] = ()

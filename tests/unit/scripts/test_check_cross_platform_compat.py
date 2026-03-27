@@ -8,7 +8,7 @@ import importlib
 import json
 from pathlib import Path
 
-from di_effect_tooling.repo import cross_platform_compat_policy
+import di_effect_tooling.repo.cross_platform_compat_policy as cross_platform_compat_policy
 from scripts.checks import check_cross_platform_compat
 
 # ============================================================================

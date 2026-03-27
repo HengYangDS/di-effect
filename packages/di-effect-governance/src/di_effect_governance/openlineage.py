@@ -51,7 +51,17 @@ def openlineage_dataset(
     name: Optional[str] = None,
     facets: Optional[Mapping[str, Any]] = None,
 ) -> Mapping[str, Any]:
-    """Build a minimal OpenLineage dataset payload."""
+    """Build a minimal OpenLineage dataset payload.
+
+    Args:
+        asset (Any): Asset reference or object used to derive the dataset name.
+        namespace (Optional[str]): Optional dataset namespace override.
+        name (Optional[str]): Optional dataset name override.
+        facets (Optional[Mapping[str, Any]]): Optional OpenLineage facets mapping.
+
+    Returns:
+        Mapping[str, Any]: Minimal OpenLineage dataset payload.
+    """
     dataset_name = normalize_non_empty_str(name or _normalize_asset_name(asset), field='name')
     resolved_namespace = normalize_non_empty_str(namespace or 'default', field='namespace')
     payload: Dict[str, Any] = {
@@ -130,7 +140,16 @@ def emit_openlineage_event(
     client: Optional[Any] = None,
     openlineage_module: Optional[Any] = None,
 ) -> Mapping[str, Any]:
-    """Emit an OpenLineage event using the provided client."""
+    """Emit an OpenLineage event using the provided client.
+
+    Args:
+        event (Mapping[str, Any]): OpenLineage event payload to emit.
+        client (Optional[Any]): Optional pre-built OpenLineage client.
+        openlineage_module (Optional[Any]): Optional module override for testing.
+
+    Returns:
+        Mapping[str, Any]: Original event payload after emission.
+    """
     active_client = _resolve_openlineage_client(
         client=client, openlineage_module=openlineage_module
     )
@@ -150,7 +169,14 @@ def _utc_iso() -> str:
 
 
 def _normalize_asset_name(asset: Any) -> str:
-    """Normalize asset name."""
+    """Normalize asset name.
+
+    Args:
+        asset (Any): Asset reference or value to normalize.
+
+    Returns:
+        str: Normalized asset name.
+    """
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.name, field='asset')
     return normalize_non_empty_str(str(asset), field='asset')
@@ -161,7 +187,18 @@ def _resolve_openlineage_client(
     client: Optional[Any],
     openlineage_module: Optional[Any],
 ) -> Any:
-    """Resolve openlineage client."""
+    """Resolve openlineage client.
+
+    Args:
+        client (Optional[Any]): Optional pre-built OpenLineage client.
+        openlineage_module (Optional[Any]): Optional module override for testing.
+
+    Returns:
+        Any: Active OpenLineage client instance.
+
+    Raises:
+        AttributeError: If an `OpenLineageClient` constructor cannot be located.
+    """
     if client is not None:
         return client
     module = require_optional(

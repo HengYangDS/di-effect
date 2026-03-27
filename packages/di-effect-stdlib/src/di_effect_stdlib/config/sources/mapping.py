@@ -33,7 +33,12 @@ __all__ = [
 
 @frozen
 class MappingSource:
-    """Resolve from a provided mapping (used for config file layers)."""
+    """Resolve from a provided mapping (used for config file layers).
+
+    Attributes:
+        mapping (Mapping[str, Any]): Mapping layer used to resolve values.
+        source (str): Source label attached to resolved config candidates.
+    """
 
     mapping: Mapping[str, Any]
     source: str = 'mapping'
@@ -47,12 +52,12 @@ class MappingSource:
         """Resolve a config candidate from a mapping layer.
 
         Args:
-            name: Field name to resolve.
-            _owner: Config class (unused).
-            _overrides: Override mapping (unused).
+            name (str): Field name to resolve.
+            _owner (Type[Any]): Config class (unused).
+            _overrides (Dict[str, Any]): Override mapping (unused).
 
         Returns:
-            ConfigCandidate when the mapping contains the key, otherwise None.
+            Optional[ConfigCandidate]: ConfigCandidate when the mapping contains the key, otherwise None.
         """
         if name in self.mapping:
             return ConfigCandidate(self.mapping[name], self.source)

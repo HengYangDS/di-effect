@@ -15,8 +15,8 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_cli.doctor.scaffold as scaffold
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import scaffold
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_tooling.cli.runtime import typer as runtime_typer
 from di_effect_tooling.format.policy import DISALLOWED_JSON

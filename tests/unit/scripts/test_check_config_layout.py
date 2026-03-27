@@ -4,7 +4,25 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.repo.env as repo_env
 from scripts.checks import check_config_layout
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _build_tools_env_url(value_key: str, port: int, scheme: str = 'http') -> str:
+    """Build one tools env URL from the tracked endpoint contract."""
+    for contract in repo_env.TOOLS_ENV_ENDPOINT_PORT_CONTRACTS:
+        if contract.get('value_key') != value_key:
+            continue
+        host = str(contract.get('host') or '').strip()
+        path = str(contract.get('path') or '')
+        return '{0}://{1}:{2}{3}'.format(scheme, host, port, path)
+    message = 'Missing tools env endpoint contract for {0}'.format(value_key)
+    raise AssertionError(message)
+
 
 # ============================================================================
 # Tests
@@ -268,17 +286,20 @@ def test_resolve_changed_scope_uses_manifest_env(monkeypatch, tmp_path):
     monkeypatch.setattr(
         check_config_layout,
         'git_changed_files',
-        lambda _root, base, head: ['.config/tooling/repo/internal_imports.toml', 'scripts/demo.py'],
+        lambda _root, base, head: [
+            '.config/tooling/repo/import_boundary_contracts.toml',
+            'scripts/demo.py',
+        ],
     )
 
     result = check_config_layout._resolve_changed_scope(tmp_path)  # noqa: SLF001
 
-    assert result == {'.config/tooling/repo/internal_imports.toml', 'scripts/demo.py'}
+    assert result == {'.config/tooling/repo/import_boundary_contracts.toml', 'scripts/demo.py'}
 
 
 def test_scope_has_python_targets_ignores_config_only_scope():
     result = check_config_layout._scope_has_python_targets(  # noqa: SLF001
-        {'.config/tooling/repo/internal_imports.toml'},
+        {'.config/tooling/repo/import_boundary_contracts.toml'},
         scan_dirs=check_config_layout.RUNTIME_ENV_PATH_LITERAL_SCAN_DIRS,
         allowed_files=check_config_layout.RUNTIME_ENV_PATH_LITERAL_ALLOWED_FILES,
     )
@@ -297,7 +318,7 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing execution boundary policy' in issue for issue in issues)
     assert any('Missing bom check policy' in issue for issue in issues)
     assert any('Missing config layout policy' in issue for issue in issues)
-    assert any('Missing layered defaults policy' in issue for issue in issues)
+    assert any('Missing action profile contracts' in issue for issue in issues)
     assert any('Missing commit message policy' in issue for issue in issues)
     assert any('Missing ci template consistency policy' in issue for issue in issues)
     assert any('Missing doc naming policy' in issue for issue in issues)
@@ -313,8 +334,9 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing compat imports policy' in issue for issue in issues)
     assert any('Missing compat public api policy' in issue for issue in issues)
     assert any('Missing markdown lint policy' in issue for issue in issues)
-    assert any('Missing internal imports policy' in issue for issue in issues)
-    assert any('Missing tier dependencies policy' in issue for issue in issues)
+    assert any('Missing import boundary contracts' in issue for issue in issues)
+    assert any('Missing assembly dependency contracts' in issue for issue in issues)
+    assert any('Missing module dependency contracts' in issue for issue in issues)
     assert any('Missing doc registry policy' in issue for issue in issues)
     assert any('Missing optional dependencies policy' in issue for issue in issues)
     assert any('Missing artifacts policy' in issue for issue in issues)
@@ -353,7 +375,9 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'execution_boundary.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'bom.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'config_layout.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'layered_defaults.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'action_profile_contracts.toml').write_text(
+        '[meta]\nversion = 1\n', encoding='utf-8'
+    )
     (repo_dir / 'commit_message.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'ci_template_consistency.toml').write_text(
         '[meta]\nversion = 1\n', encoding='utf-8'
@@ -375,8 +399,17 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     (repo_dir / 'compat_imports.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'compat_public_api.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'markdown_lint.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'internal_imports.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'tier_dependencies.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
+    (repo_dir / 'import_boundary_contracts.toml').write_text(
+        '[meta]\nversion = 1\n',
+        encoding='utf-8',
+    )
+    (repo_dir / 'assembly_dependency_contracts.toml').write_text(
+        '[meta]\nversion = 1\n', encoding='utf-8'
+    )
+    (repo_dir / 'module_dependency_contracts.toml').write_text(
+        '[meta]\nversion = 1\n',
+        encoding='utf-8',
+    )
     (repo_dir / 'doc_registry.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'optional_dependencies.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'artifacts.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
@@ -403,14 +436,14 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
 def test_check_tooling_repo_registries_accepts_utf8_sig_toml(monkeypatch, tmp_path):
     repo_dir = tmp_path / '.config' / 'tooling' / 'repo'
     repo_dir.mkdir(parents=True, exist_ok=True)
-    (repo_dir / 'layered_defaults.toml').write_text(
+    (repo_dir / 'action_profile_contracts.toml').write_text(
         '[meta]\nversion = 1\n',
         encoding='utf-8-sig',
     )
     monkeypatch.setattr(
         check_config_layout,
         'TOOLING_REPO_REQUIRED_FILES',
-        (('layered_defaults.toml', 'layered defaults policy'),),
+        (('action_profile_contracts.toml', 'action profile contracts'),),
     )
 
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
@@ -1119,8 +1152,9 @@ def test_check_tools_python_env_defaults_reports_tracked_literal_default(tmp_pat
 
     script_path = tmp_path / 'tools' / 'lineage' / 'scripts' / 'emit_openlineage.py'
     script_path.parent.mkdir(parents=True, exist_ok=True)
+    default_endpoint = _build_tools_env_url('DI_EFFECT_OPENLINEAGE_URL', 5000)
     script_path.write_text(
-        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default='http://host:5000/api/v1/lineage')\n",
+        "endpoint = get_env('DI_EFFECT_OPENLINEAGE_URL', default={0!r})\n".format(default_endpoint),
         encoding='utf-8',
     )
 
@@ -1545,10 +1579,11 @@ def test_check_compose_published_host_ports_accepts_env_reference(tmp_path):
 def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path):
     env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
     env_path.parent.mkdir(parents=True, exist_ok=True)
+    airflow_drift = _build_tools_env_url('AIRFLOW_API_BASE_URL', 8080)
     env_path.write_text(
         '\n'.join(
             [
-                'AIRFLOW_API_BASE_URL=http://localhost:8080',
+                'AIRFLOW_API_BASE_URL={0}'.format(airflow_drift),
                 'AIRFLOW_HOST_PORT=8084',
             ]
         )
@@ -1569,17 +1604,21 @@ def test_check_tools_env_endpoint_port_alignment_reports_url_port_drift(tmp_path
 def test_check_tools_env_endpoint_port_alignment_accepts_canonical_values(tmp_path):
     env_path = tmp_path / '.config' / 'env' / 'tools' / '.env.tools.example'
     env_path.parent.mkdir(parents=True, exist_ok=True)
+    airflow_url = _build_tools_env_url('AIRFLOW_API_BASE_URL', 8084)
+    prefect_url = _build_tools_env_url('PREFECT_UI_URL', 4200)
+    openlineage_url = _build_tools_env_url('DI_EFFECT_OPENLINEAGE_URL', 5000)
+    youtrack_url = _build_tools_env_url('YOUTRACK_MCP_URL', 8081)
     env_path.write_text(
         '\n'.join(
             [
-                'AIRFLOW_API_BASE_URL=http://localhost:8084',
+                'AIRFLOW_API_BASE_URL={0}'.format(airflow_url),
                 'AIRFLOW_HOST_PORT=8084',
-                'PREFECT_UI_URL=http://localhost:4200',
+                'PREFECT_UI_URL={0}'.format(prefect_url),
                 'PREFECT_SERVER_PORT=4200',
                 'MARQUEZ_API_HOST_PORT=5000',
-                'DI_EFFECT_OPENLINEAGE_URL=http://localhost:5000/api/v1/lineage',
+                'DI_EFFECT_OPENLINEAGE_URL={0}'.format(openlineage_url),
                 'DI_EFFECT_YOUTRACK_PORT=8081',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
+                'YOUTRACK_MCP_URL={0}'.format(youtrack_url),
             ]
         )
         + '\n',

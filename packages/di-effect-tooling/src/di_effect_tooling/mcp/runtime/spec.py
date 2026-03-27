@@ -488,7 +488,7 @@ def _normalize_check_mapping(
     if expect_attr and (not isinstance(attr, str) or not attr.strip()):
         raise ConfigError('Invalid attr in runtime check')
     if expect_attr:
-        return module, spec, attr
+        return module, spec, cast(str, attr)
     return module, spec
 
 

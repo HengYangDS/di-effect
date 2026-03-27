@@ -32,14 +32,24 @@ __all__ = [
 
 @frozen
 class TransformStep:
-    """Single transformation step."""
+    """Single transformation step.
+
+    Attributes:
+        name (str): Step name.
+        transform (Callable[[Any], Any]): Callable applied to incoming data.
+        metadata (Mapping[str, Any]): Metadata attached to the transform step.
+    """
 
     name: str
     transform: Callable[[Any], Any]
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
-        """Validate and normalize step metadata."""
+        """Validate and normalize step metadata.
+
+        Raises:
+            TypeError: If metadata is not a mapping.
+        """
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if not isinstance(self.metadata, Mapping):
@@ -47,5 +57,12 @@ class TransformStep:
         object.__setattr__(self, 'metadata', dict(self.metadata))
 
     def apply(self, data: Any) -> Any:
-        """Apply the transform to input data."""
+        """Apply the transform to input data.
+
+        Args:
+            data (Any): Input payload for the transform.
+
+        Returns:
+            Any: Transform result.
+        """
         return self.transform(data)

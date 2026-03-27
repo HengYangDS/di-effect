@@ -19,6 +19,35 @@ def _write(tmp_path: Path, name: str, content: str) -> Path:
     return path
 
 
+def test_resolve_changed_paths_uses_shared_diff_base_when_policy_base_blank(
+    tmp_path: Path,
+    monkeypatch,
+):
+    captured = {}
+
+    def _fake_resolve(root, base, **kwargs):  # noqa: ANN001
+        captured['root'] = root
+        captured['base'] = base
+        captured['kwargs'] = kwargs
+        return 'origin/trunk'
+
+    monkeypatch.setattr(module, 'resolve_diff_base', _fake_resolve)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda root, base=None, head=None: [f'{root}:{base}:{head}'],  # noqa: ARG005, E731, SLF001
+    )
+
+    changed = module._resolve_changed_paths(tmp_path, base=None, head='HEAD')  # noqa: SLF001
+
+    assert changed == [f'{tmp_path}:origin/trunk:HEAD']
+    assert captured == {
+        'root': tmp_path,
+        'base': None,
+        'kwargs': {'use_upstream': True},
+    }
+
+
 def test_check_syntax_py36_flags_future_annotations(tmp_path: Path):
     path = _write(
         tmp_path,

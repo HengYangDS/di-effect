@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from typing_extensions import final
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
@@ -36,14 +36,22 @@ if TYPE_CHECKING:
     @final
     @attrs.frozen
     class Success(Result[E, T]):
-        """Successful Result."""
+        """Successful Result.
+
+        Attributes:
+            value (T): Computed value carried by the success outcome.
+        """
 
         value: T = attrs.field()
 
     @final
     @attrs.frozen
     class Failure(Result[E, T]):
-        """Failed Result."""
+        """Failed Result.
+
+        Attributes:
+            error (E): Failure payload carried by the result.
+        """
 
         error: E = attrs.field()
 else:
@@ -63,14 +71,22 @@ else:
         @final
         @attrs.frozen
         class Success(Result[E, T]):
-            """Successful Result."""
+            """Successful Result.
+
+            Attributes:
+                value (T): Computed value carried by the success outcome.
+            """
 
             value: T = attrs.field()
 
         @final
         @attrs.frozen
         class Failure(Result[E, T]):
-            """Failed Result."""
+            """Failed Result.
+
+            Attributes:
+                error (E): Failure payload carried by the result.
+            """
 
             error: E = attrs.field()
 

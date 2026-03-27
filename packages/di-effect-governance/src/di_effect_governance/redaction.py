@@ -36,10 +36,10 @@ def normalize_redact_keys(keys: Optional[object]) -> Tuple[str, ...]:
     """Normalize redaction keys input into a tuple.
 
     Args:
-        keys: String, list/tuple, or None.
+        keys (Optional[object]): String, list/tuple, or `None`.
 
     Returns:
-        Tuple of redaction keys.
+        Tuple[str, ...]: Normalized redaction keys.
 
     Raises:
         TypeError: If keys is not a supported type.
@@ -60,12 +60,12 @@ def redact_record(
     """Redact keys in a single record.
 
     Args:
-        record: Record mapping to redact.
-        keys: Keys to redact.
-        mask: Mask value to apply.
+        record (Mapping[str, object]): Record mapping to redact.
+        keys (Sequence[str]): Keys to redact.
+        mask (str): Mask value to apply.
 
     Returns:
-        Redacted record mapping.
+        Mapping[str, object]: Redacted record mapping.
 
     Raises:
         TypeError: If record is not a mapping.
@@ -93,12 +93,12 @@ def redact_records(
     """Redact keys in a collection of records.
 
     Args:
-        records: Iterable of record mappings.
-        keys: Keys to redact.
-        mask: Mask value to apply.
+        records (Iterable[Mapping[str, object]]): Iterable of record mappings.
+        keys (Sequence[str]): Keys to redact.
+        mask (str): Mask value to apply.
 
     Returns:
-        Tuple of redacted records.
+        Tuple[Mapping[str, object], ...]: Tuple of redacted records.
     """
     return tuple(redact_record(record, keys=keys, mask=mask) for record in records)
 
@@ -112,12 +112,12 @@ def redact_from_metadata(
     """Redact records using metadata-defined keys.
 
     Args:
-        records: Iterable of record mappings.
-        metadata: Metadata mapping containing redaction keys.
-        mask: Mask value to apply.
+        records (Iterable[Mapping[str, object]]): Iterable of record mappings.
+        metadata (Mapping[str, object]): Metadata mapping containing redaction keys.
+        mask (str): Mask value to apply.
 
     Returns:
-        Tuple of redacted records.
+        Tuple[Mapping[str, object], ...]: Tuple of redacted records.
 
     Raises:
         TypeError: If metadata is not a mapping.

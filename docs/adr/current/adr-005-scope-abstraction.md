@@ -99,7 +99,7 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
   backport with the same import path (no compat wrapper), per ADR-008.
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
@@ -109,7 +109,7 @@ This ADR defines which budgets apply.
 - **Immutability**: Core DI components follow ADR-001; MapBackend selection/semantics follow
   ADR-029.
 - **Thread Safety**: Scope write paths follow ADR-012.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
 
@@ -248,7 +248,7 @@ from contextvars import ContextVar
 from threading import Lock
 from typing import Any, Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext

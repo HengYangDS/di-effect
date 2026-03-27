@@ -522,7 +522,7 @@ def test_register_memmap_io_requires_manager():
 
 
 def test_require_numpy_missing_raises(tmp_path, monkeypatch):
-    from di_effect_data.memmap import runtime as memmap_runtime
+    import di_effect_data.memmap.runtime as memmap_runtime
 
     def _raise(*args, **kwargs):
         raise RuntimeError('missing')

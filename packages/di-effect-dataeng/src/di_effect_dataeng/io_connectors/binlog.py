@@ -36,7 +36,17 @@ __all__ = [
 
 
 def read_binlog_source(metadata: Mapping[str, object]) -> List[Dict[str, object]]:
-    """Read binlog JSONL rows and normalize to CDC events."""
+    """Read binlog JSONL rows and normalize to CDC events.
+
+    Args:
+        metadata (Mapping[str, object]): Source metadata describing the binlog JSONL payload.
+
+    Returns:
+        List[Dict[str, object]]: Normalized CDC events derived from the source rows.
+
+    Raises:
+        ValueError: If the source metadata does not describe a supported binlog format.
+    """
     path = Path(_resolve_path(metadata, 'source.path'))
     fmt = normalize_non_empty_str(metadata.get('source.format'), field='source.format', lower=True)
     if fmt not in ('jsonl', 'binlog-jsonl'):

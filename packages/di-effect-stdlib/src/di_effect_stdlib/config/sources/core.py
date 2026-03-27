@@ -9,6 +9,7 @@ Boundary: No parsing implementation.
 # Imports
 # ============================================================================
 
+from typing import NoReturn
 from typing import Sequence
 
 from di_effect_core.policy.strategies import StrategyRegistry
@@ -39,8 +40,8 @@ def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
     """Register a global config source.
 
     Args:
-        source: ConfigSource instance to register.
-        priority: Priority for ordering (higher runs first).
+        source (ConfigSource): ConfigSource instance to register.
+        priority (int): Priority for ordering (higher runs first).
 
     Raises:
         RuntimeError: Global config source registry is not supported.
@@ -52,8 +53,12 @@ def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
     )
 
 
-def list_config_sources() -> Sequence[ConfigSource]:
-    """Return global config sources in execution order."""
+def list_config_sources() -> NoReturn:
+    """Return global config sources in execution order.
+
+    Raises:
+        RuntimeError: Global config source registry is not supported.
+    """
     raise RuntimeError(
         'Global config source registry was removed. '
         'Use build_config_sources() to create an explicit registry.'
@@ -83,14 +88,14 @@ def build_config_sources(
     """Create a StrategyRegistry with explicit layer ordering.
 
     Args:
-        layers: Explicit labeled mapping layers.
-        include_overrides: Whether to include override sources.
-        include_env: Whether to include environment sources.
-        env_case_insensitive: Whether env keys are case-insensitive.
-        include_defaults: Whether to include default sources.
+        layers (Sequence[LayerSpec]): Explicit labeled mapping layers.
+        include_overrides (bool): Whether to include override sources.
+        include_env (bool): Whether to include environment sources.
+        env_case_insensitive (bool): Whether env keys are case-insensitive.
+        include_defaults (bool): Whether to include default sources.
 
     Returns:
-        StrategyRegistry of config sources ordered by priority.
+        StrategyRegistry[ConfigSource]: Config sources ordered by priority.
     """
     sources = StrategyRegistry()
     if include_overrides:

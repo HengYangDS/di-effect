@@ -39,7 +39,17 @@ def timed(
     logger: Optional[Any] = None,
     level: str = 'info',
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Measure execution duration and emit metrics/logs."""
+    """Measure execution duration and emit metrics/logs.
+
+    Args:
+        metric_name (str): Metric name recorded for execution duration.
+        collector (Optional[Any]): Optional metrics collector override.
+        logger (Optional[Any]): Optional logger used for duration emission.
+        level (str): Logger method used for duration emission.
+
+    Returns:
+        Callable[[Callable[..., Any]], Callable[..., Any]]: Decorator that wraps timed callables.
+    """
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         metrics = collector or get_metrics_collector()
@@ -100,7 +110,15 @@ def _emit_metrics(
     metric_name: str,
     duration_ms: float,
 ) -> None:
-    """Emit metrics."""
+    """Emit metrics.
+
+    Args:
+        metrics (Any): Metrics collector receiving duration values.
+        logger (Optional[Any]): Optional logger receiving duration events.
+        level (str): Logger method used for emission.
+        metric_name (str): Metric name associated with the duration.
+        duration_ms (float): Measured duration in milliseconds.
+    """
     metrics.record_duration(metric_name, duration_ms)
     if logger is not None:
         log_method = getattr(logger, level, logger.info)
@@ -115,7 +133,18 @@ def _wrap_sync(
     logger: Optional[Any],
     level: str,
 ) -> Callable[..., Any]:
-    """Wrap sync."""
+    """Wrap a synchronous callable with timing instrumentation.
+
+    Args:
+        func (Callable[..., Any]): Callable to instrument.
+        metric_name (str): Metric name recorded for execution duration.
+        metrics (Any): Metrics collector receiving duration values.
+        logger (Optional[Any]): Optional logger receiving duration events.
+        level (str): Logger method used for emission.
+
+    Returns:
+        Callable[..., Any]: Wrapped synchronous callable.
+    """
 
     @wraps(func, feature='observability.timed')
     def _wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -137,7 +166,18 @@ def _wrap_async(
     logger: Optional[Any],
     level: str,
 ) -> Callable[..., Any]:
-    """Wrap async."""
+    """Wrap an asynchronous callable with timing instrumentation.
+
+    Args:
+        func (Callable[..., Any]): Callable to instrument.
+        metric_name (str): Metric name recorded for execution duration.
+        metrics (Any): Metrics collector receiving duration values.
+        logger (Optional[Any]): Optional logger receiving duration events.
+        level (str): Logger method used for emission.
+
+    Returns:
+        Callable[..., Any]: Wrapped asynchronous callable.
+    """
 
     @wraps(func, feature='observability.timed')
     async def _wrapper(*args: Any, **kwargs: Any) -> Any:

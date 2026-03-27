@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.cli import inventory as mod
+import di_effect_tooling.cli.inventory as mod
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

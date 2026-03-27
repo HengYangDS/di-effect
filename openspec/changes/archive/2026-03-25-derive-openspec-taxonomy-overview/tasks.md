@@ -1,5 +1,7 @@
 # Tasks: Derive OpenSpec Taxonomy Overview
 
+---
+
 ## Status
 
 - State: archived

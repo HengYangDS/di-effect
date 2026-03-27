@@ -50,7 +50,12 @@ SinkHandler = Callable[[Mapping[str, object], object], object]
 
 @frozen
 class PipelineIOResult:
-    """Result container for IO-backed pipeline runs."""
+    """Result container for IO-backed pipeline runs.
+
+    Attributes:
+        results (Mapping[str, object]): Stored results.
+        datasets (Mapping[str, object]): Stored datasets.
+    """
 
     results: Mapping[str, object]
     datasets: Mapping[str, object]
@@ -68,8 +73,8 @@ class IOManager:
         """Initialize an IO manager.
 
         Args:
-            sources: Optional mapping of source handlers.
-            sinks: Optional mapping of sink handlers.
+            sources (Optional[Mapping[str, SourceHandler]]): Optional mapping of source handlers.
+            sinks (Optional[Mapping[str, SinkHandler]]): Optional mapping of sink handlers.
         """
         self._sources: Dict[str, SourceHandler] = dict(sources or {})
         self._sinks: Dict[str, SinkHandler] = dict(sinks or {})
@@ -78,8 +83,8 @@ class IOManager:
         """Register a source handler by type.
 
         Args:
-            source_type: Source type identifier.
-            handler: Handler callable for source reads.
+            source_type (str): Source type identifier.
+            handler (SourceHandler): Handler callable for source reads.
         """
         self._sources[normalize_non_empty_str(source_type, field='source.type')] = handler
 
@@ -87,8 +92,8 @@ class IOManager:
         """Register a sink handler by type.
 
         Args:
-            sink_type: Sink type identifier.
-            handler: Handler callable for sink writes.
+            sink_type (str): Sink type identifier.
+            handler (SinkHandler): Handler callable for sink writes.
         """
         self._sinks[normalize_non_empty_str(sink_type, field='sink.type')] = handler
 
@@ -96,14 +101,14 @@ class IOManager:
         """Read data using a registered source handler.
 
         Args:
-            meta: Step metadata mapping.
+            meta (Mapping[str, object]): Step metadata mapping.
 
         Returns:
-            Data returned by the source handler.
+            object: Data returned by the source handler.
 
         Raises:
-            KeyError: When no handler is registered for the source type.
             ValueError: When source.type is missing.
+            KeyError: When no handler is registered for the source type.
         """
         value = meta.get('source.type')
         if value is None:
@@ -118,15 +123,15 @@ class IOManager:
         """Write data using a registered sink handler.
 
         Args:
-            meta: Step metadata mapping.
-            data: Data payload to write.
+            meta (Mapping[str, object]): Step metadata mapping.
+            data (object): Data payload to write.
 
         Returns:
-            Result returned by the sink handler.
+            object: Result returned by the sink handler.
 
         Raises:
-            KeyError: When no handler is registered for the sink type.
             ValueError: When sink.type is missing.
+            KeyError: When no handler is registered for the sink type.
         """
         value = meta.get('sink.type')
         if value is None:
@@ -145,7 +150,7 @@ class PipelineIORunner:
         """Initialize a pipeline IO runner.
 
         Args:
-            io_manager: IO manager to use for source/sink steps.
+            io_manager (IOManager): IO manager to use for source/sink steps.
         """
         self._io_manager = io_manager
 
@@ -162,15 +167,15 @@ class PipelineIORunner:
         """Execute a pipeline spec with IO-backed steps.
 
         Args:
-            spec: Pipeline specification to execute.
-            datasets: Optional initial dataset store.
-            registry: Optional metadata registry override.
-            strict: Whether to treat metadata warnings as errors.
-            profile: Metadata validation profile.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline specification to execute.
+            datasets (Optional[MutableMapping[str, object]]): Optional initial dataset store.
+            registry (Optional[MetadataRegistry]): Optional metadata registry override.
+            strict (bool): Whether to treat metadata warnings as errors.
+            profile (Optional[str]): Metadata validation profile.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            PipelineIOResult with step results and datasets.
+            PipelineIOResult: PipelineIOResult with step results and datasets.
         """
         return run_pipeline_with_io(
             spec,
@@ -196,16 +201,16 @@ def run_pipeline_with_io(
     """Execute a pipeline using IOManager for source/sink steps.
 
     Args:
-        spec: Pipeline specification to execute.
-        io_manager: IO manager for source/sink handling.
-        datasets: Optional initial dataset store.
-        registry: Optional metadata registry override.
-        strict: Whether to treat metadata warnings as errors.
-        profile: Metadata validation profile.
-        policy_engine: Optional policy engine override.
+        spec (PipelineSpec): Pipeline specification to execute.
+        io_manager (IOManager): IO manager for source/sink handling.
+        datasets (Optional[MutableMapping[str, object]]): Optional initial dataset store.
+        registry (Optional[MetadataRegistry]): Optional metadata registry override.
+        strict (bool): Whether to treat metadata warnings as errors.
+        profile (Optional[str]): Metadata validation profile.
+        policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
     Returns:
-        PipelineIOResult with step results and datasets.
+        PipelineIOResult: PipelineIOResult with step results and datasets.
 
     Raises:
         ValueError: If a sink step has no inputs.
@@ -259,7 +264,14 @@ def run_pipeline_with_io(
 
 
 def _step_output_key(step: StepSpec) -> str:
-    """Build step output key."""
+    """Build step output key.
+
+    Args:
+        step (StepSpec): Input step.
+
+    Returns:
+        str: Computed result.
+    """
     if step.outputs:
         return step.outputs[0]
     return step.name
@@ -282,7 +294,18 @@ def _inputs_context(step: StepSpec, inputs: list) -> Dict[str, object]:
 
 
 def _ensure_inputs(step: StepSpec, datasets: Mapping[str, object]) -> list:
-    """Ensure inputs."""
+    """Ensure inputs.
+
+    Args:
+        step (StepSpec): Input step.
+        datasets (Mapping[str, object]): Input datasets.
+
+    Returns:
+        list: Computed result.
+
+    Raises:
+        KeyError: Raised when the operation fails.
+    """
     inputs = []
     for name in step.inputs:
         if name not in datasets:

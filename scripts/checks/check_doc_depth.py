@@ -6,9 +6,10 @@ directory whose nesting depth exceeds the configured maximum.  This prevents
 the documentation tree from growing into an unnavigable hierarchy.
 
 Exit codes:
-    0 – all directories are within the depth limit
-    1 – at least one directory exceeds the limit
+    0 - all directories are within the depth limit
+    1 - at least one directory exceeds the limit
 """
+
 # ============================================================================
 # Imports
 # ============================================================================
@@ -80,11 +81,11 @@ def run(
 
 
 # ============================================================================
-# Core logic
+# Helpers
 # ============================================================================
 
 
-def find_deep_directories(
+def _find_deep_directories(
     root: Path,
     max_depth: int = DEFAULT_MAX_DEPTH,
     exempt: Tuple[str, ...] = EXEMPT_DIRS,
@@ -99,7 +100,7 @@ def find_deep_directories(
     if not root.is_dir():
         return violations
 
-    for dirpath in sorted(root.rglob("*")):
+    for dirpath in sorted(root.rglob('*')):
         if not dirpath.is_dir():
             continue
         rel = dirpath.relative_to(root)
@@ -113,11 +114,6 @@ def find_deep_directories(
     return violations
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
 def _run(args: SimpleNamespace) -> int:
     """Execute the documentation depth check."""
     root = Path(str(args.root))
@@ -125,7 +121,7 @@ def _run(args: SimpleNamespace) -> int:
         emit_line(f'ERROR: root directory does not exist: {root}')
         return 1
 
-    violations = find_deep_directories(root, max_depth=int(args.max_depth))
+    violations = _find_deep_directories(root, max_depth=int(args.max_depth))
     if not violations:
         emit_line(f'OK: all directories under {root} are within depth {int(args.max_depth)}')
         return 0
@@ -134,6 +130,11 @@ def _run(args: SimpleNamespace) -> int:
     for rel, depth in violations:
         emit_line(f'  depth={depth}  {rel}')
     return 1
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 
 def main(argv: Optional[List[str]] = None) -> int:

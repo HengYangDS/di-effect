@@ -54,12 +54,7 @@ _ENV_CAST_EXCEPTIONS = (TypeError, ValueError)
 
 
 class EnvReader:
-    """Read environment values from a mapping.
-
-    Args:
-        environ: Optional environment mapping (defaults to os.environ).
-        case_insensitive: Whether to match keys case-insensitively.
-    """
+    """Read environment values from a mapping."""
 
     def __init__(
         self,
@@ -70,8 +65,8 @@ class EnvReader:
         """Initialize an environment reader.
 
         Args:
-            environ: Optional environment mapping.
-            case_insensitive: Whether to match keys case-insensitively.
+            environ (Optional[Mapping[str, str]]): Optional environment mapping.
+            case_insensitive (bool): Whether to match keys case-insensitively.
         """
         self._environ = environ
         self._case_insensitive = case_insensitive
@@ -84,7 +79,18 @@ class EnvReader:
         delimiter: str = DEFAULT_DELIMITER,
         case_insensitive: Optional[bool] = None,
     ) -> Any:
-        """Get an environment value from the reader mapping."""
+        """Get an environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (Any): Input default.
+            caster (Optional[Callable[[str], Any]]): Input caster.
+            delimiter (str): Input delimiter.
+            case_insensitive (Optional[bool]): Input case insensitive.
+
+        Returns:
+            Any: Computed result.
+        """
         return get_env(
             key,
             default=default,
@@ -95,7 +101,15 @@ class EnvReader:
         )
 
     def get_bool(self, key: str, default: bool = False) -> bool:
-        """Get a boolean environment value from the reader mapping."""
+        """Get a boolean environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (bool): Input default.
+
+        Returns:
+            bool: Computed result.
+        """
         return typing.cast(
             bool,
             get_env(
@@ -108,7 +122,15 @@ class EnvReader:
         )
 
     def get_int(self, key: str, default: int = 0) -> int:
-        """Get an integer environment value from the reader mapping."""
+        """Get an integer environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (int): Input default.
+
+        Returns:
+            int: Computed result.
+        """
         return typing.cast(
             int,
             get_env(
@@ -121,7 +143,15 @@ class EnvReader:
         )
 
     def get_float(self, key: str, default: float = 0.0) -> float:
-        """Get a float environment value from the reader mapping."""
+        """Get a float environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (float): Input default.
+
+        Returns:
+            float: Computed result.
+        """
         return typing.cast(
             float,
             get_env(
@@ -140,7 +170,17 @@ class EnvReader:
         element_type: Optional[type] = None,
         delimiter: str = DEFAULT_DELIMITER,
     ) -> List[Any]:
-        """Get a list environment value from the reader mapping."""
+        """Get a list environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (Optional[List[Any]]): Input default.
+            element_type (Optional[type]): Input element type.
+            delimiter (str): Input delimiter.
+
+        Returns:
+            List[Any]: Computed result.
+        """
         return get_env_list(
             key,
             default=default,
@@ -155,7 +195,15 @@ class EnvReader:
         key: str,
         default: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Get a dict environment value from the reader mapping."""
+        """Get a dict environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            default (Optional[Dict[str, Any]]): Input default.
+
+        Returns:
+            Dict[str, Any]: Computed result.
+        """
         return get_env_dict(
             key,
             default=default,
@@ -169,7 +217,16 @@ class EnvReader:
         caster: Optional[Callable[[str], Any]] = None,
         delimiter: str = DEFAULT_DELIMITER,
     ) -> Any:
-        """Require an environment value from the reader mapping."""
+        """Require an environment value from the reader mapping.
+
+        Args:
+            key (str): Lookup key.
+            caster (Optional[Callable[[str], Any]]): Input caster.
+            delimiter (str): Input delimiter.
+
+        Returns:
+            Any: Computed result.
+        """
         return require_env(
             key,
             caster=caster,
@@ -190,15 +247,15 @@ def get_env(
     """Get an environment variable with optional type casting.
 
     Args:
-        key: Environment variable name.
-        default: Default value when missing.
-        caster: Optional function to cast the raw value.
-        delimiter: Delimiter used for collection casting.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (Any): Default value when missing.
+        caster (Optional[Callable[[str], Any]]): Optional function to cast the raw value.
+        delimiter (str): Delimiter used for collection casting.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Parsed value or default.
+        Any: Parsed value or default.
     """
     return _get_env_value_typed(
         key,
@@ -220,13 +277,13 @@ def get_env_bool(
     """Get a boolean environment variable.
 
     Args:
-        key: Environment variable name.
-        default: Default boolean value.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (bool): Default boolean value.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Parsed boolean value.
+        bool: Parsed boolean value.
     """
     return typing.cast(
         bool,
@@ -250,13 +307,13 @@ def get_env_int(
     """Get an integer environment variable.
 
     Args:
-        key: Environment variable name.
-        default: Default integer value.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (int): Default integer value.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Parsed integer value.
+        int: Parsed integer value.
     """
     return typing.cast(
         int,
@@ -280,13 +337,13 @@ def get_env_float(
     """Get a float environment variable.
 
     Args:
-        key: Environment variable name.
-        default: Default float value.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (float): Default float value.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Parsed float value.
+        float: Parsed float value.
     """
     return typing.cast(
         float,
@@ -311,15 +368,15 @@ def get_env_list(
     """Get a list environment variable.
 
     Args:
-        key: Environment variable name.
-        default: Default list value when missing.
-        element_type: Optional element type to cast each item.
-        delimiter: Delimiter used for list parsing.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (Optional[List[Any]]): Default list value when missing.
+        element_type (Optional[type]): Optional element type to cast each item.
+        delimiter (str): Delimiter used for list parsing.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        List value parsed from the environment.
+        List[Any]: List value parsed from the environment.
     """
     items: List[Any] = typing.cast(
         List[Any],
@@ -348,13 +405,13 @@ def get_env_dict(
     """Get a dictionary environment variable (JSON format).
 
     Args:
-        key: Environment variable name.
-        default: Default mapping when missing.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        default (Optional[Dict[str, Any]]): Default mapping when missing.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Dictionary parsed from the environment.
+        Dict[str, Any]: Dictionary parsed from the environment.
     """
     return typing.cast(
         Dict[str, Any],
@@ -381,14 +438,14 @@ def require_env(
     """Require an environment variable, raising when missing.
 
     Args:
-        key: Environment variable name.
-        caster: Optional function to cast the raw value.
-        delimiter: Delimiter used for collection casting.
-        case_insensitive: Whether to match keys case-insensitively.
-        environ: Optional environment mapping override.
+        key (str): Environment variable name.
+        caster (Optional[Callable[[str], Any]]): Optional function to cast the raw value.
+        delimiter (str): Delimiter used for collection casting.
+        case_insensitive (bool): Whether to match keys case-insensitively.
+        environ (Optional[Mapping[str, str]]): Optional environment mapping override.
 
     Returns:
-        Parsed value from the environment.
+        Any: Parsed value from the environment.
 
     Raises:
         RuntimeError: If the variable is missing or empty.
@@ -414,12 +471,27 @@ def require_env(
 
 
 def _describe_type(value: Any) -> str:
-    """Describe type."""
+    """Describe type.
+
+    Args:
+        value (Any): Input value.
+
+    Returns:
+        str: Computed result.
+    """
     return getattr(value, '__name__', repr(value))
 
 
 def _resolve_env_target_type(target_type: Optional[str], default: Any) -> str:
-    """Resolve env target type."""
+    """Resolve env target type.
+
+    Args:
+        target_type (Optional[str]): Input target type.
+        default (Any): Input default.
+
+    Returns:
+        str: Computed result.
+    """
     if target_type:
         return target_type
     if default is None:
@@ -435,7 +507,18 @@ def _raise_env_cast_error(
     exc: Exception,
     item: bool = False,
 ) -> None:
-    """Return raise env cast error."""
+    """Return raise env cast error.
+
+    Args:
+        key (str): Lookup key.
+        value (Any): Input value.
+        target_type (str): Input target type.
+        exc (Exception): Input exc.
+        item (bool): Input item.
+
+    Raises:
+        error: Raised when the operation fails.
+    """
     if item:
         message = f'Failed to cast environment variable {key} list item to type {target_type}'
     else:
@@ -458,7 +541,19 @@ def _cast_env_value(
     delimiter: str,
     target_type: Optional[str] = None,
 ) -> Any:
-    """Cast env value."""
+    """Cast env value.
+
+    Args:
+        key (str): Lookup key.
+        raw (str): Input raw.
+        default (Any): Input default.
+        caster (Optional[Callable[[str], Any]]): Input caster.
+        delimiter (str): Input delimiter.
+        target_type (Optional[str]): Input target type.
+
+    Returns:
+        Any: Computed result.
+    """
     if caster is not None:
         result = attempt(caster, raw)
     elif default is not None:
@@ -490,7 +585,21 @@ def _get_env_value(
     environ: Optional[Mapping[str, str]],
     target_type: Optional[str] = None,
 ) -> Any:
-    """Read an env value and apply defaults/casting."""
+    """Read an env value and apply defaults/casting.
+
+    Args:
+        key (str): Lookup key.
+        default (Any): Input default.
+        empty_default (Any): Input empty default.
+        caster (Optional[Callable[[str], Any]]): Input caster.
+        delimiter (str): Input delimiter.
+        case_insensitive (bool): Input case insensitive.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        target_type (Optional[str]): Input target type.
+
+    Returns:
+        Any: Computed result.
+    """
     raw = env_module.read_env_value(
         key,
         case_insensitive=case_insensitive,
@@ -521,7 +630,21 @@ def _get_env_value_typed(
     environ: Optional[Mapping[str, str]] = None,
     target_type: Optional[str] = None,
 ) -> Any:
-    """Read an env value with typed defaults."""
+    """Read an env value with typed defaults.
+
+    Args:
+        key (str): Lookup key.
+        default (Any): Input default.
+        empty_default (Any): Input empty default.
+        caster (Optional[Callable[[str], Any]]): Input caster.
+        delimiter (str): Input delimiter.
+        case_insensitive (bool): Input case insensitive.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        target_type (Optional[str]): Input target type.
+
+    Returns:
+        Any: Computed result.
+    """
     if empty_default is None:
         empty_default = '' if default is None else default
     return _get_env_value(
@@ -537,7 +660,16 @@ def _get_env_value_typed(
 
 
 def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any]:
-    """Cast list items."""
+    """Cast list items.
+
+    Args:
+        key (str): Lookup key.
+        items (List[Any]): Input items.
+        element_type (type): Input element type.
+
+    Returns:
+        List[Any]: Computed result.
+    """
     casted = []
     for item in items:
         try:
@@ -555,7 +687,15 @@ def _cast_list_items(key: str, items: List[Any], element_type: type) -> List[Any
 
 
 def _resolve_collection_default(default: Optional[Any], factory: Callable[[], Any]) -> Any:
-    """Resolve collection default."""
+    """Resolve collection default.
+
+    Args:
+        default (Optional[Any]): Input default.
+        factory (Callable[[], Any]): Input factory.
+
+    Returns:
+        Any: Computed result.
+    """
     if default is None:
         return factory()
     return default
@@ -572,7 +712,21 @@ def _get_env_collection(
     target_type: str,
     environ: Optional[Mapping[str, str]],
 ) -> Any:
-    """Read a collection value from env."""
+    """Read a collection value from env.
+
+    Args:
+        key (str): Lookup key.
+        default (Optional[Any]): Input default.
+        factory (Callable[[], Any]): Input factory.
+        caster (Callable[[str], Any]): Input caster.
+        delimiter (str): Input delimiter.
+        case_insensitive (bool): Input case insensitive.
+        target_type (str): Input target type.
+        environ (Optional[Mapping[str, str]]): Input environ.
+
+    Returns:
+        Any: Computed result.
+    """
     fallback = _resolve_collection_default(default, factory)
     return _get_env_value_typed(
         key,

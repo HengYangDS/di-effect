@@ -11,6 +11,7 @@ Boundary: No transport or broker integration.
 
 from enum import Enum
 from typing import Any
+from typing import Callable
 from typing import Deque
 from typing import Iterable
 from typing import Optional
@@ -44,12 +45,19 @@ __all__ = [
 
 
 class BackpressureStrategy(str, Enum):
-    """Backpressure strategies for bounded buffers."""
+    """Backpressure strategies for bounded buffers.
 
-    BUFFER = 'buffer'
-    DROP_OLDEST = 'drop_oldest'
-    DROP_LATEST = 'drop_latest'
-    ERROR = 'error'
+    Attributes:
+        BUFFER (str): Stored BUFFER.
+        DROP_OLDEST (str): Stored DROP OLDEST.
+        DROP_LATEST (str): Stored DROP LATEST.
+        ERROR (str): Stored ERROR.
+    """
+
+    BUFFER: str = 'buffer'
+    DROP_OLDEST: str = 'drop_oldest'
+    DROP_LATEST: str = 'drop_latest'
+    ERROR: str = 'error'
 
 
 def apply_backpressure(
@@ -59,7 +67,21 @@ def apply_backpressure(
     max_size: Optional[int],
     strategy: BackpressureStrategy = BackpressureStrategy.DROP_OLDEST,
 ) -> bool:
-    """Apply a backpressure strategy to a deque buffer."""
+    """Apply a backpressure strategy to a deque buffer.
+
+    Args:
+        buffer (Deque[Any]): Input buffer.
+        item (Any): Input item.
+        max_size (Optional[int]): Input max size.
+        strategy (BackpressureStrategy): Input strategy.
+
+    Returns:
+        bool: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        OverflowError: Raised when the operation fails.
+    """
     if max_size is not None and max_size <= 0:
         raise ValueError('max_size must be positive or None')
     if max_size is None or len(buffer) < max_size:
@@ -83,11 +105,29 @@ class SimpleObservable:
     """Minimal observable implementation for fallback usage."""
 
     def __init__(self, iterable: Iterable[Any]) -> None:
-        """Initialize with an iterable data source."""
+        """Initialize with an iterable data source.
+
+        Args:
+            iterable (Iterable[Any]): Input iterable.
+        """
         self._iterable = iterable
 
-    def subscribe(self, on_next, on_error=None, on_completed=None) -> None:
-        """Subscribe callbacks to the iterable stream."""
+    def subscribe(
+        self,
+        on_next: Callable[[Any], None],
+        on_error: Optional[Callable[[Exception], None]] = None,
+        on_completed: Optional[Callable[[], None]] = None,
+    ) -> None:
+        """Subscribe callbacks to the iterable stream.
+
+        Args:
+            on_next (Callable[[Any], None]): Input on next.
+            on_error (Optional[Callable[[Exception], None]]): Input on error.
+            on_completed (Optional[Callable[[], None]]): Input on completed.
+
+        Raises:
+            DEFAULT_SAFE_EXCEPTIONS: Raised when the operation fails.
+        """
         try:
             for item in self._iterable:
                 on_next(item)
@@ -101,7 +141,15 @@ class SimpleObservable:
 
 
 def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None) -> Any:
-    """Create an observable from an iterable."""
+    """Create an observable from an iterable.
+
+    Args:
+        iterable (Iterable[Any]): Input iterable.
+        rx_module (Optional[object]): Input rx module.
+
+    Returns:
+        Any: Computed result.
+    """
     module = rx_module
     if module is None and optional_available(_RX):
         module = _RX.require('rx')
@@ -113,7 +161,14 @@ def to_observable(iterable: Iterable[Any], *, rx_module: Optional[object] = None
 
 
 def collect_observable(observable: Any) -> list:
-    """Collect items from an observable into a list."""
+    """Collect items from an observable into a list.
+
+    Args:
+        observable (Any): Input observable.
+
+    Returns:
+        list: Computed result.
+    """
     items = []
 
     def _on_next(value: Any) -> None:

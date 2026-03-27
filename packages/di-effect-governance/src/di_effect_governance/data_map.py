@@ -62,7 +62,12 @@ _AUDITOR_PREFIXES = ('ownership.', 'audit.', 'impact.', 'release.')
 
 @frozen
 class DataMapViewResult:
-    """Filtered data map view and audit events."""
+    """Filtered data map view and audit events.
+
+    Attributes:
+        view (Mapping[str, object]): Filtered data map view payload.
+        events (Tuple[Mapping[str, object], ...]): Audit events emitted while building the view.
+    """
 
     view: Mapping[str, object]
     events: Tuple[Mapping[str, object], ...]
@@ -77,7 +82,19 @@ def build_data_map_access_event(
     env: Optional[str] = None,
     timestamp: Optional[str] = None,
 ) -> Mapping[str, object]:
-    """Build a governance audit event for data map access."""
+    """Build a governance audit event for data map access.
+
+    Args:
+        actor (object): Actor requesting the data map view.
+        dataset_id (object): Dataset identifier being evaluated.
+        role (str): Requested data map role.
+        decision (AccessDecision): Access policy decision for the dataset.
+        env (Optional[str]): Optional environment name.
+        timestamp (Optional[str]): Optional event timestamp override.
+
+    Returns:
+        Mapping[str, object]: Governance audit event payload.
+    """
     metadata = {
         'role': role,
         'decision': 'allow' if decision.allowed else 'deny',
@@ -106,7 +123,21 @@ def build_data_map_view(  # noqa: C901
     include_denied: bool = False,
     timestamp: Optional[str] = None,
 ) -> DataMapViewResult:
-    """Filter a data map snapshot by role/access policy and redact fields."""
+    """Filter a data map snapshot by role/access policy and redact fields.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot to filter.
+        role (str): Requested view role.
+        actor (Optional[object]): Optional actor used for audit events.
+        access_policy (Optional[AccessPolicy]): Optional access policy for dataset evaluation.
+        env (Optional[str]): Optional environment name.
+        redaction_keys (Optional[object]): Optional redaction key configuration.
+        include_denied (bool): Whether denied datasets should still be included.
+        timestamp (Optional[str]): Optional event timestamp override.
+
+    Returns:
+        DataMapViewResult: Filtered view payload and emitted audit events.
+    """
     role_value = _normalize_role(role)
     redact_keys = normalize_redact_keys(redaction_keys)
 
@@ -178,7 +209,15 @@ def diff_data_map_snapshots(
     previous: Mapping[str, object],
     current: Mapping[str, object],
 ) -> Mapping[str, object]:
-    """Compute a minimal diff between two data map snapshots."""
+    """Compute a minimal diff between two data map snapshots.
+
+    Args:
+        previous (Mapping[str, object]): Previous snapshot payload.
+        current (Mapping[str, object]): Current snapshot payload.
+
+    Returns:
+        Mapping[str, object]: Minimal diff payload between the snapshots.
+    """
     prev_index = _index_datasets(previous)
     curr_index = _index_datasets(current)
     prev_ids = set(prev_index)
@@ -246,13 +285,29 @@ def diff_data_map_snapshots(
 
 
 def compute_data_map_impact(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
-    """Compute transitive downstream impact for a dataset."""
+    """Compute transitive downstream impact for a dataset.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot to inspect.
+        dataset_id (str): Dataset identifier whose downstream impact should be traversed.
+
+    Returns:
+        Tuple[str, ...]: Sorted downstream dataset identifiers.
+    """
     dataset_id = str(dataset_id)
     return _traverse_index(_build_downstream_index(snapshot), dataset_id)
 
 
 def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -> Tuple[str, ...]:
-    """Compute transitive upstream dependencies for a dataset."""
+    """Compute transitive upstream dependencies for a dataset.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot to inspect.
+        dataset_id (str): Dataset identifier whose upstream dependencies should be traversed.
+
+    Returns:
+        Tuple[str, ...]: Sorted upstream dataset identifiers.
+    """
     dataset_id = str(dataset_id)
     return _traverse_index(_build_upstream_index(snapshot), dataset_id)
 
@@ -263,7 +318,17 @@ def compute_data_map_upstream(snapshot: Mapping[str, object], dataset_id: str) -
 
 
 def _normalize_role(role: str) -> str:
-    """Normalize role."""
+    """Normalize role.
+
+    Args:
+        role (str): Requested data map role.
+
+    Returns:
+        str: Normalized role value.
+
+    Raises:
+        ValueError: If the role is unsupported.
+    """
     role_value = str(role).strip().lower()
     if role_value not in DATA_MAP_ROLES:
         raise ValueError(f'unsupported data map role: {role}')
@@ -271,7 +336,14 @@ def _normalize_role(role: str) -> str:
 
 
 def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
-    """Return dataset context."""
+    """Return dataset context.
+
+    Args:
+        dataset (Mapping[str, object]): Dataset mapping extracted from a snapshot.
+
+    Returns:
+        Mapping[str, Optional[str]]: Normalized context values used for access evaluation.
+    """
     tier = dataset.get('tier')
     classification = dataset.get('classification')
     region = dataset.get('region') or dataset.get('governance.region')
@@ -283,7 +355,15 @@ def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str
 
 
 def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[str, object]:
-    """Select dataset fields."""
+    """Select dataset fields.
+
+    Args:
+        dataset (Mapping[str, object]): Dataset mapping extracted from a snapshot.
+        role (str): View role controlling which fields remain visible.
+
+    Returns:
+        Dict[str, object]: Filtered dataset payload.
+    """
     allowed = set(_BASE_FIELDS)
     prefixes: Tuple[str, ...] = ()
     if role in ('owner', 'auditor'):
@@ -304,7 +384,14 @@ def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[
 
 
 def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, object]]:
-    """Return index datasets."""
+    """Return a dataset index for a snapshot.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot containing datasets.
+
+    Returns:
+        Dict[str, Mapping[str, object]]: Dataset index keyed by dataset id.
+    """
     datasets = snapshot.get('datasets', [])
     index: Dict[str, Mapping[str, object]] = {}
     for dataset in datasets if isinstance(datasets, Iterable) else ():
@@ -318,7 +405,14 @@ def _index_datasets(snapshot: Mapping[str, object]) -> Dict[str, Mapping[str, ob
 
 
 def _edge_set(snapshot: Mapping[str, object]) -> set:
-    """Return edge set."""
+    """Return lineage edge pairs for a snapshot.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
+
+    Returns:
+        set: Edge pairs as `(from, to)` tuples.
+    """
     edges = snapshot.get('lineage', [])
     pairs = set()
     for edge in edges if isinstance(edges, Iterable) else ():
@@ -333,7 +427,14 @@ def _edge_set(snapshot: Mapping[str, object]) -> set:
 
 
 def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build downstream index."""
+    """Build downstream index.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
+
+    Returns:
+        Dict[str, set]: Downstream adjacency index keyed by source dataset id.
+    """
     downstream: Dict[str, set] = {}
     for src, dst in _edge_set(snapshot):
         downstream.setdefault(src, set()).add(dst)
@@ -341,7 +442,14 @@ def _build_downstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
 
 
 def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
-    """Build upstream index."""
+    """Build upstream index.
+
+    Args:
+        snapshot (Mapping[str, object]): Data map snapshot containing lineage edges.
+
+    Returns:
+        Dict[str, set]: Upstream adjacency index keyed by destination dataset id.
+    """
     upstream: Dict[str, set] = {}
     for src, dst in _edge_set(snapshot):
         upstream.setdefault(dst, set()).add(src)
@@ -349,7 +457,15 @@ def _build_upstream_index(snapshot: Mapping[str, object]) -> Dict[str, set]:
 
 
 def _traverse_index(index: Dict[str, set], start: str) -> Tuple[str, ...]:
-    """Return traverse index."""
+    """Traverse an adjacency index from a starting dataset.
+
+    Args:
+        index (Dict[str, set]): Adjacency index to traverse.
+        start (str): Starting dataset identifier.
+
+    Returns:
+        Tuple[str, ...]: Sorted reachable dataset identifiers.
+    """
     seen = set()
     queue = [start]
     while queue:

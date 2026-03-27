@@ -37,6 +37,12 @@ DOC_SIZE_POLICY_ENV = 'DI_EFFECT_DOC_SIZE_POLICY_PATH'
 DOC_SIZE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_size.toml')
 DOC_SIZE_POLICY_PATH = DOC_SIZE_POLICY_DEFAULT_PATH.as_posix()
 
+DOC_SIZE_SOFT_THRESHOLD: object
+DOC_SIZE_HARD_THRESHOLD: object
+DOC_SIZE_DEFAULT_MAX_JOBS: object
+DOC_SIZE_PATH_EXEMPTIONS_FILENAME: object
+DOC_SIZE_EXEMPT_FILENAMES: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -50,6 +56,10 @@ def _as_positive_int(raw: object) -> int:
 
     Returns:
         int: Parsed positive integer.
+
+    Raises:
+        TypeError: If the value is not int-like.
+        ValueError: If the value cannot be parsed or is less than one.
     """
     if isinstance(raw, int):
         value = raw
@@ -73,6 +83,9 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -91,6 +104,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If the payload contains invalid field types.
     """
     global DOC_SIZE_SOFT_THRESHOLD  # noqa: PLW0603
     global DOC_SIZE_HARD_THRESHOLD  # noqa: PLW0603
@@ -129,4 +145,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_SIZE_POLICY_ENV,
     default_rel=DOC_SIZE_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

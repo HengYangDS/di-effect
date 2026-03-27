@@ -61,6 +61,32 @@ def test_collect_issues_allows_historical_legacy_context(tmp_path: Path):
     assert issues == []
 
 
+def test_collect_issues_allows_legacy_root_in_command_like_inline_code(tmp_path: Path):
+    guide = tmp_path / 'docs' / 'README.md'
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text(
+        '| Step | Command |\n'
+        '| --- | --- |\n'
+        '| BI-01 | `python -m scripts.checks.check_doc_registry docs/ssot` |\n',
+        encoding='utf-8',
+    )
+
+    issues = module._collect_issues(tmp_path, targets=('docs/README.md',))  # noqa: SLF001
+
+    assert issues == []
+
+
+def test_collect_issues_flags_legacy_root_in_non_command_inline_code(tmp_path: Path):
+    guide = tmp_path / 'docs' / 'README.md'
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('- Active root label: `docs/ssot direct edits`.\n', encoding='utf-8')
+
+    issues = module._collect_issues(tmp_path, targets=('docs/README.md',))  # noqa: SLF001
+
+    assert len(issues) == 1
+    assert 'stale legacy path root "docs/ssot"' in issues[0]
+
+
 def test_collect_issues_flags_windows_host_absolute_path(tmp_path: Path):
     guide = tmp_path / 'AGENTS.md'
     guide.write_text(

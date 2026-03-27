@@ -10,9 +10,9 @@
 
 - **Document Series**: 03 Implementation Guide (Part 3/5)
 
-- **Previous**: [Dependency Injection System Implementation](02_dependency-injection-system-implementation.md)
+- **Previous**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
 
-- **Next**: [Hooks and Plugin System](04_hooks-and-plugin-system.md)
+- **Next**: [Hooks and Plugin System](hooks-and-plugin-system.md)
 
 - **Reading Time**: 20 minutes
 
@@ -55,7 +55,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 ```python
 from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.state import _current_request_scope
 from di_effect_core.scope.state import _current_session_scope
@@ -229,7 +229,7 @@ Coverage target: Line >=95%, Branch >=90%
 
 ## Next Steps
 
-Read [Hooks and Plugin System](04_hooks-and-plugin-system.md) for:
+Read [Hooks and Plugin System](hooks-and-plugin-system.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)

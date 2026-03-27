@@ -53,9 +53,7 @@ REQUIRED_COMPOSE_TOKENS = (
     'target: agentic-openspec',
 )
 
-REQUIRED_COMPOSE_SERVICES = (
-    'openspec',
-)
+REQUIRED_COMPOSE_SERVICES = ('openspec',)
 
 FORBIDDEN_COMPOSE_TOKENS = (
     'AUTONOMY_REPO_ROOT',
@@ -64,9 +62,7 @@ FORBIDDEN_COMPOSE_TOKENS = (
     'gsd:',
 )
 
-REQUIRED_ENV_KEYS = (
-    'DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',
-)
+REQUIRED_ENV_KEYS = ('DI_EFFECT_AGENTIC_OPENSPEC_VERSION=',)
 
 # ============================================================================
 # Helpers
@@ -149,35 +145,19 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         compose_services = set(_extract_compose_services(compose_text))
         missing_compose_services = sorted(set(REQUIRED_COMPOSE_SERVICES) - compose_services)
         for service in missing_compose_services:
-            issues.append(
-                '{0} missing required service: {1}'.format(
-                    AGENTIC_COMPOSE_REL,
-                    service
-                )
-            )
+            issues.append('{0} missing required service: {1}'.format(AGENTIC_COMPOSE_REL, service))
         unexpected_compose_services = sorted(compose_services - set(REQUIRED_COMPOSE_SERVICES))
         for service in unexpected_compose_services:
             issues.append(
-                '{0} contains unexpected service: {1}'.format(
-                    AGENTIC_COMPOSE_REL,
-                    service
-                )
+                '{0} contains unexpected service: {1}'.format(AGENTIC_COMPOSE_REL, service)
             )
         for token in REQUIRED_COMPOSE_TOKENS:
             if token not in compose_text:
-                issues.append(
-                    '{0} missing token: {1}'.format(
-                        AGENTIC_COMPOSE_REL,
-                        token
-                    )
-                )
+                issues.append('{0} missing token: {1}'.format(AGENTIC_COMPOSE_REL, token))
         for token in FORBIDDEN_COMPOSE_TOKENS:
             if token in compose_text:
                 issues.append(
-                    '{0} contains forbidden token: {1}'.format(
-                        AGENTIC_COMPOSE_REL,
-                        token
-                    )
+                    '{0} contains forbidden token: {1}'.format(AGENTIC_COMPOSE_REL, token)
                 )
 
     env_path = root / TOOLS_ENV_EXAMPLE_REL
@@ -185,9 +165,7 @@ def _collect_issues(root: Path, *, targets: Optional[Sequence[str]] = None) -> L
         env_text = read_text(env_path, encoding='utf-8-sig')
         for key in REQUIRED_ENV_KEYS:
             if key not in env_text:
-                issues.append(
-                    '{0} missing key: {1}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('='))
-                )
+                issues.append('{0} missing key: {1}'.format(TOOLS_ENV_EXAMPLE_REL, key.rstrip('=')))
 
     return issues
 

@@ -9,7 +9,7 @@ import types
 
 import pytest
 
-from di_effect_ai import adapters
+import di_effect_ai.adapters as adapters
 from di_effect_ai.adapters import langchain_invoke
 from di_effect_ai.adapters import llama_index_chat
 from di_effect_ai.adapters import llama_index_query

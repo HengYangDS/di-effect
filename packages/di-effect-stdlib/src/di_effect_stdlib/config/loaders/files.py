@@ -50,10 +50,10 @@ def load_json_file(path: str) -> Dict[str, Any]:
     """Load a JSON config file into a mapping.
 
     Args:
-        path: File path to read.
+        path (str): File path to read.
 
     Returns:
-        Dictionary of config values.
+        Dict[str, Any]: Dictionary of config values.
     """
     return _load_mapping_file(
         path,
@@ -70,10 +70,10 @@ def load_toml_file(path: str) -> Dict[str, Any]:
     """Load a TOML config file into a mapping.
 
     Args:
-        path: File path to read.
+        path (str): File path to read.
 
     Returns:
-        Dictionary of config values.
+        Dict[str, Any]: Dictionary of config values.
     """
     return _load_mapping_file(
         path,
@@ -90,13 +90,13 @@ def load_env_file(path: str) -> Dict[str, str]:
     """Load a .env file into a mapping (requires python-dotenv).
 
     Args:
-        path: File path to read.
+        path (str): File path to read.
 
     Returns:
-        Dictionary of environment values.
+        Dict[str, str]: Dictionary of environment values.
 
     Raises:
-        ConfigError: If loading fails or dependency is missing.
+        _ConfigError: Raised when the operation fails.
     """
     if not optional_available(_DOTENV):
         raise _ConfigError(
@@ -118,13 +118,13 @@ def load_env_file_fallback(path: str) -> Dict[str, str]:
     """Load a .env file with a minimal fallback parser.
 
     Args:
-        path: File path to read.
+        path (str): File path to read.
 
     Returns:
-        Dictionary of environment values.
+        Dict[str, str]: Dictionary of environment values.
 
     Raises:
-        ConfigError: If parsing fails for reasons other than missing dependencies.
+        _ConfigError: Raised when the operation fails.
     """
     try:
         return load_env_file(path)
@@ -163,7 +163,23 @@ def _load_mapping_file(
     parse_error: str,
     mapping_error: str,
 ) -> Dict[str, Any]:
-    """Load mapping file."""
+    """Load mapping file.
+
+    Args:
+        path (str): Filesystem path.
+        loader (Callable[[Any], Any]): Input loader.
+        mode (str): Input mode.
+        encoding (Optional[str]): Input encoding.
+        read_error (str): Input read error.
+        parse_error (str): Input parse error.
+        mapping_error (str): Input mapping error.
+
+    Returns:
+        Dict[str, Any]: Computed result.
+
+    Raises:
+        _ConfigError: Raised when the operation fails.
+    """
     try:
         if encoding is None:
             with _open_file(path, mode) as handle:
@@ -181,7 +197,17 @@ def _load_mapping_file(
 
 
 def _parse_env_fallback(path: str) -> Dict[str, str]:
-    """Parse a .env file using a minimal parser."""
+    """Parse a .env file using a minimal parser.
+
+    Args:
+        path (str): Filesystem path.
+
+    Returns:
+        Dict[str, str]: Computed result.
+
+    Raises:
+        _ConfigError: Raised when the operation fails.
+    """
     values: Dict[str, str] = {}
     try:
         with _open_file(path, 'r', encoding=DEFAULT_ENCODING) as handle:

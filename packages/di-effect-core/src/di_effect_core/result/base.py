@@ -23,7 +23,7 @@ from typing import Type
 from typing import TypeVar
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
@@ -58,8 +58,8 @@ class UnwrapError(RuntimeError):
         """Initialize an unwrap error.
 
         Args:
-            result: Result that failed to unwrap.
-            message: Optional override message.
+            result (Result): Result that failed to unwrap.
+            message (Optional[str]): Optional override message.
         """
         self.result = result
         detail = message or 'Attempted to unwrap Failure'
@@ -68,15 +68,27 @@ class UnwrapError(RuntimeError):
 
 @attrs.frozen
 class Result(Generic[E, T]):
-    """Result base type with tracing and audit metadata."""
+    """Result base type with tracing and audit metadata.
+
+    Attributes:
+        tracing_context (PMap[str, object]): Stored tracing context.
+        audit_metadata (PMap[str, object]): Stored audit metadata.
+    """
 
     _sealed: ClassVar[bool] = False
 
     tracing_context: PMap[str, object] = attrs.field(factory=pmap, converter=pmap, kw_only=True)
     audit_metadata: PMap[str, object] = attrs.field(factory=pmap, converter=pmap, kw_only=True)
 
-    def __init_subclass__(cls, **kwargs):
-        """Prevent subclassing after sealing the Result type."""
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Prevent subclassing after sealing the Result type.
+
+        Args:
+            **kwargs (Any): Keyword arguments.
+
+        Raises:
+            TypeError: Raised when the operation fails.
+        """
         if Result._sealed:
             origin = getattr(cls, '__origin__', None)
             gorg = getattr(cls, '_gorg', None)
@@ -85,17 +97,29 @@ class Result(Generic[E, T]):
         super().__init_subclass__(**kwargs)
 
     def __attrs_post_init__(self) -> None:
-        """Enforce Result to be abstract."""
+        """Enforce Result to be abstract.
+
+        Raises:
+            TypeError: Raised when the operation fails.
+        """
         if type(self) is Result:
             raise TypeError('Result is abstract; use Success or Failure')
 
     def is_success(self) -> bool:
-        """Return True when this Result is a success."""
+        """Return True when this Result is a success.
+
+        Returns:
+            bool: Computed result.
+        """
         success_type, _ = _resolve_outcomes()
         return isinstance(self, success_type)
 
     def is_failure(self) -> bool:
-        """Return True when this Result is a failure."""
+        """Return True when this Result is a failure.
+
+        Returns:
+            bool: Computed result.
+        """
         _, failure_type = _resolve_outcomes()
         return isinstance(self, failure_type)
 
@@ -104,7 +128,7 @@ class Result(Generic[E, T]):
         """Return a list of chained exceptions for failures.
 
         Returns:
-            List of exceptions starting from the failure error.
+            List[Exception]: List of exceptions starting from the failure error.
         """
         _, failure_type = _resolve_outcomes()
         if not isinstance(self, failure_type):
@@ -129,34 +153,34 @@ class Result(Generic[E, T]):
         """Return a copy with merged tracing context.
 
         Args:
-            data: Tracing metadata to merge.
+            data (Mapping[str, object]): Tracing metadata to merge.
 
         Returns:
-            New Result with merged tracing context.
+            Result[E, T]: New Result with merged tracing context.
         """
         merged = _merge(self.tracing_context, pmap(data))
-        return attrs.evolve(self, tracing_context=merged)
+        return cast('Result[E, T]', attrs.evolve(self, tracing_context=merged))
 
     def with_audit(self, data: Mapping[str, object]) -> 'Result[E, T]':
         """Return a copy with merged audit metadata.
 
         Args:
-            data: Audit metadata to merge.
+            data (Mapping[str, object]): Audit metadata to merge.
 
         Returns:
-            New Result with merged audit metadata.
+            Result[E, T]: New Result with merged audit metadata.
         """
         merged = _merge(self.audit_metadata, pmap(data))
-        return attrs.evolve(self, audit_metadata=merged)
+        return cast('Result[E, T]', attrs.evolve(self, audit_metadata=merged))
 
     def map(self, f: Callable[[T], U]) -> 'Result[E, U]':
         """Map the success value while preserving metadata.
 
         Args:
-            f: Mapping function for the success value.
+            f (Callable[[T], U]): Mapping function for the success value.
 
         Returns:
-            Mapped Result.
+            Result[E, U]: Mapped Result.
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -175,17 +199,20 @@ class Result(Generic[E, T]):
         """Flat-map the success value and merge metadata.
 
         Args:
-            f: Function returning a Result from the success value.
+            f (Callable[[T], 'Result[E, U]']): Function returning a Result from the success value.
 
         Returns:
-            Flattened Result with merged metadata.
+            Result[E, U]: Flattened Result with merged metadata.
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
             next_result = f(self.value)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
-            return attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit)
+            return cast(
+                'Result[E, U]',
+                attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
+            )
         return failure_type(
             self.error,
             tracing_context=self.tracing_context,
@@ -196,10 +223,10 @@ class Result(Generic[E, T]):
         """Map the error value while preserving metadata.
 
         Args:
-            f: Mapping function for the error value.
+            f (Callable[[E], E2]): Mapping function for the error value.
 
         Returns:
-            Result with mapped error type.
+            Result[E2, T]: Result with mapped error type.
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
@@ -218,17 +245,20 @@ class Result(Generic[E, T]):
         """Replace a failure with another Result.
 
         Args:
-            f: Function producing a replacement Result.
+            f (Callable[[E], 'Result[E2, T]']): Function producing a replacement Result.
 
         Returns:
-            Original success or replacement Result for failures.
+            Result[E2, T]: Original success or replacement Result for failures.
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
             next_result = f(self.error)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
-            return attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit)
+            return cast(
+                'Result[E2, T]',
+                attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
+            )
         return success_type(
             self.value,
             tracing_context=self.tracing_context,
@@ -239,11 +269,11 @@ class Result(Generic[E, T]):
         """Fold the Result into a single value.
 
         Args:
-            on_failure: Function applied to error value.
-            on_success: Function applied to success value.
+            on_failure (Callable[[E], U]): Function applied to error value.
+            on_success (Callable[[T], U]): Function applied to success value.
 
         Returns:
-            Folded value.
+            U: Folded value.
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
@@ -254,7 +284,7 @@ class Result(Generic[E, T]):
         """Return the success value or raise UnwrapError.
 
         Returns:
-            Success value.
+            T: Success value.
 
         Raises:
             UnwrapError: If the Result is a failure.
@@ -268,10 +298,10 @@ class Result(Generic[E, T]):
         """Return the success value or raise UnwrapError with a message.
 
         Args:
-            message: Error message for failures.
+            message (str): Error message for failures.
 
         Returns:
-            Success value.
+            T: Success value.
 
         Raises:
             UnwrapError: If the Result is a failure.
@@ -286,10 +316,10 @@ class Result(Generic[E, T]):
         """Sequence an iterable of Results into a Result of list.
 
         Args:
-            results: Iterable of Result items.
+            results (Iterable['Result[E, T]']): Iterable of Result items.
 
         Returns:
-            Success with list of values or first Failure.
+            Result[E, List[T]]: Success with list of values or first Failure.
         """
         success_type, failure_type = _resolve_outcomes()
         values: List[T] = []
@@ -312,11 +342,11 @@ class Result(Generic[E, T]):
         """Map items to Results and sequence them.
 
         Args:
-            items: Iterable of input items.
-            f: Function producing a Result for each item.
+            items (Iterable[U]): Iterable of input items.
+            f (Callable[[U], 'Result[E, T]']): Function producing a Result for each item.
 
         Returns:
-            Success with list of values or first Failure.
+            Result[E, List[T]]: Success with list of values or first Failure.
         """
         return Result.sequence(f(item) for item in items)
 
@@ -331,12 +361,12 @@ class Result(Generic[E, T]):
         """Construct a Success Result with metadata.
 
         Args:
-            value: Success value.
-            tracing: Optional tracing metadata.
-            audit: Optional audit metadata.
+            value (T): Success value.
+            tracing (Optional[Mapping[str, object]]): Optional tracing metadata.
+            audit (Optional[Mapping[str, object]]): Optional audit metadata.
 
         Returns:
-            Success Result instance.
+            Result[E, T]: Success Result instance.
         """
         success_type, _ = _resolve_outcomes()
         return success_type(
@@ -356,12 +386,12 @@ class Result(Generic[E, T]):
         """Construct a Failure Result with metadata.
 
         Args:
-            error: Error value.
-            tracing: Optional tracing metadata.
-            audit: Optional audit metadata.
+            error (E): Error value.
+            tracing (Optional[Mapping[str, object]]): Optional tracing metadata.
+            audit (Optional[Mapping[str, object]]): Optional audit metadata.
 
         Returns:
-            Failure Result instance.
+            Result[E, T]: Failure Result instance.
         """
         _, failure_type = _resolve_outcomes()
         return failure_type(
@@ -383,11 +413,11 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
     hot paths (map, flat_map, unwrap, etc.).
 
     Returns:
-        Tuple[Type[Result[Any, Any]], Type[Result[Any, Any]]]: Success and failure types.
+        Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]: Success and failure types.
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
-    from di_effect_core.result import outcomes
+    import di_effect_core.result.outcomes as outcomes  # noqa: PLR0402
 
     if cached is not None:
         cached_success, cached_failure = cached
@@ -400,12 +430,27 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
 
 
 def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
-    """Merge two maps."""
+    """Merge two maps.
+
+    Args:
+        left (PMap[str, object]): Input left.
+        right (PMap[str, object]): Input right.
+
+    Returns:
+        PMap[str, object]: Computed result.
+    """
     return left.update(right)
 
 
 def _next_error(error: Exception) -> Optional[Exception]:
-    """Return next error."""
+    """Return next error.
+
+    Args:
+        error (Exception): Input error.
+
+    Returns:
+        Optional[Exception]: Computed result.
+    """
     cause = error.__cause__
     if isinstance(cause, Exception):
         return cause

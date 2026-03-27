@@ -63,9 +63,9 @@ class CircuitBreaker:
         """Initialize circuit breaker.
 
         Args:
-            failure_threshold: Number of failures before opening circuit
-            recovery_timeout: Seconds to wait before half-open state
-            expected_exception: Exception type to track
+            failure_threshold (int): Number of failures before opening the circuit.
+            recovery_timeout (float): Seconds to wait before entering half-open state.
+            expected_exception (Type[Exception]): Exception type to track.
         """
         self.failure_threshold = failure_threshold
         self.recovery_timeout = recovery_timeout
@@ -79,7 +79,7 @@ class CircuitBreaker:
         """Check if request should be allowed.
 
         Returns:
-            True if request allowed, False if circuit open
+            bool: True if the request is allowed, False if the circuit is open.
         """
         if self.state == CircuitBreakerState.CLOSED:
             return True
@@ -110,7 +110,11 @@ class CircuitBreaker:
             self.state = CircuitBreakerState.OPEN
 
     def _ensure_request_allowed(self) -> None:
-        """Ensure request allowed."""
+        """Ensure request allowed.
+
+        Raises:
+            CircuitBreakerOpenError: If the circuit is open and the request must be rejected.
+        """
         if not self._should_allow_request():
             raise CircuitBreakerOpenError(_OPEN_ERROR_MESSAGE)
 
@@ -118,10 +122,10 @@ class CircuitBreaker:
         """Protect function with circuit breaker.
 
         Args:
-            func: Function to protect
+            func (Callable): Function to protect.
 
         Returns:
-            Protected function
+            Callable: Protected function wrapped with circuit-breaker checks.
         """
 
         async def async_handler(*args, **kwargs):

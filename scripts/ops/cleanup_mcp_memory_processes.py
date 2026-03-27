@@ -6,7 +6,6 @@
 
 import json
 import os
-import shutil
 import signal
 import subprocess
 import sys
@@ -16,6 +15,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.process.commands import resolve_windows_powershell_host
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 # ============================================================================
@@ -98,11 +98,7 @@ def _list_processes_windows() -> List[Tuple[int, str]]:
 
 def _resolve_windows_powershell() -> str:
     """Resolve a usable PowerShell executable on Windows hosts."""
-    for candidate in ('pwsh', 'powershell', 'powershell.exe'):
-        resolved = shutil.which(candidate)
-        if resolved:
-            return resolved
-    return 'powershell.exe'
+    return str(resolve_windows_powershell_host())
 
 
 def _list_processes_posix() -> List[Tuple[int, str]]:
@@ -173,7 +169,11 @@ def main() -> int:
     """CLI entrypoint."""
     dry_run = '--dry-run' in sys.argv[1:]
     current_pid = os.getpid()
-    targets = _collect_target_pids(_list_processes(), current_pid)
+    try:
+        targets = _collect_target_pids(_list_processes(), current_pid)
+    except RuntimeError as exc:
+        emit_line(str(exc))
+        return 1
     if not targets:
         emit_line('No memory MCP processes detected.')
         return 0

@@ -131,6 +131,67 @@ def test_resolve_skill_installer_script_scans_xdg_data_home(monkeypatch, tmp_pat
     assert resolved == installer.resolve()
 
 
+def test_resolve_skill_installer_script_scans_non_pycharm_jetbrains_product(
+    monkeypatch,
+    tmp_path,
+):
+    xdg_root = tmp_path / 'xdg'
+    installer = (
+        xdg_root
+        / 'JetBrains'
+        / 'IntelliJIdea2025.3'
+        / 'aia'
+        / 'codex'
+        / 'skills'
+        / '.system'
+        / 'skill-installer'
+        / 'scripts'
+        / 'install-skill-from-github.py'
+    )
+    installer.parent.mkdir(parents=True, exist_ok=True)
+    installer.write_text('#!/usr/bin/env python\n', encoding='utf-8')
+    monkeypatch.setenv('XDG_DATA_HOME', str(xdg_root))
+    monkeypatch.delenv('LOCALAPPDATA', raising=False)
+    monkeypatch.delenv('APPDATA', raising=False)
+    monkeypatch.delenv('DI_EFFECT_SKILL_INSTALLER_SCRIPT', raising=False)
+
+    resolved = module._resolve_skill_installer_script('')  # noqa: SLF001
+
+    assert resolved == installer.resolve()
+
+
+def test_resolve_skill_installer_script_scans_windows_roaming_fallback(
+    monkeypatch,
+    tmp_path,
+):
+    home = tmp_path / 'home'
+    installer = (
+        home
+        / 'AppData'
+        / 'Roaming'
+        / 'JetBrains'
+        / 'PyCharm2025.3'
+        / 'aia'
+        / 'codex'
+        / 'skills'
+        / '.system'
+        / 'skill-installer'
+        / 'scripts'
+        / 'install-skill-from-github.py'
+    )
+    installer.parent.mkdir(parents=True, exist_ok=True)
+    installer.write_text('#!/usr/bin/env python\n', encoding='utf-8')
+    monkeypatch.delenv('XDG_DATA_HOME', raising=False)
+    monkeypatch.delenv('LOCALAPPDATA', raising=False)
+    monkeypatch.delenv('APPDATA', raising=False)
+    monkeypatch.delenv('DI_EFFECT_SKILL_INSTALLER_SCRIPT', raising=False)
+    monkeypatch.setattr(module.Path, 'home', lambda: home)
+
+    resolved = module._resolve_skill_installer_script('')  # noqa: SLF001
+
+    assert resolved == installer.resolve()
+
+
 def test_build_curated_skill_install_command_includes_paths():
     command = module._build_curated_skill_install_command(  # noqa: SLF001
         installer_script=Path('/tmp/install.py'),

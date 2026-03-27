@@ -17,7 +17,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast as typing_cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.optional.core import require_callable
 
@@ -79,7 +79,17 @@ MANIFEST_SCHEMA = {
 
 @attrs.frozen
 class Manifest:
-    """Plugin manifest helper."""
+    """Plugin manifest helper.
+
+    Attributes:
+        name (str): Stored name.
+        plugin_type (Optional[str]): Stored plugin type.
+        adapter_type (Optional[str]): Stored adapter type.
+        capabilities (Tuple[str, ...]): Stored capabilities.
+        events (Tuple[str, ...]): Stored events.
+        schema_version (int): Stored schema version.
+        version (Optional[str]): Stored version.
+    """
 
     name: str
     plugin_type: Optional[str] = None
@@ -93,7 +103,7 @@ class Manifest:
         """Serialize the manifest into a JSON-safe dictionary.
 
         Returns:
-            Dictionary representation of the manifest.
+            dict: Dictionary representation of the manifest.
         """
         payload: Dict[str, Any] = {
             'name': self.name,
@@ -110,13 +120,17 @@ class Manifest:
         """Validate the manifest and return issues.
 
         Returns:
-            List of validation issue dictionaries (empty when valid).
+            List[dict]: List of validation issue dictionaries (empty when valid).
         """
         return validate_manifest_payload(self.to_dict())
 
 
 def manifest_schema() -> dict:
-    """Return the plugin manifest JSON schema."""
+    """Return the plugin manifest JSON schema.
+
+    Returns:
+        dict: Computed result.
+    """
     return MANIFEST_SCHEMA
 
 
@@ -124,7 +138,7 @@ def manifest_schema_json() -> str:
     """Return the plugin manifest schema as formatted JSON.
 
     Returns:
-        JSON string representation of the schema.
+        str: JSON string representation of the schema.
     """
     return json.dumps(MANIFEST_SCHEMA, indent=2, sort_keys=True)
 
@@ -133,10 +147,10 @@ def manifest_payload(manifest: object) -> Optional[dict]:
     """Coerce a manifest-like object into a JSON-safe payload.
 
     Args:
-        manifest: Manifest object or mapping to coerce.
+        manifest (object): Manifest object or mapping to coerce.
 
     Returns:
-        JSON-safe manifest payload or None if manifest is None.
+        Optional[dict]: JSON-safe manifest payload or None if manifest is None.
 
     Notes:
         Falls back to object attributes when no mapping is provided.
@@ -170,10 +184,10 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:  # noqa
     """Validate a manifest payload and return error details.
 
     Args:
-        manifest: Manifest payload to validate.
+        manifest (Optional[object]): Manifest payload to validate.
 
     Returns:
-        List of error dictionaries (empty when valid).
+        List[dict]: List of error dictionaries (empty when valid).
     """
     if manifest is None:
         return []
@@ -270,7 +284,16 @@ def _manifest_payload_from_object(manifest: object) -> Optional[dict]:
 
 
 def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
-    """Build a manifest error payload."""
+    """Build a manifest error payload.
+
+    Args:
+        field (str): Input field.
+        message (str): Input message.
+        value (Optional[object]): Input value.
+
+    Returns:
+        dict: Computed result.
+    """
     payload: Dict[str, Any] = {
         'field': field,
         'message': message,
@@ -281,12 +304,26 @@ def _manifest_error(field: str, message: str, value: Optional[object] = None) ->
 
 
 def _is_non_empty_str(value: Optional[object]) -> bool:
-    """Return whether value is a non-empty string."""
+    """Return whether value is a non-empty string.
+
+    Args:
+        value (Optional[object]): Input value.
+
+    Returns:
+        bool: Computed result.
+    """
     return isinstance(value, str) and value.strip() != ''
 
 
 def _safe_json(value: object) -> object:
-    """Return a JSON-safe value."""
+    """Return a JSON-safe value.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        object: Computed result.
+    """
     if value is None:
         return None
     if isinstance(value, (str, int, float, bool)):

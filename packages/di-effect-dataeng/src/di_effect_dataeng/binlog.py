@@ -55,7 +55,15 @@ _BINLOG_EVENT_MAP = {
 
 
 def read_binlog_jsonl(path: Path, *, encoding: str = 'utf-8') -> List[Mapping[str, object]]:
-    """Read JSONL binlog records from a file."""
+    """Read JSONL binlog records from a file.
+
+    Args:
+        path (Path): Filesystem path.
+        encoding (str): Input encoding.
+
+    Returns:
+        List[Mapping[str, object]]: Computed result.
+    """
     events = []
     for line in path.read_text(encoding=encoding).splitlines():
         if not line.strip():
@@ -71,7 +79,20 @@ def binlog_events_to_cdc(
     ingest_lag_s: int = 1,
     seq_multiplier: int = BINLOG_SEQ_MULTIPLIER,
 ) -> List[Event]:
-    """Normalize binlog row events into CDC events."""
+    """Normalize binlog row events into CDC events.
+
+    Args:
+        events (Iterable[Mapping[str, object]]): Input events.
+        pk_spec (object): Input pk spec.
+        ingest_lag_s (int): Input ingest lag s.
+        seq_multiplier (int): Input seq multiplier.
+
+    Returns:
+        List[Event]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     output: List[Event] = []
     for event in events:
         event_type = event.get('event') or event.get('type')
@@ -122,17 +143,42 @@ def binlog_events_to_cdc(
 
 
 def _parse_ts(value: str) -> datetime:
-    """Parse ts."""
+    """Parse ts.
+
+    Args:
+        value (str): Input value.
+
+    Returns:
+        datetime: Computed result.
+    """
     return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
 
 
 def _shift_ts(value: str, seconds: int) -> str:
-    """Shift timestamp."""
+    """Shift timestamp.
+
+    Args:
+        value (str): Input value.
+        seconds (int): Input seconds.
+
+    Returns:
+        str: Computed result.
+    """
     return (_parse_ts(value) + timedelta(seconds=seconds)).strftime('%Y-%m-%dT%H:%M:%S')
 
 
 def _resolve_source_ts(event: Mapping[str, object]) -> str:
-    """Resolve source ts."""
+    """Resolve source ts.
+
+    Args:
+        event (Mapping[str, object]): Input event.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     value = event.get('source_ts')
     if value:
         return str(value)
@@ -140,13 +186,31 @@ def _resolve_source_ts(event: Mapping[str, object]) -> str:
 
 
 def _normalize_pk_fields(value: object) -> Tuple[str, ...]:
-    """Normalize pk fields."""
+    """Normalize pk fields.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     fields = value if isinstance(value, (list, tuple)) else (value,)
     return tuple(normalize_non_empty_str(field, field='source.pk') for field in fields)
 
 
 def _resolve_pk_fields(pk_spec: object, table: str) -> Tuple[str, ...]:
-    """Resolve pk fields."""
+    """Resolve pk fields.
+
+    Args:
+        pk_spec (object): Input pk spec.
+        table (str): Input table.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if pk_spec is None:
         raise ValueError('source.pk is required for binlog')
     if isinstance(pk_spec, Mapping):
@@ -157,7 +221,18 @@ def _resolve_pk_fields(pk_spec: object, table: str) -> Tuple[str, ...]:
 
 
 def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
-    """Build pk."""
+    """Build pk.
+
+    Args:
+        row (Mapping[str, object]): Input row.
+        fields (Sequence[str]): Input fields.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     parts = []
     for field in fields:
         if field not in row:
@@ -167,7 +242,19 @@ def _build_pk(row: Mapping[str, object], fields: Sequence[str]) -> str:
 
 
 def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
-    """Return binlog seq."""
+    """Return binlog seq.
+
+    Args:
+        binlog_file (str): Input binlog file.
+        log_pos (int): Input log pos.
+        multiplier (int): Input multiplier.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     try:
         suffix = binlog_file.rsplit('.', maxsplit=1)[-1]
         file_index = int(suffix)
@@ -177,7 +264,15 @@ def _binlog_seq(binlog_file: str, log_pos: int, *, multiplier: int) -> int:
 
 
 def _resolve_base_seq(event: Mapping[str, object], *, multiplier: int) -> int:
-    """Resolve base seq."""
+    """Resolve base seq.
+
+    Args:
+        event (Mapping[str, object]): Input event.
+        multiplier (int): Input multiplier.
+
+    Returns:
+        int: Computed result.
+    """
     binlog_file = event.get('binlog_file')
     log_pos = event.get('log_pos')
     if binlog_file is not None and log_pos is not None:
@@ -193,7 +288,16 @@ def _resolve_ingest_ts(
     source_ts: str,
     ingest_lag_s: int,
 ) -> str:
-    """Resolve ingest ts."""
+    """Resolve ingest ts.
+
+    Args:
+        event (Mapping[str, object]): Input event.
+        source_ts (str): Input source ts.
+        ingest_lag_s (int): Input ingest lag s.
+
+    Returns:
+        str: Computed result.
+    """
     ingest_ts = event.get('ingest_ts')
     if ingest_ts:
         return str(ingest_ts)
@@ -203,7 +307,15 @@ def _resolve_ingest_ts(
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int."""
+    """Coerce int.
+
+    Args:
+        value (object): Input value.
+        default (int): Input default.
+
+    Returns:
+        int: Computed result.
+    """
     if value is None:
         return default
     if isinstance(value, bool):

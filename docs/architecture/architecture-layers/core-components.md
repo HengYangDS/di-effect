@@ -172,7 +172,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.scope.context import ScopeContext

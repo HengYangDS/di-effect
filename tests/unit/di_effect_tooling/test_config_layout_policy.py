@@ -7,7 +7,7 @@
 import importlib
 from pathlib import Path
 
-from di_effect_tooling.repo import config_layout_policy
+import di_effect_tooling.repo.config_layout_policy as config_layout_policy
 
 # ============================================================================
 # Tests

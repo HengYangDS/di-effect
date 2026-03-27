@@ -44,7 +44,18 @@ def request_context_from_starlette_request(
     trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> RequestContext:
-    """Build a RequestContext from a Starlette/FastAPI request."""
+    """Build a RequestContext from a Starlette/FastAPI request.
+
+    Args:
+        request (Any): Framework request object.
+        request_id_header (str): Header name used to resolve request IDs.
+        user_id_header (str): Header name used to resolve user IDs.
+        trace_id_header (str): Header name used to resolve trace IDs.
+        metadata (Optional[Mapping[str, object]]): Optional extra metadata to attach.
+
+    Returns:
+        RequestContext: Normalized request context for the incoming request.
+    """
     scope = getattr(request, 'scope', None)
     if isinstance(scope, Mapping):
         return request_context_from_asgi_scope(
@@ -72,7 +83,18 @@ def request_context_from_flask_request(
     trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> RequestContext:
-    """Build a RequestContext from a Flask request."""
+    """Build a RequestContext from a Flask request.
+
+    Args:
+        request (Any): Framework request object.
+        request_id_header (str): Header name used to resolve request IDs.
+        user_id_header (str): Header name used to resolve user IDs.
+        trace_id_header (str): Header name used to resolve trace IDs.
+        metadata (Optional[Mapping[str, object]]): Optional extra metadata to attach.
+
+    Returns:
+        RequestContext: Normalized request context for the incoming request.
+    """
     environ = getattr(request, 'environ', None)
     if isinstance(environ, Mapping):
         return request_context_from_wsgi_environ(

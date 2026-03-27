@@ -7,13 +7,10 @@
 import fnmatch
 import hashlib
 import os
-import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
-from typing import Match
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -23,7 +20,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.changed import collect_changed_markdown_targets
-from di_effect_tooling.docs.mdformat import override_thematic_break_renderer
+from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
@@ -383,45 +380,6 @@ def _update_cache(
     _save_cache(cache_path, cache_entries)
 
 
-def _resolve_extensions(opts: dict) -> List[str]:
-    """Resolve mdformat parser extensions."""
-    import mdformat.plugins
-
-    if opts.get('extensions') is None:
-        return list(mdformat.plugins.PARSER_EXTENSIONS)
-    return list(opts['extensions'])
-
-
-def _resolve_codeformatters(opts: dict) -> List[str]:
-    """Resolve mdformat code formatter plugins."""
-    import mdformat.plugins
-
-    if opts.get('codeformatters') is None:
-        return list(mdformat.plugins.CODEFORMATTERS)
-    return list(opts['codeformatters'])
-
-
-def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
-    """Protect $$...$$ math blocks from mdformat escaping."""
-    blocks: List[str] = []
-
-    def _replace(match: Match[str]) -> str:
-        idx = len(blocks)
-        blocks.append(match.group(0))
-        return '@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx)
-
-    protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
-    return protected, blocks
-
-
-def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
-    """Restore protected $$...$$ math blocks after mdformat."""
-    restored = markdown
-    for idx, block in enumerate(blocks):
-        restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
-    return restored
-
-
 def _format_markdown_files(
     paths: List[Path],
     *,
@@ -430,38 +388,11 @@ def _format_markdown_files(
     config_dir: Optional[Path],
 ) -> List[Path]:
     """Format markdown files in place or report unformatted files."""
-    from mdformat import _api as mdformat_api
-    from mdformat._conf import DEFAULT_OPTS
-    from mdformat._conf import InvalidConfError
-    from mdformat._conf import read_toml_opts
-    from mdformat._util import detect_newline_type
-
-    override_thematic_break_renderer()
-
     changed: List[Path] = []
     for path in paths:
         safe_path = _safe_resolve(path)
-        opts_source = config_dir or path.parent
-        try:
-            toml_opts, _ = read_toml_opts(opts_source)
-        except InvalidConfError as exc:
-            raise RuntimeError(str(exc)) from exc
-        opts = {**DEFAULT_OPTS, **toml_opts}
-        extensions = _resolve_extensions(opts)
-        codeformatters = _resolve_codeformatters(opts)
-
         original_md = safe_path.read_bytes().decode()
-        protected_md, protected_math_blocks = _protect_math_blocks(original_md)
-        formatted_md = mdformat_api.text(
-            protected_md,
-            options=opts,
-            extensions=extensions,
-            codeformatters=codeformatters,
-            _filename=str(path),
-        )
-        formatted_md = _restore_math_blocks(formatted_md, protected_math_blocks)
-        newline = detect_newline_type(original_md, opts['end_of_line'])
-        formatted_md = formatted_md.replace('\n', newline)
+        formatted_md = format_markdown(safe_path, original_md, config_dir=config_dir)
         if formatted_md != original_md:
             changed.append(path)
             if not check:

@@ -229,7 +229,7 @@ Start integration services (RUN-40; add `--profile heavy` for MSSQL/DolphinDB).
 Env vars (minimum):
 
 ```text
-DI_EFFECT_IT_MYSQL_HOST=host
+DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
 DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
@@ -306,7 +306,7 @@ RUN-80 examples.quant_scenarios.daily_factor_pipeline
 - **Artifacts dir**: `var/artifacts/e2e/<trade_date>/` Command (with env):
 
 ```text
-DI_EFFECT_IT_MYSQL_HOST=host
+DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
 DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
 DI_EFFECT_IT_MYSQL_DATABASE=app_db
@@ -441,7 +441,7 @@ Airflow DAG (local docker):
 
 - Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
 - DAG file: `tools/airflow/dags/quant_daily_dag.py`
-- Default URL: `http://localhost:8080` (admin/SET_ME)
+- Default URL: `http://localhost:8084` (admin/SET_ME)
 - MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create
   `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
 - Airflow metadata DB: RUN-33 provides `postgres` (LocalExecutor + Postgres).

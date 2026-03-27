@@ -10,9 +10,13 @@ Boundary: Reads local markdown files only.
 # ============================================================================
 
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
+
+from typing_extensions import Protocol
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -48,11 +52,24 @@ __all__ = [
 
 APP_NAME = 'di-effect-ssot'
 
+
+class _MCPRuntimeProtocol(Protocol):
+    """Minimal protocol surface needed by this module.
+
+    Attributes:
+        run (Any): MCP runtime start callable.
+        tool (Any): MCP tool-decorator factory.
+    """
+
+    run: Any
+    tool: Any
+
+
 # ============================================================================
 # CLI
 # ============================================================================
 
-mcp = fastmcp(APP_NAME)
+mcp = cast(_MCPRuntimeProtocol, fastmcp(APP_NAME))
 
 app = typer.Typer(help='di-effect SSOT MCP server.', add_completion=False)
 

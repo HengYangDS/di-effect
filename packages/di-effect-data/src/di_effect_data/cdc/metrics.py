@@ -36,10 +36,10 @@ def compute_cdc_metrics(events: Iterable[Mapping[str, object]]) -> Dict[str, obj
     """Compute CDC lag and volume metrics.
 
     Args:
-        events: CDC event mappings to summarize.
+        events (Iterable[Mapping[str, object]]): CDC event mappings to summarize.
 
     Returns:
-        Metrics payload derived from the events.
+        Dict[str, object]: Metrics payload derived from the events.
     """
     normalized = normalize_cdc_events(events)
     if not normalized:

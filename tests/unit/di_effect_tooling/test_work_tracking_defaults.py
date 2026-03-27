@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo import work_tracking_defaults as module
+import di_effect_tooling.repo.work_tracking_defaults as module
 from di_effect_tooling.repo.work_tracking_policy import single_master_provider
 
 # ============================================================================
@@ -27,14 +27,19 @@ def test_default_adapter_provider_respects_exclude(monkeypatch):
     monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('gitlab', 'control_plane'))
     monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('youtrack', 'gitlab'))
 
-    assert module.default_adapter_provider('youtrack', exclude=('gitlab', 'control_plane')) == 'youtrack'
+    assert (
+        module.default_adapter_provider('youtrack', exclude=('gitlab', 'control_plane'))
+        == 'youtrack'
+    )
 
 
 def test_default_adapter_provider_falls_back_to_allowed_provider(monkeypatch):
     monkeypatch.setattr(module, 'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS', ('control_plane',))
     monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('control_plane', 'jira'))
 
-    assert module.default_adapter_provider('control_plane', exclude=('gitlab', 'youtrack')) == 'jira'
+    assert (
+        module.default_adapter_provider('control_plane', exclude=('gitlab', 'youtrack')) == 'jira'
+    )
 
 
 def test_work_tracking_path_defaults_share_common_root():

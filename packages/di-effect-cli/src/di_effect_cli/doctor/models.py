@@ -60,15 +60,15 @@ class PluginInfo(object):
         """Initialize plugin status details.
 
         Args:
-            name: Plugin name.
-            status: Plugin status label.
-            message: Optional status message.
-            app: Optional application instance.
-            entrypoint: Optional entry point string.
-            distribution: Optional distribution name.
-            version: Optional distribution version.
-            manifest: Optional plugin manifest content.
-            manifest_errors: Optional manifest validation errors.
+            name (str): Plugin name.
+            status (str): Plugin status label.
+            message (Optional[str]): Optional status message.
+            app (Optional[object]): Optional application instance.
+            entrypoint (Optional[str]): Optional entry point string.
+            distribution (Optional[str]): Optional distribution name.
+            version (Optional[str]): Optional distribution version.
+            manifest (Optional[dict]): Optional plugin manifest content.
+            manifest_errors (Optional[List[dict]]): Optional manifest validation errors.
         """
         self.name = name
         self.status = status
@@ -84,10 +84,10 @@ class PluginInfo(object):
         """Serialize the plugin status for output.
 
         Args:
-            verbose: Whether to include manifest and distribution details.
+            verbose (bool): Whether to include manifest and distribution details.
 
         Returns:
-            Dictionary payload for CLI output.
+            dict: Dictionary payload for CLI output.
         """
         payload: Dict[str, object] = {
             'name': self.name,
@@ -114,9 +114,9 @@ class ConfigValue(object):
         """Initialize a config value snapshot.
 
         Args:
-            key: Config key name.
-            value: Resolved config value.
-            source: Source label for the value.
+            key (str): Config key name.
+            value (object): Resolved config value.
+            source (str): Source label for the value.
         """
         self.key = key
         self.value = value
@@ -126,7 +126,7 @@ class ConfigValue(object):
         """Serialize the config value for output.
 
         Returns:
-            Dictionary payload for CLI output.
+            dict: Dictionary payload for CLI output.
         """
         return {
             'value': safe_json(self.value),

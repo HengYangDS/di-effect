@@ -1,5 +1,7 @@
 # Delta for Evidence Thresholds
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: OpenSpec Full-Chain Drill Evidence Is Retained

@@ -29,11 +29,11 @@ def normalize_char(value: object, *, field: str = 'char') -> str:
     """Normalize a single-character string value.
 
     Args:
-        value: Value to normalize (string or string-coercible).
-        field: Field name used in error messages.
+        value (object): Value to normalize, string or string-coercible.
+        field (str): Field name used in error messages.
 
     Returns:
-        Single-character string.
+        str: Single-character string.
 
     Raises:
         ValueError: If the value is None or not a single character.
@@ -50,11 +50,11 @@ def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[s
     """Normalize a single-character string or return None.
 
     Args:
-        value: Value to normalize (string or string-coercible).
-        field: Field name used in error messages.
+        value (object): Value to normalize, string or string-coercible.
+        field (str): Field name used in error messages.
 
     Returns:
-        Single-character string or None when missing.
+        Optional[str]: Single-character string or None when missing.
     """
     if value is None:
         return None

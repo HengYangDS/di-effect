@@ -37,6 +37,9 @@ class HybridCache(AsyncCacheBase):
 
     Provides process-local fast access with distributed fallback.
 
+    Attributes:
+        cache_feature (str): Feature label used for cache instrumentation.
+
     Example:
         >>> cache = HybridCache(l1_maxsize=128)
         >>> # configure via DI_EFFECT_REDIS_HOST / DI_EFFECT_REDIS_PORT or pass l2_host
@@ -51,16 +54,16 @@ class HybridCache(AsyncCacheBase):
         l2_host: Optional[str] = None,
         l2_port: Optional[int] = None,
         l2_db: Optional[int] = None,
-        **l2_kwargs,
+        **l2_kwargs: Any,
     ):
         """Initialize hybrid cache.
 
         Args:
-            l1_maxsize: L1 cache max size
-            l2_host: Redis host
-            l2_port: Redis port
-            l2_db: Redis database
-            **l2_kwargs: Additional Redis parameters
+            l1_maxsize (int): L1 cache max size.
+            l2_host (Optional[str]): Redis host.
+            l2_port (Optional[int]): Redis port.
+            l2_db (Optional[int]): Redis database.
+            **l2_kwargs (Any): Additional Redis parameters.
         """
         # L1: In-memory LRU cache
         self.l1_cache = LRUCache(maxsize=l1_maxsize)
@@ -70,16 +73,16 @@ class HybridCache(AsyncCacheBase):
         if optional_available(_AIREDIS):
             self.l2_cache = RedisCache(host=l2_host, port=l2_port, db=l2_db, **l2_kwargs)
 
-    cache_feature = 'perf.cached_hybrid'
+    cache_feature: str = 'perf.cached_hybrid'
 
     async def get(self, key: str) -> Optional[Any]:
         """Get value from cache (L1 then L2).
 
         Args:
-            key: Cache key
+            key (str): Cache key.
 
         Returns:
-            Cached value or None
+            Optional[Any]: Cached value or `None`.
         """
         # Check L1
         if key in self.l1_cache:
@@ -99,9 +102,9 @@ class HybridCache(AsyncCacheBase):
         """Set value in both L1 and L2.
 
         Args:
-            key: Cache key
-            value: Value to cache
-            ttl: Time to live in seconds (L2 only)
+            key (str): Cache key.
+            value (Any): Value to cache.
+            ttl (Optional[int]): Time to live in seconds for the L2 cache.
         """
         # Set in L1
         self.l1_cache[key] = value
@@ -114,7 +117,7 @@ class HybridCache(AsyncCacheBase):
         """Delete key from both L1 and L2.
 
         Args:
-            key: Cache key
+            key (str): Cache key.
         """
         # Delete from L1
         if key in self.l1_cache:

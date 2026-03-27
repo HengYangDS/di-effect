@@ -6,7 +6,7 @@
 
 import json
 
-from di_effect_cli.doctor import serializers
+import di_effect_cli.doctor.serializers as serializers
 
 # ============================================================================
 # Tests

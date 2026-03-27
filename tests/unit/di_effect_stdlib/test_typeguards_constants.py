@@ -16,12 +16,12 @@ def test_stdlib_constants_exports():
     import di_effect_stdlib.casting as casting_pkg
     import di_effect_stdlib.config as config_pkg
     import di_effect_stdlib.constants as constants_pkg
+    import di_effect_stdlib.constants.bools as bool_constants
+    import di_effect_stdlib.constants.limits as limits_constants
+    import di_effect_stdlib.constants.strings as string_constants
+    import di_effect_stdlib.constants.types as type_constants
     import di_effect_stdlib.logging as logging_pkg
     import di_effect_stdlib.typeguards as typeguards_pkg
-    from di_effect_stdlib.constants import bools as bool_constants
-    from di_effect_stdlib.constants import limits as limits_constants
-    from di_effect_stdlib.constants import strings as string_constants
-    from di_effect_stdlib.constants import types as type_constants
 
     assert stdlib_pkg.__all__ == []
     assert casting_pkg.__all__ == []
@@ -45,7 +45,7 @@ def test_stdlib_constants_exports():
 
 
 def test_typeguard_shared_helpers():
-    from di_effect_stdlib.typeguards import _shared as shared_guards
+    import di_effect_stdlib.typeguards._shared as shared_guards
 
     assert shared_guards._is_non_bool_instance(1, int) is True
     assert shared_guards._is_non_bool_instance(True, int) is False
@@ -56,7 +56,7 @@ def test_typeguard_shared_helpers():
 
 
 def test_collection_typeguards():
-    from di_effect_stdlib.typeguards import collections as collections_guards
+    import di_effect_stdlib.typeguards.collections as collections_guards
 
     assert collections_guards.is_mapping({'alpha': 1}) is True
     assert collections_guards.is_iterable_not_string([1, 2]) is True
@@ -65,7 +65,7 @@ def test_collection_typeguards():
 
 
 def test_error_helpers():
-    from di_effect_stdlib.typeguards import errors as error_guards
+    import di_effect_stdlib.typeguards.errors as error_guards
 
     type_err = error_guards.make_cast_type_error('x', 'int')
     assert isinstance(type_err, TypeError)
@@ -80,14 +80,14 @@ def test_error_helpers():
 
 
 def test_list_helpers():
-    from di_effect_stdlib.typeguards import lists as list_guards
+    import di_effect_stdlib.typeguards.lists as list_guards
 
     filtered = list_guards.filter_none_types((int, type(None), str))
     assert type(None) not in filtered
 
 
 def test_number_typeguards():
-    from di_effect_stdlib.typeguards import numbers as number_guards
+    import di_effect_stdlib.typeguards.numbers as number_guards
 
     assert number_guards.is_true_int(1) is True
     assert number_guards.is_true_int(True) is False
@@ -104,7 +104,7 @@ def test_number_typeguards():
 
 
 def test_typing_helpers():
-    from di_effect_stdlib.typeguards import typing as typing_guards
+    import di_effect_stdlib.typeguards.typing as typing_guards
 
     assert typing_guards.is_none_value(None) is True
     assert typing_guards.is_none_value(0) is False

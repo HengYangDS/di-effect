@@ -1,4 +1,6 @@
-# Tasks: <Title>
+# Tasks: CHANGE_TITLE
+
+---
 
 ## Status
 

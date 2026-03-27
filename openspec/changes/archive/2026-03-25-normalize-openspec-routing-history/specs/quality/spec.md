@@ -1,5 +1,7 @@
 # Delta for Quality
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: OpenSpec Routing Signal Evidence

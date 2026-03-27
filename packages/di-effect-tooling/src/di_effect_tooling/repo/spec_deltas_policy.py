@@ -36,6 +36,10 @@ SPEC_DELTAS_POLICY_ENV = 'DI_EFFECT_SPEC_DELTAS_POLICY_PATH'
 SPEC_DELTAS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/spec_deltas.toml')
 SPEC_DELTAS_POLICY_PATH = SPEC_DELTAS_POLICY_DEFAULT_PATH.as_posix()
 
+SPEC_PREFIXES: object
+CODE_PREFIXES: object
+IGNORED_PREFIXES: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -49,6 +53,9 @@ def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized prefix tuple.
+
+    Raises:
+        TypeError: Raised when the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -94,4 +101,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SPEC_DELTAS_POLICY_ENV,
     default_rel=SPEC_DELTAS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

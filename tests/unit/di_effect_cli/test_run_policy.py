@@ -121,9 +121,7 @@ def test_policy_steps_include_temporal_domain_boundaries_check(tmp_path):
         mermaid_cache=None,
         mermaid_config=None,
     )
-    target = next(
-        step for step in steps if step.get('label') == 'Check Temporal domain boundaries'
-    )
+    target = next(step for step in steps if step.get('label') == 'Check Temporal domain boundaries')
     command = target['command']
     assert command == [
         run_policy_module.sys.executable,

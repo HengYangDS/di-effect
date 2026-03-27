@@ -6,22 +6,28 @@ Boundary: No external storage or IO policy.
 """
 
 # ============================================================================
+# Imports
+# ============================================================================
+
+from importlib import import_module
+from typing import Any
+from typing import cast
+
+# ============================================================================
 # Dependency Guard
 # ============================================================================
 
 try:
-    from importlib import resources as stdlib_resources
-    from importlib.resources import files
-
+    stdlib_resources = cast(Any, import_module('importlib.resources'))
     resources = stdlib_resources
-
+    files = stdlib_resources.files
 except (ImportError, AttributeError):
     try:
-        import importlib_resources as backport_resources
-        from importlib_resources import files
+        backport_resources = cast(Any, import_module('importlib_resources'))
     except ImportError as exc:
         raise ImportError('importlib-resources is required on Python < 3.9') from exc
     resources = backport_resources
+    files = backport_resources.files
 
 # ============================================================================
 # Exports

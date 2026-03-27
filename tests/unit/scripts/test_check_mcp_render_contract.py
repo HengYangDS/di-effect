@@ -108,3 +108,75 @@ def test_validate_payload_requires_data_platform_placeholders_to_be_resolved():
     assert any('DI_EFFECT_IT_MYSQL_CONNECTION_STRING' in issue for issue in issues)
     assert any('DI_EFFECT_IT_MYSQL_USER' in issue for issue in issues)
     assert any('DI_EFFECT_IT_MYSQL_PASSWORD' in issue for issue in issues)
+
+
+def test_validate_component_server_contract_detects_catalog_drift():
+    payload = {
+        'mcpServers': {
+            'filesystem': {'command': 'npx'},
+            'fetch': {'command': 'uvx'},
+        }
+    }
+
+    issues = check._validate_component_server_contract(  # noqa: SLF001
+        'shared_core',
+        ('filesystem', 'github'),
+        payload,
+    )
+
+    assert issues == [
+        "[shared_core] catalog/rendered server drift: expected ['filesystem', 'github'], got ['fetch', 'filesystem']"
+    ]
+
+
+def test_validate_profile_export_contract_detects_export_drift():
+    payload = {
+        'mcpServers': {
+            'memory': {'command': 'npx'},
+            'memory-local': {'command': 'npx'},
+        }
+    }
+
+    issues = check._validate_profile_export_contract(  # noqa: SLF001
+        'docs-memory',
+        ('memory', 'memory-lite'),
+        payload,
+    )
+
+    assert issues == [
+        "[docs-memory] assembly/rendered export drift: expected ['memory', 'memory-lite'], got ['memory', 'memory-local']"
+    ]
+
+
+def test_validate_local_client_payload_contract_detects_unsanitized_payload():
+    original = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                'env': {'DATABASE_URL': 'sqlite:///tmp/memory.db'},
+            },
+            'desktop-commander': {'command': 'npx'},
+        }
+    }
+    adapted = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                'env': {'DATABASE_URL': 'sqlite:///tmp/memory.db'},
+            },
+            'desktop-commander': {'command': 'npx'},
+        }
+    }
+
+    issues = check._validate_local_client_payload_contract(  # noqa: SLF001
+        'agentic-memory',
+        original,
+        adapted,
+    )
+
+    assert '[agentic-memory] local-client target must remove desktop-commander' in issues
+    assert '[agentic-memory] local-client target must replace semantic memory' in issues
+    assert '[agentic-memory] local-client target still exposes semantic memory' in issues
+    assert '[agentic-memory] local-client target must remove memory env override state' in issues

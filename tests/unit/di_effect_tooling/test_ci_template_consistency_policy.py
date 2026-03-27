@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import ci_template_consistency_policy
+import di_effect_tooling.repo.ci_template_consistency_policy as ci_template_consistency_policy
 
 # ============================================================================
 # Tests

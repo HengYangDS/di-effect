@@ -334,7 +334,14 @@ def _normalize_env(value: object) -> Dict[str, str]:
 
 
 def _normalize_argv(value: List[str]) -> List[str]:
-    """Expand env placeholders for command/arg values."""
+    """Expand env placeholders for command and argument values.
+
+    Args:
+        value (List[str]): Command or argument values to normalize.
+
+    Returns:
+        List[str]: Values with environment placeholders expanded.
+    """
     return [_expand_env_value(item) for item in value]
 
 

@@ -14,6 +14,8 @@ from typing import Tuple
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
+from di_effect_tooling.repo.openspec_change_contract import read_openspec_change_contract
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
@@ -84,14 +86,6 @@ def _has_prefix(
     return False
 
 
-def _has_delta_specs(folder: Path) -> bool:
-    """Return whether a change folder contains at least one delta spec."""
-    specs_root = folder / 'specs'
-    if not specs_root.is_dir():
-        return False
-    return any(path.is_file() for path in specs_root.rglob('spec.md'))
-
-
 def _is_archive_path(path: str) -> bool:
     """Return whether path is inside an archive directory."""
     return '/archive/' in path
@@ -120,12 +114,13 @@ _validate_domain_spec = _validate_capability_spec
 
 def _validate_change_folder(folder: Path) -> List[str]:
     """Validate a change folder has the required artifacts."""
+    contract = read_openspec_change_contract(folder)
     issues: List[str] = []
     rel = normalize_slash_path(str(folder))
-    for artifact in ('.openspec.yaml', 'proposal.md', 'tasks.md'):
-        if not (folder / artifact).exists():
+    for artifact in REQUIRED_ACTIVE_CHANGE_ARTIFACTS:
+        if artifact in contract.missing_required_artifacts:
             issues.append(f'{rel}: missing required {artifact} artifact.')
-    if not _has_delta_specs(folder):
+    if not contract.has_delta_specs:
         issues.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md.')
     return issues
 

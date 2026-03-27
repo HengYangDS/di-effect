@@ -1,5 +1,7 @@
 # Design: Harden OpenSpec Taxonomy Governance
 
+---
+
 ## Context
 
 The repository already says that live requirements route first to a sub-capability and

@@ -1,5 +1,7 @@
 # Delta for Official Surface Reuse
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Backend-Neutral Root Activation

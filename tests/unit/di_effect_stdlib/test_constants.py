@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.constants import bools as bool_constants
-from di_effect_stdlib.constants import limits as limit_constants
-from di_effect_stdlib.constants import strings as string_constants
-from di_effect_stdlib.constants import types as type_constants
+import di_effect_stdlib.constants.bools as bool_constants
+import di_effect_stdlib.constants.limits as limit_constants
+import di_effect_stdlib.constants.strings as string_constants
+import di_effect_stdlib.constants.types as type_constants
 
 # ============================================================================
 # Tests

@@ -103,6 +103,7 @@ def test_build_task_payload_close_stale_forces_done():
     assert payload.status == 'done'
     assert payload.priority == 4
 
+
 def test_run_apply_uses_env_overlay_for_operations(tmp_path, monkeypatch):
     monkeypatch.setattr(run_work_tracking_state_mirror, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(run_work_tracking_state_mirror, 'resolve_work_provider_name', str)

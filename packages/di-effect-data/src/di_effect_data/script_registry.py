@@ -53,10 +53,10 @@ def compute_hash_bytes(data: bytes) -> str:
     """Compute a sha256 hash string for raw bytes.
 
     Args:
-        data: Raw byte payload to hash.
+        data (bytes): Raw byte payload to hash.
 
     Returns:
-        sha256 digest prefixed with ``sha256:``.
+        str: ``.
     """
     digest = hashlib.sha256(data).hexdigest()
     return f'{HASH_PREFIX}{digest}'
@@ -66,10 +66,10 @@ def compute_hash_text(text: str) -> str:
     """Compute a sha256 hash string for text input.
 
     Args:
-        text: Text payload to hash.
+        text (str): Text payload to hash.
 
     Returns:
-        sha256 digest prefixed with ``sha256:``.
+        str: ``.
     """
     return compute_hash_bytes(text.encode('utf-8'))
 
@@ -78,10 +78,10 @@ def compute_hash_path(path: str) -> str:
     """Compute a sha256 hash string for a file on disk or resource URI.
 
     Args:
-        path: File path or resource URI to hash.
+        path (str): File path or resource URI to hash.
 
     Returns:
-        sha256 digest prefixed with ``sha256:``.
+        str: ``.
     """
     path = normalize_non_empty_str(path, field='path')
     resolved = resolve_resource_path(path)
@@ -93,10 +93,10 @@ def is_valid_hash(value: object) -> bool:
     """Return True when value looks like a sha256 digest string.
 
     Args:
-        value: Value to validate.
+        value (object): Value to validate.
 
     Returns:
-        True when value is ``sha256:<digest>``.
+        bool: <digest>``.
     """
     if not isinstance(value, str):
         return False
@@ -105,7 +105,18 @@ def is_valid_hash(value: object) -> bool:
 
 @frozen
 class ScriptArtifact:
-    """Immutable script artifact metadata entry."""
+    """Immutable script artifact metadata entry.
+
+    Attributes:
+        script_id (str): Stored script id.
+        path (str): Stored path.
+        hash (str): Stored hash.
+        owner (Optional[str]): Stored owner.
+        params (Mapping[str, object]): Stored params.
+        reads (Tuple[str, ...]): Stored reads.
+        writes (Tuple[str, ...]): Stored writes.
+        tags (Tuple[str, ...]): Stored tags.
+    """
 
     script_id: str
     path: str
@@ -120,8 +131,8 @@ class ScriptArtifact:
         """Normalize script metadata after attrs initialization.
 
         Raises:
-            TypeError: When params is not a mapping.
             ValueError: When hash is not a ``sha256:<digest>`` string.
+            TypeError: When params is not a mapping.
         """
         object.__setattr__(
             self, 'script_id', normalize_non_empty_str(self.script_id, field='script_id')
@@ -144,7 +155,7 @@ class ScriptArtifact:
         """Return a serializable mapping for this script artifact.
 
         Returns:
-            Dictionary payload for registry serialization.
+            Dict[str, object]: Dictionary payload for registry serialization.
         """
         payload: Dict[str, object] = {
             'script.id': self.script_id,
@@ -168,10 +179,10 @@ class ScriptArtifact:
         """Create a ScriptArtifact from a registry payload mapping.
 
         Args:
-            payload: Registry payload mapping.
+            payload (Mapping[str, object]): Registry payload mapping.
 
         Returns:
-            ScriptArtifact instance.
+            ScriptArtifact: ScriptArtifact instance.
 
         Raises:
             TypeError: When payload is not a mapping or has invalid shapes.
@@ -204,7 +215,7 @@ class ScriptRegistry:
         """Initialize a script registry.
 
         Args:
-            entries: Optional initial script artifacts to register.
+            entries (Optional[Sequence[ScriptArtifact]]): Optional initial script artifacts to register.
         """
         self._entries: Dict[str, ScriptArtifact] = {}
         for entry in entries or ():
@@ -214,7 +225,7 @@ class ScriptRegistry:
         """Register a script artifact by its script_id.
 
         Args:
-            entry: Script artifact metadata.
+            entry (ScriptArtifact): Script artifact metadata.
         """
         self._entries[entry.script_id] = entry
 
@@ -222,10 +233,10 @@ class ScriptRegistry:
         """Return a script artifact by id if present.
 
         Args:
-            script_id: Script identifier.
+            script_id (str): Script identifier.
 
         Returns:
-            Script artifact or None if missing.
+            Optional[ScriptArtifact]: Script artifact or None if missing.
         """
         return self._entries.get(script_id)
 
@@ -233,10 +244,10 @@ class ScriptRegistry:
         """Resolve a script artifact by id or raise.
 
         Args:
-            script_id: Script identifier.
+            script_id (str): Script identifier.
 
         Returns:
-            Script artifact metadata.
+            ScriptArtifact: Script artifact metadata.
 
         Raises:
             KeyError: When the script_id is not registered.
@@ -251,7 +262,7 @@ class ScriptRegistry:
         """Return all registered script artifacts sorted by id.
 
         Returns:
-            Tuple of script artifacts.
+            Tuple[ScriptArtifact, ...]: Tuple of script artifacts.
         """
         return tuple(self._entries[key] for key in sorted(self._entries))
 
@@ -259,7 +270,7 @@ class ScriptRegistry:
         """Return registry content as a serializable dictionary.
 
         Returns:
-            Registry payload mapping.
+            Dict[str, object]: Registry payload mapping.
         """
         return {
             'version': '1',
@@ -270,7 +281,7 @@ class ScriptRegistry:
         """Return registry content as formatted JSON.
 
         Returns:
-            JSON string payload.
+            str: JSON string payload.
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
@@ -278,7 +289,7 @@ class ScriptRegistry:
         """Write registry JSON payload to disk.
 
         Args:
-            path: Output file path.
+            path (str): Output file path.
         """
         path = normalize_non_empty_str(path, field='path')
         payload = self.to_json()
@@ -289,10 +300,10 @@ class ScriptRegistry:
         """Create a ScriptRegistry from a payload mapping.
 
         Args:
-            payload: Registry payload mapping.
+            payload (Mapping[str, object]): Registry payload mapping.
 
         Returns:
-            ScriptRegistry instance.
+            ScriptRegistry: ScriptRegistry instance.
 
         Raises:
             TypeError: When payload or script entries are invalid.
@@ -312,10 +323,10 @@ class ScriptRegistry:
         """Create a ScriptRegistry from a JSON payload string.
 
         Args:
-            text: JSON payload string.
+            text (str): JSON payload string.
 
         Returns:
-            ScriptRegistry instance.
+            ScriptRegistry: ScriptRegistry instance.
         """
         payload = json.loads(text)
         return cls.from_dict(payload)
@@ -325,10 +336,10 @@ class ScriptRegistry:
         """Load a ScriptRegistry from a JSON file.
 
         Args:
-            path: File path to read.
+            path (str): File path to read.
 
         Returns:
-            ScriptRegistry instance.
+            ScriptRegistry: ScriptRegistry instance.
         """
         path = normalize_non_empty_str(path, field='path')
         payload = Path(path).read_text(encoding='utf-8')
@@ -341,7 +352,15 @@ class ScriptRegistry:
 
 
 def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str, ...]:
-    """Normalize str sequence."""
+    """Normalize str sequence.
+
+    Args:
+        values (Iterable[str]): Input values.
+        field_name (str): Input field name.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     normalized = []
     for value in values:
         normalized.append(normalize_non_empty_str(value, field=field_name))
@@ -349,14 +368,29 @@ def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str
 
 
 def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[str]:
-    """Normalize optional str."""
+    """Normalize optional str.
+
+    Args:
+        value (Optional[str]): Input value.
+        field_name (str): Input field name.
+
+    Returns:
+        Optional[str]: Computed result.
+    """
     if value is None:
         return None
     return normalize_non_empty_str(value, field=field_name)
 
 
 def _coerce_str_tuple(value: object) -> Tuple[str, ...]:
-    """Coerce str tuple."""
+    """Coerce str tuple.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     if value is None:
         return ()
     if isinstance(value, str):

@@ -50,11 +50,11 @@ def compile_spec(
     """Compile a computation spec into an execution plan for deterministic execution.
 
     Args:
-        injector: Injector providing registry and graph context.
-        computation: Computation or callable to compile.
+        injector (InjectorContext): Injector providing registry and graph context.
+        computation (Union[Computation, Callable[..., Any]]): Computation or callable to compile.
 
     Returns:
-        ExecutionPlan for the computation.
+        ExecutionPlan: Execution plan for the computation.
 
     Examples:
         >>> plan = compile_spec(injector, computation)
@@ -71,11 +71,11 @@ def compile_plan(
     """Compile a computation into an execution plan and capture timing.
 
     Args:
-        injector: Injector providing registry and graph context.
-        computation: Computation to compile.
+        injector (InjectorContext): Injector providing registry and graph context.
+        computation (Computation): Computation to compile.
 
     Returns:
-        Tuple of (ExecutionPlan, compilation_time_ms).
+        Tuple[ExecutionPlan, float]: Tuple of (ExecutionPlan, compilation_time_ms).
 
     Examples:
         >>> plan, duration_ms = compile_plan(injector, computation)

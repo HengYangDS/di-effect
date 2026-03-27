@@ -46,10 +46,10 @@ def is_empty_or_whitespace(value: str) -> bool:
     """Return True when the string is empty or only whitespace.
 
     Args:
-        value: String to inspect.
+        value (str): String to inspect.
 
     Returns:
-        True if empty or whitespace-only; False otherwise.
+        bool: True if empty or whitespace-only; False otherwise.
     """
     return isinstance(value, str) and not value.strip()
 
@@ -58,11 +58,11 @@ def strip_or_raise(value: str, target_type: str) -> str:
     """Strip a string and raise if it becomes empty.
 
     Args:
-        value: Input string to strip.
-        target_type: Target type name used in error messages.
+        value (str): Input string to strip.
+        target_type (str): Target type name used in error messages.
 
     Returns:
-        Stripped string value.
+        str: Stripped string value.
 
     Raises:
         ValueError: If the stripped string is empty.
@@ -77,10 +77,10 @@ def strip_or_none(value: str) -> Optional[str]:
     """Strip a string and return None if empty or whitespace.
 
     Args:
-        value: Input string to strip.
+        value (str): Input string to strip.
 
     Returns:
-        Stripped value or None when empty.
+        Optional[str]: Stripped value or None when empty.
     """
     return normalize_optional_str(value, field='string')
 
@@ -89,12 +89,12 @@ def parse_json_safe(s: str, expected_type: type, max_size: int = JSON_MAX_SIZE) 
     """Parse a JSON string with size and type guards.
 
     Args:
-        s: JSON string to parse.
-        expected_type: Expected top-level type.
-        max_size: Maximum allowed string size.
+        s (str): JSON string to parse.
+        expected_type (type): Expected top-level type.
+        max_size (int): Maximum allowed string size.
 
     Returns:
-        Parsed JSON value.
+        Any: Parsed JSON value.
 
     Raises:
         ValueError: If the string is too large or JSON is invalid.
@@ -115,9 +115,9 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> Li
     """Parse a list from JSON arrays or delimited strings.
 
     Args:
-        s: Source string to parse.
-        delim: Delimiter to split non-JSON values.
-        max_size: Maximum allowed JSON string size.
+        s (str): Source string to parse.
+        delim (str): Delimiter to split non-JSON values.
+        max_size (int): Maximum allowed JSON string size.
 
     Returns:
         List[Any]: Parsed items.

@@ -10,9 +10,9 @@
 
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 
-- **Previous**: [Type Constraints and Generics](../type-system.md#type-constraints-and-generics)
+- **Previous**: [Type System Specification](../type-system.md#type-system-specification)
 
-- **Next**: [Dependency Injection System Implementation](02_dependency-injection-system-implementation.md)
+- **Next**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
 
 - **Reading Time**: 25 minutes
 
@@ -29,9 +29,9 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [Dependency Injection System Implementation](02_dependency-injection-system-implementation.md) - dependency injection system
+- [Dependency Injection System Implementation](dependency-injection-system-implementation.md) - dependency injection system
   implementation
-- [Utility Implementations](03_utility-implementations.md) - utilities and testing standards
+- [Utility Implementations](utility-implementations.md) - utilities and testing standards
 
 **Key ADRs applied**:
 
@@ -178,7 +178,7 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
 
 ## result/base.py
 
-Moved to [Core Type Implementation Appendix](90_core-type-implementation-appendix.md).
+Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.md).
 
 ---
 
@@ -197,7 +197,7 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
@@ -237,7 +237,7 @@ class Effect(Generic[R, E, T]):
 
 ## computation/core.py
 
-Moved to [Core Type Implementation Appendix](90_core-type-implementation-appendix.md).
+Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.md).
 
 ---
 
@@ -313,7 +313,7 @@ Coverage target: Line >=95%, Branch >=90% (see status.md) Critical paths: 100%
 
 ## Next Steps
 
-Read [Dependency Injection System Implementation](02_dependency-injection-system-implementation.md) for:
+Read [Dependency Injection System Implementation](dependency-injection-system-implementation.md) for:
 
 - DependencyGraph construction
 - Injector core implementation

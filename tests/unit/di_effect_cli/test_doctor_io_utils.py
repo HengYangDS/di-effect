@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_cli.doctor import io_utils
+import di_effect_cli.doctor.io_utils as io_utils
 
 # ============================================================================
 # Tests

@@ -20,7 +20,7 @@ from typing import Tuple
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.files import load_json_file

@@ -27,6 +27,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import resolve_windows_powershell_host
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_HEARTBEAT_JSON
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON
@@ -471,6 +472,8 @@ def _run_doctor(  # noqa: PLR0913
     if int(temporal.get('exit_code', 1)) != 0:
         issues.append('temporal_schedule_doctor_failed')
     if bool(require_orphan_free):
+        if str(scheduler_status.get('process_query_error') or '').strip():
+            issues.append('host_process_query_failed')
         if (
             bool(scheduler_status.get('running'))
             or int(scheduler_status.get('orphan_count', 0)) > 0
@@ -572,6 +575,8 @@ def _run_reap_orphans(*, force: bool, max_heartbeat_age_seconds: int) -> Dict[st
         issues.append('windows_scheduler_task_disable_failed')
     if int(file_cleanup.get('exit_code', 0)) != 0:
         issues.append('legacy_residue_file_cleanup_failed')
+    if str(after.get('process_query_error') or before.get('process_query_error') or '').strip():
+        issues.append('host_process_query_failed')
     if bool(after.get('running')) or int(after.get('orphan_count', 0)) > 0:
         issues.append('host_local_scheduler_residue_detected')
 
@@ -597,13 +602,20 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
         if candidate.exists():
             external_paths.append(str(candidate))
 
-    processes = _detect_legacy_processes()
+    process_query_error = ''
+    try:
+        processes = _detect_legacy_processes()
+    except RuntimeError as exc:
+        processes = []
+        process_query_error = str(exc)
     heartbeat_path = resolve_repo_path(root, AUTONOMY_HEARTBEAT_JSON)
     heartbeat_age = _heartbeat_age_seconds(heartbeat_path)
 
     running = bool(processes)
     orphan_count = len(processes)
-    if running:
+    if process_query_error:
+        healthy = False
+    elif running:
         healthy = heartbeat_age is not None and float(heartbeat_age) <= float(
             max_heartbeat_age_seconds
         )
@@ -618,6 +630,7 @@ def _scheduler_status(*, max_heartbeat_age_seconds: int) -> Dict[str, object]:
         'heartbeat_age_seconds': heartbeat_age,
         'detected_pids': [int(item['pid']) for item in processes],
         'detected_commands': [str(item['command']) for item in processes],
+        'process_query_error': process_query_error or None,
         'legacy_files_present': residue_paths,
         'startup_files_present': external_paths,
     }
@@ -694,11 +707,7 @@ def _list_process_rows() -> List[Tuple[int, str]]:
 
 def _resolve_windows_powershell() -> str:
     """Resolve a usable PowerShell executable on Windows hosts."""
-    for candidate in ('pwsh', 'powershell', 'powershell.exe'):
-        resolved = shutil.which(candidate)
-        if resolved:
-            return resolved
-    return 'powershell.exe'
+    return str(resolve_windows_powershell_host())
 
 
 def _terminate_legacy_processes(*, force: bool) -> Dict[str, object]:

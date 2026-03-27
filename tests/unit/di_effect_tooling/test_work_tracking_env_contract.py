@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.work_tracking import env_contract
+import di_effect_tooling.work_tracking.env_contract as env_contract
 
 # ============================================================================
 # Tests
@@ -30,8 +30,10 @@ def test_extract_bearer_token_requires_bearer_prefix():
 
 def test_derive_youtrack_base_url_from_mcp_url_returns_origin_only():
     assert (
-        env_contract.derive_youtrack_base_url_from_mcp_url('http://127.0.0.1:8089/api/mcp')
-        == 'http://127.0.0.1:8089'
+        env_contract.derive_youtrack_base_url_from_mcp_url(
+            'https://youtrack.example.com:8089/api/mcp'
+        )
+        == 'https://youtrack.example.com:8089'
     )
     assert env_contract.derive_youtrack_base_url_from_mcp_url('not-a-url') == ''
 

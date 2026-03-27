@@ -1,5 +1,7 @@
 # Delta for Official Surface Reuse
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary

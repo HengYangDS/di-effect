@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_cli.doctor import formatters
+import di_effect_cli.doctor.formatters as formatters
 
 # ============================================================================
 # Tests

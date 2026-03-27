@@ -24,14 +24,31 @@ def test_resolve_executable_prefers_primary(monkeypatch):
 
 
 def test_resolve_executable_falls_back_to_npx(monkeypatch):
-    def _fake_find(name: str):  # noqa: ANN001
-        if name == 'npx':
-            return '/usr/bin/npx'
-        return None
-
-    monkeypatch.setattr(run_gitlab_ci_local, 'find_executable', _fake_find)
+    monkeypatch.setattr(run_gitlab_ci_local, 'find_executable', lambda _name: None)
+    monkeypatch.setattr(
+        run_gitlab_ci_local,
+        'resolve_npx_command',
+        lambda package, install_hint: ['/usr/bin/npx', '--yes', package],
+    )
     command = run_gitlab_ci_local._resolve_executable()  # noqa: SLF001
     assert command[:2] == ['/usr/bin/npx', '--yes']
+
+
+def test_resolve_executable_raises_127_when_npx_resolution_fails(monkeypatch):
+    monkeypatch.setattr(run_gitlab_ci_local, 'find_executable', lambda _name: None)
+
+    def _raise_system_exit(package, install_hint):  # noqa: ANN001
+        _ = (package, install_hint)
+        raise SystemExit(1)
+
+    monkeypatch.setattr(run_gitlab_ci_local, 'resolve_npx_command', _raise_system_exit)
+
+    try:
+        run_gitlab_ci_local._resolve_executable()  # noqa: SLF001
+    except SystemExit as exc:
+        assert exc.code == 127
+    else:
+        raise AssertionError('expected SystemExit')
 
 
 def test_build_command_includes_job_and_flags(monkeypatch, tmp_path):

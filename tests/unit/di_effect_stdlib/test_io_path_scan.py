@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_stdlib.io import path_scan
+import di_effect_stdlib.io.path_scan as path_scan
 
 # ============================================================================
 # Tests

@@ -44,13 +44,14 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
     """Gather awaitables with a concurrency limit.
 
     Args:
-        coros: Iterable of awaitables to execute.
-        limit: Maximum number of concurrent awaitables.
+        coros (Iterable[Awaitable[T]]): Iterable of awaitables to execute.
+        limit (int): Maximum number of concurrent awaitables.
 
     Returns:
-        Results in the same order as the input iterable.
+        List[T]: Results in the same order as the input iterable.
 
     Raises:
+        BaseException: Re-raises cancellations or base exceptions from pending tasks.
         ValueError: When limit is not positive.
 
     Notes:
@@ -93,12 +94,12 @@ async def map_async(
     """Apply an async function to items with bounded concurrency.
 
     Args:
-        fn: Async function to apply.
-        items: Input values to transform.
-        limit: Maximum number of concurrent tasks.
+        fn (Callable[[T], Awaitable[U]]): Async function to apply.
+        items (Sequence[T]): Input values to transform.
+        limit (int): Maximum number of concurrent tasks.
 
     Returns:
-        Results in the same order as the input items.
+        List[U]: Results in the same order as the input items.
     """
     coros = (fn(item) for item in items)
     return await gather_with_limit(coros, limit=limit)

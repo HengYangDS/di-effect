@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import commit_message_policy
+import di_effect_tooling.repo.commit_message_policy as commit_message_policy
 
 # ============================================================================
 # Tests

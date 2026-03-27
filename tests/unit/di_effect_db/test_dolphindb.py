@@ -10,7 +10,8 @@ from typing import Optional
 
 import pytest
 
-from di_effect_db.dolphindb import client as client_module
+import di_effect_db.dolphindb.client as client_module
+import di_effect_db.sessions.pool as pool_module
 from di_effect_db.dolphindb.client import DolphinDbSession
 from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
@@ -19,7 +20,6 @@ from di_effect_db.dolphindb.config import DdbPoolConfig
 from di_effect_db.dolphindb.pool import DolphinDbPooledClient
 from di_effect_db.dolphindb.pool import DolphinDbSessionPool
 from di_effect_db.dolphindb.providers import dolphindb_pooled_client
-from di_effect_db.sessions import pool as pool_module
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 DDB_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/orders/derive_orders@v1'

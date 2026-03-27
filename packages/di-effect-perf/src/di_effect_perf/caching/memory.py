@@ -56,14 +56,14 @@ def cached(
     Failed results (Left values) are not cached unless cache_errors=True.
 
     Args:
-        maxsize: Maximum cache size
-        strategy: 'lru', 'lfu', or 'ttl'
-        ttl: Time to live in seconds (for TTL strategy)
-        key_func: Custom key generation function
-        cache_errors: Whether to cache error results
+        maxsize (int): Maximum cache size
+        strategy (str): 'lru', 'lfu', or 'ttl'
+        ttl (Optional[float]): Time to live in seconds (for TTL strategy)
+        key_func (Optional[Callable]): Custom key generation function
+        cache_errors (bool): Whether to cache error results
 
     Returns:
-        Decorator function
+        Callable: Decorator function
 
     Example:
         @cached(maxsize=256, strategy='ttl', ttl=600)
@@ -150,7 +150,14 @@ def cached(
 
 
 def memoize(func: Callable) -> Callable:
-    """Simple memoization decorator (unbounded cache)."""
+    """Simple memoization decorator (unbounded cache).
+
+    Args:
+        func (Callable): Input func.
+
+    Returns:
+        Callable: Computed result.
+    """
     return cast(Callable, cached(maxsize=sys.maxsize, strategy='lru')(func))
 
 
@@ -177,10 +184,10 @@ class CacheInvalidator:
         """Register cached function in namespace.
 
         Args:
-            namespace: Cache namespace
+            namespace (str): Cache namespace
 
         Returns:
-            Decorator
+            Callable: Decorator
         """
 
         def decorator(func: Callable) -> Callable:
@@ -199,7 +206,7 @@ class CacheInvalidator:
         """Invalidate all caches in namespace.
 
         Args:
-            namespace: Namespace to invalidate
+            namespace (str): Namespace to invalidate
         """
         if namespace in self.caches:
             for func in self.caches[namespace]:
@@ -218,7 +225,19 @@ class CacheInvalidator:
 
 
 def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> Any:
-    """Create a cache instance for the selected strategy."""
+    """Create a cache instance for the selected strategy.
+
+    Args:
+        strategy (str): Input strategy.
+        maxsize (int): Input maxsize.
+        ttl (Optional[float]): Input ttl.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if strategy == 'lru':
         return LRUCache(maxsize=maxsize)
     if strategy == 'lfu':

@@ -35,13 +35,22 @@ __all__ = [
 
 @frozen
 class SqlAlchemyExecutor:
-    """SQL executor backed by a SQLAlchemy engine."""
+    """SQL executor backed by a SQLAlchemy engine.
+
+    Attributes:
+        engine (Any): Stored engine.
+        module (Optional[object]): Stored module.
+    """
 
     engine: Any
     module: Optional[object] = None
 
-    def _resolve_text(self):
-        """Resolve text."""
+    def _resolve_text(self) -> Any:
+        """Resolve text.
+
+        Returns:
+            Any: Computed result.
+        """
         driver = self.module or _SQLALCHEMY.require('sqlalchemy')
         return require_callable(
             getattr(driver, 'text', None),
@@ -50,7 +59,17 @@ class SqlAlchemyExecutor:
 
     @staticmethod
     def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
-        """Normalize params."""
+        """Normalize params.
+
+        Args:
+            params (Optional[Mapping[str, object]]): Input params.
+
+        Returns:
+            Mapping[str, object]: Computed result.
+
+        Raises:
+            TypeError: Raised when the operation fails.
+        """
         if params is None:
             return {}
         if not isinstance(params, Mapping):
@@ -61,11 +80,11 @@ class SqlAlchemyExecutor:
         """Execute a SQL statement.
 
         Args:
-            sql: SQL statement to execute.
-            params: Optional parameter mapping.
+            sql (str): SQL statement to execute.
+            params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
         Returns:
-            Row count if available, otherwise `None`.
+            object: Row count if available, otherwise `None`.
         """
         sql = normalize_non_empty_str(sql, field='sql')
         params = self._normalize_params(params)
@@ -78,11 +97,11 @@ class SqlAlchemyExecutor:
         """Execute a SQL query and fetch results.
 
         Args:
-            sql: SQL statement to execute.
-            params: Optional parameter mapping.
+            sql (str): SQL statement to execute.
+            params (Optional[Mapping[str, object]]): Optional parameter mapping.
 
         Returns:
-            Query results from fetchall/all.
+            object: Query results from fetchall/all.
 
         Raises:
             AttributeError: If the result has no supported fetch method.
@@ -104,11 +123,11 @@ class SqlAlchemyExecutor:
         """Execute a SQL file.
 
         Args:
-            path: Path to SQL file.
-            params: Parameter mapping for the SQL file.
+            path (str): Path to SQL file.
+            params (Mapping[str, object]): Parameter mapping for the SQL file.
 
         Returns:
-            Row count if available, otherwise `None`.
+            object: Row count if available, otherwise `None`.
         """
         return self.execute_sql(read_sql_file(path), params)
 
@@ -116,11 +135,11 @@ class SqlAlchemyExecutor:
         """Execute a SQL file and fetch results.
 
         Args:
-            path: Path to SQL file.
-            params: Parameter mapping for the SQL file.
+            path (str): Path to SQL file.
+            params (Mapping[str, object]): Parameter mapping for the SQL file.
 
         Returns:
-            Query results from fetchall/all.
+            object: Query results from fetchall/all.
         """
         return self.fetch_sql(read_sql_file(path), params)
 
@@ -128,5 +147,13 @@ class SqlAlchemyExecutor:
 def create_sqlalchemy_executor(
     engine: Any, *, module: Optional[object] = None
 ) -> SqlAlchemyExecutor:
-    """Create a SQLAlchemy-backed SqlExecutor."""
+    """Create a SQLAlchemy-backed SqlExecutor.
+
+    Args:
+        engine (Any): Input engine.
+        module (Optional[object]): Input module.
+
+    Returns:
+        SqlAlchemyExecutor: Computed result.
+    """
     return SqlAlchemyExecutor(engine=engine, module=module)

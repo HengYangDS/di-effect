@@ -49,7 +49,15 @@ __all__ = [
 
 
 def run_builtin_checks(data: Any, checks: Iterable[DataQualityCheck]) -> ValidationReport:
-    """Run built-in quality checks and return a report."""
+    """Run built-in quality checks and return a report.
+
+    Args:
+        data (Any): Input data.
+        checks (Iterable[DataQualityCheck]): Input checks.
+
+    Returns:
+        ValidationReport: Computed result.
+    """
     return run_quality_checks(data, checks)
 
 
@@ -60,7 +68,17 @@ def run_great_expectations_checks(
     ge_module: Optional[Any] = None,
     pandas_module: Optional[Any] = None,
 ) -> ValidationReport:
-    """Run Great Expectations expectations against data."""
+    """Run Great Expectations expectations against data.
+
+    Args:
+        data (Any): Input data.
+        expectations (Iterable[Mapping[str, Any]]): Input expectations.
+        ge_module (Optional[Any]): Input ge module.
+        pandas_module (Optional[Any]): Input pandas module.
+
+    Returns:
+        ValidationReport: Computed result.
+    """
     module = require_optional(
         _GREAT_EXPECTATIONS,
         feature='great_expectations',
@@ -126,7 +144,22 @@ def run_soda_checks(  # noqa: C901
     dataset_name: str = 'dataset',
     data_source: str = 'pandas',
 ) -> ValidationReport:
-    """Run Soda Core checks against data."""
+    """Run Soda Core checks against data.
+
+    Args:
+        data (Any): Input data.
+        checks (Any): Input checks.
+        soda_module (Optional[Any]): Input soda module.
+        pandas_module (Optional[Any]): Input pandas module.
+        dataset_name (str): Input dataset name.
+        data_source (str): Input data source.
+
+    Returns:
+        ValidationReport: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     module = require_optional(
         _SODA_CORE,
         feature='soda',
@@ -190,7 +223,15 @@ def run_soda_checks(  # noqa: C901
 
 
 def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
-    """Ensure dataframe."""
+    """Ensure dataframe.
+
+    Args:
+        data (Any): Input data.
+        pandas_module (Optional[Any]): Input pandas module.
+
+    Returns:
+        Any: Computed result.
+    """
     pandas = require_optional(_PANDAS, feature='pandas', label='pandas', module=pandas_module)
     if hasattr(pandas, 'DataFrame') and isinstance(data, pandas.DataFrame):
         return data
@@ -198,7 +239,18 @@ def _ensure_dataframe(data: Any, *, pandas_module: Optional[Any]) -> Any:
 
 
 def _resolve_ge_dataset(module: Any, dataframe: Any) -> Any:
-    """Resolve ge dataset."""
+    """Resolve ge dataset.
+
+    Args:
+        module (Any): Input module.
+        dataframe (Any): Input dataframe.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     factory = getattr(module, 'from_pandas', None)
     if callable(factory):
         return factory(dataframe)
@@ -211,7 +263,14 @@ def _resolve_ge_dataset(module: Any, dataframe: Any) -> Any:
 
 
 def _normalize_expectations(expectations: Iterable[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
-    """Normalize expectations."""
+    """Normalize expectations.
+
+    Args:
+        expectations (Iterable[Mapping[str, Any]]): Input expectations.
+
+    Returns:
+        List[Mapping[str, Any]]: Computed result.
+    """
     normalized: List[Mapping[str, Any]] = []
     for item in expectations:
         if isinstance(item, Mapping):
@@ -220,7 +279,14 @@ def _normalize_expectations(expectations: Iterable[Mapping[str, Any]]) -> List[M
 
 
 def _resolve_soda_scan(module: Any) -> Any:
-    """Resolve soda scan."""
+    """Resolve soda scan.
+
+    Args:
+        module (Any): Input module.
+
+    Returns:
+        Any: Computed result.
+    """
     scan_cls = getattr(module, 'Scan', None)
     if scan_cls is not None:
         return scan_cls
@@ -232,7 +298,17 @@ def _resolve_soda_scan(module: Any) -> Any:
 
 
 def _normalize_soda_checks(checks: Any) -> str:
-    """Normalize soda checks."""
+    """Normalize soda checks.
+
+    Args:
+        checks (Any): Input checks.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(checks, str):
         return checks
     if isinstance(checks, Sequence):

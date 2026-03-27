@@ -17,7 +17,7 @@ from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
@@ -54,10 +54,10 @@ class Writer(Generic[E, T, W]):
         """Wrap a callable into a Writer.
 
         Args:
-            fn: Callable that returns (value, log).
+            fn (Callable[[], Tuple[T, W]]): Callable that returns (value, log).
 
         Returns:
-            Writer that yields Success results.
+            Writer[Exception, T, W]: Writer that yields Success results.
         """
 
         def run() -> Result[Exception, Tuple[T, W]]:
@@ -66,17 +66,21 @@ class Writer(Generic[E, T, W]):
         return Writer(run)
 
     def run(self) -> Result[E, Tuple[T, W]]:
-        """Execute the writer computation."""
+        """Execute the writer computation.
+
+        Returns:
+            Result[E, Tuple[T, W]]: Computed result.
+        """
         return self._fn()
 
     def map(self, f: Callable[[T], U]) -> 'Writer[E, U, W]':
         """Map over the success value while preserving the log.
 
         Args:
-            f: Mapping function for the value.
+            f (Callable[[T], U]): Mapping function for the value.
 
         Returns:
-            New Writer with mapped value.
+            Writer[E, U, W]: New Writer with mapped value.
         """
 
         def _mapped() -> Result[E, Tuple[U, W]]:
@@ -88,10 +92,10 @@ class Writer(Generic[E, T, W]):
         """Chain another Writer-producing function.
 
         Args:
-            f: Function that returns another Writer.
+            f (Callable[[T], 'Writer[E, U, W]']): Function that returns another Writer.
 
         Returns:
-            New Writer that sequences the two computations.
+            Writer[E, U, W]: New Writer that sequences the two computations.
         """
 
         def _chained() -> Result[E, Tuple[U, W]]:
@@ -104,7 +108,11 @@ class Writer(Generic[E, T, W]):
         return Writer(_chained)
 
     def to_effect(self) -> Effect[None, E, Tuple[T, W]]:
-        """Convert to a core Effect."""
+        """Convert to a core Effect.
+
+        Returns:
+            Effect[None, E, Tuple[T, W]]: Computed result.
+        """
         return Effect(lambda _ctx: self._fn())
 
 
@@ -114,7 +122,15 @@ class Writer(Generic[E, T, W]):
 
 
 def _merge_logs(left: W, right: W) -> W:
-    """Merge optional log values while preserving writer log type."""
+    """Merge optional log values while preserving writer log type.
+
+    Args:
+        left (W): Input left.
+        right (W): Input right.
+
+    Returns:
+        W: Computed result.
+    """
     left_opt = cast(Optional[W], left)
     right_opt = cast(Optional[W], right)
     if left_opt is None:

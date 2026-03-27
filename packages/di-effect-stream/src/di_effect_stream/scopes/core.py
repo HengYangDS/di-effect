@@ -53,7 +53,17 @@ DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
 
 @frozen
 class StreamContext:
-    """Minimal stream context for message-based integrations."""
+    """Minimal stream context for message-based integrations.
+
+    Attributes:
+        stream (Optional[str]): Stored stream.
+        topic (Optional[str]): Stored topic.
+        partition (Optional[int]): Stored partition.
+        offset (Optional[int]): Stored offset.
+        message_id (Optional[str]): Stored message id.
+        correlation_id (Optional[str]): Stored correlation id.
+        metadata (PMap[str, object]): Stored metadata.
+    """
 
     stream: Optional[str] = None
     topic: Optional[str] = None
@@ -64,7 +74,11 @@ class StreamContext:
     metadata: PMap[str, object] = field(factory=pmap, converter=to_pmap)
 
     def __attrs_post_init__(self) -> None:
-        """Normalize identifiers and validate offsets after initialization."""
+        """Normalize identifiers and validate offsets after initialization.
+
+        Raises:
+            ValueError: Raised when the operation fails.
+        """
         if self.stream is not None:
             stream = normalize_non_empty_str(self.stream, field='stream')
             object.__setattr__(self, 'stream', stream)
@@ -96,7 +110,21 @@ def stream_context_from_headers(
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StreamContext:
-    """Build a StreamContext from a header mapping."""
+    """Build a StreamContext from a header mapping.
+
+    Args:
+        headers (Optional[Mapping[object, Any]]): Input headers.
+        stream (Optional[str]): Input stream.
+        topic (Optional[str]): Input topic.
+        partition (Optional[int]): Input partition.
+        offset (Optional[int]): Input offset.
+        message_id_header (str): Input message id header.
+        correlation_id_header (str): Input correlation id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        StreamContext: Computed result.
+    """
     message_id = coerce_header_value(
         find_header_value(headers, message_id_header),
         field='message_id',
@@ -124,7 +152,18 @@ def stream_context_from_message(
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StreamContext:
-    """Build a StreamContext from a message object."""
+    """Build a StreamContext from a message object.
+
+    Args:
+        message (Any): Input message.
+        stream (Optional[str]): Input stream.
+        message_id_header (str): Input message id header.
+        correlation_id_header (str): Input correlation id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        StreamContext: Computed result.
+    """
     topic = getattr(message, 'topic', None)
     partition = getattr(message, 'partition', None)
     offset = getattr(message, 'offset', None)
@@ -150,7 +189,18 @@ def stream_context_from_kafka_message(
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StreamContext:
-    """Build a StreamContext from a Kafka message (aiokafka/confluent)."""
+    """Build a StreamContext from a Kafka message (aiokafka/confluent).
+
+    Args:
+        message (Any): Input message.
+        stream (Optional[str]): Input stream.
+        message_id_header (str): Input message id header.
+        correlation_id_header (str): Input correlation id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        StreamContext: Computed result.
+    """
     topic = _get_attr_or_call(message, 'topic')
     partition = _get_attr_or_call(message, 'partition')
     offset = _get_attr_or_call(message, 'offset')
@@ -175,7 +225,18 @@ def stream_context_from_amqp_message(
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StreamContext:
-    """Build a StreamContext from an AMQP message (RabbitMQ)."""
+    """Build a StreamContext from an AMQP message (RabbitMQ).
+
+    Args:
+        message (Any): Input message.
+        stream (Optional[str]): Input stream.
+        message_id_header (str): Input message id header.
+        correlation_id_header (str): Input correlation id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        StreamContext: Computed result.
+    """
     headers_map = header_mapping_from(_get_attr_or_call(message, 'headers'))
     effective_stream = stream or _get_attr_or_call(message, 'exchange')
     topic = _get_attr_or_call(message, 'routing_key')
@@ -218,7 +279,15 @@ def stream_context_from_amqp_message(
 
 
 def _get_attr_or_call(obj: Any, name: str) -> Any:
-    """Return attr or call."""
+    """Return attr or call.
+
+    Args:
+        obj (Any): Input obj.
+        name (str): Item name.
+
+    Returns:
+        Any: Computed result.
+    """
     value = getattr(obj, name, None)
     if callable(value):
         try:

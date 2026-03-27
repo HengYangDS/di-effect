@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import doc_uniqueness_policy
+import di_effect_tooling.repo.doc_uniqueness_policy as doc_uniqueness_policy
 
 # ============================================================================
 # Tests

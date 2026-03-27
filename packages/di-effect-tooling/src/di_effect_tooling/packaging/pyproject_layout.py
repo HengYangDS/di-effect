@@ -684,6 +684,14 @@ def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
     index = {name: idx for idx, name in enumerate(order)}
 
     def sort_key(dep: str) -> Tuple[int, str, str]:
+        """Return the stable ordering key for an internal dependency.
+
+        Args:
+            dep (str): Dependency requirement string.
+
+        Returns:
+            Tuple[int, str, str]: Order index, normalized name, and raw requirement.
+        """
         name = parse_requirement_name(dep) or dep
         return (index.get(name, len(index)), name, dep)
 

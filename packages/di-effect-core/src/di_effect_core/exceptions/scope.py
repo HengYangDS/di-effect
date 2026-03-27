@@ -23,6 +23,10 @@ __all__ = ['InvalidScopeError']
 
 
 class InvalidScopeError(Error):
-    """Invalid scope usage."""
+    """Invalid scope usage.
+
+    Attributes:
+        default_code: Default structured error code for invalid scope operations.
+    """
 
     default_code = 'DI-SCOPE-001'

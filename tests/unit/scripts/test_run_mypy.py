@@ -125,6 +125,8 @@ def test_candidate_env_roots_prefers_explicit_override(tmp_path: Path, monkeypat
     monkeypatch.delenv('MICROMAMBA_EXE', raising=False)
     monkeypatch.delenv('CONDA_PREFIX', raising=False)
     monkeypatch.delenv('MAMBA_ROOT_PREFIX', raising=False)
+    monkeypatch.delenv('PROGRAMDATA', raising=False)
+    monkeypatch.delenv('SYSTEMDRIVE', raising=False)
     monkeypatch.setenv(run_mypy.MYPY_CONDA_ENVS_ENV, str(explicit_root))
     monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
     monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
@@ -195,6 +197,29 @@ def test_candidate_env_roots_include_active_conda_base(monkeypatch, tmp_path: Pa
     roots = run_mypy._candidate_env_roots()  # noqa: SLF001
 
     assert conda_root.resolve() / 'envs' in roots
+
+
+def test_candidate_env_roots_include_windows_system_conda_locations(monkeypatch, tmp_path: Path):
+    home = tmp_path / 'home'
+    home.mkdir()
+    monkeypatch.delenv(run_mypy.MYPY_CONDA_ENVS_ENV, raising=False)
+    monkeypatch.delenv('CONDA_EXE', raising=False)
+    monkeypatch.delenv('MAMBA_EXE', raising=False)
+    monkeypatch.delenv('MICROMAMBA_EXE', raising=False)
+    monkeypatch.delenv('CONDA_PREFIX', raising=False)
+    monkeypatch.delenv('MAMBA_ROOT_PREFIX', raising=False)
+    monkeypatch.setenv('PROGRAMDATA', 'E:/ProgramData')
+    monkeypatch.setenv('SYSTEMDRIVE', 'F:')
+    monkeypatch.setattr(run_mypy.Path, 'home', lambda: home)
+    monkeypatch.setattr(run_mypy.os, 'name', 'nt', raising=False)
+    monkeypatch.setattr(run_mypy, 'find_executable', lambda *_args, **_kwargs: None)
+
+    roots = run_mypy._candidate_env_roots()  # noqa: SLF001
+
+    assert Path('E:/ProgramData/Miniconda3/envs') in roots
+    assert Path('E:/ProgramData/Miniforge3/envs') in roots
+    assert Path('F:/Anaconda3/envs') in roots
+    assert Path('F:/Mambaforge/envs') in roots
 
 
 def test_select_python_exe_accepts_path_command(monkeypatch):

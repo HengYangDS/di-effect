@@ -1,0 +1,42 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-26"
+status = "active"
+description = "Canonical repo-wide relation vocabulary."
+
+[[relation]]
+name = "defines"
+description = "Source declares stable semantics or contract for target."
+
+[[relation]]
+name = "constrains"
+description = "Source limits or shapes target behavior."
+
+[[relation]]
+name = "realizes"
+description = "Source materially implements or expresses target."
+
+[[relation]]
+name = "proves"
+description = "Source demonstrates that target satisfies a contract."
+
+[[relation]]
+name = "projects_to"
+description = "Source emits a rebuildable derived view."
+
+[[relation]]
+name = "runs_in"
+description = "Source executes inside a runtime or environment shell."
+
+[[relation]]
+name = "stabilizes"
+description = "Source protects a consumer-facing path or invocation contract."
+
+[[relation]]
+name = "emits"
+description = "Source produces runtime state, evidence, or reports."
+
+[[relation]]
+name = "supersedes"
+description = "Source replaces older truth or policy."

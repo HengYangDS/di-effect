@@ -207,7 +207,7 @@ def test_granularity_from_seconds_bounds() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline.spec import helpers as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     @given(st.floats(allow_nan=False, allow_infinity=False, min_value=-100000, max_value=1000000))
     def _check(value: float) -> None:
@@ -226,7 +226,7 @@ def test_infer_schedule_granularity_from_fields_invariants() -> None:
     from hypothesis import settings
     from hypothesis import strategies as st
 
-    from di_effect_data.pipeline.spec import helpers as pipeline_module
+    import di_effect_data.pipeline.spec.helpers as pipeline_module
 
     token = st.sampled_from(['*', '1', '2', '10'])
 

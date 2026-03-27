@@ -38,14 +38,28 @@ __all__ = [
 
 @di.pure
 def sqlalchemy_engine(configuration: Inject[SqlAlchemyEngineConfig]) -> Any:
-    """Build a SQLAlchemy engine from configuration."""
+    """Build a SQLAlchemy engine from configuration.
+
+    Args:
+        configuration (Inject[SqlAlchemyEngineConfig]): Injected engine configuration.
+
+    Returns:
+        Any: SQLAlchemy engine instance.
+    """
     resolved = cast(SqlAlchemyEngineConfig, configuration)
     return create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)
 
 
 @di.pure
 def sqlalchemy_executor(configuration: Inject[SqlAlchemyEngineConfig]) -> SqlAlchemyExecutor:
-    """Build a SQLAlchemy SqlExecutor from configuration."""
+    """Build a SQLAlchemy SqlExecutor from configuration.
+
+    Args:
+        configuration (Inject[SqlAlchemyEngineConfig]): Injected engine configuration.
+
+    Returns:
+        SqlAlchemyExecutor: SQLAlchemy executor bound to the configured engine.
+    """
     resolved = cast(SqlAlchemyEngineConfig, configuration)
     engine = create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)
     return create_sqlalchemy_executor(engine)
@@ -56,7 +70,15 @@ def sqlalchemy_session_factory(
     configuration: Inject[SqlAlchemyEngineConfig],
     session_configuration: Inject[SqlAlchemySessionConfig],
 ) -> Any:
-    """Build a SQLAlchemy session factory from configuration."""
+    """Build a SQLAlchemy session factory from configuration.
+
+    Args:
+        configuration (Inject[SqlAlchemyEngineConfig]): Injected engine configuration.
+        session_configuration (Inject[SqlAlchemySessionConfig]): Injected session configuration.
+
+    Returns:
+        Any: SQLAlchemy session factory.
+    """
     resolved = cast(SqlAlchemyEngineConfig, configuration)
     resolved_session = cast(SqlAlchemySessionConfig, session_configuration)
     engine = create_sqlalchemy_engine(resolved.url, **resolved.engine_kwargs)

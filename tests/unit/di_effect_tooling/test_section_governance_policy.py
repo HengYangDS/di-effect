@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import section_governance_policy
+import di_effect_tooling.repo.section_governance_policy as section_governance_policy
 
 # ============================================================================
 # Tests

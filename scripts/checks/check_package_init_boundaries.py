@@ -5,11 +5,9 @@
 # Imports
 # ============================================================================
 
-import ast
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -17,44 +15,10 @@ from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
-from di_effect_tooling.repo.package_init_boundaries_policy import (
-    PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS,
-)
-from di_effect_tooling.repo.package_init_boundaries_policy import (
-    PACKAGE_INIT_BOUNDARIES_FORBID_MODULE_GETATTR,
-)
-from di_effect_tooling.repo.package_init_boundaries_policy import (
-    PACKAGE_INIT_BOUNDARIES_FORBID_NONEMPTY_ALL,
-)
-from di_effect_tooling.repo.package_init_boundaries_policy import (
-    PACKAGE_INIT_BOUNDARIES_FORBID_PUBLIC_DEFINITIONS,
-)
-from di_effect_tooling.repo.package_init_boundaries_policy import (
-    PACKAGE_INIT_BOUNDARIES_FORBID_SAME_PACKAGE_IMPORTS,
-)
+from di_effect_tooling.repo.package_init_boundary_analysis import is_package_init_boundary_exempt
+from di_effect_tooling.repo.package_init_boundary_analysis import scan_package_init_path
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-SAME_PACKAGE_IMPORT_MESSAGE = (
-    'package __init__ must not import modules from the same package root; '
-    'import concrete modules at call sites instead'
-)
-PUBLIC_DEFINITION_MESSAGE = (
-    'package __init__ must not define public functions or classes; '
-    'keep package boundaries declaration-only'
-)
-MODULE_GETATTR_MESSAGE = (
-    'package __init__ must not define module-level __getattr__; '
-    'use concrete submodule imports instead'
-)
-NONEMPTY_ALL_MESSAGE = (
-    'package __init__ must not define non-empty __all__; '
-    'package boundaries must not re-export symbols'
-)
 
 # ============================================================================
 # Helpers
@@ -138,11 +102,7 @@ def _rel_path(path: Path, root: Path) -> str:
 
 def _is_exempt(rel_path: str) -> bool:
     """Return whether one path matches the policy exemption list."""
-    candidate = Path(rel_path)
-    return any(
-        candidate.match(pattern) or rel_path == pattern
-        for pattern in PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS
-    )
+    return is_package_init_boundary_exempt(rel_path)
 
 
 def _iter_all_targets(root: Path, src_roots: Sequence[Path]) -> List[Path]:
@@ -219,89 +179,9 @@ def _package_root_name(path: Path, src_roots: Sequence[Path]) -> str:
     raise ValueError(message)
 
 
-def _all_assignments(tree: ast.Module) -> Iterable[Tuple[int, ast.AST]]:
-    """Yield ``__all__`` assignments at module scope."""
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            if any(
-                isinstance(target, ast.Name) and target.id == '__all__' for target in node.targets
-            ):
-                yield int(getattr(node, 'lineno', 1)), node.value
-        elif isinstance(node, ast.AnnAssign):
-            target = node.target
-            if isinstance(target, ast.Name) and target.id == '__all__' and node.value is not None:
-                yield int(getattr(node, 'lineno', 1)), node.value
-
-
-def _is_nonempty_all(value_node: ast.AST) -> bool:
-    """Return whether one ``__all__`` value is non-empty or dynamic."""
-    try:
-        value = ast.literal_eval(value_node)
-    except Exception:  # noqa: BLE001
-        return True
-    if isinstance(value, (list, tuple, set, frozenset)):
-        return bool(value)
-    return bool(value)
-
-
-def _same_package_import_lines(tree: ast.AST, package_root_name: str) -> List[int]:
-    """Return line numbers of same-package imports."""
-    lines = []
-    prefix = package_root_name + '.'
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
-            if node.level > 0:
-                lines.append(int(getattr(node, 'lineno', 1)))
-                continue
-            module = str(node.module or '').strip()
-            if module == package_root_name or module.startswith(prefix):
-                lines.append(int(getattr(node, 'lineno', 1)))
-        elif isinstance(node, ast.Import):
-            if any(
-                alias.name == package_root_name or alias.name.startswith(prefix)
-                for alias in node.names
-            ):
-                lines.append(int(getattr(node, 'lineno', 1)))
-    return sorted(set(lines))
-
-
 def _scan_file(path: Path, *, package_root_name: str) -> List[Tuple[int, str]]:
     """Return package-init boundary issues for one file."""
-    try:
-        text = path.read_text(encoding='utf-8')
-    except UnicodeDecodeError:
-        text = path.read_text(encoding='utf-8', errors='ignore')
-    tree = ast.parse(text, filename=str(path))
-    issues: List[Tuple[int, str]] = []
-
-    if PACKAGE_INIT_BOUNDARIES_FORBID_SAME_PACKAGE_IMPORTS:
-        for line_no in _same_package_import_lines(tree, package_root_name):
-            issues.append((line_no, SAME_PACKAGE_IMPORT_MESSAGE))
-
-    if PACKAGE_INIT_BOUNDARIES_FORBID_PUBLIC_DEFINITIONS:
-        for node in tree.body:
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                continue
-            if node.name == '__getattr__':
-                continue
-            if node.name.startswith('_'):
-                continue
-            issues.append((int(getattr(node, 'lineno', 1)), PUBLIC_DEFINITION_MESSAGE))
-
-    if PACKAGE_INIT_BOUNDARIES_FORBID_MODULE_GETATTR:
-        for node in tree.body:
-            if (
-                isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and node.name == '__getattr__'
-            ):
-                issues.append((int(getattr(node, 'lineno', 1)), MODULE_GETATTR_MESSAGE))
-
-    if PACKAGE_INIT_BOUNDARIES_FORBID_NONEMPTY_ALL:
-        for line_no, value_node in _all_assignments(tree):
-            if _is_nonempty_all(value_node):
-                issues.append((line_no, NONEMPTY_ALL_MESSAGE))
-
-    return sorted(set(issues))
+    return scan_package_init_path(path, package_root_name=package_root_name)
 
 
 def _collect_issues(

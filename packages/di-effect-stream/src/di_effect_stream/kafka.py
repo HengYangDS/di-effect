@@ -43,7 +43,19 @@ def create_kafka_consumer(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a Kafka consumer using kafka-python."""
+    """Create a Kafka consumer using kafka-python.
+
+    Args:
+        topics (Iterable[str]): Topic names to subscribe to.
+        module (Optional[object]): Optional kafka module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `KafkaConsumer`.
+
+    Returns:
+        Any: Kafka consumer instance.
+
+    Raises:
+        ValueError: If no topics are provided.
+    """
     topics_list = [normalize_non_empty_str(topic, field='topic') for topic in topics]
     if not topics_list:
         raise ValueError('topics must be non-empty')
@@ -58,7 +70,15 @@ def create_kafka_producer(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a Kafka producer using kafka-python."""
+    """Create a Kafka producer using kafka-python.
+
+    Args:
+        module (Optional[object]): Optional kafka module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `KafkaProducer`.
+
+    Returns:
+        Any: Kafka producer instance.
+    """
     driver = module or _KAFKA.require('kafka')
     producer_class = getattr(driver, 'KafkaProducer', None)
     producer_class = require_callable(producer_class, message='kafka KafkaProducer not callable')

@@ -1,5 +1,7 @@
 # Design: Enforce OpenSpec Routing Metadata
 
+---
+
 ## Context
 
 The previous pass established a two-level OpenSpec taxonomy in principle: every live

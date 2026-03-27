@@ -1,5 +1,7 @@
 # Delta for agentic
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Tracked Skill Interfaces Stay Backend-Neutral

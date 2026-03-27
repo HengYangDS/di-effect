@@ -17,13 +17,13 @@ from typing import Callable
 from typing import Optional
 from typing import cast
 
-from lazy_object_proxy import Proxy
-from packaging.specifiers import SpecifierSet
-from packaging.version import Version
 from typing_extensions import Final
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
+from di_effect_compat.lazy_object_proxy import Proxy
 from di_effect_compat.metadata import metadata
+from di_effect_compat.packaging import SpecifierSet
+from di_effect_compat.packaging import Version
 from di_effect_core.exceptions.optional import DependencyError
 
 # ============================================================================
@@ -76,11 +76,11 @@ def optional_available(option: Any, override: Optional[bool] = None) -> bool:
     """Return availability for an optional dependency.
 
     Args:
-        option: Optional proxy object.
-        override: Optional explicit availability override.
+        option (Any): Optional proxy object.
+        override (Optional[bool]): Optional explicit availability override.
 
     Returns:
-        True when the dependency is available or overridden.
+        bool: True when the dependency is available or overridden.
     """
     if override is not None:
         return bool(override)
@@ -97,13 +97,13 @@ def require_optional(
     """Resolve an optional dependency with consistent error handling.
 
     Args:
-        option: Optional proxy object.
-        feature: Feature label used for error context.
-        label: Human-readable label for the dependency.
-        module: Optional pre-resolved module to return.
+        option (Any): Optional proxy object.
+        feature (str): Feature label used for error context.
+        label (str): Human-readable label for the dependency.
+        module (Optional[Any]): Optional pre-resolved module to return.
 
     Returns:
-        Imported module when available.
+        Any: Imported module when available.
 
     Raises:
         DependencyError: When the dependency is missing or broken.
@@ -123,6 +123,13 @@ def require_callable(value: Any, *, message: str) -> Callable[..., Any]:
 
     AttributeError is intentional to align with optional interface probing.
 
+    Args:
+        value (Any): Input value.
+        message (str): Input message.
+
+    Returns:
+        Callable[..., Any]: Computed result.
+
     Raises:
         AttributeError: If the value is not callable.
     """
@@ -141,18 +148,24 @@ def optional(  # noqa: C901 - option resolution is intentionally explicit
     """Create a lazy-loading proxy for an optional dependency.
 
     Args:
-        name: Package name to resolve.
-        spec: Optional version specifier string.
-        import_path: Optional import path override.
-        on_resolve: Optional callback invoked on first resolution attempt.
+        name (str): Package name to resolve.
+        spec (Optional[str]): Optional version specifier string.
+        import_path (Optional[str]): Optional import path override.
+        on_resolve (Optional[Callable[['_OptionalResolveEvent'], None]]): Optional callback invoked on first resolution attempt.
 
     Returns:
-        Proxy object that resolves the dependency on first access.
+        Any: Proxy object that resolves the dependency on first access.
     """
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
 
     def _result() -> Any:
-        return state.module if state.available else _Missing(state.error)
+        error = state.error
+        if error is None:
+            error = DependencyError(
+                f"Package '{state.name}' is unavailable",
+                package=state.name,
+            )
+        return state.module if state.available else _Missing(error)
 
     def factory() -> Any:
         resolved = state.resolved
@@ -242,7 +255,14 @@ def optional(  # noqa: C901 - option resolution is intentionally explicit
 
 @functools.lru_cache(maxsize=_CACHE_SIZE)
 def _get_version(name: str) -> Optional[Version]:
-    """Return version."""
+    """Return version.
+
+    Args:
+        name (str): Item name.
+
+    Returns:
+        Optional[Version]: Computed result.
+    """
     try:
         return Version(metadata.version(name))
     except _OPTIONAL_VERSION_EXCEPTIONS:
@@ -250,7 +270,14 @@ def _get_version(name: str) -> Optional[Version]:
 
 
 def _parse_spec(spec: Optional[str]) -> Optional[SpecifierSet]:
-    """Parse spec."""
+    """Parse spec.
+
+    Args:
+        spec (Optional[str]): Input spec.
+
+    Returns:
+        Optional[SpecifierSet]: Computed result.
+    """
     if not spec:
         return None
     try:
@@ -329,18 +356,34 @@ def _optional_repr(state: _State) -> str:
 
 
 def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
-    """Build proxy."""
+    """Build proxy.
+
+    Args:
+        factory (Callable[[], Any]): Input factory.
+        state (_State): Input state.
+
+    Returns:
+        Any: Computed result.
+    """
 
     class _P(Proxy):
         @property
         def available(self) -> bool:
-            """Return True when the optional dependency is available."""
+            """Return True when the optional dependency is available.
+
+            Returns:
+                bool: Computed result.
+            """
             _ = self.__wrapped__
             return state.available
 
         @property
         def version(self) -> Optional[str]:
-            """Return resolved dependency version if available."""
+            """Return resolved dependency version if available.
+
+            Returns:
+                Optional[str]: Computed result.
+            """
             _ = self.__wrapped__
             return state.version
 
@@ -381,7 +424,16 @@ def _make_proxy(factory: Callable[[], Any], state: _State) -> Any:
 
 
 def _err(name: str, msg: str, **ctx: Any) -> DependencyError:
-    """Return err."""
+    """Return err.
+
+    Args:
+        name (str): Item name.
+        msg (str): Input msg.
+        **ctx (Any): Input ctx.
+
+    Returns:
+        DependencyError: Computed result.
+    """
     err = DependencyError(msg).with_context(package=name, **ctx)
     return cast(DependencyError, err)
 
@@ -390,7 +442,12 @@ def _emit_on_resolve(
     callback: Callable[['_OptionalResolveEvent'], None],
     event: _OptionalResolveEvent,
 ) -> None:
-    """Emit on resolve."""
+    """Emit on resolve.
+
+    Args:
+        callback (Callable[['_OptionalResolveEvent'], None]): Input callback.
+        event (_OptionalResolveEvent): Input event.
+    """
     try:
         callback(event)
     except _ON_RESOLVE_EXCEPTIONS:

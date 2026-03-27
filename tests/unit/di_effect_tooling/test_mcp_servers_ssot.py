@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.mcp.servers import ssot as mod
+import di_effect_tooling.mcp.servers.ssot as mod
 
 # ============================================================================
 # _coerce_int

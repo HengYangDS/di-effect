@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo import openspec_capability_profiles as profiles_module
-from di_effect_tooling.repo import openspec_capability_registry as registry_module
+import di_effect_tooling.repo.openspec_capability_profiles as profiles_module
+import di_effect_tooling.repo.openspec_capability_registry as registry_module
 
 # ============================================================================
 # Tests

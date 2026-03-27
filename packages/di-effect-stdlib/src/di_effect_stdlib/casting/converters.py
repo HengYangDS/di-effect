@@ -89,14 +89,28 @@ ISO_PARSE_FORMATS: Final[Tuple[str, ...]] = (
 
 
 def _normalize_iso(value: str) -> str:
-    """Normalize iso."""
+    """Normalize iso.
+
+    Args:
+        value (str): Value value.
+
+    Returns:
+        str: Return value.
+    """
     if value.endswith('Z'):
         return value[:-1] + '+00:00'
     return value
 
 
 def _split_iso_tz(value: str) -> Tuple[str, Optional[str]]:
-    """Split ISO value into base and timezone suffix when present."""
+    """Split ISO value into base and timezone suffix when present.
+
+    Args:
+        value (str): Value value.
+
+    Returns:
+        Tuple[str, Optional[str]]: Return value.
+    """
     if (
         len(value) >= TZ_SUFFIX_LEN
         and value[-TZ_SUFFIX_LEN] in '+-'
@@ -111,14 +125,30 @@ def _split_iso_tz(value: str) -> Tuple[str, Optional[str]]:
 
 
 def _normalize_tz_suffix(value: str) -> str:
-    """Normalize timezone suffix to +HH:MM."""
+    """Normalize timezone suffix to +HH:MM.
+
+    Args:
+        value (str): Value value.
+
+    Returns:
+        str: Return value.
+    """
     if len(value) == TZ_SUFFIX_LEN_COMPACT:
         return value[:3] + ':' + value[3:]
     return value
 
 
 def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]:
-    """Parse ISO value with a single format."""
+    """Parse ISO value with a single format.
+
+    Args:
+        base (str): Base value.
+        tz_suffix (str): Tz suffix value.
+        fmt (str): Fmt value.
+
+    Returns:
+        Optional[Any]: Return value.
+    """
     value = f'{base}{tz_suffix}'
     try:
         parsed = datetime.datetime.strptime(value, f'{fmt}%z')
@@ -130,7 +160,17 @@ def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]
 
 
 def _parse_iso_manual(value: str) -> Any:
-    """Parse ISO strings without fromisoformat support."""
+    """Parse ISO strings without fromisoformat support.
+
+    Args:
+        value (str): Value value.
+
+    Returns:
+        Any: Return value.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     base, tz_suffix = _split_iso_tz(value)
     has_tz = tz_suffix is not None
     tz_suffix = _normalize_tz_suffix(tz_suffix) if tz_suffix else TZ_DEFAULT_SUFFIX
@@ -148,7 +188,17 @@ def _parse_iso_manual(value: str) -> Any:
 
 
 def _stdlib_isoparse(value: str) -> Any:
-    """Return stdlib isoparse."""
+    """Return stdlib isoparse.
+
+    Args:
+        value (str): Value value.
+
+    Returns:
+        Any: Return value.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     raw = value.strip()
     if not raw:
         raise ValueError('Invalid isoformat: empty')
@@ -160,7 +210,11 @@ def _stdlib_isoparse(value: str) -> Any:
 
 @lru_cache(maxsize=1)
 def _get_isoparse() -> IsoParser:
-    """Return isoparse."""
+    """Return isoparse.
+
+    Returns:
+        IsoParser: Return value.
+    """
     if optional_available(_DATEUTIL):
         dateutil = _DATEUTIL.require('cast._get_isoparse')
         return cast(IsoParser, dateutil.isoparse)
@@ -169,7 +223,17 @@ def _get_isoparse() -> IsoParser:
 
 @lru_cache(maxsize=DEFAULT_LRU_CACHE_SIZE)
 def _parse_bool(s: str) -> bool:
-    """Parse bool."""
+    """Parse bool.
+
+    Args:
+        s (str): S value.
+
+    Returns:
+        bool: Return value.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     try:
         normalized = normalize_choice(
             s,
@@ -183,7 +247,18 @@ def _parse_bool(s: str) -> bool:
 
 
 def _to_bool(value: Any) -> bool:
-    """Convert to bool."""
+    """Convert to bool.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        bool: Return value.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        make_cast_type_error: Raised when the operation fails.
+    """
     if isinstance(value, bool):
         return value
     if is_true_int(value):
@@ -200,7 +275,19 @@ def _to_bool(value: Any) -> bool:
 
 
 def _to_int(value: Any) -> int:
-    """Convert to int."""
+    """Convert to int.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        int: Return value.
+
+    Raises:
+        make_cast_type_error: Raised when the operation fails.
+        make_cast_value_error: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if isinstance(value, bool):
         raise make_cast_type_error(value, 'int')
     if is_true_int(value):
@@ -224,7 +311,17 @@ def _to_int(value: Any) -> int:
 
 
 def _to_float(value: Any) -> float:
-    """Convert to float."""
+    """Convert to float.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        float: Return value.
+
+    Raises:
+        make_cast_type_error: Raised when the operation fails.
+    """
     if isinstance(value, bool):
         raise make_cast_type_error(value, 'float')
     if is_true_float(value):
@@ -235,7 +332,17 @@ def _to_float(value: Any) -> float:
 
 
 def _to_decimal(value: Any) -> Decimal:
-    """Convert to decimal."""
+    """Convert to decimal.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        Decimal: Return value.
+
+    Raises:
+        make_cast_type_error: Raised when the operation fails.
+    """
     if isinstance(value, bool):
         raise make_cast_type_error(value, 'Decimal')
     if isinstance(value, Decimal):
@@ -248,7 +355,19 @@ def _to_decimal(value: Any) -> Decimal:
 
 
 def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
-    """Convert to datetime."""
+    """Convert to datetime.
+
+    Args:
+        value (Any): Value value.
+        opts (Dict[str, Any]): Opts value.
+
+    Returns:
+        datetime.datetime: Return value.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        make_cast_type_error: Raised when the operation fails.
+    """
     if isinstance(value, datetime.datetime):
         return value
     if is_numeric(value):
@@ -264,6 +383,9 @@ def _to_datetime(value: Any, opts: Dict[str, Any]) -> datetime.datetime:
 
 def _to_date(value: Any) -> datetime.date:
     """Convert to date.
+
+    Args:
+        value (Any): Value value.
 
     Returns:
         datetime.date: Parsed date value.
@@ -287,7 +409,18 @@ def _to_date(value: Any) -> datetime.date:
 
 
 def _to_time(value: Any) -> datetime.time:
-    """Convert to time."""
+    """Convert to time.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        datetime.time: Return value.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        make_cast_type_error: Raised when the operation fails.
+    """
     if isinstance(value, datetime.datetime):
         return value.time()
     if isinstance(value, datetime.time):
@@ -306,7 +439,17 @@ def _to_time(value: Any) -> datetime.time:
 
 
 def _to_dict(value: Any) -> Dict[str, Any]:
-    """Convert to dict."""
+    """Convert to dict.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        Dict[str, Any]: Return value.
+
+    Raises:
+        make_cast_type_error: Raised when the operation fails.
+    """
     if is_none_value(value):
         return {}
     if is_mapping(value):
@@ -326,7 +469,15 @@ def _to_dict(value: Any) -> Dict[str, Any]:
 
 
 def _to_list(value: Any, delim: str) -> List[Any]:
-    """Convert to list."""
+    """Convert to list.
+
+    Args:
+        value (Any): Value value.
+        delim (str): Delim value.
+
+    Returns:
+        List[Any]: Return value.
+    """
     if isinstance(value, str):
         return parse_list_from_str(value, delim, JSON_MAX_SIZE)
     if is_iterable_not_string(value):
@@ -335,29 +486,71 @@ def _to_list(value: Any, delim: str) -> List[Any]:
 
 
 def _build_collection(factory: Callable[[Iterable[Any]], Any], items: List[Any]) -> Any:
-    """Build collection."""
+    """Build collection.
+
+    Args:
+        factory (Callable[[Iterable[Any]], Any]): Factory value.
+        items (List[Any]): Items value.
+
+    Returns:
+        Any: Return value.
+    """
     if factory is list:
         return items
     return factory(items)
 
 
 def _to_tuple(value: Any, delim: str) -> Tuple[Any, ...]:
-    """Convert to tuple."""
+    """Convert to tuple.
+
+    Args:
+        value (Any): Value value.
+        delim (str): Delim value.
+
+    Returns:
+        Tuple[Any, ...]: Return value.
+    """
     return cast(Tuple[Any, ...], _build_collection(tuple, _to_list(value, delim)))
 
 
 def _to_set(value: Any, delim: str) -> Set[Any]:
-    """Convert to set."""
+    """Convert to set.
+
+    Args:
+        value (Any): Value value.
+        delim (str): Delim value.
+
+    Returns:
+        Set[Any]: Return value.
+    """
     return cast(Set[Any], _build_collection(set, _to_list(value, delim)))
 
 
 def _to_frozenset(value: Any, delim: str) -> FrozenSet[Any]:
-    """Convert to frozenset."""
+    """Convert to frozenset.
+
+    Args:
+        value (Any): Value value.
+        delim (str): Delim value.
+
+    Returns:
+        FrozenSet[Any]: Return value.
+    """
     return cast(FrozenSet[Any], _build_collection(frozenset, _to_list(value, delim)))
 
 
 def _to_bytes(value: Any) -> bytes:
-    """Convert to bytes."""
+    """Convert to bytes.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        bytes: Return value.
+
+    Raises:
+        make_ambiguous_int_error: Raised when the operation fails.
+    """
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -372,24 +565,52 @@ def _to_bytes(value: Any) -> bytes:
 
 
 def _to_bytearray(value: Any) -> bytearray:
-    """Convert to bytearray."""
+    """Convert to bytearray.
+
+    Args:
+        value (Any): Value value.
+
+    Returns:
+        bytearray: Return value.
+    """
     if isinstance(value, bytearray):
         return value
     return bytearray(_to_bytes(value))
 
 
 def _make_no_opts_converter(fn: Callable[[Any], Any]) -> Converter:
-    """Build no opts converter."""
+    """Build no opts converter.
+
+    Args:
+        fn (Callable[[Any], Any]): Fn value.
+
+    Returns:
+        Converter: Return value.
+    """
     return lambda v, **_: fn(v)
 
 
 def _make_delim_converter(fn: Callable[[Any, str], Any]) -> Converter:
-    """Build delim converter."""
+    """Build delim converter.
+
+    Args:
+        fn (Callable[[Any, str], Any]): Fn value.
+
+    Returns:
+        Converter: Return value.
+    """
     return lambda v, delim=DEFAULT_DELIMITER, **_: fn(v, delim)
 
 
 def _make_opts_converter(fn: Callable[[Any, Dict[str, Any]], Any]) -> Converter:
-    """Build opts converter."""
+    """Build opts converter.
+
+    Args:
+        fn (Callable[[Any, Dict[str, Any]], Any]): Fn value.
+
+    Returns:
+        Converter: Return value.
+    """
     return lambda v, opts=None, **_: fn(v, opts or {})
 
 

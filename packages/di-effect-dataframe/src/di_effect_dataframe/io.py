@@ -51,7 +51,19 @@ def create_pandas_frame(
     pandas_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a pandas DataFrame from data."""
+    """Create a pandas DataFrame from data.
+
+    Args:
+        data (Any): Source data used to construct the DataFrame.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to `pandas.DataFrame`.
+
+    Returns:
+        Any: DataFrame object returned by pandas.
+
+    Raises:
+        DependencyError: If pandas is unavailable.
+    """
     module = _resolve_pandas(pandas_module)
     if module is None:
         raise DependencyError('pandas is required to build a DataFrame')
@@ -67,7 +79,20 @@ def read_csv(
     polars_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Read a CSV dataset using pandas or polars."""
+    """Read a CSV dataset using pandas or polars.
+
+    Args:
+        path (str): CSV path to read.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active reader.
+
+    Returns:
+        Any: DataFrame-like object returned by the active reader.
+
+    Raises:
+        DependencyError: If neither pandas nor polars is available.
+    """
     path = normalize_non_empty_str(path, field='path')
     if pandas_module is not None:
         reader = getattr(pandas_module, 'read_csv', None)
@@ -101,7 +126,21 @@ def write_csv(
     polars_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Write CSV using pandas or polars."""
+    """Write CSV using pandas or polars.
+
+    Args:
+        data (Any): Data payload or DataFrame-like object to write.
+        path (str): CSV path to write.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active writer.
+
+    Returns:
+        Any: Writer result returned by the active backend.
+
+    Raises:
+        DependencyError: If neither pandas nor polars is available.
+    """
     path = normalize_non_empty_str(path, field='path')
     writer = getattr(data, 'to_csv', None)
     if callable(writer):
@@ -155,7 +194,21 @@ def read_parquet(  # noqa: C901
     arrow_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Read a parquet dataset using pandas, polars, or pyarrow."""
+    """Read a parquet dataset using pandas, polars, or pyarrow.
+
+    Args:
+        path (str): Parquet path to read.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        arrow_module (Optional[object]): Optional pyarrow module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active reader.
+
+    Returns:
+        Any: DataFrame-like object or table returned by the active reader.
+
+    Raises:
+        DependencyError: If pandas, polars, and pyarrow are all unavailable.
+    """
     path = normalize_non_empty_str(path, field='path')
     if pandas_module is not None:
         reader = getattr(pandas_module, 'read_parquet', None)
@@ -200,7 +253,22 @@ def write_parquet(
     arrow_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Write parquet using pandas, polars, or pyarrow."""
+    """Write parquet using pandas, polars, or pyarrow.
+
+    Args:
+        data (Any): Data payload or DataFrame-like object to write.
+        path (str): Parquet path to write.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        arrow_module (Optional[object]): Optional pyarrow module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active writer.
+
+    Returns:
+        Any: Writer result returned by the active backend.
+
+    Raises:
+        DependencyError: If pyarrow is unavailable and the payload exposes no native writer.
+    """
     path = normalize_non_empty_str(path, field='path')
     writer = getattr(data, 'to_parquet', None)
     if callable(writer):
@@ -228,7 +296,21 @@ def read_feather(  # noqa: C901
     arrow_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Read a feather dataset using pandas, polars, or pyarrow."""
+    """Read a feather dataset using pandas, polars, or pyarrow.
+
+    Args:
+        path (str): Feather path to read.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        arrow_module (Optional[object]): Optional pyarrow module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active reader.
+
+    Returns:
+        Any: DataFrame-like object or table returned by the active reader.
+
+    Raises:
+        DependencyError: If pandas, polars, and pyarrow are all unavailable.
+    """
     path = normalize_non_empty_str(path, field='path')
     if pandas_module is not None:
         reader = getattr(pandas_module, 'read_feather', None)
@@ -273,7 +355,22 @@ def write_feather(
     arrow_module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Write feather using pandas, polars, or pyarrow."""
+    """Write feather using pandas, polars, or pyarrow.
+
+    Args:
+        data (Any): Data payload or DataFrame-like object to write.
+        path (str): Feather path to write.
+        pandas_module (Optional[object]): Optional pandas module override for testing.
+        polars_module (Optional[object]): Optional polars module override for testing.
+        arrow_module (Optional[object]): Optional pyarrow module override for testing.
+        **kwargs (Any): Extra keyword arguments forwarded to the active writer.
+
+    Returns:
+        Any: Writer result returned by the active backend.
+
+    Raises:
+        DependencyError: If pyarrow is unavailable and the payload exposes no native writer.
+    """
     path = normalize_non_empty_str(path, field='path')
     writer = getattr(data, 'to_feather', None)
     if callable(writer):
@@ -299,7 +396,14 @@ def write_feather(
 
 
 def _resolve_pandas(module: Optional[object]) -> Optional[object]:
-    """Resolve pandas."""
+    """Resolve pandas.
+
+    Args:
+        module (Optional[object]): Optional pandas module override.
+
+    Returns:
+        Optional[object]: Active pandas module when available.
+    """
     if module is not None:
         return module
     try:
@@ -309,7 +413,14 @@ def _resolve_pandas(module: Optional[object]) -> Optional[object]:
 
 
 def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
-    """Resolve pyarrow."""
+    """Resolve pyarrow.
+
+    Args:
+        module (Optional[object]): Optional pyarrow module override.
+
+    Returns:
+        Optional[object]: Active pyarrow module when available.
+    """
     if module is not None:
         return module
     try:
@@ -319,7 +430,14 @@ def _resolve_pyarrow(module: Optional[object]) -> Optional[object]:
 
 
 def _resolve_polars(module: Optional[object]) -> Optional[object]:
-    """Resolve polars."""
+    """Resolve polars.
+
+    Args:
+        module (Optional[object]): Optional polars module override.
+
+    Returns:
+        Optional[object]: Active polars module when available.
+    """
     if module is not None:
         return module
     try:

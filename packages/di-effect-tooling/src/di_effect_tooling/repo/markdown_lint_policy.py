@@ -54,7 +54,20 @@ MARKDOWN_LINT_SCOPED_OUTPUT_PATH: object
 
 
 def _as_required_string(raw: object, *, label: str, normalize_path: bool = False) -> str:
-    """Return normalized required string from policy payload."""
+    """Return normalized required string from policy payload.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+        normalize_path (bool): Input normalize path.
+
+    Returns:
+        str: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if not isinstance(raw, str):
         raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
     token = normalize_rel_path(raw) if normalize_path else raw.strip()
@@ -64,7 +77,19 @@ def _as_required_string(raw: object, *, label: str, normalize_path: bool = False
 
 
 def _as_string_tuple(raw: object, *, label: str, normalize_paths: bool = False) -> Tuple[str, ...]:
-    """Return normalized tuple of strings from a TOML list."""
+    """Return normalized tuple of strings from a TOML list.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+        normalize_paths (bool): Input normalize paths.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     values = []
@@ -78,7 +103,19 @@ def _as_string_tuple(raw: object, *, label: str, normalize_paths: bool = False) 
 
 
 def _as_required_int(raw: object, *, label: str) -> int:
-    """Return required non-negative integer from policy payload."""
+    """Return required non-negative integer from policy payload.
+
+    Args:
+        raw (object): Input raw.
+        label (str): Input label.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+        ValueError: Raised when the operation fails.
+    """
     if isinstance(raw, bool) or not isinstance(raw, int):
         raise TypeError(f'Expected {label} int, got {type(raw).__name__}')
     if raw < 0:
@@ -87,7 +124,11 @@ def _as_required_int(raw: object, *, label: str) -> int:
 
 
 def _apply_payload(payload: dict) -> None:
-    """Apply policy payload values into module constants."""
+    """Apply policy payload values into module constants.
+
+    Args:
+        payload (dict): Input payload.
+    """
     global MARKDOWN_LINT_NPX_PACKAGE  # noqa: PLW0603
     global MARKDOWN_LINT_CACHE_ENABLE_ENV  # noqa: PLW0603
     global MARKDOWN_LINT_CACHE_PATH_ENV  # noqa: PLW0603

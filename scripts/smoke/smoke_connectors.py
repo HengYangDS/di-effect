@@ -33,7 +33,7 @@ def _is_enabled() -> bool:
 
 def _optional_required(option, label: str) -> None:
     """Return optional required."""
-    from di_effect_core.optional import optional_available
+    from di_effect_core.optional.core import optional_available
 
     if not optional_available(option):
         raise RuntimeError(f'missing optional dependency: {label}')
@@ -195,7 +195,7 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
 def main() -> int:
     """CLI entrypoint."""
     apply_sys_path(SCRIPT_ROOT)
-    from di_effect_core.optional import optional
+    from di_effect_core.optional.core import optional
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
     if not _is_enabled():

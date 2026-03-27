@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.lint import gate_policy
+import di_effect_tooling.lint.gate_policy as gate_policy
 
 # ============================================================================
 # Tests
@@ -17,7 +17,10 @@ def test_defaults_are_loaded():
     assert 'docs' in gate_policy.DOC_CHECKS_CODESPELL_SCOPE
     assert gate_policy.DOC_CHECKS_LOCAL_ANCHORS_ENABLED is True
     assert gate_policy.VALE_BATCH_SIZE >= 1
-    assert gate_policy.QUALITY_INVENTORY_OUTPUT_JSON == 'var/reports/quality/quality_tooling_inventory.json'
+    assert (
+        gate_policy.QUALITY_INVENTORY_OUTPUT_JSON
+        == 'var/reports/quality/quality_tooling_inventory.json'
+    )
     assert gate_policy.QUALITY_INVENTORY_OUTPUT_MD == 'docs/_generated/quality_tooling_inventory.md'
     assert gate_policy.QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS >= 0
     assert gate_policy.QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS >= 0
@@ -113,9 +116,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS == (
             'scripts/checks/check_one.py',
         )
-        assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS == (
-            'checks.docs',
-        )
+        assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS == ('checks.docs',)
         assert module.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS == (
             'scripts/run/run_one.py',
         )

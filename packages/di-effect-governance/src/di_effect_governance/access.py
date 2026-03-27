@@ -37,7 +37,17 @@ __all__ = [
 
 @frozen
 class AccessRule:
-    """Single access control rule."""
+    """Single access control rule.
+
+    Attributes:
+        allow (bool): Stored allow.
+        roles (Tuple[str, ...]): Stored roles.
+        tiers (Tuple[str, ...]): Stored tiers.
+        classifications (Tuple[str, ...]): Stored classifications.
+        regions (Tuple[str, ...]): Stored regions.
+        envs (Tuple[str, ...]): Stored envs.
+        reason (Optional[str]): Stored reason.
+    """
 
     allow: bool
     roles: Tuple[str, ...] = field(factory=tuple)
@@ -73,14 +83,14 @@ class AccessRule:
         """Check whether the rule matches the provided context.
 
         Args:
-            role: Role identifier.
-            tier: Tier identifier.
-            classification: Classification label.
-            region: Region label.
-            env: Environment identifier.
+            role (Optional[str]): Role identifier.
+            tier (Optional[str]): Tier identifier.
+            classification (Optional[str]): Classification label.
+            region (Optional[str]): Region label.
+            env (Optional[str]): Environment identifier.
 
         Returns:
-            True if the rule matches, otherwise False.
+            bool: True if the rule matches, otherwise False.
         """
         if self.roles and (role is None or role not in self.roles):
             return False
@@ -97,7 +107,13 @@ class AccessRule:
 
 @frozen
 class AccessDecision:
-    """Result of an access policy evaluation."""
+    """Result of an access policy evaluation.
+
+    Attributes:
+        allowed (bool): Stored allowed.
+        rule (Optional[AccessRule]): Stored rule.
+        reason (Optional[str]): Stored reason.
+    """
 
     allowed: bool
     rule: Optional[AccessRule] = None
@@ -117,9 +133,9 @@ class AccessPolicy:
         """Initialize an access policy.
 
         Args:
-            allow: Ordered allow rules.
-            deny: Ordered deny rules.
-            default_allow: Default decision when no rule matches.
+            allow (Sequence[AccessRule]): Ordered allow rules.
+            deny (Sequence[AccessRule]): Ordered deny rules.
+            default_allow (bool): Default decision when no rule matches.
         """
         self._allow = tuple(allow)
         self._deny = tuple(deny)
@@ -137,14 +153,14 @@ class AccessPolicy:
         """Evaluate access against policy rules.
 
         Args:
-            role: Role identifier.
-            tier: Tier identifier.
-            classification: Classification label.
-            region: Region label.
-            env: Environment identifier.
+            role (Optional[str]): Role identifier.
+            tier (Optional[str]): Tier identifier.
+            classification (Optional[str]): Classification label.
+            region (Optional[str]): Region label.
+            env (Optional[str]): Environment identifier.
 
         Returns:
-            Access decision.
+            AccessDecision: Access decision.
         """
         for rule in self._deny:
             if rule.matches(
@@ -162,7 +178,17 @@ class AccessPolicy:
 
 
 def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, Optional[str]]:
-    """Resolve tier/classification/region fields from metadata."""
+    """Resolve tier/classification/region fields from metadata.
+
+    Args:
+        metadata (Mapping[str, object]): Metadata mapping.
+
+    Returns:
+        Mapping[str, Optional[str]]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
     tier = metadata.get('catalog.tier')
@@ -182,7 +208,17 @@ def evaluate_access(
     role: Optional[str] = None,
     env: Optional[str] = None,
 ) -> AccessDecision:
-    """Evaluate access for a role/env against pipeline metadata."""
+    """Evaluate access for a role/env against pipeline metadata.
+
+    Args:
+        policy (AccessPolicy): Input policy.
+        metadata (Mapping[str, object]): Metadata mapping.
+        role (Optional[str]): Input role.
+        env (Optional[str]): Input env.
+
+    Returns:
+        AccessDecision: Computed result.
+    """
     context = resolve_access_context(metadata)
     return policy.evaluate(
         role=role,
@@ -199,5 +235,13 @@ def evaluate_access(
 
 
 def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
-    """Normalize seq."""
+    """Normalize seq.
+
+    Args:
+        values (Sequence[str]): Input values.
+        field_name (str): Input field name.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     return tuple(normalize_non_empty_str(value, field=field_name) for value in values)

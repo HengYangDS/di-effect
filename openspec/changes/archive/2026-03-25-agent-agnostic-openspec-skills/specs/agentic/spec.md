@@ -1,3 +1,7 @@
+# Delta for agentic
+
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: OpenSpec Workflow Skills Stay Agent-Agnostic

@@ -1,5 +1,7 @@
 # Proposal: Normalize OpenSpec Routing History
 
+---
+
 ## Why
 
 The repository now derives OpenSpec routing signals from live boundary docs plus tracked

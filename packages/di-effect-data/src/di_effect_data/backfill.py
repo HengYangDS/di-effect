@@ -44,10 +44,10 @@ def parse_backfill_window(window: str) -> Tuple[datetime, datetime]:
     """Parse a backfill window string into start/end datetimes.
 
     Args:
-        window: Backfill window in `start/end` form.
+        window (str): Backfill window in `start/end` form.
 
     Returns:
-        Tuple of (start, end) datetimes in UTC.
+        Tuple[datetime, datetime]: Tuple of (start, end) datetimes in UTC.
 
     Raises:
         ValueError: If the window is invalid or end is before start.
@@ -66,10 +66,10 @@ def parse_event_window(duration: str) -> timedelta:
     """Parse an ISO-8601 duration string into a timedelta.
 
     Args:
-        duration: Duration string (e.g., PT6H).
+        duration (str): Duration string (e.g., PT6H).
 
     Returns:
-        Parsed timedelta.
+        timedelta: Parsed timedelta.
 
     Raises:
         ValueError: If the duration is missing or invalid.
@@ -97,12 +97,12 @@ def split_backfill_window(
     """Split a backfill window into smaller ranges.
 
     Args:
-        window: Backfill window in `start/end` form.
-        granularity: Split granularity (hour/day/week/month).
-        max_runs: Optional maximum number of ranges to return.
+        window (str): Backfill window in `start/end` form.
+        granularity (str): Split granularity (hour/day/week/month).
+        max_runs (Optional[int]): Optional maximum number of ranges to return.
 
     Returns:
-        Tuple of (start, end) ISO timestamps for each range.
+        Tuple[Tuple[str, str], ...]: Tuple of (start, end) ISO timestamps for each range.
 
     Raises:
         ValueError: If granularity is unsupported or window is invalid.
@@ -138,7 +138,14 @@ def split_backfill_window(
 
 
 def _parse_datetime(value: str) -> datetime:
-    """Parse datetime."""
+    """Parse datetime.
+
+    Args:
+        value (str): Input value.
+
+    Returns:
+        datetime: Computed result.
+    """
     value = value.strip()
     if 'T' in value:
         return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S').replace(tzinfo=timezone.utc)
@@ -146,7 +153,15 @@ def _parse_datetime(value: str) -> datetime:
 
 
 def _add_months(value: datetime, months: int) -> datetime:
-    """Return add months."""
+    """Return add months.
+
+    Args:
+        value (datetime): Input value.
+        months (int): Input months.
+
+    Returns:
+        datetime: Computed result.
+    """
     month_index = value.month - 1 + months
     year = value.year + month_index // 12
     month = month_index % 12 + 1

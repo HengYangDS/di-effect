@@ -1,5 +1,7 @@
 # Delta for Quality
 
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Repo OpenSpec Validation Tracks Official Capability Semantics

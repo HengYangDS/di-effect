@@ -33,7 +33,11 @@ __all__ = [
 
 @frozen
 class EnvironmentSource:
-    """Resolve from environment variables."""
+    """Resolve from environment variables.
+
+    Attributes:
+        case_insensitive (bool): Whether environment key lookup ignores case.
+    """
 
     case_insensitive: bool = True
 
@@ -46,12 +50,12 @@ class EnvironmentSource:
         """Resolve a config candidate from environment variables.
 
         Args:
-            name: Field name to resolve.
-            _owner: Config class (unused).
-            _overrides: Override mapping (unused).
+            name (str): Field name to resolve.
+            _owner (Type[Any]): Config class (unused).
+            _overrides (Dict[str, Any]): Override mapping (unused).
 
         Returns:
-            ConfigCandidate when present in the environment, otherwise None.
+            Optional[ConfigCandidate]: ConfigCandidate when present in the environment, otherwise None.
         """
         raw_env = env_module.get_env_raw(name, case_insensitive=self.case_insensitive)
         if raw_env is None:

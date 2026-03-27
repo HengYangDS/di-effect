@@ -6,10 +6,15 @@ schema: di-effect-spec-driven
 context: |
   Project: di-effect — a local-first, docs-as-code Python monorepo.
   Tech stack: Python 3.12+, Hatch, Sphinx/MyST, Docker, GitLab CI.
-  Architecture: Five-layer DSL (core/data/tooling/stdlib/cli), 31 packages.
+  Architecture: repo-wide Truth/Rule/Realization/Proof/State ontology with
+    ADR-002 core semantic layers preserved inside di-effect-core; packages,
+    tests, examples, scripts, and tools are typed surfaces rather than one
+    global layer ladder.
   Agent model: 1 human + 1 coordinator + 6 core seats + 2 expansion seats.
-  Control planes: OpenSpec (spec truth), YouTrack (execution truth),
-    GitLab (delivery truth), DocOS (knowledge truth), Docker (runtime truth).
+  Control planes: OpenSpec (spec truth), RepoOS (.config/tooling/repo/meta
+    rule truth), DocOS (docs-domain knowledge truth),
+    YouTrack (execution truth), GitLab (delivery truth),
+    Docker (runtime truth).
   Testing: pytest, 86%+ coverage target, property-based where applicable.
   Style: Ruff-enforced, strict type hints, SSOT/MECE/DRY/SOLID principles.
   OpenSpec policy: live behavioral truth sits at openspec/specs/<capability>/spec.md;

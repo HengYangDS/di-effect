@@ -28,6 +28,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
 _DEFAULTS = SimpleNamespace(
+    check=False,
     ide_dir='.idea',
     ruff_mode=None,
     ruff_path=None,
@@ -46,6 +47,11 @@ app = typer.Typer(help='Apply the PyCharm IDE template to .idea.', add_completio
 @app.command()
 def run(
     ctx: typer.Context,
+    check: bool = typer.Option(
+        _DEFAULTS.check,
+        '--check',
+        help='Check IDE settings alignment without writing changes.',
+    ),
     ide_dir: str = typer.Option(
         _DEFAULTS.ide_dir,
         '--ide-dir',
@@ -82,6 +88,7 @@ def run(
 ) -> int:
     """Run the command."""
     args = SimpleNamespace(
+        check=check,
         ide_dir=ide_dir,
         ruff_mode=ruff_mode,
         ruff_path=ruff_path,
@@ -117,6 +124,8 @@ def _run(args: SimpleNamespace) -> int:
         '--ide-dir',
         args.ide_dir,
     ]
+    if args.check:
+        command.append('--check')
     if args.ruff_mode:
         command.extend(['--ruff-mode', args.ruff_mode])
     if args.ruff_path:

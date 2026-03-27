@@ -32,7 +32,16 @@ def _build_scope_stats(
     start_time: float,
     bindings: Mapping[str, Any],
 ) -> dict:
-    """Build scope stats."""
+    """Build scope statistics for a completed scope operation.
+
+    Args:
+        scope_context (ScopeContext): Scope context that owns the active instances.
+        start_time (float): Perf-counter timestamp captured before the operation.
+        bindings (Mapping[str, Any]): Bound values visible within the scope.
+
+    Returns:
+        dict: Scope statistics payload with duration and instance counts.
+    """
     return {
         'duration_ms': (time.perf_counter() - start_time) * 1000,
         'bindings_count': len(bindings),

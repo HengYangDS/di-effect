@@ -7,11 +7,13 @@
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Dict
 
 import pytest
 
+from di_effect_tooling.process.commands import resolve_local_openspec_command
 from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 
 # ============================================================================
@@ -19,7 +21,11 @@ from di_effect_tooling.repo.openspec_archive_layout import apply_archive_cleanup
 # ============================================================================
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-OPENSPEC_BIN = shutil.which('openspec') or shutil.which('openspec.cmd')
+
+
+def _resolve_openspec_command():
+    return resolve_local_openspec_command()
+
 
 LIVE_SPEC_TEXT = """# Change Lifecycle
 
@@ -165,9 +171,10 @@ def _init_workspace(tmp_path: Path) -> Path:
 
 
 def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess:
-    assert OPENSPEC_BIN is not None
+    command = _resolve_openspec_command()
+    assert command is not None
     result = subprocess.run(
-        [OPENSPEC_BIN, *args],
+        [*command, *args],
         cwd=workspace,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -204,7 +211,49 @@ def _scaffold_completed_change(workspace: Path, change: str) -> Path:
 # ============================================================================
 
 
-@pytest.mark.skipif(OPENSPEC_BIN is None, reason='openspec CLI is required for smoke tests')
+def test_resolve_openspec_command_uses_shared_local_resolution(monkeypatch):
+    current_module = sys.modules[__name__]
+    monkeypatch.setattr(
+        current_module,
+        'resolve_local_openspec_command',
+        lambda: ['C:/tools/openspec.cmd'],
+    )
+
+    assert _resolve_openspec_command() == ['C:/tools/openspec.cmd']
+
+
+def test_run_openspec_supports_composite_local_command(monkeypatch, tmp_path: Path) -> None:
+    captured = {}
+    current_module = sys.modules[__name__]
+    monkeypatch.setattr(
+        current_module,
+        '_resolve_openspec_command',
+        lambda: ['/usr/bin/pwsh', '-NoProfile', '-File', '/tmp/openspec.ps1'],
+    )
+
+    def _fake_run(command, **kwargs):  # noqa: ANN001
+        captured['command'] = list(command)
+        _ = kwargs
+        return subprocess.CompletedProcess(command, 0, stdout='ok', stderr='')
+
+    monkeypatch.setattr(subprocess, 'run', _fake_run)
+
+    result = _run_openspec(tmp_path, 'list', '--json')
+
+    assert captured['command'] == [
+        '/usr/bin/pwsh',
+        '-NoProfile',
+        '-File',
+        '/tmp/openspec.ps1',
+        'list',
+        '--json',
+    ]
+    assert result.returncode == 0
+
+
+@pytest.mark.skipif(
+    _resolve_openspec_command() is None, reason='openspec CLI is required for smoke tests'
+)
 def test_project_local_schema_instructions_include_repo_rules(tmp_path: Path) -> None:
     workspace = _init_workspace(tmp_path)
     change_root = _scaffold_completed_change(workspace, 'smoke-probe')
@@ -219,7 +268,8 @@ def test_project_local_schema_instructions_include_repo_rules(tmp_path: Path) ->
     assert proposal['schemaName'] == 'di-effect-spec-driven'
     assert 'openspec/specs/<capability>/spec.md' in str(proposal['context'])
     assert 'openspec/changes/<slug>/' in str(proposal['context'])
-    assert 'change=<what live behavior changes>' in str(proposal['template'])
+    assert '## What Changes' in str(proposal['template'])
+    assert 'change=LIVE_BEHAVIOR_CHANGE' in str(proposal['template'])
     assert 'Out of scope:' in str(proposal['template'])
 
     assert design['schemaName'] == 'di-effect-spec-driven'
@@ -233,7 +283,9 @@ def test_project_local_schema_instructions_include_repo_rules(tmp_path: Path) ->
     assert 'Progress' in str(tasks['instruction'])
 
 
-@pytest.mark.skipif(OPENSPEC_BIN is None, reason='openspec CLI is required for smoke tests')
+@pytest.mark.skipif(
+    _resolve_openspec_command() is None, reason='openspec CLI is required for smoke tests'
+)
 def test_official_archive_plus_cleanup_normalizes_archive_tasks(tmp_path: Path) -> None:
     workspace = _init_workspace(tmp_path)
     _scaffold_completed_change(workspace, 'smoke-archive')

@@ -12,6 +12,8 @@ Boundary: No injector resolution or registry mutation.
 import asyncio
 import contextvars
 from typing import Any
+from typing import Awaitable
+from typing import Callable
 from typing import Optional
 
 from di_effect_core.exceptions.contract import ContractError
@@ -44,14 +46,26 @@ def _check_singleton_limit(singletons: Any, max_singletons: Optional[int]) -> No
 async def _get_or_create_singleton_async(  # noqa: C901, PLR0912 - explicit lifecycle handling
     *,
     key: DepKey,
-    create_instance,
-    get_singletons,
-    set_singletons,
+    create_instance: Callable[[], Awaitable[Any]],
+    get_singletons: Callable[[], Any],
+    set_singletons: Callable[[Any], Any],
     max_singletons: Optional[int],
     lock: Optional[Any],
     waiters: dict,
 ) -> Any:
     """Return or create singleton async (None is a valid cached value).
+
+    Args:
+        key (DepKey): Dependency key to resolve.
+        create_instance (Callable[[], Awaitable[Any]]): Async factory creating the instance.
+        get_singletons (Callable[[], Any]): Getter for the singleton cache snapshot.
+        set_singletons (Callable[[Any], Any]): Setter for the singleton cache snapshot.
+        max_singletons (Optional[int]): Optional singleton cache size limit.
+        lock (Optional[Any]): Optional async lock guarding singleton creation.
+        waiters (dict): Shared waiter registry for concurrent creators.
+
+    Returns:
+        Any: Resolved singleton instance.
 
     Raises:
         ContractError: If the waiter lifecycle is inconsistent.
@@ -122,16 +136,30 @@ async def _get_or_create_singleton_async(  # noqa: C901, PLR0912 - explicit life
 async def _get_or_create_scoped_async(  # noqa: C901, PLR0912 - explicit lifecycle handling
     *,
     key: DepKey,
-    create_instance,
-    getter,
-    setter,
+    create_instance: Callable[[], Awaitable[Any]],
+    getter: Callable[[DepKey], Any],
+    setter: Callable[[DepKey, Any], Any],
     current_var: contextvars.ContextVar,
     error_message: str,
     waiters: dict,
-    scope_id_getter,
+    scope_id_getter: Callable[[], Any],
     lock: Optional[Any],
 ) -> Any:
     """Return or create scoped async (None is a valid cached value).
+
+    Args:
+        key (DepKey): Dependency key to resolve.
+        create_instance (Callable[[], Awaitable[Any]]): Async factory creating the instance.
+        getter (Callable[[DepKey], Any]): Getter for scoped cache values.
+        setter (Callable[[DepKey, Any], Any]): Setter for scoped cache values.
+        current_var (contextvars.ContextVar): Active scope context variable.
+        error_message (str): Error message used when no scope is active.
+        waiters (dict): Shared waiter registry for concurrent scoped creators.
+        scope_id_getter (Callable[[], Any]): Getter returning the active scope token.
+        lock (Optional[Any]): Optional async lock guarding scoped creation.
+
+    Returns:
+        Any: Resolved scoped instance.
 
     Raises:
         ContractError: If the waiter lifecycle or scope token is inconsistent.

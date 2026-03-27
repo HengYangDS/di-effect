@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import cli_framework_policy
+import di_effect_tooling.repo.cli_framework_policy as cli_framework_policy
 
 # ============================================================================
 # Tests

@@ -8,7 +8,7 @@ import csv
 
 import pytest
 
-from di_effect_data import csv_options
+import di_effect_data.csv_options as csv_options
 
 # ============================================================================
 # Tests

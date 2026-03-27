@@ -12,11 +12,11 @@ Boundary: Does not implement plan inspection logic.
 from typing import Any
 from typing import Optional
 
+import di_effect_cli.doctor.formatters as formatters
+import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.plans as plans
+import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor import formatters
-from di_effect_cli.doctor import io_utils
-from di_effect_cli.doctor import plans
-from di_effect_cli.doctor import scripts
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import json_line
 
@@ -37,8 +37,8 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
     """Register the plan command with the doctor CLI.
 
     Args:
-        doctor: Typer app for doctor commands.
-        typer: Typer module for CLI options.
+        doctor (Any): Typer app for doctor commands.
+        typer (Any): Typer module for CLI options.
     """
     factory_option = typer.Option(
         None,

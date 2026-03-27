@@ -7,7 +7,7 @@
 import importlib
 from pathlib import Path
 
-from di_effect_tooling.repo import execution_boundary_policy
+import di_effect_tooling.repo.execution_boundary_policy as execution_boundary_policy
 
 # ============================================================================
 # Tests

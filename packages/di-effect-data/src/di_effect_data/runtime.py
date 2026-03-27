@@ -46,7 +46,21 @@ _RUN_MODES = ('backfill', 'replay', 'incremental')
 
 @frozen
 class RunContext:
-    """Explicit run context for PIT and multi-market determinism."""
+    """Explicit run context for PIT and multi-market determinism.
+
+    Attributes:
+        run_id (str): Unique runtime identifier.
+        mode (str): Runtime execution mode.
+        as_of (datetime): Point-in-time timestamp for the run.
+        market (str): Market identifier.
+        asset_class (str): Asset class identifier.
+        frequency (str): Data frequency token.
+        universe_id (str): Universe identifier.
+        calendar_id (str): Calendar identifier.
+        symbology_id (str): Symbology identifier.
+        dataset_version (Optional[str]): Optional dataset version token.
+        session_id (Optional[str]): Optional session identifier.
+    """
 
     run_id: str
     mode: str
@@ -61,7 +75,11 @@ class RunContext:
     session_id: Optional[str] = None
 
     def __attrs_post_init__(self) -> None:
-        """Validate and normalize run context fields."""
+        """Validate and normalize run context fields.
+
+        Raises:
+            TypeError: If ``as_of`` is not a ``datetime`` instance.
+        """
         object.__setattr__(self, 'run_id', normalize_non_empty_str(self.run_id, field='run_id'))
         object.__setattr__(
             self,
@@ -104,7 +122,11 @@ class RunContext:
         )
 
     def to_payload(self) -> dict:
-        """Return a JSON-friendly payload for adapters and audits."""
+        """Return a JSON-friendly payload for adapters and audits.
+
+        Returns:
+            dict: JSON-friendly runtime payload.
+        """
         return {
             'run_id': self.run_id,
             'mode': self.mode,
@@ -122,7 +144,15 @@ class RunContext:
 
 @frozen
 class AdapterContext:
-    """Runtime context passed into orchestration adapters."""
+    """Runtime context passed into orchestration adapters.
+
+    Attributes:
+        run_id (Optional[str]): Optional upstream run identifier.
+        task_id (Optional[str]): Optional adapter task identifier.
+        schedule_time (Optional[str]): Optional scheduled execution time.
+        attempt (int): Positive attempt number.
+        upstream_tasks (Tuple[str, ...]): Normalized upstream task identifiers.
+    """
 
     run_id: Optional[str] = None
     task_id: Optional[str] = None
@@ -131,7 +161,11 @@ class AdapterContext:
     upstream_tasks: Tuple[str, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
-        """Validate and normalize adapter context fields."""
+        """Validate and normalize adapter context fields.
+
+        Raises:
+            ValueError: If ``attempt`` is not a positive integer.
+        """
         object.__setattr__(self, 'run_id', normalize_optional_str(self.run_id, field='run_id'))
         object.__setattr__(self, 'task_id', normalize_optional_str(self.task_id, field='task_id'))
         object.__setattr__(
@@ -148,5 +182,12 @@ class AdapterContext:
 
 
 def unwrap_result(result: Result[E, T]) -> T:
-    """Return the value or raise when the Result is a Failure."""
+    """Return the value or raise when the Result is a Failure.
+
+    Args:
+        result (Result[E, T]): Result value to unwrap.
+
+    Returns:
+        T: Unwrapped success value.
+    """
     return result.unwrap()

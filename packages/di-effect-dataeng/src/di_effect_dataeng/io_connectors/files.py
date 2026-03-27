@@ -49,7 +49,20 @@ def read_file_source(
     polars_module: Optional[object] = None,
     arrow_module: Optional[object] = None,
 ) -> object:
-    """Read a local file source based on source.format."""
+    """Read a local file source based on source.format.
+
+    Args:
+        metadata (Mapping[str, object]): Source metadata describing the file payload.
+        pandas_module (Optional[object]): Optional pandas module override.
+        polars_module (Optional[object]): Optional polars module override.
+        arrow_module (Optional[object]): Optional pyarrow module override.
+
+    Returns:
+        object: Decoded file payload.
+
+    Raises:
+        ValueError: If the source format is unsupported.
+    """
     path = Path(_resolve_path(metadata, 'source.path'))
     fmt = normalize_non_empty_str(metadata.get('source.format'), field='source.format', lower=True)
     params = _resolve_params(metadata, 'source.params')
@@ -102,7 +115,21 @@ def write_file_sink(
     polars_module: Optional[object] = None,
     arrow_module: Optional[object] = None,
 ) -> object:
-    """Write to a local file sink based on sink.format."""
+    """Write to a local file sink based on sink.format.
+
+    Args:
+        metadata (Mapping[str, object]): Sink metadata describing the file target.
+        data (object): Payload to write.
+        pandas_module (Optional[object]): Optional pandas module override.
+        polars_module (Optional[object]): Optional polars module override.
+        arrow_module (Optional[object]): Optional pyarrow module override.
+
+    Returns:
+        object: Write result such as bytes written or row count.
+
+    Raises:
+        ValueError: If the sink format is unsupported or JSONL input is invalid.
+    """
     path = Path(_resolve_path(metadata, 'sink.path'))
     fmt = normalize_non_empty_str(metadata.get('sink.format'), field='sink.format', lower=True)
     params = _resolve_params(metadata, 'sink.params')

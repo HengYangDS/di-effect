@@ -37,7 +37,16 @@ def merge_metadata(
     step_meta: Optional[Union[Mapping[str, object], MapBackend[str, object]]],
     defaults: Optional[Union[Mapping[str, object], MapBackend[str, object]]] = None,
 ) -> PMap[str, object]:
-    """Merge metadata with step overrides and optional defaults."""
+    """Merge metadata with step overrides and optional defaults.
+
+    Args:
+        pipeline_meta (Optional[Union[Mapping[str, object], MapBackend[str, object]]]): Pipeline-level metadata.
+        step_meta (Optional[Union[Mapping[str, object], MapBackend[str, object]]]): Step-level metadata overrides.
+        defaults (Optional[Union[Mapping[str, object], MapBackend[str, object]]]): Optional default metadata.
+
+    Returns:
+        PMap[str, object]: Merged metadata snapshot.
+    """
     merged: Dict[str, object] = {}
 
     def _to_dict(

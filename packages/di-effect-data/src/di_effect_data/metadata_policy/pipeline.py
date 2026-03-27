@@ -38,11 +38,11 @@ def validate_pipeline_semantics(
     """Validate pipeline metadata semantics.
 
     Args:
-        metadata: Pipeline metadata to validate.
-        strict: Whether to treat ambiguous semantics as errors.
+        metadata (Mapping[str, object]): Pipeline metadata to validate.
+        strict (bool): Whether to treat ambiguous semantics as errors.
 
     Returns:
-        A list of validation issues for policy evaluation.
+        list: Validation issues for policy evaluation.
     """
     issues = []
     issues.extend(_validate_trigger_semantics(metadata))

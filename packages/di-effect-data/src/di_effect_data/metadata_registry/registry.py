@@ -36,7 +36,14 @@ __all__ = [
 
 @frozen
 class MetadataRegistry:
-    """Policy registry loaded from TOML."""
+    """Policy registry loaded from TOML.
+
+    Attributes:
+        version (str): Stored version.
+        keys (Mapping[str, RegistryKey]): Stored keys.
+        profiles (Mapping[str, RegistryProfile]): Stored profiles.
+        allow_all (bool): Stored allow all.
+    """
 
     version: str
     keys: Mapping[str, RegistryKey]
@@ -47,10 +54,10 @@ class MetadataRegistry:
         """Return a registry key by name.
 
         Args:
-            key: Registry key name.
+            key (str): Registry key name.
 
         Returns:
-            Registry key or `None` if missing.
+            Optional[RegistryKey]: Registry key or `None` if missing.
         """
         return self.keys.get(key)
 
@@ -58,10 +65,10 @@ class MetadataRegistry:
         """Return a registry profile by name.
 
         Args:
-            name: Registry profile name.
+            name (str): Registry profile name.
 
         Returns:
-            Registry profile or `None` if missing.
+            Optional[RegistryProfile]: Registry profile or `None` if missing.
         """
         return self.profiles.get(name)
 
@@ -77,14 +84,14 @@ class MetadataRegistry:
         """Validate metadata against the registry.
 
         Args:
-            metadata: Metadata mapping to validate.
-            strict: Whether to treat warnings as errors.
-            scope: Optional validation scope.
-            profile: Optional profile name.
-            policy_engine: Optional policy engine for rule evaluation.
+            metadata (Optional[Mapping[object, object]]): Metadata mapping to validate.
+            strict (bool): Whether to treat warnings as errors.
+            scope (Optional[str]): Optional validation scope.
+            profile (Optional[str]): Optional profile name.
+            policy_engine (Optional['PolicyEngine']): Optional policy engine for rule evaluation.
 
         Returns:
-            List of validation issues.
+            list: List of validation issues.
         """
         from di_effect_data.metadata_validation import validate_metadata
 
@@ -104,16 +111,20 @@ class MetadataRegistry:
         """Build a registry from a mapping payload.
 
         Args:
-            data: Registry mapping payload.
-            allow_all: Whether to allow all metadata keys.
+            data (Mapping[str, object]): Registry mapping payload.
+            allow_all (bool): Whether to allow all metadata keys.
 
         Returns:
-            Parsed metadata registry.
+            MetadataRegistry: Parsed metadata registry.
         """
         version, profiles, keys = _parse_registry_mapping(data)
         return cls(version=version, keys=keys, profiles=profiles, allow_all=allow_all)
 
     @classmethod
     def allow_all_registry(cls) -> 'MetadataRegistry':
-        """Return a registry that accepts all metadata keys."""
+        """Return a registry that accepts all metadata keys.
+
+        Returns:
+            MetadataRegistry: Computed result.
+        """
         return cls(version='0', keys={}, profiles={}, allow_all=True)

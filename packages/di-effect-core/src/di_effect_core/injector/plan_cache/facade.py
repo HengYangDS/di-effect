@@ -42,12 +42,16 @@ class PlanCacheFacade:
         """Initialize with an injector context.
 
         Args:
-            ctx: Injector context used for cache operations.
+            ctx (InjectorContext): Injector context used for cache operations.
         """
         self._ctx = ctx
 
     def stats(self) -> PlanCacheStats:
-        """Return plan cache statistics."""
+        """Return plan cache statistics.
+
+        Returns:
+            PlanCacheStats: Computed result.
+        """
         return plan_cache_stats(self._ctx)
 
     def clear(self) -> None:
@@ -58,25 +62,45 @@ class PlanCacheFacade:
         """Prune the plan cache based on policy.
 
         Args:
-            strict: Optional override for strict pruning behavior.
+            strict (Optional[bool]): Optional override for strict pruning behavior.
 
         Returns:
-            Dictionary describing removed and remaining entries.
+            dict: Dictionary describing removed and remaining entries.
         """
         return plan_cache_prune(self._ctx, strict=strict)
 
     def entries(self) -> List[dict]:
-        """Return a list of plan cache entries."""
+        """Return a list of plan cache entries.
+
+        Returns:
+            List[dict]: Computed result.
+        """
         return plan_cache_entries(self._ctx)
 
     def snapshot(self) -> dict:
-        """Return a snapshot of the plan cache state."""
+        """Return a snapshot of the plan cache state.
+
+        Returns:
+            dict: Computed result.
+        """
         return plan_cache_snapshot(self._ctx)
 
     def diagnostics(self) -> dict:
-        """Return a diagnostic snapshot for debugging."""
+        """Return a diagnostic snapshot for debugging.
+
+        Returns:
+            dict: Computed result.
+        """
         return diagnostics(self._ctx)
 
     def prune_internal(self, *, strict: Optional[bool], reason: str) -> dict:
-        """Prune the plan cache with an explicit reason."""
+        """Prune the plan cache with an explicit reason.
+
+        Args:
+            strict (Optional[bool]): Input strict.
+            reason (str): Input reason.
+
+        Returns:
+            dict: Computed result.
+        """
         return _plan_cache_prune(self._ctx, strict=strict, reason=reason)

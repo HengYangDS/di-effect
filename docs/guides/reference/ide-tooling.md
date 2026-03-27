@@ -99,7 +99,10 @@ create a dedicated inspection profile:
 - Use `$PROJECT_DIR$` as the default working directory for repo runbooks unless a command requires
   a narrower path explicitly.
 - The tracked PyCharm template currently publishes shared project-file run configurations for
-  `python -m scripts.run.run_ide_apply`, `python -m scripts.run.run_policy --mode fast`,
+  `python -m scripts.run.run_ai_ide_audit`,
+  `python -m scripts.run.run_ai_ide_audit --with-mcp`,
+  `python -m scripts.run.run_ide_apply`, `python -m scripts.run.run_ide_apply --check`,
+  `python -m scripts.run.run_policy --mode fast`,
   `python -m scripts.run.run_policy --mode fast --changed-only`,
   `python -m scripts.run.run_mypy --no-daemon`,
   `python -m scripts.run.run_tests --fast`,
@@ -125,6 +128,11 @@ create a dedicated inspection profile:
 - Use **Invalidate Caches** only when Repair IDE does not restore correct navigation or completion.
 - If `Cannot find declaration to go to` persists after template sync, verify that `.idea/*.iml`
   contains the expected `sourceFolder` entries before treating it as a PyCharm cache failure.
+- If `python -m scripts.run.run_ide_apply --check` reports only `.idea/misc.xml` or the project
+  `.iml`, treat that as likely IDE-authored drift first, not immediate template breakage. In this
+  repo the known transient sources are PyCharm re-adding a `Black` component to `misc.xml` and
+  one-off module-root rewrites that trim some `excludeFolder` entries. Re-apply once, then only
+  relax sync policy if the same drift reproduces consistently after a project reopen or IDE action.
 
 ---
 
@@ -137,7 +145,7 @@ Run the sync script to keep the tracked template aligned with SSOT:
 - `just ide-apply` (justfile shortcut; applies the template to `.idea`)
 - Preferred apply path (cross-platform): `python -m scripts.run.run_ide_apply`
 - `python -m scripts.run.run_ide_apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`,
-  `--run-on-save`, and `--no-run-on-save`.
+  `--run-on-save`, `--no-run-on-save`, and `--check`.
 
 Optional overrides (env or flags):
 
@@ -159,6 +167,29 @@ To apply the template locally after opening the project in PyCharm:
 - `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
 - `python -m scripts.run.run_ide_apply`
 
+To audit local `.idea` drift without writing changes:
+
+- `python -m scripts.sync.sync_ide_settings --check --ide-dir .idea`
+- `python -m scripts.run.run_ide_apply --check`
+- The check path now prints the exact out-of-date IDE files instead of only returning a generic
+  drift message.
+
+To audit AI Assistant / Junie baseline plus the remaining manual UI-only settings:
+
+- `python -m scripts.run.run_ai_ide_audit`
+- `python -m scripts.run.run_ai_ide_audit --with-mcp`
+- Shared PyCharm run configuration:
+  `python -m scripts.run.run_ai_ide_audit`
+- Shared PyCharm run configuration:
+  `python -m scripts.run.run_ai_ide_audit --with-mcp`
+- This audit checks the repo-owned AI baseline (`.aiignore`, tracked AI rules, Junie guidance,
+  Junie technologies, and shared AI/MCP run configurations) and then prints the manual PyCharm
+  settings that still have to be confirmed in the IDE UI.
+- `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor`,
+  `python -m di_effect_tooling.mcp smoke --use-ai-config`, and
+  `python -m di_effect_tooling.mcp smoke --use-junie-config`, so one command can validate both the
+  IDE baseline and home MCP runtime health.
+
 ---
 
 ## Quick Checklist
@@ -169,52 +200,130 @@ To apply the template locally after opening the project in PyCharm:
 - RUN-06 remains the canonical Python 3.6 compatibility gate.
 - Shared run configurations use project files and default to `$PROJECT_DIR$`.
 
-
 ---
+
 ## AI Chat and Junie
 
 ### Shared repo baseline
 
 - The tracked PyCharm template now also manages `junie.xml`; applying the template points Junie
   project guidance at `AGENTS.md` instead of a narrower guidelines file.
+- `junie.xml` sync intentionally enforces only the repo-owned `guidelinesPath`; it preserves
+  developer-local interaction settings such as question frequency instead of hard-coding them in the
+  shared template.
+- The tracked PyCharm template also manages `JunieProjectTechnologies.xml`; the current repo
+  baseline keeps Junie explicitly aligned to Python as the primary implementation language.
 - `.aiignore` defines the default AI exclusion boundary for generated state, caches, local IDE
   files, and machine-specific MCP config.
 - `.aiassistant/rules/repo-baseline.md` is a thin AI Assistant adapter that points back to
   canonical repo instructions in `AGENTS.md` instead of introducing a second source of truth.
 - `.aiassistant/rules/self-review.md` is the repo-default rule file to use from the AI Assistant
   **Path to rules for AI Self-Review** setting.
+- `.aiassistant/rules/README.md` documents the recommended scoped AI Assistant rule pack for Python
+  implementation, docs governance, OpenSpec work, and MCP tooling paths.
 - Shared run configurations now include AI Assistant / Junie MCP install + smoke flows and MCP
   doctor, so the IDE can refresh agent tooling without remembering `just` targets.
+- `python -m scripts.run.run_ai_ide_audit` is the repo entrypoint for checking the AI-specific
+  shared baseline and printing the remaining manual PyCharm settings that cannot be read from
+  tracked project files.
+
+### Intentionally local-only AI state
+
+- Do not treat `.idea/CIAidSettingsState.xml`, `.idea/copilot.data.migration.ask2agent.xml`, or
+  `.idea/workspace.xml` as shared repo truth. In current PyCharm builds these files reflect plugin
+  runtime state, migration markers, or user/workspace-local history rather than stable project
+  policy.
+- Keep provider selection, API keys, Prompt Library content, code completion mode, next edit
+  suggestion behavior, semantic indexing preference, question frequency, and Brave mode / Action
+  Allowlist choices as user-level settings unless the repo is only documenting a recommended local
+  setup.
 
 ### One-time AI Assistant project settings
 
 - Enable **Project rules** in AI Assistant project settings.
 - Add or open `.aiassistant/rules/repo-baseline.md`, then mark it as **Always** for repo-wide
   behavior unless you intentionally want narrower file-pattern scoping.
+- Recommended file-pattern attachments:
+  `python-implementation.md` -> `packages/**`, `scripts/**`, `tests/**`, `conftest.py`,
+  `sitecustomize.py`
+  `docs-governance.md` -> `docs/**`, `rules/**`
+  `openspec-workflow.md` -> `openspec/**`
+  `mcp-tooling.md` -> `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,
+  `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`
+- If you add more rule files later, prefer **By file patterns** for language- or subtree-specific
+  guidance and use **By model decision** only for narrowly scoped conditional rules.
 - Point **Path to rules for AI Self-Review** at `.aiassistant/rules/self-review.md`.
 - Enable **Usage restrictions from `.aiignore`** so AI Chat and related features skip noisy local
   state by default.
 - Keep **Codebase mode** enabled for repo-wide questions; disable it only for very narrow prompts
   where full semantic retrieval adds noise.
+- When Codebase mode is off or the default retrieval is too broad, attach context explicitly with
+  `@file`, `@folder`, `@selection`, `@problems`, `@localChanges`, or the **Add attachment** action.
+- If AI Chat starts trimming large attachments, raise the message trimming threshold or attach a
+  narrower folder/file set instead of sending the whole repo.
+- In **Settings | Tools | AI Assistant | Model Context Protocol (MCP)**, keep repo-specific MCP
+  servers at **Project** level and enable **Automatically enable new and changed MCP servers**.
 - Use the shared MCP run configurations to install and smoke-test the home AI Assistant config
   before assuming broken chat behavior is a model issue.
 
 ### One-time Junie project settings
 
+- Prefer using **Junie inside AI Chat** as the default entrypoint; install or keep the separate
+  Junie tool window only if you specifically want a dedicated sidebar workflow.
 - Keep the Junie guidelines path aligned to `AGENTS.md`.
-- Verify **Enabled technologies** includes the languages that matter in this repo, especially
-  Python, YAML, Markdown, Shell, and JSON if Junie does not auto-detect them correctly.
-- Keep **Question frequency** at the current autonomous setting only if low-interruption execution
-  is more important than clarification; otherwise switch back to the default question rate.
+- Keep **Enabled technologies** aligned to the repo's primary implementation language(s). For this
+  repo, the tracked baseline is Python via `JunieProjectTechnologies.xml`; treat YAML, Markdown,
+  Shell, and JSON as supporting context files unless the Junie UI exposes them as explicit tech
+  toggles in your IDE build.
+- Enable **Semantic indexing** when you want faster semantic retrieval on a large repo; leave it off
+  only if indexing cost matters more than retrieval quality.
+- The shared template intentionally does not lock **Question frequency**. Keep the default question
+  rate for accuracy on complex tasks; switch to the lowest-interruption setting only when autonomy
+  matters more than clarification.
 - Prefer **Ask** mode for analysis and **Code** mode for implementation; use **Auto** only when
   you explicitly want Junie to choose the mode.
+- Prefer **Action Allowlist** over full **Brave mode**. It is the safer default for reducing
+  confirmation noise without granting blanket autonomy.
 - Use the shared Junie MCP install + smoke run configurations after MCP-related env changes.
 
 ### Model and tooling choices
 
 - For Junie, prefer the default **Auto** model selection unless you have a measured reason to pin a
   specific model/provider.
-- If you use third-party models for AI Assistant or Junie, prefer providers/models with tool
-  calling support so chat actions, agent flows, and MCP integrations remain available.
+- Keep **JetBrains AI** activated if you want the full AI Assistant feature set even when you also
+  use third-party models.
+- If you use an OpenAI-compatible provider in AI Assistant, enable **Tool calling** so MCP-backed
+  chat actions remain available.
+- Treat BYOK-only setups as a tradeoff: they can work for chat and some agent flows, but JetBrains
+  documents that **Code completion** and **Next edit suggestions** depend on proprietary JetBrains
+  models and are unavailable in pure BYOK mode.
+- Treat local models as a second tradeoff: they can be assigned to AI Assistant features, but local
+  models currently do not support invoking configured MCP tools.
 - If you add Junie MCP servers, keep the config sanitized and project-portable; do not copy
   machine-local secrets or absolute-path-only configs into tracked project files.
+
+### Optional UX Upgrades
+
+- Use **Prompt Library** for repeated repo tasks such as “review selected diff”, “explain failing
+  test”, or “draft follow-up implementation plan”. Prefer prompts that wait for additional user
+  input so you can attach task-specific context before sending.
+- Enable AI cloud completion for the core repo file types you edit most often. A pragmatic baseline
+  here is Python, YAML, JSON, Markdown, plus **AI Chat Input**.
+- Keep code completion on **Focused** mode unless you explicitly want broader speculative
+  suggestions.
+- Enable **Next edit suggestions** for Python. Turn on **Preview instantly** if you want lower
+  friction; enable **Chain suggestions** only if you are comfortable with more aggressive follow-up
+  edits after each accepted change.
+- If you install ACP-compatible agents inside AI Chat, enable **Pass custom MCP servers** so those
+  agents can reuse the same repo MCP surface. Enable the IntelliJ / IDE MCP surface only when you
+  intentionally want those agents to drive IDE tools.
+
+### Recommended Daily Profile
+
+- **AI Chat**: Codebase mode on, `.aiignore` on, repo baseline rule = **Always**, self-review rule
+  path set, project-level MCP auto-enable on.
+- **Junie**: use AI Chat entrypoint, `AGENTS.md` as guidelines path, Ask for exploration, Code for
+  implementation, default question rate unless you explicitly want low interruption, Action
+  Allowlist before Brave mode, semantic indexing on for large-repo work.
+- **Models**: JetBrains AI active for full functionality; add third-party or OpenAI-compatible
+  models only when you have a concrete cost/privacy/performance reason.

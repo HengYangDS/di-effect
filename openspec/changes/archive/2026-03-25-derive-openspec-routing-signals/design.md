@@ -1,5 +1,7 @@
 # Design: Derive OpenSpec Routing Signals
 
+---
+
 ## Context
 
 The repository already enforces static OpenSpec taxonomy integrity through live capability

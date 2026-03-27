@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import pipeline_specs_policy
+import di_effect_tooling.repo.pipeline_specs_policy as pipeline_specs_policy
 
 # ============================================================================
 # Tests

@@ -1,4 +1,6 @@
-# Proposal: <Title>
+# Proposal: CHANGE_TITLE
+
+---
 
 ## Why
 
@@ -10,11 +12,11 @@
 
 In scope:
 
-- <item>
+- IN_SCOPE_ITEM
 
 Out of scope:
 
-- <item>
+- OUT_OF_SCOPE_ITEM
 
 ---
 
@@ -22,11 +24,11 @@ Out of scope:
 
 ### New Capabilities
 
-- `<name>`: primary invariant=<new stable invariant>; reason=<why no existing live capability can own it>
+- `NEW_CAPABILITY_NAME`: primary invariant=PRIMARY_INVARIANT; reason=WHY_NO_EXISTING_LIVE_CAPABILITY_CAN_OWN_IT
 
 ### Modified Capabilities
 
-- `<existing-name>`: change=<what live behavior changes>; facet:<axis>=<value[,value]>
+- `EXISTING_CAPABILITY_NAME`: change=LIVE_BEHAVIOR_CHANGE; facet:AXIS=VALUE[,VALUE]
 
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
@@ -36,6 +38,6 @@ separate changes or separately classified change units before implementation.
 ## Impact
 
 - Affected code/tests:
-  - <path>
+  - REPO_PATH
 - Interfaces, migrations, or operational risks:
-  - <item>
+  - RISK_OR_IMPACT_ITEM

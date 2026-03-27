@@ -70,7 +70,18 @@ def request_context_from_headers(
     trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> 'RequestContext':
-    """Build a RequestContext from a header mapping."""
+    """Build a RequestContext from a header mapping.
+
+    Args:
+        headers (Optional[Mapping[object, Any]]): Input headers.
+        request_id_header (str): Input request id header.
+        user_id_header (str): Input user id header.
+        trace_id_header (str): Input trace id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        RequestContext: Computed result.
+    """
     request_id = coerce_header_value(
         find_header_value(headers, request_id_header),
         field='request_id',
@@ -99,7 +110,18 @@ def request_context_from_asgi_scope(
     trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> 'RequestContext':
-    """Build a RequestContext from an ASGI scope."""
+    """Build a RequestContext from an ASGI scope.
+
+    Args:
+        scope (Mapping[str, Any]): Input scope.
+        request_id_header (str): Input request id header.
+        user_id_header (str): Input user id header.
+        trace_id_header (str): Input trace id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        RequestContext: Computed result.
+    """
     raw_headers = scope.get('headers') if scope else None
     headers = header_mapping_from(raw_headers)
     return request_context_from_headers(
@@ -119,7 +141,18 @@ def request_context_from_wsgi_environ(
     trace_id_header: str = DEFAULT_TRACE_ID_HEADER,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> 'RequestContext':
-    """Build a RequestContext from a WSGI environ mapping."""
+    """Build a RequestContext from a WSGI environ mapping.
+
+    Args:
+        environ (Mapping[str, Any]): Input environ.
+        request_id_header (str): Input request id header.
+        user_id_header (str): Input user id header.
+        trace_id_header (str): Input trace id header.
+        metadata (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        RequestContext: Computed result.
+    """
 
     def _get_wsgi_header(name: str) -> Optional[Any]:
         key = 'HTTP_' + normalize_header_name(name).replace('-', '_').upper()
@@ -144,7 +177,14 @@ def request_context_from_wsgi_environ(
 
 @frozen
 class RequestContext:
-    """Minimal request context for web integrations."""
+    """Minimal request context for web integrations.
+
+    Attributes:
+        request_id (Optional[str]): Stored request id.
+        user_id (Optional[str]): Stored user id.
+        trace_id (Optional[str]): Stored trace id.
+        metadata (PMap[str, object]): Stored metadata.
+    """
 
     request_id: Optional[str] = None
     user_id: Optional[str] = None
@@ -166,19 +206,35 @@ class RequestContext:
 
 @contextmanager
 def request_scope(
-    context: Optional['RequestContext'] = None,
+    context: Optional[RequestContext] = None,
     *,
     key: str = DEFAULT_REQUEST_KEY,
     bindings: Optional[Mapping[str, object]] = None,
-) -> Iterator[Optional['RequestContext']]:
-    """Enter a request scope and bind the RequestContext if provided."""
+) -> Iterator[Optional[RequestContext]]:
+    """Enter a request scope and bind the RequestContext if provided.
+
+    Args:
+        context (Optional[RequestContext]): Input context.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+
+    Yields:
+        Optional[RequestContext]: Computed result.
+    """
     builder = context_builder(key, bindings)
     with builder.scope(context):
         yield context
 
 
 def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> Optional['RequestContext']:
-    """Return the current RequestContext from the request scope."""
+    """Return the current RequestContext from the request scope.
+
+    Args:
+        key (str): Lookup key.
+
+    Returns:
+        Optional['RequestContext']: Computed result.
+    """
     return context_builder(key).get()
 
 
@@ -189,7 +245,17 @@ def wrap_wsgi_app(
     key: str = DEFAULT_REQUEST_KEY,
     bindings: Optional[Mapping[str, object]] = None,
 ) -> Callable[..., Any]:
-    """Wrap a WSGI app, ensuring request scope bindings for each call."""
+    """Wrap a WSGI app, ensuring request scope bindings for each call.
+
+    Args:
+        app (Callable[..., Any]): Input app.
+        context_factory (Optional[Callable[[Mapping[str, Any]], Optional['RequestContext']]]): Input context factory.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+
+    Returns:
+        Callable[..., Any]: Computed result.
+    """
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:
@@ -210,7 +276,17 @@ def wrap_asgi_app(
     key: str = DEFAULT_REQUEST_KEY,
     bindings: Optional[Mapping[str, object]] = None,
 ) -> Callable[..., Any]:
-    """Wrap an ASGI app, ensuring request scope bindings for each call."""
+    """Wrap an ASGI app, ensuring request scope bindings for each call.
+
+    Args:
+        app (Callable[..., Any]): Input app.
+        context_factory (Optional[Callable[[Mapping[str, Any]], Optional['RequestContext']]]): Input context factory.
+        key (str): Lookup key.
+        bindings (Optional[Mapping[str, object]]): Input bindings.
+
+    Returns:
+        Callable[..., Any]: Computed result.
+    """
     builder = context_builder(key, bindings)
     factory = None
     if context_factory is not None:

@@ -33,7 +33,17 @@ __all__ = []
 
 
 def _require_numpy(module: Optional[Any]) -> Any:
-    """Require numpy."""
+    """Require numpy for memmap support.
+
+    Args:
+        module (Optional[Any]): Optional preloaded numpy module.
+
+    Returns:
+        Any: The provided module or the resolved numpy module.
+
+    Raises:
+        DependencyError: If numpy is unavailable or cannot be initialized.
+    """
     if module is not None:
         return module
     try:

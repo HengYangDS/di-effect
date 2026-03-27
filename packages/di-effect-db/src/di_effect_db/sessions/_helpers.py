@@ -20,7 +20,12 @@ from typing import Optional
 
 
 def _close_session(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    """Close session."""
+    """Close session.
+
+    Args:
+        session (Any): Input session.
+        close (Optional[Callable[[Any], Any]]): Input close.
+    """
     if close is not None:
         close(session)
         return
@@ -30,7 +35,12 @@ def _close_session(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
 
 
 def _commit_session(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
-    """Return commit session."""
+    """Return commit session.
+
+    Args:
+        session (Any): Input session.
+        commit (Optional[Callable[[Any], Any]]): Input commit.
+    """
     if commit is not None:
         commit(session)
         return
@@ -40,7 +50,12 @@ def _commit_session(session: Any, commit: Optional[Callable[[Any], Any]]) -> Non
 
 
 def _rollback_session(session: Any, rollback: Optional[Callable[[Any], Any]]) -> None:
-    """Return rollback session."""
+    """Return rollback session.
+
+    Args:
+        session (Any): Input session.
+        rollback (Optional[Callable[[Any], Any]]): Input rollback.
+    """
     if rollback is not None:
         rollback(session)
         return
@@ -50,14 +65,26 @@ def _rollback_session(session: Any, rollback: Optional[Callable[[Any], Any]]) ->
 
 
 async def _maybe_await(value: Any) -> Any:
-    """Return maybe await."""
+    """Return maybe await.
+
+    Args:
+        value (Any): Input value.
+
+    Returns:
+        Any: Computed result.
+    """
     if inspect.isawaitable(value):
         return await value
     return value
 
 
 async def _close_session_async(session: Any, close: Optional[Callable[[Any], Any]]) -> None:
-    """Close session async."""
+    """Close session async.
+
+    Args:
+        session (Any): Input session.
+        close (Optional[Callable[[Any], Any]]): Input close.
+    """
     if close is not None:
         await _maybe_await(close(session))
         return
@@ -67,7 +94,12 @@ async def _close_session_async(session: Any, close: Optional[Callable[[Any], Any
 
 
 async def _commit_session_async(session: Any, commit: Optional[Callable[[Any], Any]]) -> None:
-    """Return commit session async."""
+    """Return commit session async.
+
+    Args:
+        session (Any): Input session.
+        commit (Optional[Callable[[Any], Any]]): Input commit.
+    """
     if commit is not None:
         await _maybe_await(commit(session))
         return
@@ -80,7 +112,12 @@ async def _rollback_session_async(
     session: Any,
     rollback: Optional[Callable[[Any], Any]],
 ) -> None:
-    """Return rollback session async."""
+    """Return rollback session async.
+
+    Args:
+        session (Any): Input session.
+        rollback (Optional[Callable[[Any], Any]]): Input rollback.
+    """
     if rollback is not None:
         await _maybe_await(rollback(session))
         return
@@ -93,7 +130,18 @@ def _acquire_connection(
     pool: Any,
     acquire: Optional[Callable[[Any], Any]],
 ) -> Any:
-    """Return acquire connection."""
+    """Return acquire connection.
+
+    Args:
+        pool (Any): Input pool.
+        acquire (Optional[Callable[[Any], Any]]): Input acquire.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     if acquire is not None:
         return acquire(pool)
     for name in ('acquire', 'connect', 'getconn'):
@@ -108,7 +156,13 @@ def _release_connection(
     connection: Any,
     release: Optional[Callable[[Any, Any], Any]],
 ) -> None:
-    """Return release connection."""
+    """Return release connection.
+
+    Args:
+        pool (Any): Input pool.
+        connection (Any): Input connection.
+        release (Optional[Callable[[Any, Any], Any]]): Input release.
+    """
     if release is not None:
         release(pool, connection)
         return
@@ -126,7 +180,18 @@ async def _acquire_connection_async(
     pool: Any,
     acquire: Optional[Callable[[Any], Any]],
 ) -> Any:
-    """Return acquire connection async."""
+    """Return acquire connection async.
+
+    Args:
+        pool (Any): Input pool.
+        acquire (Optional[Callable[[Any], Any]]): Input acquire.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        AttributeError: Raised when the operation fails.
+    """
     if acquire is not None:
         return await _maybe_await(acquire(pool))
     for name in ('acquire', 'connect', 'getconn'):
@@ -141,7 +206,13 @@ async def _release_connection_async(
     connection: Any,
     release: Optional[Callable[[Any, Any], Any]],
 ) -> None:
-    """Return release connection async."""
+    """Return release connection async.
+
+    Args:
+        pool (Any): Input pool.
+        connection (Any): Input connection.
+        release (Optional[Callable[[Any, Any], Any]]): Input release.
+    """
     if release is not None:
         await _maybe_await(release(pool, connection))
         return

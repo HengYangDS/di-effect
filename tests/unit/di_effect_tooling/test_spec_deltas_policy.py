@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import spec_deltas_policy
+import di_effect_tooling.repo.spec_deltas_policy as spec_deltas_policy
 
 # ============================================================================
 # Tests

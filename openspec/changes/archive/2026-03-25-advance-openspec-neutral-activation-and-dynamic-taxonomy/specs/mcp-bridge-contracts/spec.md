@@ -1,5 +1,7 @@
 # Delta for MCP Bridge Contracts
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: OpenSpec Bridge Surfaces Distinguish CLI, MCP, And Docker Runtime

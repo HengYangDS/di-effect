@@ -1,5 +1,7 @@
 # Tasks: Enforce OpenSpec Routing Metadata
 
+---
+
 ## Status
 
 - State: archived

@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import governance_reporting_policy
+import di_effect_tooling.repo.governance_reporting_policy as governance_reporting_policy
 
 # ============================================================================
 # Tests

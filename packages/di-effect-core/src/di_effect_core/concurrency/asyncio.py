@@ -39,7 +39,7 @@ def get_event_loop_safe() -> asyncio.AbstractEventLoop:
     """Return an event loop suitable for the current context.
 
     Returns:
-        Running event loop when available, otherwise a loop from get_event_loop.
+        asyncio.AbstractEventLoop: Running event loop when available, otherwise a loop from get_event_loop.
 
     Notes:
         This keeps compatibility across asyncio versions and contexts.
@@ -54,12 +54,12 @@ async def to_thread(func: Callable[..., Any], *args, **kwargs) -> Any:
     """Run a sync callable in the default executor.
 
     Args:
-        func: Callable to execute in the thread pool.
+        func (Callable[..., Any]): Callable to execute in the thread pool.
         *args: Positional arguments for the callable.
         **kwargs: Keyword arguments for the callable.
 
     Returns:
-        Result of the callable.
+        Any: Result of the callable.
 
     Notes:
         Uses the current event loop executor for backward-compatible threading.

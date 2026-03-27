@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from di_effect_cli.doctor import plans
+import di_effect_cli.doctor.plans as plans
 
 # ============================================================================
 # Tests

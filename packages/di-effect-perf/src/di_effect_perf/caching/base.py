@@ -31,21 +31,51 @@ __all__ = [
 
 
 class AsyncCacheBase:
-    """Async cache base with a shared cached() implementation."""
+    """Async cache base with a shared cached() implementation.
+
+    Attributes:
+        cache_feature (str): Stored cache feature.
+    """
 
     cache_feature: str = 'perf.cached_async'
 
     @staticmethod
     def cache_is_cached(value: Any) -> bool:
-        """Return True when the value represents a cache hit."""
+        """Return True when the value represents a cache hit.
+
+        Args:
+            value (Any): Input value.
+
+        Returns:
+            bool: Computed result.
+        """
         return is_cache_hit_not_none(value)
 
     async def get(self, key: str) -> Optional[Any]:
-        """Fetch a cached value by key."""
+        """Fetch a cached value by key.
+
+        Args:
+            key (str): Lookup key.
+
+        Returns:
+            Optional[Any]: Computed result.
+
+        Raises:
+            NotImplementedError: Raised when the operation fails.
+        """
         raise NotImplementedError
 
     async def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
-        """Store a cached value by key."""
+        """Store a cached value by key.
+
+        Args:
+            key (str): Lookup key.
+            value (Any): Input value.
+            ttl (Optional[int]): Input ttl.
+
+        Raises:
+            NotImplementedError: Raised when the operation fails.
+        """
         raise NotImplementedError
 
     def cached(
@@ -56,7 +86,17 @@ class AsyncCacheBase:
         *,
         is_cached: Optional[Callable[[Any], bool]] = None,
     ) -> Callable:
-        """Cache decorator using this cache backend."""
+        """Cache decorator using this cache backend.
+
+        Args:
+            ttl (Optional[int]): Input ttl.
+            key_func (Optional[Callable]): Input key func.
+            cache_errors (bool): Input cache errors.
+            is_cached (Optional[Callable[[Any], bool]]): Input is cached.
+
+        Returns:
+            Callable: Computed result.
+        """
 
         def decorator(func: Callable) -> Callable:
             async def _set(cache_key: str, value: Any) -> None:

@@ -37,12 +37,12 @@ def normalize_str_sequence(
     """Normalize an iterable into a tuple of strings.
 
     Args:
-        values: Iterable of values to normalize.
-        field: Field name used in error messages.
-        lower: Whether to lowercase values.
+        values (Iterable[object]): Iterable of values to normalize.
+        field (str): Field name used in error messages.
+        lower (bool): Whether to lowercase values.
 
     Returns:
-        Tuple of normalized strings.
+        Tuple[str, ...]: Tuple of normalized strings.
     """
     normalized = []
     for value in values:
@@ -62,15 +62,15 @@ def normalize_choice(
     """Normalize and validate a choice value.
 
     Args:
-        value: Value to validate.
-        field: Field name used in error messages.
-        allowed: Allowed normalized values.
-        lower: Whether to lowercase the input before validation.
-        missing_message: Optional override for missing-value errors.
-        invalid_message: Optional template for invalid values.
+        value (object): Value to validate.
+        field (str): Field name used in error messages.
+        allowed (Iterable[str]): Allowed normalized values.
+        lower (bool): Whether to lowercase the input before validation.
+        missing_message (str): Optional override for missing-value errors.
+        invalid_message (str): Optional template for invalid values.
 
     Returns:
-        Normalized choice value.
+        str: Normalized choice value.
 
     Raises:
         ValueError: If the value is missing or not in the allowed set.

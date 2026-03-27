@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import root_artifacts_policy
+import di_effect_tooling.repo.root_artifacts_policy as root_artifacts_policy
 
 # ============================================================================
 # Tests

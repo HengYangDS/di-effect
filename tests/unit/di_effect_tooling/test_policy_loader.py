@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo import policy_loader
+import di_effect_tooling.repo.policy_loader as policy_loader
 
 # ============================================================================
 # Tests
@@ -137,6 +137,53 @@ def test_load_toml_policy_strict_rejects_type_mismatch(monkeypatch, tmp_path):
             env_key='TEST_POLICY_PATH',
             default_rel=Path('.config/tooling/repo/strict.toml'),
         )
+
+
+def test_load_toml_policy_strict_accepts_list_item_matching_later_template(
+    monkeypatch,
+    tmp_path,
+):
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    default_path.write_text(
+        '\n'.join(
+            [
+                '[[items]]',
+                'kind = "simple"',
+                'value = 1',
+                '',
+                '[[items]]',
+                'kind = "profiled"',
+                'value = 2',
+                'extra = true',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    override_path = repo / 'override.toml'
+    override_path.write_text(
+        '\n'.join(
+            [
+                '[[items]]',
+                'kind = "override"',
+                'value = 3',
+                'extra = false',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    monkeypatch.chdir(nested)
+    monkeypatch.setenv('TEST_POLICY_PATH', str(override_path))
+    payload = policy_loader.load_toml_policy_strict(
+        env_key='TEST_POLICY_PATH',
+        default_rel=Path('.config/tooling/repo/strict.toml'),
+    )
+    assert payload == {'items': [{'kind': 'override', 'value': 3, 'extra': False}]}
 
 
 def test_load_toml_policy_strict_requires_default(monkeypatch, tmp_path):

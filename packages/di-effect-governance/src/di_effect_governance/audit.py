@@ -76,17 +76,35 @@ def build_audit_event(
 
 
 def _utc_iso() -> str:
-    """Return utc iso."""
+    """Return the current UTC timestamp in ISO-like format.
+
+    Returns:
+        str: Current UTC timestamp formatted for audit events.
+    """
     return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
 
 
 def _normalize_actor(actor: object) -> str:
-    """Normalize actor."""
+    """Normalize an audit actor identifier.
+
+    Args:
+        actor (object): Actor identifier value.
+
+    Returns:
+        str: Normalized actor identifier.
+    """
     return normalize_non_empty_str(actor, field='actor')
 
 
 def _normalize_asset(asset: object) -> str:
-    """Normalize asset."""
+    """Normalize an audit asset identifier.
+
+    Args:
+        asset (object): Asset identifier value or asset reference.
+
+    Returns:
+        str: Normalized asset identifier.
+    """
     if isinstance(asset, DataAssetRef):
         return normalize_non_empty_str(asset.key, field='asset')
     return normalize_non_empty_str(asset, field='asset')

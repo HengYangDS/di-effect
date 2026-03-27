@@ -1,9 +1,7 @@
 # Local-First Decoupling Blueprint (Full Picture)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
-
-Last Updated: 2026-03-21
+- **Last Updated**: 2026-03-26
 
 This directory provides three things:
 
@@ -18,6 +16,7 @@ This directory provides three things:
 1. `bp-004-implementation-program-and-legacy-erasure.md`
 1. `bp-005-ide-adapter-strategy-pycharm-vscode.md`
 1. `bp-006-tool-capability-contract-openspec.md`
+1. `bp-022-repo-ontology-and-repoos-control-plane.md`
 1. `bp-008-execution-wave-status-and-next-batch.md`
 1. `bp-016-p8-final-acceptance-and-baseline-freeze.md`
 1. `bp-020-blueprint-authority-and-historical-entry-map.md`
@@ -50,6 +49,7 @@ Default execution entry point:
 - Spec and decision plane (OpenSpec)
 - Runtime governance (Docker-first)
 - Document governance (DocOS)
+- Repo ontology and RepoOS control plane
 - Auto-evolution and opportunity discovery (opportunity/evolution)
 - Multi-agent role coordination (10-seat constraint)
 

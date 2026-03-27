@@ -37,7 +37,17 @@ __all__ = [
 
 
 def parse_s3_uri(uri: str) -> Tuple[str, str]:
-    """Parse s3://bucket/key URIs."""
+    """Parse s3://bucket/key URIs.
+
+    Args:
+        uri (str): Input uri.
+
+    Returns:
+        Tuple[str, str]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     normalized = normalize_non_empty_str(uri, field='s3 uri')
     parsed = urlparse(normalized)
     if parsed.scheme != 's3':
@@ -56,7 +66,17 @@ def read_s3_object(
     params: Optional[Mapping[str, object]] = None,
     boto3_module: Optional[object] = None,
 ) -> bytes:
-    """Read an S3 object into bytes."""
+    """Read an S3 object into bytes.
+
+    Args:
+        uri (str): Input uri.
+        client (Optional[object]): Input client.
+        params (Optional[Mapping[str, object]]): Input params.
+        boto3_module (Optional[object]): Input boto3 module.
+
+    Returns:
+        bytes: Computed result.
+    """
     bucket, key = parse_s3_uri(uri)
     s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
     response = s3_client.get_object(Bucket=bucket, Key=key)
@@ -73,7 +93,18 @@ def write_s3_object(
     params: Optional[Mapping[str, object]] = None,
     boto3_module: Optional[object] = None,
 ) -> int:
-    """Write bytes to an S3 object."""
+    """Write bytes to an S3 object.
+
+    Args:
+        uri (str): Input uri.
+        data (object): Input data.
+        client (Optional[object]): Input client.
+        params (Optional[Mapping[str, object]]): Input params.
+        boto3_module (Optional[object]): Input boto3 module.
+
+    Returns:
+        int: Computed result.
+    """
     bucket, key = parse_s3_uri(uri)
     payload = _coerce_bytes(data)
     s3_client = cast(Any, _resolve_s3_client(params, client=client, boto3_module=boto3_module))
@@ -87,7 +118,17 @@ def write_s3_object(
 
 
 def _coerce_bytes(value: object) -> bytes:
-    """Coerce bytes."""
+    """Coerce bytes.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        bytes: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):
@@ -100,7 +141,14 @@ def _coerce_bytes(value: object) -> bytes:
 
 
 def _credentials_from_params(params: Optional[Mapping[str, object]]) -> Optional[AwsCredentials]:
-    """Return credentials from params."""
+    """Return credentials from params.
+
+    Args:
+        params (Optional[Mapping[str, object]]): Input params.
+
+    Returns:
+        Optional[AwsCredentials]: Computed result.
+    """
     if not params:
         return None
     access_key = params.get('aws_access_key_id')
@@ -123,7 +171,16 @@ def _resolve_s3_client(
     client: Optional[object] = None,
     boto3_module: Optional[object] = None,
 ) -> object:
-    """Resolve s3 client."""
+    """Resolve s3 client.
+
+    Args:
+        params (Optional[Mapping[str, object]]): Input params.
+        client (Optional[object]): Input client.
+        boto3_module (Optional[object]): Input boto3 module.
+
+    Returns:
+        object: Computed result.
+    """
     if client is not None:
         return client
     profile = params.get('aws_profile') if params else None

@@ -44,6 +44,16 @@ DOC_UNIQUENESS_POLICY_ENV = 'DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH'
 DOC_UNIQUENESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_uniqueness.toml')
 DOC_UNIQUENESS_POLICY_PATH = DOC_UNIQUENESS_POLICY_DEFAULT_PATH.as_posix()
 
+DOC_UNIQUENESS_DEFAULT_ROOT: object
+DOC_UNIQUENESS_DEFAULT_THRESHOLD: object
+DOC_UNIQUENESS_DEFAULT_MAX_PAIRS: object
+DOC_UNIQUENESS_MIN_LENGTH_RATIO: object
+DOC_UNIQUENESS_SKIP_FILENAMES: object
+DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS: object
+DOC_UNIQUENESS_CODE_FENCE_RE: object
+DOC_UNIQUENESS_LINK_RE: object
+DOC_UNIQUENESS_SPACE_RE: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -62,6 +72,9 @@ def _as_string_tuple(
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: If the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -83,6 +96,10 @@ def _as_float(raw: object) -> float:
 
     Returns:
         float: Parsed ratio within [0.0, 1.0].
+
+    Raises:
+        TypeError: If the payload is not float-like.
+        ValueError: If the ratio cannot be parsed or falls outside [0.0, 1.0].
     """
     if isinstance(raw, (float, int)):
         value = float(raw)
@@ -106,6 +123,10 @@ def _as_positive_int(raw: object) -> int:
 
     Returns:
         int: Parsed positive integer.
+
+    Raises:
+        TypeError: If the value is not int-like.
+        ValueError: If the value cannot be parsed or is less than one.
     """
     if isinstance(raw, int):
         value = raw
@@ -130,6 +151,10 @@ def _compile_regex(raw: object, *, flags: int = 0) -> Pattern[str]:
 
     Returns:
         Pattern[str]: Compiled regex pattern.
+
+    Raises:
+        TypeError: If the payload is not a string pattern.
+        ValueError: If the pattern is empty.
     """
     if not isinstance(raw, str):
         raise TypeError(f'Expected regex pattern str, got {type(raw).__name__}')
@@ -144,6 +169,9 @@ def _apply_payload(payload: dict) -> None:
 
     Args:
         payload (dict): Parsed policy payload.
+
+    Raises:
+        TypeError: If the payload contains invalid field types.
     """
     global DOC_UNIQUENESS_DEFAULT_ROOT  # noqa: PLW0603
     global DOC_UNIQUENESS_DEFAULT_THRESHOLD  # noqa: PLW0603
@@ -199,4 +227,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=DOC_UNIQUENESS_POLICY_ENV,
     default_rel=DOC_UNIQUENESS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

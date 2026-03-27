@@ -42,12 +42,12 @@ def s3_source(
     """Build an S3 source spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for S3 source IO.
+        Dict[str, object]: Spec mapping for S3 source IO.
     """
     return _object_spec('s3', 'source', uri=uri, fmt=fmt, params=params)
 
@@ -61,12 +61,12 @@ def s3_sink(
     """Build an S3 sink spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for S3 sink IO.
+        Dict[str, object]: Spec mapping for S3 sink IO.
     """
     return _object_spec('s3', 'sink', uri=uri, fmt=fmt, params=params)
 
@@ -80,12 +80,12 @@ def oss_source(
     """Build an OSS source spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for OSS source IO.
+        Dict[str, object]: Spec mapping for OSS source IO.
     """
     return _object_spec('oss', 'source', uri=uri, fmt=fmt, params=params)
 
@@ -99,12 +99,12 @@ def oss_sink(
     """Build an OSS sink spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for OSS sink IO.
+        Dict[str, object]: Spec mapping for OSS sink IO.
     """
     return _object_spec('oss', 'sink', uri=uri, fmt=fmt, params=params)
 
@@ -118,12 +118,12 @@ def ftp_source(
     """Build an FTP source spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for FTP source IO.
+        Dict[str, object]: Spec mapping for FTP source IO.
     """
     return _object_spec('ftp', 'source', uri=uri, fmt=fmt, params=params)
 
@@ -137,11 +137,11 @@ def ftp_sink(
     """Build an FTP sink spec.
 
     Args:
-        uri: Object store URI.
-        fmt: Data format identifier.
-        params: Optional format-specific parameters.
+        uri (str): Object store URI.
+        fmt (str): Data format identifier.
+        params (Optional[Mapping[str, object]]): Optional format-specific parameters.
 
     Returns:
-        Spec mapping for FTP sink IO.
+        Dict[str, object]: Spec mapping for FTP sink IO.
     """
     return _object_spec('ftp', 'sink', uri=uri, fmt=fmt, params=params)

@@ -1,6 +1,6 @@
 """Tests for di_effect_governance.temporal_namespace."""
 
-from di_effect_governance import temporal_namespace as governance
+import di_effect_governance.temporal_namespace as governance
 
 
 def test_governance_namespace_policy_violation() -> None:

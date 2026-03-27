@@ -37,7 +37,18 @@ def read_dolphindb_source(
     *,
     client: Optional[DolphinDbClient] = None,
 ) -> object:
-    """Read from DolphinDB via a script path and client."""
+    """Read from DolphinDB via a script path and client.
+
+    Args:
+        metadata (Mapping[str, object]): Source metadata describing the DolphinDB script resource.
+        client (Optional[DolphinDbClient]): Optional client override used to execute the script.
+
+    Returns:
+        object: Result returned by the DolphinDB client.
+
+    Raises:
+        ValueError: If required metadata or a client is missing, or the resource type is invalid.
+    """
     script_path = metadata.get(RESOURCE_URI)
     params = (
         _resolve_params(metadata, DDB_PARAMS)

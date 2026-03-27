@@ -33,7 +33,15 @@ __all__ = [
 
 @frozen
 class DataAssetRef:
-    """Reference to a governed data asset."""
+    """Reference to a governed data asset.
+
+    Attributes:
+        name (str): Canonical asset name.
+        version (Optional[str]): Optional version tag.
+        owner (Optional[str]): Optional asset owner identifier.
+        tags (Tuple[str, ...]): Normalized governance tags.
+        metadata (Mapping[str, Any]): Additional asset metadata.
+    """
 
     name: str
     version: Optional[str] = None
@@ -42,7 +50,11 @@ class DataAssetRef:
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
-        """Normalize asset reference fields."""
+        """Normalize asset reference fields.
+
+        Raises:
+            TypeError: If metadata is not a mapping.
+        """
         name = normalize_non_empty_str(self.name, field='name')
         object.__setattr__(self, 'name', name)
         if self.version is not None:
@@ -70,7 +82,14 @@ class DataAssetRef:
 
 
 def _normalize_tags(tags: Tuple[str, ...]) -> Tuple[str, ...]:
-    """Normalize tags."""
+    """Normalize governance tags.
+
+    Args:
+        tags (Tuple[str, ...]): Tags to normalize.
+
+    Returns:
+        Tuple[str, ...]: Normalized tags.
+    """
     normalized = []
     for tag in tags:
         normalized.append(normalize_non_empty_str(tag, field='tags'))

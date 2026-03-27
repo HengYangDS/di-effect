@@ -44,7 +44,7 @@ class Registry:
         """Initialize the registry.
 
         Args:
-            map_backend_factory: Optional map backend factory override.
+            map_backend_factory (Optional[MapBackendFactory]): Optional map backend factory override.
         """
         backend_factory = map_backend_factory or map_backend
         self._entries: MapBackend = backend_factory()
@@ -63,10 +63,10 @@ class Registry:
         """Register a dependency factory.
 
         Args:
-            dep_key: Dependency key to register.
-            factory: Factory callable.
-            scope: Scope for the registration.
-            override: Whether to override existing registration.
+            dep_key (DepKey): Dependency key to register.
+            factory (Callable): Factory callable.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
 
         Raises:
             ValueError: If already registered and override is False.
@@ -85,9 +85,9 @@ class Registry:
         """Register an alias from one key to another.
 
         Args:
-            alias_key: Alias dependency key.
-            target_key: Target dependency key.
-            override: Whether to override existing alias.
+            alias_key (DepKey): Alias dependency key.
+            target_key (DepKey): Target dependency key.
+            override (bool): Whether to override existing alias.
 
         Raises:
             ValueError: If alias equals target or already exists without override.
@@ -107,10 +107,10 @@ class Registry:
         """Resolve aliases until a concrete key is reached.
 
         Args:
-            dep_key: Dependency key to resolve.
+            dep_key (DepKey): Dependency key to resolve.
 
         Returns:
-            Resolved dependency key.
+            DepKey: Resolved dependency key.
 
         Raises:
             ContractError: If an alias cycle is detected.
@@ -131,11 +131,11 @@ class Registry:
         """Return a registration for the given dependency key.
 
         Args:
-            dep_key: Dependency key to look up.
-            resolve_alias: Whether to resolve aliases before lookup.
+            dep_key (DepKey): Dependency key to look up.
+            resolve_alias (bool): Whether to resolve aliases before lookup.
 
         Returns:
-            Registration or None if missing.
+            Optional[Registration]: Registration or None if missing.
         """
         key = ensure_dep_key(dep_key)
         if resolve_alias:
@@ -146,11 +146,11 @@ class Registry:
         """Return True if a registration exists for the key.
 
         Args:
-            dep_key: Dependency key to look up.
-            resolve_alias: Whether to resolve aliases before lookup.
+            dep_key (DepKey): Dependency key to look up.
+            resolve_alias (bool): Whether to resolve aliases before lookup.
 
         Returns:
-            True when a registration exists.
+            bool: True when a registration exists.
         """
         key = ensure_dep_key(dep_key)
         if resolve_alias:
@@ -161,7 +161,7 @@ class Registry:
         """Remove a registration if present.
 
         Args:
-            dep_key: Dependency key to unregister.
+            dep_key (DepKey): Dependency key to unregister.
         """
         self._ensure_mutable()
         key = ensure_dep_key(dep_key)
@@ -174,7 +174,7 @@ class Registry:
         """Return the global registry version.
 
         Returns:
-            Current registry version integer.
+            int: Current registry version integer.
         """
         with self._lock:
             return self._global_version
@@ -183,13 +183,17 @@ class Registry:
         """Return a mapping of dependency keys to registration versions.
 
         Returns:
-            Mapping of DepKey to version numbers.
+            dict: Mapping of DepKey to version numbers.
         """
         with self._lock:
             return {dep_key: reg.version for dep_key, reg in self._entries.items()}
 
     def all_keys(self) -> list:
-        """Return all registered keys and aliases."""
+        """Return all registered keys and aliases.
+
+        Returns:
+            list: Computed result.
+        """
         return [dep_key for dep_key, _ in self._entries.items()] + [
             dep_key for dep_key, _ in self._aliases.items()
         ]
@@ -198,17 +202,25 @@ class Registry:
         """Freeze the registry to prevent further mutations.
 
         Returns:
-            Self, marked as frozen.
+            Registry: Self, marked as frozen.
         """
         with self._lock:
             self._frozen = True
         return self
 
     def is_frozen(self) -> bool:
-        """Return True when the registry is frozen."""
+        """Return True when the registry is frozen.
+
+        Returns:
+            bool: Computed result.
+        """
         return self._frozen
 
     def _ensure_mutable(self) -> None:
-        """Ensure mutable."""
+        """Ensure mutable.
+
+        Raises:
+            ContractError: Raised when the operation fails.
+        """
         if self._frozen:
             raise ContractError('Registry is frozen')

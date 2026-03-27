@@ -26,6 +26,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.process.commands import resolve_local_openspec_command
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_artifact_defaults import (
@@ -190,11 +192,7 @@ def _probe_commands() -> List[Dict[str, object]]:
         {
             'label': 'openspec',
             'required': True,
-            'command_candidates': [
-                ['openspec', '--help'],
-                ['openspec.cmd', '--help'],
-                ['npx.cmd', '--yes', '@fission-ai/openspec', '--help'],
-            ],
+            'command_candidates': _openspec_probe_command_candidates(),
         },
         {
             'label': 'repo spec delta check',
@@ -223,6 +221,22 @@ def _probe_commands() -> List[Dict[str, object]]:
             ],
         },
     ]
+
+
+def _openspec_probe_command_candidates() -> List[List[str]]:
+    """Return local-first OpenSpec probe command candidates."""
+    candidates: List[List[str]] = []
+    local_openspec = resolve_local_openspec_command()
+    if local_openspec is not None:
+        candidates.append([*local_openspec, '--help'])
+    npx_openspec = resolve_npx_command(
+        '@fission-ai/openspec',
+        install_hint='Install Node.js/npm so npx is available on PATH.',
+        required=False,
+    )
+    if npx_openspec is not None:
+        candidates.append([*npx_openspec, '--help'])
+    return candidates
 
 
 def _label_to_tool(label: str) -> str:

@@ -25,7 +25,7 @@ services:
       interval: 1s
       retries: 5
       start_period: 60s
-      test: nc -z broker $${DATAHUB_KAFKA_BROKER_PORT}
+      test: nc -z broker ${DATAHUB_KAFKA_INTERNAL_PORT}
       timeout: 5s
     hostname: broker
     image: ${DATAHUB_CONFLUENT_KAFKA_IMAGE}:${DATAHUB_CONFLUENT_VERSION}
@@ -52,7 +52,7 @@ services:
     - METADATA_CHANGE_LOG_VERSIONED_TOPIC_NAME=MetadataChangeLog_Versioned_v1
     - SCHEMA_REGISTRY_URL=${DATAHUB_SCHEMA_REGISTRY_URL}
     hostname: actions
-    image: ${DATAHUB_ACTIONS_IMAGE}:${DATAHUB_VERSION}
+    image: ${DATAHUB_ACTIONS_IMAGE}:${DATAHUB_VERSION}-slim
   datahub-frontend-react:
     container_name: di-effect-datahub-datahub-frontend-react
     depends_on:
@@ -205,13 +205,16 @@ services:
         condition: service_healthy
     environment:
     - DATAHUB_PRECREATE_TOPICS=${DATAHUB_PRECREATE_TOPICS}
+    - KAFKA_BOOTSTRAP_SERVER=${DATAHUB_KAFKA_BOOTSTRAP_SERVER}
+    - KAFKA_ZOOKEEPER_CONNECT=zookeeper:${DATAHUB_ZK_PORT}
+    - USE_CONFLUENT_SCHEMA_REGISTRY=TRUE
     hostname: kafka-setup
     image: ${DATAHUB_KAFKA_SETUP_IMAGE}:${DATAHUB_VERSION}
     labels:
       datahub_setup_job: true
   mysql:
     container_name: di-effect-datahub-mysql
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --default-authentication-plugin=mysql_native_password
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin
     environment:
     - MYSQL_DATABASE=${DATAHUB_DB_NAME}
     - MYSQL_USER=${DATAHUB_DB_USER}

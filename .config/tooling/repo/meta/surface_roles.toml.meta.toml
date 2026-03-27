@@ -1,0 +1,6 @@
+# Sidecar metadata for surface_roles.toml
+owner = "architecture-committee"
+description = "Repo-wide plane and surface-role mapping."
+doc_type = "machine-policy"
+last_validated = "2026-03-26"
+schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

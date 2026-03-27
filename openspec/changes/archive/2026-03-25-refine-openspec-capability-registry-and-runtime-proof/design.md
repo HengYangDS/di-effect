@@ -1,5 +1,7 @@
 # Design: Refine OpenSpec Capability Registry And Runtime Proof
 
+---
+
 ## Context
 
 The repository already moved away from legacy `active/` and `archive/` trees under `openspec/specs/`, and it already treats direct live capability paths as the normative owner. That fixed the largest layout problem, but it did not yet make future routing decisions executable enough.
@@ -80,6 +82,7 @@ The remaining ambiguity has three roots:
 
 - Use orthogonal dynamic axes.
   Rationale: the previous facet model mixed semantic surfaces with execution packaging. `surface=docker` and `mode=container` overlap, so the model was not actually MECE. The corrected model separates:
+
   - `lifecycle`: where change pressure occurs
   - `surface`: semantic surface such as `cli`, `mcp`, `skills`, `docs`, `schema`
   - `execution`: where the relevant execution runs (`host`, `container`)

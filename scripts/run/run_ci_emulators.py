@@ -20,6 +20,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import find_executable
+from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
@@ -227,9 +228,7 @@ def _collect_readiness() -> Dict[str, object]:
             docker_error = str(docker_result.stderr or docker_result.stdout or '').strip()
 
     act_available = bool(find_executable('act'))
-    gitlab_available = bool(
-        find_executable('gitlab-ci-local') or find_executable('glci') or find_executable('npx')
-    )
+    gitlab_available = _gitlab_ci_local_available()
     act_ready = bool(act_available and docker_available and docker_daemon_ready)
     gitlab_ready = bool(gitlab_available and docker_available and docker_daemon_ready)
     return {
@@ -242,6 +241,20 @@ def _collect_readiness() -> Dict[str, object]:
         'gitlab_ready': gitlab_ready,
         'both_ready': bool(act_ready and gitlab_ready),
     }
+
+
+def _gitlab_ci_local_available() -> bool:
+    """Return True when any supported gitlab-ci-local launcher is available."""
+    if find_executable('gitlab-ci-local') or find_executable('glci'):
+        return True
+    return (
+        resolve_npx_command(
+            'gitlab-ci-local',
+            install_hint='Install with `npm i -g gitlab-ci-local`.',
+            required=False,
+        )
+        is not None
+    )
 
 
 def _is_hosted_ci_environment() -> bool:

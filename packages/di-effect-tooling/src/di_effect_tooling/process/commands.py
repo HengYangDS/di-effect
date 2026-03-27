@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 from typing import Dict
+from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -30,6 +31,9 @@ from di_effect_tooling.repo.paths.formatting import format_path
 __all__ = [
     'build_module_command',
     'find_executable',
+    'resolve_openspec_command',
+    'resolve_local_openspec_command',
+    'resolve_windows_powershell_host',
     'require_executable',
     'resolve_config_path',
     'resolve_npx_command',
@@ -95,21 +99,94 @@ def find_executable(name: str) -> Optional[str]:
     return shutil.which(name)
 
 
+def resolve_windows_powershell_host(*, required: bool = True) -> Optional[str]:
+    """Return the preferred PowerShell host available on PATH.
+
+    Args:
+        required (bool): When True, raise when no PowerShell host is available.
+
+    Returns:
+        Optional[str]: Resolved PowerShell executable path.
+
+    Raises:
+        RuntimeError: When `required` is True and no host is available.
+    """
+    for candidate in ('pwsh', 'powershell', 'powershell.exe'):
+        resolved = find_executable(candidate)
+        if resolved:
+            return resolved
+    if required:
+        raise RuntimeError(
+            'No PowerShell host found on PATH; install PowerShell or add pwsh/powershell to PATH.'
+        )
+    return None
+
+
+def resolve_local_openspec_command(*, strict_powershell_host: bool = False) -> Optional[List[str]]:
+    """Resolve the local OpenSpec CLI command for the current host.
+
+    Args:
+        strict_powershell_host (bool): Raise when `openspec.ps1` exists but no
+            PowerShell host is available on PATH.
+
+    Returns:
+        Optional[List[str]]: Resolved local command argv when available.
+
+    Raises:
+        RuntimeError: When `strict_powershell_host` is True and only
+            `openspec.ps1` is present without a runnable PowerShell host.
+    """
+    for candidate in ('openspec.cmd', 'openspec.exe', 'openspec'):
+        resolved = find_executable(candidate)
+        if resolved:
+            return [resolved]
+    resolved_ps1 = find_executable('openspec.ps1')
+    if not resolved_ps1:
+        return None
+    powershell = resolve_windows_powershell_host(required=False)
+    if powershell:
+        return [powershell, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolved_ps1]
+    if strict_powershell_host:
+        raise RuntimeError(
+            'Found openspec.ps1 but no PowerShell host is available on PATH. '
+            'Install PowerShell or add pwsh/powershell to PATH.'
+        )
+    return None
+
+
+def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[str]:
+    """Resolve the preferred OpenSpec CLI command for the current host.
+
+    Args:
+        strict_powershell_host (bool): Raise when `openspec.ps1` exists but no
+            PowerShell host is available on PATH.
+
+    Returns:
+        List[str]: Resolved local command argv, or bare `openspec` fallback.
+    """
+    resolved = resolve_local_openspec_command(strict_powershell_host=strict_powershell_host)
+    if resolved is not None:
+        return resolved
+    return ['openspec']
+
+
 def resolve_npx_command(
     package: str,
     *,
     exec_name: Optional[str] = None,
     install_hint: str,
-) -> Sequence[str]:
+    required: bool = True,
+) -> Optional[Sequence[str]]:
     """Resolve an npx command for a package.
 
     Args:
         package (str): Package to execute.
         exec_name (Optional[str]): Explicit executable name.
         install_hint (str): Installation hint to display when missing.
+        required (bool): When True, raise when npx is unavailable.
 
     Returns:
-        Sequence[str]: Command argv for subprocess execution.
+        Optional[Sequence[str]]: Command argv for subprocess execution.
 
     Raises:
         SystemExit: When npx is unavailable.
@@ -121,6 +198,8 @@ def resolve_npx_command(
     npx = shutil.which('npx')
     if npx:
         return [npx, '--yes', package]
+    if not required:
+        return None
     emit_line(f'{package} is not available. {install_hint}')
     raise SystemExit(1)
 

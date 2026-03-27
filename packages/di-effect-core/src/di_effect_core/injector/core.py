@@ -57,14 +57,11 @@ __all__ = [
 class Injector:
     """Resolve and execute dependency graphs (single-thread).
 
-    Args:
-        registry: Optional registry instance (defaults to a new Registry).
-        graph: Optional dependency graph (defaults to a new DependencyGraph).
-        hooks: Optional hook manager (defaults to a new HookManager).
-        config: Optional DIConfig instance (defaults to DIConfig()).
-
     Examples:
         >>> injector = Injector()
+
+
+
 
     Notes:
         Centralizes orchestration so call sites stay thin and consistent.
@@ -90,11 +87,11 @@ class Injector:
         """Initialize the injector and its collaborators.
 
         Args:
-            registry: Optional registry instance.
-            graph: Optional dependency graph instance.
-            hooks: Optional hook manager instance.
-            config: Optional DI configuration.
-            map_backend_selection: Optional map backend selection override.
+            registry (Optional[Registry]): Optional registry instance.
+            graph (Optional[DependencyGraph]): Optional dependency graph instance.
+            hooks (Optional[HookManager]): Optional hook manager instance.
+            config (Optional[injector_config.DIConfig]): Optional DI configuration.
+            map_backend_selection (Optional[MapBackendSelection]): Optional map backend selection override.
 
         Raises:
             ValueError: If configuration limits are invalid.
@@ -167,12 +164,20 @@ class Injector:
     # Accessors
     @property
     def registry(self) -> Registry:
-        """Return the underlying Registry."""
+        """Return the underlying Registry.
+
+        Returns:
+            Registry: Computed result.
+        """
         return self._registry
 
     @property
     def dependency_graph(self) -> DependencyGraph:
-        """Return the dependency graph snapshot."""
+        """Return the dependency graph snapshot.
+
+        Returns:
+            DependencyGraph: Computed result.
+        """
         return self._graph
 
     # Registry and Graph
@@ -180,11 +185,11 @@ class Injector:
         """Record a dependency edge between two keys.
 
         Args:
-            dependent: Dependent key.
-            dependency: Dependency key.
-            lazy: Whether the dependency is lazy.
+            dependent (DepKey): Dependent key.
+            dependency (DepKey): Dependency key.
+            lazy (bool): Whether the dependency is lazy.
         """
-        return self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
+        self._registry_ops.add_dependency(dependent, dependency, lazy=lazy)
 
     @overload
     def register(
@@ -235,7 +240,7 @@ class Injector:
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ):
+    ) -> Any:
         """Register a dependency or use as a class decorator.
 
         When called without ``dep_key`` returns a decorator that registers the
@@ -243,13 +248,13 @@ class Injector:
         registration and returns the key.
 
         Args:
-            dep_key: Dependency key or type.
-            factory: Optional factory for name-based registration.
-            scope: Scope for the registration.
-            override: Whether to override existing registration.
+            dep_key (Optional[DepKey]): Dependency key or type.
+            factory (Optional[Callable[..., Any]]): Optional factory for name-based registration.
+            scope (Scope): Scope for the registration.
+            override (bool): Whether to override existing registration.
 
         Returns:
-            Union[DepKey, Callable[[Type[Any]], DepKey]]: Registered dependency key or decorator.
+            Any: Computed result.
         """
         return self._registry_ops.register(
             dep_key,
@@ -269,13 +274,13 @@ class Injector:
         """Register a transient dependency with global cache reuse.
 
         Args:
-            dep_key: Dependency key to register.
-            factory: Factory callable for creating instances.
-            cache_key: Optional callable to add to the cache key.
-            override: Whether to override existing registration.
+            dep_key (DepKey): Dependency key to register.
+            factory (Callable[[], Any]): Factory callable for creating instances.
+            cache_key (Optional[Callable[[], Any]]): Optional callable to add to the cache key.
+            override (bool): Whether to override existing registration.
 
         Returns:
-            Normalized dependency key.
+            DepKey: Normalized dependency key.
         """
         return self._registry_ops.register_cached(
             dep_key,
@@ -288,21 +293,21 @@ class Injector:
         """Register an alias from one key to another.
 
         Args:
-            alias_key: Alias dependency key.
-            target_key: Target dependency key.
-            override: Whether to override existing alias.
+            alias_key (DepKey): Alias dependency key.
+            target_key (DepKey): Target dependency key.
+            override (bool): Whether to override existing alias.
         """
-        return self._registry_ops.alias(alias_key, target_key, override=override)
+        self._registry_ops.alias(alias_key, target_key, override=override)
 
     # Resolution
     def resolve(self, dep_key: DepKey) -> Any:
         """Resolve a dependency by key.
 
         Args:
-            dep_key: Dependency key to resolve.
+            dep_key (DepKey): Dependency key to resolve.
 
         Returns:
-            Resolved dependency instance.
+            Any: Resolved dependency instance.
         """
         return self._resolver.resolve(dep_key)
 
@@ -313,10 +318,10 @@ class Injector:
         """Resolve a dependency and return resolution metrics.
 
         Args:
-            dep_key: Dependency key to resolve.
+            dep_key (DepKey): Dependency key to resolve.
 
         Returns:
-            Tuple of (instance, ResolutionMetrics).
+            Tuple[Any, injector_config.ResolutionMetrics]: Tuple of (instance, ResolutionMetrics).
         """
         return self._resolver.resolve_with_metrics(dep_key)
 
@@ -328,11 +333,11 @@ class Injector:
         """Resolve a dependency mapping with optional overrides.
 
         Args:
-            dep: Mapping of dependency names to types.
-            overrides: Optional pre-resolved values.
+            dep (Mapping[str, Any]): Mapping of dependency names to types.
+            overrides (Optional[Mapping[str, Any]]): Optional pre-resolved values.
 
         Returns:
-            Dictionary of resolved dependency values.
+            Dict[str, Any]: Dictionary of resolved dependency values.
         """
         return self._resolver.resolve_all(dep, overrides)
 
@@ -341,11 +346,11 @@ class Injector:
         """Run a computation with dependency resolution.
 
         Args:
-            computation: Computation or callable to execute.
-            **overrides: Dependency overrides.
+            computation (Union[Computation, Callable[..., Any]]): Computation or callable to execute.
+            **overrides (Any): Dependency overrides.
 
         Returns:
-            Result produced by the computation.
+            Result: Result produced by the computation.
         """
         return self._executor.run(computation, overrides)
 
@@ -357,34 +362,34 @@ class Injector:
         """Run a computation and capture resolution metrics.
 
         Args:
-            computation: Computation or callable to execute.
-            **overrides: Dependency overrides.
+            computation (Union[Computation, Callable[..., Any]]): Computation or callable to execute.
+            **overrides (Any): Dependency overrides.
 
         Returns:
-            Tuple of (Result, ResolutionMetrics).
+            Tuple[Result, injector_config.ResolutionMetrics]: Tuple of (Result, ResolutionMetrics).
         """
         return self._executor.run_with_metrics(computation, overrides)
 
     # Scopes
-    def scope(self, **bindings: Any):
+    def scope(self, **bindings: Any) -> Any:
         """Enter a request scope context.
 
         Args:
-            **bindings: Dependency bindings for the scope.
+            **bindings (Any): Dependency bindings for the scope.
 
         Returns:
-            Context manager yielding an Injector bound to the scope.
+            Any: Computed result.
         """
         return self._scopes.scope(**bindings)
 
-    def session_scope(self, **bindings: Any):
+    def session_scope(self, **bindings: Any) -> Any:
         """Enter a session scope context.
 
         Args:
-            **bindings: Dependency bindings for the scope.
+            **bindings (Any): Dependency bindings for the scope.
 
         Returns:
-            Context manager yielding an Injector bound to the session scope.
+            Any: Computed result.
         """
         return self._scopes.session_scope(**bindings)
 
@@ -401,10 +406,10 @@ class Injector:
         """Compile a computation into an execution plan.
 
         Args:
-            computation: Computation or callable to compile.
+            computation (Union[Computation, Callable[..., Any]]): Computation or callable to compile.
 
         Returns:
-            ExecutionPlan instance.
+            ExecutionPlan: ExecutionPlan instance.
         """
         return self._executor.compile_spec(computation)
 
@@ -418,43 +423,59 @@ class Injector:
         """Execute a compiled execution plan.
 
         Args:
-            plan: Execution plan to run.
-            overrides: Optional dependency overrides.
-            strict: Whether to enforce dependency snapshot checks.
+            plan (ExecutionPlan): Execution plan to run.
+            overrides (Optional[Mapping[str, Any]]): Optional dependency overrides.
+            strict (bool): Whether to enforce dependency snapshot checks.
 
         Returns:
-            Result from plan execution.
+            Result: Result from plan execution.
         """
         return self._executor.run_plan(plan, overrides, strict=strict)
 
     # Plan Cache
     def plan_cache_stats(self) -> plan_cache_core.PlanCacheStats:
-        """Return plan cache statistics."""
+        """Return plan cache statistics.
+
+        Returns:
+            plan_cache_core.PlanCacheStats: Computed result.
+        """
         return self._plan_cache_facade.stats()
 
     def plan_cache_clear(self) -> None:
         """Clear the plan cache."""
-        return self._plan_cache_facade.clear()
+        self._plan_cache_facade.clear()
 
     def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
         """Prune the plan cache based on policy.
 
         Args:
-            strict: Optional override for strict pruning behavior.
+            strict (Optional[bool]): Optional override for strict pruning behavior.
 
         Returns:
-            Dictionary describing removed and remaining entries.
+            dict: Dictionary describing removed and remaining entries.
         """
         return self._plan_cache_facade.prune(strict=strict)
 
     def plan_cache_entries(self) -> List[dict]:
-        """Return a list of plan cache entries."""
+        """Return a list of plan cache entries.
+
+        Returns:
+            List[dict]: Computed result.
+        """
         return self._plan_cache_facade.entries()
 
     def plan_cache_snapshot(self) -> dict:
-        """Return a snapshot of the plan cache state."""
+        """Return a snapshot of the plan cache state.
+
+        Returns:
+            dict: Computed result.
+        """
         return self._plan_cache_facade.snapshot()
 
     def diagnostics(self) -> dict:
-        """Return a diagnostic snapshot for debugging."""
+        """Return a diagnostic snapshot for debugging.
+
+        Returns:
+            dict: Computed result.
+        """
         return self._plan_cache_facade.diagnostics()

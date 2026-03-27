@@ -50,7 +50,18 @@ def parallel_map(
     backend: Optional[str] = None,
     prefer: Optional[str] = None,
 ) -> List[R]:
-    """Map a function over items using joblib when available."""
+    """Map a function over items using joblib when available.
+
+    Args:
+        func (Callable[[T], R]): Function applied to each item.
+        items (Iterable[T]): Items to process.
+        n_jobs (int): Parallel worker count for joblib.
+        backend (Optional[str]): Optional joblib backend.
+        prefer (Optional[str]): Optional backend preference hint.
+
+    Returns:
+        List[R]: Results in input order.
+    """
     if optional_available(_JOBLIB):
         joblib = _JOBLIB.require('parallel_map')
         delayed = joblib.delayed
@@ -66,7 +77,17 @@ def parallel_call(
     backend: Optional[str] = None,
     prefer: Optional[str] = None,
 ) -> List[R]:
-    """Execute callables in parallel when joblib is available."""
+    """Execute callables in parallel when joblib is available.
+
+    Args:
+        funcs (Iterable[Callable[[], R]]): Callables to execute.
+        n_jobs (int): Parallel worker count for joblib.
+        backend (Optional[str]): Optional joblib backend.
+        prefer (Optional[str]): Optional backend preference hint.
+
+    Returns:
+        List[R]: Results in callable order.
+    """
     return parallel_map(_call_func, funcs, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 
@@ -78,7 +99,18 @@ def parallel_chunks(
     backend: Optional[str] = None,
     prefer: Optional[str] = None,
 ) -> List[R]:
-    """Execute a function across pre-chunked inputs in parallel when available."""
+    """Execute a function across pre-chunked inputs in parallel when available.
+
+    Args:
+        func (Callable[[Sequence[T]], R]): Function applied to each chunk.
+        chunks (Iterable[Sequence[T]]): Pre-chunked inputs.
+        n_jobs (int): Parallel worker count for joblib.
+        backend (Optional[str]): Optional joblib backend.
+        prefer (Optional[str]): Optional backend preference hint.
+
+    Returns:
+        List[R]: Results in chunk order.
+    """
     return parallel_map(func, chunks, n_jobs=n_jobs, backend=backend, prefer=prefer)
 
 

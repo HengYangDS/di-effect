@@ -57,6 +57,10 @@ VAR_CANONICAL_DIRS = (
     VENV_DIRNAME,
 )
 
+VAR_ARTIFACT_SUBDIRS: object
+TOOLS_STATE_PATTERNS: object
+TOOLS_CACHE_PATTERNS: object
+
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:
     """Convert a raw list into normalized tuple of strings.
@@ -66,6 +70,9 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: Raised when the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -101,4 +108,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=ARTIFACT_POLICY_ENV,
     default_rel=ARTIFACT_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

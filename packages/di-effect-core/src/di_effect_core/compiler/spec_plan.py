@@ -46,15 +46,15 @@ ResultT = TypeVar('ResultT')
 class SpecCompiler(Protocol[SpecT_contra, PlanT_co]):
     """Protocol for compiling specs into plans."""
 
-    def compile_spec(self, spec: SpecT_contra, **kwargs) -> PlanT_co:
+    def compile_spec(self, spec: SpecT_contra, **kwargs: object) -> PlanT_co:
         """Compile a spec into a plan.
 
         Args:
-            spec: Spec object to compile.
-            **kwargs: Compiler-specific options.
+            spec (SpecT_contra): Spec object to compile.
+            **kwargs (object): Compiler-specific options.
 
         Returns:
-            Compiled plan instance.
+            PlanT_co: Compiled plan instance.
         """
 
 
@@ -62,15 +62,15 @@ class SpecCompiler(Protocol[SpecT_contra, PlanT_co]):
 class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
     """Protocol for executing plans."""
 
-    def run_plan(self, plan: PlanT_contra, **kwargs) -> ResultT_co:
+    def run_plan(self, plan: PlanT_contra, **kwargs: object) -> ResultT_co:
         """Run a plan and return the result.
 
         Args:
-            plan: Plan object to execute.
-            **kwargs: Runner-specific options.
+            plan (PlanT_contra): Plan object to execute.
+            **kwargs (object): Runner-specific options.
 
         Returns:
-            Execution result.
+            ResultT_co: Execution result.
         """
 
 
@@ -79,29 +79,37 @@ class PlanRunner(Protocol[PlanT_contra, ResultT_co]):
 # ============================================================================
 
 
-def compile_spec(spec: SpecT, compiler: SpecCompiler[SpecT, PlanT], **kwargs) -> PlanT:
+def compile_spec(
+    spec: SpecT,
+    compiler: SpecCompiler[SpecT, PlanT],
+    **kwargs: object,
+) -> PlanT:
     """Compile a spec using a SpecCompiler.
 
     Args:
-        spec: Spec object to compile.
-        compiler: Compiler implementing the SpecCompiler protocol.
-        **kwargs: Additional options forwarded to the compiler.
+        spec (SpecT): Spec object to compile.
+        compiler (SpecCompiler[SpecT, PlanT]): Compiler implementing the SpecCompiler protocol.
+        **kwargs (object): Additional options forwarded to the compiler.
 
     Returns:
-        Compiled plan.
+        PlanT: Compiled plan.
     """
     return compiler.compile_spec(spec, **kwargs)
 
 
-def run_plan(plan: PlanT, runner: PlanRunner[PlanT, ResultT], **kwargs) -> ResultT:
+def run_plan(
+    plan: PlanT,
+    runner: PlanRunner[PlanT, ResultT],
+    **kwargs: object,
+) -> ResultT:
     """Run a plan using a PlanRunner.
 
     Args:
-        plan: Plan object to execute.
-        runner: Runner implementing the PlanRunner protocol.
-        **kwargs: Additional options forwarded to the runner.
+        plan (PlanT): Plan object to execute.
+        runner (PlanRunner[PlanT, ResultT]): Runner implementing the PlanRunner protocol.
+        **kwargs (object): Additional options forwarded to the runner.
 
     Returns:
-        Result of plan execution.
+        ResultT: Result of plan execution.
     """
     return runner.run_plan(plan, **kwargs)

@@ -2,7 +2,7 @@ name: di-effect-monitoring
 
 services:
   prometheus:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/prometheus:latest
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/prometheus:v3.10.0
     container_name: di-effect-monitoring-prometheus
     ports:
     - ${PROMETHEUS_HOST_PORT}:9090
@@ -13,7 +13,7 @@ services:
     - tools_default
 
   grafana:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/grafana/grafana:latest
+    image: grafana/grafana:12.4.2
     container_name: di-effect-monitoring-grafana
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
@@ -29,7 +29,7 @@ services:
     - tools_default
 
   node-exporter:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/node-exporter:latest
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/node-exporter:v1.10.2
     container_name: di-effect-monitoring-node-exporter
     ports:
     - ${NODE_EXPORTER_HOST_PORT}:9100

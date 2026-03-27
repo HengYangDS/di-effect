@@ -46,7 +46,17 @@ __all__ = [
 
 
 def parse_oss_uri(uri: str) -> Tuple[str, str]:
-    """Parse oss://bucket/key URIs."""
+    """Parse oss://bucket/key URIs.
+
+    Args:
+        uri (str): Input uri.
+
+    Returns:
+        Tuple[str, str]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     normalized = normalize_non_empty_str(uri, field='oss uri')
     parsed = urlparse(normalized)
     if parsed.scheme != 'oss':
@@ -60,7 +70,14 @@ def parse_oss_uri(uri: str) -> Tuple[str, str]:
 
 @frozen
 class OssCredentials:
-    """Aliyun OSS credentials resolved from environment variables."""
+    """Aliyun OSS credentials resolved from environment variables.
+
+    Attributes:
+        access_key_id (str): Stored access key id.
+        access_key_secret (str): Stored access key secret.
+        endpoint (str): Stored endpoint.
+        security_token (Optional[str]): Stored security token.
+    """
 
     access_key_id: str
     access_key_secret: str
@@ -83,7 +100,14 @@ class OssCredentials:
 
 
 def load_oss_credentials(environ: Optional[Mapping[str, str]] = None) -> Optional[OssCredentials]:
-    """Load Aliyun OSS credentials from environment variables."""
+    """Load Aliyun OSS credentials from environment variables.
+
+    Args:
+        environ (Optional[Mapping[str, str]]): Input environ.
+
+    Returns:
+        Optional[OssCredentials]: Computed result.
+    """
     access_key_id = env_module.get_env_raw('OSS_ACCESS_KEY_ID', environ=environ)
     access_key_secret = env_module.get_env_raw('OSS_ACCESS_KEY_SECRET', environ=environ)
     endpoint = env_module.get_env_raw('OSS_ENDPOINT', environ=environ)
@@ -104,7 +128,19 @@ def create_oss_auth(
     environ: Optional[Mapping[str, str]] = None,
     oss2_module: Optional[object] = None,
 ) -> object:
-    """Create an oss2 Auth/StsAuth instance using env or explicit credentials."""
+    """Create an oss2 Auth/StsAuth instance using env or explicit credentials.
+
+    Args:
+        credentials (Optional[OssCredentials]): Input credentials.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        oss2_module (Optional[object]): Input oss2 module.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     creds = credentials or load_oss_credentials(environ=environ)
     if creds is None:
         raise ValueError('OSS credentials are required')
@@ -127,7 +163,21 @@ def create_oss_bucket(
     environ: Optional[Mapping[str, str]] = None,
     oss2_module: Optional[object] = None,
 ) -> object:
-    """Create an oss2 Bucket using env or explicit credentials."""
+    """Create an oss2 Bucket using env or explicit credentials.
+
+    Args:
+        bucket_name (str): Input bucket name.
+        endpoint (Optional[str]): Input endpoint.
+        credentials (Optional[OssCredentials]): Input credentials.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        oss2_module (Optional[object]): Input oss2 module.
+
+    Returns:
+        object: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     bucket_name = normalize_non_empty_str(bucket_name, field='bucket_name')
     creds = credentials or load_oss_credentials(environ=environ)
     if creds is None:
@@ -151,7 +201,18 @@ def read_oss_object(
     environ: Optional[Mapping[str, str]] = None,
     oss2_module: Optional[object] = None,
 ) -> bytes:
-    """Read an OSS object into bytes."""
+    """Read an OSS object into bytes.
+
+    Args:
+        uri (str): Input uri.
+        bucket (Optional[object]): Input bucket.
+        credentials (Optional[OssCredentials]): Input credentials.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        oss2_module (Optional[object]): Input oss2 module.
+
+    Returns:
+        bytes: Computed result.
+    """
     bucket_name, key = parse_oss_uri(uri)
     active_bucket = bucket or create_oss_bucket(
         bucket_name,
@@ -176,7 +237,19 @@ def write_oss_object(
     environ: Optional[Mapping[str, str]] = None,
     oss2_module: Optional[object] = None,
 ) -> int:
-    """Write bytes to an OSS object."""
+    """Write bytes to an OSS object.
+
+    Args:
+        uri (str): Input uri.
+        data (object): Input data.
+        bucket (Optional[object]): Input bucket.
+        credentials (Optional[OssCredentials]): Input credentials.
+        environ (Optional[Mapping[str, str]]): Input environ.
+        oss2_module (Optional[object]): Input oss2 module.
+
+    Returns:
+        int: Computed result.
+    """
     bucket_name, key = parse_oss_uri(uri)
     payload = _coerce_bytes(data)
     active_bucket = bucket or create_oss_bucket(
@@ -197,7 +270,17 @@ def write_oss_object(
 
 
 def _coerce_bytes(value: object) -> bytes:
-    """Coerce bytes."""
+    """Coerce bytes.
+
+    Args:
+        value (object): Input value.
+
+    Returns:
+        bytes: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(value, bytes):
         return value
     if isinstance(value, bytearray):

@@ -1,5 +1,7 @@
 # Design: Refine OpenSpec Taxonomy Boundaries
 
+---
+
 ## Context
 
 The repository already uses OpenSpec as its normative change system and already keeps live

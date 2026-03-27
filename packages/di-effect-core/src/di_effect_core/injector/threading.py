@@ -11,6 +11,9 @@ Boundary: Not for async-only workflows.
 
 import threading
 from contextlib import contextmanager
+from typing import Any
+from typing import ContextManager
+from typing import Iterator
 from typing import Optional
 
 from di_effect_core.graph.core import DependencyGraph
@@ -20,6 +23,7 @@ from di_effect_core.injector.core import Injector
 from di_effect_core.injector.scopes import _scope_context_base
 from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.scope.manager import SessionToken
 
 # ============================================================================
 # Exports
@@ -49,10 +53,10 @@ class ThreadSafeInjector(Injector):
         """Initialize the thread-safe injector.
 
         Args:
-            config: Optional injector configuration.
-            registry: Optional registry override.
-            graph: Optional dependency graph override.
-            hooks: Optional hook manager override.
+            config (Optional[DIConfig]): Optional injector configuration.
+            registry (Optional[Registry]): Optional registry override.
+            graph (Optional[DependencyGraph]): Optional dependency graph override.
+            hooks (Optional[HookManager]): Optional hook manager override.
         """
         super().__init__(registry=registry, graph=graph, hooks=hooks, config=config)
         self._scope = ScopeManager(
@@ -62,18 +66,21 @@ class ThreadSafeInjector(Injector):
             map_backend_factory=self._map_backend_factory,
         )
 
-    def session_scope(self, **bindings):
+    def session_scope(self, **bindings: Any) -> ContextManager[SessionToken]:
         """Enter a session scope context shared across threads.
 
+        Args:
+            **bindings (Any): Dependency bindings used to seed the shared session scope.
+
         Returns:
-            Context manager yielding a SessionToken for explicit propagation.
+            ContextManager[SessionToken]: Context manager yielding a session token for explicit propagation.
 
         Notes:
             Use ``bind_session(token)`` inside worker threads to share the session.
         """
 
         @contextmanager
-        def _enter_session(**scope_bindings):
+        def _enter_session(**scope_bindings: Any) -> Iterator[SessionToken]:
             token = ScopeManager.new_session(**scope_bindings)
             with ScopeManager.bind_session(token):
                 try:
@@ -91,6 +98,13 @@ class ThreadSafeInjector(Injector):
             bindings=bindings,
         )
 
-    def bind_session(self, token):
-        """Bind a session token to the current thread context."""
+    def bind_session(self, token: SessionToken) -> ContextManager[Any]:
+        """Bind a session token to the current thread context.
+
+        Args:
+            token (SessionToken): Session token to bind to the current thread.
+
+        Returns:
+            ContextManager[Any]: Context manager that binds the shared session scope.
+        """
         return ScopeManager.bind_session(token)

@@ -33,6 +33,14 @@ __all__ = [
 
 
 def bidict(*args: Any, **kwargs: Any) -> Any:
-    """Create a bidict instance (requires bidict)."""
+    """Create a bidict instance (requires bidict).
+
+    Args:
+        *args (Any): Positional arguments forwarded to `bidict.bidict`.
+        **kwargs (Any): Keyword arguments forwarded to `bidict.bidict`.
+
+    Returns:
+        Any: Bidict instance created by the optional dependency.
+    """
     module = _BIDICT.require('bidict')
     return module.bidict(*args, **kwargs)

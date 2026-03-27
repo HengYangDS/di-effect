@@ -30,8 +30,9 @@ artifacts:
 
     - Start from the stable invariant, not the edited package or directory.
     - Route each live requirement to exactly one live capability.
-    - Use tracked boundary distinctions in `.config/tooling/repo/openspec_capability_registry.toml`
-      when neighboring capabilities look similar.
+    - Use tracked capability-local metadata in `openspec/specs/<capability>/capability.toml`
+      and the shared family catalog in `openspec/specs/families.toml` when neighboring
+      capabilities look similar.
     - Do not promote a new capability for facet-only variation; create one only when the
       owner object, primary invariant, or authoritative semantic layer changes.
     - Record secondary impacts in Impact or design.md, not as duplicate owners.

@@ -10,7 +10,10 @@ Boundary: Pure contract logic only; no Temporal client calls or subprocess execu
 # ============================================================================
 
 from typing import Any
+from typing import Collection
 from typing import Dict
+from typing import Iterable
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import cast
@@ -185,8 +188,15 @@ DEFAULT_RETRYABLE_REASONS = frozenset(
 # ============================================================================
 
 
-def normalize_job_name(raw: str) -> str:
-    """Normalize one temporal job token to canonical kebab-case."""
+def normalize_job_name(raw: object) -> str:
+    """Normalize one temporal job token to canonical kebab-case.
+
+    Args:
+        raw (object): Raw job token.
+
+    Returns:
+        str: Canonical kebab-case job token.
+    """
     raw_token = str(raw or '').strip().lower()
     if not raw_token:
         return ''
@@ -195,8 +205,15 @@ def normalize_job_name(raw: str) -> str:
     return str(aliased).strip().lower().replace('_', '-')
 
 
-def normalize_job_names(values):
-    """Normalize and dedupe job tokens in a stable order."""
+def normalize_job_names(values: Iterable[object]) -> List[str]:
+    """Normalize and dedupe job tokens in a stable order.
+
+    Args:
+        values (Iterable[object]): Raw job tokens.
+
+    Returns:
+        List[str]: Canonical job tokens with stable de-duplication.
+    """
     rows = []
     for value in values:
         normalized = normalize_job_name(value)
@@ -206,7 +223,15 @@ def normalize_job_names(values):
 
 
 def resolve_schedule_workflow_name(*, template: str, job_name: str) -> str:
-    """Resolve workflow name with backward-compatible template handling."""
+    """Resolve workflow name with backward-compatible template handling.
+
+    Args:
+        template (str): Workflow name template.
+        job_name (str): Canonical or raw job name.
+
+    Returns:
+        str: Resolved workflow name.
+    """
     normalized_job = normalize_job_name(job_name)
     resolved_template = str(template or '').strip() or DEFAULT_WORKFLOW_TEMPLATE
     if resolved_template == 'di-effect.command':
@@ -227,7 +252,17 @@ def resolve_job_temporal_contract(
     execution_timeout_seconds: int,
     default_contracts: Optional[Mapping[str, Mapping[str, Any]]] = None,
 ) -> Dict[str, object]:
-    """Resolve per-job Temporal contract defaults."""
+    """Resolve per-job Temporal contract defaults.
+
+    Args:
+        job_name (str): Job name to resolve.
+        execution_timeout_seconds (int): Requested execution timeout in seconds.
+        default_contracts (Optional[Mapping[str, Mapping[str, Any]]]): Optional
+            contract override mapping.
+
+    Returns:
+        Dict[str, object]: Resolved Temporal contract payload.
+    """
     contract_map = default_contracts if default_contracts is not None else JOB_TEMPORAL_CONTRACTS
     normalized_job = normalize_job_name(job_name)
     base = dict(contract_map.get(normalized_job) or {})
@@ -269,10 +304,19 @@ def resolve_job_temporal_contract(
 def build_retry_policy(
     *,
     temporal_contract: Mapping[str, object],
-    retry_policy_cls,
-    timedelta_factory,
-):
-    """Build Temporal retry policy from resolved contract."""
+    retry_policy_cls: Any,
+    timedelta_factory: Any,
+) -> Optional[object]:
+    """Build Temporal retry policy from resolved contract.
+
+    Args:
+        temporal_contract (Mapping[str, object]): Resolved Temporal contract payload.
+        retry_policy_cls (Any): RetryPolicy class or constructor.
+        timedelta_factory (Any): ``datetime.timedelta``-compatible factory.
+
+    Returns:
+        Optional[object]: Instantiated retry policy, or None when unavailable.
+    """
     if retry_policy_cls is None:
         return None
     retry = temporal_contract.get('retry')
@@ -294,12 +338,15 @@ def build_retry_policy(
         for item in list(cast(Any, retry_values.get('non_retryable_error_types') or []))
         if str(item).strip()
     ]
-    return retry_policy_cls(
-        initial_interval=timedelta_factory(seconds=initial_interval_seconds),
-        backoff_coefficient=backoff_coefficient,
-        maximum_interval=timedelta_factory(seconds=maximum_interval_seconds),
-        maximum_attempts=maximum_attempts,
-        non_retryable_error_types=non_retryable_error_types or None,
+    return cast(
+        Optional[object],
+        retry_policy_cls(
+            initial_interval=timedelta_factory(seconds=initial_interval_seconds),
+            backoff_coefficient=backoff_coefficient,
+            maximum_interval=timedelta_factory(seconds=maximum_interval_seconds),
+            maximum_attempts=maximum_attempts,
+            non_retryable_error_types=non_retryable_error_types or None,
+        ),
     )
 
 
@@ -320,12 +367,42 @@ def build_schedule_memo(  # noqa: PLR0913
     execution_timeout_seconds: int,
     run_timeout_seconds: int,
     task_timeout_seconds: int,
-    command,
+    command: object,
     metadata: Mapping[str, object],
     temporal_contract: Mapping[str, object],
 ) -> Dict[str, Any]:
-    """Build schedule memo metadata for workflow visibility."""
-    normalized_command = [str(part).strip() for part in list(command or []) if str(part).strip()]
+    """Build schedule memo metadata for workflow visibility.
+
+    Args:
+        namespace (str): Temporal namespace.
+        task_queue (str): Temporal task queue.
+        profile (str): Execution profile.
+        cycle_stage (str): Cycle stage identifier.
+        verify_mode (str): Verification mode.
+        cycle_executor_mode (str): Executor mode.
+        overlap_policy (str): Schedule overlap policy.
+        job_name (str): Canonical job name.
+        schedule_id (str): Temporal schedule identifier.
+        workflow_id (str): Workflow identifier.
+        workflow_name (str): Workflow type/name.
+        every_minutes (int): Schedule cadence in minutes.
+        execution_timeout_seconds (int): Execution timeout in seconds.
+        run_timeout_seconds (int): Workflow run timeout in seconds.
+        task_timeout_seconds (int): Activity task timeout in seconds.
+        command (object): Command payload or sequence.
+        metadata (Mapping[str, object]): Job metadata payload.
+        temporal_contract (Mapping[str, object]): Resolved Temporal contract payload.
+
+    Returns:
+        Dict[str, Any]: Schedule memo payload.
+    """
+    if isinstance(command, (list, tuple)):
+        command_parts = list(command)
+    elif isinstance(command, str):
+        command_parts = [command]
+    else:
+        command_parts = []
+    normalized_command = [str(part).strip() for part in command_parts if str(part).strip()]
     command_preview = ' '.join(normalized_command[:6])
     return {
         'managed_by': 'scripts.maintenance.manage_temporal_schedules',
@@ -361,7 +438,16 @@ def build_static_summary(
     every_minutes: int,
     job_metadata: Mapping[str, object],
 ) -> str:
-    """Build static workflow summary for Temporal UI."""
+    """Build static workflow summary for Temporal UI.
+
+    Args:
+        job_name (str): Canonical job name.
+        every_minutes (int): Schedule cadence in minutes.
+        job_metadata (Mapping[str, object]): Job metadata payload.
+
+    Returns:
+        str: Static summary string for the Temporal UI.
+    """
     lane = str(job_metadata.get('lane') or 'general').strip().lower() or 'general'
     purpose = str(job_metadata.get('purpose') or '').strip()
     if purpose:
@@ -383,7 +469,24 @@ def build_static_details(  # noqa: PLR0913
     overlap_policy: str,
     job_metadata: Mapping[str, object],
 ) -> str:
-    """Build static workflow details for Temporal UI."""
+    """Build static workflow details for Temporal UI.
+
+    Args:
+        job_name (str): Canonical job name.
+        schedule_id (str): Temporal schedule identifier.
+        workflow_name (str): Workflow type/name.
+        task_queue (str): Temporal task queue.
+        namespace (str): Temporal namespace.
+        every_minutes (int): Schedule cadence in minutes.
+        execution_timeout_seconds (int): Execution timeout in seconds.
+        run_timeout_seconds (int): Workflow run timeout in seconds.
+        task_timeout_seconds (int): Activity task timeout in seconds.
+        overlap_policy (str): Schedule overlap policy.
+        job_metadata (Mapping[str, object]): Job metadata payload.
+
+    Returns:
+        str: Static details string for the Temporal UI.
+    """
     lane = str(job_metadata.get('lane') or 'general').strip().lower() or 'general'
     domain = str(job_metadata.get('domain') or '').strip().lower()
     purpose = str(job_metadata.get('purpose') or '').strip()
@@ -409,10 +512,19 @@ def build_static_details(  # noqa: PLR0913
 def build_retryable_failure_exception(
     *,
     result: object,
-    application_error_cls=None,
-    retryable_reasons=None,
+    application_error_cls: Optional[Any] = None,
+    retryable_reasons: Optional[Collection[str]] = None,
 ) -> Optional[BaseException]:
-    """Build retryable workflow exception for transient command failures."""
+    """Build retryable workflow exception for transient command failures.
+
+    Args:
+        result (object): Workflow execution result payload.
+        application_error_cls (Optional[Any]): Optional Temporal application error class.
+        retryable_reasons (Optional[Collection[str]]): Allowed retryable failure reasons.
+
+    Returns:
+        Optional[BaseException]: Retryable exception instance, or None when not applicable.
+    """
     if not isinstance(result, dict):
         return None
     result_values = cast(Dict[str, object], result)

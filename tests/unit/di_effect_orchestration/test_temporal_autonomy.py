@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from di_effect_orchestration import temporal_autonomy as domain
+import di_effect_orchestration.temporal_autonomy as domain
 
 
 def test_contracts_normalize_job_name_alias() -> None:

@@ -9,12 +9,14 @@ Boundary: Not for production usage.
 # Imports
 # ============================================================================
 
+import importlib
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import List
+from typing import cast
 
-import pluggy
-import pytest
+pluggy = cast(Any, importlib.import_module('pluggy'))
+pytest = cast(Any, importlib.import_module('pytest'))
 
 if TYPE_CHECKING:
     from di_effect_core.events.envelope import EventEnvelope
@@ -65,14 +67,18 @@ class HookRecorder:
         """Record a dispatched event.
 
         Args:
-            event: Event envelope emitted by hooks.
+            event (EventEnvelope): Event envelope emitted by hooks.
         """
         self.events.append(event)
 
 
 @pytest.fixture
 def hooks() -> 'HookManager':
-    """Provide a hook manager for tests."""
+    """Provide a hook manager for tests.
+
+    Returns:
+        HookManager: Hook manager used by test fixtures.
+    """
     from di_effect_core.hooks.core import HookManager
 
     return HookManager()
@@ -80,7 +86,11 @@ def hooks() -> 'HookManager':
 
 @pytest.fixture
 def registry() -> 'Registry':
-    """Provide a registry for tests."""
+    """Provide a registry for tests.
+
+    Returns:
+        Registry: Registry used by test fixtures.
+    """
     from di_effect_core.registry.registry import Registry
 
     return Registry()
@@ -88,7 +98,11 @@ def registry() -> 'Registry':
 
 @pytest.fixture
 def graph() -> 'DependencyGraph':
-    """Provide a dependency graph for tests."""
+    """Provide a dependency graph for tests.
+
+    Returns:
+        DependencyGraph: Dependency graph used by test fixtures.
+    """
     from di_effect_core.graph.core import DependencyGraph
 
     return DependencyGraph()
@@ -96,7 +110,16 @@ def graph() -> 'DependencyGraph':
 
 @pytest.fixture
 def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph') -> 'Injector':
-    """Provide an injector wired with registry, graph, and hooks."""
+    """Provide an injector wired with registry, graph, and hooks.
+
+    Args:
+        hooks (HookManager): Hook manager used by the injector.
+        registry (Registry): Registry used to resolve providers.
+        graph (DependencyGraph): Dependency graph used during resolution.
+
+    Returns:
+        Injector: Injector configured for tests.
+    """
     from di_effect_core.injector.core import Injector
 
     return Injector(registry=registry, graph=graph, hooks=hooks)
@@ -104,7 +127,14 @@ def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph
 
 @pytest.fixture
 def hook_recorder(hooks: HookManager) -> HookRecorder:
-    """Register and return a hook event recorder."""
+    """Register and return a hook event recorder.
+
+    Args:
+        hooks (HookManager): Hook manager that will dispatch recorded events.
+
+    Returns:
+        HookRecorder: Recorder registered on the provided hook manager.
+    """
     recorder = HookRecorder()
     hooks.register(recorder)
     return recorder

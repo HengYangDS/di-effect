@@ -21,6 +21,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
 __all__ = [
     'PY36_COMPAT_DEFAULT_BASE',
+    'PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS',
     'PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS',
     'PY36_COMPAT_DISALLOWED_METHOD_CALLS',
     'PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS',
@@ -42,6 +43,7 @@ PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 PY36_COMPAT_EXTRA_ROOTS: object
 PY36_COMPAT_EXCLUDE_GLOBS: object
 PY36_COMPAT_DEFAULT_BASE: object
+PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: object
 PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: object
 PY36_COMPAT_DISALLOWED_METHOD_CALLS: object
 PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: object
@@ -84,6 +86,7 @@ def _apply_payload(payload: dict) -> None:
     global PY36_COMPAT_EXTRA_ROOTS  # noqa: PLW0603
     global PY36_COMPAT_EXCLUDE_GLOBS  # noqa: PLW0603
     global PY36_COMPAT_DEFAULT_BASE  # noqa: PLW0603
+    global PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS  # noqa: PLW0603
     global PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS  # noqa: PLW0603
     global PY36_COMPAT_DISALLOWED_METHOD_CALLS  # noqa: PLW0603
     global PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS  # noqa: PLW0603
@@ -103,6 +106,11 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(raw_base, str):
         raise TypeError(f'Expected default_base str, got {type(raw_base).__name__}')
     PY36_COMPAT_DEFAULT_BASE = raw_base.strip()
+
+    rules = payload['rules']
+    PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS = _as_string_tuple(
+        rules['disallowed_annotation_generics']
+    )
 
     runtime = payload.get('runtime', {})
     if not isinstance(runtime, dict):

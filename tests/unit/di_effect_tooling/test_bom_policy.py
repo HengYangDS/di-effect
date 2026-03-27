@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.repo import bom_policy
+import di_effect_tooling.repo.bom_policy as bom_policy
 
 # ============================================================================
 # Tests

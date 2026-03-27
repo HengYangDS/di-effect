@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-25"
+updated = "2026-03-26"
 source = "docos"
 
 [[domains]]
@@ -110,6 +110,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-337"
+path = "_generated/repo_ontology_summary.md"
+title = "Repo Ontology Summary"
+type = "spec"
+domain = "ROOT"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+notes = "Generated summary view over canonical RepoOS inputs"
 
 [[documents]]
 doc_id = "DOC-ROOT-330"
@@ -634,6 +646,18 @@ title = "ADR-037: Unified IR Foundation and Audit Envelope"
 type = "decision"
 domain = "ADR"
 status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-129"
+path = "adr/current/adr-038-repo-ontology-and-projection-control-plane.md"
+title = "ADR-038: Repo Ontology and Projection Control Plane"
+type = "decision"
+domain = "ADR"
+status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1384,7 +1408,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-030"
+doc_id = "DOC-ARCH-050"
 path = "architecture/lifecycle-and-diagnostics.md"
 title = "Lifecycle, Compilation, and Diagnostics"
 type = "spec"
@@ -1444,7 +1468,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-015"
+doc_id = "DOC-DEC-002"
 path = "dec/README.md"
 title = "Tooling and Process Decisions (DEC)"
 type = "index"
@@ -1840,7 +1864,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-DATA-038"
+doc_id = "DOC-GUIDE-216"
 path = "guides/data-platform/integration-recommendations.md"
 title = "Data Platform - Integration Recommendations"
 type = "guide"
@@ -3088,6 +3112,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ROOT-331"
+path = "operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md"
+title = "Repo Ontology and RepoOS Control Plane Blueprint"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ROOT-062"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
@@ -3849,6 +3885,18 @@ path = "portal/README.md"
 title = "di-effect Documentation Portal"
 type = "index"
 domain = "PORTAL"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ROOT-341"
+path = "ssot/REGISTRY.md"
+title = "REGISTRY - Document Registry (SSOT)"
+type = "spec"
+domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"

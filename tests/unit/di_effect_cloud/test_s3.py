@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_cloud import s3 as s3_module
+import di_effect_cloud.s3 as s3_module
 from di_effect_cloud.s3 import parse_s3_uri
 from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object

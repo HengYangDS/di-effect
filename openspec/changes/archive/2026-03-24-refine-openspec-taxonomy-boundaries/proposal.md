@@ -1,5 +1,7 @@
 # Proposal: Refine OpenSpec Taxonomy Boundaries
 
+---
+
 ## Why
 
 The current `openspec/specs/` taxonomy is directionally correct but still too coarse to

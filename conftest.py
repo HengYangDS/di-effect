@@ -34,6 +34,8 @@ __all__ = [
 
 _REPO_ROOT = Path(__file__).resolve().parent
 _DEFAULT_BASETEMP = Path(tempfile.gettempdir()) / 'di-effect-pytest'
+_PYTEST_RUN_PREFIX = 'run-'
+_PYTEST_RUN_STALE_SECONDS = 12 * 60 * 60
 _BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
 _BENCHMARK_DEFAULTS = {'.benchmarks', 'benchmarks'}
 _BENCHMARK_FILE_SCHEME = 'file://'
@@ -49,6 +51,7 @@ _BENCHMARK_ROOT_ARTIFACTS_RESOLVED = {path.resolve() for path in _BENCHMARK_ROOT
 def pytest_configure(config: pytest.Config) -> None:
     """Prepare pytest runtime defaults and cleanup hooks."""
     _configure_basetemp(config)
+    _cleanup_pytest_run_dirs(_resolve_pytest_run_dir(config))
     _configure_benchmark_storage(config)
     _cleanup_root_pycache()
     _cleanup_root_benchmarks()
@@ -58,6 +61,7 @@ def pytest_configure(config: pytest.Config) -> None:
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     """Finalize pytest session and remove stray caches."""
     _ = (session, exitstatus)
+    _cleanup_pytest_run_dirs(_resolve_pytest_run_dir(session.config), remove_current=True)
     _cleanup_root_pycache()
     _cleanup_root_benchmarks()
 
@@ -83,6 +87,84 @@ def _configure_basetemp(config: pytest.Config) -> None:
     base.mkdir(parents=True, exist_ok=True)
     stamp = f'run-{os.getpid()}-{int(time.time() * 1000)}'
     config.option.basetemp = str(base / stamp)
+
+
+def _resolve_pytest_run_dir(config: pytest.Config) -> Optional[Path]:
+    """Resolve the configured pytest run directory."""
+    option = getattr(config, 'option', None)
+    if option is None:
+        return None
+
+    basetemp = getattr(option, 'basetemp', None)
+    if not basetemp:
+        return None
+
+    run_dir = Path(basetemp)
+    if not run_dir.is_absolute():
+        run_dir = (_REPO_ROOT / run_dir).resolve()
+    return run_dir
+
+
+def _cleanup_pytest_run_dirs(
+    active_run: Optional[Path],
+    *,
+    remove_current: bool = False,
+    stale_after_seconds: int = _PYTEST_RUN_STALE_SECONDS,
+) -> None:
+    """Remove stale pytest run directories and optionally the active run."""
+    if active_run is None:
+        return
+
+    parent = active_run.parent
+    if not parent.exists() or not parent.is_dir():
+        return
+
+    cutoff = time.time() - stale_after_seconds
+    try:
+        candidates = list(parent.iterdir())
+    except OSError:
+        return
+
+    for candidate in candidates:
+        if not _is_pytest_run_candidate(candidate):
+            continue
+        if _handle_active_pytest_run(
+            candidate,
+            active_run,
+            remove_current=remove_current,
+        ):
+            continue
+        if not _is_stale_pytest_run_dir(candidate, cutoff=cutoff):
+            continue
+
+        shutil.rmtree(candidate, ignore_errors=True)
+
+
+def _is_pytest_run_candidate(candidate: Path) -> bool:
+    """Return whether one path is a managed pytest run directory."""
+    return candidate.is_dir() and candidate.name.startswith(_PYTEST_RUN_PREFIX)
+
+
+def _handle_active_pytest_run(
+    candidate: Path,
+    active_run: Path,
+    *,
+    remove_current: bool,
+) -> bool:
+    """Return whether one candidate is the active run and handle optional cleanup."""
+    if candidate != active_run:
+        return False
+    if remove_current:
+        shutil.rmtree(candidate, ignore_errors=True)
+    return True
+
+
+def _is_stale_pytest_run_dir(candidate: Path, *, cutoff: float) -> bool:
+    """Return whether one pytest run directory is stale enough to remove."""
+    try:
+        return candidate.stat().st_mtime <= cutoff
+    except OSError:
+        return True
 
 
 # Benchmark Storage

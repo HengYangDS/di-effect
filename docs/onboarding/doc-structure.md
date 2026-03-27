@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [SSOT Index](README.md)
+- **Reference map**: [SSOT Index](../README.md)
 
 Complete file tree and structure of SSOT design documentation. Large documents are split into
 section folders that share the base name of the parent file (without `.md`). Use the parent file as
@@ -10,47 +10,50 @@ the entry point and the section index inside it for navigation.
 
 ## Directory Tree
 
-``mermaid
+```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  root["docs"]
-  readme["README.md"]
-  structure["structure.md"]
-  how_to["how-to-read.md"]
-  registry["REGISTRY.md"]
-  notice["NOTICE.md"]
-  index_rst["index.rst"]
-  core["core/"]
-  adr["adr/"]
-  adr_current["current/"]
-  adr_archives["archives/"]
-  adr_reports["reports/"]
-  adr_templates["templates/"]
-  guides["guides/"]
-  planning["planning/"]
-  root --> readme
-  root --> structure
-  root --> how_to
-  root --> registry
-  root --> notice
-  root --> index_rst
-  root --> core
-  root --> adr
-  root --> guides
-  root --> planning
-  adr --> adr_current
-  adr --> adr_archives
-  adr --> adr_reports
-  adr --> adr_templates
-`
+root["docs"]
+readme["README.md"]
+structure["structure.md"]
+how_to["how-to-read.md"]
+operations["operations/"]
+registry_guide["registry-guide.md"]
+notice["notice.md"]
+index_rst["index.rst"]
+core["core/"]
+adr["adr/"]
+adr_current["current/"]
+adr_archives["archives/"]
+adr_reports["reports/"]
+adr_templates["templates/"]
+guides["guides/"]
+planning["planning/"]
+root --> readme
+root --> structure
+root --> how_to
+root --> operations
+root --> index_rst
+root --> core
+root --> adr
+root --> guides
+root --> planning
+operations --> registry_guide
+operations --> notice
+adr --> adr_current
+adr --> adr_archives
+adr --> adr_reports
+adr --> adr_templates
+```
 
 Key entries:
 
 - README.md: Quick navigation hub.
 - structure.md: This file (detailed structure).
 - how-to-read.md: Reading strategies and paths.
-- REGISTRY.md: Document registry (canonical index).
-- NOTICE.md: SSOT context and validation tools.
+- operations/: Operations guides and generated registry views.
+- operations/registry-guide.md: Document registry view (canonical generated index).
+- operations/notice.md: SSOT context and validation tools.
 - index.rst: Sphinx index.
 - core/: Core design (see registry for full list).
 - adr/: Architecture Decision Records (hub).
@@ -65,7 +68,7 @@ Key entries:
 
 ## Core Design
 
-- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in 01_QUICK_START/`), EXAMPLES_FAQ,
+- **00/** Onboarding: STATUS, DOC_AUDIT, QUICK_START (sections in `01_QUICK_START/`), EXAMPLES_FAQ,
   EXAMPLES_FAQ_APPENDIX (sections in 03_EXAMPLES_FAQ_APPENDIX/).
 - **01/** Architecture: LAYERS_DSL (sections in 01_LAYERS_DSL/), CONCURRENCY_GRAPH.
 - **02/** Types: CORE_TYPES_SPEC (sections in 01_CORE_TYPES_SPEC/), ADVANCED_TYPES.
@@ -84,7 +87,7 @@ Key entries:
 - **archives/**: Superseded ADRs retained for history.
 - **reports/**: Audit report and supporting analysis sections.
 
-See [ADR Index (di-effect-core)](adr/adr-index.md) for the canonical list and status.
+See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and status.
 
 ---
 
@@ -103,6 +106,6 @@ See [ADR Index (di-effect-core)](adr/adr-index.md) for the canonical list and st
 
 ## Statistics
 
-- **Counts**: see [REGISTRY - Document Registry (SSOT)](REGISTRY.md) for canonical doc counts and
-  identifiers.
+- **Counts**: see [REGISTRY - Document Registry (SSOT)](../operations/registry-guide.md) for
+  canonical doc counts and identifiers.
 - **Metrics**: see `var/artifacts/docs/metrics.json` for size and link stats.

@@ -37,6 +37,12 @@ def assert_functor_identity(
 ) -> None:
     """Verify map(identity) == identity.
 
+    Args:
+        instance (Any): Functor instance under test.
+        map_fn (Callable[[Any, Callable[[Any], Any]], Any]): Mapping function under test.
+        run_fn (Callable[[Any, Any], Any]): Runner that extracts comparable values.
+        ctx (Any): Optional execution context for `run_fn`.
+
     Raises:
         AssertionError: If the law is violated.
     """
@@ -60,6 +66,14 @@ def assert_functor_composition(
 ) -> None:
     """Verify map(g) ∘ map(f) == map(g ∘ f).
 
+    Args:
+        instance (Any): Functor instance under test.
+        map_fn (Callable[[Any, Callable[[Any], Any]], Any]): Mapping function under test.
+        run_fn (Callable[[Any, Any], Any]): Runner that extracts comparable values.
+        f (Callable[[Any], Any]): First mapped function.
+        g (Callable[[Any], Any]): Second mapped function.
+        ctx (Any): Optional execution context for `run_fn`.
+
     Raises:
         AssertionError: If the law is violated.
     """
@@ -79,6 +93,14 @@ def assert_monad_left_identity(
 ) -> None:
     """Verify pure(a).flat_map(f) == f(a).
 
+    Args:
+        value (Any): Input value used to build the monad.
+        pure (Callable[[Any], Any]): Monad pure/return operation.
+        bind (Callable[[Any, Callable[[Any], Any]], Any]): Monad bind/flat_map operation.
+        run_fn (Callable[[Any, Any], Any]): Runner that extracts comparable values.
+        f (Callable[[Any], Any]): Function used in the bind law.
+        ctx (Any): Optional execution context for `run_fn`.
+
     Raises:
         AssertionError: If the law is violated.
     """
@@ -96,6 +118,13 @@ def assert_monad_right_identity(
     ctx: Any = None,
 ) -> None:
     """Verify m.flat_map(pure) == m.
+
+    Args:
+        instance (Any): Monad instance under test.
+        pure (Callable[[Any], Any]): Monad pure/return operation.
+        bind (Callable[[Any, Callable[[Any], Any]], Any]): Monad bind/flat_map operation.
+        run_fn (Callable[[Any, Any], Any]): Runner that extracts comparable values.
+        ctx (Any): Optional execution context for `run_fn`.
 
     Raises:
         AssertionError: If the law is violated.
@@ -115,6 +144,14 @@ def assert_monad_associativity(
     ctx: Any = None,
 ) -> None:
     """Verify (m.flat_map(f)).flat_map(g) == m.flat_map(lambda x: f(x).flat_map(g)).
+
+    Args:
+        instance (Any): Monad instance under test.
+        bind (Callable[[Any, Callable[[Any], Any]], Any]): Monad bind/flat_map operation.
+        run_fn (Callable[[Any, Any], Any]): Runner that extracts comparable values.
+        f (Callable[[Any], Any]): First bound function.
+        g (Callable[[Any], Any]): Second bound function.
+        ctx (Any): Optional execution context for `run_fn`.
 
     Raises:
         AssertionError: If the law is violated.

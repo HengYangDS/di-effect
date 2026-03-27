@@ -208,7 +208,9 @@ Full script file list:
 - `scripts/checks/check_format_template_schema.py`
 - `scripts/checks/check_guidelines_links.py`
 - `scripts/checks/check_ini_syntax.py`
+- `scripts/checks/check_import_boundary_contracts.py`
 - `scripts/checks/check_internal_imports.py`
+- `scripts/checks/check_package_import_contracts.py`
 - `scripts/checks/check_lock_platform_markers.py`
 - `scripts/checks/check_markdown_format.py`
 - `scripts/checks/check_markdown_line_breaks.py`
@@ -217,6 +219,7 @@ Full script file list:
 - `scripts/checks/check_mcp_render_contract.py`
 - `scripts/checks/check_mermaid_label_len.py`
 - `scripts/checks/check_mermaid_render.py`
+- `scripts/checks/check_module_dependency_contracts.py`
 - `scripts/checks/check_module_layout.py`
 - `scripts/checks/check_no_cjk.py`
 - `scripts/checks/check_no_shims_or_deprecated.py`
@@ -242,7 +245,7 @@ Full script file list:
 - `scripts/checks/check_ssot_metadata.py`
 - `scripts/checks/check_superseded_adr_refs.py`
 - `scripts/checks/check_test_layout.py`
-- `scripts/checks/check_tier_dependencies.py`
+- `scripts/checks/check_assembly_dependency_contracts.py`
 - `scripts/checks/check_tools_state.py`
 - `scripts/checks/check_typevar_imports.py`
 - `scripts/checks/check_var_layout.py`

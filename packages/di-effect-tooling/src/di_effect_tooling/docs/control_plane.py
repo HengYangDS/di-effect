@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Sequence
+from typing import cast
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
@@ -35,6 +36,12 @@ __all__ = [
     'utc_today',
     'utc_today_iso',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_MAX_REDIRECT_HOPS = 8
 
 # ============================================================================
 # Public API
@@ -58,14 +65,15 @@ def load_toml_payload(path: Path) -> dict:
     """Load TOML payload from *path* when present."""
     if not path.exists():
         return {}
-    return tomllib.loads(read_text(path, encoding='utf-8'))
+    return cast(dict, tomllib.loads(read_text(path, encoding='utf-8')))
 
 
 def iter_registry_documents(payload: dict) -> List[dict]:
     """Return registry document records from current or legacy payload keys."""
     raw = payload.get('documents')
     if not isinstance(raw, list):
-        raw = payload.get('docs', [])
+        fallback = payload.get('docs')
+        raw = fallback if isinstance(fallback, list) else []
     return [dict(item) for item in raw if isinstance(item, dict)]
 
 
@@ -91,7 +99,7 @@ def resolve_redirect_target(target: str, redirects: Sequence[Dict[str, str]]) ->
     current = str(target).strip().replace('\\', '/')
     seen = set()
     hops = 0
-    while current and current not in seen and hops < 8:
+    while current and current not in seen and hops < _MAX_REDIRECT_HOPS:
         seen.add(current)
         file_part, anchor = _split_link_target(current)
         updated = None

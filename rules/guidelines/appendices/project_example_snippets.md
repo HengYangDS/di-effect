@@ -145,7 +145,7 @@ class MetricsPlugin:
 
 
 # Layer 3: Lazy Loading (optional dependencies)
-from di_effect_core.optional import optional  # project optional-dep helper
+from di_effect_core.optional.core import optional  # project optional-dep helper
 
 pandas = optional("pandas", ">=1.0")
 
@@ -159,7 +159,10 @@ def process_data(data: Any) -> Any:
 ### Dependency Markers
 
 ```python
-from di_effect_core.markers import ConfigKey, Inject, Param, Value  # project markers
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.markers.values import ConfigKey
+from di_effect_core.markers.values import Value
 
 
 class Service:
@@ -179,8 +182,8 @@ class Service:
 ### Lazy Cycle Break
 
 ```python
+from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy  # project Lazy wrapper
-from di_effect_core.markers import Inject
 
 
 class A:
@@ -200,11 +203,11 @@ class B:
 ### Core Runtime Contracts
 
 ```python
-from di_effect_core.computation import Computation  # core abstractions
+from di_effect_core.computation.core import Computation  # core abstractions
+from di_effect_core.injector.core import Injector
+from di_effect_core.markers.injection import Param
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector import Injector
-from di_effect_core.markers import Param
-from di_effect_core.result.core import Result
+from di_effect_core.result.base import Result
 
 
 def handler(limit: Param[int]) -> Result[ValueError, int]:

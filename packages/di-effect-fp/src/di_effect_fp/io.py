@@ -14,7 +14,7 @@ from typing import Callable
 from typing import Generic
 from typing import TypeVar
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
@@ -53,10 +53,10 @@ class IO(Generic[E, T]):
         """Wrap a callable into an IO that captures safe exceptions.
 
         Args:
-            fn: Callable to execute.
+            fn (Callable[[], T]): Callable to execute.
 
         Returns:
-            IO that yields Success or Failure results.
+            IO[Exception, T]: IO that yields `Success` or `Failure` results.
         """
 
         def run() -> Result[Exception, T]:
@@ -68,17 +68,21 @@ class IO(Generic[E, T]):
         return IO(run)
 
     def run(self) -> Result[E, T]:
-        """Execute the underlying effectful function."""
+        """Execute the underlying effectful function.
+
+        Returns:
+            Result[E, T]: Result produced by the wrapped callable.
+        """
         return self._fn()
 
     def map(self, f: Callable[[T], U]) -> 'IO[E, U]':
         """Map over the successful result.
 
         Args:
-            f: Mapping function for the success value.
+            f (Callable[[T], U]): Mapping function for the success value.
 
         Returns:
-            New IO with mapped result.
+            IO[E, U]: New IO with the mapped result.
         """
         return IO(lambda: self._fn().map(f))
 
@@ -86,10 +90,10 @@ class IO(Generic[E, T]):
         """Chain another IO-producing function.
 
         Args:
-            f: Function that returns another IO.
+            f (Callable[[T], IO[E, U]]): Function that returns another IO.
 
         Returns:
-            New IO that sequences the two computations.
+            IO[E, U]: New IO that sequences the two computations.
         """
 
         def _chained() -> Result[E, U]:
@@ -98,5 +102,9 @@ class IO(Generic[E, T]):
         return IO(_chained)
 
     def to_effect(self) -> Effect[Any, E, T]:
-        """Convert to a core Effect."""
+        """Convert to a core Effect.
+
+        Returns:
+            Effect[Any, E, T]: Core Effect wrapper around the IO computation.
+        """
         return Effect(lambda _ctx: self._fn())

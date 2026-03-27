@@ -15,7 +15,7 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry.registry import MetadataRegistry
@@ -50,13 +50,13 @@ __all__ = [
 class DolphinSchedulerAdapter:
     """DolphinScheduler adapter with deterministic export and metadata validation.
 
-    Args:
-        registry: Metadata registry for pipeline validation.
-        defaults: Default metadata values for exports.
-        export_format: Default export format (dict, payload, definition).
-        base_url: DolphinScheduler base URL for payload exports.
-        project_code: DolphinScheduler project code for payload exports.
-        token: Optional DolphinScheduler token for payload exports.
+    Attributes:
+        registry (MetadataRegistry): Metadata registry for pipeline validation.
+        defaults (Mapping[str, object]): Default metadata values for exports.
+        export_format (str): Default export format (dict, payload, definition).
+        base_url (Optional[str]): DolphinScheduler base URL for payload exports.
+        project_code (Optional[str]): DolphinScheduler project code for payload exports.
+        token (Optional[str]): Optional DolphinScheduler token for payload exports.
     """
 
     registry: MetadataRegistry = attrs.field(default=DEFAULT_METADATA_REGISTRY)
@@ -77,13 +77,13 @@ class DolphinSchedulerAdapter:
         """Validate a pipeline spec against metadata policies.
 
         Args:
-            spec: Pipeline spec to validate.
-            strict: Whether to treat warnings as errors.
-            profile: Validation profile name.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline spec to validate.
+            strict (bool): Whether to treat warnings as errors.
+            profile (Optional[str]): Validation profile name.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            List of validation issues.
+            list: Validation issues.
         """
         return spec.validate(
             registry=self.registry,
@@ -96,7 +96,7 @@ class DolphinSchedulerAdapter:
         """Return the adapter manifest.
 
         Returns:
-            Adapter manifest describing export capabilities.
+            AdapterManifest: Adapter manifest describing export capabilities.
         """
         return AdapterManifest(
             name='dolphinscheduler',
@@ -125,15 +125,15 @@ class DolphinSchedulerAdapter:
         """Export a pipeline spec to the configured DolphinScheduler payload format.
 
         Args:
-            spec: Pipeline spec to export.
-            context: Optional adapter context payload.
-            strict: Whether to enforce strict validation.
-            profile: Validation profile name.
-            export_format: Optional format override.
-            policy_engine: Optional policy engine override.
+            spec (PipelineSpec): Pipeline spec to export.
+            context (Optional[AdapterContext]): Optional adapter context payload.
+            strict (bool): Whether to enforce strict validation.
+            profile (Optional[str]): Validation profile name.
+            export_format (Optional[str]): Optional format override.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
 
         Returns:
-            Export payload mapping.
+            Mapping[str, object]: Export payload mapping.
 
         Raises:
             ValueError: When required export settings are missing.
@@ -183,7 +183,14 @@ class DolphinSchedulerAdapter:
 
 
 def _map_dolphinscheduler_policy(metadata: Mapping[str, object]) -> dict:
-    """Map dolphinscheduler policy."""
+    """Map metadata into DolphinScheduler policy fields.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline or step metadata payload.
+
+    Returns:
+        dict: DolphinScheduler policy mapping derived from the metadata.
+    """
     mapped = {}
     if 'resource.queue' in metadata:
         mapped['worker_group'] = metadata['resource.queue']
@@ -204,7 +211,18 @@ def _build_payload(
     project_code: str,
     token: Optional[str] = None,
 ) -> Mapping[str, object]:
-    """Build payload."""
+    """Build a DolphinScheduler API payload export wrapper.
+
+    Args:
+        spec (PipelineSpec): Pipeline specification to export.
+        payload (Mapping[str, object]): Base export payload.
+        base_url (str): DolphinScheduler base URL.
+        project_code (str): DolphinScheduler project code.
+        token (Optional[str]): Optional authentication token.
+
+    Returns:
+        Mapping[str, object]: DolphinScheduler API payload wrapper.
+    """
     endpoint = f'{base_url.rstrip("/")}/projects/{project_code}/process-definition'
     headers = {}
     if token:
@@ -226,13 +244,27 @@ def _build_payload(
 
 
 def _stable_code(value: str) -> int:
-    """Return stable code."""
+    """Return a stable numeric code for DolphinScheduler entities.
+
+    Args:
+        value (str): Input string to hash.
+
+    Returns:
+        int: Stable numeric code derived from the input.
+    """
     digest = hashlib.sha256(value.encode('utf-8')).hexdigest()[:15]
     return int(digest, 16)
 
 
 def _task_shell_params(step_name: str) -> dict:
-    """Return task shell params."""
+    """Return DolphinScheduler shell task parameters for a step.
+
+    Args:
+        step_name (str): Step name to embed in the shell script.
+
+    Returns:
+        dict: DolphinScheduler shell task parameters.
+    """
     return {
         'resourceList': [],
         'localParams': [],
@@ -250,7 +282,15 @@ def _build_definition_payload(
     spec: PipelineSpec,
     payload: Mapping[str, object],
 ) -> Mapping[str, object]:
-    """Build definition payload."""
+    """Build a DolphinScheduler process-definition payload.
+
+    Args:
+        spec (PipelineSpec): Pipeline specification to export.
+        payload (Mapping[str, object]): Base export payload.
+
+    Returns:
+        Mapping[str, object]: DolphinScheduler process-definition payload.
+    """
     pipeline_metadata = cast(Mapping[str, object], payload.get('pipeline_metadata', {}))
     pipeline_policy = cast(Mapping[str, object], payload.get('pipeline_policy', {}))
     steps = spec.ordered_steps()
@@ -339,7 +379,15 @@ def _build_definition_payload(
 
 
 def _export_step(step: StepSpec, metadata: Mapping[str, object]) -> dict:
-    """Return export step."""
+    """Build an exported DolphinScheduler step payload.
+
+    Args:
+        step (StepSpec): Pipeline step specification.
+        metadata (Mapping[str, object]): Resolved step metadata payload.
+
+    Returns:
+        dict: Exported DolphinScheduler step payload.
+    """
     payload = base_task_payload(step, metadata)
     payload['policy'] = _map_dolphinscheduler_policy(metadata)
     return payload

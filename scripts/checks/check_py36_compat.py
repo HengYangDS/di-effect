@@ -50,15 +50,7 @@ _PEP585_BUILTIN_GENERICS = {
     'type',
 }
 _DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
-_DIFF_BASE_FALLBACK = (
-    PY36_COMPAT_DEFAULT_BASE,
-    'origin/main',
-    'origin/master',
-    'main',
-    'master',
-    'HEAD~1',
-    'HEAD',
-)
+_POLICY_DIFF_BASE_FALLBACK = (PY36_COMPAT_DEFAULT_BASE,) if PY36_COMPAT_DEFAULT_BASE else None
 
 # ============================================================================
 # CLI
@@ -323,12 +315,10 @@ def _resolve_changed_paths(
     clean_head = (head or '').strip() or None
     if clean_base is None and clean_head is None:
         return git_changed_files(root, base=None, head=None)
-    resolved_base = resolve_diff_base(
-        root,
-        clean_base,
-        use_upstream=True,
-        fallback=_DIFF_BASE_FALLBACK,
-    )
+    kwargs = {'use_upstream': True}
+    if _POLICY_DIFF_BASE_FALLBACK:
+        kwargs['fallback'] = _POLICY_DIFF_BASE_FALLBACK
+    resolved_base = resolve_diff_base(root, clean_base, **kwargs)
     return git_changed_files(root, base=resolved_base, head=clean_head)
 
 

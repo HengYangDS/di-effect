@@ -14,7 +14,10 @@ from scripts.maintenance import discover_skill_opportunities
 
 
 def test_classify_path_maps_known_domains():
-    assert discover_skill_opportunities._classify_path('docs/architecture/README.md') == 'docs-governance'  # noqa: SLF001
+    assert (
+        discover_skill_opportunities._classify_path('docs/architecture/README.md')
+        == 'docs-governance'
+    )  # noqa: SLF001
     assert discover_skill_opportunities._classify_path('tools/mcp/config.json') == 'mcp-profile'  # noqa: SLF001
     assert (
         discover_skill_opportunities._classify_path('scripts/run/run_tests.py') == 'quality-gates'

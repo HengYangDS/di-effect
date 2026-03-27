@@ -38,6 +38,9 @@ _COMMON_VALE_BIN_CANDIDATES = (
     Path('/usr/bin/vale'),
     Path('/snap/bin/vale'),
 )
+_WINGET_LINK_RELATIVE = Path('Microsoft') / 'WinGet' / 'Links' / 'vale.exe'
+_SCOOP_SHIM_RELATIVE = Path('shims') / 'vale.exe'
+_CHOCO_BIN_RELATIVE = Path('bin') / 'vale.exe'
 
 # ============================================================================
 # Public API
@@ -92,9 +95,26 @@ def _iter_platform_candidate_paths() -> Iterable[Path]:
     for env_key in ('LOCALAPPDATA', 'APPDATA'):
         base = os.getenv(env_key, '').strip()
         if base:
-            yield Path(base) / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
+            yield Path(base) / _WINGET_LINK_RELATIVE
 
-    yield Path.home() / 'AppData' / 'Local' / 'Microsoft' / 'WinGet' / 'Links' / 'vale.exe'
+    for env_key in ('SCOOP',):
+        base = os.getenv(env_key, '').strip()
+        if base:
+            yield Path(base) / _SCOOP_SHIM_RELATIVE
+
+    for env_key in ('ChocolateyInstall', 'CHOCO_INSTALL'):
+        base = os.getenv(env_key, '').strip()
+        if base:
+            yield Path(base) / _CHOCO_BIN_RELATIVE
+
+    for env_key in ('ProgramData', 'PROGRAMDATA', 'ALLUSERSPROFILE'):
+        base = os.getenv(env_key, '').strip()
+        if base:
+            program_data = Path(base)
+            yield program_data / 'scoop' / 'shims' / 'vale.exe'
+            yield program_data / 'chocolatey' / 'bin' / 'vale.exe'
+
+    yield Path.home() / 'AppData' / 'Local' / _WINGET_LINK_RELATIVE
     yield Path.home() / 'scoop' / 'shims' / 'vale.exe'
 
     for candidate in _COMMON_VALE_BIN_CANDIDATES:

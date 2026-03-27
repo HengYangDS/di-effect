@@ -50,7 +50,19 @@ def check_row_count(
     max_rows: Optional[int] = None,
     name: str = 'row_count',
 ) -> DataQualityCheck:
-    """Create a row count check."""
+    """Create a row count check.
+
+    Args:
+        min_rows (int): Input min rows.
+        max_rows (Optional[int]): Input max rows.
+        name (str): Item name.
+
+    Returns:
+        DataQualityCheck: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if min_rows < 0:
         raise ValueError('min_rows must be >= 0')
     if max_rows is not None and max_rows < min_rows:
@@ -74,7 +86,19 @@ def check_schema_columns(
     allow_extra: bool = False,
     name: str = 'schema',
 ) -> DataQualityCheck:
-    """Create a schema column check."""
+    """Create a schema column check.
+
+    Args:
+        expected (Sequence[str]): Input expected.
+        allow_extra (bool): Input allow extra.
+        name (str): Item name.
+
+    Returns:
+        DataQualityCheck: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     expected_list = [str(item) for item in expected]
     if not expected_list:
         raise ValueError('expected columns must be non-empty')
@@ -105,7 +129,20 @@ def check_drift_psi(
     bins: int = 10,
     name: str = 'drift_psi',
 ) -> DataQualityCheck:
-    """Create a PSI drift check."""
+    """Create a PSI drift check.
+
+    Args:
+        reference (Sequence[float]): Input reference.
+        threshold (float): Input threshold.
+        bins (int): Input bins.
+        name (str): Item name.
+
+    Returns:
+        DataQualityCheck: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if bins < _MIN_PSI_BINS:
         raise ValueError(f'bins must be >= {_MIN_PSI_BINS}')
     if threshold <= 0:
@@ -129,7 +166,19 @@ def check_drift_ks(
     threshold: float = 0.2,
     name: str = 'drift_ks',
 ) -> DataQualityCheck:
-    """Create a KS drift check."""
+    """Create a KS drift check.
+
+    Args:
+        reference (Sequence[float]): Input reference.
+        threshold (float): Input threshold.
+        name (str): Item name.
+
+    Returns:
+        DataQualityCheck: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if threshold <= 0:
         raise ValueError('threshold must be > 0')
     reference_values = _coerce_floats(_iter_values(reference))
@@ -151,7 +200,19 @@ def resolve_quality_checks(
     params: Optional[Mapping[str, Mapping[str, Any]]] = None,
     registry: Optional[Mapping[str, Callable[..., DataQualityCheck]]] = None,
 ) -> Tuple[DataQualityCheck, ...]:
-    """Resolve named checks into DataQualityCheck instances."""
+    """Resolve named checks into DataQualityCheck instances.
+
+    Args:
+        names (Iterable[str]): Item names.
+        params (Optional[Mapping[str, Mapping[str, Any]]]): Input params.
+        registry (Optional[Mapping[str, Callable[..., DataQualityCheck]]]): Input registry.
+
+    Returns:
+        Tuple[DataQualityCheck, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     mapping: Mapping[str, Callable[..., DataQualityCheck]] = registry or _BUILTIN_CHECKS
     params_map = dict(params or {})
     items = []
@@ -172,7 +233,14 @@ def resolve_quality_checks(
 
 
 def _iter_values(data: Any) -> Iterable[Any]:
-    """Return iter values."""
+    """Return iter values.
+
+    Args:
+        data (Any): Input data.
+
+    Returns:
+        Iterable[Any]: Computed result.
+    """
     if isinstance(data, Mapping):
         return data.values()
     if isinstance(data, (str, bytes, bytearray)):
@@ -183,7 +251,17 @@ def _iter_values(data: Any) -> Iterable[Any]:
 
 
 def _coerce_floats(values: Iterable[Any]) -> Tuple[float, ...]:
-    """Coerce floats."""
+    """Coerce floats.
+
+    Args:
+        values (Iterable[Any]): Input values.
+
+    Returns:
+        Tuple[float, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     items = []
     for value in values:
         try:
@@ -196,7 +274,17 @@ def _coerce_floats(values: Iterable[Any]) -> Tuple[float, ...]:
 
 
 def _row_count(data: Any) -> int:
-    """Return row count."""
+    """Return row count.
+
+    Args:
+        data (Any): Input data.
+
+    Returns:
+        int: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     shape = getattr(data, 'shape', None)
     if isinstance(shape, tuple) and shape:
         return int(shape[0])
@@ -206,7 +294,18 @@ def _row_count(data: Any) -> int:
 
 
 def _columns(data: Any) -> Tuple[str, ...]:
-    """Return columns."""
+    """Return columns.
+
+    Args:
+        data (Any): Input data.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(data, Mapping):
         return tuple(str(item) for item in data)
     if isinstance(data, (list, tuple)):
@@ -229,7 +328,16 @@ def _columns(data: Any) -> Tuple[str, ...]:
 
 
 def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> float:
-    """Return psi."""
+    """Return psi.
+
+    Args:
+        current (Sequence[float]): Input current.
+        reference (Sequence[float]): Input reference.
+        bins (int): Input bins.
+
+    Returns:
+        float: Computed result.
+    """
     min_val = min((*current, *reference))
     max_val = max((*current, *reference))
     if min_val == max_val:
@@ -259,7 +367,15 @@ def _psi(current: Sequence[float], reference: Sequence[float], bins: int) -> flo
 
 
 def _ks(current: Sequence[float], reference: Sequence[float]) -> float:
-    """Return ks."""
+    """Return ks.
+
+    Args:
+        current (Sequence[float]): Input current.
+        reference (Sequence[float]): Input reference.
+
+    Returns:
+        float: Computed result.
+    """
     current_sorted = sorted(current)
     reference_sorted = sorted(reference)
     n_current = len(current_sorted)

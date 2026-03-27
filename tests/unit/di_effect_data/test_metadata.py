@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_data.metadata_keys as metadata_keys
 from di_effect_core.diagnostics.validation import ValidationIssue
-from di_effect_data import metadata_keys
 from di_effect_data.metadata_keys import SQL_PARAMS
 from di_effect_data.metadata_policy.core import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR

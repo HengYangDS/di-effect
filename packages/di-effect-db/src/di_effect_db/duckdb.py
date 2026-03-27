@@ -41,7 +41,16 @@ def create_duckdb_connection(
     module: Optional[object] = None,
     **kwargs: Any,
 ) -> Any:
-    """Create a DuckDB connection."""
+    """Create a DuckDB connection.
+
+    Args:
+        path (str): Database path, defaults to the in-memory database.
+        module (Optional[object]): Optional duckdb module override.
+        **kwargs (Any): Extra keyword arguments forwarded to `duckdb.connect`.
+
+    Returns:
+        Any: DuckDB connection object.
+    """
     path = normalize_non_empty_str(path, field='path')
     driver = module or _DUCKDB.require('duckdb')
     connect = getattr(driver, 'connect', None)

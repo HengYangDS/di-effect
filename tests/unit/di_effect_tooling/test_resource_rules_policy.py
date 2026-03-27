@@ -7,7 +7,7 @@
 import importlib
 from pathlib import Path
 
-from di_effect_tooling.repo import resource_rules_policy
+import di_effect_tooling.repo.resource_rules_policy as resource_rules_policy
 
 # ============================================================================
 # Tests

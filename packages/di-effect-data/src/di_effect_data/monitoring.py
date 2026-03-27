@@ -39,11 +39,11 @@ def compute_backpressure_ratio(current: int, capacity: int) -> float:
     """Compute the current backpressure ratio.
 
     Args:
-        current: Current in-flight items.
-        capacity: Maximum capacity.
+        current (int): Current in-flight items.
+        capacity (int): Maximum capacity.
 
     Returns:
-        Backpressure ratio between current and capacity.
+        float: Backpressure ratio between current and capacity.
 
     Raises:
         ValueError: If inputs are negative or capacity is zero.
@@ -59,10 +59,10 @@ def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> Optional[
     """Compute max CDC lag in seconds from event records.
 
     Args:
-        events: Iterable of CDC event mappings.
+        events (Iterable[Mapping[str, object]]): Iterable of CDC event mappings.
 
     Returns:
-        Max lag in seconds or `None` if no timestamps are available.
+        Optional[float]: Max lag in seconds or `None` if no timestamps are available.
     """
     lags = []
     for event in events:
@@ -81,11 +81,11 @@ def compute_pit_merge_latency_s(start_ts: str, end_ts: str) -> float:
     """Compute PIT merge latency in seconds.
 
     Args:
-        start_ts: Merge start timestamp.
-        end_ts: Merge end timestamp.
+        start_ts (str): Merge start timestamp.
+        end_ts (str): Merge end timestamp.
 
     Returns:
-        Merge latency in seconds.
+        float: Merge latency in seconds.
     """
     return (parse_ts(end_ts) - parse_ts(start_ts)).total_seconds()
 
@@ -94,11 +94,11 @@ def compute_failure_rate(total: int, failed: int) -> float:
     """Compute failure rate for runs.
 
     Args:
-        total: Total number of runs.
-        failed: Number of failed runs.
+        total (int): Total number of runs.
+        failed (int): Number of failed runs.
 
     Returns:
-        Failure rate as a float.
+        float: Failure rate as a float.
 
     Raises:
         ValueError: If totals are invalid.
@@ -124,17 +124,17 @@ def build_monitoring_snapshot(
     """Build a monitoring snapshot payload.
 
     Args:
-        cdc_events: CDC event records used to compute lag.
-        merge_start_ts: Optional PIT merge start timestamp.
-        merge_end_ts: Optional PIT merge end timestamp.
-        runs_total: Optional total run count.
-        runs_failed: Optional failed run count.
-        stream_current: Optional current stream batch size.
-        stream_capacity: Optional stream batch capacity.
-        snapshot_time: Optional snapshot timestamp.
+        cdc_events (Iterable[Mapping[str, object]]): CDC event records used to compute lag.
+        merge_start_ts (Optional[str]): Optional PIT merge start timestamp.
+        merge_end_ts (Optional[str]): Optional PIT merge end timestamp.
+        runs_total (Optional[int]): Optional total run count.
+        runs_failed (Optional[int]): Optional failed run count.
+        stream_current (Optional[int]): Optional current stream batch size.
+        stream_capacity (Optional[int]): Optional stream batch capacity.
+        snapshot_time (Optional[str]): Optional snapshot timestamp.
 
     Returns:
-        Monitoring snapshot payload.
+        dict: Monitoring snapshot payload.
 
     Raises:
         ValueError: If stream metrics are invalid.

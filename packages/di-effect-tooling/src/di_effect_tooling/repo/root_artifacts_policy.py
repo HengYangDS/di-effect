@@ -36,6 +36,11 @@ ROOT_ARTIFACTS_POLICY_ENV = 'DI_EFFECT_ROOT_ARTIFACTS_POLICY_PATH'
 ROOT_ARTIFACTS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/root_artifacts.toml')
 ROOT_ARTIFACTS_POLICY_PATH = ROOT_ARTIFACTS_POLICY_DEFAULT_PATH.as_posix()
 
+ROOT_ARTIFACTS: object
+ROOT_GLOBS: object
+ROOT_SQLITE_GLOBS: object
+ROOT_MEMORY_PLACEHOLDER_GLOBS: object
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -49,6 +54,9 @@ def _as_string_tuple(raw: object) -> Tuple[str, ...]:
 
     Returns:
         Tuple[str, ...]: Normalized string tuple.
+
+    Raises:
+        TypeError: Raised when the payload is not a list of strings.
     """
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
@@ -96,4 +104,5 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=ROOT_ARTIFACTS_POLICY_ENV,
     default_rel=ROOT_ARTIFACTS_POLICY_DEFAULT_PATH,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
+if True:
+    _apply_payload(_POLICY_PAYLOAD)

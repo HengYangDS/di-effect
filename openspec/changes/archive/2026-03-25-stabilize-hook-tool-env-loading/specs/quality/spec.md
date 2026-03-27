@@ -1,5 +1,7 @@
 # Delta for Quality
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Docker-Backed Hook Lanes Resolve Canonical Tools Env

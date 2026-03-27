@@ -6,7 +6,7 @@
 
 import importlib
 
-from di_effect_tooling.artifacts import policy as artifacts_policy
+import di_effect_tooling.artifacts.policy as artifacts_policy
 
 # ============================================================================
 # Tests

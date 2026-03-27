@@ -13,6 +13,7 @@ import os
 from typing import Callable
 from typing import Dict
 from typing import Mapping
+from typing import NoReturn
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -48,11 +49,11 @@ def build_config_loaders(
     """Return a loader registry for config file extensions.
 
     Args:
-        include_defaults: Whether to include the built-in loaders.
-        extra_loaders: Optional extension->loader overrides to apply.
+        include_defaults (bool): Whether to include the built-in loaders.
+        extra_loaders (Optional[Mapping[str, Callable[[str], Mapping[str, object]]]]): Optional extension->loader overrides to apply.
 
     Returns:
-        Mapping of normalized extensions to loader callables.
+        Dict[str, Callable[[str], Mapping[str, object]]]: Mapping of normalized extensions to loader callables.
     """
     loaders: Dict[str, Callable[[str], Mapping[str, object]]] = {}
     if include_defaults:
@@ -68,8 +69,8 @@ def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, 
     """Register a file loader for a config extension.
 
     Args:
-        extension: File extension to register (e.g., ".json").
-        loader: Loader callable returning a mapping.
+        extension (str): File extension to register (e.g., ".json").
+        loader (Callable[[str], Mapping[str, object]]): Loader callable returning a mapping.
 
     Raises:
         RuntimeError: Global config loader registry is not supported.
@@ -81,8 +82,12 @@ def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, 
     )
 
 
-def list_config_loaders() -> Dict[str, Callable[[str], Mapping[str, object]]]:
-    """Return registered config loaders by file extension."""
+def list_config_loaders() -> NoReturn:
+    """Return registered config loaders by file extension.
+
+    Raises:
+        RuntimeError: Raised when the operation fails.
+    """
     raise RuntimeError(
         'Global config loader registry was removed. '
         'Use build_config_loaders() to assemble an explicit registry.'
@@ -92,11 +97,11 @@ def list_config_loaders() -> Dict[str, Callable[[str], Mapping[str, object]]]:
 def reset_config_loaders() -> None:
     """Reset config loaders to the defaults.
 
-    Notes:
-        Restores the built-in loader registry and marks it ready.
-
     Raises:
         RuntimeError: Global config loader registry is not supported.
+
+    Notes:
+        Restores the built-in loader registry and marks it ready.
     """
     raise RuntimeError('Global config loader registry was removed; nothing to reset.')
 
@@ -109,14 +114,14 @@ def load_config_file(
     """Load a config file by extension (.toml, .json, .env).
 
     Args:
-        path: File path to load.
-        loaders: Mapping of file extensions to loader callables.
+        path (str): File path to load.
+        loaders (Mapping[str, Callable[[str], Mapping[str, object]]]): Mapping of file extensions to loader callables.
 
     Returns:
-        Mapping of configuration values.
+        Dict[str, object]: Mapping of configuration values.
 
     Raises:
-        ConfigError: If extension is missing or unsupported.
+        _ConfigError: Raised when the operation fails.
     """
     if not isinstance(loaders, Mapping):
         raise _ConfigError('Config loaders must be a mapping', path=path)
@@ -140,7 +145,14 @@ def load_config_file(
 
 
 def _normalize_extension(extension: str) -> str:
-    """Normalize extension."""
+    """Normalize extension.
+
+    Args:
+        extension (str): Input extension.
+
+    Returns:
+        str: Computed result.
+    """
     ext = normalize_non_empty_str(extension, field='extension', lower=True)
     if not ext.startswith('.'):
         ext = '.{0}'.format(ext)
@@ -150,7 +162,14 @@ def _normalize_extension(extension: str) -> str:
 def _wrap_loader(
     loader: Callable[[str], Mapping[str, object]],
 ) -> Callable[[str], Mapping[str, object]]:
-    """Wrap loaders to return a concrete dict for consistency."""
+    """Wrap loaders to return a concrete dict for consistency.
+
+    Args:
+        loader (Callable[[str], Mapping[str, object]]): Input loader.
+
+    Returns:
+        Callable[[str], Mapping[str, object]]: Computed result.
+    """
 
     def _wrapped(path: str) -> Mapping[str, object]:
         return dict(loader(path))

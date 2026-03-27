@@ -60,7 +60,18 @@ _CAST_STRATEGY_EXCEPTIONS = (TypeError, ValueError)
 
 @frozen
 class CastContext:
-    """Precomputed context for strategy dispatch."""
+    """Precomputed context for strategy dispatch.
+
+    Attributes:
+        value (Any): Stored value.
+        target (Type[Any]): Stored target.
+        origin (Any): Stored origin.
+        args (Tuple[Any, ...]): Stored args.
+        delim (str): Stored delim.
+        depth (int): Stored depth.
+        opts (Dict[str, Any]): Stored opts.
+        caster (_NestedCaster): Stored caster.
+    """
 
     value: Any
     target: Type[Any]
@@ -115,10 +126,9 @@ class CastStrategyBase:
         """Auto-register subclasses as cast strategies (PEP 487).
 
         Args:
-            register: If True (default), automatically register this strategy.
-                     Set to False for abstract base classes.
-            priority: Priority for the strategy when auto-registered.
-            **kwargs: Additional keyword arguments for super().__init_subclass__.
+            register (bool): If True (default), automatically register this strategy. Set to False for abstract base classes.
+            priority (int): Priority for the strategy when auto-registered.
+            **kwargs (Any): Additional keyword arguments for super().__init_subclass__.
         """
         super().__init_subclass__(**kwargs)
         if register:
@@ -128,11 +138,14 @@ class CastStrategyBase:
         """Check if this strategy can convert value to target type.
 
         Args:
-            value: The value to potentially cast.
-            target: The target type to cast to.
+            value (Any): The value to potentially cast.
+            target (type): The target type to cast to.
 
         Returns:
-            True if this strategy can handle the conversion, False otherwise.
+            bool: True if this strategy can handle the conversion, False otherwise.
+
+        Raises:
+            NotImplementedError: Raised when the operation fails.
         """
         raise NotImplementedError(f'{type(self).__name__} must implement can_cast()')
 
@@ -140,15 +153,14 @@ class CastStrategyBase:
         """Convert value to target type.
 
         Args:
-            value: The value to cast.
-            target: The target type to cast to.
+            value (Any): The value to cast.
+            target (type): The target type to cast to.
 
         Returns:
-            The converted value.
+            Any: The converted value.
 
         Raises:
-            ValueError: If conversion fails.
-            TypeError: If types are incompatible.
+            NotImplementedError: Raised when the operation fails.
         """
         raise NotImplementedError(f'{type(self).__name__} must implement cast()')
 
@@ -160,10 +172,8 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
     core code. Strategies are tried by priority, then reverse registration order.
 
     Args:
-        strategy: Object implementing CastStrategy protocol:
-            - can_cast(value: Any, target: type) -> bool
-            - cast(value: Any, target: type) -> Any
-        priority: Strategy priority (higher runs first).
+        strategy (Any): Object implementing CastStrategy protocol: - can_cast(value: Any, target: type) -> bool - cast(value: Any, target: type) -> Any
+        priority (int): Strategy priority (higher runs first).
 
     Example:
         >>> import uuid
@@ -191,7 +201,11 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
 
 
 def list_cast_strategies() -> List[Any]:
-    """Return registered strategies in execution order (priority + LIFO)."""
+    """Return registered strategies in execution order (priority + LIFO).
+
+    Returns:
+        List[Any]: Computed result.
+    """
     return _custom_strategy_registry.snapshot()
 
 
@@ -199,7 +213,7 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
     """Reset registry to the provided strategies.
 
     Args:
-        strategies: Iterable of strategies to register.
+        strategies (Iterable[Any]): Iterable of strategies to register.
     """
     _custom_strategy_registry.reset(strategies)
 
@@ -211,6 +225,10 @@ def reset_cast_strategies(strategies: Iterable[Any] = ()) -> None:
 
 def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
     """Try identity cast (value already matches type).
+
+    Args:
+        value (Any): Input value.
+        target (Type[Any]): Input target.
 
     Returns:
         Tuple[bool, Any]: (success, value).
@@ -229,7 +247,17 @@ def _try_identity_cast(value: Any, target: Type[Any]) -> Tuple[bool, Any]:
 
 
 def _cast_union(ctx: CastContext) -> Any:
-    """Cast union."""
+    """Cast union.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        make_union_cast_error: Raised when the operation fails.
+    """
     non_none = filter_none_types(ctx.args)
 
     if len(non_none) == 1:
@@ -251,7 +279,16 @@ def _cast_collection_items(
     items: List[Any],
     target_type: type,
 ) -> List[Any]:
-    """Cast collection items."""
+    """Cast collection items.
+
+    Args:
+        ctx (CastContext): Input ctx.
+        items (List[Any]): Input items.
+        target_type (type): Input target type.
+
+    Returns:
+        List[Any]: Computed result.
+    """
     return [ctx.caster(item, target_type, ctx.delim, ctx.depth, ctx.opts) for item in items]
 
 
@@ -259,7 +296,15 @@ def _cast_collection_generic(
     ctx: CastContext,
     factory: Callable[[Iterable[Any]], Any],
 ) -> Any:
-    """Cast collection generic."""
+    """Cast collection generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+        factory (Callable[[Iterable[Any]], Any]): Input factory.
+
+    Returns:
+        Any: Computed result.
+    """
     items = _to_list(ctx.value, ctx.delim)
     if has_type_args(ctx.args):
         items = _cast_collection_items(ctx, items, ctx.args[0])
@@ -267,12 +312,26 @@ def _cast_collection_generic(
 
 
 def _cast_list_generic(ctx: CastContext) -> List[Any]:
-    """Cast list generic."""
+    """Cast list generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        List[Any]: Computed result.
+    """
     return typing_cast(List[Any], _cast_collection_generic(ctx, list))
 
 
 def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
-    """Cast dict generic."""
+    """Cast dict generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        Dict[Any, Any]: Computed result.
+    """
     result = _to_dict(ctx.value)
     if ctx.args and len(ctx.args) == DICT_TYPE_ARGS:
         return {
@@ -285,7 +344,17 @@ def _cast_dict_generic(ctx: CastContext) -> Dict[Any, Any]:
 
 
 def _cast_tuple_generic(ctx: CastContext) -> Tuple[Any, ...]:
-    """Cast tuple generic."""
+    """Cast tuple generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        Tuple[Any, ...]: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
         raise TypeError('Heterogeneous tuples are not supported; use Tuple[T, ...]')
     return typing_cast(
@@ -295,17 +364,41 @@ def _cast_tuple_generic(ctx: CastContext) -> Tuple[Any, ...]:
 
 
 def _cast_set_generic(ctx: CastContext) -> set:
-    """Cast set generic."""
+    """Cast set generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        set: Computed result.
+    """
     return typing_cast(set, _cast_collection_generic(ctx, set))
 
 
 def _cast_frozenset_generic(ctx: CastContext) -> frozenset:
-    """Cast frozenset generic."""
+    """Cast frozenset generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        frozenset: Computed result.
+    """
     return typing_cast(frozenset, _cast_collection_generic(ctx, frozenset))
 
 
 def _cast_generic(ctx: CastContext) -> Any:
-    """Cast generic."""
+    """Cast generic.
+
+    Args:
+        ctx (CastContext): Input ctx.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     converter = _GENERIC_CONVERTERS.get(ctx.origin)
     if converter:
         return converter(ctx)

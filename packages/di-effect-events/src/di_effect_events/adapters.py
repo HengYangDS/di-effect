@@ -81,17 +81,17 @@ def kafka_publish_event(
     """Publish an event to Kafka using kafka-python.
 
     Args:
-        event: Event to publish.
-        topic: Kafka topic name.
-        producer: Optional Kafka producer instance.
-        kafka_module: Optional kafka-python module override.
-        serializer: Optional callable to serialize the event.
-        key: Optional message key.
-        headers: Optional Kafka headers.
-        **producer_kwargs: Extra producer kwargs for producer construction.
+        event (Event): Event to publish.
+        topic (str): Kafka topic name.
+        producer (Optional[Any]): Optional Kafka producer instance.
+        kafka_module (Optional[Any]): Optional `kafka-python` module override.
+        serializer (Optional[Any]): Optional callable used to serialize the event.
+        key (Optional[bytes]): Optional message key.
+        headers (Optional[Sequence[Tuple[str, bytes]]]): Optional Kafka headers.
+        **producer_kwargs (Any): Extra producer kwargs for producer construction.
 
     Returns:
-        Kafka producer send result.
+        Any: Kafka producer `send` result.
     """
     normalized_topic = normalize_non_empty_str(topic, field='topic')
     active_producer = _resolve_kafka_producer(
@@ -108,19 +108,14 @@ def kafka_publish_event(
 
 
 class KafkaEventPublisher:
-    """Kafka event publisher wrapper.
-
-    Args:
-        producer: Kafka producer instance.
-        topic: Topic name to publish to.
-    """
+    """Kafka event publisher wrapper."""
 
     def __init__(self, producer: Any, *, topic: str) -> None:
         """Initialize a Kafka event publisher.
 
         Args:
-            producer: Kafka producer instance.
-            topic: Topic name to publish to.
+            producer (Any): Kafka producer instance.
+            topic (str): Topic name to publish to.
         """
         self._producer = producer
         self._topic = normalize_non_empty_str(topic, field='topic')
@@ -129,22 +124,16 @@ class KafkaEventPublisher:
         """Publish an event to Kafka.
 
         Args:
-            event: Event to publish.
+            event (Event): Event to publish.
 
         Returns:
-            Kafka producer send result.
+            Any: Kafka producer `send` result.
         """
         return kafka_publish_event(event, topic=self._topic, producer=self._producer)
 
 
 class PostgresEventStore:
-    """Postgres-backed event store adapter.
-
-    Args:
-        connection: DB-API connection.
-        table: Table name for stored events.
-        close_on_exit: Whether to close the connection on exit.
-    """
+    """Postgres-backed event store adapter."""
 
     def __init__(
         self, connection: Any, *, table: str = 'events', close_on_exit: bool = False
@@ -152,9 +141,9 @@ class PostgresEventStore:
         """Initialize a Postgres-backed event store.
 
         Args:
-            connection: DB-API connection.
-            table: Table name for stored events.
-            close_on_exit: Whether to close the connection on exit.
+            connection (Any): DB-API connection.
+            table (str): Table name for stored events.
+            close_on_exit (bool): Whether to close the connection on exit.
         """
         self._connection = connection
         self._table = _validate_table_name(table)
@@ -164,7 +153,7 @@ class PostgresEventStore:
         """Append an event to the store.
 
         Args:
-            event: Event to persist.
+            event (Event): Event to persist.
         """
         cursor = self._connection.cursor()
         try:
@@ -190,10 +179,10 @@ class PostgresEventStore:
         """List stored events.
 
         Args:
-            event_type: Optional event type filter.
+            event_type (Optional[str]): Optional event type filter.
 
         Returns:
-            Tuple of stored events.
+            Tuple[Event, ...]: Stored events.
         """
         cursor = self._connection.cursor()
         try:
@@ -245,13 +234,13 @@ def postgres_event_store(
     """Create a PostgresEventStore from a connection or psycopg2 connect.
 
     Args:
-        connection: Existing connection; create one if None.
-        psycopg_module: Optional psycopg2 module override.
-        table: Table name for stored events.
-        **connect_kwargs: psycopg2 connect kwargs.
+        connection (Optional[Any]): Existing connection; create one if `None`.
+        psycopg_module (Optional[Any]): Optional psycopg2 module override.
+        table (str): Table name for stored events.
+        **connect_kwargs (Any): psycopg2 connect kwargs.
 
     Returns:
-        Configured PostgresEventStore.
+        PostgresEventStore: Configured `PostgresEventStore`.
     """
     conn = _resolve_connection(
         connection=connection, psycopg_module=psycopg_module, kwargs=connect_kwargs
@@ -294,7 +283,14 @@ def _build_event_select_sql(table: str) -> str:
 
 
 def _event_to_dict(event: Event) -> Mapping[str, Any]:
-    """Return event to dict."""
+    """Return an event payload as a plain mapping.
+
+    Args:
+        event (Event): Event to convert.
+
+    Returns:
+        Mapping[str, Any]: Plain event payload mapping.
+    """
     return {
         'event_id': event.event_id,
         'event_type': event.event_type,
@@ -305,14 +301,28 @@ def _event_to_dict(event: Event) -> Mapping[str, Any]:
 
 
 def _mapping_to_dict(value: Union[Mapping[str, Any], MapBackend[str, Any]]) -> dict:
-    """Return a plain dict from Mapping or MapBackend."""
+    """Return a plain dict from Mapping or MapBackend.
+
+    Args:
+        value (Union[Mapping[str, Any], MapBackend[str, Any]]): Mapping-like value to normalize.
+
+    Returns:
+        dict: Plain dictionary copy of the mapping.
+    """
     if isinstance(value, MappingABC):
         return dict(value)
     return value.to_dict()
 
 
 def _serialize_event(event: Event) -> bytes:
-    """Serialize event."""
+    """Serialize an event for transport.
+
+    Args:
+        event (Event): Event to serialize.
+
+    Returns:
+        bytes: UTF-8 encoded event payload.
+    """
     data = json.dumps(_event_to_dict(event), sort_keys=True)
     return data.encode('utf-8')
 
@@ -323,7 +333,16 @@ def _resolve_kafka_producer(
     kafka_module: Optional[Any],
     kwargs: Mapping[str, Any],
 ) -> Any:
-    """Resolve kafka producer."""
+    """Resolve kafka producer.
+
+    Args:
+        producer (Optional[Any]): Optional pre-built Kafka producer.
+        kafka_module (Optional[Any]): Optional `kafka-python` module override.
+        kwargs (Mapping[str, Any]): Producer construction kwargs.
+
+    Returns:
+        Any: Active Kafka producer instance.
+    """
     if producer is not None:
         return producer
     module = require_optional(_KAFKA, feature='kafka', label='kafka', module=kafka_module)
@@ -333,7 +352,17 @@ def _resolve_kafka_producer(
 
 
 def _validate_table_name(table: str) -> str:
-    """Validate table name."""
+    """Validate table name.
+
+    Args:
+        table (str): Table name to validate.
+
+    Returns:
+        str: Validated table name.
+
+    Raises:
+        ValueError: If the table name is not a simple SQL identifier.
+    """
     if not _TABLE_PATTERN.match(table):
         raise ValueError('table must be a simple identifier')
     return table
@@ -345,7 +374,16 @@ def _resolve_connection(
     psycopg_module: Optional[Any],
     kwargs: Mapping[str, Any],
 ) -> Any:
-    """Resolve connection."""
+    """Resolve connection.
+
+    Args:
+        connection (Optional[Any]): Optional pre-built database connection.
+        psycopg_module (Optional[Any]): Optional psycopg2 module override.
+        kwargs (Mapping[str, Any]): Connection construction kwargs.
+
+    Returns:
+        Any: Active database connection.
+    """
     if connection is not None:
         return connection
     module = require_optional(_PSYCOPG, feature='psycopg2', label='psycopg2', module=psycopg_module)

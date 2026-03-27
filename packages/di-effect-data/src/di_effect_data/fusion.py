@@ -40,12 +40,12 @@ def merge_latest_rows(
     """Merge rows keeping the latest by timestamp per key.
 
     Args:
-        *sources: Row iterables to merge.
-        key_field: Field containing the primary key.
-        ts_field: Field containing the timestamp.
+        *sources (Iterable[Mapping[str, object]]): Row iterables to merge.
+        key_field (str): Field containing the primary key.
+        ts_field (str): Field containing the timestamp.
 
     Returns:
-        List of latest rows per key.
+        List[Mapping[str, object]]: Latest rows per key.
     """
     merged: Dict[str, Mapping[str, object]] = {}
     for row in [item for source in sources for item in list(source)]:
@@ -69,15 +69,15 @@ def build_multi_source_cdc_payload(
     """Build a CDC payload from multiple source rows.
 
     Args:
-        rdbms_rows: Rows from the RDBMS source.
-        csv_rows: Rows from the CSV source.
-        key_field: Field containing the primary key.
-        ts_field: Field containing the timestamp.
-        source_field: Field containing the source identifier.
-        after_fields: Optional list of fields to include in the `after` payload.
+        rdbms_rows (Iterable[Mapping[str, object]]): Rows from the RDBMS source.
+        csv_rows (Iterable[Mapping[str, object]]): Rows from the CSV source.
+        key_field (str): Field containing the primary key.
+        ts_field (str): Field containing the timestamp.
+        source_field (str): Field containing the source identifier.
+        after_fields (Optional[Sequence[str]]): Optional list of fields to include in the `after` payload.
 
     Returns:
-        CDC payload with normalized events and metrics.
+        Dict[str, object]: CDC payload with normalized events and metrics.
     """
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
@@ -135,14 +135,29 @@ def build_multi_source_cdc_payload(
 
 
 def _to_ts(value: int) -> str:
-    """Convert to ts."""
+    """Convert an integer timestamp token to an ISO string.
+
+    Args:
+        value (int): Integer timestamp token.
+
+    Returns:
+        str: ISO timestamp string.
+    """
     hour = value // 60
     minute = value % 60
     return f'2026-01-01T{hour:02d}:{minute:02d}:00'
 
 
 def _coerce_int(value: object, default: int = 0) -> int:
-    """Coerce int."""
+    """Coerce a value into an integer.
+
+    Args:
+        value (object): Candidate value to coerce.
+        default (int): Default value returned when coercion fails.
+
+    Returns:
+        int: Coerced integer value.
+    """
     if value is None:
         return default
     if isinstance(value, bool):

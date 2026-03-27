@@ -9,8 +9,10 @@ Boundary: Does not execute commands or diagnostics.
 # Imports
 # ============================================================================
 
+from typing import Any
+
+import di_effect_cli.doctor.plugins as plugins
 from di_effect_cli.console import require_typer
-from di_effect_cli.doctor import plugins
 from di_effect_cli.doctor.commands.config_command import register_config_command
 from di_effect_cli.doctor.commands.format import register_format_command
 from di_effect_cli.doctor.commands.graph import register_graph_command
@@ -32,11 +34,11 @@ __all__ = [
 # ============================================================================
 
 
-def build_app():
+def build_app() -> Any:
     """Build the doctor CLI Typer app.
 
     Returns:
-        A configured Typer app instance.
+        Any: A configured Typer app instance.
     """
     typer = require_typer('doctor')
     app = typer.Typer(help='di-effect diagnostics')

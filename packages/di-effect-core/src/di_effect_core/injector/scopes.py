@@ -13,6 +13,7 @@ import time
 from contextlib import contextmanager
 from typing import Any
 from typing import Callable
+from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
@@ -47,8 +48,19 @@ def _scope_context(
     *,
     backend_info: Optional[dict] = None,
     **bindings: Any,
-):
-    """Return scope context."""
+) -> Iterator[Any]:
+    """Return scope context.
+
+    Args:
+        hooks (HookManager): Input hooks.
+        registry_version (int): Input registry version.
+        graph_version (int): Input graph version.
+        backend_info (Optional[dict]): Input backend info.
+        **bindings (Any): Input bindings.
+
+    Yields:
+        Any: Computed result.
+    """
     with _scope_context_base(
         hooks,
         registry_version,
@@ -69,8 +81,19 @@ def _session_context(
     *,
     backend_info: Optional[dict] = None,
     **bindings: Any,
-):
-    """Return session context."""
+) -> Iterator[Any]:
+    """Return session context.
+
+    Args:
+        hooks (HookManager): Input hooks.
+        registry_version (int): Input registry version.
+        graph_version (int): Input graph version.
+        backend_info (Optional[dict]): Input backend info.
+        **bindings (Any): Input bindings.
+
+    Yields:
+        Any: Computed result.
+    """
     with _scope_context_base(
         hooks,
         registry_version,
@@ -93,8 +116,21 @@ def _scope_context_base(
     enter_scope: Callable[..., Any],
     backend_info: Optional[dict],
     bindings: Mapping[str, Any],
-):
-    """Return scope context base."""
+) -> Iterator[Any]:
+    """Return scope context base.
+
+    Args:
+        hooks (HookManager): Input hooks.
+        registry_version (int): Input registry version.
+        graph_version (int): Input graph version.
+        scope_name (str): Input scope name.
+        enter_scope (Callable[..., Any]): Input enter scope.
+        backend_info (Optional[dict]): Input backend info.
+        bindings (Mapping[str, Any]): Input bindings.
+
+    Yields:
+        Any: Computed result.
+    """
     scope_id = new_scope_id()
     with event_context(scope_id=scope_id):
         context = build_hook_context(
@@ -133,7 +169,16 @@ def _scope_context_base(
 
 
 def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) -> bool:
-    """Return whether the dependency is cached in the scope."""
+    """Return whether the dependency is cached in the scope.
+
+    Args:
+        scope (ScopeManager): Input scope.
+        key (DepKey): Lookup key.
+        reg (Optional[Registration]): Input reg.
+
+    Returns:
+        bool: Computed result.
+    """
     if reg is None:
         return False
     if reg.scope == Scope.SINGLETON:
@@ -151,7 +196,14 @@ def _is_cached(scope: ScopeManager, key: DepKey, reg: Optional[Registration]) ->
     return False
 
 
-def _scope_context_for_stats(scope_context: Any):
-    """Return a ScopeContext for stats extraction."""
+def _scope_context_for_stats(scope_context: Any) -> Any:
+    """Return a ScopeContext for stats extraction.
+
+    Args:
+        scope_context (Any): Input scope context.
+
+    Returns:
+        Any: Computed result.
+    """
     context = getattr(scope_context, 'scope', None)
     return context if context is not None else scope_context

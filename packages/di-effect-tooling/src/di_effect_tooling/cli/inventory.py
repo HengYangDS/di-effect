@@ -85,6 +85,10 @@ EXTRA_CLI_MODULES = [
         'module': 'di_effect_tooling.tools.likec4',
         'doc_module': 'di_effect_tooling.tools.likec4',
     },
+    {
+        'module': 'di_effect_tooling.tools.stacks',
+        'doc_module': 'di_effect_tooling.tools.stacks',
+    },
 ]
 
 # ============================================================================

@@ -79,16 +79,28 @@ class DolphinDbSessionPool:
 
     @property
     def max_size(self) -> int:
-        """Return the maximum pool size."""
+        """Return the maximum pool size.
+
+        Returns:
+            int: Computed result.
+        """
         return self._max_size
 
     @property
     def keepalive_s(self) -> float:
-        """Return the keepalive interval in seconds."""
+        """Return the keepalive interval in seconds.
+
+        Returns:
+            float: Computed result.
+        """
         return self._keepalive_s
 
     def _create_session(self) -> Any:
-        """Create session."""
+        """Create session.
+
+        Returns:
+            Any: Computed result.
+        """
         if self._session_factory is not None:
             return self._session_factory()
         return create_dolphindb_session(
@@ -102,10 +114,10 @@ class DolphinDbSessionPool:
         """Acquire a DolphinDB session from the pool.
 
         Args:
-            timeout: Optional timeout in seconds.
+            timeout (Optional[float]): Optional timeout in seconds.
 
         Returns:
-            DolphinDB session instance.
+            Any: DolphinDB session instance.
         """
         return self._pool.acquire(timeout=timeout)
 
@@ -113,7 +125,7 @@ class DolphinDbSessionPool:
         """Release a DolphinDB session back to the pool.
 
         Args:
-            session: DolphinDB session to release.
+            session (Any): DolphinDB session to release.
         """
         self._pool.release(session)
 
@@ -126,10 +138,10 @@ class DolphinDbSessionPool:
         """Yield a DolphinDB session from the pool.
 
         Args:
-            timeout: Optional timeout in seconds.
+            timeout (Optional[float]): Optional timeout in seconds.
 
         Yields:
-            DolphinDB session instance.
+            Any: DolphinDB session instance.
         """
         session = self._pool.acquire(timeout=timeout)
         try:
@@ -140,7 +152,11 @@ class DolphinDbSessionPool:
 
 @frozen
 class DolphinDbPooledClient:
-    """DolphinDB client backed by a session pool."""
+    """DolphinDB client backed by a session pool.
+
+    Attributes:
+        pool (DolphinDbSessionPool): Stored pool.
+    """
 
     pool: DolphinDbSessionPool
 
@@ -148,11 +164,11 @@ class DolphinDbPooledClient:
         """Run a DolphinDB script using a pooled session.
 
         Args:
-            script_path: Path to the script file.
-            params: Script parameter mapping.
+            script_path (str): Path to the script file.
+            params (Mapping[str, object]): Script parameter mapping.
 
         Returns:
-            Script execution result.
+            object: Script execution result.
         """
         with self.pool.session_scope() as session:
             return run_dolphindb_script(session, script_path, params)

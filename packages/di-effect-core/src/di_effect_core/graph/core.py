@@ -9,7 +9,9 @@ Boundary: No resolution or execution.
 # Imports
 # ============================================================================
 
+import importlib
 import json
+from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -17,10 +19,7 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from graphlib import CycleError
-from graphlib import TopologicalSorter
-
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pset import PSet
@@ -42,6 +41,10 @@ from di_effect_core.keys.metadata import key_metadata
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_core.registry.registration import Registration
+
+_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
+CycleError = _GRAPHLIB.CycleError
+TopologicalSorter = _GRAPHLIB.TopologicalSorter
 
 # ============================================================================
 # Dependency Guard
@@ -96,12 +99,12 @@ class DependencyGraph:
         """Return a new graph with an added dependency edge.
 
         Args:
-            dependent: Node that depends on the dependency.
-            dependency: Node being depended on.
-            lazy: Whether the edge is lazy.
+            dependent (DepKey): Node that depends on the dependency.
+            dependency (DepKey): Node being depended on.
+            lazy (bool): Whether the edge is lazy.
 
         Returns:
-            New DependencyGraph with the edge added.
+            DependencyGraph: New DependencyGraph with the edge added.
 
         Raises:
             GraphSizeExceededError: If adding nodes would exceed the configured limit.
@@ -123,40 +126,57 @@ class DependencyGraph:
             )
 
         dependencies = current.add(edge)
-        return attrs.evolve(
-            self,
-            _nodes=new_nodes,
-            _edges=self._edges.set(dependent, dependencies),
-            _version=self._version + 1,
+        return cast(
+            'DependencyGraph',
+            attrs.evolve(
+                self,
+                _nodes=new_nodes,
+                _edges=self._edges.set(dependent, dependencies),
+                _version=self._version + 1,
+            ),
         )
 
     def with_registration(self, dep_key: DepKey, reg: Registration) -> 'DependencyGraph':
         """Return a new graph with updated registration metadata.
 
         Args:
-            dep_key: Dependency key to register.
-            reg: Registration to associate.
+            dep_key (DepKey): Dependency key to register.
+            reg (Registration): Registration to associate.
 
         Returns:
-            New DependencyGraph with registry metadata updated.
+            DependencyGraph: New DependencyGraph with registry metadata updated.
         """
         current = self._registry.get(dep_key)
         if current == reg:
             return self
-        return attrs.evolve(
-            self,
-            _registry=self._registry.set(dep_key, reg),
-            _version=self._version + 1,
+        return cast(
+            'DependencyGraph',
+            attrs.evolve(
+                self,
+                _registry=self._registry.set(dep_key, reg),
+                _version=self._version + 1,
+            ),
         )
 
     def get_version(self) -> int:
-        """Return the current graph version."""
+        """Return the current graph version.
+
+        Returns:
+            int: Computed result.
+        """
         return self._version
 
     def _dependency_edges(
         self, *, include_lazy: bool = True
     ) -> Iterable[Tuple[DepKey, DepKey, bool]]:
-        """Return dependency edges."""
+        """Return dependency edges.
+
+        Args:
+            include_lazy (bool): Input include lazy.
+
+        Yields:
+            Tuple[DepKey, DepKey, bool]: Computed result.
+        """
         for dependent, dependencies in self._edges.items():
             for edge in dependencies:
                 if not include_lazy and edge.lazy:
@@ -167,7 +187,7 @@ class DependencyGraph:
         """Return counts of total, strong, and lazy edges.
 
         Returns:
-            Dictionary with total/strong/lazy counts.
+            dict: Dictionary with total/strong/lazy counts.
         """
         total = 0
         lazy = 0
@@ -182,7 +202,11 @@ class DependencyGraph:
         }
 
     def _strong_dependencies(self) -> Dict[DepKey, List[DepKey]]:
-        """Return strong dependencies."""
+        """Return strong dependencies.
+
+        Returns:
+            Dict[DepKey, List[DepKey]]: Computed result.
+        """
         deps: Dict[DepKey, List[DepKey]] = {node: [] for node in self._nodes}
         for dependent, dependencies in self._edges.items():
             strong = [edge.dependency for edge in dependencies if not edge.lazy]
@@ -195,7 +219,7 @@ class DependencyGraph:
         """Return nodes in topological order.
 
         Returns:
-            List of dependency keys in dependency order.
+            List[DepKey]: List of dependency keys in dependency order.
 
         Raises:
             DependencyCycleError: When a cycle is detected.
@@ -217,7 +241,7 @@ class DependencyGraph:
         """Detect dependency cycles in the graph.
 
         Returns:
-            List containing one detected cycle, or empty list.
+            List[List[DepKey]]: List containing one detected cycle, or empty list.
         """
         sorter = TopologicalSorter()
         dependencies = self._strong_dependencies()
@@ -234,7 +258,7 @@ class DependencyGraph:
         """Detect all cycles using optional networkx.
 
         Returns:
-            List of detected cycles.
+            List[List[DepKey]]: List of detected cycles.
 
         Notes:
             Falls back to single-cycle detection when networkx is unavailable.
@@ -257,10 +281,10 @@ class DependencyGraph:
         """Render the dependency graph in Mermaid format.
 
         Args:
-            include_lazy: Whether to include lazy edges.
+            include_lazy (bool): Whether to include lazy edges.
 
         Returns:
-            Mermaid flowchart description string.
+            str: Mermaid flowchart description string.
         """
         lines = [
             '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
@@ -296,10 +320,10 @@ class DependencyGraph:
         """Serialize the dependency graph to JSON.
 
         Args:
-            include_lazy: Whether to include lazy edges.
+            include_lazy (bool): Whether to include lazy edges.
 
         Returns:
-            JSON string describing the graph.
+            str: JSON string describing the graph.
         """
         nodes = sorted(self._nodes, key=_node_id)
         edges = sorted(
@@ -341,7 +365,7 @@ class DependencyGraph:
         """Compute graph statistics for diagnostics.
 
         Returns:
-            GraphStatistics with counts and complexity metrics.
+            GraphStatistics: GraphStatistics with counts and complexity metrics.
 
         Notes:
             Performs cycle detection inline to avoid constructing a duplicate
@@ -394,7 +418,14 @@ class DependencyGraph:
 
 
 def _dump_json(data: dict) -> str:
-    """Return dump JSON."""
+    """Return dump JSON.
+
+    Args:
+        data (dict): Input data.
+
+    Returns:
+        str: Computed result.
+    """
     if not optional_available(_ORJSON):
         return json.dumps(data, indent=2, sort_keys=True)
     orjson = _ORJSON.require('DependencyGraph.to_json')

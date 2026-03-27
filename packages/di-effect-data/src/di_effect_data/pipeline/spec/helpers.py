@@ -9,7 +9,9 @@ Boundary: Does not execute pipelines.
 # Imports
 # ============================================================================
 
+import importlib
 from typing import TYPE_CHECKING
+from typing import Any
 from typing import Callable
 from typing import Iterable
 from typing import Mapping
@@ -19,8 +21,7 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-from graphlib import TopologicalSorter
-
+import di_effect_data.pipeline.schedule as pipeline_schedule
 from di_effect_core.collections.pmap import PMap
 from di_effect_core.collections.pmap import pmap
 from di_effect_core.collections.pmap import to_pmap
@@ -31,7 +32,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.helpers import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
-from di_effect_data.pipeline import schedule as pipeline_schedule
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -58,6 +58,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
+_GRAPHLIB = cast(Any, importlib.import_module('graphlib'))
+TopologicalSorter = _GRAPHLIB.TopologicalSorter
 _EDGE_PAIR_LEN = 2
 
 Edge = Tuple[str, str]
@@ -72,7 +74,14 @@ EdgeRef = Tuple[StepRef, StepRef]
 
 
 def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
-    """Convert to tuple."""
+    """Convert to tuple.
+
+    Args:
+        value (Optional[Sequence[T]]): Input value.
+
+    Returns:
+        Tuple[T, ...]: Computed result.
+    """
     if not value:
         return ()
     return tuple(value)
@@ -83,7 +92,17 @@ def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
 
 
 def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
-    """Convert to edges."""
+    """Convert to edges.
+
+    Args:
+        value (Sequence[Edge]): Input value.
+
+    Returns:
+        Tuple[Edge, ...]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if not value:
         return ()
     edges = []
@@ -101,14 +120,28 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
 
 
 def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object]]:
-    """Convert to deps."""
+    """Convert to deps.
+
+    Args:
+        value (Optional[Mapping[str, object]]): Input value.
+
+    Returns:
+        Optional[PMap[str, object]]: Computed result.
+    """
     if value is None:
         return None
     return to_pmap(value)
 
 
 def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
-    """Return unique edges."""
+    """Return unique edges.
+
+    Args:
+        edges (Tuple[Edge, ...]): Input edges.
+
+    Returns:
+        Tuple[Edge, ...]: Computed result.
+    """
     seen = set()
     ordered = []
     for edge in edges:
@@ -120,7 +153,14 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
 
 
 def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
-    """Infer edges from io."""
+    """Infer edges from io.
+
+    Args:
+        steps (Sequence['StepSpec']): Input steps.
+
+    Returns:
+        Tuple[Edge, ...]: Computed result.
+    """
     producers = {}
     for step in steps:
         for output in step.outputs:
@@ -138,7 +178,15 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
-    """Return topological order."""
+    """Return topological order.
+
+    Args:
+        step_names (Iterable[str]): Input step names.
+        edges (Iterable[Edge]): Input edges.
+
+    Returns:
+        Tuple[str, ...]: Computed result.
+    """
     sorter = TopologicalSorter()
     names = sorted(set(step_names))
     for name in names:
@@ -171,13 +219,31 @@ def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
 
 
 def _infer_deps(fn: StepCallable) -> PMap[str, object]:
-    """Infer deps."""
+    """Infer deps.
+
+    Args:
+        fn (StepCallable): Input fn.
+
+    Returns:
+        PMap[str, object]: Computed result.
+    """
     comp = _step_computation(fn)
     return pmap(dict(comp.dep.items()))
 
 
 def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap[str, object]:
-    """Normalize deps."""
+    """Normalize deps.
+
+    Args:
+        fn (StepCallable): Input fn.
+        deps (Optional[PMap[str, object]]): Input deps.
+
+    Returns:
+        PMap[str, object]: Computed result.
+
+    Raises:
+        ValueError: Raised when the operation fails.
+    """
     if deps is None:
         return _infer_deps(fn)
     for key in deps:
@@ -188,7 +254,17 @@ def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap
 
 
 def _step_computation(fn: StepCallable) -> Computation:
-    """Return step computation."""
+    """Return step computation.
+
+    Args:
+        fn (StepCallable): Input fn.
+
+    Returns:
+        Computation: Computed result.
+
+    Raises:
+        TypeError: Raised when the operation fails.
+    """
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):

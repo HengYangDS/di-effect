@@ -49,13 +49,13 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 1 total, 0 failed, 1 errors, 0 skipped
+- Tests (latest junit): 395 total, 1 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): 86.43% vs fail-under 95.00% (below threshold)
-- ADRs: 36 total (36 Accepted, 0 Draft, 0 Superseded)
+- ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, current head 8ea20004, report dirty true, stale vs current HEAD
+- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, current head 38846ed7, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
@@ -126,7 +126,7 @@ the parent file as the entry point.
 | [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics.md#lifecycle-and-diagnostics)                                                                                          | Performance and diagnostics implementation     |
 | [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
 | [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 175                                            |
-| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 63                                             |
+| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 61                                             |
 
 ### ADR Summary
 

@@ -36,11 +36,11 @@ def to_log_dict(result: Result[Any, Any], redact_keys: Optional[Set[str]] = None
     """Encode a Result into a log-safe dictionary.
 
     Args:
-        result: Result instance to encode.
-        redact_keys: Optional set of metadata keys to redact.
+        result (Result[Any, Any]): Result instance to encode.
+        redact_keys (Optional[Set[str]]): Optional set of metadata keys to redact.
 
     Returns:
-        Log-friendly dictionary with success flag and payload.
+        Dict[str, Any]: Log-friendly dictionary with success flag and payload.
 
     Notes:
         Values are encoded via safe_encode to ensure JSON-safe output.

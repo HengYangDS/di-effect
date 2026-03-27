@@ -4,7 +4,10 @@
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo.openspec_capability_registry import CapabilityRegistryEntry
+import runpy
+import sys
+from pathlib import Path
+
 from scripts.checks import check_openspec_capability_registry as module
 
 # ============================================================================
@@ -14,30 +17,23 @@ from scripts.checks import check_openspec_capability_registry as module
 
 def test_main_passes_when_registry_matches_live_specs(monkeypatch) -> None:
     emitted = []
-    monkeypatch.setattr(
-        module,
+    monkeypatch.setitem(
+        module.main.__globals__,
         'read_live_capability_catalog',
         lambda root: {'change-lifecycle': 'change lifecycle'},
     )
-    monkeypatch.setattr(
-        module,
-        'load_openspec_capability_registry',
-        lambda: {
-            'change-lifecycle': CapabilityRegistryEntry(
-                capability='change-lifecycle',
-                family='spec-governance',
-                owner_object='openspec-change-folders',
-                primary_invariant='change lifecycle',
-                routing_question='change lifecycle?',
-                decision_axes=('lifecycle', 'surface'),
-                boundary_capabilities=(),
-                aliases=(),
-                recommended_facets={'lifecycle': ('authoring',)},
-            )
-        },
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'load_openspec_capability_profiles',
+        lambda root: {'change-lifecycle': object()},
     )
-    monkeypatch.setattr(module, 'repo_root', lambda: None)
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'validate_capability_profiles',
+        lambda profiles, *, live_capabilities, root: [],
+    )
+    monkeypatch.setitem(module.main.__globals__, 'repo_root', lambda: None)
+    monkeypatch.setitem(module.main.__globals__, 'emit_line', emitted.append)
 
     assert module.main() == 0
     assert any('check passed' in line for line in emitted)
@@ -45,14 +41,54 @@ def test_main_passes_when_registry_matches_live_specs(monkeypatch) -> None:
 
 def test_main_fails_when_registry_does_not_cover_live_specs(monkeypatch) -> None:
     emitted = []
-    monkeypatch.setattr(
-        module,
+    monkeypatch.setitem(
+        module.main.__globals__,
         'read_live_capability_catalog',
         lambda root: {'change-lifecycle': 'change lifecycle'},
     )
-    monkeypatch.setattr(module, 'load_openspec_capability_registry', dict)
-    monkeypatch.setattr(module, 'repo_root', lambda: None)
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'load_openspec_capability_profiles',
+        lambda root: {},
+    )
+    monkeypatch.setitem(
+        module.main.__globals__,
+        'validate_capability_profiles',
+        lambda profiles, *, live_capabilities, root: [
+            'live capability `change-lifecycle` is missing sibling `capability.toml`'
+        ],
+    )
+    monkeypatch.setitem(module.main.__globals__, 'repo_root', lambda: None)
+    monkeypatch.setitem(module.main.__globals__, 'emit_line', emitted.append)
 
     assert module.main() == 1
     assert any('drift detected' in line for line in emitted)
+
+
+def test_direct_script_loading_bootstraps_repo_root(monkeypatch) -> None:
+    repo_root = Path(__file__).resolve().parents[3]
+    script_path = repo_root / 'scripts' / 'checks' / 'check_openspec_capability_registry.py'
+    original_sys_path = list(sys.path)
+    filtered_sys_path = [str(script_path.parent)]
+    for entry in original_sys_path:
+        if not entry:
+            continue
+        try:
+            if Path(entry).resolve() == repo_root:
+                continue
+        except OSError:
+            pass
+        filtered_sys_path.append(entry)
+    monkeypatch.setattr(sys, 'path', filtered_sys_path)
+
+    for module_name in (
+        'scripts',
+        'scripts.checks',
+        'scripts.checks.check_openspec_capability_profiles',
+        'scripts.checks.check_openspec_capability_registry',
+    ):
+        monkeypatch.delitem(sys.modules, module_name, raising=False)
+
+    namespace = runpy.run_path(str(script_path), run_name='__not_main__')
+
+    assert callable(namespace['main'])

@@ -1,4 +1,4 @@
-"""Tests for scripts.checks.check_layered_defaults."""
+"""Tests for scripts.checks.check_action_profile_contracts."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,8 @@
 
 from pathlib import Path
 
-from scripts.checks import check_layered_defaults as module
+from di_effect_tooling.repo.action_profile_contracts_policy import ActionProfileContract
+from scripts.checks import check_action_profile_contracts as module
 
 # ============================================================================
 # Helpers
@@ -16,6 +17,16 @@ from scripts.checks import check_layered_defaults as module
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
+
+
+def _row() -> ActionProfileContract:
+    return ActionProfileContract(
+        action_id='act:run_demo',
+        script='scripts/run/demo.py',
+        env_key='DEMO_PROFILE_PATH',
+        repo_profile='.config/tooling/demo.toml',
+        pkgdata_rel=('pkgdata', 'profiles', 'demo.toml'),
+    )
 
 
 # ============================================================================
@@ -44,12 +55,8 @@ def test_collect_issues_flags_missing_import_and_forbidden_constant(monkeypatch,
         + '\n',
     )
     _write(tmp_path / '.config' / 'tooling' / 'demo.toml', '[defaults]\n')
-    monkeypatch.setattr(
-        module,
-        'LAYERED_DEFAULTS_PROFILE_ROWS',
-        (('scripts/run/demo.py', 'DEMO_PROFILE_PATH', '.config/tooling/demo.toml', ('pkgdata', 'profiles', 'demo.toml')),),
-    )
-    monkeypatch.setattr(module, 'LAYERED_DEFAULTS_LOADER_PACKAGE', 'tooling')
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACT_ROWS', (_row(),))
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE', 'tooling')
     monkeypatch.setattr(module, 'load_toml_pkgdata_profile_strict', lambda **_: {})
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
@@ -78,17 +85,15 @@ def test_collect_issues_flags_missing_repo_profile(monkeypatch, tmp_path):
         )
         + '\n',
     )
-    monkeypatch.setattr(
-        module,
-        'LAYERED_DEFAULTS_PROFILE_ROWS',
-        (('scripts/run/demo.py', 'DEMO_PROFILE_PATH', '.config/tooling/demo.toml', ('pkgdata', 'profiles', 'demo.toml')),),
-    )
-    monkeypatch.setattr(module, 'LAYERED_DEFAULTS_LOADER_PACKAGE', 'tooling')
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACT_ROWS', (_row(),))
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE', 'tooling')
     monkeypatch.setattr(module, 'load_toml_pkgdata_profile_strict', lambda **_: {})
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
-    assert issues == ['scripts/run/demo.py: missing repo override profile .config/tooling/demo.toml']
+    assert issues == [
+        'scripts/run/demo.py: missing repo override profile .config/tooling/demo.toml'
+    ]
 
 
 def test_collect_issues_passes_for_compliant_script(monkeypatch, tmp_path):
@@ -112,12 +117,8 @@ def test_collect_issues_passes_for_compliant_script(monkeypatch, tmp_path):
         + '\n',
     )
     _write(tmp_path / '.config' / 'tooling' / 'demo.toml', '[defaults]\n')
-    monkeypatch.setattr(
-        module,
-        'LAYERED_DEFAULTS_PROFILE_ROWS',
-        (('scripts/run/demo.py', 'DEMO_PROFILE_PATH', '.config/tooling/demo.toml', ('pkgdata', 'profiles', 'demo.toml')),),
-    )
-    monkeypatch.setattr(module, 'LAYERED_DEFAULTS_LOADER_PACKAGE', 'tooling')
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACT_ROWS', (_row(),))
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE', 'tooling')
     monkeypatch.setattr(module, 'load_toml_pkgdata_profile_strict', lambda **_: {})
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001

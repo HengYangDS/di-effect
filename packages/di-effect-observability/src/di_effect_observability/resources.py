@@ -40,7 +40,11 @@ __all__ = [
 
 
 def cpu_count() -> int:
-    """Return logical CPU count, using psutil when available."""
+    """Return logical CPU count, using psutil when available.
+
+    Returns:
+        int: Logical CPU count for the current host.
+    """
     if optional_available(_PSUTIL):
         try:
             psutil = _PSUTIL.require('cpu_count')
@@ -53,7 +57,11 @@ def cpu_count() -> int:
 
 
 def memory_rss() -> Optional[int]:
-    """Return process RSS in bytes if available."""
+    """Return process RSS in bytes if available.
+
+    Returns:
+        Optional[int]: Resident set size in bytes, or None when unavailable.
+    """
     if optional_available(_PSUTIL):
         try:
             psutil = _PSUTIL.require('memory_rss')
@@ -66,12 +74,20 @@ def memory_rss() -> Optional[int]:
 
 
 def thread_count() -> int:
-    """Return active thread count."""
+    """Return active thread count.
+
+    Returns:
+        int: Active thread count for the current process.
+    """
     return threading.active_count()
 
 
 def resource_snapshot() -> dict:
-    """Capture a lightweight snapshot of process resources."""
+    """Capture a lightweight snapshot of process resources.
+
+    Returns:
+        dict: Resource snapshot including PID, CPU count, thread count, and RSS.
+    """
     return {
         'pid': os.getpid(),
         'cpu_count': cpu_count(),

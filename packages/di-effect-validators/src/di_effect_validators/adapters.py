@@ -55,7 +55,14 @@ __all__ = [
 
 
 def report_from_pydantic_error(error: Exception) -> ValidationReport:
-    """Build a report from a pydantic ValidationError."""
+    """Build a report from a pydantic ValidationError.
+
+    Args:
+        error (Exception): Input error.
+
+    Returns:
+        ValidationReport: Computed result.
+    """
     issues = []
     errors = normalize_pydantic_errors(error)
     if not errors:
@@ -77,12 +84,26 @@ def report_from_pydantic_error(error: Exception) -> ValidationReport:
 
 
 def report_from_pydantic2_error(error: Exception) -> ValidationReport:
-    """Build a report from a pydantic v2 ValidationError."""
+    """Build a report from a pydantic v2 ValidationError.
+
+    Args:
+        error (Exception): Input error.
+
+    Returns:
+        ValidationReport: Computed result.
+    """
     return report_from_pydantic_error(error)
 
 
 def report_from_marshmallow_error(error: Exception) -> ValidationReport:
-    """Build a report from a marshmallow ValidationError."""
+    """Build a report from a marshmallow ValidationError.
+
+    Args:
+        error (Exception): Input error.
+
+    Returns:
+        ValidationReport: Computed result.
+    """
     issues = []
     messages = getattr(error, 'messages', None)
     if not isinstance(messages, Mapping):
@@ -107,7 +128,15 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 
 
 def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
-    """Validate input mapping using pydantic v1."""
+    """Validate input mapping using pydantic v1.
+
+    Args:
+        model_cls (Any): Input model cls.
+        data (Mapping[str, Any]): Input data.
+
+    Returns:
+        Result[ValidationReport, Any]: Computed result.
+    """
     pydantic = _PYDANTIC.require('di_effect_validators.pydantic')
     pydantic_error = resolve_pydantic_error(pydantic)
 
@@ -119,7 +148,15 @@ def validate_pydantic(model_cls: Any, data: Mapping[str, Any]) -> Result[Validat
 
 
 def validate_pydantic2(model_cls: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
-    """Validate input mapping using pydantic v2."""
+    """Validate input mapping using pydantic v2.
+
+    Args:
+        model_cls (Any): Input model cls.
+        data (Mapping[str, Any]): Input data.
+
+    Returns:
+        Result[ValidationReport, Any]: Computed result.
+    """
     pydantic = _PYDANTIC_V2.require('di_effect_validators.pydantic2')
     pydantic_error = resolve_pydantic_error(pydantic)
 
@@ -156,7 +193,15 @@ def validate_pydantic_any(model_cls: Any, data: Mapping[str, Any]) -> Result[Val
 
 
 def validate_marshmallow(schema: Any, data: Mapping[str, Any]) -> Result[ValidationReport, Any]:
-    """Validate input mapping using marshmallow schema."""
+    """Validate input mapping using marshmallow schema.
+
+    Args:
+        schema (Any): Input schema.
+        data (Mapping[str, Any]): Input data.
+
+    Returns:
+        Result[ValidationReport, Any]: Computed result.
+    """
     marshmallow = _MARSHMALLOW.require('di_effect_validators.marshmallow')
     marshmallow_error = cast(Type[Exception], getattr(marshmallow, 'ValidationError', ValueError))
 

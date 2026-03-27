@@ -12,11 +12,14 @@ Boundary: No registry mutation or plan execution logic.
 import contextvars
 import time
 from typing import Any
+from typing import Awaitable
+from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import Union
+from typing import cast
 
 import di_effect_core.keys.core as keys
 from di_effect_compat.map_backend import MapBackend
@@ -58,6 +61,7 @@ _RESOLUTION_ERROR_TYPES = (
     ValueError,
 )
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+_EMPTY_ASYNC_RESOLUTION_STACK = cast(Tuple[keys.DepKey, ...], ())
 
 # ============================================================================
 # Public API
@@ -71,7 +75,7 @@ class AsyncResolver:
         """Initialize the async resolver.
 
         Args:
-            ctx: Async injector context.
+            ctx (AsyncInjectorContext): Async injector context.
         """
         self._ctx = ctx
 
@@ -79,15 +83,16 @@ class AsyncResolver:
         """Resolve a dependency asynchronously.
 
         Args:
-            dep_key: Dependency key or type to resolve.
+            dep_key (keys.DepKey): Dependency key or type to resolve.
 
         Returns:
-            Resolved dependency instance.
+            Any: Resolved dependency instance.
 
         Raises:
             DependencyCycleError: If a dependency cycle is detected.
-            DependencyNotFoundError: If the dependency is missing.
             ResolutionDepthExceededError: If resolution exceeds max depth.
+            DependencyNotFoundError: If the dependency is missing.
+            _RESOLUTION_ERROR_TYPES: Raised when the operation fails.
         """
         key = normalize_dep_key(dep_key)
         key = self._ctx._registry.resolve_alias(key)
@@ -200,11 +205,11 @@ class AsyncResolver:
         """Resolve a dependency mapping asynchronously.
 
         Args:
-            dep: Mapping of dependency names to types.
-            overrides: Optional pre-resolved values.
+            dep (Union[Mapping[str, Any], MapBackend[str, Any]]): Mapping of dependency names to types.
+            overrides (Optional[Mapping[str, Any]]): Optional pre-resolved values.
 
         Returns:
-            Dictionary of resolved dependency values.
+            Dict[str, Any]: Dictionary of resolved dependency values.
         """
         overrides = dict(overrides or {})
         to_resolve = [(name, dep_type) for name, dep_type in dep.items() if name not in overrides]
@@ -215,14 +220,29 @@ class AsyncResolver:
         return resolved
 
     async def resolve_dependency(self, dep_type: Any) -> Any:
-        """Resolve dependency descriptor asynchronously."""
+        """Resolve dependency descriptor asynchronously.
+
+        Args:
+            dep_type (Any): Input dep type.
+
+        Returns:
+            Any: Computed result.
+
+        Raises:
+            TypeError: Raised when the operation fails.
+        """
         lazy_dep = lazy_target(dep_type)
         if lazy_dep is not None:
             target_key = normalize_dep_key(lazy_dep)
             target_key = self._ctx._registry.resolve_alias(target_key)
+            lazy_key = target_key
+
+            def _resolver(key: keys.DepKey = lazy_key) -> Awaitable[Any]:
+                return _resolve_lazy_async(self._ctx, key)
+
             return make_lazy(
-                target_key,
-                lambda: _resolve_lazy_async(self._ctx, target_key),
+                lazy_key,
+                _resolver,
                 is_async=True,
             )
 
@@ -234,8 +254,18 @@ class AsyncResolver:
 
         raise TypeError(f'Unsupported dependency type: {dep_type}')
 
-    async def _call_factory(self, factory):
-        """Return call factory."""
+    async def _call_factory(self, factory: Callable[[], Any]) -> Any:
+        """Return call factory.
+
+        Args:
+            factory (Callable[[], Any]): Input factory.
+
+        Returns:
+            Any: Computed result.
+
+        Raises:
+            ContractError: Raised when the operation fails.
+        """
         if is_async_callable(factory):
             instance = await factory()
         else:
@@ -257,7 +287,18 @@ async def _resolve_lazy_async(
     injector: AsyncInjectorContext,
     target_key: keys.DepKey,
 ) -> Any:
-    """Resolve lazy dependency asynchronously."""
+    """Resolve lazy dependency asynchronously.
+
+    Args:
+        injector (AsyncInjectorContext): Input injector.
+        target_key (keys.DepKey): Input target key.
+
+    Returns:
+        Any: Computed result.
+
+    Raises:
+        DependencyCycleError: Raised when the operation fails.
+    """
     stack = _async_resolution_stack.get()
     resolution_set = _async_resolution_set.get()
     if resolution_set:
@@ -282,15 +323,29 @@ async def _resolve_lazy_async(
     return await injector.resolve(target_key)
 
 
-async def _gather(*tasks):
-    """Gather awaitables using asyncio.gather."""
+async def _gather(*tasks: Awaitable[Any]) -> Any:
+    """Gather awaitables using asyncio.gather.
+
+    Args:
+        *tasks (Awaitable[Any]): Input tasks.
+
+    Returns:
+        Any: Computed result.
+    """
     import asyncio
 
     return await asyncio.gather(*tasks)
 
 
-async def _to_thread(factory):
-    """Run a sync factory in a thread."""
+async def _to_thread(factory: Callable[[], Any]) -> Any:
+    """Run a sync factory in a thread.
+
+    Args:
+        factory (Callable[[], Any]): Input factory.
+
+    Returns:
+        Any: Computed result.
+    """
     from di_effect_core.concurrency.asyncio import to_thread
 
     return await to_thread(factory)
@@ -302,7 +357,7 @@ async def _to_thread(factory):
 
 _async_resolution_stack: contextvars.ContextVar[Tuple[keys.DepKey, ...]] = contextvars.ContextVar(
     '_async_resolution_stack',
-    default=(),
+    default=_EMPTY_ASYNC_RESOLUTION_STACK,
 )
 
 _async_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
