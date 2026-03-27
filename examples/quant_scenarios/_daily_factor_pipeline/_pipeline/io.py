@@ -15,7 +15,7 @@ from di_effect_dataeng.io_connectors.registry import register_rdbms_io
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _write_dolphindb
 from examples.quant_scenarios._daily_factor_pipeline.mysql import _MySQLExecutor
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
-from examples.solutions.data_platform._shared._io_utils import write_json
+from examples.solutions.data_platform._shared._artifact_io import write_json
 
 # ============================================================================
 # Helpers

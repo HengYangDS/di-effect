@@ -1,4 +1,4 @@
-"""Tests for resolution helper functions."""
+"""Tests for ``di_effect_core.injector.resolution``."""
 
 # ============================================================================
 # Imports

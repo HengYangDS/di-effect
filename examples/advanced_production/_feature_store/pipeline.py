@@ -21,7 +21,7 @@ from examples.advanced_production._feature_store.steps import build_factor_featu
 from examples.advanced_production._feature_store.steps import build_training_dataset
 from examples.advanced_production._feature_store.steps import build_training_snapshot
 from examples.advanced_production._feature_store.steps import publish_online_features
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

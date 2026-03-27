@@ -18,7 +18,7 @@ from examples.data_fusion._multi_sink.constants import FEATURES_JSON_FILENAME
 from examples.data_fusion._multi_sink.constants import PIPELINE_NAME
 from examples.data_fusion._multi_sink.constants import SOURCE_FILENAME
 from examples.data_fusion._multi_sink.steps import transform_bars
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

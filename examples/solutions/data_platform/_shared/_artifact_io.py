@@ -1,4 +1,4 @@
-"""Shared IO helpers for data platform examples."""
+"""Shared artifact IO for data platform examples."""
 
 # ============================================================================
 # Imports

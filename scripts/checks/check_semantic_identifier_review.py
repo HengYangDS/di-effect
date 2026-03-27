@@ -33,6 +33,9 @@ from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
@@ -49,6 +52,9 @@ from di_effect_tooling.repo.semantic_identifier_review_policy import (
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS,
@@ -84,6 +90,9 @@ class SymbolCandidate(NamedTuple):
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 POLICY_REL_PATH = SEMANTIC_IDENTIFIER_REVIEW_POLICY_PATH
 SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS
+MODULE_SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
+SYMBOL_SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS
+ALL_SCAN_PYTHON_ROOTS = tuple(dict.fromkeys(MODULE_SCAN_PYTHON_ROOTS + SYMBOL_SCAN_PYTHON_ROOTS))
 SKIP_PREFIXES = SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES
 SKIP_SEGMENTS = SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS
 MODULE_REVIEW_TOKENS = SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS
@@ -174,7 +183,7 @@ def _is_scannable_python_path(root: Path, rel: str) -> bool:
     return (
         path.is_file()
         and path.suffix.lower() == '.py'
-        and _path_in_roots(normalized, SCAN_PYTHON_ROOTS)
+        and _path_in_roots(normalized, ALL_SCAN_PYTHON_ROOTS)
         and not _should_skip_path(normalized)
     )
 
@@ -182,7 +191,7 @@ def _is_scannable_python_path(root: Path, rel: str) -> bool:
 def _iter_default_targets(root: Path) -> Tuple[str, ...]:
     """Return default Python file targets for full-scan review."""
     collected: List[str] = []
-    for rel_root in SCAN_PYTHON_ROOTS:
+    for rel_root in ALL_SCAN_PYTHON_ROOTS:
         scan_root = root / rel_root
         if not scan_root.exists():
             continue
@@ -257,6 +266,8 @@ def _collect_module_candidates(targets: Sequence[str]) -> Dict[str, ModuleCandid
     """Collect reviewed module-bucket candidates from target files."""
     candidates: Dict[str, ModuleCandidate] = {}
     for rel in targets:
+        if not _path_in_roots(rel, MODULE_SCAN_PYTHON_ROOTS):
+            continue
         candidate = _module_candidate(rel)
         if candidate is not None:
             candidates[candidate.path] = candidate
@@ -271,6 +282,8 @@ def _collect_symbol_candidates(
     candidates: Dict[Tuple[str, str], SymbolCandidate] = {}
     issues: List[str] = []
     for rel in targets:
+        if not _path_in_roots(rel, SYMBOL_SCAN_PYTHON_ROOTS):
+            continue
         path = root / rel
         try:
             tree = ast.parse(path.read_text(encoding='utf-8-sig'))

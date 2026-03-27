@@ -28,8 +28,8 @@ from di_effect_data.pipeline import pipeline
 from di_effect_data.pipeline import step
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
-from examples.solutions.data_platform._shared._health_snapshot_utils import apply_health_template
-from examples.solutions.data_platform._shared._health_snapshot_utils import write_data_map_snapshot
+from examples.solutions.data_platform._shared._data_map_health import apply_health_template
+from examples.solutions.data_platform._shared._data_map_health import write_data_map_snapshot
 
 # ============================================================================
 # Config

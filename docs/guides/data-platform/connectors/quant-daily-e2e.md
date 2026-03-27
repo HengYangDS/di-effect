@@ -270,7 +270,7 @@ import logging
 from pathlib import Path
 
 from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 logging.basicConfig(level='INFO', format='%(message)s')
 logger = logging.getLogger(__name__)

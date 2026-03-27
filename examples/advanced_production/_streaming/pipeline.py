@@ -17,7 +17,7 @@ from examples.advanced_production._streaming.constants import TRIGGER_EVENT
 from examples.advanced_production._streaming.constants import TRIGGER_SOURCE
 from examples.advanced_production._streaming.constants import TRIGGER_TYPE
 from examples.advanced_production._streaming.steps import apply_stream_events
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

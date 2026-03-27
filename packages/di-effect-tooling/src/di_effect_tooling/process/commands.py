@@ -21,7 +21,9 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.paths.formatting import format_path
 
 # ============================================================================
@@ -66,7 +68,10 @@ def resolve_config_path(
     config_file = Path(path).resolve()
     if config_file.exists():
         return config_file
-    emit_line(f'{label} not found: {format_path(config_file, root)}')
+    _emit_process_issue_report(
+        '{0} Not Found'.format(label),
+        rows=[('Path', format_path(config_file, root))],
+    )
     return None
 
 
@@ -83,7 +88,11 @@ def require_executable(name: str, *, install_hint: str) -> Optional[str]:
     exe = shutil.which(name)
     if exe:
         return exe
-    emit_line(f'{name} is not available. {install_hint}')
+    _emit_process_issue_report(
+        'Executable Not Available',
+        rows=[('Name', name)],
+        hint=install_hint,
+    )
     return None
 
 
@@ -200,7 +209,14 @@ def resolve_npx_command(
         return [npx, '--yes', package]
     if not required:
         return None
-    emit_line(f'{package} is not available. {install_hint}')
+    rows = [('Package', package)]
+    if exec_name:
+        rows.append(('Executable', exec_name))
+    _emit_process_issue_report(
+        'NPX Package Not Available',
+        rows=rows,
+        hint=install_hint,
+    )
     raise SystemExit(1)
 
 
@@ -369,6 +385,30 @@ def run_timed_command(
             elapsed=elapsed,
             timed_out=True,
         )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _emit_process_issue_report(
+    title: str,
+    *,
+    rows: Sequence[Tuple[str, object]],
+    hint: Optional[str] = None,
+) -> None:
+    """Emit a compact human-facing process issue report.
+
+    Args:
+        title (str): Report title.
+        rows (Sequence[Tuple[str, object]]): Summary rows.
+        hint (Optional[str]): Optional remediation hint.
+    """
+    sections = [render_section('Summary', rows=rows)]
+    if hint:
+        sections.append(render_section('Hint', bullets=[hint]))
+    emit_report(render_report(title, sections), level='error')
 
 
 def _coerce_text(value: object) -> str:

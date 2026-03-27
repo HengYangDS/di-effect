@@ -46,9 +46,26 @@ def test_main_prints_autonomy_gate_image(monkeypatch):
 
 def test_main_rejects_unknown_tool_stack_default_key(monkeypatch):
     emitted = []
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
 
     code = module.main(['unknown.key'])
 
     assert code == 2
-    assert any('Unsupported tool-stack default key' in line for line in emitted)
+    report = emitted[-1]
+    assert report.startswith('Tool Stack Default Key Error\n')
+    assert 'Unsupported tool-stack default key.' in report
+    assert 'unknown.key' in report
+    assert 'Supported Keys' in report
+
+
+def test_main_rejects_missing_tool_stack_default_key(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
+
+    code = module.main([])
+
+    assert code == 2
+    report = emitted[-1]
+    assert report.startswith('Tool Stack Default Usage Error\n')
+    assert 'Expected exactly one tool-stack default key.' in report
+    assert 'Supported Keys' in report

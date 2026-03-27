@@ -1,4 +1,4 @@
-"""Tests for .githooks/_tool_stack_defaults.py."""
+"""Tests for the ``.githooks/_tool_stack_defaults.py`` module."""
 
 # ============================================================================
 # Imports
@@ -20,13 +20,13 @@ from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 def _load_tool_stack_defaults_module():
     root = Path(__file__).resolve().parents[3]
     hooks_dir = root / '.githooks'
-    helper_path = hooks_dir / '_tool_stack_defaults.py'
+    module_path = hooks_dir / '_tool_stack_defaults.py'
     sys.path.insert(0, str(hooks_dir))
     try:
-        loader = SourceFileLoader('hook_tool_stack_defaults', str(helper_path))
+        loader = SourceFileLoader('hook_tool_stack_defaults', str(module_path))
         spec = importlib.util.spec_from_loader('hook_tool_stack_defaults', loader)
         if spec is None or spec.loader is None:
-            raise RuntimeError(f'Unable to load hook helper at {helper_path}')
+            raise RuntimeError(f'Unable to load hook module at {module_path}')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         return module

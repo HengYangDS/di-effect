@@ -18,8 +18,15 @@ import di_effect_tooling.repo.semantic_identifier_review_policy as module
 def test_defaults_are_loaded():
     assert module.SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS == 180
     assert 'packages' in module.SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS
+    assert 'tests' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
+    assert 'examples' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
+    assert 'tests' not in module.SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS
     assert 'helper' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS
-    assert module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES == ()
+    assert any(
+        entry.path == 'packages/di-effect-core/src/di_effect_core/scope/manager.py'
+        and entry.decision == 'retain'
+        for entry in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES
+    )
     assert any(
         entry.symbol == 'merge_latest_rows'
         for entry in module.SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES
@@ -31,8 +38,12 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path.write_text(
         '\n'.join(
             [
+                'module_entries = []',
+                '',
                 '[scan]',
                 'python_roots = ["pkg"]',
+                'module_python_roots = ["pkg"]',
+                'symbol_python_roots = ["pkg"]',
                 'skip_prefixes = ["var"]',
                 'skip_segments = ["__pycache__"]',
                 '',
@@ -60,6 +71,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     try:
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS == 30
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS == ('pkg',)
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS == ('pkg',)
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS == ('pkg',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS == ('helpers',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES == ()
         assert (

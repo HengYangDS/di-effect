@@ -109,13 +109,13 @@ Start here for a 5-minute overview:
 
 ### Related SSOT Documentation
 
-| SSOT Document            | Path                                                              |
-| ------------------------ | ----------------------------------------------------------------- |
-| SQL DolphinDB Connector  | `docs/guides/data-platform/04_CONNECTORS/sql-dolphindb.md`        |
-| DolphinDB POC            | `docs/guides/data-platform/04_CONNECTORS/rdbms-dolphindb-poc.md`  |
-| Quant Daily E2E          | `docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md`   |
-| Governance Observability | `docs/guides/data-platform/governance-observability.md`           |
-| Hot Path SLA Runbook     | `docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md` |
+| SSOT Document            | Path                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| SQL DolphinDB Connector  | [`docs/guides/data-platform/connectors/sql-and-dolphindb.md`](../../../guides/data-platform/connectors/sql-and-dolphindb.md)   |
+| DolphinDB POC            | [`docs/guides/data-platform/connectors/rdbms-to-dolphindb.md`](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md) |
+| Quant Daily E2E          | [`docs/guides/data-platform/connectors/quant-daily-e2e.md`](../../../guides/data-platform/connectors/quant-daily-e2e.md)       |
+| Governance Observability | [`docs/guides/data-platform/governance-observability.md`](../../../guides/data-platform/governance-observability.md)           |
+| Hot Path SLA Runbook     | [`docs/guides/data-platform/operations/hot-path-sla-5s.md`](../../../guides/data-platform/operations/hot-path-sla-5s.md)       |
 
 ### Governance Integration
 

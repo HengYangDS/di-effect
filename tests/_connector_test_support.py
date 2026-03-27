@@ -1,4 +1,4 @@
-"""Shared helpers for connector integration tests."""
+"""Shared test support for connector integration tests."""
 
 # ============================================================================
 # Imports

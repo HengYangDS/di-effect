@@ -2,5 +2,5 @@
 owner = "architecture-committee"
 description = "Document naming convention policy."
 doc_type = "machine-policy"
-last_validated = "2026-03-25"
+last_validated = "2026-03-27"
 schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

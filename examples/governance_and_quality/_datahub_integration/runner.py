@@ -19,11 +19,11 @@ from examples.governance_and_quality._datahub_integration.constants import ENV_E
 from examples.governance_and_quality._datahub_integration.constants import ENV_PLATFORM
 from examples.governance_and_quality._datahub_integration.constants import ENV_URL
 from examples.governance_and_quality._datahub_integration.entries import build_catalog_entries
-from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
-from examples.solutions.data_platform._shared._env_utils import env
-from examples.solutions.data_platform._shared._env_utils import env_bool
-from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
-from examples.solutions.data_platform._shared._io_utils import write_json
+from examples.solutions.data_platform._shared._artifact_io import write_json
+from examples.solutions.data_platform._shared._runtime_environment import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._runtime_environment import env
+from examples.solutions.data_platform._shared._runtime_environment import env_bool
+from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
 # Public API

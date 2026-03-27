@@ -13,11 +13,11 @@ from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
-from tests._connectors_helpers import _env_or_default
-from tests._connectors_helpers import _require_real
-from tests._connectors_helpers import _skip_if
-from tests._connectors_helpers import _StubConnection
-from tests._connectors_helpers import _use_real
+from tests._connector_test_support import _env_or_default
+from tests._connector_test_support import _require_real
+from tests._connector_test_support import _skip_if
+from tests._connector_test_support import _StubConnection
+from tests._connector_test_support import _use_real
 
 # ============================================================================
 # Helpers

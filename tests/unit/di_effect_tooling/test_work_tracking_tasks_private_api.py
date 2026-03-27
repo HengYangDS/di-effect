@@ -1,4 +1,4 @@
-"""Tests for work_tracking.tasks private helper functions."""
+"""Tests for ``di_effect_tooling.work_tracking.tasks`` private APIs."""
 
 # ============================================================================
 # Imports

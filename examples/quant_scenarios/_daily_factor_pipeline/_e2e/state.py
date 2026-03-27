@@ -30,8 +30,8 @@ from examples.quant_scenarios._daily_factor_pipeline.runtime import _trade_date
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ts_for
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
-from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import as_of_ts_from_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Types and Constants

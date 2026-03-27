@@ -1,4 +1,4 @@
-"""Tests for pset helpers."""
+"""Tests for ``di_effect_core.collections.pset``."""
 
 # ============================================================================
 # Imports

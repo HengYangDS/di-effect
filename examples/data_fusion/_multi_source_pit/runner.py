@@ -20,7 +20,7 @@ from examples.data_fusion._multi_source_pit.io import _build_io_manager
 from examples.data_fusion._multi_source_pit.pipeline import build_multi_source_pit_poc
 from examples.data_fusion._multi_source_pit.sources import _bootstrap_sqlite
 from examples.data_fusion._multi_source_pit.sources import _build_source_rows
-from examples.solutions.data_platform._shared._io_utils import write_csv
+from examples.solutions.data_platform._shared._artifact_io import write_csv
 
 # ============================================================================
 # Public API

@@ -56,7 +56,7 @@ from examples.quant_scenarios._daily_factor_pipeline._pipeline.steps import (
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Helpers

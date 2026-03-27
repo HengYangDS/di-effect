@@ -1,4 +1,4 @@
-"""Tests for IO connector helper functions."""
+"""Tests for internal IO connector operations."""
 
 # ============================================================================
 # Imports

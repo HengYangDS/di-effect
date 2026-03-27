@@ -22,9 +22,31 @@ def _patch_review_scope(
     module_entries=(),
     symbol_entries=(),
     scan_roots=('packages',),
+    module_scan_roots=None,
+    symbol_scan_roots=None,
 ):
     monkeypatch.setattr(module, 'COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS', 180)
     monkeypatch.setattr(module, 'SCAN_PYTHON_ROOTS', scan_roots)
+    monkeypatch.setattr(
+        module,
+        'MODULE_SCAN_PYTHON_ROOTS',
+        module_scan_roots if module_scan_roots is not None else scan_roots,
+    )
+    monkeypatch.setattr(
+        module,
+        'SYMBOL_SCAN_PYTHON_ROOTS',
+        symbol_scan_roots if symbol_scan_roots is not None else scan_roots,
+    )
+    monkeypatch.setattr(
+        module,
+        'ALL_SCAN_PYTHON_ROOTS',
+        tuple(
+            dict.fromkeys(
+                (module_scan_roots if module_scan_roots is not None else scan_roots)
+                + (symbol_scan_roots if symbol_scan_roots is not None else scan_roots)
+            )
+        ),
+    )
     monkeypatch.setattr(module, 'SKIP_PREFIXES', ())
     monkeypatch.setattr(module, 'SKIP_SEGMENTS', ())
     monkeypatch.setattr(module, 'MODULE_REVIEW_TOKENS', module_tokens)
@@ -94,6 +116,29 @@ def test_collect_issues_flags_unreviewed_symbol_candidate(tmp_path, monkeypatch)
 
     assert issues == [
         'packages/pkg/runtime.py:1:current_subject: unreviewed symbol review token(s): current'
+    ]
+
+
+def test_collect_issues_scans_test_module_names_without_symbol_review(tmp_path, monkeypatch):
+    path = tmp_path / 'tests' / 'test_current_helpers.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('def current_subject():\n    return None\n', encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        module_tokens=('helpers',),
+        symbol_tokens=('current',),
+        module_scan_roots=('tests',),
+        symbol_scan_roots=('packages',),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('tests/test_current_helpers.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'tests/test_current_helpers.py: unreviewed module naming bucket token(s): helpers'
     ]
 
 

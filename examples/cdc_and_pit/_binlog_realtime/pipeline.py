@@ -23,8 +23,8 @@ from examples.cdc_and_pit._binlog_realtime.steps import _select_fundamentals_che
 from examples.cdc_and_pit._binlog_realtime.steps import _select_fundamentals_zipper
 from examples.cdc_and_pit._binlog_realtime.steps import _select_metrics
 from examples.cdc_and_pit._binlog_realtime.steps import _select_stream_checkpoint
-from examples.solutions.data_platform._shared._io_utils import write_jsonl
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._artifact_io import write_jsonl
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Config

@@ -10,11 +10,11 @@ from di_effect_core.optional.core import optional
 from di_effect_stream.kafka import create_kafka_consumer
 from di_effect_stream.kafka import create_kafka_producer
 from di_effect_stream.rabbitmq import create_rabbitmq_connection
-from tests._connectors_helpers import _env_or_default
-from tests._connectors_helpers import _require_real
-from tests._connectors_helpers import _skip_if
-from tests._connectors_helpers import _StubConnection
-from tests._connectors_helpers import _use_real
+from tests._connector_test_support import _env_or_default
+from tests._connector_test_support import _require_real
+from tests._connector_test_support import _skip_if
+from tests._connector_test_support import _StubConnection
+from tests._connector_test_support import _use_real
 
 # ============================================================================
 # Helpers

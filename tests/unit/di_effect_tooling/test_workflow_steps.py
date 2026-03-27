@@ -14,6 +14,7 @@ from typing import Tuple
 import pytest
 
 from di_effect_tooling.workflow.steps import resolve_parallel_workers
+from di_effect_tooling.workflow.steps import run_labeled_command
 from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
 from di_effect_tooling.workflow.steps import run_labeled_steps_serial
 from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
@@ -141,3 +142,25 @@ def test_run_labeled_steps_with_records_collects_and_returns_required_failure():
     assert exit_code == 7
     assert [record['exit_code'] for record in records] == [0, 9, 7]
     assert calls == [('ok',), ('optional-fail',), ('required-fail',)]
+
+
+def test_run_labeled_command_emits_failure_with_exit_code():
+    emitted = []
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del command, env, cwd
+        return 3
+
+    exit_code = run_labeled_command(
+        'demo-step',
+        ['demo'],
+        cwd=Path('.'),
+        emit=emitted.append,
+        execute=execute,
+    )
+
+    assert exit_code == 3
+    assert emitted == [
+        'demo-step...',
+        'Failed: demo-step (exit code 3)',
+    ]

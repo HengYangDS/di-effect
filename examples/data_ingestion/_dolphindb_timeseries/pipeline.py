@@ -19,7 +19,7 @@ from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_SHAPE
 from examples.data_ingestion._dolphindb_timeseries.constants import PIPELINE_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import READ_FACTORS_RESOURCE_URI
 from examples.data_ingestion._dolphindb_timeseries.steps import scale_factors
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

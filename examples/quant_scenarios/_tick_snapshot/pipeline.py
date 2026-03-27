@@ -19,7 +19,7 @@ from examples.quant_scenarios._tick_snapshot.constants import PIPELINE_NAME
 from examples.quant_scenarios._tick_snapshot.constants import SNAPSHOTS_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import TICKS_FILENAME
 from examples.quant_scenarios._tick_snapshot.steps import compute_micro_features
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

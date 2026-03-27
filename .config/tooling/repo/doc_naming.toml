@@ -2,7 +2,7 @@
 # Doc Naming Policy
 # ============================================================================
 #
-# Naming convention: lowercase-kebab-case with scoped convention-file exceptions
+# Naming convention: lowercase-kebab-case with tracked, reviewable exceptions.
 #
 # Categories:
 #   general  — lowercase-kebab-case (e.g. framework-overview.md)
@@ -16,10 +16,10 @@
 #
 # Forbidden patterns:
 #   NN_UPPER_SNAKE.md  (old style)
-#   UPPER_SNAKE.md     (except README.md)
+#   UPPER_SNAKE.md     (except tracked convention files)
 
 [meta]
-version = 3
+version = 4
 owner = "architecture-committee"
 updated = "2026-03-27"
 
@@ -37,29 +37,112 @@ adr = "^adr-\\d{3}-[a-z0-9-]+\\.md$"
 forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
-# Governed-doc convention files. Keep this list aligned to live docs/ filenames.
-exempt = ["README.md", "CHANGELOG.md"]
-# Repo-wide Markdown convention files for filename-casing checks.
-repo_convention_files = [
-  "README.md",
-  "CHANGELOG.md",
-  "LICENSE.md",
-  "CONTRIBUTING.md",
-  "SKILL.md",
-]
-# Exact repo-root Markdown files allowed to stay uppercase.
-root_allow_files = ["AGENTS.md"]
-# Directories where NN- ordered prefix is allowed
-ordered_dirs = [
-  "dec",
-  "blueprint",
-  "adr-audit-report",
-  "ecosystem-plan",
-  "archive",
-  "ir-execution-plan",
-  "cutover",
-  "ecosystem",
-  "ir",
-]
-# Directories exempt from naming checks entirely
-exempt_dirs = ["_generated"]
+# Every non-default exception must be tracked with owner, reason, and review expiry.
+
+[[allow.docs_convention_files]]
+name = "README.md"
+owner = "architecture-committee"
+reason = "Directory index convention file for governed docs sections."
+expires_on = "2027-03-27"
+
+[[allow.docs_convention_files]]
+name = "CHANGELOG.md"
+owner = "architecture-committee"
+reason = "Release-history convention file for governed docs sections."
+expires_on = "2027-03-27"
+
+[[allow.repo_convention_files]]
+name = "README.md"
+owner = "architecture-committee"
+reason = "Repository convention file for directory index surfaces."
+expires_on = "2027-03-27"
+
+[[allow.repo_convention_files]]
+name = "CHANGELOG.md"
+owner = "architecture-committee"
+reason = "Repository convention file for release-history surfaces."
+expires_on = "2027-03-27"
+
+[[allow.repo_convention_files]]
+name = "LICENSE.md"
+owner = "architecture-committee"
+reason = "Repository legal notice file uses the conventional uppercase filename."
+expires_on = "2027-03-27"
+
+[[allow.repo_convention_files]]
+name = "CONTRIBUTING.md"
+owner = "architecture-committee"
+reason = "Repository contribution guide uses the conventional uppercase filename."
+expires_on = "2027-03-27"
+
+[[allow.repo_convention_files]]
+name = "SKILL.md"
+owner = "architecture-committee"
+reason = "Tracked local-skill entrypoints use the shared uppercase filename contract."
+expires_on = "2027-03-27"
+
+[[allow.root_allow_files]]
+path = "AGENTS.md"
+owner = "architecture-committee"
+reason = "Root agent entrypoint filename is a host interoperability contract."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "dec"
+owner = "architecture-committee"
+reason = "Decision-record directories preserve numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "blueprint"
+owner = "architecture-committee"
+reason = "Blueprint series preserves numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "adr-audit-report"
+owner = "architecture-committee"
+reason = "ADR audit appendices preserve numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "ecosystem-plan"
+owner = "architecture-committee"
+reason = "Ecosystem planning series preserves numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "archive"
+owner = "architecture-committee"
+reason = "Archived numbered planning series retain their original reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "ir-execution-plan"
+owner = "architecture-committee"
+reason = "IR execution planning series preserves numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "cutover"
+owner = "architecture-committee"
+reason = "Cutover planning series preserves numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "ecosystem"
+owner = "architecture-committee"
+reason = "Ecosystem planning directories preserve numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.ordered_dirs]]
+name = "ir"
+owner = "architecture-committee"
+reason = "IR planning directories preserve numeric reading order."
+expires_on = "2027-03-27"
+
+[[allow.exempt_dirs]]
+name = "_generated"
+owner = "architecture-committee"
+reason = "Generated docs are machine-authored artifacts and stay outside human naming governance."
+expires_on = "2027-03-27"

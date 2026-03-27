@@ -42,11 +42,12 @@
 - Ordered filenames use `NN-lowercase-kebab.md` and are allowed only in policy-listed series
   directories.
 - ADR filenames use `adr-NNN-lowercase-kebab.md`.
-- Live convention filenames under `docs/` are limited to `README.md` and `CHANGELOG.md`.
-- Repo-wide uppercase Markdown convention files are limited to `README.md`, `CHANGELOG.md`,
-  `LICENSE.md`, `CONTRIBUTING.md`, `SKILL.md`, plus root [`AGENTS.md`](../../../AGENTS.md).
-- Any new exception must be added to the tracked policy first; do not introduce ad hoc casing
-  waivers in individual checks.
+- Live convention filenames under `docs/` are limited to the structured `docs_convention_files`
+  entries in [`.config/tooling/repo/doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml).
+- Repo-wide uppercase Markdown convention files are limited to the structured
+  `repo_convention_files` and `root_allow_files` entries in the same policy.
+- Any new exception must be added to the tracked policy first with `owner`, `reason`, and
+  `expires_on`; do not introduce ad hoc casing waivers in individual checks.
 
 ### Paragraphs and Line Breaks
 

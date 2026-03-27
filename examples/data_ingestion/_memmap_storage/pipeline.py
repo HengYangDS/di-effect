@@ -16,7 +16,7 @@ from examples.data_ingestion._memmap_storage.constants import MEMMAP_SHAPE
 from examples.data_ingestion._memmap_storage.constants import OUTPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import PIPELINE_NAME
 from examples.data_ingestion._memmap_storage.steps import scale_array
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

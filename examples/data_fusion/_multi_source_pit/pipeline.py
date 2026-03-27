@@ -33,7 +33,7 @@ from examples.data_fusion._multi_source_pit.steps import select_checkpoint
 from examples.data_fusion._multi_source_pit.steps import select_events
 from examples.data_fusion._multi_source_pit.steps import select_metrics
 from examples.data_fusion._multi_source_pit.steps import select_zipper
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

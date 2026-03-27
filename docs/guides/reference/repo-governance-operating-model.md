@@ -1,7 +1,7 @@
 # Repository Governance Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-03-20
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Reference Guides Index](README.md)
 
 Back: [Guides - Reference](README.md)
@@ -119,6 +119,19 @@ scheduled assurance.
 | Push gate loop            | `git push`               | [`.githooks/pre-push`](../../../.githooks/pre-push) runs fast/full CI pipeline entrypoint | push-time gates pass                   | validated branch updates         |
 | Hosted CI loop            | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks                                         | job matrix passes                      | reports and CI artifacts         |
 | Scheduled governance loop | periodic schedule        | slower and stricter lanes (for example security and benchmark delta checks)               | policy threshold and trend checks pass | longitudinal governance evidence |
+
+---
+
+## Proof-Lane Semantic Invariants
+
+- `python -m scripts.run.run_policy --mode full` is a semantic contract, not a best-effort hint.
+- A governed step that is repo-wide in the full lane MUST execute repo-wide when that lane selects
+  it, even if the direct step CLI keeps a changed-only ergonomic default.
+- Step-local env flags such as `DI_EFFECT_MODULE_LAYOUT_FULL=1` are orchestration details when the
+  lane must preserve a repo-wide contract; they are not an operator prerequisite for
+  `RUN-01 --mode full`.
+- Direct step invocations may keep narrower defaults for local iteration, but those defaults MUST
+  NOT redefine full-lane evidence, runbook wording, or release-readiness semantics.
 
 ---
 

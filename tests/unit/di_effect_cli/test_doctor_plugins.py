@@ -1,4 +1,4 @@
-"""Tests for doctor plugin helper utilities."""
+"""Tests for ``di_effect_cli.doctor.plugins``."""
 
 # ============================================================================
 # Imports

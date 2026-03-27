@@ -15,7 +15,7 @@ from examples.data_fusion._multi_sink.constants import FEATURES_JSON_FILENAME
 from examples.data_fusion._multi_sink.constants import SOURCE_FILENAME
 from examples.data_fusion._multi_sink.io import _build_io_manager
 from examples.data_fusion._multi_sink.pipeline import build_multi_sink_poc
-from examples.solutions.data_platform._shared._io_utils import write_csv
+from examples.solutions.data_platform._shared._artifact_io import write_csv
 
 # ============================================================================
 # Public API

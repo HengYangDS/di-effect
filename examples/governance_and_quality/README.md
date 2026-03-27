@@ -212,7 +212,7 @@ python -m examples.governance_and_quality.quality_lineage
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
-from examples.solutions.data_platform._shared._health_snapshot_utils import (
+from examples.solutions.data_platform._shared._data_map_health import (
     apply_health_template,
 )
 
@@ -440,7 +440,7 @@ flowchart TB
 
 ### For Experienced Users
 
-Jump directly to `quality_lineage.py` for the complete pattern combining:
+Jump directly to [`quality_lineage.py`](#quality_lineagepy) for the complete pattern combining:
 
 - Data map snapshot generation
 - Lineage graph extraction
@@ -513,7 +513,7 @@ push_to_gateway(
 
 **Challenge**: How to validate data quality across all pipelines without manual checks?
 
-**Solution**: `quality_lineage.py` pattern
+**Solution**: [`quality_lineage.py`](#quality_lineagepy) pattern
 
 **Implementation**:
 
@@ -554,7 +554,8 @@ def daily_quality_validation():
 
 **Challenge**: Generic monitoring alerts are too noisy (100+ alerts/day, mostly false positives).
 
-**Solution**: Hot path-specific health monitoring with `hotpath_monitoring.py`
+**Solution**: Hot path-specific health monitoring with
+[`hotpath_monitoring.py`](#hotpath_monitoringpy)
 
 **Architecture**:
 
@@ -601,7 +602,7 @@ apply_health_template(
 
 **Challenge**: Data consumers can't discover new datasets (poor search results in DataHub).
 
-**Solution**: Catalog auto-sync with `datahub_integration.py`
+**Solution**: Catalog auto-sync with [`datahub_integration.py`](#datahub_integrationpy)
 
 **Workflow**:
 

@@ -1,6 +1,6 @@
-"""IO helpers for the quant daily factor example.
+"""CSV output support for the quant daily factor example.
 
-Responsibility: Local file IO utilities for example artifacts.
+Responsibility: Local CSV output for example artifacts.
 Usage: Imported by example modules.
 Boundary: Example-only; not part of library APIs.
 """

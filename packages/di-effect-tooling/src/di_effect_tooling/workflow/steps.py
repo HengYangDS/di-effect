@@ -77,7 +77,7 @@ def run_labeled_command(
     emit_fn('{0}...'.format(label))
     exit_code = execute_fn(command, env, cwd)
     if emit_failure and exit_code != 0:
-        emit_fn('Failed: {0}'.format(label))
+        emit_fn('Failed: {0} (exit code {1})'.format(label, exit_code))
     return exit_code
 
 
@@ -302,10 +302,12 @@ def _normalize_step(step: Mapping[str, object]) -> Tuple[str, Tuple[str, ...]]:
         raise ValueError('Step label must be a non-empty string')
     if not isinstance(command_value, (list, tuple)):
         raise TypeError('Step command must be a list or tuple of strings')
-    command = tuple(command_value)
-    if not command or not all(isinstance(part, str) and part for part in command):
-        raise ValueError('Step command must contain non-empty string parts')
-    return label_value, command
+    normalized_command: List[str] = []
+    for part in command_value:
+        if not isinstance(part, str) or not part:
+            raise ValueError('Step command must contain non-empty string parts')
+        normalized_command.append(part)
+    return label_value, tuple(normalized_command)
 
 
 def _default_execute(

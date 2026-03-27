@@ -1,9 +1,11 @@
-"""Health metadata helpers for data map snapshots."""
+"""Data map health projections for example and tooling flows."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import json
+from pathlib import Path
 from typing import Iterable
 from typing import Mapping
 from typing import MutableMapping
@@ -13,7 +15,7 @@ from typing import Optional
 # Exports
 # ============================================================================
 
-__all__ = ['DEFAULT_HOT_PATH_HEALTH', 'apply_health_template']
+__all__ = ['DEFAULT_HOT_PATH_HEALTH', 'apply_health_template', 'write_data_map_snapshot']
 
 # ============================================================================
 # Types and Constants
@@ -82,6 +84,17 @@ def apply_health_template(
                         item[field] = entry['health'][field]
                 break
     return snapshot
+
+
+def write_data_map_snapshot(path: Path, snapshot: Mapping[str, object]) -> Path:
+    """Write a data map snapshot to disk."""
+    target = Path(path).expanduser()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(snapshot, indent=2, sort_keys=True),
+        encoding='utf-8',
+    )
+    return target
 
 
 # ============================================================================

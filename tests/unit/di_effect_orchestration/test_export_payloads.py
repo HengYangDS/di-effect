@@ -1,4 +1,4 @@
-"""Tests for orchestration export helpers."""
+"""Tests for orchestration export payload assembly."""
 
 # ============================================================================
 # Imports

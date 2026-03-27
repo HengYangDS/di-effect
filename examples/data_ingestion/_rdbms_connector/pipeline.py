@@ -24,7 +24,7 @@ from examples.data_ingestion._rdbms_connector.constants import SINK_DDB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_TABLE
 from examples.data_ingestion._rdbms_connector.constants import SQL_RESOURCE_URI
 from examples.data_ingestion._rdbms_connector.steps import transform_bars
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

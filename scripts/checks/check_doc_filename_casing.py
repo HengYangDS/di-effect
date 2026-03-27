@@ -1,8 +1,8 @@
 """Check repo Markdown filename casing against the tracked naming policy.
 
-Repo-wide convention files stay uppercase only when listed in
-`.config/tooling/repo/doc_naming.toml`. Platform-required paths under `.gitlab/`
-are exempt.
+Repo-wide convention files stay uppercase only when listed in the structured
+exception registry in `.config/tooling/repo/doc_naming.toml`. Platform-required
+paths under `.gitlab/` are exempt.
 
 Usage:
     python -m scripts.checks.check_doc_filename_casing

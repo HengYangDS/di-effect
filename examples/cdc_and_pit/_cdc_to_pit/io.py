@@ -14,8 +14,8 @@ from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
 from di_effect_dataeng.io_connectors.registry import register_file_io
 from di_effect_db.sql_builder import build_select_sql
 from examples.cdc_and_pit._cdc_to_pit.types import Event
-from examples.solutions.data_platform._shared._io_utils import require
-from examples.solutions.data_platform._shared._io_utils import resolve_db_path
+from examples.solutions.data_platform._shared._artifact_io import require
+from examples.solutions.data_platform._shared._artifact_io import resolve_db_path
 
 # ============================================================================
 # Helpers

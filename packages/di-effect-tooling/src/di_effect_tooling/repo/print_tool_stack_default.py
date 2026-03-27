@@ -9,6 +9,9 @@ from typing import Dict
 from typing import Sequence
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.tool_stack_compose_metadata import autonomy_gate_image
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -33,6 +36,27 @@ _DYNAMIC_SUPPORTED_DEFAULT_KEYS = ('autonomy.gate_image',)
 _SUPPORTED_DEFAULT_KEYS = tuple(
     sorted((*tuple(_STATIC_SUPPORTED_DEFAULTS), *_DYNAMIC_SUPPORTED_DEFAULT_KEYS))
 )
+
+
+def _emit_default_usage_report(title: str, *, body: str, key: str = '') -> None:
+    """Emit a compact human-facing default-key usage report.
+
+    Args:
+        title (str): Report title.
+        body (str): Primary error description.
+        key (str): Optional rejected key value.
+    """
+    rows = [('Message', body)]
+    if key:
+        rows.append(('Key', key))
+    sections = [
+        render_section('Summary', rows=rows),
+        render_section(
+            'Supported Keys',
+            body=[', '.join(_SUPPORTED_DEFAULT_KEYS)],
+        ),
+    ]
+    emit_report(render_report(title, sections), level='error')
 
 
 def _resolve_default_value(key: str) -> str:
@@ -65,19 +89,17 @@ def main(argv: Sequence[str] = ()) -> int:
     """
     args = list(argv) if argv else list(sys.argv[1:])
     if len(args) != 1:
-        emit_line(
-            'Usage: python -m di_effect_tooling.repo.print_tool_stack_default <'
-            + '|'.join(_SUPPORTED_DEFAULT_KEYS)
-            + '>'
+        _emit_default_usage_report(
+            'Tool Stack Default Usage Error',
+            body='Expected exactly one tool-stack default key.',
         )
         return 2
     key = str(args[0]).strip()
     if key not in _SUPPORTED_DEFAULT_KEYS:
-        emit_line(
-            'Unsupported tool-stack default key: {0}. Expected one of: {1}'.format(
-                key,
-                ', '.join(_SUPPORTED_DEFAULT_KEYS),
-            )
+        _emit_default_usage_report(
+            'Tool Stack Default Key Error',
+            body='Unsupported tool-stack default key.',
+            key=key,
         )
         return 2
     emit_line(_resolve_default_value(key))

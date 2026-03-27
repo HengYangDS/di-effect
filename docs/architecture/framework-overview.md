@@ -52,7 +52,7 @@ freshness signals and review obligations across docs, see
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-27T14:00:23Z, report commit 4afd3e98, current head 4afd3e98, report dirty true, matches current HEAD
+- Test evidence: failed, end 2026-03-27T14:00:23Z, report commit 4afd3e98, current head 381b303a, report dirty true, stale vs current HEAD
 
 <!-- /DOC-AUTO -->
 
@@ -216,7 +216,7 @@ tests/
   unit/
   __init__.py
   _allure.py
-  _connectors_helpers.py
+  _connector_test_support.py
   _factories.py
   _snapshots.py
   allure_categories.json

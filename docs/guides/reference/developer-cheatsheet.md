@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Quick reference** | Print this page for day-to-day development
@@ -197,7 +197,9 @@ _imports = (
 - If reordering or spacing would be noisy, use
   `python -m scripts.maintenance.normalize_module_layout --apply`.
 
-- Run RUN-95 after layout work; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
+- Run RUN-95 after layout work. For direct RUN-95 invocation, use
+  `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans; `RUN-01 --mode full` already preserves
+  repo-wide module-layout semantics.
 
 ---
 

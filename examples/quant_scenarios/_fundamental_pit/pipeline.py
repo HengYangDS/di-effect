@@ -28,7 +28,7 @@ from examples.quant_scenarios._fundamental_pit.steps import merge_fundamentals
 from examples.quant_scenarios._fundamental_pit.steps import simple_backtest
 from examples.quant_scenarios._fundamental_pit.steps import validate_factors_quality
 from examples.quant_scenarios._fundamental_pit.steps import validate_prices_quality
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

@@ -236,7 +236,8 @@ Header tie-breakers (if multiple could apply):
    before introducing it in code. If you cannot update the schema, stop and ask.
 1. Use `python -m scripts.maintenance.normalize_module_layout --apply` when reordering or divider
    spacing would be noisy.
-1. Run RUN-95; use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans.
+1. Run RUN-95. For direct invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` for full scans;
+   `RUN-01 --mode full` already preserves repo-wide module-layout semantics.
 
 #### Public vs Private Ordering (Enforced)
 

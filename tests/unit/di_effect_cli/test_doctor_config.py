@@ -1,4 +1,4 @@
-"""Tests for doctor config helper functions."""
+"""Tests for ``di_effect_cli.doctor.config``."""
 
 # ============================================================================
 # Imports

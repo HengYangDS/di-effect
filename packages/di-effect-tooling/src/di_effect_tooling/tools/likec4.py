@@ -22,7 +22,9 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import require_executable
@@ -57,6 +59,26 @@ _LIKEC4_CLEAN_ENV = 'DI_EFFECT_LIKEC4_CLEAN'
 # ============================================================================
 # CLI
 # ============================================================================
+
+
+def _emit_likec4_issue_report(
+    title: str,
+    *,
+    rows: List[Tuple[str, object]],
+    hint: Optional[str] = None,
+) -> None:
+    """Emit a compact LikeC4 issue report.
+
+    Args:
+        title: Report title.
+        rows: Summary rows.
+        hint: Optional remediation hint.
+    """
+    sections = [render_section('Summary', rows=rows)]
+    if hint:
+        sections.append(render_section('Hint', bullets=[hint]))
+    emit_report(render_report(title, sections), level='error')
+
 
 app = typer.Typer(help='Run LikeC4 CLI with repo-standard paths.', add_completion=False)
 
@@ -124,7 +146,13 @@ def run(
     paths = _resolve_likec4_paths()
     cwd_value = (args.cwd or paths.root).resolve()
     if not cwd_value.exists():
-        emit_line(f'Working directory does not exist: {cwd_value}')
+        _emit_likec4_issue_report(
+            'LikeC4 Run Failed',
+            rows=[
+                ('Reason', 'Working directory does not exist'),
+                ('Working directory', str(cwd_value)),
+            ],
+        )
         return 1
 
     install_rc = _ensure_installed(
@@ -139,7 +167,13 @@ def run(
 
     tool_bin = _likec4_bin_path(paths.state_root)
     if not tool_bin.exists():
-        emit_line('LikeC4 binary not found after install.')
+        _emit_likec4_issue_report(
+            'LikeC4 Setup Failed',
+            rows=[
+                ('Reason', 'LikeC4 binary not found after install'),
+                ('Expected binary', str(tool_bin)),
+            ],
+        )
         return 1
 
     command_args = args.command or ['--help']
@@ -264,7 +298,14 @@ def _ensure_installed(
     if tool_bin.exists() and not force:
         return None
     if not install:
-        emit_line('LikeC4 is not installed and --no-install was set.')
+        _emit_likec4_issue_report(
+            'LikeC4 Setup Failed',
+            rows=[
+                ('Reason', 'LikeC4 is not installed'),
+                ('Expected binary', str(tool_bin)),
+            ],
+            hint='Re-run without --no-install, or install LikeC4 manually.',
+        )
         return 1
     npm = require_executable('npm', install_hint='Install Node first.')
     if not npm:

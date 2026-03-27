@@ -80,10 +80,8 @@ def _load_pipeline_components() -> Dict[str, object]:
         from examples.quant_scenarios._daily_factor_pipeline.pipeline import (
             _build_quant_daily_pipeline,
         )
-        from examples.solutions.data_platform._shared._health_snapshot_utils import (
-            apply_health_template,
-        )
-        from examples.solutions.data_platform._shared._health_snapshot_utils import (
+        from examples.solutions.data_platform._shared._data_map_health import apply_health_template
+        from examples.solutions.data_platform._shared._data_map_health import (
             write_data_map_snapshot,
         )
 

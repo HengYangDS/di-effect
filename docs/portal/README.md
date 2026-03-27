@@ -67,7 +67,8 @@ governance boundary with its own contracts, ownership, and quality gates.
 Each package ships its own README. See:
 
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest generators
-- Individual package READMEs live at `packages/<name>/README.md`
+- Individual package READMEs live at `packages/<name>/README.md`; use
+  [Ecosystem Plan](../planning/ecosystem/eco-001-ecosystem-plan.md) for the package map.
 
 ### Configuration (.config)
 
@@ -120,5 +121,7 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 
 - **Build**: `python -m scripts.run.run_docs --builder html`
 - **Quality check**: `python -m scripts.run.run_docos_rollout --mode check --from batch-04 --to batch-04`
-- **Generate artifacts**: `python scripts/docs/generate_docos_artifacts.py --registry docs/_meta/registry.toml`
+- **Generate artifacts**: run `python` with
+  [`scripts/docs/generate_docos_artifacts.py`](../../scripts/docs/generate_docos_artifacts.py) and
+  `--registry docs/_meta/registry.toml`
 - **Search**: Built-in Sphinx search index

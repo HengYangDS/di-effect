@@ -86,7 +86,7 @@ ssot_refs: []
 - `tests/unit/di_effect_db/test_sql_builder.py`
 - `tests/unit/di_effect_events/test_event_adapters.py`
 - `tools/airflow/dags/hot_path_reconcile_dag.py`
-- `tests/unit/di_effect_dataeng/test_io_connectors_helpers.py`
+- `tests/unit/di_effect_dataeng/test_io_connector_test_support.py`
 
 ---
 

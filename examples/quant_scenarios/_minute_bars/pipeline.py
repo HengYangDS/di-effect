@@ -18,7 +18,7 @@ from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME
 from examples.quant_scenarios._minute_bars.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._minute_bars.constants import PIPELINE_NAME
 from examples.quant_scenarios._minute_bars.steps import compute_minute_features
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

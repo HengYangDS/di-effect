@@ -29,7 +29,7 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _expand_zipper_rows
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _load_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.zipper import _save_zipper_state
-from examples.solutions.data_platform._shared._run_context_utils import as_of_ts_from_context
+from examples.solutions.data_platform._shared._run_context import as_of_ts_from_context
 
 # ============================================================================
 # Helpers

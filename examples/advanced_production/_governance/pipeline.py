@@ -30,7 +30,7 @@ from examples.advanced_production._governance.constants import SLA_MAX_DURATION_
 from examples.advanced_production._governance.constants import WORKLOAD_CLASS
 from examples.advanced_production._governance.steps import curate_daily_bars
 from examples.advanced_production._governance.steps import publish_factor_mart
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

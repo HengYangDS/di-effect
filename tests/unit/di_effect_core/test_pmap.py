@@ -1,4 +1,4 @@
-"""Tests for pmap helpers."""
+"""Tests for ``di_effect_core.collections.pmap``."""
 
 # ============================================================================
 # Imports

@@ -5,7 +5,8 @@ Rules:
 - General docs: lowercase-kebab-case (for example `framework-overview.md`)
 - Ordered docs: `NN-lowercase-kebab.md` in policy-listed series directories only
 - ADR docs: `adr-NNN-lowercase-kebab.md`
-- Governed docs convention files: `README.md`, `CHANGELOG.md`
+- Governed-doc convention files come from the structured exception registry in
+  `.config/tooling/repo/doc_naming.toml`
 - Forbidden legacy form: `NN_UPPER_SNAKE.md`
 """
 

@@ -183,3 +183,55 @@ def test_resolve_npx_command_returns_none_when_optional_and_unavailable(monkeypa
         )
         is None
     )
+
+
+def test_resolve_config_path_emits_report_when_missing(monkeypatch, tmp_path):
+    emitted = []
+    missing = tmp_path / 'missing.toml'
+    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
+
+    assert module.resolve_config_path(missing, root=tmp_path, label='Config') is None
+
+    report = emitted[-1]
+    assert report.startswith('Config Not Found\n')
+    assert 'Summary' in report
+    assert 'Path' in report
+    assert 'missing.toml' in report
+
+
+def test_require_executable_emits_report_when_missing(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
+    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
+
+    assert module.require_executable('npm', install_hint='Install Node first.') is None
+
+    report = emitted[-1]
+    assert report.startswith('Executable Not Available\n')
+    assert 'Summary' in report
+    assert 'Name' in report
+    assert 'npm' in report
+    assert 'Hint' in report
+    assert 'Install Node first.' in report
+
+
+def test_resolve_npx_command_emits_report_when_required_and_missing(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(module.shutil, 'which', lambda _name: None)
+    monkeypatch.setattr(module, 'emit_report', lambda message, **_kwargs: emitted.append(message))
+
+    with pytest.raises(SystemExit):
+        module.resolve_npx_command(
+            '@fission-ai/openspec',
+            exec_name='openspec',
+            install_hint='Install Node and npx.',
+            required=True,
+        )
+
+    report = emitted[-1]
+    assert report.startswith('NPX Package Not Available\n')
+    assert 'Package' in report
+    assert '@fission-ai/openspec' in report
+    assert 'Executable' in report
+    assert 'openspec' in report
+    assert 'Install Node and npx.' in report

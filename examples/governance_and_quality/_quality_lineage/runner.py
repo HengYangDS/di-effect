@@ -22,9 +22,9 @@ from examples.governance_and_quality._quality_lineage.quality import builtin_qua
 from examples.governance_and_quality._quality_lineage.quality import great_expectations_quality
 from examples.governance_and_quality._quality_lineage.quality import soda_quality
 from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
-from examples.solutions.data_platform._shared._env_utils import cleanup_artifacts_dir
-from examples.solutions.data_platform._shared._env_utils import resolve_e2e_artifacts_dir
-from examples.solutions.data_platform._shared._io_utils import write_json
+from examples.solutions.data_platform._shared._artifact_io import write_json
+from examples.solutions.data_platform._shared._runtime_environment import cleanup_artifacts_dir
+from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
 # Public API

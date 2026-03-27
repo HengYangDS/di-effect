@@ -150,7 +150,7 @@ See [docs/planning/ecosystem/eco-001-ecosystem-plan.md](docs/planning/ecosystem/
 - packages/: Python packages (src layout, hatchling).
 - [docs/README.md](docs/README.md): Canonical architecture, design, operations, and planning documents.
 - tests/: Test suites (unit, integration, e2e, property).
-- scripts/: Repo tooling and automation (see docs/guides/reference/runbook-registry.md).
+- [scripts/README.md](scripts/README.md): Repo tooling and automation (see [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md)).
 - [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable workflows).
 - [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under examples/notebooks/).
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
@@ -224,7 +224,7 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 - Optional tooling configs: [`.config/tooling/README.md`](.config/tooling/README.md) and [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
 - Command registry: [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md) (ENV/RUN/SSOT IDs +
   canonical CLI).
-- IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under .config/ide/pycharm; apply locally with
+- IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under [`.config/ide/`](.config/ide/README.md); apply locally with
   `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`); check with `just ide-check`.
 - Regenerate requirements (from pyproject), tooling, policy appendices: `RUN-61..RUN-64`.

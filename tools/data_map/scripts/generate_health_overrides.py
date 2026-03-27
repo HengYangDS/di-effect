@@ -109,9 +109,7 @@ def _build_health_overrides(
 
 def main() -> int:
     """CLI entrypoint."""
-    from examples.solutions.data_platform._shared._health_snapshot_utils import (
-        DEFAULT_HOT_PATH_HEALTH,
-    )
+    from examples.solutions.data_platform._shared._data_map_health import DEFAULT_HOT_PATH_HEALTH
 
     payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
     output_path = _resolve_output_path()

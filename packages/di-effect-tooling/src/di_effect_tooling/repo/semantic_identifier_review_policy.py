@@ -28,6 +28,7 @@ __all__ = [
     'SEMANTIC_IDENTIFIER_REVIEW_ALLOWED_DECISIONS',
     'SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES',
+    'SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS',
     'SEMANTIC_IDENTIFIER_REVIEW_POLICY_DEFAULT_PATH',
     'SEMANTIC_IDENTIFIER_REVIEW_POLICY_ENV',
@@ -35,6 +36,7 @@ __all__ = [
     'SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS',
+    'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS',
     'SemanticIdentifierReviewPolicy',
@@ -62,6 +64,8 @@ _DYNAMIC_POLICY_EXPORTS = {
         'compatibility_surface_max_sunset_days'
     ),
     'SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS': 'scan_python_roots',
+    'SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS': 'module_scan_python_roots',
+    'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS': 'symbol_scan_python_roots',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES': 'skip_prefixes',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS': 'skip_segments',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS': 'module_tokens',
@@ -120,7 +124,9 @@ class SemanticIdentifierReviewPolicy(NamedTuple):
 
     Attributes:
         compatibility_surface_max_sunset_days (int): Max allowed sunset window in days.
-        scan_python_roots (Tuple[str, ...]): Repo roots scanned for identifier review.
+        scan_python_roots (Tuple[str, ...]): Shared fallback repo roots scanned for identifier review.
+        module_scan_python_roots (Tuple[str, ...]): Repo roots scanned for module naming review.
+        symbol_scan_python_roots (Tuple[str, ...]): Repo roots scanned for public symbol naming review.
         skip_prefixes (Tuple[str, ...]): Repo-relative path prefixes excluded from review.
         skip_segments (Tuple[str, ...]): Path segments excluded from review.
         module_tokens (Tuple[str, ...]): Reviewed module naming bucket tokens.
@@ -131,6 +137,8 @@ class SemanticIdentifierReviewPolicy(NamedTuple):
 
     compatibility_surface_max_sunset_days: int = 180
     scan_python_roots: Tuple[str, ...] = ()
+    module_scan_python_roots: Tuple[str, ...] = ()
+    symbol_scan_python_roots: Tuple[str, ...] = ()
     skip_prefixes: Tuple[str, ...] = ()
     skip_segments: Tuple[str, ...] = ()
     module_tokens: Tuple[str, ...] = ()
@@ -403,6 +411,22 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
         scan['python_roots'],
         label='scan.python_roots',
     )
+    raw_module_scan_python_roots = scan.get('module_python_roots')
+    if raw_module_scan_python_roots is None:
+        module_scan_python_roots = scan_python_roots
+    else:
+        module_scan_python_roots = _as_string_tuple(
+            raw_module_scan_python_roots,
+            label='scan.module_python_roots',
+        )
+    raw_symbol_scan_python_roots = scan.get('symbol_python_roots')
+    if raw_symbol_scan_python_roots is None:
+        symbol_scan_python_roots = scan_python_roots
+    else:
+        symbol_scan_python_roots = _as_string_tuple(
+            raw_symbol_scan_python_roots,
+            label='scan.symbol_python_roots',
+        )
     skip_prefixes = _as_string_tuple(
         scan.get('skip_prefixes', []),
         label='scan.skip_prefixes',
@@ -424,6 +448,8 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
     return SemanticIdentifierReviewPolicy(
         compatibility_surface_max_sunset_days=max_sunset_days,
         scan_python_roots=scan_python_roots,
+        module_scan_python_roots=module_scan_python_roots,
+        symbol_scan_python_roots=symbol_scan_python_roots,
         skip_prefixes=skip_prefixes,
         skip_segments=skip_segments,
         module_tokens=module_tokens,
@@ -457,6 +483,8 @@ def __getattr__(name: str) -> object:
 
 SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS: int
 SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS: Tuple[str, ...]

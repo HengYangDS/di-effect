@@ -1,4 +1,4 @@
-"""Run context helpers for data platform examples."""
+"""Run context construction for data platform examples."""
 
 # ============================================================================
 # Imports

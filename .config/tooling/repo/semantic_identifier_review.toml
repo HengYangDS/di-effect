@@ -5,17 +5,24 @@ updated = "2026-03-27"
 
 [scan]
 python_roots = ["packages", "scripts"]
+module_python_roots = ["packages", "scripts", "tests", "examples", "tools"]
+symbol_python_roots = ["packages", "scripts"]
 skip_prefixes = ["var", "openspec/changes/archive"]
 skip_segments = ["__pycache__", ".git", ".idea", "node_modules", ".tox"]
 
 [module_review]
-tokens = ["helper", "helpers", "util", "utils"]
+tokens = ["helper", "helpers", "util", "utils", "manager"]
 
 [symbol_review]
 tokens = ["current", "latest", "tmp", "manager"]
 
 [compatibility_surface]
 max_sunset_days = 180
+
+[[module_entries]]
+path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
+decision = "retain"
+reason = "manager names the public scope lifecycle coordination surface anchored by ScopeManager."
 
 [[symbol_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"

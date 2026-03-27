@@ -1,4 +1,4 @@
-"""Environment and artifacts helpers for data platform examples."""
+"""Runtime environment access for data platform examples."""
 
 # ============================================================================
 # Imports

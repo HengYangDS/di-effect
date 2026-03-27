@@ -17,7 +17,7 @@ from examples.data_ingestion._redis_snapshot.constants import PIPELINE_NAME
 from examples.data_ingestion._redis_snapshot.constants import REDIS_MATCH
 from examples.data_ingestion._redis_snapshot.constants import REDIS_URI
 from examples.data_ingestion._redis_snapshot.constants import SNAPSHOT_FILENAME
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

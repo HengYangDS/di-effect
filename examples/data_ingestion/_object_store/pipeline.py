@@ -17,7 +17,7 @@ from examples.data_ingestion._object_store.constants import PIPELINE_NAME
 from examples.data_ingestion._object_store.constants import S3_BUCKET
 from examples.data_ingestion._object_store.constants import S3_KEY
 from examples.data_ingestion._object_store.steps import parse_bars
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API

@@ -31,7 +31,7 @@ from examples.cdc_and_pit._cdc_to_pit.constants import ZIPPER_FILENAME
 from examples.cdc_and_pit._cdc_to_pit.steps import merge_zipper
 from examples.cdc_and_pit._cdc_to_pit.steps import select_checkpoint
 from examples.cdc_and_pit._cdc_to_pit.steps import select_zipper
-from examples.solutions.data_platform._shared._run_context_utils import build_run_context
+from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
 # Public API
