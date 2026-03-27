@@ -42,7 +42,7 @@ DEFAULT_CACHE_PATH = Path('var/cache/markdown_structure.json')
 
 FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 MIN_TABLE_COLS = 2
-MAX_TABLE_COLS = 7
+MAX_TABLE_COLS = 9
 MIN_TABLE_DASHES = 3
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
 TABLE_SEP_CELL_RE = re.compile(r'^:?-{3,}:?$')
@@ -123,7 +123,7 @@ def run(
             emit_line(f'- {item}')
         emit_line(
             'Keep thematic breaks before H2 headings and ensure tables have valid separators, '
-            '2-7 columns, and consistent column counts.'
+            '2-9 columns, and consistent column counts.'
         )
         return 1
 

@@ -1,7 +1,7 @@
 # Package Metadata Policy (pyproject.toml)
 
 - **Goal**: Keep package metadata SSOT, MECE, and DRY across the monorepo.
-- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root `pyproject.toml` is tooling SSOT.
+- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root [`pyproject.toml`](../../../pyproject.toml) is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
 - **Last Updated**: 2026-03-25
@@ -102,7 +102,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `project.urls`, `project.keywords`, and `project.classifiers` are intentionally omitted unless
   defined across all packages.
 - If added, they must be identical for every package and synced via
-  `scripts/sync/sync_package_metadata.py`.
+  [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py).
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
 ---
@@ -132,7 +132,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
-- Keep third-party minimums aligned with `pyproject.toml` SSOT (ADR-008/032).
+- Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT (ADR-008/032).
 
 ### New Dependency Evaluation (py36+)
 
@@ -184,7 +184,7 @@ Auto-generated table. Run RUN-65 to refresh.
 <!-- extras-shared:end -->
 
 When a new extra becomes multi-package, add its note in
-`scripts/sync/sync_package_metadata_policy.py` and rerun RUN-65.
+[`scripts/sync/sync_package_metadata_policy.py`](../../../scripts/sync/sync_package_metadata_policy.py) and rerun RUN-65.
 
 ---
 

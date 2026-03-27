@@ -86,14 +86,14 @@ facade and keeping a single, explicit runtime surface?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **DepKey identity**: Use DepKey wrappers (ADR-030).
 - **Error policy**: Framework failures are exceptions; business failures use Result (ADR-028,
@@ -107,7 +107,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer packages in `pyproject.toml`; no additional facade frameworks.
+- **Dependency reuse**: Prefer packages in [`pyproject.toml`](../../../pyproject.toml); no additional facade frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

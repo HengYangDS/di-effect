@@ -22,7 +22,7 @@ performance rigor (ADR-020). 12. Enforce FP boundary: Result/Effect only in core
 IO/State/Reader/Writer in extensions (ADR-003/017). 13. Anchor pipeline DSL + orchestration adapter
 contracts with deterministic export ordering, precedence rules, runtime context normalization, and
 parity tests (ADR-034/035). 14. Establish the policy registry
-(`di_effect_data/pkgdata/policy/registry.toml`) as the metadata key SSOT with governance keys
+([`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the metadata key SSOT with governance keys
 (`audit.sink`, `ownership.team`) and strict CI validation (ADR-034/ADR-035 + policy registry lint +
 optional exports); Policy DSL - Metadata Keys mirrors the registry. 15. Reaffirm curated dependency
 reuse and remove any zero-dependency expectation; keep optional dependencies lazy and

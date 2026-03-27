@@ -46,6 +46,11 @@ def test_format_message_fallback_on_format_error():
     assert message == 'hello {user} name=bob'
 
 
+def test_format_fields_quotes_ambiguous_values():
+    fields = OrderedDict([('user', 'Ada Lovelace'), ('items', ['alpha', 'beta'])])
+    assert log_format.format_fields(fields) == 'user="Ada Lovelace" items=["alpha", "beta"]'
+
+
 def test_format_json_message_encodes_fields():
     when = datetime(2025, 1, 1, tzinfo=timezone.utc)
     payload = json.loads(log_format.format_json_message('hi', 'info', {'when': when}))

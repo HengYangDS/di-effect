@@ -19,6 +19,8 @@ the step-by-step checklist.
    upstream_tasks.
 
 **Continued**: 8. **Deterministic export ordering**: stable ordering and identifiers; parity tests
-enforce equivalence. 9. **Metadata governance**: policy registry is the key-level SSOT; Policy DSL -
-Metadata Keys in `guides/data-platform/appendix.md` is the mirror; validation runs in CI;
-optional exports are derived from the policy registry.
+enforce equivalence. 9. **Metadata governance**: policy registry is the key-level SSOT; \[Policy DSL
+
+- Metadata Keys\](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the
+  mirror; validation runs in CI;
+  optional exports are derived from the policy registry.

@@ -22,6 +22,39 @@ def _write(path: Path, text: str) -> None:
 
 def _write_live_capability(tmp_path: Path) -> None:
     _write(
+        tmp_path / 'openspec' / 'specs' / 'families.toml',
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                '',
+                '[families.spec-governance]',
+                'description = "Capabilities that govern OpenSpec lifecycle authority, topology, and validation."',
+                '',
+            ]
+        ),
+    )
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
+        '\n'.join(
+            [
+                'family = "spec-governance"',
+                'owner_object = "repo-openspec-validation-layer"',
+                'primary_invariant = "repo-local validation"',
+                'routing_question = "validation?"',
+                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
+                'aliases = []',
+                '',
+                '[recommended_facets]',
+                'lifecycle = ["validation"]',
+                'surface = ["schema"]',
+                'consumer = ["human"]',
+                'authority = ["repo-local"]',
+                '',
+            ]
+        ),
+    )
+    _write(
         tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'spec.md',
         '# Spec\n\n## Purpose\n\nValidation capability.\n\n## Requirements\n\n'
         '### Requirement: Existing\nThe system MUST keep behavior.\n\n'

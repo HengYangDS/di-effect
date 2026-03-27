@@ -10,7 +10,7 @@ import types
 
 import di_effect_cli.doctor.app as doctor_app
 import di_effect_cli.doctor.formatters as formatters
-import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.output_writers as output_writers
 import di_effect_cli.doctor.plugins as plugins
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_core.computation.core import Computation
@@ -80,7 +80,7 @@ def test_graph_mermaid_snapshot(snapshot):
 
 def testwrite_output_creates_file(tmp_path):
     path = tmp_path / 'diag.txt'
-    io_utils.write_output(str(path), 'ok')
+    output_writers.write_output(str(path), 'ok')
     assert path.read_text(encoding='utf-8') == 'ok'
 
 
@@ -113,9 +113,9 @@ def test_doctor_edges_summary(monkeypatch):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'graph', '--edges-summary'])
     assert result.exit_code == 0
-    assert 'Edge summary' in result.output
-    assert 'strong=1' in result.output
-    assert 'lazy=1' in result.output
+    assert 'Edge Summary' in result.output
+    assert 'Strong' in result.output
+    assert 'Lazy' in result.output
 
 
 def test_doctor_plan_snapshot(monkeypatch):
@@ -125,7 +125,7 @@ def test_doctor_plan_snapshot(monkeypatch):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plan'])
     assert result.exit_code == 0
-    assert 'Plan cache:' in result.output
+    assert 'Plan Cache Snapshot' in result.output
     assert 'Plan ' in result.output
 
 

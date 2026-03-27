@@ -19,6 +19,9 @@ from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import CLIError
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -100,7 +103,7 @@ def list_stacks(
     """List tracked tool stacks and their operational surfaces."""
     area_filter = str(area or '').strip().lower()
     tier_filter = str(tier or '').strip().lower()
-    matched = 0
+    matched = []
     for entry in _STACK_REGISTRY:
         if area_filter and entry.area.lower() != area_filter:
             continue
@@ -108,21 +111,15 @@ def list_stacks(
             continue
         if enabled_only and not entry.default_enabled:
             continue
-        matched += 1
-        emit_line(
-            '{name} area={area} tier={tier} proof={proof_lane} enabled={enabled} '
-            'launcher={launcher} variants={variants}'.format(
-                name=entry.name,
-                area=entry.area,
-                tier=entry.tier,
-                proof_lane=entry.proof_lane,
-                enabled='yes' if entry.default_enabled else 'no',
-                launcher=_stack_launcher(entry),
-                variants=len(entry.compose),
-            )
+        matched.append(entry)
+    emit_report(
+        _render_stack_list_report(
+            tuple(matched),
+            area_filter=area_filter,
+            tier_filter=tier_filter,
+            enabled_only=enabled_only,
         )
-    if matched == 0:
-        emit_line('No tool stacks matched the requested filters.')
+    )
     return 0
 
 
@@ -132,39 +129,7 @@ def show(stack: str = typer.Argument(..., help='Tool stack name.')) -> int:
     root = repo_root()
     entry = _resolve_stack_entry(stack)
     surface = tool_stack_runtime_surface(entry)
-    emit_line('stack: {0}'.format(entry.name))
-    emit_line('area: {0}'.format(entry.area))
-    emit_line('tier: {0}'.format(entry.tier))
-    emit_line('proof_lane: {0}'.format(entry.proof_lane))
-    emit_line('default_enabled: {0}'.format('true' if entry.default_enabled else 'false'))
-    emit_line('readme: {0}'.format(_relative_path(root / entry.readme, root)))
-    emit_line('launcher: {0}'.format(surface.launcher))
-    if surface.unified_launcher and surface.launcher != 'compose' and surface.launcher_profiles:
-        emit_line('launcher_profiles:')
-        for profile in surface.launcher_profiles:
-            emit_line('  {0}'.format(_launcher_profile_summary(profile)))
-    env_file = resolve_tools_env_cli_file(root, None)
-    emit_line(
-        'env_file: {0}'.format(
-            _relative_path(env_file, root) if env_file is not None else 'missing'
-        )
-    )
-    if entry.compose:
-        emit_line('compose_variants:')
-        for variant in _compose_variants(entry, root):
-            emit_line(
-                '  {name} project={project} file={path}'.format(
-                    name=variant.name,
-                    project=variant.project_name,
-                    path=variant.path,
-                )
-            )
-    else:
-        emit_line('compose_variants: none')
-    emit_line('operations: {0}'.format(_operations_summary(entry)))
-    example = _example_usage(entry)
-    if example:
-        emit_line('example: {0}'.format(example))
+    emit_report(_render_stack_detail_report(entry, surface, root))
     return 0
 
 
@@ -276,6 +241,126 @@ def ps(
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _render_stack_list_report(
+    entries: Sequence[ToolStackRegistryEntry],
+    *,
+    area_filter: str,
+    tier_filter: str,
+    enabled_only: bool,
+) -> str:
+    """Render human-facing tool-stack list output."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Area', area_filter or 'all'),
+                ('Tier', tier_filter or 'all'),
+                ('Enabled only', enabled_only),
+                ('Matched', len(entries)),
+            ],
+        )
+    ]
+    if entries:
+        sections.append(
+            render_section(
+                'Stacks',
+                bullets=[_stack_list_item(entry) for entry in entries],
+            )
+        )
+    else:
+        sections.append(
+            render_section(
+                'Stacks',
+                body=['No tool stacks matched the requested filters.'],
+            )
+        )
+    return render_report('Tool Stacks', sections)
+
+
+def _stack_list_item(entry: ToolStackRegistryEntry) -> str:
+    """Return one concise stack summary for human-facing list output."""
+    return (
+        '{name}: area={area}; tier={tier}; proof={proof_lane}; enabled={enabled}; '
+        'launcher={launcher}; variants={variants}'
+    ).format(
+        name=entry.name,
+        area=entry.area,
+        tier=entry.tier,
+        proof_lane=entry.proof_lane,
+        enabled='yes' if entry.default_enabled else 'no',
+        launcher=_stack_launcher(entry),
+        variants=len(entry.compose),
+    )
+
+
+def _render_stack_detail_report(
+    entry: ToolStackRegistryEntry,
+    surface: ToolStackRuntimeSurface,
+    root: Path,
+) -> str:
+    """Render human-facing detail output for one tracked tool stack."""
+    env_file = resolve_tools_env_cli_file(root, None)
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Area', entry.area),
+                ('Tier', entry.tier),
+                ('Proof lane', entry.proof_lane),
+                ('Default enabled', entry.default_enabled),
+                ('Launcher', surface.launcher),
+            ],
+        ),
+        render_section(
+            'Files',
+            rows=[
+                ('Readme', _relative_path(root / entry.readme, root)),
+                (
+                    'Env file',
+                    _relative_path(env_file, root) if env_file is not None else 'missing',
+                ),
+            ],
+        ),
+    ]
+    if surface.unified_launcher and surface.launcher != 'compose' and surface.launcher_profiles:
+        sections.append(
+            render_section(
+                'Launcher Profiles',
+                bullets=[
+                    _launcher_profile_summary(profile) for profile in surface.launcher_profiles
+                ],
+            )
+        )
+    if entry.compose:
+        sections.append(
+            render_section(
+                'Compose Variants',
+                rows=[
+                    (
+                        variant.name,
+                        'project={project} file={path}'.format(
+                            project=variant.project_name,
+                            path=variant.path,
+                        ),
+                    )
+                    for variant in _compose_variants(entry, root)
+                ],
+            )
+        )
+    else:
+        sections.append(render_section('Compose Variants', body=['none']))
+    sections.append(
+        render_section(
+            'Operations',
+            body=[_operations_summary(entry)],
+        )
+    )
+    example = _example_usage(entry)
+    if example:
+        sections.append(render_section('Example', body=[example]))
+    return render_report('Tool Stack: {0}'.format(entry.name), sections)
 
 
 def _resolve_stack_command(

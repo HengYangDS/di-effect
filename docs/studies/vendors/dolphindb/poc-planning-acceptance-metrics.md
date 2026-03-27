@@ -1,6 +1,6 @@
 # Core Templates: POC Acceptance Metrics
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-07.05 POC Acceptance Template (Quantified Metrics)
 
@@ -17,7 +17,8 @@
 Notes:
 
 - Baselines follow the hot path SLA runbook
-  (`docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`) and
+  ([docs/guides/data-platform/operations/hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md))
+  and
   `policy.sla.l1.baseline_s`.
 - Backlog and watermark limits also follow the hot path SLA runbook.
 
@@ -40,9 +41,10 @@ Notes:
 
 Notes:
 
-- Quality gate defaults live in `docs/guides/data-platform/appendix.md`.
+- Quality gate defaults live in
+  [docs/guides/data-platform/appendix.md](../../../guides/data-platform/appendix.md).
 - Reconciliation and lineage thresholds live in
-  `docs/guides/data-platform/07_OPERATIONS/governance-compliance.md`.
+  [docs/guides/data-platform/operations/governance-and-compliance.md](../../../guides/data-platform/operations/governance-and-compliance.md).
 
 ### DDB-07.05.04 Availability and recovery
 
@@ -54,8 +56,10 @@ Notes:
 
 Notes:
 
-- Incident targets follow `docs/guides/data-platform/07_OPERATIONS/incident-template.md` and
-  `docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`.
+- Incident targets follow
+  [docs/guides/data-platform/operations/incident-template.md](../../../guides/data-platform/operations/incident-template.md)
+  and
+  [docs/guides/data-platform/operations/hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md).
 
 ### DDB-07.05.05 Deliverables
 
@@ -63,4 +67,5 @@ Notes:
 - Patch/backfill logs and reconciliation reports.
 - Data map snapshot (health fields).
 - Isolation and concurrency test report.
-- Evidence pack artifacts follow DDB-09.01 in `poc-planning-evidence-pack.md`.
+- Evidence pack artifacts follow DDB-09.01 in
+  [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md).

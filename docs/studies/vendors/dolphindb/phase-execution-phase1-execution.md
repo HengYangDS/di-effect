@@ -1,6 +1,6 @@
 # Closeout Phase Plan: Phase 1 Execution
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-17.07 Phase 1 POC Execution Checklist
 
@@ -15,9 +15,10 @@ Steps:
 1. Consistency checks: batch/stream parity, PIT/replay alignment.
 1. Reliability drills: subscription interruptions, patch, HA failover.
 1. Evidence pack: generate auditable outputs (per DDB-09.01 in
-   `poc-planning-evidence-pack.md`).
+   [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md)).
 
 Minimum acceptance:
 
-- Use the quantified thresholds per DDB-07.05 in `poc-planning-acceptance-metrics.md`;
-  document deviations and waivers.
+- Use the quantified thresholds per DDB-07.05 in
+  [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md); document deviations
+  and waivers.

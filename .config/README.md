@@ -15,24 +15,26 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ## Directory Map
 
-| Path                    | Role      | Source of Truth                                | Primary Consumers                           |
-| ----------------------- | --------- | ---------------------------------------------- | ------------------------------------------- |
-| `.config/ci/`           | Source    | Curated CI templates                           | External CI configs, policy/test pipelines  |
-| `.config/env/`          | Source    | Runtime `.env` templates                       | Integration stack + runtime tooling         |
-| `.config/ide/pycharm/`  | Template  | SSOT + synced IDE defaults                     | `scripts.run.run_ide_apply`, local `.idea/` |
-| `.config/lint/`         | Source    | Lint/format configs                            | Pre-commit + `scripts.run.run_*` lint gates |
-| `.config/requirements/` | Generated | `pyproject.toml` + RUN-61/RUN-63/RUN-72/RUN-73 | ENV-02/03/04/17/18 + CI install steps       |
-| `.config/tooling/`      | Source    | Tooling env manifests (conda/venv templates)   | ENV-01 + local tooling bootstrap            |
+| Path                    | Role      | Source of Truth                                                     | Primary Consumers                           |
+| ----------------------- | --------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| `.config/ci/`           | Source    | Curated CI templates                                                | External CI configs, policy/test pipelines  |
+| `.config/env/`          | Source    | Runtime `.env` templates                                            | Integration stack + runtime tooling         |
+| `.config/ide/pycharm/`  | Template  | SSOT + synced IDE defaults                                          | `scripts.run.run_ide_apply`, local `.idea/` |
+| `.config/lint/`         | Source    | Lint/format configs                                                 | Pre-commit + `scripts.run.run_*` lint gates |
+| `.config/requirements/` | Generated | [`pyproject.toml`](../pyproject.toml) + RUN-61/RUN-63/RUN-72/RUN-73 | ENV-02/03/04/17/18 + CI install steps       |
+| `.config/tooling/`      | Source    | Tooling env manifests (conda/venv templates)                        | ENV-01 + local tooling bootstrap            |
 
 ---
 
 ## Rules
 
-- Root-required configs stay in the repo root (`.pre-commit-config.yaml`, `pyproject.toml`,
-  `tox.ini`).
+- Root-required configs stay in the repo root
+  ([`.pre-commit-config.yaml`](../.pre-commit-config.yaml),
+  [`pyproject.toml`](../pyproject.toml), [`tox.ini`](../tox.ini)).
 - Runtime templates live only under `.config/env/`; tooling envs live under `.config/tooling/`.
 - Lint baselines belong to `rules/lint/baselines/`, not `.config/lint/`.
-- Requirements files are generated from `pyproject.toml`; regenerate instead of editing by hand.
+- Requirements files are generated from [`pyproject.toml`](../pyproject.toml); regenerate instead of
+  editing by hand.
 - `.config/` is a curated config surface. Do not store runtime artifacts or outputs here.
 
 ---
@@ -45,7 +47,7 @@ by policy gates and CI templates but optional for day-to-day development.
 - Markdown checks run via `scripts.run.run_doc_checks_fast` (hook: `doc-checks-fast`).
 - Doc metrics are a manual hook (`pre-commit run --all-files --hook-stage manual`).
 
-### Root placement (why `.pre-commit-config.yaml` is here)
+### Root placement (why [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) is here)
 
 - pre-commit discovers configs by walking upward from the git root; keeping the file at the repo
   root avoids tool-specific flags and keeps hooks consistent across clones.
@@ -76,4 +78,5 @@ by policy gates and CI templates but optional for day-to-day development.
 
 ## Notes
 
-- Core settings live in `pyproject.toml` and `scripts/` (see the runbook registry).
+- Core settings live in [`pyproject.toml`](../pyproject.toml) and `scripts/` (see the runbook
+  registry).

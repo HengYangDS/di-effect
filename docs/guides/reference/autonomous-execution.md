@@ -16,12 +16,12 @@
 Autonomous execution is the default operating mode for agents in this repo. It means continuing
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
 gates consistent.
-For system-level governance and rollout sequencing, see
-`docs/guides/reference/legacy-control-plane-unified-baseline.md`.
-For Docker FIRST runtime boundary and modernization sequencing, see
-`docs/guides/reference/docker-first-runtime-governance-roadmap.md`.
-For Temporal runtime operating model and recovery guidance, see
-`docs/guides/reference/temporal-migration-playbook.md`.
+For system-level governance and rollout sequencing, see [Legacy Control Plane Unified
+Baseline](legacy-control-plane-unified-baseline.md).
+For Docker FIRST runtime boundary and modernization sequencing, see [Docker FIRST Runtime Governance
+Roadmap](docker-first-runtime-governance-roadmap.md).
+For Temporal runtime operating model and recovery guidance, see [Temporal Migration
+Playbook](temporal-migration-playbook.md).
 
 ---
 
@@ -73,9 +73,9 @@ Canonical boundary:
 
 Enforcement path:
 
-- `.githooks/pre-commit` starts/uses `gate-dev` and runs gate steps in container.
+- [`.githooks/pre-commit`](../../../.githooks/pre-commit) starts/uses `gate-dev` and runs gate steps in container.
   It retries transient git `index.lock` contention automatically.
-- `.githooks/pre-push` starts/uses `gate-dev` and runs fast CI smoke in container by default
+- [`.githooks/pre-push`](../../../.githooks/pre-push) starts/uses `gate-dev` and runs fast CI smoke in container by default
   (hosted-template sync + consistency checks).
   Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.
   Set `DI_EFFECT_PRE_PUSH_HARDENING=1` to keep hardening enabled in smoke mode.
@@ -88,7 +88,7 @@ Enforcement path:
 - `scripts.checks.check_execution_boundary` is a blocking gate in lint/pre-commit and validates
   hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git
   policy settings.
-- Execution-boundary policy source is `.config/tooling/repo/execution_boundary.toml`
+- Execution-boundary policy source is [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml)
   (override via `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
 
 Manual human window lock:
@@ -165,17 +165,17 @@ python -m scripts.maintenance.manage_temporal_runtime doctor --require-running -
 
 Docker runtime substrate:
 
-- Compose: `tools/autonomy/docker-compose.autonomy-dev.yml`
-- Image: `tools/autonomy/Dockerfile`
+- Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`](../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- Image: [`tools/autonomy/Dockerfile`](../../../tools/autonomy/Dockerfile)
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
-- Operator-facing entrypoints should prefer `just` recipes; `justfile` resolves Docker gate
+- Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves Docker gate
   compose/project defaults from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`.
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py).
 - Additional gate services for strict workload partitioning:
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
   - `gate-docs`: docs build/lint lanes and example/doc-platform lanes.
   - `gate-security`: security scans (for example `gitleaks`).
-- `execution_boundary.toml` defines recipe-to-service mapping; boundary checks fail when a recipe
+- [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml) defines recipe-to-service mapping; boundary checks fail when a recipe
   runs on a non-canonical gate service.
 - OpenSpec is an on-demand CLI/toolchain capability inside gate/runtime images; it is not a
   dedicated always-on Docker service in the autonomy runtime topology.
@@ -185,9 +185,9 @@ Docker runtime substrate:
   3.8+ only; repository compatibility remains py36-py313 through matrix and policy gates).
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
-  `.config/ci/act.local.yml` and `.config/ci/gitlab-ci.local.yml`.
+  [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml) and [`.config/ci/gitlab-ci.local.yml`](../../../.config/ci/gitlab-ci.local.yml).
 - Local tox compatibility matrix lanes are pinned to:
-  `.config/ci/act.local.matrix.yml` and `.config/ci/gitlab-ci.local.matrix.yml`.
+  [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml) and [`.config/ci/gitlab-ci.local.matrix.yml`](../../../.config/ci/gitlab-ci.local.matrix.yml).
 - Optional tmux dashboard (after runtime start):
   `just autonomy-tmux`.
 - CI emulator readiness check (after runtime start):
@@ -200,8 +200,8 @@ Docker runtime substrate:
 Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
-  `scripts/maintenance/autonomy_service_registry.py` (SSOT registry).
-- PID liveness checks are centralized in `scripts/maintenance/process_lifecycle.py` to prevent
+  [`scripts/maintenance/autonomy_service_registry.py`](../../../scripts/maintenance/autonomy_service_registry.py) (SSOT registry).
+- PID liveness checks are centralized in [`scripts/maintenance/process_lifecycle.py`](../../../scripts/maintenance/process_lifecycle.py) to prevent
   Windows false-positive "alive" detection that can leave stale lock/state.
 - `manage_autonomy_service` writes `var/artifacts/autonomy/autonomy_service_report.json` with
   scheduler status, doctor summary, audit snapshot, and service registry projection.
@@ -327,8 +327,8 @@ Proceed by default when all conditions are true:
   kept/included when they are in-scope and non-destructive; include untracked files only when
   configured; log the assumption.
 - Unattended multi-agent runs include unrelated and untracked changes by default when
-  `.config/tooling/agents/git.toml` (or a long-lived override passed via `--git-config`, such as
-  `.config/tooling/agents/git.unattended.toml`) enables `auto_include_unrelated` and
+  [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml) (or a long-lived override passed via `--git-config`, such as
+  [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)) enables `auto_include_unrelated` and
   `auto_include_untracked` (or `allow_untracked`) with safe `max_files`/`max_lines` limits; do not
   pause for confirmation.
 - Assumptions are logged when defaults are applied.
@@ -418,8 +418,8 @@ Schema:
 
 > **Section Goal**: Link the protocol to canonical commands.
 
-- RUN-53 (autonomous evolution): `docs/guides/reference/runbook-registry.md`
-- RUN-54 (assumption summary): `docs/guides/reference/runbook-registry.md`
+- RUN-53 (autonomous evolution): [Runbook Registry](runbook-registry.md)
+- RUN-54 (assumption summary): [Runbook Registry](runbook-registry.md)
 
 Default flags:
 

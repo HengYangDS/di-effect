@@ -13,6 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from pathlib import PureWindowsPath
 from types import SimpleNamespace
 from typing import Any
 from typing import Dict
@@ -363,7 +364,7 @@ def _parse_concise_diagnostics(output: str) -> List[Dict[str, Any]]:
             continue
         diagnostics.append(
             {
-                'path': Path(match.group('path')).as_posix(),
+                'path': PureWindowsPath(str(match.group('path') or '')).as_posix(),
                 'line': int(match.group('line')),
                 'column': int(match.group('column')),
                 'severity': match.group('severity'),

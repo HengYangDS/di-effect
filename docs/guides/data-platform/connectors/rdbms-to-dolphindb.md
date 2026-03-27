@@ -37,7 +37,7 @@ writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: `examples/data_ingestion/rdbms_connector.py`
+File: [`examples/data_ingestion/rdbms_connector.py`](../../../../examples/data_ingestion/rdbms_connector.py)
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
@@ -125,7 +125,7 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_ingestion/rdbms_connector.py`
+- Example file: [`examples/data_ingestion/rdbms_connector.py`](../../../../examples/data_ingestion/rdbms_connector.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`

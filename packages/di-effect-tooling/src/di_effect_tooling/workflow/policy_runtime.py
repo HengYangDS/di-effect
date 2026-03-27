@@ -96,6 +96,7 @@ def build_step(
     command: Sequence[str],
     requires: Optional[Sequence[str]] = None,
     modes: Optional[Sequence[str]] = None,
+    env: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, object]:
     """Build a normalized policy-step mapping.
 
@@ -104,16 +105,20 @@ def build_step(
         command (Sequence[str]): Step command argv.
         requires (Optional[Sequence[str]]): Change-flag requirements.
         modes (Optional[Sequence[str]]): Allowed policy modes.
+        env (Optional[Mapping[str, str]]): Per-step environment overrides.
 
     Returns:
         Dict[str, object]: Step mapping with normalized list fields.
     """
-    return {
+    step: Dict[str, object] = {
         'label': label,
         'command': list(command),
         'requires': list(requires or ()),
         'modes': list(modes or ()),
     }
+    if env:
+        step['env'] = dict(env)
+    return step
 
 
 def should_run_step(
@@ -161,6 +166,7 @@ def resolve_step_env(
     fast_modes: Set[str],
     fast_env_overrides: Optional[Mapping[str, Mapping[str, str]]] = None,
     clear_pythonpath_labels: Optional[Set[str]] = None,
+    step_env_overrides: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, str]:
     """Resolve per-step environment overrides.
 
@@ -171,6 +177,7 @@ def resolve_step_env(
         fast_modes (Set[str]): Modes that enable cache-oriented overrides.
         fast_env_overrides (Optional[Mapping[str, Mapping[str, str]]]): Per-label env defaults.
         clear_pythonpath_labels (Optional[Set[str]]): Labels that clear ``PYTHONPATH``.
+        step_env_overrides (Optional[Mapping[str, str]]): Explicit per-step env overrides.
 
     Returns:
         Dict[str, str]: Effective step environment.
@@ -178,12 +185,13 @@ def resolve_step_env(
     step_env = dict(env)
     if clear_pythonpath_labels and label in clear_pythonpath_labels:
         step_env.pop('PYTHONPATH', None)
-    if policy_mode not in fast_modes:
-        return step_env
-    override_map = fast_env_overrides or DEFAULT_FAST_STEP_ENV_OVERRIDES
-    updates = override_map.get(label)
-    if not updates:
-        return step_env
-    for key, value in updates.items():
-        step_env.setdefault(key, value)
+    if policy_mode in fast_modes:
+        override_map = fast_env_overrides or DEFAULT_FAST_STEP_ENV_OVERRIDES
+        updates = override_map.get(label)
+        if updates:
+            for key, value in updates.items():
+                step_env.setdefault(key, value)
+    if step_env_overrides:
+        for key, value in step_env_overrides.items():
+            step_env[str(key)] = str(value)
     return step_env

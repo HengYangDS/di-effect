@@ -1,0 +1,546 @@
+"""Require explicit semantic review for vague Python module names and public identifiers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import ast
+import re
+import sys
+from collections import Counter
+from datetime import date
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import NamedTuple
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+
+from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_POLICY_PATH,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import SemanticIdentifierModuleReview
+from di_effect_tooling.repo.semantic_identifier_review_policy import SemanticIdentifierSymbolReview
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+
+class ModuleCandidate(NamedTuple):
+    """One Python module path that hit a reviewed naming bucket."""
+
+    path: str
+    tokens: Tuple[str, ...]
+
+
+class SymbolCandidate(NamedTuple):
+    """One public Python symbol that hit a reviewed naming bucket."""
+
+    path: str
+    symbol: str
+    line: int
+    tokens: Tuple[str, ...]
+
+
+# ============================================================================
+# Config
+# ============================================================================
+
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
+POLICY_REL_PATH = SEMANTIC_IDENTIFIER_REVIEW_POLICY_PATH
+SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS
+SKIP_PREFIXES = SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES
+SKIP_SEGMENTS = SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS
+MODULE_REVIEW_TOKENS = SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS
+SYMBOL_REVIEW_TOKENS = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS
+MODULE_REVIEW_ENTRIES = SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES
+SYMBOL_REVIEW_ENTRIES = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES
+COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS = (
+    SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS
+)
+IDENTIFIER_PART_RE = re.compile(r'[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+')
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, int]:
+    """Parse CLI arguments."""
+    tokens = list(argv or [])
+    args = SimpleNamespace(
+        changed_only=False,
+        base=None,
+        head=None,
+        paths=[],
+    )
+    if any(token in {'-h', '--help'} for token in tokens):
+        emit_line(
+            'Usage: python -m scripts.checks.check_semantic_identifier_review '
+            '[--changed-only] [--base REF] [--head REF] [PATH ...]'
+        )
+        emit_line(
+            'Require reviewed semantics for vague Python module buckets and public identifier tokens.'
+        )
+        return args, 0
+
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        if token == '--changed-only':
+            args.changed_only = True
+            index += 1
+            continue
+        if token in {'--base', '--head'}:
+            if index + 1 >= len(tokens):
+                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                return args, 2
+            value = tokens[index + 1]
+            if token == '--base':
+                args.base = value
+            else:
+                args.head = value
+            index += 2
+            continue
+        if token.startswith('-'):
+            emit_line(f'Unsupported option: {token}', file=sys.stderr)
+            return args, 2
+        args.paths.append(token)
+        index += 1
+    return args, 0
+
+
+def _normalize_path(path: str) -> str:
+    """Normalize one repo-relative path token."""
+    rel = path.replace('\\', '/').strip()
+    if rel.startswith('./'):
+        return rel[2:]
+    return rel
+
+
+def _path_in_roots(path: str, roots: Sequence[str]) -> bool:
+    """Return whether one repo-relative path is under configured scan roots."""
+    normalized = _normalize_path(path)
+    return any(normalized == root or normalized.startswith(f'{root}/') for root in roots)
+
+
+def _should_skip_path(path: str) -> bool:
+    """Return whether one repo-relative path is outside identifier review scope."""
+    normalized = _normalize_path(path)
+    if any(normalized == prefix or normalized.startswith(f'{prefix}/') for prefix in SKIP_PREFIXES):
+        return True
+    return any(part in SKIP_SEGMENTS for part in normalized.split('/'))
+
+
+def _is_scannable_python_path(root: Path, rel: str) -> bool:
+    """Return whether one path belongs to identifier review scope."""
+    normalized = _normalize_path(rel)
+    path = root / normalized
+    return (
+        path.is_file()
+        and path.suffix.lower() == '.py'
+        and _path_in_roots(normalized, SCAN_PYTHON_ROOTS)
+        and not _should_skip_path(normalized)
+    )
+
+
+def _iter_default_targets(root: Path) -> Tuple[str, ...]:
+    """Return default Python file targets for full-scan review."""
+    collected: List[str] = []
+    for rel_root in SCAN_PYTHON_ROOTS:
+        scan_root = root / rel_root
+        if not scan_root.exists():
+            continue
+        for path in scan_root.rglob('*.py'):
+            rel = path.relative_to(root).as_posix()
+            if _should_skip_path(rel):
+                continue
+            collected.append(rel)
+    return tuple(sorted(set(collected)))
+
+
+def _resolve_targets(
+    root: Path,
+    *,
+    changed_only: bool,
+    base: Optional[str],
+    head: Optional[str],
+    paths: Sequence[str],
+) -> Tuple[Tuple[str, ...], bool]:
+    """Resolve target files and whether the scope should validate the full review inventory."""
+    if paths:
+        normalized = []
+        for path in paths:
+            rel = _normalize_path(path)
+            if not rel:
+                continue
+            if rel == POLICY_REL_PATH or _is_scannable_python_path(root, rel):
+                normalized.append(rel)
+        scoped = tuple(sorted(set(normalized)))
+        if POLICY_REL_PATH in scoped:
+            return _iter_default_targets(root), True
+        return scoped, False
+
+    if changed_only:
+        base_ref = resolve_diff_base(root, base)
+        changed = git_changed_files(root, base_ref, head)
+        if changed is None:
+            emit_line('Unable to resolve git diff for changed-only scope.', file=sys.stderr)
+            return (), False
+        normalized_changed = {_normalize_path(path) for path in changed if path}
+        if POLICY_REL_PATH in normalized_changed:
+            return _iter_default_targets(root), True
+        targets = tuple(
+            sorted(rel for rel in normalized_changed if _is_scannable_python_path(root, rel))
+        )
+        return targets, False
+
+    return _iter_default_targets(root), True
+
+
+def _identifier_parts(name: str) -> Tuple[str, ...]:
+    """Split one identifier into normalized semantic parts."""
+    parts: List[str] = []
+    for segment in name.replace('-', '_').split('_'):
+        if not segment:
+            continue
+        parts.extend(part.lower() for part in IDENTIFIER_PART_RE.findall(segment) if part)
+    return tuple(parts)
+
+
+def _module_candidate(path: str) -> Optional[ModuleCandidate]:
+    """Return one module candidate when its stem hits reviewed bucket tokens."""
+    stem = Path(path).stem.lstrip('_')
+    parts = _identifier_parts(stem)
+    tokens = tuple(token for token in MODULE_REVIEW_TOKENS if token in parts)
+    if not tokens:
+        return None
+    return ModuleCandidate(path=_normalize_path(path), tokens=tokens)
+
+
+def _collect_module_candidates(targets: Sequence[str]) -> Dict[str, ModuleCandidate]:
+    """Collect reviewed module-bucket candidates from target files."""
+    candidates: Dict[str, ModuleCandidate] = {}
+    for rel in targets:
+        candidate = _module_candidate(rel)
+        if candidate is not None:
+            candidates[candidate.path] = candidate
+    return candidates
+
+
+def _collect_symbol_candidates(
+    root: Path,
+    targets: Sequence[str],
+) -> Tuple[Dict[Tuple[str, str], SymbolCandidate], List[str]]:
+    """Collect reviewed public symbol candidates from target files."""
+    candidates: Dict[Tuple[str, str], SymbolCandidate] = {}
+    issues: List[str] = []
+    for rel in targets:
+        path = root / rel
+        try:
+            tree = ast.parse(path.read_text(encoding='utf-8-sig'))
+        except SyntaxError as exc:
+            issues.append(f'{rel}:{exc.lineno or 1}: unable to parse Python for identifier review')
+            continue
+        for node in tree.body:
+            symbol_names: List[str] = []
+            line_no = getattr(node, 'lineno', 1)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                if node.name.startswith('_'):
+                    continue
+                symbol_names.append(node.name)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets_to_scan = node.targets if isinstance(node, ast.Assign) else [node.target]
+                for target in targets_to_scan:
+                    if isinstance(target, ast.Name) and not target.id.startswith('_'):
+                        symbol_names.append(target.id)
+            for symbol in symbol_names:
+                parts = _identifier_parts(symbol)
+                tokens = tuple(token for token in SYMBOL_REVIEW_TOKENS if token in parts)
+                if not tokens:
+                    continue
+                key = (rel, symbol)
+                candidates[key] = SymbolCandidate(
+                    path=rel,
+                    symbol=symbol,
+                    line=line_no,
+                    tokens=tokens,
+                )
+    return candidates, issues
+
+
+def _module_entry_map(
+    entries: Sequence[SemanticIdentifierModuleReview],
+) -> Dict[str, SemanticIdentifierModuleReview]:
+    """Return module review entries keyed by path."""
+    return {entry.path: entry for entry in entries}
+
+
+def _today() -> date:
+    """Return the current local date for compatibility sunset checks."""
+    return datetime.now(tz=timezone.utc).astimezone().date()
+
+
+def _module_import_path(path: str) -> str:
+    """Convert one repo-relative module path into a dotted import path."""
+    rel = Path(path).with_suffix('').as_posix()
+    parts = rel.split('/')
+    if 'src' in parts:
+        return '.'.join(parts[parts.index('src') + 1 :])
+    if parts and parts[0] == 'packages':
+        return '.'.join(parts[1:])
+    return '.'.join(parts)
+
+
+def _active_change_path(root: Path, change_slug: str) -> Path:
+    """Return the active OpenSpec change directory for one change slug."""
+    return root / 'openspec' / 'changes' / change_slug
+
+
+def _symbol_entry_map(
+    entries: Sequence[SemanticIdentifierSymbolReview],
+) -> Dict[Tuple[str, str], SemanticIdentifierSymbolReview]:
+    """Return symbol review entries keyed by path and symbol."""
+    return {(entry.path, entry.symbol): entry for entry in entries}
+
+
+def _validate_module_reviews(
+    root: Path,
+    candidates: Dict[str, ModuleCandidate],
+    *,
+    target_paths: Sequence[str],
+    full_scan: bool,
+) -> List[str]:
+    """Return module review coverage and staleness issues."""
+    entry_map = _module_entry_map(MODULE_REVIEW_ENTRIES)
+    issues: List[str] = []
+    for path, candidate in sorted(candidates.items()):
+        if path not in entry_map:
+            issues.append(
+                '{0}: unreviewed module naming bucket token(s): {1}'.format(
+                    path,
+                    ', '.join(candidate.tokens),
+                )
+            )
+    scoped_paths = (
+        set(entry_map) if full_scan else {path for path in target_paths if path in entry_map}
+    )
+    for path in sorted(scoped_paths):
+        entry = entry_map[path]
+        if not (root / path).is_file():
+            issues.append(f'{path}: stale module review entry path not found')
+            continue
+        if path not in candidates:
+            issues.append(f'{path}: stale module review entry no longer matches review tokens')
+            continue
+        if entry.decision != 'compatibility_surface':
+            continue
+        candidate_path = Path(path).with_name(entry.candidate).as_posix()
+        if not (root / candidate_path).is_file():
+            issues.append(
+                f'{path}: compatibility surface candidate path not found: {candidate_path}'
+            )
+        today = _today()
+        if entry.sunset and entry.sunset < today.isoformat():
+            issues.append(f'{path}: compatibility surface sunset expired on {entry.sunset}')
+            continue
+        max_sunset = today + timedelta(days=COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS)
+        if entry.sunset and entry.sunset > max_sunset.isoformat():
+            issues.append(
+                '{0}: compatibility surface sunset exceeds max window of {1} days: {2}'.format(
+                    path,
+                    COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS,
+                    entry.sunset,
+                )
+            )
+        if not _active_change_path(root, entry.change_slug).is_dir():
+            issues.append(
+                '{0}: compatibility surface change slug not found under openspec/changes: {1}'.format(
+                    path,
+                    entry.change_slug,
+                )
+            )
+        for allowed_path in entry.allowed_legacy_import_paths:
+            if not (root / allowed_path).is_file():
+                issues.append(
+                    '{0}: compatibility surface allowed legacy import path not found: {1}'.format(
+                        path,
+                        allowed_path,
+                    )
+                )
+        notice_path = root / entry.notice_path
+        if not notice_path.is_file():
+            issues.append(
+                f'{path}: compatibility surface notice path not found: {entry.notice_path}'
+            )
+            continue
+        notice_text = notice_path.read_text(encoding='utf-8-sig')
+        legacy_import = _module_import_path(path)
+        missing_fragments = [
+            fragment
+            for fragment in (legacy_import, entry.canonical_import, entry.sunset)
+            if fragment not in notice_text
+        ]
+        if missing_fragments:
+            issues.append(
+                '{0}: compatibility surface notice missing fragment(s) in {1}: {2}'.format(
+                    path,
+                    entry.notice_path,
+                    ', '.join(missing_fragments),
+                )
+            )
+    return issues
+
+
+def _validate_symbol_reviews(
+    root: Path,
+    candidates: Dict[Tuple[str, str], SymbolCandidate],
+    *,
+    target_paths: Sequence[str],
+    full_scan: bool,
+) -> List[str]:
+    """Return symbol review coverage and staleness issues."""
+    entry_map = _symbol_entry_map(SYMBOL_REVIEW_ENTRIES)
+    issues: List[str] = []
+    for key, candidate in sorted(candidates.items()):
+        if key not in entry_map:
+            issues.append(
+                '{0}:{1}:{2}: unreviewed symbol review token(s): {3}'.format(
+                    candidate.path,
+                    candidate.line,
+                    candidate.symbol,
+                    ', '.join(candidate.tokens),
+                )
+            )
+    target_path_set = set(target_paths)
+    scoped_keys = (
+        set(entry_map) if full_scan else {key for key in entry_map if key[0] in target_path_set}
+    )
+    for key in sorted(scoped_keys):
+        path, symbol = key
+        if not (root / path).is_file():
+            issues.append(f'{path}:{symbol}: stale symbol review entry path not found')
+            continue
+        if key not in candidates:
+            issues.append(
+                f'{path}:{symbol}: stale symbol review entry no longer matches review tokens or symbol disappeared'
+            )
+    return issues
+
+
+def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> List[str]:
+    """Collect identifier review issues for one scope."""
+    issues: List[str] = []
+    module_candidates = _collect_module_candidates(targets)
+    symbol_candidates, parse_issues = _collect_symbol_candidates(root, targets)
+    issues.extend(parse_issues)
+    issues.extend(
+        _validate_module_reviews(
+            root,
+            module_candidates,
+            target_paths=targets,
+            full_scan=full_scan,
+        )
+    )
+    issues.extend(
+        _validate_symbol_reviews(
+            root,
+            symbol_candidates,
+            target_paths=targets,
+            full_scan=full_scan,
+        )
+    )
+    return issues
+
+
+def _render_summary() -> str:
+    """Render a compact review inventory summary."""
+    module_decisions = Counter(entry.decision for entry in MODULE_REVIEW_ENTRIES)
+    symbol_decisions = Counter(entry.decision for entry in SYMBOL_REVIEW_ENTRIES)
+    module_tail = ', '.join(
+        f'{decision}={module_decisions[decision]}' for decision in sorted(module_decisions)
+    )
+    symbol_tail = ', '.join(
+        f'{decision}={symbol_decisions[decision]}' for decision in sorted(symbol_decisions)
+    )
+    return 'Semantic identifier review passed: modules={0} ({1}); symbols={2} ({3})'.format(
+        len(MODULE_REVIEW_ENTRIES),
+        module_tail or 'none',
+        len(SYMBOL_REVIEW_ENTRIES),
+        symbol_tail or 'none',
+    )
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute identifier semantic review."""
+    root = repo_root()
+    targets, full_scan = _resolve_targets(
+        root,
+        changed_only=bool(args.changed_only),
+        base=args.base,
+        head=args.head,
+        paths=tuple(args.paths),
+    )
+    if bool(args.changed_only) and not full_scan and not targets:
+        emit_line('Semantic identifier review: no relevant files changed.')
+        return 0
+    issues = _collect_issues(root, targets=targets, full_scan=full_scan)
+    if issues:
+        emit_line('Semantic identifier review issues:')
+        for issue in issues:
+            emit_line(f'- {issue}')
+        return 1
+    emit_line(_render_summary())
+    return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint."""
+    args, code = _parse_args(argv if argv is not None else sys.argv[1:])
+    if code != 0:
+        return code
+    return _run(args)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

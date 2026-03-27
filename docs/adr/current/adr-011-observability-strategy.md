@@ -80,7 +80,7 @@ specific logging library?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -91,7 +91,7 @@ This ADR defines which budgets apply.
 - **Return, do not print**: Core returns data objects only.
 - **Safe encoding**: Safe encoder contract and adapters are SSOT in ADR-026.
 - **Hook contracts**: Hook names and payload schema are SSOT in ADR-027.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses

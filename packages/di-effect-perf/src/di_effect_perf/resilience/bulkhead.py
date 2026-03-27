@@ -16,7 +16,7 @@ from typing import Callable
 from typing import cast
 
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_perf.async_utils import get_loop_resource
+from di_effect_perf.loop_resources import get_loop_resource
 
 # ============================================================================
 # Exports

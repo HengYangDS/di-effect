@@ -548,8 +548,6 @@ def _run_with_index_lock_retry(
 
 def _is_windows_argv_limit_error(exc: OSError) -> bool:
     """Return whether a Windows process launch failed because argv is too long."""
-    if os.name != 'nt':
-        return False
     return int(getattr(exc, 'winerror', -1) or -1) == WINDOWS_ARGV_TOO_LONG_WINERROR
 
 

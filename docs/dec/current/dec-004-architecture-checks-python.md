@@ -75,5 +75,7 @@ links:
 ## Evidence
 
 - Import Linter: <https://github.com/seddonym/import-linter>
-- Layer direction spec: `openspec/specs/layer-direction/spec.md`
-- Package isolation spec: `openspec/specs/package-isolation/spec.md`
+- Layer direction spec:
+  [`openspec/specs/layer-direction/spec.md`](../../../openspec/specs/layer-direction/spec.md)
+- Package isolation spec:
+  [`openspec/specs/package-isolation/spec.md`](../../../openspec/specs/package-isolation/spec.md)

@@ -14,6 +14,6 @@ tie results to IR hashes for governance.
 
 References:
 
-- docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/sql-first-extraction-and-loading.md
-- docs/guides/data-platform/04_CONNECTORS/03_SQL_DOLPHINDB/dolphindb-in-database-transform.md
-- `docs/guides/data-platform/ir-execution-architecture.md`
+- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md#sql-first-extraction-and-loading`](../../../guides/data-platform/connectors/sql-and-dolphindb.md#sql-first-extraction-and-loading)
+- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md#dolphindb-in-database-transform`](../../../guides/data-platform/connectors/sql-and-dolphindb.md#dolphindb-in-database-transform)
+- [`docs/guides/data-platform/ir-execution-architecture.md`](../../../guides/data-platform/ir-execution-architecture.md)

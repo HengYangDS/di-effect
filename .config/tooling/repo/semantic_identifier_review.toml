@@ -1,0 +1,216 @@
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-27"
+
+[scan]
+python_roots = ["packages", "scripts"]
+skip_prefixes = ["var", "openspec/changes/archive"]
+skip_segments = ["__pycache__", ".git", ".idea", "node_modules", ".tox"]
+
+[module_review]
+tokens = ["helper", "helpers", "util", "utils"]
+
+[symbol_review]
+tokens = ["current", "latest", "tmp", "manager"]
+
+[compatibility_surface]
+max_sunset_days = 180
+
+[[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"
+symbol = "git_current_branch"
+decision = "retain"
+reason = "current identifies live VCS state selection, not editorial status."
+
+[[symbol_entries]]
+path = "packages/di-effect-compat/src/di_effect_compat/pluggy.py"
+symbol = "PluginManager"
+decision = "retain"
+reason = "Manager is the host framework's canonical orchestration term for plugin registration."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/events/context.py"
+symbol = "current_event_context"
+decision = "retain"
+reason = "current identifies the active runtime event context accessor."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/hooks/core.py"
+symbol = "HookManager"
+decision = "retain"
+reason = "Manager names the orchestration object that owns hook registration and dispatch."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
+symbol = "ScopeManager"
+decision = "retain"
+reason = "Manager names the orchestration object that owns scope lifecycle transitions."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
+symbol = "current_scope_name"
+decision = "retain"
+reason = "current identifies the active runtime scope selector."
+
+[[symbol_entries]]
+path = "packages/di-effect-data/src/di_effect_data/fusion.py"
+symbol = "merge_latest_rows"
+decision = "retain"
+reason = "latest expresses recency arbitration in data fusion semantics."
+
+[[symbol_entries]]
+path = "packages/di-effect-data/src/di_effect_data/io_runtime.py"
+symbol = "IOManager"
+decision = "retain"
+reason = "Manager names the orchestration service that coordinates IO runtime entrypoints."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py"
+symbol = "update_latest_index"
+decision = "retain"
+reason = "latest names the moving head pointer for timestamped evidence snapshots."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
+symbol = "AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON"
+decision = "retain"
+reason = "manager is part of the concrete scheduler-manager artifact contract."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
+symbol = "AUTONOMY_LATEST_CYCLE_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent cycle artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
+symbol = "AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent acceptance artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/layout.py"
+symbol = "TMP_DIRNAME"
+decision = "retain"
+reason = "tmp is the conventional filesystem token for the repository temporary directory."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/paths/directories.py"
+symbol = "resolve_tmp_dir"
+decision = "retain"
+reason = "tmp is the conventional filesystem token for temporary directory resolution."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent stability-window artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent ops-cycle artifact linked from stability windows."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent master-switch drill artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent master-switch policy artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent cutover-stage artifact in the drill lane."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent ops-cycle artifact in the drill lane."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_OPS_CYCLE_LATEST_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent ops-cycle artifact."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
+symbol = "WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent ops-cycle policy artifact."
+
+[[symbol_entries]]
+path = "scripts/benchmarks/baseline.py"
+symbol = "LATEST_FILE"
+decision = "retain"
+reason = "latest names the comparison target file in benchmark baseline maintenance."
+
+[[symbol_entries]]
+path = "scripts/benchmarks/baseline.py"
+symbol = "CURRENT_BASELINE"
+decision = "retain"
+reason = "current names the active benchmark baseline snapshot under comparison."
+
+[[symbol_entries]]
+path = "scripts/benchmarks/compare.py"
+symbol = "LATEST_FILE"
+decision = "retain"
+reason = "latest names the comparison target file in benchmark diffing."
+
+[[symbol_entries]]
+path = "scripts/benchmarks/compare.py"
+symbol = "CURRENT_OPTION"
+decision = "retain"
+reason = "current names the CLI option bound to the active benchmark input."
+
+[[symbol_entries]]
+path = "scripts/checks/check_adr_metadata.py"
+symbol = "LATEST_RE"
+decision = "retain"
+reason = "latest names the literal metadata token that the regex validates."
+
+[[symbol_entries]]
+path = "scripts/maintenance/diff_compliance_report.py"
+symbol = "DEFAULT_CURRENT"
+decision = "retain"
+reason = "current names the active compliance report input paired against a baseline."
+
+[[symbol_entries]]
+path = "scripts/run/policy/constants.py"
+symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
+decision = "retain"
+reason = "latest denotes the stable alias path carried by the environment contract."
+
+[[symbol_entries]]
+path = "scripts/run/run_ty.py"
+symbol = "DIAGNOSTIC_LINE_CURRENT"
+decision = "retain"
+reason = "current names the literal diagnostic marker consumed by the parser."
+
+[[symbol_entries]]
+path = "scripts/run/run_work_tracking_daily_reconcile.py"
+symbol = "DEFAULT_LATEST_OUTPUT_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent reconcile artifact."
+
+[[symbol_entries]]
+path = "scripts/run/run_work_tracking_master_switch_snapshot.py"
+symbol = "DEFAULT_LATEST_OUTPUT_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent master-switch snapshot artifact."
+
+[[symbol_entries]]
+path = "scripts/run/run_work_tracking_stability_window.py"
+symbol = "DEFAULT_DAILY_LATEST_OUTPUT_JSON"
+decision = "retain"
+reason = "latest denotes the stable alias path for the most recent daily reconcile artifact."

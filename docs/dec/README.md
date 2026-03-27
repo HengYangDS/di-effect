@@ -37,7 +37,7 @@ New DECs should be created from the [DEC template](templates/dec-template.md).
 
 ## How to Create a New DEC
 
-1. Copy `templates/dec-template.md` to `current/dec-NNN-short-slug.md`
+1. Copy [`templates/dec-template.md`](templates/dec-template.md) to `current/dec-NNN-short-slug.md`
 1. Assign the next available number
 1. Fill in all sections (Context, Decision, Consequences, Alternatives)
 1. Submit for review; set status to `Accepted` once approved

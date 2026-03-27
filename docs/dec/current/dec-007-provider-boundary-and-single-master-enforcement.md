@@ -74,6 +74,8 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 
 ## Evidence
 
-- Control plane lock: `scripts/checks/check_work_tracking_control_plane_lock.py`
-- Control-plane coordination spec: `openspec/specs/control-plane-coordination/spec.md`
-- Provider boundary spec: `openspec/specs/provider-boundaries/spec.md`
+- Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
+- Control-plane coordination spec:
+  [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
+- Provider boundary spec:
+  [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)

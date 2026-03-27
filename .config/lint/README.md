@@ -17,33 +17,34 @@ Lint configs are organized by domain-specific subdirectories.
 
 ### Python (`.config/lint/python/`)
 
-- `README.md`: Entry point for Python lint configs.
-- `bandit.toml`: Bandit config (`scripts.run.run_bandit`).
-- `import-linter.ini`: Import Linter config (`scripts.run.run_import_linter`).
-- `docstr-coverage.yaml`: Docstring coverage config (`scripts.run.run_docstr_coverage`).
-- `docstr-coverage-strict.yaml`: Strict docstring coverage (changed-only policy).
+- [`README.md`](python/README.md): Entry point for Python lint configs.
+- [`bandit.toml`](python/bandit.toml): Bandit config (`scripts.run.run_bandit`).
+- [`import-linter.ini`](python/import-linter.ini): Import Linter config (`scripts.run.run_import_linter`).
+- [`docstr-coverage.yaml`](python/docstr-coverage.yaml): Docstring coverage config (`scripts.run.run_docstr_coverage`).
+- [`docstr-coverage-strict.yaml`](python/docstr-coverage-strict.yaml): Strict docstring coverage
+  (changed-only policy).
 
 ### Markdown (`.config/lint/markdown/`)
 
-- `README.md`: Entry point for Markdown lint configs.
-- `.markdownlint-cli2.yaml`: markdownlint config (`scripts.checks.check_markdown_lint`).
-- `mermaid.json`: Mermaid CLI config (`scripts.checks.check_mermaid_render`).
-- `mdformat.toml`: mdformat config (`scripts.run.run_markdown_format`), with explicit
+- [`README.md`](markdown/README.md): Entry point for Markdown lint configs.
+- [`.markdownlint-cli2.yaml`](markdown/.markdownlint-cli2.yaml): markdownlint config (`scripts.checks.check_markdown_lint`).
+- [`mermaid.json`](markdown/mermaid.json): Mermaid CLI config (`scripts.checks.check_mermaid_render`).
+- [`mdformat.toml`](markdown/mdformat.toml): mdformat config (`scripts.run.run_markdown_format`), with explicit
   extensions/codeformatters to avoid environment drift.
 
 ### Prose (`.config/lint/prose/`)
 
-- `README.md`: Entry point for prose lint configs.
-- `codespell.ini`: codespell config (pre-commit codespell hook).
-- `vale.ini`: Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
+- [`README.md`](prose/README.md): Entry point for prose lint configs.
+- [`codespell.ini`](prose/codespell.ini): codespell config (pre-commit codespell hook).
+- [`vale.ini`](prose/vale.ini): Vale config (styles in `rules/lint/vale/styles/`; `project_strict` applies to
   `rules/` and `docs/guides/reference/`).
 
 ### YAML (`.config/lint/yaml/`)
 
-- `README.md`: Entry point for YAML lint configs.
-- `yamllint.yaml`: yamllint rules (document-start disabled, 500-col warning, consistent seq
+- [`README.md`](yaml/README.md): Entry point for YAML lint configs.
+- [`yamllint.yaml`](yaml/yamllint.yaml): yamllint rules (document-start disabled, 500-col warning, consistent seq
   indentation, relaxed truthy).
-- `spectral.yaml`: minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema
+- [`spectral.yaml`](yaml/spectral.yaml): minimal Spectral ruleset to validate JSON/YAML files as draft-07 JSON Schema
   (used by the `spectral` pre-commit hook on `resources/schema/*.{json,yaml}` with pinned
   `@stoplight/spectral-cli` version).
 - JSON schema validation also runs via `check-jsonschema` (pre-commit) against
@@ -51,11 +52,13 @@ Lint configs are organized by domain-specific subdirectories.
 
 ### TOML (`.config/lint/toml/`)
 
-- `README.md`: Entry point for TOML lint configs.
-- `taplo.toml`: taplo format/lint config (2-space indent, 120-col width, no key reorder).
+- [`README.md`](toml/README.md): Entry point for TOML lint configs.
+- [`taplo.toml`](toml/taplo.toml): taplo format/lint config (2-space indent, 120-col width, no
+  key reorder).
   Readability-first profile keeps multi-element arrays multiline and normalizes
   inline table readability while preserving stable key order.
-- `format-style.toml`: Global formatting profile SSOT (shared JSON/YAML/TOML/LF rules).
+- [`format-style.toml`](toml/format-style.toml): Global formatting profile SSOT (shared
+  JSON/YAML/TOML/LF rules).
   Includes markdown/yaml readability keys that are validated against mdformat,
   markdownlint, and yamllint configs by `scripts.checks.check_config_layout`.
   Contains a principle layer (`[principles]`) for cross-tool readability/maintainability goals.
@@ -63,7 +66,7 @@ Lint configs are organized by domain-specific subdirectories.
 ### Secrets (`.gitleaksignore`)
 
 - Secrets scanning uses gitleaks via pre-commit (default rules). False positives can be ignored by
-  adding the finding fingerprint to `.gitleaksignore` at repo root (one per line, `#` comments
+  adding the finding fingerprint to [`.gitleaksignore`](../../.gitleaksignore) at repo root (one per line, `#` comments
   allowed). Prefer removing or rotating secrets instead of ignoring. CI gitleaks jobs upload
   `var/reports/gitleaks/` logs as artifacts for audit.
 
@@ -73,17 +76,21 @@ Lint configs are organized by domain-specific subdirectories.
 
 - Baselines live under `rules/lint/baselines/` (Vale + pydoclint).
 - Vale styles live under `rules/lint/vale/styles/`.
-- Docstring lint config lives in `pyproject.toml` under `tool.pydoclint`.
+- Docstring lint config lives in [`pyproject.toml`](../../pyproject.toml) under `tool.pydoclint`.
 - Docstring style is Google, enforced by ruff + pydoclint.
 
 ---
 
 ## Notes
 
-- Pre-commit config lives at repo root: `.pre-commit-config.yaml`.
-- Markdown/prose guides: `markdown/README.md`, `prose/README.md`.
-- Docstrings guidance: `python/README.md`.
+- Pre-commit config lives at repo root:
+  [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml).
+- Markdown/prose guides: [`markdown/README.md`](markdown/README.md),
+  [`prose/README.md`](prose/README.md).
+- Docstrings guidance: [`python/README.md`](python/README.md).
 - Mode-specific policy-gate scheduling and Python lint scopes are configured in
-  `.config/tooling/repo/lint_gates.toml` (`[policy_gates]`, `[python_quality]`).
+  [`.config/tooling/repo/lint_gates.toml`](../tooling/repo/lint_gates.toml) (`[policy_gates]`,
+  `[python_quality]`).
 - Quality-tooling inventory outputs and policy scheduling are configured in
-  `.config/tooling/repo/lint_gates.toml` (`[quality_inventory]`).
+  [`.config/tooling/repo/lint_gates.toml`](../tooling/repo/lint_gates.toml)
+  (`[quality_inventory]`).

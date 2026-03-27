@@ -15,28 +15,28 @@
 
 ## SSOT Sources
 
-- `pyproject.toml` is the single source of truth for lint/format/type config.
-- `.editorconfig` is the source of truth for indentation and line endings.
+- [`pyproject.toml`](../../../pyproject.toml) is the single source of truth for lint/format/type config.
+- [`.editorconfig`](../../../.editorconfig) is the source of truth for indentation and line endings.
 - `.config/ide/pycharm` stores the tracked PyCharm template (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
-- `run_ide_apply` and `sync_ide_settings.py --ide-dir .idea` treat the tracked template as the source
+- `run_ide_apply` and [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) `--ide-dir .idea` treat the tracked template as the source
   for dedicated shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles, so
   local drift in those files is overwritten on apply.
-- Runbooks: `docs/guides/reference/runbook-registry.md` (RUN-90..92).
+- Runbooks: [Runbook Registry](runbook-registry.md) (RUN-90..92).
 
 ---
 
 ## PyCharm Baseline (Project Level)
 
 - Set the project interpreter to Python 3.12 (default dev version).
-- Ensure the project/module SDK resolves to a real local interpreter. `sync_ide_settings.py` only
+- Ensure the project/module SDK resolves to a real local interpreter. [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) only
   syncs the SDK name reference; it does not provision interpreters on the machine.
 - Do not rely on PyCharm language level for Python 3.6 compatibility. Current PyCharm releases
   support Python 3.9+ syntax in the IDE; use RUN-06 as the canonical Python 3.6 syntax gate.
 - Optional hardening: the tracked template ships an additional inspection profile named
   `Python 3.6 Compatibility` that enables `PyCompatibilityInspection` for Python 3.6. It is
   intentionally not the default profile because it adds IDE-only warnings beyond CLI parity.
-- Enable EditorConfig support so `.editorconfig` is enforced.
+- Enable EditorConfig support so [`.editorconfig`](../../../.editorconfig) is enforced.
 - Enable per-project code style and select the Project scheme for Python.
 - Keep file encoding as UTF-8 and line separators as LF (EditorConfig will enforce).
 
@@ -51,7 +51,7 @@ Use Ruff as the only formatter to guarantee CLI parity.
 - Enable **Use Ruff Format** (or equivalent) so Reformat uses Ruff.
 - Enable **Run Ruff on Reformat Code**; optional: Run Ruff on Save.
 - Enable Ruff import optimization; disable PyCharm "Optimize imports" to avoid drift.
-- Ensure Ruff uses project configuration (`pyproject.toml`).
+- Ensure Ruff uses project configuration ([`pyproject.toml`](../../../pyproject.toml)).
 - Prefer a single global Ruff executable pinned to the repo version for cross-project consistency.
 - If using a project environment, keep the Ruff version aligned to SSOT.
 
@@ -64,7 +64,7 @@ syntax gate (RUN-06) for enforcement.
 
 ## Mypy Integration (Type Check)
 
-- Use `pyproject.toml` for MyPy settings.
+- Use [`pyproject.toml`](../../../pyproject.toml) for MyPy settings.
 - Use the project interpreter, or set `DI_EFFECT_MYPY_PYTHON` to a Python with mypy installed.
 - Run type checks from the IDE using the same interpreter as the CLI.
 - CLI equivalent: `python -m scripts.run.run_mypy` (RUN-90).
@@ -80,7 +80,7 @@ create a dedicated inspection profile:
 
 - Disable all inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
-- `sync_ide_settings.py` enforces this for the Project Default profile.
+- [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py) enforces this for the Project Default profile.
 
 ### Optional local-only hardening
 
@@ -182,7 +182,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   `python -m scripts.run.run_ai_ide_audit`
 - Shared PyCharm run configuration:
   `python -m scripts.run.run_ai_ide_audit --with-mcp`
-- This audit checks the repo-owned AI baseline (`.aiignore`, tracked AI rules, Junie guidance,
+- This audit checks the repo-owned AI baseline ([`.aiignore`](../../../.aiignore), tracked AI rules, Junie guidance,
   Junie technologies, and shared AI/MCP run configurations) and then prints the manual PyCharm
   settings that still have to be confirmed in the IDE UI.
 - `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor`,
@@ -196,7 +196,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 
 - Ruff Format enabled for Reformat.
 - Ruff import optimization enabled; PyCharm import optimizer disabled.
-- MyPy uses `pyproject.toml` and the same interpreter as CLI.
+- MyPy uses [`pyproject.toml`](../../../pyproject.toml) and the same interpreter as CLI.
 - RUN-06 remains the canonical Python 3.6 compatibility gate.
 - Shared run configurations use project files and default to `$PROJECT_DIR$`.
 
@@ -206,20 +206,21 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 
 ### Shared repo baseline
 
-- The tracked PyCharm template now also manages `junie.xml`; applying the template points Junie
-  project guidance at `AGENTS.md` instead of a narrower guidelines file.
-- `junie.xml` sync intentionally enforces only the repo-owned `guidelinesPath`; it preserves
+- The tracked PyCharm template now also manages [`.config/ide/pycharm/junie.xml`](../../../.config/ide/pycharm/junie.xml); applying the template points Junie
+  project guidance at [AGENTS.md](../../../AGENTS.md) instead of a narrower guidelines file.
+- [`.config/ide/pycharm/junie.xml`](../../../.config/ide/pycharm/junie.xml) sync intentionally enforces only the repo-owned `guidelinesPath`; it preserves
   developer-local interaction settings such as question frequency instead of hard-coding them in the
   shared template.
-- The tracked PyCharm template also manages `JunieProjectTechnologies.xml`; the current repo
+- The tracked PyCharm template also manages [`.config/ide/pycharm/JunieProjectTechnologies.xml`](../../../.config/ide/pycharm/JunieProjectTechnologies.xml); the current repo
   baseline keeps Junie explicitly aligned to Python as the primary implementation language.
-- `.aiignore` defines the default AI exclusion boundary for generated state, caches, local IDE
+- [`.aiignore`](../../../.aiignore) defines the default AI exclusion boundary for generated state, caches, local IDE
   files, and machine-specific MCP config.
-- `.aiassistant/rules/repo-baseline.md` is a thin AI Assistant adapter that points back to
-  canonical repo instructions in `AGENTS.md` instead of introducing a second source of truth.
-- `.aiassistant/rules/self-review.md` is the repo-default rule file to use from the AI Assistant
+- [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md) is a thin AI Assistant adapter that points back to
+  canonical repo instructions in [AGENTS.md](../../../AGENTS.md) instead of introducing a second
+  source of truth.
+- [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md) is the repo-default rule file to use from the AI Assistant
   **Path to rules for AI Self-Review** setting.
-- `.aiassistant/rules/README.md` documents the recommended scoped AI Assistant rule pack for Python
+- [`.aiassistant/rules/README.md`](../../../.aiassistant/rules/README.md) documents the recommended scoped AI Assistant rule pack for Python
   implementation, docs governance, OpenSpec work, and MCP tooling paths.
 - Shared run configurations now include AI Assistant / Junie MCP install + smoke flows and MCP
   doctor, so the IDE can refresh agent tooling without remembering `just` targets.
@@ -241,19 +242,19 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 ### One-time AI Assistant project settings
 
 - Enable **Project rules** in AI Assistant project settings.
-- Add or open `.aiassistant/rules/repo-baseline.md`, then mark it as **Always** for repo-wide
+- Add or open [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md), then mark it as **Always** for repo-wide
   behavior unless you intentionally want narrower file-pattern scoping.
 - Recommended file-pattern attachments:
-  `python-implementation.md` -> `packages/**`, `scripts/**`, `tests/**`, `conftest.py`,
-  `sitecustomize.py`
-  `docs-governance.md` -> `docs/**`, `rules/**`
-  `openspec-workflow.md` -> `openspec/**`
-  `mcp-tooling.md` -> `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,
+  [`.aiassistant/rules/python-implementation.md`](../../../.aiassistant/rules/python-implementation.md) -> `packages/**`, `scripts/**`, `tests/**`, [`conftest.py`](../../../conftest.py),
+  [`sitecustomize.py`](../../../sitecustomize.py)
+  [`.aiassistant/rules/docs-governance.md`](../../../.aiassistant/rules/docs-governance.md) -> `docs/**`, `rules/**`
+  [`.aiassistant/rules/openspec-workflow.md`](../../../.aiassistant/rules/openspec-workflow.md) -> `openspec/**`
+  [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) -> `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,
   `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`
 - If you add more rule files later, prefer **By file patterns** for language- or subtree-specific
   guidance and use **By model decision** only for narrowly scoped conditional rules.
-- Point **Path to rules for AI Self-Review** at `.aiassistant/rules/self-review.md`.
-- Enable **Usage restrictions from `.aiignore`** so AI Chat and related features skip noisy local
+- Point **Path to rules for AI Self-Review** at [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md).
+- Enable **Usage restrictions from [`.aiignore`](../../../.aiignore)** so AI Chat and related features skip noisy local
   state by default.
 - Keep **Codebase mode** enabled for repo-wide questions; disable it only for very narrow prompts
   where full semantic retrieval adds noise.
@@ -270,9 +271,9 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 
 - Prefer using **Junie inside AI Chat** as the default entrypoint; install or keep the separate
   Junie tool window only if you specifically want a dedicated sidebar workflow.
-- Keep the Junie guidelines path aligned to `AGENTS.md`.
+- Keep the Junie guidelines path aligned to [AGENTS.md](../../../AGENTS.md).
 - Keep **Enabled technologies** aligned to the repo's primary implementation language(s). For this
-  repo, the tracked baseline is Python via `JunieProjectTechnologies.xml`; treat YAML, Markdown,
+  repo, the tracked baseline is Python via [`.config/ide/pycharm/JunieProjectTechnologies.xml`](../../../.config/ide/pycharm/JunieProjectTechnologies.xml); treat YAML, Markdown,
   Shell, and JSON as supporting context files unless the Junie UI exposes them as explicit tech
   toggles in your IDE build.
 - Enable **Semantic indexing** when you want faster semantic retrieval on a large repo; leave it off
@@ -320,9 +321,10 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 
 ### Recommended Daily Profile
 
-- **AI Chat**: Codebase mode on, `.aiignore` on, repo baseline rule = **Always**, self-review rule
+- **AI Chat**: Codebase mode on, [`.aiignore`](../../../.aiignore) on, repo baseline rule = **Always**, self-review rule
   path set, project-level MCP auto-enable on.
-- **Junie**: use AI Chat entrypoint, `AGENTS.md` as guidelines path, Ask for exploration, Code for
+- **Junie**: use AI Chat entrypoint, [AGENTS.md](../../../AGENTS.md) as guidelines path, Ask for
+  exploration, Code for
   implementation, default question rate unless you explicitly want low interruption, Action
   Allowlist before Brave mode, semantic indexing on for large-repo work.
 - **Models**: JetBrains AI active for full functionality; add third-party or OpenAI-compatible

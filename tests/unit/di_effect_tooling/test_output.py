@@ -102,6 +102,37 @@ def test_emit_line_uses_output_when_no_stream(monkeypatch):
     assert calls == [('info', 'hello', {'user': 'alice'})]
 
 
+def test_emit_line_multiline_defaults_to_stdout(monkeypatch, capsys):
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+
+    def _unexpected_output():
+        raise AssertionError('should not use ConsoleOutput for plain multiline reports')
+
+    monkeypatch.setattr(module, '_get_output', _unexpected_output)
+    module.emit_line('line one\nline two')
+    captured = capsys.readouterr()
+    assert captured.out == 'line one\nline two\n'
+    assert captured.err == ''
+
+
+def test_emit_line_multiline_json_still_uses_output(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    calls = []
+
+    class StubOutput:
+        def log(self, level, message, **fields):
+            calls.append((level, message, fields))
+
+    def get_output():
+        return StubOutput()
+
+    monkeypatch.setattr(module, '_get_output', get_output)
+    module.emit_line('line one\nline two')
+    assert calls == [('info', 'line one\nline two', {})]
+
+
 def test_emit_uses_output_when_no_stream(monkeypatch):
     module = _reload_output()
     calls = []
@@ -147,6 +178,24 @@ def test_emit_line_no_flush(monkeypatch):
     module.emit_line('hi', stream=buffer, end='!', flush=False)
     assert buffer.data.endswith('!')
     assert buffer.flushed is False
+
+
+def test_emit_report_plain(monkeypatch):
+    module = _reload_output()
+    monkeypatch.delenv(module.LOG_JSON_ENV, raising=False)
+    buffer = StringIO()
+    module.emit_report('line one\nline two', stream=buffer)
+    assert buffer.getvalue() == 'line one\nline two\n'
+
+
+def test_emit_report_json(monkeypatch):
+    module = _reload_output()
+    monkeypatch.setenv(module.LOG_JSON_ENV, '1')
+    buffer = StringIO()
+    module.emit_report('line one\nline two', stream=buffer, level='warning')
+    payload = json.loads(buffer.getvalue())
+    assert payload['message'] == 'line one\nline two'
+    assert payload['level'] == 'warning'
 
 
 def test_emit_line_ignores_invalid_stream_error(monkeypatch):

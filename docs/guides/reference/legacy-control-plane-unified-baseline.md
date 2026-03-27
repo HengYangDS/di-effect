@@ -55,9 +55,9 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 Canonical profiles are stored in:
 
-- `.config/tooling/agents/profiles/interactive.toml`
-- `.config/tooling/agents/profiles/supervised.toml`
-- `.config/tooling/agents/profiles/unattended.toml`
+- [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+- [`.config/tooling/agents/profiles/supervised.toml`](../../../.config/tooling/agents/profiles/supervised.toml)
+- [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
 
 Usage examples:
 

@@ -1,7 +1,7 @@
-"""Doctor IO helpers.
+"""Doctor output writers.
 
-Responsibility: Write doctor outputs to stdout or files.
-Usage: Use when emitting doctor command payloads.
+Responsibility: Write doctor command payloads to stdout or files.
+Usage: Use when emitting doctor command output.
 Boundary: Does not parse or validate payloads.
 """
 

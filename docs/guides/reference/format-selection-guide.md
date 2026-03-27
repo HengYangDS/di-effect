@@ -39,10 +39,10 @@ Back: [Guides - Reference](README.md)
 
 These tool-bound files are allowed at repo root (generated files are optional):
 
-- `.gitlab-ci.yml` (from `.config/ci/gitlab-ci.yml.template` when GitLab CI is enabled)
-- `.pre-commit-config.yaml`
-- `.readthedocs.yml`
-- `tox.ini`
+- [`.gitlab-ci.yml`](../../../.gitlab-ci.yml) (from [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template) when GitLab CI is enabled)
+- [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
+- [`.readthedocs.yml`](../../../.readthedocs.yml)
+- [`tox.ini`](../../../tox.ini)
 
 ---
 
@@ -53,7 +53,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
   - allowed for snapshot fixtures under `tests/snapshots/**`;
   - allowed under `var/` for runtime evidence artifacts;
   - optional file-level exceptions are allowed only when explicitly listed in
-    `.config/tooling/repo/format_selection.toml` and documented in
+    [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) and documented in
     `.config/tooling/repo/format_exceptions.toml`.
 - `.log` is runtime-only and must live under `var/`.
 - `.jsonl` is runtime-only and must live under `var/`.
@@ -90,10 +90,10 @@ flowchart TB
 
 ## Repo Examples
 
-- TOML: `pyproject.toml`, `resources/packs/examples/manifest.toml`,
-  `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`
-- JSON: `resources/schema/*.json`, `resources/locks/release.lock.json`, `tests/snapshots/**`
-- YAML: `tools/**/docker-compose.*.yml`, `tools/dbt/dbt_project.yml`, `tools/dagster/dagster.yaml`,
+- TOML: [`pyproject.toml`](../../../pyproject.toml), [`resources/packs/examples/manifest.toml`](../../../resources/packs/examples/manifest.toml),
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
+- JSON: `resources/schema/*.json`, [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json), `tests/snapshots/**`
+- YAML: `tools/**/docker-compose.*.yml`, [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml), [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml),
   `skills/**/agents/interface.yaml`
 
 ---
@@ -109,9 +109,9 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
-- Example: `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml` is
-  authoritative; JSON export via `scripts/generate/export_policy_registry_json.py` writes
-  `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`.
+- Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) is
+  authoritative; JSON export via [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py) writes
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json).
 
 ---
 
@@ -123,7 +123,7 @@ flowchart TB
 - Do not introduce ad-hoc `.txt` files for notes/config; use `.md`/`.toml` by intent.
 - Do not commit `.log`/`.jsonl` outside `var/`.
 - Do not add new JSON outside the allowlist below without updating this guide and
-  `.config/tooling/repo/format_selection.toml`.
+  [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml).
 
 ---
 
@@ -255,21 +255,21 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 - Run `python -m scripts.run.run_compliance_report` to write
   `var/reports/compliance/format-compliance.json`.
-- Tracked baseline: `resources/locks/format-compliance.baseline.json`.
+- Tracked baseline: [`resources/locks/format-compliance.baseline.json`](../../../resources/locks/format-compliance.baseline.json).
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - Diff against a baseline with
   `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
 - `python -m scripts.run.run_policy` generates the report during policy runs.
-- JSON allowlist enforcement policy lives in `.config/tooling/repo/format_selection.toml`
-  and is consumed by `scripts/checks/check_format_selection.py`.
+- JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
+  and is consumed by [`scripts/checks/check_format_selection.py`](../../../scripts/checks/check_format_selection.py).
 
 ---
 
 ## Optional Exception Registry
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
-  `.config/tooling/repo/format_selection.toml` defines non-empty `txt.allowed_files`).
+  [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) defines non-empty `txt.allowed_files`).
 - Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
@@ -295,7 +295,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - Use the backlog to prioritize JSON migrations and allowlist updates.
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
 - Owner resolution source priority:
-  - `.config/tooling/repo/owners.toml` (preferred, free-form owner IDs);
+  - [`.config/tooling/repo/owners.toml`](../../../.config/tooling/repo/owners.toml) (preferred, free-form owner IDs);
   - fallback to `CODEOWNERS` if no owner registry is present.
 - Use `--owner <owner-id>` for owner-scoped backlog views.
 
@@ -319,7 +319,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - Default output: `var/templates/format/` (add `--include-json` for JSON).
 - YAML templates are tool-bound; keep outputs under `.config/`, `.github/`, `rules/`, `tools/`, or
   `var/`.
-- Tracked TOML example: `docs/studies/format_templates/config.example.toml` (note: `var/` is not
+- Tracked TOML example: [`docs/studies/format_templates/config.example.toml`](../../studies/format_templates/config.example.toml) (note: `var/` is not
   versioned).
 - Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
   `var/reports/compliance/format-template-schema.json`).

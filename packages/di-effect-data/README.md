@@ -43,5 +43,5 @@ See pyproject.toml for exact requirements.
 
 ## Docs
 
-- `docs/README.md`
-- `docs/guides/reference/quick-reference.md`
+- [docs/README.md](../../docs/README.md)
+- [docs/guides/reference/quick-reference.md](../../docs/guides/reference/quick-reference.md)

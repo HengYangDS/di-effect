@@ -65,11 +65,14 @@ DOC_FORMAT = 'scripts.checks.check_doc_format'
 SSOT_METADATA = 'scripts.checks.check_ssot_metadata'
 DOC_NAMING = 'scripts.checks.check_doc_naming'
 DOC_REGISTRY = 'scripts.checks.check_doc_registry'
+DOC_DEPTH = 'scripts.checks.check_doc_depth'
+DOC_ORPHAN = 'scripts.checks.check_doc_orphan'
 DOC_SIZE = 'scripts.checks.check_doc_size'
 DOC_ANCHORS = 'scripts.checks.check_doc_anchors'
 NO_CJK = 'scripts.checks.check_no_cjk'
 DOC_CONTRACTS = 'scripts.checks.check_doc_contracts'
 DOC_UNIQUENESS = 'scripts.checks.check_doc_uniqueness'
+ACTIVE_DOC_SPEC_LINKS = 'scripts.checks.check_active_doc_spec_links'
 
 DOCS_LINKCHECK = 'scripts.run.run_docs'
 
@@ -149,6 +152,36 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
                 rel_docs=rel_docs,
                 doc_jobs=doc_jobs,
                 markdown_root=markdown_root,
+            )
+        )
+        if not path_limited:
+            steps.append(
+                _make_step(
+                    'Check doc depth',
+                    build_module_command(
+                        DOC_DEPTH,
+                        '--root',
+                        DOCS_DIRNAME,
+                    ),
+                )
+            )
+            steps.append(
+                _make_step(
+                    'Check doc orphans',
+                    build_module_command(
+                        DOC_ORPHAN,
+                        '--registry',
+                        '{0}/_meta/registry.toml'.format(DOCS_DIRNAME),
+                        '--zones',
+                        DOCS_DIRNAME,
+                    ),
+                )
+            )
+        steps.extend(
+            _build_chunked_steps(
+                'Check active doc/spec links',
+                rel_docs,
+                lambda chunk: build_module_command(ACTIVE_DOC_SPEC_LINKS, *chunk),
             )
         )
         steps.extend(

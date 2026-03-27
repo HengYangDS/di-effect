@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**: `docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`
+- **Decision**: [`docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`](../../dec/current/dec-008-openspec-only-sdd-toolchain.md)
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -318,8 +318,10 @@ Most changes should stay in Lite mode.
 
 ## Templates
 
-- `openspec/specs/template.md` — capability spec structure (Requirements/Scenarios).
-- `openspec/changes/template.md` — change folder structure, artifact templates, and
+- [`openspec/specs/template.md`](../../../openspec/specs/template.md) — capability spec structure
+  (Requirements/Scenarios).
+- [`openspec/changes/template.md`](../../../openspec/changes/template.md) — change folder
+  structure, artifact templates, and
   completeness requirements.
 
 ---
@@ -419,11 +421,11 @@ python -m scripts.checks.check_spec_deltas
 
 ## References
 
-- `docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`
-- `docs/dec/current/dec-001-open-spec-governance.md`
+- [`docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`](../../dec/current/dec-008-openspec-only-sdd-toolchain.md)
+- [`docs/dec/current/dec-001-open-spec-governance.md`](../../dec/current/dec-001-open-spec-governance.md)
 - `openspec/config.yaml`
-- `openspec/specs/README.md`
-- `openspec/changes/README.md`
+- [`openspec/specs/README.md`](../../../openspec/specs/README.md)
+- [`openspec/changes/README.md`](../../../openspec/changes/README.md)
 - [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
 - [OpenSpec Concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)
 - [OpenSpec Commands (OPSX)](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md)

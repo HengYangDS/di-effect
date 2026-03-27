@@ -18,11 +18,11 @@ from typing import Optional
 
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.scope.builder import context_builder
-from di_effect_db.sessions._helpers import _acquire_connection
-from di_effect_db.sessions._helpers import _close_session
-from di_effect_db.sessions._helpers import _commit_session
-from di_effect_db.sessions._helpers import _release_connection
-from di_effect_db.sessions._helpers import _rollback_session
+from di_effect_db.sessions._session_connection_ops import _acquire_connection
+from di_effect_db.sessions._session_connection_ops import _close_session
+from di_effect_db.sessions._session_connection_ops import _commit_session
+from di_effect_db.sessions._session_connection_ops import _release_connection
+from di_effect_db.sessions._session_connection_ops import _rollback_session
 from di_effect_db.sessions.constants import DEFAULT_CONNECTION_KEY
 from di_effect_db.sessions.constants import DEFAULT_SESSION_KEY
 

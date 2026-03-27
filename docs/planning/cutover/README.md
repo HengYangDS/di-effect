@@ -16,9 +16,10 @@ This section defines the documentation-first cutover contract for enterprise hum
 This directory contains earlier-stage planning documents and currently includes partially historical tool naming.
 For current execution contracts, use these authoritative sources first:
 
-- `docs/operations/blueprint/`
-- `docs/guides/reference/spec-workflow.md`
-- `docs/guides/reference/legacy-control-plane-unified-baseline.md` (deprecation boundary and migration constraints)
+- [`docs/operations/blueprint/README.md`](../../operations/blueprint/README.md)
+- [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)
+- [`docs/guides/reference/legacy-control-plane-unified-baseline.md`](../../guides/reference/legacy-control-plane-unified-baseline.md)
+  (deprecation boundary and migration constraints)
 
 Legacy terms found in this folder (for example `legacy task orchestrator`, `legacy parallel spec runner`, `legacy goal synthesis adapter`) are treated as:
 
@@ -32,12 +33,12 @@ Legacy terms found in this folder (for example `legacy task orchestrator`, `lega
 
 This table is the active mapping baseline for the current pruning wave.
 
-| Legacy File Name                                       | Final Location in This Section                                           | Current Authority                          | Final Status         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------ | -------------------- |
-| `04-enterprise-agentic-full-picture-blueprint.md`      | `../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`      | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
-| `07-enterprise-agentic-master-execution-plan.md`       | `../ecosystem/archive/enterprise-agentic-master-execution-plan.md`       | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
-| `10-authority-lock-gitlab-single-master-plan.md`       | `../ecosystem/archive/authority-lock-gitlab-single-master-plan.md`       | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
-| `13-information-architecture-canonicalization-plan.md` | `../ecosystem/archive/information-architecture-canonicalization-plan.md` | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
+| Legacy File Name                                       | Final Location in This Section                                                                                                                     | Current Authority                          | Final Status         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
+| `04-enterprise-agentic-full-picture-blueprint.md`      | [`../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`](../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)           | `docs/operations/blueprint/02`, `03`, `05` | Archived (Finalized) |
+| `07-enterprise-agentic-master-execution-plan.md`       | [`../ecosystem/archive/enterprise-agentic-master-execution-plan.md`](../ecosystem/archive/enterprise-agentic-master-execution-plan.md)             | `docs/operations/blueprint/02`, `03`, `07` | Archived (Finalized) |
+| `10-authority-lock-gitlab-single-master-plan.md`       | [`../ecosystem/archive/authority-lock-gitlab-single-master-plan.md`](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
+| `13-information-architecture-canonicalization-plan.md` | [`../ecosystem/archive/information-architecture-canonicalization-plan.md`](../ecosystem/archive/information-architecture-canonicalization-plan.md) | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
 The migration-window pointer files have been removed from `planning/02`; only archive copies remain.
 

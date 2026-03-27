@@ -91,7 +91,7 @@ external implementation?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -100,7 +100,7 @@ This ADR defines which budgets apply.
 
 - **Result Boundary**: Error channel policy is defined in ADR-028; Result semantics in ADR-023.
 - **Observability**: Exceptions support structured output and hooks (ADR-011).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
@@ -113,7 +113,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

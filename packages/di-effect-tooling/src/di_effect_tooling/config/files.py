@@ -2,10 +2,7 @@
 
 Responsibility: Load mapping config files and resolve nested sections.
 Usage: Call load_config_mapping/resolve_config_section in CLI flows.
-Boundary: No CLI option parsing or env overrides.
-
-Human-authored repo config should prefer TOML. JSON support remains for
-tool-native machine mappings and backward compatibility.
+Boundary: Prefer TOML for repo config; JSON remains tool-native/backward-compatible only.
 """
 
 # ============================================================================

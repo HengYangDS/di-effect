@@ -92,22 +92,22 @@ Key takeaways:
 - Most compose files share the external network `tools_default` for cross-service interop.
 - These are local/demo defaults; pin versions and harden secrets for prod.
 
-| Capability     | Service          | Compose                                                               | URL                      | Default                                  |
-| -------------- | ---------------- | --------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
-| Orchestration  | Airflow 3        | `tools/airflow/docker-compose.airflow.yml` (RUN-28)                   | `http://localhost:8084`  | `admin/__SET_ME__`                       |
-| Orchestration  | Dagster          | `tools/dagster/docker-compose.dagster.yml` (RUN-33)                   | `http://localhost:3000`  | no auth (local)                          |
-| Orchestration  | Prefect          | `tools/prefect/docker-compose.prefect.yml` (RUN-33)                   | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
-| Orchestration  | DolphinScheduler | `tools/dolphinscheduler/docker-compose.dolphinscheduler.yml` (RUN-33) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |
-| Transformation | dbt docs         | `tools/dbt/docker-compose.dbt.yml` (RUN-33)                           | `http://localhost:8085`  | no auth (local)                          |
-| Lineage        | Marquez API      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:5000`  | no auth (local)                          |
-| Lineage UI     | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)                   | `http://localhost:3001`  | no auth (local)                          |
-| Catalog        | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:8086`  | no auth (local)                          |
-| Catalog UI     | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)                   | `http://localhost:9002`  | `admin/__SET_ME__`                       |
-| Data map       | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)                 | `http://localhost:8000`  | no auth (local)                          |
-| BI             | Metabase         | `tools/bi/docker-compose.metabase.yml` (RUN-33)                       | `http://localhost:3002`  | first-run setup (use `admin/__SET_ME__`) |
-| BI             | Superset         | `tools/bi/docker-compose.superset.yml` (RUN-33)                       | `http://localhost:8088`  | `admin/__SET_ME__`                       |
-| Monitoring     | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:9090`  | no auth (local)                          |
-| Monitoring     | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33)             | `http://localhost:3003`  | `admin/__SET_ME__`                       |
+| Capability     | Service          | Compose                                                                                                                                      | URL                      | Default                                  |
+| -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------- |
+| Orchestration  | Airflow 3        | [`tools/airflow/docker-compose.airflow.yml`](../../../tools/airflow/docker-compose.airflow.yml) (RUN-28)                                     | `http://localhost:8084`  | `admin/__SET_ME__`                       |
+| Orchestration  | Dagster          | [`tools/dagster/docker-compose.dagster.yml`](../../../tools/dagster/docker-compose.dagster.yml) (RUN-33)                                     | `http://localhost:3000`  | no auth (local)                          |
+| Orchestration  | Prefect          | [`tools/prefect/docker-compose.prefect.yml`](../../../tools/prefect/docker-compose.prefect.yml) (RUN-33)                                     | `http://localhost:4200`  | basic auth `admin/__SET_ME__`            |
+| Orchestration  | DolphinScheduler | [`tools/dolphinscheduler/docker-compose.dolphinscheduler.yml`](../../../tools/dolphinscheduler/docker-compose.dolphinscheduler.yml) (RUN-33) | `http://localhost:12345` | bootstrap to `admin/__SET_ME__`          |
+| Transformation | dbt docs         | [`tools/dbt/docker-compose.dbt.yml`](../../../tools/dbt/docker-compose.dbt.yml) (RUN-33)                                                     | `http://localhost:8085`  | no auth (local)                          |
+| Lineage        | Marquez API      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)                                     | `http://localhost:5000`  | no auth (local)                          |
+| Lineage UI     | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)                                     | `http://localhost:3001`  | no auth (local)                          |
+| Catalog        | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)                                     | `http://localhost:8086`  | no auth (local)                          |
+| Catalog UI     | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)                                     | `http://localhost:9002`  | `admin/__SET_ME__`                       |
+| Data map       | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) (RUN-33)                                 | `http://localhost:8000`  | no auth (local)                          |
+| BI             | Metabase         | [`tools/bi/docker-compose.metabase.yml`](../../../tools/bi/docker-compose.metabase.yml) (RUN-33)                                             | `http://localhost:3002`  | first-run setup (use `admin/__SET_ME__`) |
+| BI             | Superset         | [`tools/bi/docker-compose.superset.yml`](../../../tools/bi/docker-compose.superset.yml) (RUN-33)                                             | `http://localhost:8088`  | `admin/__SET_ME__`                       |
+| Monitoring     | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33)                         | `http://localhost:9090`  | no auth (local)                          |
+| Monitoring     | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33)                         | `http://localhost:3003`  | `admin/__SET_ME__`                       |
 
 Notes:
 
@@ -118,11 +118,12 @@ Notes:
   `var/tools/integration/*`, DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez:
   `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs
-  `tools/dolphinscheduler/scripts/bootstrap_admin.py` to switch the admin password to
+  [`tools/dolphinscheduler/scripts/bootstrap_admin.py`](../../../tools/dolphinscheduler/scripts/bootstrap_admin.py) to switch the admin password to
   `__SET_ME__`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
-- Marquez uses `tools/lineage/marquez.yml` for DB credentials and can be customized as needed.
+- Marquez uses [`tools/lineage/marquez.yml`](../../../tools/lineage/marquez.yml) for DB
+  credentials and can be customized as needed.
 - DataHub/Marquez compose files use mirror images to avoid Docker Hub connectivity issues; replace
   image prefixes if your environment has direct access.
 - Default images are mirrored (swr.cn-north-4.myhuaweicloud.com); override `DATAHUB_*_IMAGE` vars to
@@ -230,22 +231,22 @@ Notes:
 
 - Keep the first landing minimal; expand only after usage is proven.
 - Use the same dataset ids across catalog, lineage, and BI.
-- The canonical acceptance list is Integration Acceptance Checklist (Minimum) (see
-  [Integration Acceptance Checklist
-  (Minimum)](appendix.md#integration-acceptance-checklist-minimum)).
-- Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [Canary and Rollback Template (Minimal)](appendix.md#canary-and-rollback-template-minimal)).
-- Use Signal Dictionary (Minimal) for minimal signal names (see
-  [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal)).
-- Use Default Thresholds (Minimal) for default threshold hints (see
-  [Default Thresholds (Minimal)](appendix.md#default-thresholds-minimal)).
-- Use Tier-to-Threshold Matrix (Minimal) for tier-to-threshold mapping (see
-  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal)).
+- The canonical acceptance list is [Integration Acceptance Checklist
+  (Minimum)](appendix.md#integration-acceptance-checklist-minimum).
+- Use [Canary and Rollback Template
+  (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
+- Use [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal) for minimal signal
+  names.
+- Use [Default Thresholds (Minimal)](appendix.md#default-thresholds-minimal) for default threshold
+  hints.
+- Use [Tier-to-Threshold Matrix
+  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier-to-threshold mapping.
 
 **Continued**:
 
-- Align tier-specific acceptance with Tier-to-Threshold Matrix (Minimal) when landing
-  Gold/Silver/Bronze datasets.
+- Align tier-specific acceptance with [Tier-to-Threshold Matrix
+  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) when landing Gold/Silver/Bronze
+  datasets.
 
 ---
 
@@ -263,7 +264,8 @@ Notes:
 
 Notes:
 
-- Use Canary and Rollback Template (Minimal) for canary and rollback templates.
+- Use [Canary and Rollback Template
+  (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary and rollback templates.
 - Store validation evidence alongside PoC runs (see RUN-21).
 
 ---
@@ -288,7 +290,8 @@ pipeline:
 
 Notes:
 
-- Tiered acceptance gates follow Tier-to-Threshold Matrix (Minimal).
+- Tiered acceptance gates follow [Tier-to-Threshold Matrix
+  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
 
 BI + semantic layer:
 
@@ -374,11 +377,12 @@ Notes:
 
 Notes:
 
-- Use Integration Acceptance Checklist (Minimum) and Tier-to-Threshold Matrix (Minimal) for tier
-  gate guidance.
-- Use Template-to-Acceptance Mapping (Minimal) for template-to-acceptance mapping (see
-  [Template-to-Acceptance Mapping
-  (Minimal)](appendix.md#template-to-acceptance-mapping-minimal)).
+- Use [Integration Acceptance Checklist
+  (Minimum)](appendix.md#integration-acceptance-checklist-minimum) and [Tier-to-Threshold Matrix
+  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier gate guidance.
+- Use [Template-to-Acceptance Mapping
+  (Minimal)](appendix.md#template-to-acceptance-mapping-minimal) for template-to-acceptance
+  mapping.
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 

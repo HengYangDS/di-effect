@@ -334,15 +334,15 @@ else:
 
 #### Core Advantages
 
-| Capability                | Traditional              | DI + Effect Framework                                            |
-| ------------------------- | ------------------------ | ---------------------------------------------------------------- |
-| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                       |
-| **Error handling**        | Nested try/except        | Result[E, T] monad                                               |
-| **Testing**               | Hard (global state)      | Isolated (override injection)                                    |
-| **Type safety**           | Partial                  | 100% (RUN-90)                                                    |
-| **Concurrency**           | Manual locks             | Three-tier model                                                 |
-| **Performance**           | N/A                      | Targets in `guides/perf/benchmarks.md` (progressive compilation) |
-| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                            |
+| Capability                | Traditional              | DI + Effect Framework                                                                |
+| ------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| **Dependency management** | Manual creation, globals | Automatic resolution, lifecycle management                                           |
+| **Error handling**        | Nested try/except        | Result[E, T] monad                                                                   |
+| **Testing**               | Hard (global state)      | Isolated (override injection)                                                        |
+| **Type safety**           | Partial                  | 100% (RUN-90)                                                                        |
+| **Concurrency**           | Manual locks             | Three-tier model                                                                     |
+| **Performance**           | N/A                      | Targets in [Benchmark Guide](../guides/perf/benchmarks.md) (progressive compilation) |
+| **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                                                |
 
 ---
 

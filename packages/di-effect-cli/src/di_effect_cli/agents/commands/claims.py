@@ -13,6 +13,9 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.constants import DEFAULT_CLAIM_TTL_MIN
@@ -29,7 +32,9 @@ from di_effect_cli.agents.state.board import sync_board
 from di_effect_cli.agents.state.claims import touch_claim_file
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.tasks import task_exists
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -147,7 +152,11 @@ def run_claim(args: SimpleNamespace) -> int:
         return result
     files = git_status_files()
     if not files:
-        emit_line('No git status files found for sync.')
+        _emit_claim_report(
+            'Claim Sync',
+            rows=[('Task', args.task_id), ('Agent', agent_id)],
+            body=['No git status files found for sync.'],
+        )
         return result
     event = {
         'type': 'task.update',
@@ -245,3 +254,24 @@ def _claim_is_stale(path: Path, data: Dict) -> bool:
     except OSError:
         return False
     return age > ttl * 60
+
+
+def _emit_claim_report(
+    title: str,
+    *,
+    rows: Optional[List[Tuple[str, object]]] = None,
+    body: Optional[List[str]] = None,
+) -> None:
+    """Emit a human-facing claim report to stdout.
+
+    Args:
+        title (str): Report title.
+        rows (Optional[List[Tuple[str, object]]]): Summary key/value rows.
+        body (Optional[List[str]]): Detail lines rendered in the report body.
+    """
+    sections = []
+    if rows:
+        sections.append(render_section('Summary', rows=rows))
+    if body:
+        sections.append(render_section('Details', body=body))
+    emit_report(render_report(title, sections))

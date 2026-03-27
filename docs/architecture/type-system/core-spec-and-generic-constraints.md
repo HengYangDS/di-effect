@@ -119,7 +119,7 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 
 ##### Type Variable Registry
 
-**Core type variables** (implemented in `packages/di-effect-core/src/di_effect_core/types.py`):
+**Core type variables** (implemented in [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)):
 
 | Name       | Variance      | Constraint  | Usage                              | Doc reference     |
 | ---------- | ------------- | ----------- | ---------------------------------- | ----------------- |
@@ -134,7 +134,7 @@ registry (ADR-009).
 
 ##### types.py Design Standard
 
-**File location**: `packages/di-effect-core/src/di_effect_core/types.py`
+**File location**: [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 
 **Full implementation** (about 30 lines of core code):
 

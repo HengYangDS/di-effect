@@ -362,7 +362,7 @@ class Injector:
 1. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
 1. Plan normalization (stable ordering, avoid dict order effects)
 
-**Performance target**: reduce reflection overhead (see `guides/perf/benchmarks.md`)
+**Performance target**: reduce reflection overhead (see [Benchmark Guide](../../guides/perf/benchmarks.md))
 
 #### Exception system - ADR-007
 

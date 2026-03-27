@@ -1,7 +1,7 @@
 # Design Document Style Guide
 
-- **Version**: 1.25
-- **Last Updated**: 2026-03-02
+- **Version**: 1.26
+- **Last Updated**: 2026-03-27
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 
@@ -393,7 +393,8 @@ flowchart LR
 
 - Use backticks for code: `code`.
 - Emphasis uses bold: **key point**.
-- Columns 2-7; prefer 2-5. Split tables that exceed five columns or 120 characters.
+- Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 120 characters unless a
+  matrix-style reference table needs 8-9 columns.
 - Use a header row with noun-style labels; include units in headers when relevant.
 - Keep column types consistent (text vs numeric vs status).
 - Align numeric columns to the right (`---:`), text to the left (`---`), status to center (`:---:`).
@@ -638,7 +639,8 @@ flowchart LR
 ### Visual Quality
 
 - [ ] Mermaid diagrams avoid wasted whitespace.
-- [ ] Table columns \<= 5 (6-7 only when justified; never >7).
+- [ ] Table columns \<= 5 by default; 6-7 only when justified, and 8-9 reserved for matrix-style
+  reference tables.
 - [ ] No hard line breaks inside table cells.
 - [ ] Metadata blocks use bullet lists; avoid `<br>`, trailing backslashes, and non-canonical
   thematic breaks (`---`).
@@ -718,6 +720,7 @@ Rules:
 
 | Version | Date       | Notes                                                                                                                        |
 | ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.26    | 2026-03-27 | Relax matrix-style table lint to allow up to 9 columns while keeping 2-5 as the default and 8-9 as justified exceptions.     |
 | 1.25    | 2026-03-02 | Strengthen table rules (2-7 columns, alignment, headers/units, and clarity) with tighter lint guidance.                      |
 | 1.24    | 2026-02-08 | Require Status + Last Updated/Date in SSOT metadata blocks (SSOT-26)                                                         |
 | 1.23    | 2026-02-08 | Require metadata blocks with Reference map (SSOT-26)                                                                         |

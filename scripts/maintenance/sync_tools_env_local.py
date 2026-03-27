@@ -512,7 +512,7 @@ def _resolve_master_value(
     example_values: Dict[str, str],
     local_values: Dict[str, str],
 ) -> str:
-    """Resolve a master value from explicit local input, then legacy keys, then template defaults."""
+    """Resolve the master value from local input, legacy keys, then template defaults."""
     explicit_local = str(local_values.get(master_key, '') or '').strip()
     if explicit_local:
         return explicit_local

@@ -1,7 +1,7 @@
 # Guides - Usage
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: This document
 - **Back**: [Guides Index](../README.md)
 
@@ -9,6 +9,9 @@
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
+
+Current split entry points: [`application-patterns.md`](application-patterns.md) and
+[`migration-guide.md`](migration-guide.md).
 
 - [Core Code Examples - Index](code-examples.md): code examples SSOT.
 - [Core Code Examples - Basic Usage](basic-usage.md): basic usage examples.

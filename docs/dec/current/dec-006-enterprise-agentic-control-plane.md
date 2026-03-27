@@ -74,7 +74,9 @@ cross-dialog recoverability.
 
 ## Evidence
 
-- Control plane lock: `scripts/checks/check_work_tracking_control_plane_lock.py`
-- Control-plane coordination spec: `openspec/specs/control-plane-coordination/spec.md`
-- Provider boundary spec: `openspec/specs/provider-boundaries/spec.md`
+- Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
+- Control-plane coordination spec:
+  [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
+- Provider boundary spec:
+  [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)
 - Provider boundary: `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`

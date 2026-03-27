@@ -84,7 +84,7 @@ configuration?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -97,7 +97,7 @@ This ADR defines which budgets apply.
   extensions or application code.
 - **Hook mechanism**: Observability uses hook interfaces (ADR-011, ADR-027).
 - **Extension index**: Official extensions are listed in ADR-020.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
@@ -106,7 +106,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing
+- **Dependency reuse**: Use opentelemetry-api/sdk from [`pyproject.toml`](../../../pyproject.toml); avoid custom tracing
   stacks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.

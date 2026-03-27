@@ -10,9 +10,9 @@ Use this rule for `docs/**` and `rules/**`.
 
 ## Canonical sources
 
-- Read `AGENTS.md` first.
+- Read [`AGENTS.md`](../../AGENTS.md) first.
 - Treat `docs/`, `docs/adr/`, and `rules/` as the authority order described there.
-- Use `docs/guides/reference/repo-layout.md` for path and artifact policy.
+- Use [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for path and artifact policy.
 
 ---
 

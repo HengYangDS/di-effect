@@ -3,7 +3,10 @@
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
 - **Status Note**: Transitional; see canonical override below.
-- **Current Authority**: `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`; `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`; `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`
+- **Current Authority**:
+  [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md);
+  [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md);
+  [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 - **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active references with runbook and evidence links.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
@@ -20,8 +23,8 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 
 This document is retained for migration context. When this file conflicts with the local-first decoupling blueprint, use the blueprint as authority:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
@@ -123,7 +126,7 @@ This blueprint is complete only when every stage in
 remains.
 
 Execution authority and stream-level closure criteria are defined in
-`enterprise-agentic-master-execution-plan.md`.
+[`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md).
 
 ---
 

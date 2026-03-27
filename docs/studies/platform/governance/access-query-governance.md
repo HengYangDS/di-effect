@@ -14,8 +14,8 @@ Rules:
 
 Quota template:
 
-Resolve via tier rules GOV-11.06 in `cost-tier-rules.md` and SLO budgets GOV-06.07 in
-`sla-sla-baselines.md`.
+Resolve via tier rules GOV-11.06 in [`cost-tier-rules.md`](cost-tier-rules.md) and SLO budgets
+GOV-06.07 in [`sla-sla-baselines.md`](sla-sla-baselines.md).
 
 | Role          | Concurrency                              | Max scan                             | Timeout                                | Notes       |
 | ------------- | ---------------------------------------- | ------------------------------------ | -------------------------------------- | ----------- |
@@ -27,5 +27,6 @@ Notes:
 
 - Register templated queries in `query_catalog`.
 - Over-limit queries degrade or queue to protect hot paths.
-- Table values are placeholders; align to tier rules per GOV-11.06 in `cost-tier-rules.md` and
-  SLA baselines per GOV-06.07 in `sla-sla-baselines.md`.
+- Table values are placeholders; align to tier rules per GOV-11.06 in
+  [`cost-tier-rules.md`](cost-tier-rules.md) and SLA baselines per GOV-06.07 in
+  [`sla-sla-baselines.md`](sla-sla-baselines.md).

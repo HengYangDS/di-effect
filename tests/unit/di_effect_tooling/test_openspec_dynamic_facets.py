@@ -45,7 +45,7 @@ def test_validate_dynamic_facet_axes_rejects_surface_execution_overlap() -> None
 
 
 def test_repo_dynamic_facet_registry_uses_execution_axis(monkeypatch) -> None:
-    monkeypatch.setattr(module, '_DYNAMIC_FACET_AXES', {})
+    monkeypatch.setattr(module, '_DYNAMIC_FACET_CATALOG', {})
 
     axes = module.load_dynamic_facet_axes()
 

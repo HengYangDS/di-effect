@@ -700,7 +700,7 @@ class Lazy(Generic[T]):
 
 #### ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see `guides/perf/benchmarks.md` (precompiled dependency resolution
+**Performance target**: see [Benchmark Guide](../../guides/perf/benchmarks.md) (precompiled dependency resolution
 order). **ExecutionPlan structure**:
 
 - Stores the Computation and a stable tuple of dependency descriptors.

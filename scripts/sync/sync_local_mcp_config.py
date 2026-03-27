@@ -7,10 +7,13 @@
 
 import json
 import os
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import List
 from typing import Optional
+from typing import Tuple
 
 import di_effect_tooling.mcp.cli as mcp_cli
 from di_effect_stdlib.io.text import read_text_optional
@@ -43,6 +46,7 @@ SQLITE_URL_PREFIX = 'sqlite:///'
 TRACKED_REPO_LOCAL_ENV_KEYS = frozenset(
     (*MCP_TEMPLATE_DIRECT_ENV_KEYS, *MCP_TEMPLATE_REPO_PATH_ENV_KEYS)
 )
+_WINDOWS_ABSOLUTE_PATH_RE = re.compile(r'^[A-Za-z]:[\\/]')
 
 # ============================================================================
 # CLI
@@ -277,11 +281,27 @@ def _normalize_repo_local_pythonpath(value: str, *, root: Path) -> str:
     Returns:
         str: Normalized PYTHONPATH value.
     """
-    parts = [part for part in value.split(os.pathsep) if part]
+    parts, separator = _split_repo_local_path_list(value)
     if not parts:
         return value
     normalized_parts = [_normalize_repo_local_path_token(part, root=root) for part in parts]
-    return os.pathsep.join(normalized_parts)
+    return separator.join(normalized_parts)
+
+
+def _split_repo_local_path_list(value: str) -> Tuple[List[str], str]:
+    """Split a path-list value while preserving Windows-style separators on POSIX hosts."""
+    raw = str(value or '')
+    if not raw:
+        return [], os.pathsep
+    if ';' in raw:
+        separator = ';'
+        return [part for part in raw.split(separator) if part], separator
+    if os.pathsep == ':' and _WINDOWS_ABSOLUTE_PATH_RE.match(raw.strip()):
+        return [raw], ':'
+    separator = os.pathsep
+    if separator in raw:
+        return [part for part in raw.split(separator) if part], separator
+    return [raw], separator
 
 
 def _normalize_repo_local_path_token(value: str, *, root: Path) -> str:

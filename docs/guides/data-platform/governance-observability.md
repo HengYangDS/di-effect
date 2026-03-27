@@ -659,7 +659,7 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: `examples/governance_and_quality/data_map_quality_lineage_poc.py`
+- Script: [`examples/governance_and_quality/quality_lineage.py`](../../../examples/governance_and_quality/quality_lineage.py)
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
   - Built-in checks: `di_effect_dataeng.quality`
@@ -669,7 +669,7 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: `examples/governance_and_quality/datahub_emit_poc.py`
+- Script: [`examples/governance_and_quality/datahub_integration.py`](../../../examples/governance_and_quality/datahub_integration.py)
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -756,15 +756,15 @@ Key takeaways:
 - Lineage + data map services are optional and decoupled.
 - Monitoring is adapter-driven; these stacks are demo defaults.
 
-| Capability  | Service          | Compose                                                   | URL                | Default            |
-| ----------- | ---------------- | --------------------------------------------------------- | ------------------ | ------------------ |
-| Lineage API | Marquez          | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://localhost:5000` | no auth (local)    |
-| Lineage UI  | Marquez Web      | `tools/lineage/docker-compose.marquez.yml` (RUN-33)       | `http://localhost:3001` | no auth (local)    |
-| Catalog API | DataHub GMS      | `tools/datahub/docker-compose.datahub.yml` (RUN-33)       | `http://localhost:8086` | no auth (local)    |
-| Catalog UI  | DataHub UI       | `tools/datahub/docker-compose.datahub.yml` (RUN-33)       | `http://localhost:9002` | `admin/__SET_ME__` |
-| Data map    | FastAPI data map | `tools/data_map/docker-compose.data-map.yml` (RUN-33)     | `http://localhost:8000` | no auth (local)    |
-| Monitoring  | Prometheus       | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:9090` | no auth (local)    |
-| Monitoring  | Grafana          | `tools/monitoring/docker-compose.monitoring.yml` (RUN-33) | `http://localhost:3003` | `admin/__SET_ME__` |
+| Capability  | Service          | Compose                                                                                                              | URL                     | Default            |
+| ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------ |
+| Lineage API | Marquez          | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)             | `http://localhost:5000` | no auth (local)    |
+| Lineage UI  | Marquez Web      | [`tools/lineage/docker-compose.marquez.yml`](../../../tools/lineage/docker-compose.marquez.yml) (RUN-33)             | `http://localhost:3001` | no auth (local)    |
+| Catalog API | DataHub GMS      | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)             | `http://localhost:8086` | no auth (local)    |
+| Catalog UI  | DataHub UI       | [`tools/datahub/docker-compose.datahub.yml`](../../../tools/datahub/docker-compose.datahub.yml) (RUN-33)             | `http://localhost:9002` | `admin/__SET_ME__` |
+| Data map    | FastAPI data map | [`tools/data_map/docker-compose.data-map.yml`](../../../tools/data_map/docker-compose.data-map.yml) (RUN-33)         | `http://localhost:8000` | no auth (local)    |
+| Monitoring  | Prometheus       | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33) | `http://localhost:9090` | no auth (local)    |
+| Monitoring  | Grafana          | [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml) (RUN-33) | `http://localhost:3003` | `admin/__SET_ME__` |
 
 Notes:
 
@@ -903,7 +903,8 @@ Notes:
 - Changes are owned by platform/governance and audited like SLO overrides.
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in
   `python -m tools.data_map.scripts.generate_snapshot` (JSON/TOML supported).
-- Sample overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`.
+- Sample overrides:
+  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../../examples/governance_and_quality/data_map_health_overrides.sample.toml).
 - Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
 
 Operational anchor:
@@ -977,21 +978,21 @@ Notes:
 - **Reference map**: [Data Platform - Governance and
   Observability](governance-observability.md)
 
-- Example file: `examples/advanced_production/monitoring.py`
+- Example file: [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)
 
-- Example file: `examples/advanced_production/governance.py`
+- Example file: [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
 
-- Example file: `examples/governance_and_quality/data_map_hot_path_health_poc.py`
+- Example file: [`examples/governance_and_quality/hotpath_monitoring.py`](../../../examples/governance_and_quality/hotpath_monitoring.py)
 
-- Example file: `examples/advanced_production/compliance.py`
+- Example file: [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
 - Smoke test (stage2):
-  `tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
 
 - Smoke test (hot path health):
-  `tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
 
 - Smoke test (stage4):
-  `tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)

@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from typing import Optional
+from typing import Tuple
+
 import di_effect_tooling.repo.openspec_routing_findings as module
 from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
 
@@ -15,22 +18,23 @@ from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
 def _entry(
     *,
     state: str = 'active',
+    section: str = 'Modified Capabilities',
     capability: str = 'quality',
-    normalized_capability: str = 'quality',
+    normalized_capability: Optional[str] = 'quality',
     route_resolution: str = 'direct',
-    route_resolution_reason: str | None = None,
-    route_resolution_candidates: tuple[str, ...] = (),
-    via: str | None = None,
+    route_resolution_reason: Optional[str] = None,
+    route_resolution_candidates: Tuple[str, ...] = (),
+    via: Optional[str] = None,
     alias_normalized: bool = False,
     legacy_via_normalized: bool = False,
     historical_rule_normalized: bool = False,
     historical_facet_normalized: bool = False,
-    facet_issues: tuple[str, ...] = (),
+    facet_issues: Tuple[str, ...] = (),
 ) -> ChangeRoutingEntry:
     return ChangeRoutingEntry(
         change_name='demo-change',
         state=state,
-        section='Modified Capabilities',
+        section=section,
         capability=capability,
         normalized_capability=normalized_capability,
         primary_invariant='demo invariant',
@@ -125,3 +129,54 @@ def test_routing_findings_for_entries_emit_normalization_warnings() -> None:
     assert all(finding.severity == module.OPENSPEC_ROUTING_FINDING_WARNING for finding in findings)
     assert findings[0].normalized_capability == 'openspec-validation'
     assert findings[-1].message.endswith('multiple proof capabilities match the legacy label')
+
+
+def test_routing_governance_findings_for_entries_emit_active_policy_errors() -> None:
+    findings = module.routing_governance_findings_for_entries(
+        (
+            _entry(
+                section='New Capabilities',
+                capability='quality',
+                normalized_capability='quality',
+            ),
+            _entry(
+                section='New Capabilities',
+                capability='legacy-validation',
+                normalized_capability='openspec-validation',
+                route_resolution='alias',
+                alias_normalized=True,
+            ),
+            _entry(
+                capability='legacy-validation',
+                normalized_capability='openspec-validation',
+                route_resolution='alias',
+                alias_normalized=True,
+            ),
+            _entry(
+                capability='governance',
+                normalized_capability=None,
+                route_resolution='unknown',
+            ),
+            _entry(
+                state='archived',
+                section='New Capabilities',
+                capability='archived-capability',
+                normalized_capability='archived-capability',
+            ),
+        )
+    )
+
+    assert [finding.code for finding in findings] == [
+        'existing_capability_marked_new',
+        'existing_capability_alias_marked_new',
+        'modified_capability_uses_alias',
+        'unknown_capability_marked_modified',
+    ]
+    assert {finding.category for finding in findings} == {
+        module.OPENSPEC_ROUTING_FINDING_GOVERNANCE,
+    }
+    assert all(finding.severity == module.OPENSPEC_ROUTING_FINDING_ERROR for finding in findings)
+    assert findings[1].message == (
+        'proposal marks alias `legacy-validation` for existing live capability '
+        '`openspec-validation` as new'
+    )

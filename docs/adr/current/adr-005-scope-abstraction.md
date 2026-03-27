@@ -91,14 +91,14 @@ sharing and request isolation?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
   backport with the same import path (no compat wrapper), per ADR-008.
@@ -113,7 +113,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml` (no custom
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml) (no custom
   context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

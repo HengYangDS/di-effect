@@ -39,7 +39,7 @@ a database (`rdbms` metadata), then reads back and exports to object store.
 
 ## PoC DSL (Object Store to DB)
 
-File: `examples/data_ingestion/hybrid_storage.py`
+File: [`examples/data_ingestion/hybrid_storage.py`](../../../../examples/data_ingestion/hybrid_storage.py)
 
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_sink
@@ -105,7 +105,7 @@ spec = (
 
 ## PoC DSL (Object Store Ingestion)
 
-File: `examples/data_ingestion/object_store.py`
+File: [`examples/data_ingestion/object_store.py`](../../../../examples/data_ingestion/object_store.py)
 
 ```python
 from di_effect_data.io_spec.object_store import oss_sink, s3_source
@@ -173,7 +173,8 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_ingestion/hybrid_storage.py`
+- Example file: [`examples/data_ingestion/hybrid_storage.py`](../../../../examples/data_ingestion/hybrid_storage.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`
-- DSL policy keys: `source.*`, `sink.*` in `docs/guides/data-platform/appendix.md`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- DSL policy keys: `source.*`, `sink.*` in [Policy DSL - Metadata
+  Keys](../appendix.md#policy-dsl---metadata-keys)

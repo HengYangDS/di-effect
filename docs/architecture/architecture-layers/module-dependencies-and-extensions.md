@@ -76,7 +76,7 @@ Developers who need to understand the internal module layout and extension mecha
   **`optional/`**, **`concurrency/`**, **`collections/`**, **`markers/`**, **`normalize/`**,
   **`events/`**
 - **OpenTelemetry plugin** - extension-only
-  (`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`)
+  ([`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py))
 
 #### Dependency graph
 
@@ -300,7 +300,7 @@ This architecture fully implements the ADR decisions:
 
 1. **Advanced features** (ADR-013, ADR-016, ADR-008, ADR-007)
 
-- Progressive compilation (speedup targets in `guides/perf/benchmarks.md`)
+- Progressive compilation (speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md))
 - Optional global cache
 - Framework errors inherit Error
 - Unified compat module import path

@@ -66,9 +66,9 @@ execution and orchestrator export without changing core runtime semantics?
 
 - **Immutable spec**: PipelineSpec and StepSpec are immutable and hash-stable.
 - **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the
-  policy registry (`di_effect_data/pkgdata/policy/registry.toml`) and is strict in CI; runtime
-  warns and preserves unknown keys; Policy DSL - Metadata Keys in
-  `guides/data-platform/appendix.md` mirrors the registry.
+  policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) and is strict in CI; runtime
+  warns and preserves unknown keys; [Policy DSL - Metadata
+  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) mirrors the registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
@@ -91,14 +91,14 @@ execution and orchestrator export without changing core runtime semantics?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
@@ -112,10 +112,10 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Metadata SSOT**: The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) is the
-  SSOT for approved metadata keys; Policy DSL - Metadata Keys in
-  `guides/data-platform/appendix.md` is the documentation mirror; ADR-034/ADR-035 define
-  validation profiles and precedence.
+- **Metadata SSOT**: The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the
+  SSOT for approved metadata keys; [Policy DSL - Metadata
+  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
+  mirror; ADR-034/ADR-035 define validation profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
@@ -176,10 +176,10 @@ schema and graph separation, compiled to core Computation and Injector.
   `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`,
   `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`,
   `ddb.*`, `lifecycle.*`, `release.*`).
-- The policy registry (`di_effect_data/pkgdata/policy/registry.toml`) is the SSOT for metadata
+- The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the SSOT for metadata
   keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-- Policy DSL - Metadata Keys in `guides/data-platform/appendix.md` mirrors the policy registry,
-  is generated, and must not be edited by hand.
+- [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys)
+  mirrors the policy registry, is generated, and must not be edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived
@@ -232,8 +232,9 @@ schema and graph separation, compiled to core Computation and Injector.
 No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
 at implementation stage.
 
-**Acceptance**: Implementation stage only. See `guides/data-platform/adapters.md` (Acceptance
-Gates - Executable Checklist) for the canonical checklist.
+**Acceptance**: Implementation stage only. See [Acceptance Gates - Executable
+Checklist](../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist) for the
+canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
 1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by

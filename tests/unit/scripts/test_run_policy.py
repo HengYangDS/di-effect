@@ -381,6 +381,44 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
     assert group_orders == sorted(group_orders)
 
 
+def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        False,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        None,
+        False,
+        False,
+        False,
+        flags,
+        'full',
+        None,
+        None,
+        None,
+    )
+    module_layout_step = {step['label']: step for step in steps}['Check module layout']
+
+    assert '--changed-only' not in module_layout_step['command']
+    assert module_layout_step['env'] == {'DI_EFFECT_MODULE_LAYOUT_FULL': '1'}
+
+
+def test_step_env_applies_step_specific_overrides():
+    step_env = run_policy._step_env(  # noqa: SLF001
+        'Check module layout',
+        {'PYTHONPATH': 'repo-root'},
+        policy_mode='full',
+        step={'env': {'DI_EFFECT_MODULE_LAYOUT_FULL': '1'}},
+    )
+
+    assert step_env['PYTHONPATH'] == 'repo-root'
+    assert step_env['DI_EFFECT_MODULE_LAYOUT_FULL'] == '1'
+
+
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):
     docs_file = tmp_path / 'docs' / 'guide.md'
     docs_file.parent.mkdir(parents=True, exist_ok=True)
@@ -461,6 +499,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'ci_templates',
     ]
     assert by_label['Check agent backend contract']['requires'] == ['markdown']
+    assert by_label['Check doc registry sync']['requires'] == ['docs', 'scripts']
     assert by_label['Check doc naming']['requires'] == ['docs_md', 'doc_naming_policy']
     assert by_label['Check doc filename casing']['requires'] == ['markdown', 'doc_naming_policy']
     assert by_label['Check doc path guidance']['requires'] == ['markdown']
@@ -855,11 +894,18 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
         None,
     )
     by_label = {step['label']: step for step in steps}
+    doc_registry_sync_step = by_label['Check doc registry sync']
     doc_naming_step = by_label['Check doc naming']
     doc_filename_step = by_label['Check doc filename casing']
     doc_path_guidance_step = by_label['Check doc path guidance']
     doc_registry_step = by_label['Check doc registry']
 
+    assert doc_registry_sync_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.docs.generate_ssot_views',
+        '--check',
+    ]
     assert doc_naming_step['command'][:4] == [
         run_policy.sys.executable,
         'scripts/checks/check_doc_naming.py',
@@ -881,6 +927,81 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
         'scripts/checks/check_doc_registry.py',
         *changed_files,
     ]
+
+
+def test_policy_steps_run_doc_registry_sync_for_docs_meta_and_generator_changes(tmp_path):
+    registry_path = tmp_path / 'docs' / '_meta' / 'registry.toml'
+    generator_path = tmp_path / 'scripts' / 'docs' / 'generate_ssot_views.py'
+    registry_path.parent.mkdir(parents=True, exist_ok=True)
+    generator_path.parent.mkdir(parents=True, exist_ok=True)
+    registry_path.write_text('version = 1\n', encoding='utf-8')
+    generator_path.write_text('print("ok")\n', encoding='utf-8')
+
+    docs_changed_files = ['docs/_meta/registry.toml']
+    docs_flags = run_policy._build_change_flags(docs_changed_files)  # noqa: SLF001
+    docs_flags.update(run_policy._resolve_cli_change_flags(tmp_path, docs_changed_files))  # noqa: SLF001
+    docs_steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        docs_changed_files,
+        docs_changed_files,
+        True,
+        True,
+        True,
+        docs_flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    docs_step = {step['label']: step for step in docs_steps}['Check doc registry sync']
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            docs_step,
+            changed_only=True,
+            flags=docs_flags,
+            changed_files=docs_changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+    generator_changed_files = ['scripts/docs/generate_ssot_views.py']
+    generator_flags = run_policy._build_change_flags(generator_changed_files)  # noqa: SLF001
+    generator_flags.update(  # noqa: SLF001
+        run_policy._resolve_cli_change_flags(tmp_path, generator_changed_files)
+    )
+    generator_steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        generator_changed_files,
+        generator_changed_files,
+        True,
+        True,
+        True,
+        generator_flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    generator_step = {step['label']: step for step in generator_steps}['Check doc registry sync']
+
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            generator_step,
+            changed_only=True,
+            flags=generator_flags,
+            changed_files=generator_changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
 
 
 def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path):
@@ -1156,6 +1277,8 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
     )
     by_label = {step['label']: step for step in steps}
     non_semantic_step = by_label['Check non-semantic naming']
+    identifier_review_step = by_label['Check semantic identifier review']
+    doc_redirect_mapping_step = by_label['Check doc redirect mapping duplication']
     package_metadata_step = by_label['Check package metadata policy tables']
     script_literals_step = by_label['Check script literals']
     tool_stack_step = by_label['Check tool-stack drift']
@@ -1164,6 +1287,26 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
         run_policy.sys.executable,
         '-m',
         'scripts.checks.check_non_semantic_naming',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+    ]
+    assert identifier_review_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.checks.check_semantic_identifier_review',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+    ]
+    assert doc_redirect_mapping_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.checks.check_doc_redirect_mapping_duplication',
         '--changed-only',
         '--base',
         'origin/main',
@@ -1214,6 +1357,7 @@ def test_policy_steps_enable_non_semantic_naming_gate(tmp_path):
         'scripts/run/run_policy.py',
     ]
     assert non_semantic_step['requires'] == ['text']
+    assert doc_redirect_mapping_step['requires'] == ['text']
 
 
 def test_policy_steps_enable_active_scope_legacy_terms_gate(tmp_path):

@@ -11,14 +11,20 @@ points to the domain map (or the parent document for split sections).
 
 - SSOT root: `docs/`
 - ADR-032 Compatibility Base Boundary: `docs/adr/current/\1.md`
-- Package Metadata Policy: `docs/guides/reference/package-metadata-policy.md`
-- CLI Config Precedence: `docs/guides/reference/cli-config-precedence.md`
-- Runbook Registry: `docs/guides/reference/runbook-registry.md`
+- Package Metadata Policy:
+  [`docs/guides/reference/package-metadata-policy.md`](../../../docs/guides/reference/package-metadata-policy.md)
+- CLI Config Precedence:
+  [`docs/guides/reference/cli-config-precedence.md`](../../../docs/guides/reference/cli-config-precedence.md)
+- Runbook Registry:
+  [`docs/guides/reference/runbook-registry.md`](../../../docs/guides/reference/runbook-registry.md)
 - Module layout check: RUN-95 (`scripts/checks/check_module_layout.py`)
-- Autonomy defaults registry: `rules/agents/autonomy.md`
-- Ecosystem Plan (tier boundaries): `docs/planning/ecosystem/eco-001-ecosystem-plan.md`
-- REGISTRY: `docs/operations/registry-guide.md`
-- Design Style Guide: `docs/guides/design/design-style-guide.md`
+- Autonomy defaults registry:
+  [`rules/agents/autonomy.md`](../../agents/autonomy.md)
+- Ecosystem Plan (tier boundaries):
+  [`docs/planning/ecosystem/eco-001-ecosystem-plan.md`](../../../docs/planning/ecosystem/eco-001-ecosystem-plan.md)
+- REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)
+- Design Style Guide:
+  [`docs/guides/design/design-style-guide.md`](../../../docs/guides/design/design-style-guide.md)
 - TypeVar registry: `packages/di-effect-core/src/di_effect_core/types.py`
 
 ### Key Policy Details (Project-Specific)
@@ -40,7 +46,7 @@ points to the domain map (or the parent document for split sections).
 
 - No CJK in SSOT docs.
 - Do not use `<br>`, trailing `\\`, or unseparated thematic breaks.
-- Keep heading levels consistent; tables require valid separators and 2-7 columns;
+- Keep heading levels consistent; tables require valid separators and 2-9 columns;
   escape `\\|` in table cells.
 - No BOM; UTF-8 only.
 

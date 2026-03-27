@@ -10,9 +10,10 @@ Each numbered document is the current SSOT entry point for one capability domain
 domains adjacent in numeric order so the reader can move from contracts -> connectors -> PIT/CDC ->
 governance -> operations without cross-jumping through the tree.
 
-Large capability guides such as `connectors.md`, `operations.md`, and `pit-cdc.md` use same-named
-section folders. Keep the parent Markdown file as the canonical entry point and stable anchor
-surface.
+Large capability guides such as [connectors](connectors.md), [operations](operations.md),
+[PIT/CDC](pit-cdc.md), [quant platform blueprint](quant-platform-blueprint.md), and
+[appendix](appendix.md) use same-named section folders. Keep the parent Markdown file as the
+canonical entry point and stable anchor surface.
 
 ## Index
 

@@ -37,7 +37,9 @@ from di_effect_cli.agents.state.claims import load_claims
 from di_effect_cli.agents.state.events import append_event
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.tasks import build_state
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.process.commands import run_command
 
 # ============================================================================
@@ -290,15 +292,17 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 emit_json(payload, json_lines=args.json_lines)
                 return 0
             if not args.quiet:
-                emit_line('Commit plan for task {0}'.format(task_id))
-                emit_line('- files: {0}'.format(', '.join(plan_data['candidates'])))
-                emit_line('- lines: {0}'.format(plan_data['total_lines']))
-                if branch_name:
-                    emit_line('- branch: {0}'.format(branch_name))
-                emit_line('- message: {0}'.format(subject))
-                if body:
-                    emit_line('- body: {0}'.format(body.replace('\\n', '; ')))
-                emit_line('- push: {0}'.format('yes' if config.get('push') else 'no'))
+                emit_report(
+                    _render_commit_plan_report(
+                        task_id=task_id,
+                        candidates=plan_data['candidates'],
+                        total_lines=plan_data['total_lines'],
+                        branch_name=branch_name,
+                        subject=subject,
+                        body=body,
+                        push=bool(config.get('push')),
+                    )
+                )
             return 0
 
         added, add_error = stage_files(plan_data['candidates'])
@@ -383,3 +387,36 @@ def _format_scope_token(scope: str) -> str:
     if not scope:
         return ''
     return '({0})'.format(scope)
+
+
+def _render_commit_plan_report(
+    *,
+    task_id: str,
+    candidates: List[str],
+    total_lines: int,
+    branch_name: Any,
+    subject: str,
+    body: str,
+    push: bool,
+) -> str:
+    return render_report(
+        'Commit Plan',
+        [
+            render_section(
+                'Summary',
+                rows=[
+                    ('Task', task_id),
+                    ('Files', len(candidates)),
+                    ('Lines', total_lines),
+                    ('Branch', branch_name or '-'),
+                    ('Push', push),
+                ],
+            ),
+            render_section('Files', bullets=candidates or ['(none)']),
+            render_section(
+                'Commit Message',
+                rows=[('Subject', subject)],
+                body=[body.replace('\n', '; ')] if body else [],
+            ),
+        ],
+    )

@@ -1,6 +1,6 @@
 # Closeout Phase Plan: Phase 1
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-17.09.02 Phase 1 - POC
 
@@ -24,15 +24,17 @@ Scope:
 Deliverables:
 
 - POC pipelines and performance checks
-- evidence pack (DDB-09.01 in `poc-planning-evidence-pack.md`) with SLA, quality, lineage, and
-  drill results
+- evidence pack (DDB-09.01 in [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md))
+  with SLA, quality, lineage, and drill results
 - POC report with risks and remediation plan
 
 Gate:
 
-- acceptance thresholds met (DDB-07.05 in `poc-planning-acceptance-metrics.md`) and evidence
-  pack reviewed
+- acceptance thresholds met (DDB-07.05 in
+  [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md)) and evidence pack
+  reviewed
 
 Timebox:
 
-- typical 2-4 weeks; per DDB-07.08 in `poc-planning-execution-cadence.md` for cadence
+- typical 2-4 weeks; per DDB-07.08 in
+  [poc-planning-execution-cadence.md](./poc-planning-execution-cadence.md) for cadence

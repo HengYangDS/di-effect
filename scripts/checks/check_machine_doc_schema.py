@@ -22,7 +22,6 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-import jsonschema
 import yaml
 
 from di_effect_compat.toml import tomllib
@@ -34,6 +33,11 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+
+try:
+    import jsonschema
+except ImportError:  # pragma: no cover - exercised in dependency-minimal test envs
+    jsonschema = None
 
 # ============================================================================
 # Types and Constants
@@ -139,9 +143,9 @@ def _check_machine_doc_schemas(
         if doc_data is None:
             continue
         try:
-            jsonschema.validate(doc_data, schema)
+            _validate_machine_doc_schema(doc_data, schema)
             checked += 1
-        except jsonschema.ValidationError as ve:
+        except _MachineDocSchemaValidationError as ve:
             violations.append(f'{epath}: {ve.message}')
 
     if not violations:
@@ -179,6 +183,123 @@ def _find_schema(
             if sf.is_file():
                 return json.loads(sf.read_text('utf-8'))
     return None
+
+
+class _MachineDocSchemaValidationError(ValueError):
+    """Raised when a machine document fails schema validation."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = str(message)
+
+
+def _validate_machine_doc_schema(payload: object, schema: Dict[str, Any]) -> None:
+    """Validate one payload against a JSON Schema or the local minimal fallback."""
+    if jsonschema is not None:
+        try:
+            jsonschema.validate(payload, schema)
+            return
+        except jsonschema.ValidationError as exc:
+            raise _MachineDocSchemaValidationError(str(exc.message)) from exc
+    errors: List[str] = []
+    _validate_schema_minimal(payload, schema, '$', errors)
+    if errors:
+        raise _MachineDocSchemaValidationError(errors[0])
+
+
+def _validate_schema_minimal(
+    payload: object,
+    schema: object,
+    path: str,
+    errors: List[str],
+) -> None:
+    """Validate one payload against the minimal JSON Schema subset this check needs."""
+    if not isinstance(schema, dict):
+        errors.append(f'{path}: schema must be an object')
+        return
+    schema_type = schema.get('type')
+    if schema_type == 'object':
+        _validate_object_minimal(payload, schema, path, errors)
+        return
+    if schema_type == 'array':
+        _validate_array_minimal(payload, schema, path, errors)
+        return
+    if schema_type == 'string':
+        _validate_string_minimal(payload, schema, path, errors)
+        return
+    if schema_type == 'integer':
+        _validate_integer_minimal(payload, schema, path, errors)
+        return
+    if schema_type == 'boolean' and not isinstance(payload, bool):
+        errors.append(f'{path}: expected boolean')
+
+
+def _validate_object_minimal(
+    payload: object,
+    schema: Dict[str, Any],
+    path: str,
+    errors: List[str],
+) -> None:
+    """Validate an object payload."""
+    if not isinstance(payload, dict):
+        errors.append(f'{path}: expected object')
+        return
+    required = schema.get('required')
+    if isinstance(required, list):
+        for key in required:
+            if key not in payload:
+                errors.append("'{0}' is a required property".format(key))
+    properties = schema.get('properties')
+    if isinstance(properties, dict):
+        for key, subschema in properties.items():
+            if key in payload:
+                _validate_schema_minimal(payload[key], subschema, f'{path}.{key}', errors)
+
+
+def _validate_array_minimal(
+    payload: object,
+    schema: Dict[str, Any],
+    path: str,
+    errors: List[str],
+) -> None:
+    """Validate an array payload."""
+    if not isinstance(payload, list):
+        errors.append(f'{path}: expected array')
+        return
+    items_schema = schema.get('items')
+    if isinstance(items_schema, dict):
+        for index, item in enumerate(payload):
+            _validate_schema_minimal(item, items_schema, f'{path}[{index}]', errors)
+
+
+def _validate_string_minimal(
+    payload: object,
+    schema: Dict[str, Any],
+    path: str,
+    errors: List[str],
+) -> None:
+    """Validate a string payload."""
+    if not isinstance(payload, str):
+        errors.append(f'{path}: expected string')
+        return
+    min_len = schema.get('minLength')
+    if isinstance(min_len, int) and len(payload) < min_len:
+        errors.append(f'{path}: string too short')
+
+
+def _validate_integer_minimal(
+    payload: object,
+    schema: Dict[str, Any],
+    path: str,
+    errors: List[str],
+) -> None:
+    """Validate an integer payload."""
+    if not isinstance(payload, int) or isinstance(payload, bool):
+        errors.append(f'{path}: expected integer')
+        return
+    minimum = schema.get('minimum')
+    if isinstance(minimum, int) and payload < minimum:
+        errors.append(f'{path}: integer below minimum')
 
 
 def _run(args: SimpleNamespace) -> int:

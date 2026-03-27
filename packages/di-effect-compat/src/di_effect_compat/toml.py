@@ -5,7 +5,6 @@ Usage: Use when parsing TOML content from files or strings.
 Boundary: No file IO or config policy.
 """
 
-from importlib import import_module
 from typing import Any
 from typing import cast
 
@@ -14,10 +13,10 @@ from typing import cast
 # ============================================================================
 
 try:
-    tomllib = cast(Any, import_module('tomllib'))
+    tomllib = cast(Any, __import__('tomllib'))
 except ImportError:
     try:
-        tomllib = cast(Any, import_module('tomli'))
+        tomllib = cast(Any, __import__('tomli'))
     except ImportError as exc:
         raise ImportError('tomli is required on Python < 3.11') from exc
 

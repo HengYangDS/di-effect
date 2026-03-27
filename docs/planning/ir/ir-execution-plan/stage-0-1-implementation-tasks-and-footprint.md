@@ -63,5 +63,5 @@ Known gaps (post Month 1):
 - Compute Unit Manifest migration (`manifest_migration`).
 - Conformance suite + physical optimization (`conformance_optimization`).
 
-See `docs/guides/data-platform/ir-execution-architecture.md` for the detailed artifact model
-and gap ledger.
+See [`docs/guides/data-platform/ir-execution-architecture.md`](../../../guides/data-platform/ir-execution-architecture.md)
+for the detailed artifact model and gap ledger.

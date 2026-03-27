@@ -1,8 +1,8 @@
-"""Perf async helpers.
+"""Loop-local resource helpers.
 
-Responsibility: Share async helpers used by perf modules.
-Usage: Use within perf and resilience utilities.
-Boundary: Not a public API beyond perf modules.
+Responsibility: Share loop-local resource access used by perf modules.
+Usage: Use when one async primitive must be scoped to the active event loop.
+Boundary: Does not define caching, retry, or bulkhead policies.
 """
 
 # ============================================================================

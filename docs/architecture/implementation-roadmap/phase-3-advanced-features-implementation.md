@@ -31,7 +31,7 @@ balances performance with usability.
 
 ### Section Goal
 
-> Implement performance optimization (see `guides/perf/benchmarks.md`) and developer experience
+> Implement performance optimization (see [Benchmark Guide](../../guides/perf/benchmarks.md)) and developer experience
 > improvements (constructor injection)
 
 ```mermaid
@@ -59,7 +59,7 @@ flowchart LR
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience
    (injection+Lazy+diagnostics)
-1. **Performance goal**: compilation speedup targets in `guides/perf/benchmarks.md` + optional
+1. **Performance goal**: compilation speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md) + optional
    GlobalCache cross-instance sharing
 1. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
 1. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage

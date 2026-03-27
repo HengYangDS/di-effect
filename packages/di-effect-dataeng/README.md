@@ -10,7 +10,7 @@ Data engineering helpers for di-effect.
 - `di_effect_dataeng.binlog`
 - `di_effect_dataeng.checks`
 - `di_effect_dataeng.cost`
-- `di_effect_dataeng.csv_utils`
+- `di_effect_dataeng.csv_io`
 - `di_effect_dataeng.dataframes`
 - `di_effect_dataeng.io_connectors`
 - `di_effect_dataeng.quality`
@@ -22,7 +22,7 @@ Data engineering helpers for di-effect.
 ## Usage
 
 ```python
-import di_effect_dataeng.assets
+import di_effect_dataeng.csv_io
 ```
 
 Import explicit submodules; the package root exports no public API.
@@ -42,5 +42,5 @@ See pyproject.toml for exact requirements.
 
 ## Docs
 
-- `docs/README.md`
-- `docs/guides/reference/quick-reference.md`
+- [docs/README.md](../../docs/README.md)
+- [docs/guides/reference/quick-reference.md](../../docs/guides/reference/quick-reference.md)

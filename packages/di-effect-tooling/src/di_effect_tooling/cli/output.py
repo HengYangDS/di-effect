@@ -1,8 +1,8 @@
 """CLI output helpers.
 
-Responsibility: Provide structured console output helpers for CLI scripts.
-Usage: Use emit/emit_line to write stdout/stderr with optional JSON.
-Boundary: No CLI parsing or process execution.
+Responsibility: Emit structured CLI log lines and human-facing reports.
+Usage: Use emit, emit_line, and emit_report from CLI entrypoints and checks.
+Boundary: No CLI parsing, filesystem access, or process execution.
 """
 
 # ============================================================================
@@ -29,6 +29,7 @@ __all__ = [
     'configure_logging',
     'emit',
     'emit_line',
+    'emit_report',
     'format_log_message',
     'is_log_json',
 ]
@@ -131,11 +132,44 @@ def emit_line(
         **fields (Any): Structured fields to include.
     """
     message = sep.join(str(value) for value in values)
+    if _should_emit_plain_multiline(
+        message=message,
+        fields=fields,
+        stream=stream,
+        file=file,
+        end=end,
+    ):
+        _emit_to_stream(message, sys.stdout, end=end, flush=flush, level=level, **fields)
+        return
     if stream is None and file is None and end == '\n':
         _emit_with_output(message, level=level, **fields)
         return
     target = stream or file or sys.stdout
     _emit_to_stream(message, target, end=end, flush=flush, level=level, **fields)
+
+
+def emit_report(
+    message: str,
+    *,
+    stream: Optional[Any] = None,
+    level: str = 'info',
+    flush: bool = True,
+) -> None:
+    """Emit a human-facing multi-line report directly to a concrete stream.
+
+    Args:
+        message (str): Report text to emit.
+        stream (Optional[Any]): Stream override; defaults to stdout.
+        level (str): Log level label used when JSON logging is enabled.
+        flush (bool): Flush the target stream after writing.
+    """
+    _emit_to_stream(
+        message,
+        stream or sys.stdout,
+        end='\n',
+        flush=flush,
+        level=level,
+    )
 
 
 # ============================================================================
@@ -145,6 +179,25 @@ def emit_line(
 
 def _emit_with_output(message: str, *, level: str, **fields: Any) -> None:
     _get_output().log(level, message, **fields)
+
+
+def _should_emit_plain_multiline(
+    *,
+    message: str,
+    fields: Dict[str, Any],
+    stream: Optional[Any],
+    file: Optional[Any],
+    end: str,
+) -> bool:
+    if stream is not None or file is not None:
+        return False
+    if end != '\n':
+        return False
+    if fields:
+        return False
+    if is_log_json():
+        return False
+    return '\n' in message
 
 
 def _emit_to_stream(

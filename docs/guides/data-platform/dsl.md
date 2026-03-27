@@ -147,9 +147,8 @@ Key takeaways:
 - Lineage is declared explicitly via `inputs/outputs`.
 - Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
-- Canonical DSL examples live in Canonical Examples (see
-  [Canonical Examples](appendix.md#canonical-examples)); snippets here are
-  illustrative.
+- Canonical DSL examples live in [Canonical
+  Examples](appendix.md#canonical-examples); snippets here are illustrative.
 
 ```python
 from typing import Dict, List

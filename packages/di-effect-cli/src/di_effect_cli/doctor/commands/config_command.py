@@ -17,12 +17,14 @@ from typing import List
 from typing import Optional
 
 import di_effect_cli.doctor.config as config_ops
-import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.output_writers as output_writers
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
 from di_effect_cli.doctor.serializers import safe_json
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_overrides
@@ -197,7 +199,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                 template_format=fmt,
                 script_path=script_path,
             )
-            io_utils.write_plain_output(output_path, payload)
+            output_writers.write_plain_output(output_path, payload)
             return
         try:
             config_values = load_config_mapping(config_path, section=config_section)
@@ -228,7 +230,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                 config_section=config_section,
                 export_format=export_format.strip().lower(),
             )
-            io_utils.write_plain_output(output_path, payload)
+            output_writers.write_plain_output(output_path, payload)
         else:
             config_ops.render_config(
                 resolved,
@@ -241,8 +243,20 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             missing = [item.key for item in resolved if item.source == 'default']
             if not resolved or missing:
                 if not json_output:
-                    message = 'Config check failed.'
-                    if missing:
-                        message = f'Config check failed (defaults used: {", ".join(missing)}).'
-                    rich_print(message, file=sys.stderr)
+                    sections = [
+                        render_section(
+                            'Summary',
+                            rows=[
+                                ('Status', 'failed'),
+                                ('Defaults used', ', '.join(missing) if missing else 'none'),
+                                ('Discovered keys', len(resolved)),
+                            ],
+                        )
+                    ]
+                    if not resolved:
+                        sections.append(render_section('Details', body=['No keys discovered.']))
+                    rich_print(
+                        render_report('Config check failed.', sections),
+                        file=sys.stderr,
+                    )
                 raise typer.Exit(code=1)

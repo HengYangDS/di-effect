@@ -12,6 +12,9 @@ Boundary: Does not collect diagnostics or mutate runtime state.
 import time
 from typing import Optional
 
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -39,52 +42,65 @@ def format_diagnostics(payload: dict) -> str:
     graph = payload.get('graph', {}) or {}
     unresolved = payload.get('unresolved_edges', []) or []
     config = payload.get('config', {}) or {}
-    lines = [
-        f'Registry version: {payload.get("registry_version")}',
-        f'Graph version: {payload.get("graph_version")}',
-        (
-            'Plan cache: hits={hits} misses={misses} evictions={evictions} size={size}/{maxsize}'
-        ).format(
-            hits=plan.get('hits', 0),
-            misses=plan.get('misses', 0),
-            evictions=plan.get('evictions', 0),
-            size=plan.get('size', 0),
-            maxsize=plan.get('maxsize', 0),
+    sections = [
+        render_section(
+            'Versions',
+            rows=[
+                ('Registry version', payload.get('registry_version')),
+                ('Graph version', payload.get('graph_version')),
+            ],
         ),
-        ('Graph: nodes={nodes} edges={edges} dag={dag}').format(
-            nodes=graph.get('node_count', 0),
-            edges=graph.get('edge_count', 0),
-            dag=graph.get('is_dag'),
+        render_section(
+            'Plan Cache',
+            rows=[
+                ('Hits', plan.get('hits', 0)),
+                ('Misses', plan.get('misses', 0)),
+                ('Evictions', plan.get('evictions', 0)),
+                ('Size', '{0} / {1}'.format(plan.get('size', 0), plan.get('maxsize', 0))),
+            ],
         ),
-        f'Unresolved edges: {len(unresolved)}',
+        render_section(
+            'Dependency Graph',
+            rows=[
+                ('Nodes', graph.get('node_count', 0)),
+                ('Edges', graph.get('edge_count', 0)),
+                ('DAG', graph.get('is_dag')),
+                ('Unresolved edges', len(unresolved)),
+            ],
+        ),
     ]
     if config:
-        lines.append(
-            (
-                'Config: auto_compile={auto_compile} compile_threshold={compile_threshold} '
-                'compile_cache_size={compile_cache_size}'
-            ).format(**config)
-        )
-        lines.append(
-            (
-                'Config: share_plan_cache={share_plan_cache} use_global_cache={use_global_cache} '
-                'cache_maxsize={cache_maxsize} cache_ttl={cache_ttl}'
-            ).format(**config)
-        )
-        lines.append(
-            'Config: strict_markers={strict_markers} diagnostics_level={diagnostics_level}'.format(
-                **config
+        sections.append(
+            render_section(
+                'Config',
+                rows=[
+                    ('Auto compile', config.get('auto_compile')),
+                    ('Compile threshold', config.get('compile_threshold')),
+                    ('Compile cache size', config.get('compile_cache_size')),
+                    ('Share plan cache', config.get('share_plan_cache')),
+                    ('Use global cache', config.get('use_global_cache')),
+                    ('Cache maxsize', config.get('cache_maxsize')),
+                    ('Cache ttl', config.get('cache_ttl')),
+                    ('Strict markers', config.get('strict_markers')),
+                    ('Diagnostics level', config.get('diagnostics_level')),
+                ],
             )
         )
-    for edge in unresolved:
-        lines.append(
-            '  - {dependent} -> {dependency} (lazy={lazy})'.format(
-                dependent=edge.get('dependent'),
-                dependency=edge.get('dependency'),
-                lazy=edge.get('lazy'),
+    if unresolved:
+        sections.append(
+            render_section(
+                'Unresolved Edges',
+                bullets=[
+                    '{dependent} -> {dependency} ({mode})'.format(
+                        dependent=edge.get('dependent'),
+                        dependency=edge.get('dependency'),
+                        mode='lazy' if edge.get('lazy') else 'eager',
+                    )
+                    for edge in unresolved
+                ],
             )
         )
-    return '\n'.join(lines)
+    return render_report('Doctor Diagnostics', sections)
 
 
 def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting flow
@@ -112,39 +128,49 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
 
     plan_cache = snapshot.get('plan_cache', {}) or {}
     plans = snapshot.get('plans', []) or []
-    lines = [
-        (
-            'Plan cache: hits={hits} misses={misses} evictions={evictions} size={size}/{maxsize}'
-        ).format(
-            hits=plan_cache.get('hits', 0),
-            misses=plan_cache.get('misses', 0),
-            evictions=plan_cache.get('evictions', 0),
-            size=plan_cache.get('size', 0),
-            maxsize=plan_cache.get('maxsize', 0),
-        ),
+    sections = [
+        render_section(
+            'Plan Cache',
+            rows=[
+                ('Hits', plan_cache.get('hits', 0)),
+                ('Misses', plan_cache.get('misses', 0)),
+                ('Evictions', plan_cache.get('evictions', 0)),
+                (
+                    'Size',
+                    '{0} / {1}'.format(plan_cache.get('size', 0), plan_cache.get('maxsize', 0)),
+                ),
+            ],
+        )
     ]
     schema_version = snapshot.get('schema_version')
-    if schema_version is not None:
-        lines.append('Schema version: {0}'.format(schema_version))
     policy = snapshot.get('policy')
-    if policy:
-        auto_prune = snapshot.get('auto_prune')
-        if auto_prune is None:
-            lines.append('Policy: {0}'.format(policy))
-        else:
-            lines.append('Policy: {0} (auto_prune={1})'.format(policy, auto_prune))
+    auto_prune = snapshot.get('auto_prune')
+    if schema_version is not None or policy:
+        sections.append(
+            render_section(
+                'Snapshot',
+                rows=[
+                    ('Schema version', schema_version),
+                    ('Policy', policy or _format_missing()),
+                    ('Auto prune', auto_prune if auto_prune is not None else _format_missing()),
+                ],
+            )
+        )
     pruned = snapshot.get('pruned')
     if pruned:
-        lines.append(
-            'Pruned: removed={removed} remaining={remaining} mode={mode}'.format(
-                removed=pruned.get('removed', 0),
-                remaining=pruned.get('remaining', 0),
-                mode=pruned.get('mode', 'valid'),
+        sections.append(
+            render_section(
+                'Pruning',
+                rows=[
+                    ('Removed', pruned.get('removed', 0)),
+                    ('Remaining', pruned.get('remaining', 0)),
+                    ('Mode', pruned.get('mode', 'valid')),
+                ],
             )
         )
     if not plans:
-        lines.append('No cached plans.')
-        return '\n'.join(lines)
+        sections.append(render_section('Plans', body=['No cached plans.']))
+        return render_report('Plan Cache Snapshot', sections)
     for plan in plans:
         plan_id = plan.get('plan_id') or '<unknown>'
         computation = plan.get('computation') or '<unknown>'
@@ -153,58 +179,55 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
         status = 'ok'
         if not compatible:
             status = 'invalid' if not valid else 'incompatible'
-        lines.append('Plan {0}: {1} [{2}]'.format(plan_id, computation, status))
-        lines.append(
-            '  deps={deps} precompiled={precompiled} lazy={lazy} dynamic={dynamic}'.format(
-                deps=plan.get('dependency_count', 0),
-                precompiled=plan.get('precompiled_count', 0),
-                lazy=plan.get('lazy_count', 0),
-                dynamic=plan.get('dynamic_count', 0),
-            )
-        )
-        lines.append(
-            (
-                '  compiled_at={compiled_at} compile_ms={compile_ms:.2f} '
-                'uses={uses} last_used_at={last_used_at}'
-            ).format(
-                compiled_at=_format_timestamp(plan.get('compiled_at')),
-                compile_ms=float(plan.get('compile_ms', 0.0)),
-                uses=plan.get('uses', 0),
-                last_used_at=_format_timestamp(plan.get('last_used_at')),
-            )
-        )
+        rows = [
+            ('Computation', computation),
+            ('Status', status),
+            ('Dependencies', plan.get('dependency_count', 0)),
+            ('Precompiled', plan.get('precompiled_count', 0)),
+            ('Lazy', plan.get('lazy_count', 0)),
+            ('Dynamic', plan.get('dynamic_count', 0)),
+            ('Compiled at', _format_timestamp(plan.get('compiled_at'))),
+            ('Compile time ms', '{0:.2f}'.format(float(plan.get('compile_ms', 0.0)))),
+            ('Uses', plan.get('uses', 0)),
+            ('Last used at', _format_timestamp(plan.get('last_used_at'))),
+        ]
+        bullets = []
         if not compatible:
             report = plan.get('compatibility_report', {}) or {}
-            lines.append(
-                (
-                    '  incompatible: registry={plan_registry}->{current_registry} '
-                    'graph={plan_graph}->{current_graph}'
-                ).format(
-                    plan_registry=report.get('plan_registry_version'),
-                    current_registry=report.get('current_registry_version'),
-                    plan_graph=report.get('plan_graph_version'),
-                    current_graph=report.get('current_graph_version'),
-                )
+            rows.extend(
+                [
+                    (
+                        'Registry',
+                        '{0} -> {1}'.format(
+                            report.get('plan_registry_version'),
+                            report.get('current_registry_version'),
+                        ),
+                    ),
+                    (
+                        'Graph',
+                        '{0} -> {1}'.format(
+                            report.get('plan_graph_version'),
+                            report.get('current_graph_version'),
+                        ),
+                    ),
+                ]
             )
             alias_count = report.get('alias_mismatch_count', 0)
             reg_count = report.get('registration_mismatch_count', 0)
             if alias_count or reg_count:
-                lines.append(
-                    (
-                        '  invalid: alias_mismatch_count={alias_count} '
-                        'registration_mismatch_count={reg_count}'
-                    ).format(
-                        alias_count=alias_count,
-                        reg_count=reg_count,
-                    )
+                rows.extend(
+                    [
+                        ('Alias mismatches', alias_count),
+                        ('Registration mismatches', reg_count),
+                    ]
                 )
                 samples = report.get('mismatch_samples', {}) or {}
                 alias_samples = samples.get('alias') or []
                 reg_samples = samples.get('registration') or []
                 for sample in alias_samples:
-                    lines.append(
+                    bullets.append(
                         (
-                            '  alias mismatch: {requested} -> {plan_resolved} '
+                            'Alias mismatch: {requested} -> {plan_resolved} '
                             '(current={current_resolved})'
                         ).format(
                             requested=sample.get('requested'),
@@ -213,9 +236,9 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
                         )
                     )
                 for sample in reg_samples:
-                    lines.append(
+                    bullets.append(
                         (
-                            '  registration mismatch: {key} plan={plan_version} '
+                            'Registration mismatch: {key} plan={plan_version} '
                             'current={current_version}'
                         ).format(
                             key=sample.get('key'),
@@ -223,4 +246,14 @@ def format_plan_snapshot(snapshot: dict) -> str:  # noqa: C901 - CLI formatting 
                             current_version=sample.get('current_version'),
                         )
                     )
-    return '\n'.join(lines)
+        sections.append(render_section('Plan {0}'.format(plan_id), rows=rows, bullets=bullets))
+    return render_report('Plan Cache Snapshot', sections)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _format_missing() -> str:
+    return '-'

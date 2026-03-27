@@ -182,10 +182,10 @@ def _load_mapping_file(
     """
     try:
         if encoding is None:
-            with _open_file(path, mode) as handle:
+            with open(path, mode) as handle:
                 data = loader(handle)
         else:
-            with _open_file(path, mode, encoding=encoding) as handle:
+            with open(path, mode, encoding=encoding) as handle:
                 data = loader(handle)
     except OSError as exc:
         raise _ConfigError(read_error, path=path) from exc
@@ -210,7 +210,7 @@ def _parse_env_fallback(path: str) -> Dict[str, str]:
     """
     values: Dict[str, str] = {}
     try:
-        with _open_file(path, 'r', encoding=DEFAULT_ENCODING) as handle:
+        with open(path, 'r', encoding=DEFAULT_ENCODING) as handle:
             lines = handle.read().splitlines()
     except FileNotFoundError:
         return values

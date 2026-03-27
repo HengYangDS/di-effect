@@ -298,9 +298,10 @@ owner: <team_or_role>
 
 必须处理：
 
-1. `docs/guides/reference/legacy-control-plane-unified-baseline.md`（重写为去 legacy control-plane 版本）
+1. [`docs/guides/reference/legacy-control-plane-unified-baseline.md`](../../guides/reference/legacy-control-plane-unified-baseline.md)（重写为去 legacy control-plane 版本）
 1. `docs/planning/cutover/*` 中涉及 legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter/legacy control-plane 的条目
-1. `scripts/README.md`、`tools/README.md` 等入口文档中的旧机制描述
+1. [`scripts/README.md`](../../../scripts/README.md)、
+   [`tools/README.md`](../../../tools/README.md) 等入口文档中的旧机制描述
 1. skills 文档中历史 legacy control-plane 别名路径与命名残留（如 `skills/di-effect-control_plane-coordination/*`）
 
 ---

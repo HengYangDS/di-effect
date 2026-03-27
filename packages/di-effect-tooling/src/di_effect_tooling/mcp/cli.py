@@ -33,6 +33,9 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.assembly import McpAssembly
@@ -595,7 +598,7 @@ def render(  # noqa: PLR0913
 
 
 @app.command()
-def doctor(  # noqa: PLR0913, PLR0915, C901
+def doctor(  # noqa: PLR0913, C901
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -816,13 +819,7 @@ def doctor(  # noqa: PLR0913, PLR0915, C901
     if json_mode:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        mode_label = 'strict' if strict_mode else 'default'
-        emit_line('MCP doctor status:', 'ok' if ok else 'failed')
-        emit_line('MCP doctor mode:', mode_label)
-        for entry in checks:
-            status = 'ok' if entry['ok'] else 'fail'
-            suffix = '' if entry['required'] else ' (optional)'
-            emit_line(f'- {entry["name"]}: {status}{suffix} - {entry["detail"]}')
+        emit_report(_render_mcp_doctor_report(payload))
     return 0 if ok else 1
 
 
@@ -1001,16 +998,7 @@ def gate(  # noqa: PLR0913
     if args.json_output:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        emit_line('MCP gate status:', 'ok' if ok else 'failed')
-        emit_line('MCP gate profile:', canonical_profile)
-        emit_line('MCP gate stage:', stage_name)
-        emit_line('MCP gate required servers:', ', '.join(required_servers))
-        if missing_servers:
-            emit_line('MCP gate missing servers:', ', '.join(missing_servers))
-        if invalid_servers:
-            emit_line('MCP gate invalid servers:', ', '.join(invalid_servers))
-        if memory_db_issues:
-            emit_line('MCP gate memory db issues:', '; '.join(memory_db_issues))
+        emit_report(_render_mcp_gate_report(payload))
     return 0 if ok else 1
 
 
@@ -1077,33 +1065,12 @@ def explain_profile(
         emit_line(json.dumps(payload, indent=2), flush=True)
         return 0
 
-    emit_line('MCP profile:', payload['canonical_profile'])
-    aliases = cast(List[str], payload['aliases'])
-    emit_line('aliases:', ', '.join(aliases) if aliases else '(none)')
-    emit_line('description:', payload['description'] or '(none)')
-    emit_line('providers:')
-    provider_selection = cast(Dict[str, str], payload['provider_selection'])
-    for capability_name, provider_name in provider_selection.items():
-        emit_line(f'- {capability_name}: {provider_name}')
-    emit_line('components:')
-    components = cast(List[Dict[str, object]], payload['components'])
-    for component in components:
-        component_servers = cast(List[str], component.get('servers') or [])
-        servers = ', '.join(component_servers) if component_servers else '(none)'
-        component_name = str(component.get('name') or '')
-        component_resource = str(component.get('resource') or '')
-        emit_line(f'- {component_name}: {component_resource} -> {servers}')
-    required_env = cast(List[str], payload['required_env'])
-    emit_line('required_env:', ', '.join(required_env) if required_env else '(none)')
-    emit_line('gate_required:')
-    gate_required_by_stage = cast(Dict[str, List[str]], payload['gate_required_by_stage'])
-    for stage_name, names in gate_required_by_stage.items():
-        emit_line(f'- {stage_name}: {", ".join(names)}')
+    emit_report(_render_mcp_profile_report(payload))
     return 0
 
 
 @app.command('validate-assembly')
-def validate_assembly(  # noqa: C901, PLR0912
+def validate_assembly(  # noqa: C901
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -1224,24 +1191,7 @@ def validate_assembly(  # noqa: C901, PLR0912
     if args.json_output:
         emit_line(json.dumps(payload, indent=2), flush=True)
     else:
-        emit_line('MCP assembly status:', 'ok' if ok else 'failed')
-        emit_line('schema_version:', str(assembly.schema_version))
-        emit_line('default_profile:', assembly.default_profile)
-        emit_line('capabilities:', ', '.join(assembly.capability_order))
-        emit_line('canonical_profiles:', ', '.join(assembly.profiles.keys()))
-        if assembly.aliases:
-            aliases = ', '.join(
-                [f'{key}->{value}' for key, value in sorted(assembly.aliases.items())]
-            )
-            emit_line('aliases:', aliases)
-        if issues:
-            emit_line('assembly issues:')
-            for item in issues:
-                emit_line(f'- {item}')
-        if missing_env:
-            emit_line('missing required env:')
-            for profile_name, names in sorted(missing_env.items()):
-                emit_line(f'- {profile_name}: {", ".join(names)}')
+        emit_report(_render_mcp_assembly_report(payload))
     return 0 if ok else 1
 
 
@@ -1292,14 +1242,26 @@ def paths(
     )
 
     root = resolve_repo_root(args.repo_root_path)
-    emit_line('repo_root:', str(root))
     try:
         pycharm_root = resolve_pycharm_root(args.pycharm_config_root)
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
-    emit_line('pycharm_root:', pycharm_root)
-    emit_line('junie_config:', default_junie_path())
-    emit_line('ai_config:', default_ai_path())
+    emit_report(
+        render_report(
+            'MCP Paths',
+            [
+                render_section(
+                    'Summary',
+                    rows=[
+                        ('Repo root', str(root)),
+                        ('PyCharm root', pycharm_root),
+                        ('Junie config', default_junie_path()),
+                        ('AI config', default_ai_path()),
+                    ],
+                )
+            ],
+        )
+    )
     return 0
 
 
@@ -1331,14 +1293,278 @@ def list_clients(
         script_path=Path(__file__),
     )
     clients = resolve_clients(None)
-    for client in clients:
-        emit_line(f'{client["label"]}: {client["config_path"]}')
+    sections = []
+    rows = [(str(client['label']), str(client['config_path'])) for client in clients]
+    if rows:
+        sections.append(render_section('Clients', rows=rows))
+    else:
+        sections.append(render_section('Clients', body=['No clients resolved.']))
+    emit_report(render_report('MCP Clients', sections))
     return 0
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+def _status_label(ok: bool) -> str:
+    """Return a stable human-facing status label.
+
+    Args:
+        ok (bool): Status flag.
+
+    Returns:
+        str: Human-facing status label.
+    """
+    return 'ok' if ok else 'failed'
+
+
+def _join_human_list(values: Iterable[str]) -> str:
+    """Join display values for human-facing reports.
+
+    Args:
+        values (Iterable[str]): Values to join.
+
+    Returns:
+        str: Comma-separated display text.
+    """
+    items = [str(value).strip() for value in values if str(value).strip()]
+    return ', '.join(items) if items else '(none)'
+
+
+def _format_mcp_doctor_check(entry: Dict[str, object]) -> str:
+    """Render one doctor check as a readable bullet item.
+
+    Args:
+        entry (Dict[str, object]): Doctor check entry.
+
+    Returns:
+        str: Human-facing bullet text.
+    """
+    name = str(entry.get('name') or '-').replace('_', ' ')
+    status = 'ok' if bool(entry.get('ok')) else 'fail'
+    requirement = 'required' if bool(entry.get('required')) else 'optional'
+    detail = str(entry.get('detail') or '-')
+    return '{0}: {1} ({2}) - {3}'.format(name, status, requirement, detail)
+
+
+def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
+    """Render human-facing doctor diagnostics.
+
+    Args:
+        payload (Dict[str, object]): Doctor payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    checks = cast(List[Dict[str, object]], payload.get('checks') or [])
+    required_failures = 0
+    optional_findings = 0
+    for entry in checks:
+        if bool(entry.get('ok')):
+            continue
+        if bool(entry.get('required')):
+            required_failures += 1
+        else:
+            optional_findings += 1
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', _status_label(bool(payload.get('ok')))),
+                ('Mode', 'strict' if bool(payload.get('strict')) else 'default'),
+                ('Checks', len(checks)),
+                ('Required failures', required_failures),
+                ('Optional findings', optional_findings),
+            ],
+        )
+    ]
+    if checks:
+        sections.append(
+            render_section(
+                'Checks',
+                bullets=[_format_mcp_doctor_check(entry) for entry in checks],
+            )
+        )
+    return render_report('MCP Doctor', sections)
+
+
+def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
+    """Render human-facing MCP gate diagnostics.
+
+    Args:
+        payload (Dict[str, object]): Gate payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    required_servers = cast(List[str], payload.get('required_servers') or [])
+    available_servers = cast(List[str], payload.get('available_servers') or [])
+    missing_servers = cast(List[str], payload.get('missing_servers') or [])
+    invalid_servers = cast(List[str], payload.get('invalid_servers') or [])
+    memory_db_issues = cast(List[str], payload.get('memory_db_issues') or [])
+    summary_rows = [
+        ('Status', _status_label(bool(payload.get('ok')))),
+        ('Profile', str(payload.get('profile') or '-')),
+        ('Stage', str(payload.get('stage') or '-')),
+        ('Strict', bool(payload.get('strict'))),
+        ('Required servers', len(required_servers)),
+        ('Available servers', len(available_servers)),
+    ]
+    event_path = str(payload.get('event_path') or '').strip()
+    if event_path:
+        summary_rows.append(('Event log', event_path))
+    sections = [render_section('Summary', rows=summary_rows)]
+    sections.append(
+        render_section(
+            'Required Servers',
+            bullets=required_servers or ['(none)'],
+        )
+    )
+    if missing_servers:
+        sections.append(render_section('Missing Servers', bullets=missing_servers))
+    if invalid_servers:
+        sections.append(render_section('Invalid Servers', bullets=invalid_servers))
+    if memory_db_issues:
+        sections.append(render_section('Memory DB Hygiene', bullets=memory_db_issues))
+    if available_servers:
+        sections.append(
+            render_section(
+                'Available Servers',
+                body=[_join_human_list(available_servers)],
+            )
+        )
+    return render_report('MCP Gate', sections)
+
+
+def _render_mcp_profile_report(payload: Dict[str, object]) -> str:
+    """Render human-facing MCP profile details.
+
+    Args:
+        payload (Dict[str, object]): Profile payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    aliases = cast(List[str], payload.get('aliases') or [])
+    provider_selection = cast(Dict[str, str], payload.get('provider_selection') or {})
+    components = cast(List[Dict[str, object]], payload.get('components') or [])
+    required_env = cast(List[str], payload.get('required_env') or [])
+    gate_required_by_stage = cast(Dict[str, List[str]], payload.get('gate_required_by_stage') or {})
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Profile', str(payload.get('canonical_profile') or '-')),
+                ('Aliases', _join_human_list(aliases)),
+                ('Description', str(payload.get('description') or '(none)') or '(none)'),
+            ],
+        )
+    ]
+    if provider_selection:
+        sections.append(
+            render_section(
+                'Providers',
+                rows=[
+                    (capability_name, provider_name)
+                    for capability_name, provider_name in provider_selection.items()
+                ],
+            )
+        )
+    if components:
+        component_rows = []
+        for component in components:
+            component_servers = cast(List[str], component.get('servers') or [])
+            component_name = str(component.get('name') or '-')
+            component_resource = str(component.get('resource') or '-')
+            component_rows.append(
+                (
+                    component_name,
+                    '{0} -> {1}'.format(
+                        component_resource,
+                        _join_human_list(component_servers),
+                    ),
+                )
+            )
+        sections.append(render_section('Components', rows=component_rows))
+    sections.append(
+        render_section(
+            'Environment',
+            rows=[('Required env', _join_human_list(required_env))],
+        )
+    )
+    if gate_required_by_stage:
+        sections.append(
+            render_section(
+                'Gate Requirements',
+                rows=[
+                    (stage_name, _join_human_list(names))
+                    for stage_name, names in gate_required_by_stage.items()
+                ],
+            )
+        )
+    return render_report('MCP Profile', sections)
+
+
+def _render_mcp_assembly_report(payload: Dict[str, object]) -> str:
+    """Render human-facing MCP assembly diagnostics.
+
+    Args:
+        payload (Dict[str, object]): Assembly validation payload.
+
+    Returns:
+        str: Human-facing report text.
+    """
+    capabilities = cast(List[str], payload.get('capabilities') or [])
+    gate_stages = cast(List[str], payload.get('gate_stages') or [])
+    canonical_profiles = cast(List[str], payload.get('canonical_profiles') or [])
+    contract_profiles = cast(List[str], payload.get('contract_profiles') or [])
+    selected_profiles = cast(List[str], payload.get('selected_profiles') or [])
+    aliases = cast(Dict[str, str], payload.get('aliases') or {})
+    issues = cast(List[str], payload.get('issues') or [])
+    missing_env = cast(Dict[str, List[str]], payload.get('missing_env') or {})
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', _status_label(bool(payload.get('ok')))),
+                ('Schema version', payload.get('schema_version')),
+                ('Default profile', str(payload.get('default_profile') or '-')),
+                ('Profiles checked', len(selected_profiles)),
+            ],
+        ),
+        render_section(
+            'Assembly',
+            rows=[
+                ('Selected profiles', _join_human_list(selected_profiles)),
+                ('Capabilities', _join_human_list(capabilities)),
+                ('Gate stages', _join_human_list(gate_stages)),
+                ('Canonical profiles', _join_human_list(canonical_profiles)),
+                ('Contract profiles', _join_human_list(contract_profiles)),
+            ],
+        ),
+    ]
+    if aliases:
+        sections.append(
+            render_section(
+                'Aliases',
+                rows=[(key, value) for key, value in sorted(aliases.items())],
+            )
+        )
+    if issues:
+        sections.append(render_section('Issues', bullets=issues))
+    if missing_env:
+        sections.append(
+            render_section(
+                'Missing Environment',
+                rows=[
+                    (profile_name, _join_human_list(names))
+                    for profile_name, names in sorted(missing_env.items())
+                ],
+            )
+        )
+    return render_report('MCP Assembly', sections)
 
 
 def _resolve_install_client_configs(args: SimpleNamespace) -> List[Dict[str, str]]:

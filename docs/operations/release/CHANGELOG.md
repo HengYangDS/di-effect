@@ -29,6 +29,8 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed `DI_EFFECT_SCRIPTS_ROOTS` alias for resource roots; use `DI_EFFECT_RESOURCE_ROOTS`.
 - Integration bootstrap envs renamed to `MYSQL_BOOTSTRAP_USERS` and `DOLPHINDB_BOOTSTRAP_PASSWORDS`.
 - Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
+- Removed compatibility import alias `di_effect_dataeng.csv_utils`; use `di_effect_dataeng.csv_io`.
+- Removed compatibility import alias `di_effect_perf.async_utils`; use `di_effect_perf.loop_resources`.
 
 ---
 
@@ -73,9 +75,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report: `docs/guides/reference/code-quality-report.md`
-- Benchmark guide: `tests/benchmarks/README.md`
-- Migration guide: `docs/guides/usage/migration-guide.md`
+- Code quality report: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+- Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
+- Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
 ### Added (v0.3.0 specific)
 

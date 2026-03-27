@@ -15,12 +15,18 @@
   - [ADR: Dependency Map - di-effect-core](../../adr-dependency-map.md)
   - `docs/architecture/*`
   - `docs/guides/*` (including `docs/guides/data-platform/*`)
-  - Policy DSL - Metadata Keys in `guides/data-platform/appendix.md` (documentation mirror
-    generated from the policy registry)
-  - `guides/data-platform/README.md`, 00_INTRO/overview.md, `dsl.md`, `adapters.md`
-    (intended human-facing DSL/orchestration source)
-  - `guides/usage/enterprise-positioning.md` (app-layer minimization patterns)
-  - `guides/usage/code-examples.md` (minimal app workflow exemplars)
+  - [Policy DSL - Metadata
+    Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) (documentation
+    mirror generated from the policy registry)
+  - [Data Platform Guide](../../../guides/data-platform/README.md), [Data Platform
+    Overview](../../../guides/data-platform/data-platform-overview.md), [Data Platform
+    DSL](../../../guides/data-platform/dsl.md), and [Data Platform
+    Adapters](../../../guides/data-platform/adapters.md) (intended human-facing DSL/orchestration
+    source)
+  - [Enterprise
+    Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+    (app-layer minimization patterns)
+  - [Code Examples](../../../guides/usage/code-examples.md) (minimal app workflow exemplars)
   - [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/eco-001-ecosystem-plan.md)
 
 - Historical references (external, non-SSOT):

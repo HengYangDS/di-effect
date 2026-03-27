@@ -136,7 +136,7 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 
 ## ADR Author Checklist
 
-- [ ] Update `adr-code-links.md` with ADR-to-code and code-to-ADR entries.
+- [ ] Update [`adr-code-links.md`](adr-code-links.md) with ADR-to-code and code-to-ADR entries.
 - [ ] Run `python -m scripts.checks.check_adr_code_links`.
 
 ---

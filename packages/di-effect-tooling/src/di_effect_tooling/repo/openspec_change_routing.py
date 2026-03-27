@@ -2,7 +2,7 @@
 
 Responsibility: Parse proposal metadata and derive routing signals for OpenSpec changes.
 Usage: Import from repo-local OpenSpec checks, evidence generators, or policy surfaces.
-Boundary: Local file reads only when callers provide a repo root.
+Boundary: Local file reads only; callers may provide a repo root or a tracked change folder.
 """
 
 # ============================================================================
@@ -31,6 +31,7 @@ from di_effect_tooling.repo.openspec_change_surface import ACTIVE_CHANGE_STATE
 from di_effect_tooling.repo.openspec_change_surface import ARCHIVED_CHANGE_STATE
 from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
 from di_effect_tooling.repo.openspec_change_surface import archived_change_dirs
+from di_effect_tooling.repo.openspec_change_surface import infer_repo_root_from_change_dir
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_axes
 from di_effect_tooling.repo.openspec_dynamic_facets import validate_dynamic_facet_mapping
 from di_effect_tooling.repo.openspec_history_normalization import HISTORICAL_ROUTE_AMBIGUOUS
@@ -60,6 +61,7 @@ __all__ = [
     'parse_proposal_capability_sections',
     'render_routing_signal_markdown',
     'read_change_routing_entries',
+    'read_change_routing_entries_for_change_folder',
     'read_change_routing_entries_for_folder',
 ]
 
@@ -188,6 +190,33 @@ def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
                 )
             )
     return tuple(entries)
+
+
+def read_change_routing_entries_for_change_folder(
+    folder: Path,
+    *,
+    state: str = ACTIVE_CHANGE_STATE,
+    live_capabilities: Optional[Set[str]] = None,
+    alias_map: Optional[Mapping[str, str]] = None,
+) -> Tuple[ChangeRoutingEntry, ...]:
+    """Return routed proposal entries for one tracked change folder.
+
+    Args:
+        folder (Path): Tracked change folder.
+        state (str): Change state for the folder.
+        live_capabilities (Optional[Set[str]]): Optional preloaded live capability names.
+        alias_map (Optional[Mapping[str, str]]): Optional preloaded capability alias mapping.
+
+    Returns:
+        Tuple[ChangeRoutingEntry, ...]: Routed proposal entries for the folder.
+    """
+    return read_change_routing_entries_for_folder(
+        infer_repo_root_from_change_dir(folder),
+        folder,
+        state=state,
+        live_capabilities=live_capabilities,
+        alias_map=alias_map,
+    )
 
 
 def read_change_routing_entries_for_folder(

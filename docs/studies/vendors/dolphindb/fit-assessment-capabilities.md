@@ -1,6 +1,6 @@
 # Overview and Fit: Capability Landscape
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-01.03 Core Capability Landscape
 
@@ -46,4 +46,5 @@
 ### DDB-01.03.07 Clients and ecosystem
 
 - VS Code extension, GUI, and Web clients.
-- Official APIs, connectors, and plugin catalog per DDB-03.09 in `integration-ecosystem.md`.
+- Official APIs, connectors, and plugin catalog per DDB-03.09 in
+  [integration-ecosystem.md](./integration-ecosystem.md).

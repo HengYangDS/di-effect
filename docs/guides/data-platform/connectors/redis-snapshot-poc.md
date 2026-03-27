@@ -38,7 +38,7 @@ This PoC shows a Redis key snapshot being extracted and written to a JSON file s
 
 ## PoC DSL (Snapshot)
 
-File: `examples/data_ingestion/redis_snapshot.py`
+File: [`examples/data_ingestion/redis_snapshot.py`](../../../../examples/data_ingestion/redis_snapshot.py)
 
 ```python
 from di_effect_data.io_spec.files import file_sink
@@ -107,7 +107,8 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_ingestion/redis_snapshot.py`
+- Example file: [`examples/data_ingestion/redis_snapshot.py`](../../../../examples/data_ingestion/redis_snapshot.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_redis_snapshot_example`
-- DSL policy keys: `source.*`/`sink.*` in `docs/guides/data-platform/appendix.md`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_redis_snapshot_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- DSL policy keys: `source.*`/`sink.*` in [Policy DSL - Metadata
+  Keys](../appendix.md#policy-dsl---metadata-keys)

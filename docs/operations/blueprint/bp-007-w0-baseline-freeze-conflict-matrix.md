@@ -13,12 +13,12 @@ Put "current facts, target state, conflicting documents, and resolution actions"
 
 The following documents have the highest interpretation priority in this migration round:
 
-1. `docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`
-1. `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-1. `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-1. `docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`
-1. `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`
-1. `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md` (this document)
+1. [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`](bp-001-repository-mechanism-landscape.md)
+1. [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](bp-002-local-first-pluggable-architecture.md)
+1. [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](bp-004-implementation-program-and-legacy-erasure.md)
+1. [`docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`](bp-005-ide-adapter-strategy-pycharm-vscode.md)
+1. [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](bp-006-tool-capability-contract-openspec.md)
+1. [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`](bp-007-w0-baseline-freeze-conflict-matrix.md) (this document)
 
 Conflict resolution rules:
 
@@ -29,14 +29,14 @@ Conflict resolution rules:
 
 ## Conflict Matrix (First Batch)
 
-| Path                                                             | Conflict Point                                                                                                                                 | Action                                                                                   | Status    |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------- |
-| `docs/guides/reference/legacy-control-plane-unified-baseline.md` | Treats legacy-control-plane narrative as the current specification mainline                                                                    | Changed to `Deprecated (Transitional Baseline)`, added authoritative replacement pointer | Completed |
-| `docs/guides/reference/README.md`                                | Still describes document #15 as the universal unified model                                                                                    | Added migration note, marked document as transitional baseline                           | Completed |
-| `docs/planning/README.md`                                        | Multiple entries default to legacy control-plane/legacy task orchestrator/legacy parallel spec runner narrative without historical attribution | Added migration note, supplemented authoritative pointers, marked historical entries     | Completed |
-| `docs/guides/reference/spec-workflow.md`                         | "No external CLI" statement conflicts with current OpenSpec tool boundary                                                                      | Changed to CLI-first, added OpenSpec official directory vs repo-local directory boundary | Completed |
-| `scripts/README.md`                                              | Key opportunity pipeline description directly bound to historical control-plane task model                                                     | Changed to provider-agnostic terminology with migration note                             | Completed |
-| `tools/README.md`                                                | `tools/agentic` described as the standard main path                                                                                            | Marked as legacy transitional component with target removal declaration                  | Completed |
+| Path                                                                                                                                | Conflict Point                                                                                                                                 | Action                                                                                   | Status    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------- |
+| [`docs/guides/reference/legacy-control-plane-unified-baseline.md`](../../guides/reference/legacy-control-plane-unified-baseline.md) | Treats legacy-control-plane narrative as the current specification mainline                                                                    | Changed to `Deprecated (Transitional Baseline)`, added authoritative replacement pointer | Completed |
+| [`docs/guides/reference/README.md`](../../guides/reference/README.md)                                                               | Still describes document #15 as the universal unified model                                                                                    | Added migration note, marked document as transitional baseline                           | Completed |
+| [`docs/planning/README.md`](../../planning/README.md)                                                                               | Multiple entries default to legacy control-plane/legacy task orchestrator/legacy parallel spec runner narrative without historical attribution | Added migration note, supplemented authoritative pointers, marked historical entries     | Completed |
+| [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)                                                 | "No external CLI" statement conflicts with current OpenSpec tool boundary                                                                      | Changed to CLI-first, added OpenSpec official directory vs repo-local directory boundary | Completed |
+| [`scripts/README.md`](../../../scripts/README.md)                                                                                   | Key opportunity pipeline description directly bound to historical control-plane task model                                                     | Changed to provider-agnostic terminology with migration note                             | Completed |
+| [`tools/README.md`](../../../tools/README.md)                                                                                       | `tools/agentic` described as the standard main path                                                                                            | Marked as legacy transitional component with target removal declaration                  | Completed |
 
 ---
 

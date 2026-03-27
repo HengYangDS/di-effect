@@ -28,11 +28,11 @@ Target audience is a large internal quant platform (A-share, mid/low frequency).
 ## Example Coverage
 
 - Daily + fundamentals PIT + factor + backtest + orders:
-  - `examples/quant_scenarios/fundamental_pit.py`
+  - [`examples/quant_scenarios/fundamental_pit.py`](../../../../examples/quant_scenarios/fundamental_pit.py)
 - Minute bar intraday features:
-  - `examples/quant_scenarios/minute_bars.py`
+  - [`examples/quant_scenarios/minute_bars.py`](../../../../examples/quant_scenarios/minute_bars.py)
 - Optional tick/snapshot microstructure:
-  - `examples/quant_scenarios/tick_snapshot.py`
+  - [`examples/quant_scenarios/tick_snapshot.py`](../../../../examples/quant_scenarios/tick_snapshot.py)
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 
@@ -55,7 +55,7 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 
 ## Evidence
 
-The smoke test `tests/integration/data_platform/test_data_platform_examples.py` validates:
+The smoke test [`tests/integration/data_platform/test_data_platform_examples.py`](../../../../tests/integration/data_platform/test_data_platform_examples.py) validates:
 
 - PIT rows and factor rows exist.
 - Backtest and order artifacts are produced.

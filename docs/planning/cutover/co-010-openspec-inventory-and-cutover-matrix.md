@@ -20,15 +20,15 @@ This document is the authoritative execution log for structure migration batches
 This inventory matrix remains valid as baseline evidence, but target-state decisions and execution
 contracts are governed by:
 
-- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
-- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 
 Tool-boundary clarification:
 
 1. This document records repo-local canonicalization for `openspec/specs` and `openspec/changes`.
 1. Decisions have been migrated out of OpenSpec to `docs/dec/` (see Batch 3).
 1. Official-tool invocation and boundary rules are defined in:
-   `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`.
+   [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md).
 
 ---
 

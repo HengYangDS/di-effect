@@ -19,6 +19,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import partition_docs
 from di_effect_tooling.docs.paths import rel_paths
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -40,6 +41,8 @@ PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
     'Check markdown line breaks',
     'Check markdown EOF',
 )
+DOC_REGISTRY_SYNC_LABEL = 'Check doc registry sync'
+DOC_REGISTRY_SYNC_MODULE = 'scripts.docs.generate_ssot_views'
 
 # ============================================================================
 # CLI
@@ -158,12 +161,20 @@ def run(  # noqa: PLR0913 - CLI options surface
     )
     root = repo_root()
     md_paths = _resolve_markdown_paths(args, root)
-    if md_paths is None:
+    changed_markdown_rel_paths = _resolve_changed_markdown_rel_paths(args, root, md_paths)
+    if md_paths is None or changed_markdown_rel_paths is None:
         emit_line('Unable to resolve git diff; run scripts.run.run_doc_checks for full scan.')
         return 1
+    env = apply_pythonpath(root=root)
+    requires_registry_sync = _requires_doc_registry_sync_check(changed_markdown_rel_paths)
+    if requires_registry_sync:
+        sync_exit = _run_doc_registry_sync_check(root, env=env)
+        if sync_exit != 0:
+            return sync_exit
 
     if not md_paths:
         emit_line('No markdown files to check.')
+        emit_line('Fast doc checks completed successfully.')
         return 0
 
     rel_md_paths = rel_paths(root, md_paths)
@@ -172,6 +183,7 @@ def run(  # noqa: PLR0913 - CLI options surface
             'Docs opportunity scan',
             _build_auto_optimize_command(rel_md_paths),
             cwd=root,
+            env=env,
         )
         if optimize_exit != 0:
             return optimize_exit
@@ -192,7 +204,6 @@ def run(  # noqa: PLR0913 - CLI options surface
         path_limited=True,
         ssot_mode='fast',
     )
-    env = apply_pythonpath(root=root)
     exit_code = run_labeled_steps_partitioned(
         steps,
         cwd=root,
@@ -242,12 +253,73 @@ def _collect_changed_markdown(
     return sorted(files)
 
 
+def _collect_changed_markdown_rel_paths(
+    root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> Optional[List[str]]:
+    """Collect changed markdown paths from git diff, including deleted docs."""
+    changed = git_changed_files(root, base, head)
+    if changed is None:
+        return None
+    files: List[str] = []
+    seen = set()
+    for rel in changed:
+        normalized = str(rel).replace('\\', '/').strip()
+        if not normalized.lower().endswith('.md'):
+            continue
+        rel_path = Path(normalized)
+        if _is_excluded(rel_path) or is_translation_backup(rel_path):
+            continue
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        files.append(normalized)
+    return sorted(files)
+
+
 def _resolve_markdown_paths(args: SimpleNamespace, root: Path) -> Optional[List[Path]]:
     """Resolve markdown paths from explicit input or git diff."""
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
     return _collect_changed_markdown(root, base=args.base, head=args.head)
+
+
+def _resolve_changed_markdown_rel_paths(
+    args: SimpleNamespace,
+    root: Path,
+    md_paths: Optional[Sequence[Path]],
+) -> Optional[List[str]]:
+    """Resolve changed markdown relative paths, preserving deleted docs from git diff."""
+    raw_paths = [Path(item) for item in (args.paths or [])]
+    if raw_paths:
+        return rel_paths(root, md_paths or [])
+    return _collect_changed_markdown_rel_paths(root, base=args.base, head=args.head)
+
+
+def _requires_doc_registry_sync_check(changed_markdown_rel_paths: Sequence[str]) -> bool:
+    """Return whether one changed markdown path can affect DocOS registry views."""
+    for rel_path in changed_markdown_rel_paths:
+        normalized = str(rel_path).replace('\\', '/').strip().lstrip('./')
+        if normalized.startswith('docs/'):
+            return True
+    return False
+
+
+def _run_doc_registry_sync_check(
+    root: Path,
+    *,
+    env: Mapping[str, str],
+) -> int:
+    """Run the generated registry sync consistency check."""
+    return run_labeled_command(
+        DOC_REGISTRY_SYNC_LABEL,
+        build_module_command(DOC_REGISTRY_SYNC_MODULE, '--check'),
+        cwd=root,
+        env=env,
+    )
 
 
 def _build_auto_optimize_command(rel_paths_input: List[str]) -> List[str]:

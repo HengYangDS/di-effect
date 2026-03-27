@@ -1,6 +1,7 @@
 """Sphinx configuration for di-effect documentation."""
 
 import os
+import re
 import warnings
 
 from sphinx.deprecation import RemovedInSphinx80Warning
@@ -65,6 +66,7 @@ html_permalinks_icon = '#'
 
 DOCS_REPO_URL_ENV = 'DI_EFFECT_DOCS_REPO_URL'
 DOCS_LINKCHECK_IGNORE_ENV = 'DI_EFFECT_DOCS_LINKCHECK_IGNORE'
+_URL_PATTERN_SPLIT_RE = re.compile(r':(?=https?://)')
 
 
 def _resolve_docs_repo_url() -> str:
@@ -90,8 +92,15 @@ def _resolve_linkcheck_ignore() -> list:
     if not raw:
         return []
 
+    if ';' in raw:
+        tokens = raw.split(';')
+    elif os.pathsep == ':' and '://' in raw:
+        tokens = _URL_PATTERN_SPLIT_RE.split(raw)
+    else:
+        tokens = raw.split(os.pathsep)
+
     patterns = []
-    for token in raw.split(os.pathsep):
+    for token in tokens:
         pattern = token.strip()
         if pattern and pattern not in patterns:
             patterns.append(pattern)

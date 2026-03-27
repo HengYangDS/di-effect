@@ -38,5 +38,6 @@ Key metrics:
 
 Notes:
 
-- Divergence thresholds align with quality gates per GOV-02.03 in `quality-quality-gates.md`
-  and drift policies per GOV-07.01 in `quality-quality-drift.md`.
+- Divergence thresholds align with quality gates per GOV-02.03 in
+  [`quality-quality-gates.md`](quality-quality-gates.md) and drift policies per GOV-07.01 in
+  [`quality-quality-drift.md`](quality-quality-drift.md).

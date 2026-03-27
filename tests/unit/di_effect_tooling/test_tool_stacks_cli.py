@@ -120,29 +120,55 @@ def test_resolve_autonomy_temporal_rejects_undeclared_action():
 # ============================================================================
 
 
+def test_list_stacks_reports_empty_match_set(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(
+        module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    result = module.list_stacks(area='missing-area')
+
+    assert result == 0
+    report = emitted[-1]
+    assert report.startswith('Tool Stacks\n')
+    assert 'Summary' in report
+    assert 'Matched' in report
+    assert 'No tool stacks matched the requested filters.' in report
+
+
 def test_show_bi_reports_variants(monkeypatch):
     emitted = []
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(
+        module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
     result = module.show('bi')
 
     assert result == 0
-    assert any('compose_variants:' in line for line in emitted)
-    assert any('metabase' in line for line in emitted)
-    assert any('superset' in line for line in emitted)
+    report = emitted[-1]
+    assert report.startswith('Tool Stack: bi\n')
+    assert 'Compose Variants' in report
+    assert 'metabase' in report
+    assert 'superset' in report
 
 
 def test_show_mcp_reports_launcher_profile(monkeypatch):
     emitted = []
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(
+        module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
     result = module.show('mcp')
 
     assert result == 0
-    assert any('launcher_profiles:' in line for line in emitted)
-    assert any('di_effect_tooling.mcp' in line for line in emitted)
-    assert any(
-        'examples=doctor,smoke,install,validate-assembly,explain-profile' in line
-        for line in emitted
-    )
+    report = emitted[-1]
+    assert 'Launcher Profiles' in report
+    assert 'di_effect_tooling.mcp' in report
+    assert 'examples=doctor,smoke,install,validate-assembly,explain-profile' in report
 
 
 def test_up_cli_injects_detached_for_compose(monkeypatch):

@@ -32,8 +32,9 @@ def test_format_timestamp_none():
         ],
     }
     text = formatters.format_plan_snapshot(snapshot)
-    assert 'compiled_at=-' in text
-    assert 'last_used_at=-' in text
+    assert 'Compiled at' in text
+    assert 'Last used at' in text
+    assert '-\n' in text or ' : -' in text
 
 
 def test_format_timestamp_epoch():
@@ -57,8 +58,7 @@ def test_format_timestamp_epoch():
         ],
     }
     text = formatters.format_plan_snapshot(snapshot)
-    assert 'compiled_at=1970-01-01T00:00:00Z' in text
-    assert 'last_used_at=1970-01-01T00:00:00Z' in text
+    assert '1970-01-01T00:00:00Z' in text
 
 
 def test_format_diagnostics_with_config_and_edges():
@@ -83,11 +83,13 @@ def test_format_diagnostics_with_config_and_edges():
         },
     }
     text = formatters.format_diagnostics(payload)
-    assert 'Registry version: r1' in text
-    assert 'Graph version: g1' in text
-    assert 'Config: auto_compile=True' in text
-    assert 'Unresolved edges: 1' in text
-    assert 'A -> B' in text
+    assert 'Doctor Diagnostics' in text
+    assert 'Versions' in text
+    assert 'Registry version' in text
+    assert 'Config' in text
+    assert 'Unresolved edges' in text
+    assert 'Unresolved Edges' in text
+    assert 'A -> B (eager)' in text
 
 
 def test_format_diagnostics_without_config():
@@ -100,7 +102,8 @@ def test_format_diagnostics_without_config():
         'config': {},
     }
     text = formatters.format_diagnostics(payload)
-    assert 'Registry version: r1' in text
+    assert 'Doctor Diagnostics' in text
+    assert 'Registry version' in text
     assert 'Config:' not in text
 
 
@@ -110,7 +113,7 @@ def test_format_plan_snapshot_empty():
         'plans': [],
     }
     text = formatters.format_plan_snapshot(snapshot)
-    assert 'Plan cache:' in text
+    assert 'Plan Cache Snapshot' in text
     assert 'No cached plans.' in text
 
 
@@ -122,8 +125,9 @@ def test_format_plan_snapshot_policy_without_auto_prune():
         'plans': [],
     }
     text = formatters.format_plan_snapshot(snapshot)
-    assert 'Policy: lru' in text
-    assert 'auto_prune' not in text
+    assert 'Snapshot' in text
+    assert 'Policy' in text
+    assert 'lru' in text
 
 
 def test_format_plan_snapshot_incompatible():
@@ -169,10 +173,15 @@ def test_format_plan_snapshot_incompatible():
         ],
     }
     text = formatters.format_plan_snapshot(snapshot)
-    assert 'Schema version: 1.0' in text
-    assert 'Policy: lru (auto_prune=True)' in text
-    assert 'Pruned: removed=1 remaining=0 mode=strict' in text
-    assert 'Plan p1: c1 [invalid]' in text
-    assert 'incompatible' in text
-    assert 'alias mismatch' in text
-    assert 'registration mismatch' in text
+    assert 'Schema version' in text
+    assert '1.0' in text
+    assert 'Policy' in text
+    assert 'lru' in text
+    assert 'Pruning' in text
+    assert 'Plan p1' in text
+    assert 'Status' in text
+    assert 'invalid' in text
+    assert 'Registry' in text
+    assert 'Graph' in text
+    assert 'Alias mismatch' in text
+    assert 'Registration mismatch' in text

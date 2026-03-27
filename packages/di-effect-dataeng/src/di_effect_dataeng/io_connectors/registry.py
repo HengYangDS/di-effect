@@ -22,11 +22,13 @@ from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
+from di_effect_data.io_runtime import SinkHandler
+from di_effect_data.io_runtime import SourceHandler
 from di_effect_data.metadata_keys import DDB_PARAMS
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_dataeng.csv_utils import read_csv_payload
-from di_effect_dataeng.csv_utils import write_csv_payload
+from di_effect_dataeng.csv_io import read_csv_payload
+from di_effect_dataeng.csv_io import write_csv_payload
 from di_effect_dataeng.io_connectors.base import _coerce_int
 from di_effect_db.dolphindb.client import DolphinDbClient
 from di_effect_db.redis import read_redis_snapshot
@@ -281,16 +283,16 @@ def register_dolphindb_io(
     io_manager: IOManager,
     *,
     client: Optional[DolphinDbClient] = None,
-    reader: Optional[object] = None,
-    writer: Optional[object] = None,
+    reader: Optional[SourceHandler] = None,
+    writer: Optional[SinkHandler] = None,
 ) -> None:
     """Register DolphinDB source/sink handlers on an IOManager.
 
     Args:
         io_manager (IOManager): IOManager to register handlers on.
         client (Optional[DolphinDbClient]): Optional DolphinDb client override.
-        reader (Optional[object]): Optional read handler override.
-        writer (Optional[object]): Optional write handler override.
+        reader (Optional[SourceHandler]): Optional read handler override.
+        writer (Optional[SinkHandler]): Optional write handler override.
     """
     from di_effect_dataeng.io_connectors.base import _DDB_PARAM_KEYS
     from di_effect_dataeng.io_connectors.base import _count_rows
@@ -299,12 +301,12 @@ def register_dolphindb_io(
     from di_effect_dataeng.io_connectors.dolphindb import read_dolphindb_source
 
     def _read(meta: Mapping[str, object]) -> object:
-        if reader is not None and callable(reader):
+        if reader is not None:
             return reader(meta)
         return read_dolphindb_source(meta, client=client)
 
     def _write(meta: Mapping[str, object], data: object) -> object:
-        if writer is not None and callable(writer):
+        if writer is not None:
             return writer(meta, data)
         script_path = meta.get(RESOURCE_URI)
         params = (

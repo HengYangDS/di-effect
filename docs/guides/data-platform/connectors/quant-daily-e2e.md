@@ -136,7 +136,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: `examples/quant_scenarios/daily_factor_pipeline.py`
+File: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
 
 ```python
 spec = (
@@ -238,7 +238,7 @@ DI_EFFECT_IT_MYSQL_PORT=3306
 
 Note: If required MySQL env vars are missing, the demo attempts to load
 `.config/env/integration/.env.integration.local` (fallback
-`.config/env/integration/.env.integration.example`).
+[`.config/env/integration/.env.integration.example`](../../../../.config/env/integration/.env.integration.example)).
 
 Optional DolphinDB:
 
@@ -439,8 +439,8 @@ payload = adapter.export(spec)
 
 Airflow DAG (local docker):
 
-- Compose: `tools/airflow/docker-compose.airflow.yml` (RUN-28)
-- DAG file: `tools/airflow/dags/quant_daily_dag.py`
+- Compose: [`tools/airflow/docker-compose.airflow.yml`](../../../../tools/airflow/docker-compose.airflow.yml) (RUN-28)
+- DAG file: [`tools/airflow/dags/quant_daily_dag.py`](../../../../tools/airflow/dags/quant_daily_dag.py)
 - Default URL: `http://localhost:8084` (admin/SET_ME)
 - MySQL dependency: start RUN-33 (integration stack) so `mysql` + `mysql-bootstrap` create
   `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for external DBs.
@@ -483,10 +483,10 @@ Fine-grained XCom strategy:
 
 Fine-grained compilation (other orchestrators):
 
-- Dagster: `tools/dagster/flows/repo.py` compiles each step into an op based on `PipelineSpec`.
-- Prefect: `tools/prefect/flows/quant_daily_flow.py` compiles each step into a task and sets
+- Dagster: [`tools/dagster/flows/repo.py`](../../../../tools/dagster/flows/repo.py) compiles each step into an op based on `PipelineSpec`.
+- Prefect: [`tools/prefect/flows/quant_daily_flow.py`](../../../../tools/prefect/flows/quant_daily_flow.py) compiles each step into a task and sets
   dependencies.
-- DolphinScheduler: `tools/dolphinscheduler/flows/quant_daily_export.py` exports a fine-grained
+- DolphinScheduler: [`tools/dolphinscheduler/flows/quant_daily_export.py`](../../../../tools/dolphinscheduler/flows/quant_daily_export.py) exports a fine-grained
   payload with tasks + edges.
 
 Run (local):
@@ -539,13 +539,13 @@ _register_scripts(base_dir)
 
 - **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
 
-- Example: `examples/quant_scenarios/daily_factor_pipeline.py`
+- Example: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
 
 - SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
 
 - DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 
-- E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+- E2E test: [`tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`](../../../../tests/e2e/data_platform/test_quant_daily_e2e.py)
 
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 

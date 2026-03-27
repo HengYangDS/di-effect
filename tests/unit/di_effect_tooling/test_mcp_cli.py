@@ -1037,3 +1037,204 @@ def test_gate_fails_when_memory_db_path_is_not_canonical(monkeypatch, tmp_path):
         )
         == 1
     )
+
+
+def test_doctor_human_output_uses_report_sections(monkeypatch, tmp_path):
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(config_path, _valid_mcp_config())
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(cli_module, 'find_executable', lambda name: f'/bin/{name}')
+    monkeypatch.setattr(cli_module, 'load_template_text', lambda: '{"mcpServers":{}}')
+    monkeypatch.setattr(cli_module, '_resolve_shared_overlay', lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(config_path)}],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=False) == 0
+
+    report = emitted[-1]
+    assert report.startswith('MCP Doctor\n==========')
+    assert 'Summary' in report
+    assert 'Checks' in report
+    assert 'Required failures : 0' in report
+
+
+def test_gate_human_output_uses_report_sections(monkeypatch, tmp_path):
+    event_path = tmp_path / 'events.jsonl'
+    emitted = []
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: (
+            '{'
+            '"mcpServers":{'
+            '"di-effect-ssot":{"command":"python"},'
+            '"di-effect-runbook":{"command":"python"}'
+            '}'
+            '}'
+        ),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'context7': {'command': 'npx'},
+                'docs-mcp-server': {
+                    'command': 'npx',
+                    'args': ['-y', '@arabold/docs-mcp-server@2.0.4'],
+                },
+                'memory': {'command': 'npx'},
+                'local-skills': {'command': 'npx'},
+                'skills-search': {'command': 'npx', 'args': ['-y', 'skills-search-mcp@0.2.0']},
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert (
+        cli_module.gate(
+            None,
+            profile='agentic-memory',
+            stage='plan',
+            require_servers=None,
+            strict=True,
+            event_log_path=str(event_path),
+            json_output=False,
+        )
+        == 0
+    )
+
+    report = emitted[-1]
+    assert report.startswith('MCP Gate\n========')
+    assert 'Required Servers' in report
+    assert 'Available Servers' in report
+    assert 'Event log' in report
+
+
+def test_explain_profile_human_output_uses_report_sections(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert (
+        cli_module.explain_profile(
+            None,
+            repo_root_path=str(_repo_root()),
+            profile='default',
+            json_output=False,
+        )
+        == 0
+    )
+
+    report = emitted[-1]
+    assert report.startswith('MCP Profile\n')
+    assert 'Providers' in report
+    assert 'Components' in report
+    assert 'Environment' in report
+    assert 'Gate Requirements' in report
+
+
+def test_validate_assembly_human_output_uses_report_sections(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert (
+        cli_module.validate_assembly(
+            None,
+            repo_root_path=str(_repo_root()),
+            profile='default',
+            json_output=False,
+            check_env=False,
+        )
+        == 0
+    )
+
+    report = emitted[-1]
+    assert report.startswith('MCP Assembly\n')
+    assert 'Summary' in report
+    assert 'Assembly' in report
+    assert 'Selected profiles' in report
+
+
+def test_paths_human_output_uses_report(monkeypatch, tmp_path):
+    emitted = []
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(
+        cli_module, 'resolve_pycharm_root', lambda *_args: str(tmp_path / 'pycharm')
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert cli_module.paths(None, repo_root_path=str(tmp_path), pycharm_config_root=None) == 0
+
+    report = emitted[-1]
+    assert report.startswith('MCP Paths\n')
+    assert 'Repo root' in report
+    assert 'PyCharm root' in report
+    assert 'Junie config' in report
+    assert 'AI config' in report
+
+
+def test_list_clients_human_output_uses_report(monkeypatch, tmp_path):
+    emitted = []
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args: [
+            {'label': 'Junie', 'config_path': str(tmp_path / 'junie.json')},
+            {'label': 'AI Assistant', 'config_path': str(tmp_path / 'ai.json')},
+        ],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_report',
+        lambda message, **_kwargs: emitted.append(message),
+    )
+
+    assert cli_module.list_clients(None) == 0
+
+    report = emitted[-1]
+    assert report.startswith('MCP Clients\n')
+    assert 'Clients' in report
+    assert 'Junie' in report
+    assert 'AI Assistant' in report

@@ -41,6 +41,19 @@ def _write_package_init(root: Path, package: str, module_name: str, content: str
     return init_file
 
 
+def _deprecated_contract(
+    *,
+    legacy_module: str = 'di_effect_demo.legacy_utils',
+    canonical_module: str = 'di_effect_demo.subject',
+    allowed_paths=(),
+):
+    return module.DeprecatedCompatibilityImport(
+        legacy_module=legacy_module,
+        canonical_module=canonical_module,
+        allowed_paths=tuple(allowed_paths),
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -139,6 +152,104 @@ def test_scan_markdown_allows_negative_example_context() -> None:
     )
 
     assert issues == []
+
+
+def test_scan_markdown_flags_deprecated_from_import_module(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        'DEPRECATED_COMPATIBILITY_IMPORTS',
+        {'di_effect_demo.legacy_utils': _deprecated_contract()},
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nfrom di_effect_demo.legacy_utils import parse_row\n```\n',
+    )
+
+    assert issues == [
+        'README.md:2: deprecated compatibility import `di_effect_demo.legacy_utils` must use `from di_effect_demo.subject import parse_row`'
+    ]
+
+
+def test_scan_markdown_flags_deprecated_import_module(monkeypatch) -> None:
+    monkeypatch.setattr(
+        module,
+        'DEPRECATED_COMPATIBILITY_IMPORTS',
+        {'di_effect_demo.legacy_utils': _deprecated_contract()},
+    )
+
+    issues = module._scan_markdown(  # noqa: SLF001
+        'README.md',
+        '```python\nimport di_effect_demo.legacy_utils as legacy_utils\n```\n',
+    )
+
+    assert issues == [
+        'README.md:2: deprecated compatibility import `di_effect_demo.legacy_utils` must use `import di_effect_demo.subject as legacy_utils`'
+    ]
+
+
+def test_collect_issues_flags_dynamic_deprecated_import(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        module,
+        'DEPRECATED_COMPATIBILITY_IMPORTS',
+        {'di_effect_demo.legacy_utils': _deprecated_contract()},
+    )
+    source = _write(
+        tmp_path / 'demo.py',
+        "legacy_utils = importlib.import_module('di_effect_demo.legacy_utils')\n",
+    )
+
+    issues = module._collect_issues(tmp_path, [source.as_posix()])  # noqa: SLF001
+
+    assert issues == [
+        "demo.py:1: deprecated compatibility import `di_effect_demo.legacy_utils` must use `importlib.import_module('di_effect_demo.subject')`"
+    ]
+
+
+def test_collect_issues_allows_allowlisted_dynamic_deprecated_import(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        module,
+        'DEPRECATED_COMPATIBILITY_IMPORTS',
+        {
+            'di_effect_demo.legacy_utils': _deprecated_contract(allowed_paths=('demo.py',)),
+        },
+    )
+    source = _write(
+        tmp_path / 'demo.py',
+        "legacy_utils = importlib.import_module('di_effect_demo.legacy_utils')\n",
+    )
+
+    issues = module._collect_issues(tmp_path, [source.as_posix()])  # noqa: SLF001
+
+    assert issues == []
+
+
+def test_collect_issues_flags_stale_allowlisted_deprecated_import_path(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        module,
+        'DEPRECATED_COMPATIBILITY_IMPORTS',
+        {
+            'di_effect_demo.legacy_utils': _deprecated_contract(
+                allowed_paths=('tests/test_demo.py',)
+            ),
+        },
+    )
+    _write(
+        tmp_path / 'tests' / 'test_demo.py',
+        'from di_effect_demo.subject import parse_row\n',
+    )
+
+    issues = module._collect_issues(tmp_path, None)  # noqa: SLF001
+
+    assert issues == [
+        'tests/test_demo.py: allowlisted deprecated import path no longer imports `di_effect_demo.legacy_utils`; remove it from semantic identifier review allowlist'
+    ]
 
 
 def test_collect_issues_scans_python_files_when_explicitly_targeted(tmp_path: Path) -> None:

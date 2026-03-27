@@ -40,7 +40,7 @@ as a dedicated `load_step`.
 
 ## PoC DSL (Fan-Out)
 
-File: `examples/data_fusion/multi_sink.py`
+File: [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
 
 ```python
 from di_effect_data.io_spec.files import file_sink, file_source
@@ -137,7 +137,8 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: `examples/data_fusion/multi_sink.py`
+- Example file: [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`
-- DSL policy keys: `sink.*` in `docs/guides/data-platform/appendix.md`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- DSL policy keys: `sink.*` in [Policy DSL - Metadata
+  Keys](../appendix.md#policy-dsl---metadata-keys)

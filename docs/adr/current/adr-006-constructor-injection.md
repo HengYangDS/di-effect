@@ -88,7 +88,7 @@ boilerplate?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -100,13 +100,13 @@ This ADR defines which budgets apply.
   Mirror)](../../../rules/guidelines/context_rationale.md#code-standards)).
 - **Immutability**: Core objects favor di_effect_compat.attrs.frozen where appropriate (ADR-001).
 - **TypeVar Policy**: Core type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Dependency reuse**: Use makefun/wrapt from `pyproject.toml` for signature-safe helpers.
+- **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
 **Continued**:

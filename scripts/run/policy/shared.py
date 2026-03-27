@@ -60,6 +60,7 @@ def _make_step(
     command: List[str],
     requires: Optional[List[str]] = None,
     modes: Optional[List[str]] = None,
+    env: Optional[Dict[str, str]] = None,
 ) -> dict:
     """Build a policy step payload."""
     return build_policy_step(
@@ -67,6 +68,7 @@ def _make_step(
         command=command,
         requires=requires,
         modes=modes,
+        env=env,
     )
 
 
@@ -172,7 +174,13 @@ def _should_run_step(
     )
 
 
-def _build_step_env(label: str, env: Dict[str, str], *, policy_mode: str) -> Dict[str, str]:
+def _build_step_env(
+    label: str,
+    env: Dict[str, str],
+    *,
+    policy_mode: str,
+    step: Optional[dict] = None,
+) -> Dict[str, str]:
     """Return environment for a specific policy step."""
     return resolve_step_env(
         label=label,
@@ -181,4 +189,5 @@ def _build_step_env(label: str, env: Dict[str, str], *, policy_mode: str) -> Dic
         fast_modes=FAST_POLICY_MODES,
         fast_env_overrides=FAST_STEP_ENV_OVERRIDES,
         clear_pythonpath_labels=CLEAR_PYTHONPATH_LABELS,
+        step_env_overrides=(step or {}).get('env'),
     )

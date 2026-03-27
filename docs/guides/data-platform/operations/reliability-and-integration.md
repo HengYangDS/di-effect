@@ -38,7 +38,7 @@ Key takeaways:
 - Failover is adapter-owned and audit-visible.
 - Degradation is time-bounded and never silent.
 
-Minimal policy keys (see Policy DSL - Metadata Keys):
+Minimal policy keys (see [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)):
 
 - `source.candidates`, `source.failover.mode`
 - `source.degrade.policy`, `source.degrade.max_staleness_s`
@@ -139,8 +139,9 @@ Notes:
 Notes:
 
 - Gold tier pages on any failover/degrade event; Silver is ticket; Bronze is warn.
-- Use Default Thresholds (Minimal) and Tier-to-Threshold Matrix (Minimal) for default thresholds
-  and tier overrides.
+- Use [Default Thresholds (Minimal)](../appendix.md#default-thresholds-minimal) and
+  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal) for
+  default thresholds and tier overrides.
 
 ---
 

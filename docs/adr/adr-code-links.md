@@ -5,7 +5,7 @@
 - **Scope**: ADR-to-code and code-to-ADR bidirectional mapping
 - **Reference map**: [ADR Index](adr-index.md)
 
-Canonical registry used by `scripts/checks/check_adr_code_links.py` to validate ADR and code linkage
+Canonical registry used by [`scripts/checks/check_adr_code_links.py`](../../scripts/checks/check_adr_code_links.py) to validate ADR and code linkage
 consistency in both directions.
 
 ---

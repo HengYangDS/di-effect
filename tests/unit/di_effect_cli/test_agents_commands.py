@@ -198,6 +198,22 @@ def test_claim_commands(monkeypatch, tmp_path):
     assert claims_cmd.run_note(args) == 0
 
 
+def test_claim_sync_no_git_status_files_human(monkeypatch, capsys):
+    monkeypatch.setattr(claims_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(claims_cmd, 'task_exists', lambda _task: True)
+    monkeypatch.setattr(claims_cmd, 'claim_task', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(claims_cmd, 'git_status_files', list)
+
+    args = SimpleNamespace(
+        task_id='task-1', ttl_min=5, force=False, agent='agent-1', sync_files=True
+    )
+    assert claims_cmd.run_claim(args) == 0
+    out = capsys.readouterr().out
+    assert 'Claim Sync' in out
+    assert 'task-1' in out
+    assert 'No git status files found for sync.' in out
+
+
 def test_diagnostics_commands(monkeypatch, capsys):
     monkeypatch.setattr(diagnostics_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(diagnostics_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
@@ -382,6 +398,51 @@ def test_runtime_pulse_and_watch(monkeypatch, tmp_path):
     assert runtime_cmd.run_watch(args) == 0
 
 
+def test_runtime_watch_quiet_warnings(monkeypatch, capsys):
+    monkeypatch.setattr(runtime_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
+    monkeypatch.setattr(runtime_cmd, 'load_events', list)
+    monkeypatch.setattr(runtime_cmd, 'load_claims', dict)
+    monkeypatch.setattr(
+        runtime_cmd, 'analyze_state', lambda tasks, claims: {'warnings': ['w1', 'w2']}
+    )
+    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
+
+    args = SimpleNamespace(
+        interval=1,
+        agent='',
+        quiet=True,
+        daemon=False,
+        pulse=False,
+        doctor=True,
+        focus=False,
+        board=False,
+        focus_claim=False,
+        include_stale=False,
+        avoid_overlap=False,
+        score_config=None,
+        force=False,
+        ttl_min=1,
+        max_cycles=1,
+    )
+    assert runtime_cmd.run_watch(args) == 0
+    out = capsys.readouterr().out
+    assert 'Watch Warnings' in out
+    assert 'w1' in out
+    assert 'w2' in out
+
+
+def test_runtime_pulse_no_claims_human(monkeypatch, capsys):
+    monkeypatch.setattr(runtime_cmd, 'write_agent_heartbeat', lambda agent_id: None)
+    monkeypatch.setattr(runtime_cmd, 'load_claims', dict)
+    monkeypatch.setattr(runtime_cmd, 'sync_board', lambda: None)
+
+    assert runtime_cmd._pulse_agent('agent-1', silent=False, quiet=False) == 0
+    out = capsys.readouterr().out
+    assert 'Agent Pulse' in out
+    assert 'agent-1' in out
+    assert 'No claims found.' in out
+
+
 def test_task_files_multiple_claims(monkeypatch):
     monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
     monkeypatch.setattr(tasks_cmd, 'build_state', lambda events: ({'t1': {}, 't2': {}}, []))
@@ -404,6 +465,51 @@ def test_task_files_multiple_claims(monkeypatch):
         quiet=True,
     )
     assert tasks_cmd.run_files(args) != 0
+
+
+def test_task_files_human_output(monkeypatch, capsys):
+    monkeypatch.setattr(tasks_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        tasks_cmd,
+        'build_state',
+        lambda events: ({'task-1': {'id': 'task-1', 'files': ['a.py']}}, []),
+    )
+    monkeypatch.setattr(tasks_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        tasks_cmd,
+        'load_claims',
+        lambda: {'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False}},
+    )
+    monkeypatch.setattr(tasks_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='task-1',
+        all=False,
+        files='b.py',
+        from_git=False,
+        force=False,
+        quiet=False,
+    )
+    assert tasks_cmd.run_files(args) == 0
+    out = capsys.readouterr().out
+    assert 'Task Files Updated' in out
+    assert 'Tasks updated' in out
+    assert 'task-1' in out
+
+
+def test_task_status_human_output(monkeypatch, tmp_path, capsys):
+    paths = _make_paths(tmp_path)
+    paths.base_dir.mkdir(parents=True, exist_ok=True)
+    paths.board_file.write_text('board view', encoding='utf-8')
+    monkeypatch.setattr(tasks_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+
+    args = SimpleNamespace(json=False, json_lines=False)
+    assert tasks_cmd.run_status(args) == 0
+    out = capsys.readouterr().out
+    assert 'board view' in out
 
 
 def test_diagnostics_focus_human(monkeypatch, capsys):
@@ -438,6 +544,130 @@ def test_diagnostics_focus_human(monkeypatch, capsys):
     assert diagnostics_cmd.run_focus(args) == 0
     out = capsys.readouterr().out
     assert 'Recommended' in out
+    assert 'Recommended Task' in out
+    assert 'Reasons' in out
+    assert 'r1' in out
+
+
+def test_diagnostics_doctor_human(monkeypatch, capsys):
+    monkeypatch.setattr(diagnostics_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(diagnostics_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
+    monkeypatch.setattr(diagnostics_cmd, 'load_events', list)
+    monkeypatch.setattr(diagnostics_cmd, 'load_claims', dict)
+    monkeypatch.setattr(
+        diagnostics_cmd,
+        'analyze_state',
+        lambda tasks, claims: {'warnings': ['w1'], 'suggestions': ['s1']},
+    )
+
+    args = SimpleNamespace(json=False, json_lines=False)
+    assert diagnostics_cmd.run_doctor(args) == 0
+    out = capsys.readouterr().out
+    assert 'Control Plane Diagnostics' in out
+    assert 'Summary' in out
+    assert 'Warnings' in out
+    assert 'Suggestions' in out
+    assert 'w1' in out
+    assert 's1' in out
+
+
+def test_commit_command_plan_human(monkeypatch, tmp_path, capsys):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(commit_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(commit_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
+    monkeypatch.setattr(commit_cmd, 'git_current_branch', lambda: 'main')
+    monkeypatch.setattr(commit_cmd, 'git_checkout_branch', lambda branch: True)
+    monkeypatch.setattr(commit_plan, 'git_diff_numstat', lambda paths: {'a.py': (1, 0)})
+    monkeypatch.setattr(commit_plan, 'git_count_file_lines', lambda path: 1)
+
+    class DummyLock:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(commit_cmd, 'FileLock', DummyLock)
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_git_config',
+        lambda _path: {
+            'enabled': True,
+            'auto_commit': True,
+            'branch_strategy': 'agent',
+            'branch_prefix': 'agents',
+            'commit_message_template': '{task_id}: {title}',
+            'require_claim': True,
+            'require_clean': False,
+            'require_index_clean': True,
+            'allow_untracked': True,
+            'max_files': 0,
+            'max_lines': 0,
+            'sync_files_on_commit': False,
+            'pre_commit_commands': [],
+            'push': False,
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Title',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['a.py', 'b.py'],
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_claims',
+        lambda: {'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False}},
+    )
+    monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        commit_plan,
+        'git_status_entries',
+        lambda: [{'path': 'a.py', 'untracked': False, 'rename_from': None}],
+    )
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='',
+        message='',
+        message_template='',
+        git_config=None,
+        branch_strategy='',
+        branch_prefix='',
+        push=None,
+        remote='',
+        dry_run=False,
+        plan=True,
+        json=False,
+        json_lines=False,
+        error_only=False,
+        json_tag='',
+        quiet=False,
+        require_enabled=False,
+    )
+    assert commit_cmd.run_commit(args) == 0
+    out = capsys.readouterr().out
+    assert 'Commit Plan' in out
+    assert 'Summary' in out
+    assert 'Files' in out
+    assert 'Commit Message' in out
 
 
 def test_commit_command_execute(monkeypatch, tmp_path):

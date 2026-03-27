@@ -26,7 +26,7 @@ Back: [Guides - Reference](README.md)
 
 The prefix is derived from the script filename:
 
-- Script: `scripts/run/run_policy.py`
+- Script: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
 - Prefix: `DI_EFFECT_RUN_POLICY_`
 
 Keys map to option names (uppercased). Example:

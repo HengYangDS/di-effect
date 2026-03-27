@@ -214,8 +214,8 @@ Notes:
 >
 > **App-layer minimization SSOT**:
 >
-> - guides/usage/enterprise-positioning.md (Section 9, patterns).
-> - guides/usage/code-examples.md (Section 11, examples).
+> - [docs/guides/usage/enterprise-positioning.md](../usage/enterprise-positioning.md) (Section 9, patterns).
+> - [docs/guides/usage/code-examples.md](../usage/code-examples.md) (Section 11, examples).
 >
 > **Metadata keys**:
 >

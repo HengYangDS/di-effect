@@ -4,14 +4,14 @@ apply: always
 
 # Repo Baseline
 
-Canonical repo instructions live in `AGENTS.md`. Use this rule as a thin adapter for AI Assistant,
+Canonical repo instructions live in [`AGENTS.md`](../../AGENTS.md). Use this rule as a thin adapter for AI Assistant,
 not as an additional source of truth.
 
 ---
 
 ## Required baseline
 
-- Read and follow `AGENTS.md` first.
+- Read and follow [`AGENTS.md`](../../AGENTS.md) first.
 - Treat `docs/`, `docs/adr/`, and `rules/` as the authority order described there.
 - Keep package boundaries intact. Extension-only behavior belongs in extension packages unless SSOT
   says otherwise.

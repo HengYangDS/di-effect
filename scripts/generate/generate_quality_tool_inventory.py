@@ -106,6 +106,22 @@ _QUALITY_COMMAND_TOKENS = (
 )
 _SCRIPT_MODULE_LITERAL_RE = re.compile(r'\bscripts\.(?:checks|run)\.[A-Za-z0-9_\.]+\b')
 _SCRIPT_PATH_LITERAL_RE = re.compile(r'\bscripts/(?:checks|run)/[A-Za-z0-9_\-/]+\.py\b')
+_COMPATIBILITY_SCRIPT_ALIASES = {
+    'scripts/checks/check_internal_imports.py': (
+        'scripts/checks/check_package_import_contracts.py',
+        'scripts/checks/check_module_dependency_contracts.py',
+        'scripts/checks/check_import_boundary_contracts.py',
+    ),
+    'scripts/checks/check_layered_defaults.py': (
+        'scripts/checks/check_action_profile_contracts.py',
+    ),
+    'scripts/checks/check_openspec_capability_registry.py': (
+        'scripts/checks/check_openspec_capability_profiles.py',
+    ),
+    'scripts/checks/check_tier_dependencies.py': (
+        'scripts/checks/check_assembly_dependency_contracts.py',
+    ),
+}
 
 # ============================================================================
 # CLI
@@ -634,6 +650,23 @@ def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> S
     return covered | {seed for seed in seeds if seed not in graph}
 
 
+def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> Set[str]:
+    """Mark compatibility wrappers as covered once their canonical targets are covered."""
+    expanded = set(covered)
+    changed = True
+    while changed:
+        changed = False
+        for alias, targets in _COMPATIBILITY_SCRIPT_ALIASES.items():
+            if alias in expanded or alias not in known_paths:
+                continue
+            if any(target not in known_paths for target in targets):
+                continue
+            if all(target in expanded for target in targets):
+                expanded.add(alias)
+                changed = True
+    return expanded
+
+
 def _collect_script_inventory(
     root: Path,
     policy_inventory: Dict[str, object],
@@ -685,6 +718,7 @@ def _collect_script_inventory(
                 referenced.add(token)
     script_graph = _build_script_reference_graph(root, all_script_paths)
     covered = _expand_script_references(referenced, script_graph)
+    covered = _expand_compatibility_aliases(covered, set(all_script_paths))
     missing_checks = [path for path in check_scripts if path not in covered]
     missing_runs = [path for path in run_scripts if path not in covered]
     return {

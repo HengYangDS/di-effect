@@ -37,7 +37,7 @@ links:
 
 - The repo has core architecture ADRs (`ADR-001` through `ADR-037`) under
   `docs/adr/current/` covering framework design decisions.
-- A spec-delta gate in `scripts/checks/check_spec_deltas.py` enforces that code changes
+- A spec-delta gate in [`scripts/checks/check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py) enforces that code changes
   include corresponding OpenSpec artifacts.
 - OpenSpec provides a lightweight, repo-first governance layer aligned with the official
   workflow (`/opsx:propose` → `/opsx:apply` → `/opsx:archive`).
@@ -59,7 +59,7 @@ links:
 - **Folder-per-change**: Each change proposal is a folder under `openspec/changes/`
   seeded by `.openspec.yaml` and completed with `proposal.md`, `tasks.md`,
   delta specs, and supporting documents before implementation.
-- **Official tool reuse**: The repository reuses `openspec/config.yaml`, `openspec status`,
+- **Official tool reuse**: The repository reuses [`openspec/config.yaml`](../../../openspec/config.yaml), `openspec status`,
   `openspec instructions`, and tracked shared workflow skills under `skills/openspec-*`
   as primary workflow surfaces. Repo-local gates and the tracked
   `skills/di-effect-openspec-workflow/` package extend those surfaces rather than replacing them.
@@ -91,6 +91,8 @@ links:
 
 - OpenSpec official workflow: <https://github.com/Fission-AI/OpenSpec>
 - Capability specs validated by `check_spec_deltas.py` (Purpose/Requirements/Scenarios format).
-- Capability lifecycle: `openspec/specs/change-lifecycle/spec.md`
-- Official surface reuse: `openspec/specs/official-surface-reuse/spec.md`
-- Capability topology: `openspec/specs/taxonomy-governance/spec.md`
+- Capability lifecycle: [`openspec/specs/change-lifecycle/spec.md`](../../../openspec/specs/change-lifecycle/spec.md)
+- Official surface reuse:
+  [`openspec/specs/official-surface-reuse/spec.md`](../../../openspec/specs/official-surface-reuse/spec.md)
+- Capability topology:
+  [`openspec/specs/taxonomy-governance/spec.md`](../../../openspec/specs/taxonomy-governance/spec.md)

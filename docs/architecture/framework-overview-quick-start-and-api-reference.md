@@ -167,34 +167,34 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 ### Other Key Decisions - ADR-007 to ADR-033
 
-| ADR     | Decision                     | Notes                                                                    |
-| ------- | ---------------------------- | ------------------------------------------------------------------------ |
-| **007** | Exception taxonomy           | Framework errors inherit Error base                                      |
-| **008** | Backports integration        | Python 3.6-3.13 compatibility                                            |
-| **009** | Type variable management     | Central TypeVar registry (R, E, T; A/B only theoretical)                 |
-| **010** | Async processing             | AsyncInjector with `asyncio.gather`                                      |
-| **011** | Observability strategy       | Return, Do Not Print (return data objects)                               |
-| **012** | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                |
-| **013** | Progressive compilation      | Versioned plan, speedup targets in `guides/perf/benchmarks.md`           |
-| **014** | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                           |
-| **015** | OpenTelemetry                | Pluggy hooks support (extension-only)                                    |
-| **016** | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only) |
-| **017** | HKT simulation               | Not in 1.0 (ecosystem not mature)                                        |
-| **018** | Graph export + visualization | Mermaid + JSON formats + stats output                                    |
-| **020** | Enterprise architecture      | Multi-repo strategy plan                                                 |
-| **021** | Config adapter               | Typed config via dynaconf/python-dotenv; no custom parser                |
-| **022** | Operator laws                | Result/Effect operator laws + law checks                                 |
-| **023** | Result definition            | Success/Failure algebra; explicit error channel                          |
-| **024** | Result extensions            | Non-core combinators live in extensions                                  |
-| **025** | Optional dependencies        | Lazy imports; adapter rules; no core bloat                               |
-| **026** | Serialization                | Safe JSON encoding with size/recursion bounds                            |
-| **027** | Hook taxonomy                | Hook names + payload contracts (core emits)                              |
-| **028** | Error channel strategy       | Business errors in Result; framework errors as exceptions                |
-| **029** | MapBackend strategy          | Compat-owned backends; core uses stable map API                          |
-| **030** | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                   |
-| **031** | Field capability absorption  | No facade; absorb capabilities into core contracts                       |
-| **032** | Compat boundary              | `di-effect-compat` is public; no core re-exports                         |
-| **033** | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                             |
+| ADR     | Decision                     | Notes                                                                              |
+| ------- | ---------------------------- | ---------------------------------------------------------------------------------- |
+| **007** | Exception taxonomy           | Framework errors inherit Error base                                                |
+| **008** | Backports integration        | Python 3.6-3.13 compatibility                                                      |
+| **009** | Type variable management     | Central TypeVar registry (R, E, T; A/B only theoretical)                           |
+| **010** | Async processing             | AsyncInjector with `asyncio.gather`                                                |
+| **011** | Observability strategy       | Return, Do Not Print (return data objects)                                         |
+| **012** | Thread safety                | ThreadSafeInjector (lock-free reads, locked Scope writes)                          |
+| **013** | Progressive compilation      | Versioned plan, speedup targets in [Benchmark Guide](../guides/perf/benchmarks.md) |
+| **014** | Parallel resolution          | Not in 1.0 (use AsyncInjector)                                                     |
+| **015** | OpenTelemetry                | Pluggy hooks support (extension-only)                                              |
+| **016** | Global cache                 | Optional GlobalCache overlay (process-local; HybridCache extension-only)           |
+| **017** | HKT simulation               | Not in 1.0 (ecosystem not mature)                                                  |
+| **018** | Graph export + visualization | Mermaid + JSON formats + stats output                                              |
+| **020** | Enterprise architecture      | Multi-repo strategy plan                                                           |
+| **021** | Config adapter               | Typed config via dynaconf/python-dotenv; no custom parser                          |
+| **022** | Operator laws                | Result/Effect operator laws + law checks                                           |
+| **023** | Result definition            | Success/Failure algebra; explicit error channel                                    |
+| **024** | Result extensions            | Non-core combinators live in extensions                                            |
+| **025** | Optional dependencies        | Lazy imports; adapter rules; no core bloat                                         |
+| **026** | Serialization                | Safe JSON encoding with size/recursion bounds                                      |
+| **027** | Hook taxonomy                | Hook names + payload contracts (core emits)                                        |
+| **028** | Error channel strategy       | Business errors in Result; framework errors as exceptions                          |
+| **029** | MapBackend strategy          | Compat-owned backends; core uses stable map API                                    |
+| **030** | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                             |
+| **031** | Field capability absorption  | No facade; absorb capabilities into core contracts                                 |
+| **032** | Compat boundary              | `di-effect-compat` is public; no core re-exports                                   |
+| **033** | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                                       |
 
 ### Extension Boundary ADRs - Accepted
 

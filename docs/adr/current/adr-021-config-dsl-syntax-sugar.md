@@ -84,7 +84,7 @@ without compromising type safety?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -93,7 +93,7 @@ This ADR defines which budgets apply.
 
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).

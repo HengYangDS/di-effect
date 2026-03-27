@@ -14,18 +14,15 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 ## Scope
 
 This report summarizes freshness compliance for governed documentation. Rules are defined in
-`.config/tooling/docs/governance.toml` and enforced by
+[`.config/tooling/docs/governance.toml`](../../.config/tooling/docs/governance.toml) and enforced by
 `python -m scripts.checks.check_doc_freshness`.
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 363
+- Governed docs: 366
 - Stale (age): 0
-- Missing metadata: 1
-
-| Path                                                    | Class | Last Updated | Age (days) | Issue            |
-| ------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
-| docs/studies/legacy-control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |
+- Missing metadata: 0
+- All governed docs are within freshness windows.
 
 <!-- /DOC-AUTO -->
 
@@ -49,13 +46,13 @@ freshness signals and review obligations across docs, see
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 429 total, 2 failed, 0 errors, 0 skipped
+- Tests (latest junit): 50 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
-- Coverage (line-rate): 86.43% vs fail-under 95.00% (below threshold)
+- Coverage (line-rate): 36.97% vs fail-under 95.00% (below threshold)
 - ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
 - Packages: 31 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, current head 588dd121, report dirty true, stale vs current HEAD
+- Test evidence: failed, end 2026-03-27T14:00:23Z, report commit 4afd3e98, current head 4afd3e98, report dirty true, matches current HEAD
 
 <!-- /DOC-AUTO -->
 

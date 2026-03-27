@@ -117,7 +117,9 @@ def test_plan_command_strict_non_json(tmp_path):
         ['doctor', 'plan', '--import', str(snapshot), '--check'],
     )
     assert result.exit_code == 1
-    assert 'Plan cache check failed.' in _plain(result.output)
+    output = _plain(result.output)
+    assert 'Plan Cache Check Failed' in output
+    assert 'Incompatible plans' in output
 
 
 def test_plan_command_export_stdout(tmp_path):

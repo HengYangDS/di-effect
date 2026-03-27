@@ -291,6 +291,30 @@ def test_read_change_routing_entries_for_folder_returns_one_change_scope(tmp_pat
     assert entries[0].dynamic_facets == {'surface': ('schema',)}
 
 
+def test_read_change_routing_entries_for_change_folder_infers_repo_root(tmp_path: Path) -> None:
+    _write_family_catalog(tmp_path, 'spec-governance')
+    _write_profiled_live_capability(
+        tmp_path,
+        capability='openspec-validation',
+        family='spec-governance',
+        owner_object='repo-openspec-validation-layer',
+        primary_invariant='repo-local validation',
+        routing_question='validation?',
+    )
+    folder = tmp_path / 'openspec' / 'changes' / 'demo-active'
+    _write_proposal(
+        folder / 'proposal.md',
+        ['- `openspec-validation`: change=demo proof; facet:surface=schema'],
+    )
+
+    entries = module.read_change_routing_entries_for_change_folder(folder)
+
+    assert len(entries) == 1
+    assert entries[0].change_name == 'demo-active'
+    assert entries[0].proposal_path == 'openspec/changes/demo-active/proposal.md'
+    assert entries[0].normalized_capability == 'openspec-validation'
+
+
 def test_build_routing_signal_snapshot_normalizes_declared_aliases(
     tmp_path: Path,
 ) -> None:

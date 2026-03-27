@@ -100,7 +100,7 @@ __all__ = [
 Status note (2026-01-28): core TypeVar registry is implemented; tooling tasks are optional and may
 be added later.
 
-- [OK] Create `packages/di-effect-core/src/di_effect_core/types.py` with canonical TypeVars
+- [OK] Create [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with canonical TypeVars
   (R/E/T/K/etc)
 - [OK] Add `__all__` export list
 - [OK] Migrate canonical TypeVar definitions into `types.py`

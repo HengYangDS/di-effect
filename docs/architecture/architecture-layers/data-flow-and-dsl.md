@@ -71,7 +71,7 @@ you stay within core Redis commands.
 - Apply overrides and run the computation
 
 1. **Return**: `Result[Exception, User]` - avoid reflection; speedup targets in
-   `guides/perf/benchmarks.md`
+   [Benchmark Guide](../../guides/perf/benchmarks.md)
 
 #### Async execution flow - ADR-010
 
@@ -82,7 +82,7 @@ you stay within core Redis commands.
 - `asyncio.gather` runs in parallel:
 - `await resolve(Database)`: Scope write lock -> `await factory()` -> `<PostgresDB>`
 - `await resolve(Cache)`: `await factory()` -> `<RedisCache>`
-- Benefit: targeted speedup via I/O overlap (see `guides/perf/benchmarks.md`)
+- Benefit: targeted speedup via I/O overlap (see [Benchmark Guide](../../guides/perf/benchmarks.md))
 
 1. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 1. **Return**: `Result[Exception, User]`

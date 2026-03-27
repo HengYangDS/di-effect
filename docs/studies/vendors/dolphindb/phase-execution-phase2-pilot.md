@@ -1,6 +1,6 @@
 # Closeout Phase Plan: Phase 2
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-17.09.03 Phase 2 - Pilot
 
@@ -31,8 +31,9 @@ Gate:
 
 - L1/L2 targets met, availability and recovery drills pass
 - governance and audit checks complete (per GOV-04.07 in
-  `../../platform/governance/release-release-acceptance.md`, GOV-06.07 in
-  `../../platform/governance/sla-sla-baselines.md`)
+  [../../platform/governance/release-release-acceptance.md](../../platform/governance/release-release-acceptance.md),
+  GOV-06.07 in
+  [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md))
 
 Timebox:
 

@@ -22,11 +22,11 @@ from di_effect_compat.cachetools import LFUCache
 from di_effect_compat.cachetools import LRUCache
 from di_effect_compat.cachetools import TTLCache
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_perf.async_utils import get_loop_resource
 from di_effect_perf.caching.kernel import _MISSING
 from di_effect_perf.caching.kernel import build_async_cached_wrapper
 from di_effect_perf.caching.kernel import build_sync_cached_wrapper
 from di_effect_perf.caching.kernel import resolve_key_func
+from di_effect_perf.loop_resources import get_loop_resource
 
 # ============================================================================
 # Exports

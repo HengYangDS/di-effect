@@ -42,18 +42,18 @@ Notes:
 
 - Metrics are signals and should not be written as metadata keys.
 - Keep thresholds consistent with runbook definitions
-  (`docs/guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md`).
+  ([`docs/guides/data-platform/operations/hot-path-sla-5s.md`](../../../guides/data-platform/operations/hot-path-sla-5s.md)).
 
 ### DDB-05.03.06 L1 health score mapping
 
-| Signal            | DolphinDB source            | Data map field                | Target (ref)                                                         | Notes                 |
-| ----------------- | --------------------------- | ----------------------------- | -------------------------------------------------------------------- | --------------------- |
-| E2E P99           | stream tables/subscriptions | `hot_e2e_latency_p99_ms`      | DDB-07.05 in `poc-planning-acceptance-metrics.md` (L1 P99)           | event_time to publish |
-| Publish delay P99 | minute_base/minute_rt       | `minute_publish_delay_p99_ms` | DDB-07.05 in `poc-planning-acceptance-metrics.md` (publish delay)    | minute_end to publish |
-| Patch backlog     | minute_patch                | `patch_backlog_rows`          | DDB-07.05 in `poc-planning-acceptance-metrics.md` (patch backlog)    | aligned with runbook  |
-| Watermark lag     | stream engine watermark     | `watermark_lag_ms`            | DDB-07.05 in `poc-planning-acceptance-metrics.md` (watermark lag)    | short buffering only  |
-| quality.pass      | custom checks               | `quality_pass`                | DDB-07.05 in `poc-planning-acceptance-metrics.md` (quality.pass)     | fail forces red       |
-| lineage coverage  | external lineage            | `lineage_coverage_pct`        | DDB-07.05 in `poc-planning-acceptance-metrics.md` (lineage coverage) | gold default          |
+| Signal            | DolphinDB source            | Data map field                | Target (ref)                                                                                               | Notes                 |
+| ----------------- | --------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------- |
+| E2E P99           | stream tables/subscriptions | `hot_e2e_latency_p99_ms`      | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (L1 P99)           | event_time to publish |
+| Publish delay P99 | minute_base/minute_rt       | `minute_publish_delay_p99_ms` | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (publish delay)    | minute_end to publish |
+| Patch backlog     | minute_patch                | `patch_backlog_rows`          | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (patch backlog)    | aligned with runbook  |
+| Watermark lag     | stream engine watermark     | `watermark_lag_ms`            | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (watermark lag)    | short buffering only  |
+| quality.pass      | custom checks               | `quality_pass`                | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (quality.pass)     | fail forces red       |
+| lineage coverage  | external lineage            | `lineage_coverage_pct`        | DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) (lineage coverage) | gold default          |
 
 Notes:
 

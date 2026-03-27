@@ -332,8 +332,8 @@ Key takeaways:
 - The same spec runs locally and in orchestration.
 - Execution order is deterministic via `validate_spec`.
 - Overrides inject test data without changing the graph.
-- Canonical PipelineSpec and AdapterContext examples live in Canonical Examples (see
-  [Canonical Examples](appendix.md#canonical-examples)).
+- Canonical PipelineSpec and AdapterContext examples live in [Canonical
+  Examples](appendix.md#canonical-examples).
 
 ---
 
@@ -372,9 +372,8 @@ Notes:
 
 Notes:
 
-- Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
-  [Integration Acceptance Checklist
-  (Minimum)](appendix.md#integration-acceptance-checklist-minimum)).
+- Use [Integration Acceptance Checklist
+  (Minimum)](appendix.md#integration-acceptance-checklist-minimum) as the acceptance checklist.
 - Integration landing guidance is in
   [Data Platform - Integration Recommendations](integration-recommendations.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
@@ -698,5 +697,5 @@ Notes:
 
 - These tests validate the adapter layer only; engines remain external.
 - Store evidence snapshots in CI artifacts.
-- Tier gates align with Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal)).
+- Tier gates align with [Tier-to-Threshold Matrix
+  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).

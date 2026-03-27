@@ -202,7 +202,7 @@ Exit criteria:
 Dependencies:
 
 - Pipeline IR and Query IR artifacts (Phases 0-1).
-- Adapter contract alignment in `adapters.md`.
+- Adapter contract alignment in [Data Platform - Orchestration Adapters](adapters.md).
 
 Evidence targets:
 
@@ -333,6 +333,8 @@ Evidence targets:
     --evidence-tag ir-cas-validation-20260228 \
     --no-cov-fail
   ```
+
+- Test file: [tests/unit/di_effect_orchestration/test_export_contract.py](../../../tests/unit/di_effect_orchestration/test_export_contract.py).
 
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
 

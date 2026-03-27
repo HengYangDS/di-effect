@@ -13,12 +13,14 @@ from typing import Any
 from typing import Optional
 
 import di_effect_cli.doctor.formatters as formatters
-import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.output_writers as output_writers
 import di_effect_cli.doctor.plans as plans
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import json_line
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -129,7 +131,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         skip_output = False
         if export_path:
             payload = json_line(snapshot)
-            io_utils.write_plain_output(export_path, payload)
+            output_writers.write_plain_output(export_path, payload)
             if export_path == '-':
                 skip_output = True
         if json_output:
@@ -141,5 +143,21 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         if not skip_output:
             rich_print(formatters.format_plan_snapshot(snapshot))
         if strict and plans.has_incompatible_plans(all_plans):
-            rich_print('Plan cache check failed.')
+            incompatible_count = len(
+                [plan_item for plan_item in all_plans if not plan_item.get('compatible', True)]
+            )
+            rich_print(
+                render_report(
+                    'Plan Cache Check Failed',
+                    [
+                        render_section(
+                            'Summary',
+                            rows=[
+                                ('Incompatible plans', incompatible_count),
+                                ('Evaluated plans', len(all_plans)),
+                            ],
+                        )
+                    ],
+                )
+            )
             raise typer.Exit(code=1)

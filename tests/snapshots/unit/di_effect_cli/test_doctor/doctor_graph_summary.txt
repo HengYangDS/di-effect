@@ -1,8 +1,29 @@
-Registry version: 3
-Graph version: 5
-Plan cache: hits=0 misses=0 evictions=0 size=0/1000
-Graph: nodes=3 edges=2 dag=True
-Unresolved edges: 0
-Config: auto_compile=True compile_threshold=2 compile_cache_size=1000
-Config: share_plan_cache=False use_global_cache=False cache_maxsize=128 cache_ttl=3600
-Config: strict_markers=True diagnostics_level=summary
+Doctor Diagnostics
+==================
+
+Versions
+  Registry version : 3
+  Graph version    : 5
+
+Plan Cache
+  Hits      : 0
+  Misses    : 0
+  Evictions : 0
+  Size      : 0 / 1000
+
+Dependency Graph
+  Nodes            : 3
+  Edges            : 2
+  DAG              : yes
+  Unresolved edges : 0
+
+Config
+  Auto compile       : yes
+  Compile threshold  : 2
+  Compile cache size : 1000
+  Share plan cache   : no
+  Use global cache   : no
+  Cache maxsize      : 128
+  Cache ttl          : 3600
+  Strict markers     : yes
+  Diagnostics level  : summary

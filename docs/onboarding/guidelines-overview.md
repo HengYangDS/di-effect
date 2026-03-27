@@ -2,8 +2,8 @@
 
 - **Last Updated**: 2026-03-24
 
-> SSOT: `rules/guidelines.md` is the canonical entry point. Full content lives under
-> `rules/guidelines/README.md`.
+> SSOT: [`rules/guidelines.md`](../../rules/guidelines.md) is the canonical entry point. Full
+> content lives under [`rules/guidelines/README.md`](../../rules/guidelines/README.md).
 
 **Canonical Index**: [rules/guidelines/README.md](../../rules/guidelines/README.md)
 

@@ -115,7 +115,7 @@ This ADR resolves the placement question definitively.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply to each package tier.
 
 ---
@@ -126,7 +126,7 @@ This ADR defines which budgets apply to each package tier.
 - **Dependency policy**: Core may include curated dependencies; zero-dependency is not a goal
   (ADR-020)
 - **Hook-based extensibility**: Extensions integrate through hooks (ADR-011, ADR-027)
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist`
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
 ---
@@ -361,7 +361,8 @@ operational resilience and monitoring via hooks.
 **Acceptance**: Documentation stage.
 
 1. Update `docs/ARCHITECTURE.md` to reference this ADR
-1. Add package responsibility matrix to `docs/guides/usage/enterprise-positioning.md`
+1. Add package responsibility matrix to [Enterprise
+   Positioning](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
 1. Verify no duplicate resilience implementations exist in core
 
 ---

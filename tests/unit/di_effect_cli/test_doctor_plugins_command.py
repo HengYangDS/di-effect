@@ -67,8 +67,10 @@ def test_plugins_command_verbose_output(monkeypatch):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
-    assert 'entrypoint: alpha.cli:app' in result.output
-    assert 'distribution: alpha-dist 1.2.3' in result.output
+    assert 'Entrypoint' in result.output
+    assert 'alpha.cli:app' in result.output
+    assert 'Distribution' in result.output
+    assert 'alpha-dist 1.2.3' in result.output
 
 
 def test_plugins_command_verbose_missing_details(monkeypatch):
@@ -87,8 +89,8 @@ def test_plugins_command_verbose_missing_details(monkeypatch):
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['doctor', 'plugins', '--verbose'])
     assert result.exit_code == 0
-    assert 'entrypoint:' not in result.output
-    assert 'distribution:' not in result.output
+    assert 'Entrypoint' not in result.output
+    assert 'Distribution' not in result.output
 
 
 def test_plugins_command_strict_failure(monkeypatch, tmp_path):

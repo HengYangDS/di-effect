@@ -27,7 +27,7 @@ from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_core.typing.utils import get_type_hints_cached
+from di_effect_core.typing.type_hints import get_type_hints_cached
 
 # ============================================================================
 # Exports

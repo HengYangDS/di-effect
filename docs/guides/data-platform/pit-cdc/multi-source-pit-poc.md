@@ -40,7 +40,7 @@ reconciliation metrics are emitted as file sinks alongside the zipper output.
 
 ## PoC DSL (Multi-source to PIT)
 
-File: `examples/data_fusion/multi_source_pit.py`
+File: [`examples/data_fusion/multi_source_pit.py`](../../../../examples/data_fusion/multi_source_pit.py)
 
 ```python
 from di_effect_data.io_spec.files import file_source
@@ -104,6 +104,6 @@ RUN-80 examples.data_fusion.multi_source_pit
 
 ## Evidence Bundle
 
-- Example file: `examples/data_fusion/multi_source_pit.py`
+- Example file: [`examples/data_fusion/multi_source_pit.py`](../../../../examples/data_fusion/multi_source_pit.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)

@@ -168,7 +168,7 @@ Key takeaways:
 
 Example:
 
-- `examples/advanced_production/governance.py`
+- [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
 
 ---
 

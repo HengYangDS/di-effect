@@ -15,6 +15,8 @@ import di_effect_cli.doctor.plugins as plugins
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.constants import RESERVED_COMMANDS
 from di_effect_cli.doctor.serializers import emit_json
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -64,7 +66,12 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         if strict and cache_ctx and fingerprint:
             cached = plugins.plugins_cache_hit(cache_ctx, fingerprint)
             if cached:
-                rich_print('CLI plugins cache hit; skipping.')
+                rich_print(
+                    render_report(
+                        'Plugin Inspection',
+                        [render_section('Result', body=['CLI plugins cache hit; skipping.'])],
+                    )
+                )
                 return
         infos = plugins.inspect_plugins(typer, reserved=RESERVED_COMMANDS)
         include_details = verbose or strict
@@ -81,26 +88,89 @@ def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             if strict and failures:
                 raise typer.Exit(code=1)
             return
-        if not payload:
-            rich_print('No plugins discovered.')
-            return
-        for item in payload:
-            line = f'{item.get("name")}: {item.get("status")}'
-            if item.get('message'):
-                line = f'{line} ({item.get("message")})'
-            rich_print(line)
-            if item.get('manifest_errors'):
-                for err in item['manifest_errors']:
-                    rich_print(f'  manifest.{err.get("field")}: {err.get("message")}')
-            if verbose:
-                if item.get('entrypoint'):
-                    rich_print(f'  entrypoint: {item["entrypoint"]}')
-                if item.get('distribution') or item.get('version'):
-                    dist = item.get('distribution') or 'unknown'
-                    version = item.get('version') or 'unknown'
-                    rich_print(f'  distribution: {dist} {version}')
+        rich_print(_render_plugins_report(payload, verbose=verbose, failures=failures))
         if cache_ctx and fingerprint:
             plugins.update_plugins_cache(cache_ctx, fingerprint, ok=not failures)
         if strict and failures:
-            rich_print('Plugin check failed.')
+            rich_print(
+                render_report(
+                    'Plugin check failed.',
+                    [render_section('Summary', rows=[('Failures', len(failures))])],
+                )
+            )
             raise typer.Exit(code=1)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> str:
+    status_counts = {}
+    for item in payload:
+        status = str(item.get('status') or 'unknown')
+        status_counts[status] = status_counts.get(status, 0) + 1
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Plugins', len(payload)),
+                ('Failures', len(failures)),
+                (
+                    'Statuses',
+                    ', '.join(
+                        [
+                            '{0}={1}'.format(name, status_counts[name])
+                            for name in sorted(status_counts)
+                        ]
+                    )
+                    if status_counts
+                    else '-',
+                ),
+            ],
+        )
+    ]
+    if not payload:
+        sections.append(render_section('Plugins', body=['No plugins discovered.']))
+        return render_report('Plugin Inspection', sections)
+    sections.append(
+        render_section(
+            'Plugins',
+            bullets=[_plugin_summary_line(item) for item in payload],
+        )
+    )
+    if verbose:
+        for item in payload:
+            rows = [
+                ('Status', item.get('status') or '-'),
+                ('Message', item.get('message') or '-'),
+            ]
+            if item.get('entrypoint'):
+                rows.append(('Entrypoint', item.get('entrypoint')))
+            distribution = _distribution_label(item)
+            if distribution != '-':
+                rows.append(('Distribution', distribution))
+            bullets = [
+                'manifest.{0}: {1}'.format(err.get('field'), err.get('message'))
+                for err in item.get('manifest_errors') or []
+            ]
+            sections.append(
+                render_section('Plugin {0}'.format(item.get('name')), rows=rows, bullets=bullets)
+            )
+    return render_report('Plugin Inspection', sections)
+
+
+def _plugin_summary_line(item: dict) -> str:
+    line = '{0}: {1}'.format(item.get('name'), item.get('status'))
+    if item.get('message'):
+        line = '{0} ({1})'.format(line, item.get('message'))
+    return line
+
+
+def _distribution_label(item: dict) -> str:
+    dist = item.get('distribution')
+    version = item.get('version')
+    if dist or version:
+        return '{0} {1}'.format(dist or 'unknown', version or 'unknown').strip()
+    return '-'

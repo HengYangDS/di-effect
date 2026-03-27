@@ -15,8 +15,8 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_dataeng.csv_utils import read_csv_rows
-from di_effect_dataeng.csv_utils import write_csv_rows
+from di_effect_dataeng.csv_io import read_csv_rows
+from di_effect_dataeng.csv_io import write_csv_rows
 from di_effect_dataeng.io_connectors.base import _coerce_bytes
 from di_effect_dataeng.io_connectors.base import _count_rows
 from di_effect_dataeng.io_connectors.base import _resolve_params

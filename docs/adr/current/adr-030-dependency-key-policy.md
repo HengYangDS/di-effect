@@ -89,14 +89,14 @@ name-based keys are explicit, deterministic, and collision-safe across the entir
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
@@ -104,7 +104,7 @@ This ADR defines which budgets apply.
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Immutability**: Keys are immutable and hashable (ADR-001).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; avoid bespoke identity
+- **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke identity
   frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

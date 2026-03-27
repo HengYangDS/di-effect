@@ -20,6 +20,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.mcp.runtime.jetbrains_paths import JETBRAINS_CONFIG_HOME_ENV
+from di_effect_tooling.mcp.runtime.jetbrains_paths import XDG_CONFIG_HOME_ENV
 from di_effect_tooling.mcp.runtime.jetbrains_paths import resolve_jetbrains_config_base
 
 # ============================================================================
@@ -30,6 +31,7 @@ __all__ = [
     'default_pycharm_root',
     'resolve_pycharm_root',
     'update_pycharm_servers',
+    'XDG_CONFIG_HOME_ENV',
 ]
 
 # ============================================================================

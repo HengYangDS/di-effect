@@ -45,6 +45,9 @@ def test_audit_openspec_spec_delta_detects_live_spec_content_issue(tmp_path: Pat
     assert audit.surface.code_touched is True
     assert audit.surface.spec_touched is True
     assert audit.surface_aggregate is not None
+    assert audit.changed_spec_aggregate.spec_path_audits == audit.spec_path_audits
+    assert audit.content_findings == audit.spec_findings
+    assert audit.content_findings == audit.changed_spec_aggregate.findings
     assert len(audit.spec_path_audits) == 1
     assert any('missing required ## Purpose' in issue for issue in audit.content_issues)
     assert OPENSPEC_SPEC_FINDING_LIVE_SPEC in [
@@ -83,12 +86,16 @@ def test_audit_openspec_spec_delta_detects_nested_change_scaffold_issue(
     assert len(audit.change_aggregates) == 1
     assert audit.change_aggregates[0].folder == change_dir
     assert audit.change_aggregates == audit.surface_aggregate.change_aggregates
+    assert audit.changed_change_aggregate.change_aggregates == audit.change_aggregates
     assert audit.change_findings == audit.surface_aggregate.change_findings
+    assert audit.change_findings == audit.changed_change_aggregate.findings
+    assert audit.changed_spec_aggregate.spec_path_audits == audit.spec_path_audits
     assert audit.required_findings == audit.surface_aggregate.required_findings
     assert audit.routing_entries == ()
     assert any('missing required proposal.md' in issue for issue in audit.scaffold_issues)
     assert set(audit.scaffold_issues).issubset(set(audit.change_issues))
     assert audit.scaffold_findings == audit.surface_aggregate.required_findings
+    assert audit.scaffold_findings == audit.changed_change_aggregate.required_findings
     assert [finding.category for finding in audit.scaffold_findings] == [
         OPENSPEC_CHANGE_FINDING_REQUIRED,
     ]
@@ -165,6 +172,7 @@ def test_audit_openspec_spec_delta_includes_proposal_findings_and_routing_entrie
     )
 
     assert audit.surface_aggregate is not None
+    assert audit.changed_spec_aggregate == audit.surface_aggregate.changed_spec_aggregate
     assert len(audit.routing_entries) == 1
     assert audit.routing_findings == ()
     assert audit.routing_entries[0].normalized_capability == 'quality'
@@ -257,6 +265,8 @@ def test_audit_openspec_spec_delta_includes_tasks_findings_in_gate_issues(
     )
 
     assert [finding.category for finding in audit.tasks_findings] == [OPENSPEC_CHANGE_FINDING_TASKS]
+    assert audit.blocking_change_findings == audit.changed_change_aggregate.blocking_findings
+    assert audit.changed_spec_aggregate == audit.surface_aggregate.changed_spec_aggregate
     assert any('archive the change with' in issue for issue in audit.change_issues)
     assert any('archive the change with' in issue for issue in audit.issues)
 
@@ -354,12 +364,39 @@ def test_audit_openspec_spec_delta_surfaces_routing_findings_without_changing_ga
         ignored_prefixes=(),
     )
 
+    assert audit.surface_aggregate is not None
+    assert audit.changed_spec_aggregate == audit.surface_aggregate.changed_spec_aggregate
+    assert len(audit.routing_surfaces) == 1
+    assert audit.routing_surface_aggregate.routing_surfaces == audit.routing_surfaces
+    assert audit.routing_surfaces[0].entries == audit.routing_entries
+    assert [finding.code for finding in audit.change_aggregates[0].routing_governance_findings] == [
+        'modified_capability_uses_alias',
+    ]
+    assert [finding.code for finding in audit.surface_aggregate.routing_governance_findings] == [
+        'modified_capability_uses_alias',
+    ]
+    assert [finding.code for finding in audit.routing_governance_findings] == [
+        'modified_capability_uses_alias',
+    ]
     assert [finding.code for finding in audit.routing_findings] == ['alias_normalized']
     assert audit.routing_entries[0].normalized_capability == 'openspec-validation'
+    assert any(
+        finding.code == 'modified_capability_uses_alias' for finding in audit.proposal_findings
+    )
+    assert any(
+        'proposal modifies live capability `openspec-validation` through alias `legacy-validation`'
+        in issue
+        for issue in audit.change_issues
+    )
     assert audit.routing_issues == (
         'openspec/changes/alias-change/proposal.md: capability `legacy-validation` normalizes to live capability `openspec-validation` through declared alias',
     )
-    assert not any(issue in audit.issues for issue in audit.routing_issues)
+    assert audit.routing_governance_issues == (
+        'openspec/changes/alias-change/proposal.md: proposal modifies live capability `openspec-validation` through alias `legacy-validation`; route active changes directly by live capability name',
+    )
+    assert not any(
+        issue in audit.issues for issue in audit.routing_issues + audit.routing_governance_issues
+    )
 
 
 def test_audit_openspec_spec_delta_skips_archived_openspec_paths(tmp_path: Path) -> None:

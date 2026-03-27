@@ -1,6 +1,6 @@
 # Core Templates: POC Cadence
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-07.08 POC Execution Cadence
 
@@ -13,8 +13,10 @@
 
 ### DDB-07.08.02 Exit criteria
 
-- Meet DDB-07.05 in `poc-planning-acceptance-metrics.md` thresholds, including L1 latency, patch backlog, and PIT
-  diff.
+- Meet DDB-07.05 in
+  [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) thresholds, including
+  L1 latency, patch backlog, and PIT diff.
 - Isolation and recovery meet targets.
-- Evidence pack assembled per DDB-09.01 in `poc-planning-evidence-pack.md`; checklist aligns with DDB-17.07 in
-  `phase-execution-phase1-execution.md`.
+- Evidence pack assembled per DDB-09.01 in
+  [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md); checklist aligns with DDB-17.07
+  in [phase-execution-phase1-execution.md](./phase-execution-phase1-execution.md).

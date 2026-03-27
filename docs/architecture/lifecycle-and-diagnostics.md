@@ -53,7 +53,7 @@ features are ADR-driven.
 ## Progressive compilation
 
 > **Section Goal**: Reduce repeated dependency analysis overhead through progressive compilation and
-> meet targets in `guides/perf/benchmarks.md`.
+> meet targets in [Benchmark Guide](../guides/perf/benchmarks.md).
 
 **ADR-013**: versioning + ExecutionPlan
 
@@ -80,12 +80,12 @@ for i in range(1000):
 **Performance bottlenecks**:
 
 - `inspect.signature` and `get_type_hints` dominate reflective overhead.
-- High call counts amplify the cost; validate with `guides/perf/benchmarks.md`.
+- High call counts amplify the cost; validate with [Benchmark Guide](../guides/perf/benchmarks.md).
 
 **Solution (ADR-013)**:
 
 - Calls 1-2: normal execution (collect profiling data)
-- Call 3+: use compiled ExecutionPlan (speedup targets in `guides/perf/benchmarks.md`)
+- Call 3+: use compiled ExecutionPlan (speedup targets in [Benchmark Guide](../guides/perf/benchmarks.md))
 
 ### Execution flow
 
@@ -292,11 +292,11 @@ class Injector:
 
 ### Progressive compilation performance comparison
 
-| Phase                    | Time per call              | Target                         |
-| ------------------------ | -------------------------- | ------------------------------ |
-| Not compiled (1-2 calls) | Baseline                   | Baseline                       |
-| Compiled (3+ calls)      | Faster                     | See`guides/perf/benchmarks.md` |
-| Overhead saved           | Depends on dependency size | -                              |
+| Phase                    | Time per call              | Target                                              |
+| ------------------------ | -------------------------- | --------------------------------------------------- |
+| Not compiled (1-2 calls) | Baseline                   | Baseline                                            |
+| Compiled (3+ calls)      | Faster                     | See [Benchmark Guide](../guides/perf/benchmarks.md) |
+| Overhead saved           | Depends on dependency size | -                                                   |
 
 ---
 
@@ -443,7 +443,7 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in `guides/perf/benchmarks.md`. This section is
+**Note**: Performance targets and validation live in [Benchmark Guide](../guides/perf/benchmarks.md). This section is
 descriptive only.
 
 ### Optimization checklist

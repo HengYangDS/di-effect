@@ -393,7 +393,7 @@ Notes:
 Notes:
 
 - Link incidents to `export_event` and `audit_event` ids.
-- Use the incident template for postmortem and follow-ups.
+- Use the [incident template](incident-template.md) for postmortem and follow-ups.
 
 ---
 

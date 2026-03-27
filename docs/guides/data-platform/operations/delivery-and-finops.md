@@ -54,9 +54,9 @@ Replay testing profile:
 
 Notes:
 
-- Replay configs use policy registry (`di_effect_data/pkgdata/policy/registry.toml`) keys (SSOT); Policy
-  DSL - Metadata Keys is the documentation mirror (see
-  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)).
+- Replay configs use policy registry (`di_effect_data/pkgdata/policy/registry.toml`) keys (SSOT);
+  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
+  mirror.
 
 Required artifacts:
 
@@ -136,15 +136,14 @@ Data map alert thresholds:
 
 Notes:
 
-- Use Integration Acceptance Checklist (Minimum) for minimum acceptance evidence (see
-  [Integration Acceptance Checklist
-  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum)).
-- Use Signal Dictionary (Minimal) for signal dictionary (see
-  [Signal Dictionary (Minimal)](../appendix.md#signal-dictionary-minimal)).
+- Use [Integration Acceptance Checklist
+  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) for minimum acceptance
+  evidence.
+- Use [Signal Dictionary (Minimal)](../appendix.md#signal-dictionary-minimal) for signal
+  dictionary.
 - Keep a rollback plan and a single owner (`ownership.team`).
-- Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [Canary and Rollback Template
-  (Minimal)](../appendix.md#canary-and-rollback-template-minimal)).
+- Use [Canary and Rollback Template
+  (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
 
 ---
 
@@ -288,7 +287,7 @@ Notes:
 Notes:
 
 - `ownership.team` is the operational owner; `catalog.owner` is the data product owner.
-- Escalation uses the incident template and audit events.
+- Escalation uses the [incident template](incident-template.md) and audit events.
 
 ---
 

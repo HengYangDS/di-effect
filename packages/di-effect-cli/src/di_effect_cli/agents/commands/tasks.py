@@ -9,10 +9,12 @@ Boundary: Delegates persistence to state/io helpers; no CLI registration.
 # Imports
 # ============================================================================
 
+import sys
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.agents.commands.validators import risk_budget_option
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
@@ -36,6 +38,9 @@ from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
 from di_effect_cli.agents.state.tasks import task_exists
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
@@ -310,7 +315,11 @@ def run_files(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911
         updated += 1
     sync_board()
     if not args.quiet:
-        emit_line('Updated files for {0} task(s).'.format(updated))
+        _emit_task_report(
+            'Task Files Updated',
+            rows=[('Tasks updated', updated), ('Requested tasks', len(target_task_ids))],
+            bullets=sorted(target_task_ids),
+        )
     return 0
 
 
@@ -365,7 +374,7 @@ def run_status(args: SimpleNamespace) -> int:
         return 0
     board_file = get_paths().board_file
     if board_file.exists():
-        emit_line(board_file.read_text(encoding='utf-8'))
+        emit_line(board_file.read_text(encoding='utf-8'), stream=sys.stdout)
     return 0
 
 
@@ -434,3 +443,24 @@ def _task_contract_error(
     if not owner:
         return 'Missing required field: --owner'
     return ''
+
+
+def _emit_task_report(
+    title: str,
+    *,
+    rows: Optional[List[Tuple[str, object]]] = None,
+    bullets: Optional[List[str]] = None,
+) -> None:
+    """Emit a human-facing task report to stdout.
+
+    Args:
+        title (str): Report title.
+        rows (Optional[List[Tuple[str, object]]]): Summary key/value rows.
+        bullets (Optional[List[str]]): Task bullets rendered in the report.
+    """
+    sections = []
+    if rows:
+        sections.append(render_section('Summary', rows=rows))
+    if bullets:
+        sections.append(render_section('Tasks', bullets=bullets))
+    emit_report(render_report(title, sections))

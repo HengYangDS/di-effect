@@ -115,7 +115,7 @@ not add new runtime layers.
 - ✅ **157 SSOT markdown files** with complete alignment
 - ✅ Code quality report: `docs/guides/reference/code-quality-report.md`
 - ✅ Benchmark guide: `tests/benchmarks/README.md`
-- ✅ Migration guide: `docs/guides/usage/migration-guide.md`
+- ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
 ---
 
@@ -247,7 +247,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ### SSOT Architecture
 
-- **docs/README.md**: SSOT index and structure
+- **[docs/README.md](../../README.md)**: SSOT index and structure
 - **docs/architecture/**: Core design documents (01-06)
 - **docs/adr/**: Architecture Decision Records (ADR-001 to ADR-036)
 - **docs/guides/**: Usage guides, reference, design patterns
@@ -255,10 +255,10 @@ Root artifact check prevents `.benchmarks/` in project root.
 
 ### Key Guides
 
-- **Quick Start**: `docs/architecture/framework-overview.md`
+- **Quick Start**: [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
 - **Architecture**: `docs/ARCHITECTURE.md`
-- **Migration**: `docs/guides/usage/migration-guide.md`
-- **Code Quality**: `docs/guides/reference/code-quality-report.md`
+- **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
+- **Code Quality**: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
 - **Data Platform**: `docs/guides/data-platform/` (15+ guides)
 
 ---
@@ -352,7 +352,7 @@ pip install --index-url <your-package-index-url> di-effect-core==0.3.0
    pytest tests/ --cov --cov-report=term-missing
    ```
 
-**Full Migration Guide**: `docs/guides/usage/migration-guide.md`
+**Full Migration Guide**: [docs/guides/usage/migration-guide.md](../../guides/usage/migration-guide.md)
 
 ---
 

@@ -32,8 +32,8 @@ context metadata.
 **Out of scope**:
 
 - Vendor-specific schema quirks (handled in adapters).
-- UI and BI tooling details (see `bi-consumption.md`).
-- Real-time streaming internals (see `streaming-realtime.md`).
+- UI and BI tooling details are in [Data Platform - BI and Consumption](bi-consumption.md).
+- Real-time streaming internals are in [Data Platform - Streaming and Real-time](streaming-realtime.md).
 
 ---
 
@@ -68,7 +68,7 @@ Rules:
 - `system_time` never replaces `effective_time`; it only drives backfill and audit.
 - Env vars are **not** a valid carrier for PIT or `as_of`; use `RunContext`.
 
-Reference: 05_PIT_CDC/foundations.md and 05_PIT_CDC/cdc-merge-checkpoint.md.
+Reference: [`pit-cdc/foundations.md`](pit-cdc/foundations.md) and [`pit-cdc/cdc-merge-and-checkpointing.md`](pit-cdc/cdc-merge-and-checkpointing.md).
 
 ---
 
@@ -424,7 +424,8 @@ Rules:
   PIT-sensitive steps.
 - Environment variables are reserved for secrets and infra config.
 
-Reference: `dsl.md` and `spec-plan-runner.md`.
+Reference: [Data Platform - DSL Core](dsl.md) and [Data Platform - Spec/Plan/Runner
+Architecture](spec-plan-runner.md).
 
 ---
 

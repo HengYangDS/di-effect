@@ -18,6 +18,8 @@ from typing import Optional
 import di_effect_cli.doctor.scaffold as scaffold
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.serializers import emit_json
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import typer as runtime_typer
 from di_effect_tooling.format.policy import DISALLOWED_JSON
 from di_effect_tooling.format.policy import EXT_ALLOWLIST
@@ -110,23 +112,7 @@ def register_format_command(doctor: Any, typer: Any) -> None:
             if strict and violations:
                 raise runtime_typer.Exit(code=1)
             return
-        rich_print(f'Path: {payload["path"]}')
-        rich_print(f'Exists: {payload["exists"]}')
-        rich_print(f'Extension: {payload["extension"] or "-"}')
-        rich_print(
-            'Recommended: {0} ({1})'.format(
-                payload['recommended_format'],
-                payload['rationale'],
-            )
-        )
-        rich_print(f'Policy status: {payload["policy_status"]}')
-        if violations:
-            rich_print('Violations:')
-            for item in violations:
-                rich_print(f'- {item}')
-        rich_print('Next steps:')
-        for item in steps:
-            rich_print(f'- {item}')
+        rich_print(_render_text_report(payload))
         if strict and violations:
             raise runtime_typer.Exit(code=1)
 
@@ -247,3 +233,42 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
         steps.append('Follow the format selection guide for new artifacts.')
     steps.append('Reference: docs/guides/reference/format-selection-guide.md')
     return steps
+
+
+def _render_text_report(payload: Dict[str, Any]) -> str:
+    allowlist = payload.get('allowlist', {}) or {}
+    sections = [
+        render_section(
+            'Path',
+            rows=[
+                ('Path', payload.get('path')),
+                ('Exists', payload.get('exists')),
+                ('Extension', payload.get('extension') or '-'),
+            ],
+        ),
+        render_section(
+            'Recommendation',
+            rows=[
+                ('Recommended format', payload.get('recommended_format')),
+                ('Rationale', payload.get('rationale')),
+                ('Policy status', payload.get('policy_status')),
+            ],
+        ),
+        render_section(
+            'Allowlist',
+            rows=[
+                ('JSON allowed', allowlist.get('json_allowed')),
+                ('Extension allowed', allowlist.get('extension_allowed')),
+            ],
+        ),
+    ]
+    violations = payload.get('violations') or []
+    if violations:
+        sections.append(render_section('Violations', bullets=violations))
+    sections.append(
+        render_section(
+            'Next Steps',
+            bullets=payload.get('next_steps') or ['No action required.'],
+        )
+    )
+    return render_report('Format Guidance', sections)

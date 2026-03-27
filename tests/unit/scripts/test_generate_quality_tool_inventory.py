@@ -396,6 +396,85 @@ def test_collect_script_inventory_expands_transitive_script_references(tmp_path:
     assert inventory['uncovered_run_scripts'] == []
 
 
+def test_collect_script_inventory_marks_justfile_script_tools_as_covered(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'checks').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'checks' / 'check_section_headers.py').write_text(
+        '"""root-critical wrapper"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'checks' / 'check_lonely.py').write_text(
+        '"""lonely"""\n',
+        encoding='utf-8',
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={'steps': []},
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={
+            'recipes': [
+                {
+                    'name': 'section-headers',
+                    'commands': [
+                        {
+                            'command': 'python -m scripts.checks.check_section_headers --check',
+                            'tool': 'scripts.checks.check_section_headers',
+                        }
+                    ],
+                }
+            ]
+        },
+    )
+
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] == 1
+    assert inventory['uncovered_check_scripts'] == ['scripts/checks/check_lonely.py']
+    assert inventory['uncovered_run_scripts'] == []
+
+
+def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_path: Path):
+    for rel_path in (
+        'scripts/checks/check_internal_imports.py',
+        'scripts/checks/check_layered_defaults.py',
+        'scripts/checks/check_openspec_capability_registry.py',
+        'scripts/checks/check_tier_dependencies.py',
+        'scripts/checks/check_package_import_contracts.py',
+        'scripts/checks/check_module_dependency_contracts.py',
+        'scripts/checks/check_import_boundary_contracts.py',
+        'scripts/checks/check_action_profile_contracts.py',
+        'scripts/checks/check_openspec_capability_profiles.py',
+        'scripts/checks/check_assembly_dependency_contracts.py',
+    ):
+        path = tmp_path / rel_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('"""stub"""\n', encoding='utf-8')
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={
+            'steps': [
+                {
+                    'script_paths': [
+                        'scripts/checks/check_package_import_contracts.py',
+                        'scripts/checks/check_module_dependency_contracts.py',
+                        'scripts/checks/check_import_boundary_contracts.py',
+                        'scripts/checks/check_action_profile_contracts.py',
+                        'scripts/checks/check_openspec_capability_profiles.py',
+                        'scripts/checks/check_assembly_dependency_contracts.py',
+                    ]
+                }
+            ]
+        },
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['uncovered_check_scripts'] == []
+    assert inventory['uncovered_run_scripts'] == []
+
+
 def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
     payload = {
         'generated_at_utc': '2026-03-05T00:00:00+00:00',

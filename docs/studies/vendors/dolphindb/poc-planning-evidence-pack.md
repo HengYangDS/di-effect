@@ -6,17 +6,17 @@
 
 ### DDB-09.01.01 Evidence checklist
 
-| Artifact                  | Purpose                                     | Reference                                                              |
-| ------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `sla_metrics.csv`         | L1/L2/L3 latency and throughput metrics     | GOV-06.07 in `../../platform/governance/sla-sla-baselines.md`          |
-| `health_snapshot.json`    | data map health snapshot                    | GOV-03.01 in `../../platform/governance/operations-health-score.md`    |
-| `quality_report.json`     | quality gate results and drift metrics      | GOV-02.03 in `../../platform/governance/quality-quality-gates.md`      |
-| `backfill_report.json`    | backfill windows and reconciliation results | GOV-07.02 in `../../platform/governance/compliance-reconciliation.md`  |
-| `lineage_snapshot.json`   | lineage output snapshot                     | GOV-02.06 in `../../platform/governance/quality-lineage-events.md`     |
-| `audit_report.json`       | access and change audit coverage            | GOV-05.08 in `../../platform/governance/access-audit-report.md`        |
-| `ops_drill.md`            | HA failover and incident drill records      | GOV-03.03 in `../../platform/governance/operations-drill-checklist.md` |
-| `plugin_inventory.json`   | plugin list, versions, and node coverage    | DDB-03.09 in `integration-ecosystem.md`                                |
-| `connector_versions.json` | SDK and connector versions                  | DDB-01.09 in `fit-assessment-version-facts.md`                         |
+| Artifact                  | Purpose                                     | Reference                                                                                                                         |
+| ------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sla_metrics.csv`         | L1/L2/L3 latency and throughput metrics     | GOV-06.07 in [`../../platform/governance/sla-sla-baselines.md`](../../platform/governance/sla-sla-baselines.md)                   |
+| `health_snapshot.json`    | data map health snapshot                    | GOV-03.01 in [`../../platform/governance/operations-health-score.md`](../../platform/governance/operations-health-score.md)       |
+| `quality_report.json`     | quality gate results and drift metrics      | GOV-02.03 in [`../../platform/governance/quality-quality-gates.md`](../../platform/governance/quality-quality-gates.md)           |
+| `backfill_report.json`    | backfill windows and reconciliation results | GOV-07.02 in [`../../platform/governance/compliance-reconciliation.md`](../../platform/governance/compliance-reconciliation.md)   |
+| `lineage_snapshot.json`   | lineage output snapshot                     | GOV-02.06 in [`../../platform/governance/quality-lineage-events.md`](../../platform/governance/quality-lineage-events.md)         |
+| `audit_report.json`       | access and change audit coverage            | GOV-05.08 in [`../../platform/governance/access-audit-report.md`](../../platform/governance/access-audit-report.md)               |
+| `ops_drill.md`            | HA failover and incident drill records      | GOV-03.03 in [`../../platform/governance/operations-drill-checklist.md`](../../platform/governance/operations-drill-checklist.md) |
+| `plugin_inventory.json`   | plugin list, versions, and node coverage    | DDB-03.09 in [`integration-ecosystem.md`](integration-ecosystem.md)                                                               |
+| `connector_versions.json` | SDK and connector versions                  | DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md)                                                 |
 
 ### DDB-09.01.02 Evidence pack summary (JSON)
 

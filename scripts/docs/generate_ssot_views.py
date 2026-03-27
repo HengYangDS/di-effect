@@ -241,10 +241,8 @@ def _sync_documents(
         current = dict(existing.get(rel, {}))
         domain = _resolve_domain(rel, domains)
         doc_id = str(current.get('doc_id', '')).strip()
-        if not doc_id:
-            next_id = max_ids.get(domain, 0) + 1
-            max_ids[domain] = next_id
-            doc_id = 'DOC-{0}-{1:03d}'.format(domain, next_id)
+        if not _is_reusable_doc_id(doc_id, domain):
+            doc_id = _allocate_doc_id(domain, max_ids)
         docs[rel] = {
             'doc_id': doc_id,
             'path': rel,
@@ -266,6 +264,13 @@ def _sync_documents(
     return [docs[key] for key in sorted(docs.keys())]
 
 
+def _allocate_doc_id(domain: str, max_ids: Dict[str, int]) -> str:
+    """Allocate the next numeric doc id for a domain."""
+    next_id = max_ids.get(domain, 0) + 1
+    max_ids[domain] = next_id
+    return 'DOC-{0}-{1:03d}'.format(domain, next_id)
+
+
 def _max_ids(entries: Sequence[dict]) -> Dict[str, int]:
     """Return highest numeric doc id per domain code."""
     result: Dict[str, int] = {}
@@ -278,6 +283,15 @@ def _max_ids(entries: Sequence[dict]) -> Dict[str, int]:
         if num > result.get(code, 0):
             result[code] = num
     return result
+
+
+def _is_reusable_doc_id(doc_id: str, domain: str) -> bool:
+    """Return whether an existing doc id can be reused for the resolved domain."""
+    match = DOC_ID_RE.match(doc_id)
+    if not match:
+        return False
+    code, _number = match.groups()
+    return code == domain
 
 
 def _resolve_domain(rel_path: str, domains: Sequence[dict]) -> str:

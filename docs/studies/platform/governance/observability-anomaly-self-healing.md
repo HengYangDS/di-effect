@@ -13,16 +13,17 @@ Signals:
 
 Self-healing actions (example):
 
-| Trigger           | Action                | Guard                                                                         |
-| ----------------- | --------------------- | ----------------------------------------------------------------------------- |
-| backlog spike     | pause publish + patch | audit event                                                                   |
-| subscription drop | auto reconnect        | max retries 3                                                                 |
-| write failures    | switch node           | alert within P0 window (per GOV-06.01 in `operations-incident-escalation.md`) |
+| Trigger           | Action                | Guard                                                                                                              |
+| ----------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| backlog spike     | pause publish + patch | audit event                                                                                                        |
+| subscription drop | auto reconnect        | max retries 3                                                                                                      |
+| write failures    | switch node           | alert within P0 window (per GOV-06.01 in [`operations-incident-escalation.md`](operations-incident-escalation.md)) |
 
 Notes:
 
 - All actions generate `incident_log` events.
 - Failed self-healing escalates to on-call.
-- Signal names align with GOV-09.01 in `observability-sla-metrics.md`; escalation follows GOV-06.01 in
-  `operations-incident-escalation.md` and runbooks per GOV-03.02 in
-  `operations-runbook-template.md`.
+- Signal names align with GOV-09.01 in [`observability-sla-metrics.md`](observability-sla-metrics.md);
+  escalation follows GOV-06.01 in
+  [`operations-incident-escalation.md`](operations-incident-escalation.md) and runbooks per
+  GOV-03.02 in [`operations-runbook-template.md`](operations-runbook-template.md).

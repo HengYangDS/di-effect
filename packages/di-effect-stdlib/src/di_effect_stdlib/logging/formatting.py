@@ -1,8 +1,8 @@
 """Logging formatting helpers.
 
-Responsibility: Format console/log messages and JSON payloads consistently.
-Usage: Use for structured log rendering in ConsoleOutput and CLI output.
-Boundary: No logging configuration or I/O.
+Responsibility: Format event messages and JSON payloads consistently.
+Usage: Use from ConsoleOutput and CLI output for machine-facing log rendering.
+Boundary: No logging configuration or stream I/O.
 """
 
 # ============================================================================
@@ -53,7 +53,7 @@ def format_fields(fields: Mapping[str, Any]) -> str:
     """
     parts = []
     for key, value in fields.items():
-        parts.append('{0}={1}'.format(key, value))
+        parts.append('{0}={1}'.format(key, _format_field_value(value)))
     return ' '.join(parts)
 
 
@@ -102,3 +102,29 @@ def format_json_message(message: str, level: str, fields: Mapping[str, Any]) -> 
         for key, value in fields.items():
             payload[key] = safe_encode(value)
     return json.dumps(payload, ensure_ascii=True)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _format_field_value(value: Any) -> str:
+    encoded = safe_encode(value)
+    if encoded is None:
+        return '-'
+    if isinstance(encoded, bool):
+        return 'true' if encoded else 'false'
+    if isinstance(encoded, (float, int)):
+        return str(encoded)
+    if isinstance(encoded, str):
+        if not encoded:
+            return '""'
+        if _needs_quoting(encoded):
+            return json.dumps(encoded, ensure_ascii=True)
+        return encoded
+    return json.dumps(encoded, ensure_ascii=True, sort_keys=True)
+
+
+def _needs_quoting(value: str) -> bool:
+    return any(char.isspace() or char in '"=:' for char in value)

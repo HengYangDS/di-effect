@@ -43,8 +43,9 @@ DI markers required: Inject/Param/Value/ConfigKey
 
 ### Autonomous Execution (Agents)
 
-- See `rules/agents/autonomy.md` for defaults and
-  `docs/guides/reference/autonomous-execution.md` for the SSOT protocol.
+- See [`rules/agents/autonomy.md`](../agents/autonomy.md) for defaults and
+  [`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
+  for the SSOT protocol.
 
 ### Key Thresholds (Quick Scan)
 

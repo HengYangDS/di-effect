@@ -179,8 +179,8 @@ class FileCheckpointStore(CheckpointStore):
 class RedisCheckpointStore(CheckpointStore):
     """Redis-backed checkpoint store (JSON payload).
 
-    Compatible with Redis-protocol engines (for example, Dragonfly) when used
-    with core Redis commands.
+    Compatible with Redis-protocol engines (for example, Dragonfly) when used with core Redis
+    commands.
     """
 
     def __init__(

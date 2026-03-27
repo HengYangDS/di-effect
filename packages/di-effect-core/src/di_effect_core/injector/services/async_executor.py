@@ -22,7 +22,7 @@ from di_effect_core.events.payloads import computation_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
 

@@ -154,7 +154,9 @@ def _explicit_conda_env_dirs_from_env() -> List[Path]:
     if not raw:
         return []
     dirs: List[Path] = []
-    for token in raw.split(os.pathsep):
+    separator = ';' if ';' in raw else os.pathsep
+    tokens = raw.split(separator) if separator in raw else [raw]
+    for token in tokens:
         candidate = token.strip()
         if not candidate:
             continue
@@ -181,16 +183,27 @@ def _build_home_conda_env_dirs(home: Path) -> List[Path]:
 def _build_windows_system_conda_env_dirs() -> List[Path]:
     """Build common Windows system-level conda env directories."""
     paths: List[Path] = []
-    program_data = str(os.environ.get('PROGRAMDATA') or '').strip()
+    program_data = _resolve_env_ignore_case('PROGRAMDATA', 'ProgramData')
     if program_data:
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
             _append_unique_path(paths, Path(program_data) / name / 'envs')
-    system_drive = str(os.environ.get('SYSTEMDRIVE') or '').strip().rstrip('/\\')
+    system_drive = _resolve_env_ignore_case('SYSTEMDRIVE', 'SystemDrive').rstrip('/\\')
     if system_drive:
         drive_root = Path(system_drive + '/')
         for name in _WINDOWS_SYSTEM_CONDA_ROOT_NAMES:
             _append_unique_path(paths, drive_root / name / 'envs')
     return paths
+
+
+def _resolve_env_ignore_case(*names: str) -> str:
+    """Resolve one environment variable using Windows-style case-insensitive lookup."""
+    wanted = {str(name or '').strip().lower() for name in names if str(name or '').strip()}
+    if not wanted:
+        return ''
+    for key, value in os.environ.items():
+        if key.lower() in wanted:
+            return str(value or '').strip()
+    return ''
 
 
 def _parse_envlist(value: str) -> List[str]:

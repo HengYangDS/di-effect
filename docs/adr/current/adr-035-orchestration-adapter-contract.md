@@ -105,14 +105,14 @@ core semantics while enabling multi-orchestrator exports?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for value objects; no dataclasses
@@ -158,10 +158,10 @@ precedence, and parity tests.
 - Adapters must not mutate PipelineSpec or StepSpec.
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`) as the SSOT; CI enforces policy registry lint
-  (strict), runtime warns and preserves unknown keys; Policy DSL - Metadata Keys in
-  `guides/data-platform/appendix.md` is the documentation mirror; optional JSON exports are
-  derived from the registry when present.
+  ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the SSOT; CI enforces policy registry lint
+  (strict), runtime warns and preserves unknown keys; [Policy DSL - Metadata
+  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
+  mirror; optional JSON exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.
@@ -291,7 +291,8 @@ at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-See `guides/data-platform/adapters.md` (Acceptance Gates - Executable Checklist) for the
+See [Acceptance Gates - Executable
+Checklist](../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist) for the
 canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.

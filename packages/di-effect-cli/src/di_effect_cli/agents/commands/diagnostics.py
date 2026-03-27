@@ -9,8 +9,8 @@ Boundary: Reads control-plane state and emits summaries without mutating tasks.
 # Imports
 # ============================================================================
 
-import sys
 from types import SimpleNamespace
+from typing import Dict
 from typing import List
 
 from di_effect_cli.agents.commands.claims import claim_task
@@ -26,11 +26,14 @@ from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.projection import state_projection_warnings
+from di_effect_cli.agents.state.score import StateAnalysis
 from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -85,37 +88,7 @@ def run_doctor(args: SimpleNamespace) -> int:
         emit_json(payload, json_lines=json_lines)
         return 0
 
-    emit_line('Summary')
-    emit_line('- tasks: {0}'.format(sum(counts.values())))
-    emit_line('- now: {0}'.format(counts['now']))
-    emit_line('- next: {0}'.format(counts['next']))
-    emit_line('- blocked: {0}'.format(counts['blocked']))
-    emit_line('- done: {0}'.format(counts['done']))
-    emit_line(
-        '- claims: {0} (stale: {1})'.format(
-            len(claims),
-            len([c for c in claims.values() if c.get('stale')]),
-        )
-    )
-    emit_line(
-        '- projection: {0}'.format(
-            ', '.join(
-                ['{0}={1}'.format(name, projection_counts[name]) for name in projection_counts]
-            )
-        )
-    )
-    emit_line('Warnings')
-    if warnings:
-        for line in warnings[:10]:
-            emit_line('- {0}'.format(line))
-    else:
-        emit_line('- (none)')
-    emit_line('Suggestions')
-    if analysis['suggestions']:
-        for line in analysis['suggestions'][:10]:
-            emit_line('- {0}'.format(line))
-    else:
-        emit_line('- (none)')
+    emit_report(_render_doctor_report(counts, claims, projection_counts, warnings, analysis))
     return 0
 
 
@@ -131,7 +104,12 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
     events = load_events()
     tasks, _ = build_state(events)
     if not tasks:
-        emit_line('No tasks available.', stream=sys.stdout)
+        emit_report(
+            render_report(
+                'Recommended Task',
+                [render_section('Result', body=['No tasks available.'])],
+            )
+        )
         return 1
     json_lines = getattr(args, 'json_lines', False)
     if json_lines:
@@ -146,7 +124,12 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         score_config=score_config,
     )
     if not candidate:
-        emit_line('No eligible tasks found.', stream=sys.stdout)
+        emit_report(
+            render_report(
+                'Recommended Task',
+                [render_section('Result', body=['No eligible tasks found.'])],
+            )
+        )
         return 1
     overlap = candidate.get('overlap') or []
 
@@ -166,13 +149,7 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
             if len(overlap) > OVERLAP_PREVIEW_LIMIT:
                 preview = '{0}, ...'.format(preview)
             summary = '{0}; overlap: {1}'.format(summary, preview)
-        emit_line(
-            'Recommended: {0} ({1})'.format(candidate['task_id'], summary),
-            stream=sys.stdout,
-        )
-        if args.explain:
-            for reason in candidate.get('reasons') or []:
-                emit_line('- {0}'.format(reason), stream=sys.stdout)
+        emit_report(_render_focus_report(candidate, summary=summary, explain=bool(args.explain)))
     if not args.claim:
         if args.json:
             emit_json(payload, json_lines=json_lines)
@@ -204,3 +181,63 @@ def _dedupe_lines(lines: List[str]) -> List[str]:
         unique.append(text)
         seen.add(text)
     return unique
+
+
+def _render_doctor_report(
+    counts: Dict[str, int],
+    claims: Dict[str, Dict[str, object]],
+    projection_counts: Dict[str, int],
+    warnings: List[str],
+    analysis: StateAnalysis,
+) -> str:
+    return render_report(
+        'Control Plane Diagnostics',
+        [
+            render_section(
+                'Summary',
+                rows=[
+                    ('Tasks', sum(counts.values())),
+                    ('Now', counts['now']),
+                    ('Next', counts['next']),
+                    ('Blocked', counts['blocked']),
+                    ('Done', counts['done']),
+                    ('Claims', len(claims)),
+                    ('Stale claims', len([c for c in claims.values() if c.get('stale')])),
+                    (
+                        'Projection',
+                        ', '.join(
+                            [
+                                '{0}={1}'.format(name, projection_counts[name])
+                                for name in projection_counts
+                            ]
+                        ),
+                    ),
+                ],
+            ),
+            render_section('Warnings', bullets=warnings[:10] or ['(none)']),
+            render_section(
+                'Suggestions',
+                bullets=analysis['suggestions'][:10] or ['(none)'],
+            ),
+        ],
+    )
+
+
+def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain: bool) -> str:
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Recommended', candidate.get('task_id')),
+                ('Summary', summary),
+            ],
+        )
+    ]
+    if explain:
+        sections.append(
+            render_section(
+                'Reasons',
+                bullets=[str(item) for item in candidate.get('reasons') or []] or ['(none)'],
+            )
+        )
+    return render_report('Recommended Task', sections)

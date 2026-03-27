@@ -13,10 +13,11 @@ from typing import Any
 from typing import Optional
 
 import di_effect_cli.doctor.formatters as formatters
-import di_effect_cli.doctor.io_utils as io_utils
+import di_effect_cli.doctor.output_writers as output_writers
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.serializers import emit_json
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -82,19 +83,22 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
             if edges_summary:
                 edge_stats = diagnostics.get('graph_edges', {}) or {}
                 rich_print(
-                    'Edge summary: strong={strong} lazy={lazy} total={total}'.format(
-                        strong=edge_stats.get('strong', 0),
-                        lazy=edge_stats.get('lazy', 0),
-                        total=edge_stats.get('total', 0),
+                    render_section(
+                        'Edge Summary',
+                        rows=[
+                            ('Strong', edge_stats.get('strong', 0)),
+                            ('Lazy', edge_stats.get('lazy', 0)),
+                            ('Total', edge_stats.get('total', 0)),
+                        ],
                     )
                 )
         if graph_json:
-            io_utils.write_output(
+            output_writers.write_output(
                 graph_json,
                 injector.dependency_graph.to_json(include_lazy=include_lazy),
             )
         if graph_mermaid:
-            io_utils.write_output(
+            output_writers.write_output(
                 graph_mermaid,
                 injector.dependency_graph.to_mermaid(include_lazy=include_lazy),
             )

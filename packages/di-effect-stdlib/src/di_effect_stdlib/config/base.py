@@ -22,7 +22,7 @@ from di_effect_core.exceptions.config import ConfigError as _ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.typing.utils import get_type_hints_cached
+from di_effect_core.typing.type_hints import get_type_hints_cached
 from di_effect_stdlib.casting.core import cast_result
 from di_effect_stdlib.config.sources.candidates import ConfigCandidate
 from di_effect_stdlib.config.sources.protocols import ConfigSource
@@ -118,7 +118,7 @@ class BaseConfig:
                     expected=str(hint),
                     source=candidate.source,
                 )
-                raise error from result.error
+                raise error from typing.cast(Exception, result.error)
 
             success = typing.cast(Success[Exception, Any], result)
             setattr(self, name, success.value)

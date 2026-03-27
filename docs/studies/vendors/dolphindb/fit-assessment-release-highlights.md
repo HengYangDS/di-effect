@@ -1,8 +1,8 @@
 # Overview and Fit: Release Highlights
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
-## DDB-01.05 Release Notes Highlights (Baseline: per DDB-01.09 in `fit-assessment-version-facts.md`)
+## DDB-01.05 Release Notes Highlights (Baseline: per DDB-01.09 in [fit-assessment-version-facts.md](./fit-assessment-version-facts.md))
 
 ### DDB-01.05.01 New features
 
@@ -32,6 +32,7 @@
 
 ### DDB-01.05.04 Recent milestones (Baseline stream)
 
-- Baseline milestone versions: DDB-01.09 in `fit-assessment-version-facts.md`.
+- Baseline milestone versions: DDB-01.09 in
+  [fit-assessment-version-facts.md](./fit-assessment-version-facts.md).
 - Track milestone deltas in the baseline change log.
-- Release note sources: DDB-90.01.05 in `references-readme.md`.
+- Release note sources: DDB-90.01.05 in [references-readme.md](./references-readme.md).

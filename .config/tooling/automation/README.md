@@ -2,8 +2,8 @@
 
 Automation learning configuration is centralized in:
 
-- `.config/tooling/automation/learning.toml`
-- `.config/tooling/repo/section_governance.toml`
+- [`.config/tooling/automation/learning.toml`](learning.toml)
+- [`.config/tooling/repo/section_governance.toml`](../repo/section_governance.toml)
 - optional `.config/tooling/repo/section_governance_exceptions.toml` when temporary waivers are
   active
 

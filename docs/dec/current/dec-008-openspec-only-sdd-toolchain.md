@@ -66,6 +66,6 @@ governance text, and avoidable operational overhead.
 
 ## Evidence
 
-1. `docs/guides/reference/spec-workflow.md`
-1. `scripts/run/run_spec_toolchain_probe.py`
-1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`
+1. [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)
+1. [`scripts/run/run_spec_toolchain_probe.py`](../../../scripts/run/run_spec_toolchain_probe.py)
+1. [`packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py)

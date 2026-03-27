@@ -6,22 +6,22 @@ Runtime env template for the integration stack.
 
 ## Files
 
-- `.env.integration.example`: canonical template committed to git.
+- [`.env.integration.example`](.env.integration.example): canonical template committed to git.
 - `.env.integration.local`: local overrides (gitignored, never commit).
 
-Keep `.env.integration.example` platform-neutral: no machine-specific absolute paths or
+Keep [`.env.integration.example`](.env.integration.example) platform-neutral: no machine-specific absolute paths or
 developer-local secrets.
 
 ---
 
 ## Mapping Contract
 
-- Source of keys/order/comments: `.env.integration.example`.
+- Source of keys/order/comments: [`.env.integration.example`](.env.integration.example).
 - Local realization: `.env.integration.local`.
 - Compose contract source of truth: every `${VAR}` referenced by
-  `tools/integration/docker-compose.integration.yml` must be declared in
-  `.env.integration.example` (enforced by `python -m scripts.checks.check_config_layout`).
-- Shared integration keys that also exist in `.config/env/tools/.env.tools.example` must keep the
+  [`tools/integration/docker-compose.integration.yml`](../../../tools/integration/docker-compose.integration.yml) must be declared in
+  [`.env.integration.example`](.env.integration.example) (enforced by `python -m scripts.checks.check_config_layout`).
+- Shared integration keys that also exist in [`.config/env/tools/.env.tools.example`](../tools/.env.tools.example) must keep the
   same defaults/placeholders, except documented network-address variants where tools use
   in-container service names but integration uses `localhost` host entrypoints
   (`DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
@@ -31,5 +31,5 @@ developer-local secrets.
   `di_effect_tooling.repo.env` (for example `INTEGRATION_ENV_LOCAL_REL`,
   `INTEGRATION_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.
 - Published-port rule: integration compose host ports must be env-governed from
-  `.env.integration.example`, and address-bearing DSNs/URLs must keep their ports aligned with the
+  [`.env.integration.example`](.env.integration.example), and address-bearing DSNs/URLs must keep their ports aligned with the
   corresponding `*_PORT` keys.

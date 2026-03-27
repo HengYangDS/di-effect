@@ -81,7 +81,7 @@ structures and only rebuild when registry or graph versions change.
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -90,7 +90,7 @@ This ADR defines which budgets apply.
 
 - **Immutability**: Core structures are immutable (ADR-001).
 - **Hashability**: Execution plan tokens are canonical (ADR-001).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per ADR-008/ADR-032.

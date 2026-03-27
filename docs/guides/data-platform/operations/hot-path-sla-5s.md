@@ -142,13 +142,13 @@ Budget burn actions (minimal):
 
 Go/No-Go checklist (major change or new dataset):
 
-| Gate              | Threshold                                       | Evidence                               |
-| ----------------- | ----------------------------------------------- | -------------------------------------- |
-| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                     |
-| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                    |
-| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                             |
-| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see reliability runbook) |
-| Runbook readiness | on-call + rollback plan approved                | audit event                            |
+| Gate              | Threshold                                       | Evidence                                                                 |
+| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------ |
+| L1 P99 coverage   | \<= 5s for >= 95% trading windows (last 5 days) | hot path dashboard                                                       |
+| Patch backlog     | \<= tier threshold for >= 95% windows           | patch backlog panel                                                      |
+| PIT reconcile     | diff \<= 0.5% for last backfill window          | PIT report                                                               |
+| Failover drill    | RTO \<= 60s, no data gap                        | drill record (see [reliability runbook](reliability-and-integration.md)) |
+| Runbook readiness | on-call + rollback plan approved                | audit event                                                              |
 
 Notes:
 

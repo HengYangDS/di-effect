@@ -1,6 +1,6 @@
 # Repo Meta Control Plane
 
-- **Last Updated**: 2026-03-26
+- **Last Updated**: 2026-03-27
 - **Status**: Active
 
 This directory is the repo-wide ontology and projection control plane.
@@ -25,10 +25,11 @@ It does not replace:
 
 ## Canonical Files
 
-- `asset_kinds.toml`: canonical asset taxonomy and ID prefixes.
-- `relation_types.toml`: canonical relation vocabulary.
-- `surface_roles.toml`: top-level and key subroot plane mapping.
-- `projection_contracts.toml`: rules for building downstream catalogs, diagrams, and reports.
+- [`asset_kinds.toml`](asset_kinds.toml): canonical asset taxonomy and ID prefixes.
+- [`relation_types.toml`](relation_types.toml): canonical relation vocabulary.
+- [`surface_roles.toml`](surface_roles.toml): top-level and key subroot plane mapping.
+- [`projection_contracts.toml`](projection_contracts.toml): rules for building downstream
+  catalogs, diagrams, and reports.
 
 ---
 

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib.util
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -317,3 +318,75 @@ def test_compute_plugins_fingerprint_stable(monkeypatch):
 
 def test_optional_callable_non_callable():
     assert plugins._optional_callable('nope', message='demo') is None
+
+
+def test_register_plugins_emits_structured_warnings(monkeypatch):
+    typer = pytest.importorskip('typer')
+    added = []
+    printed = {}
+
+    class DummyApp:
+        def add_typer(self, app, name=None):
+            added.append((app, name))
+
+    warning_app = typer.Typer()
+    infos = [
+        SimpleNamespace(
+            status='loaded',
+            app=warning_app,
+            name='alpha',
+            manifest_errors=[{'field': 'name', 'message': 'missing'}],
+            message='manifest invalid',
+        ),
+        SimpleNamespace(
+            status='invalid',
+            app=None,
+            name='beta',
+            manifest_errors=None,
+            message='did not return a Typer app',
+        ),
+    ]
+    monkeypatch.setattr(plugins, '_inspect_plugins', lambda *_args, **_kwargs: infos)
+
+    def _record_print(message, **kwargs):
+        printed['message'] = message
+        printed['kwargs'] = kwargs
+
+    monkeypatch.setattr(plugins, 'rich_print', _record_print)
+    plugins.register_plugins(DummyApp(), typer)
+
+    assert added == [(warning_app, 'alpha')]
+    assert 'Plugin Registration Warnings' in printed['message']
+    assert 'Warnings' in printed['message']
+    assert 'alpha: manifest invalid' in printed['message']
+    assert 'beta: did not return a Typer app' in printed['message']
+    assert printed['kwargs']['file'] is sys.stderr
+
+
+def test_register_plugins_no_warnings(monkeypatch):
+    typer = pytest.importorskip('typer')
+    added = []
+
+    class DummyApp:
+        def add_typer(self, app, name=None):
+            added.append((app, name))
+
+    loaded_app = typer.Typer()
+    infos = [
+        SimpleNamespace(
+            status='loaded',
+            app=loaded_app,
+            name='alpha',
+            manifest_errors=None,
+            message=None,
+        )
+    ]
+    monkeypatch.setattr(plugins, '_inspect_plugins', lambda *_args, **_kwargs: infos)
+    monkeypatch.setattr(
+        plugins,
+        'rich_print',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected print')),
+    )
+
+    plugins.register_plugins(DummyApp(), typer)
+    assert added == [(loaded_app, 'alpha')]

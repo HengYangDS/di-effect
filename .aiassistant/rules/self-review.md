@@ -19,7 +19,7 @@ Use this rule file for AI Assistant Self-Review only.
 
 ## Repo-specific checks
 
-- Verify changes still respect `AGENTS.md` and the authority order there.
+- Verify changes still respect [`AGENTS.md`](../../AGENTS.md) and the authority order there.
 - Check whether public API or architecture changes should update SSOT or ADR docs first.
 - Prefer repo-standard commands and gates over ad-hoc checks.
 - Flag local-only or generated artifacts that should not become the basis for shared behavior.

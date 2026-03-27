@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
-ADR IDs never change. Reading order remains the SSOT in `adr-index.md` and is aligned as follows:
+ADR IDs never change. Reading order remains the SSOT in [`adr-index.md`](../../adr-index.md) and is aligned as follows:
 
 1. ADR-030 (Dependency Key Policy) is placed before scope and graph concerns in L2.
 1. ADR-031 (Field Capability Absorption) follows ADR-006 in L2.

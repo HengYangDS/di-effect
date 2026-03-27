@@ -1,15 +1,15 @@
 # Legacy Control-Plane Operating Model v1 (Draft)
 
-- Status: Draft
-- Last Updated: 2026-03-03
-- Scope: Human + Agents operating system for this repo
-- Non-Normative: Research draft; SSOT updates required before enforcement
+- **Status**: Draft
+- **Last Updated**: 2026-03-03
+- **Scope**: Human + Agents operating system for this repo
+- **Non-Normative**: Research draft; SSOT updates required before enforcement
 - Related:
-  - `rules/agents/coordination.md`
-  - `rules/agents/autonomy.md`
-  - `docs/guides/reference/autonomous-execution.md`
-  - `docs/guides/reference/runbook-registry.md`
-  - `docs/guides/reference/runbook-registry.md#runbook-policy--ssot-gates`
+  - [`rules/agents/coordination.md`](../../rules/agents/coordination.md)
+  - [`rules/agents/autonomy.md`](../../rules/agents/autonomy.md)
+  - [`docs/guides/reference/autonomous-execution.md`](../guides/reference/autonomous-execution.md)
+  - [`docs/guides/reference/runbook-registry.md`](../guides/reference/runbook-registry.md)
+  - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)](../guides/reference/runbook-registry.md#runbook-index)
 
 ---
 

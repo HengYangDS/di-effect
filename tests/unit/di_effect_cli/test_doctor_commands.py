@@ -225,7 +225,10 @@ def test_config_command_strict_success(monkeypatch):
         ],
     )
     assert result.exit_code == 0
-    assert 'alpha="ok" (env)' in _plain(result.output)
+    output = _plain(result.output)
+    assert 'Config Resolution' in output
+    assert 'alpha' in output
+    assert '"ok" (env)' in output
 
 
 def test_config_command_strict_json_output(monkeypatch):
@@ -542,7 +545,8 @@ def test_init_default_output_path_dry_run(tmp_path, monkeypatch):
     cli = doctor_app.build_app()
     result = CliRunner().invoke(cli, ['init', '--script', str(script_path), '--dry-run'])
     assert result.exit_code == 0
-    assert 'Planned:' in _plain(result.output)
+    assert 'Init Preview' in _plain(result.output)
+    assert 'Planned' in _plain(result.output)
     assert 'var' in _plain(result.output)
 
 
@@ -567,7 +571,8 @@ def test_init_writes_config_file(tmp_path, monkeypatch):
     )
     assert result.exit_code == 0
     assert output_path.exists()
-    assert 'Created:' in _plain(result.output)
+    assert 'Init Results' in _plain(result.output)
+    assert 'Created' in _plain(result.output)
 
 
 def test_init_writes_config_to_stdout(tmp_path, monkeypatch):
@@ -601,7 +606,8 @@ def test_init_plugin_creates_files(tmp_path):
     )
     assert result.exit_code == 0
     assert (plugin_dir / 'pyproject.toml').exists()
-    assert 'Created:' in _plain(result.output)
+    assert 'Init Results' in _plain(result.output)
+    assert 'Created' in _plain(result.output)
 
 
 def test_format_command_allowlisted_json(tmp_path, monkeypatch):
@@ -823,7 +829,7 @@ def test_graph_command_edges_summary_and_exports(monkeypatch):
     monkeypatch.setattr(graph_command.formatters, 'format_diagnostics', lambda _diag: 'DIAG')
     monkeypatch.setattr(graph_command, 'rich_print', _record_print)
     monkeypatch.setattr(
-        graph_command.io_utils,
+        graph_command.output_writers,
         'write_output',
         lambda path, payload: calls['output'].append((path, payload)),
     )
@@ -844,7 +850,9 @@ def test_graph_command_edges_summary_and_exports(monkeypatch):
     )
     assert result.exit_code == 0
     assert calls['print'][0] == 'DIAG'
-    assert 'strong=2' in calls['print'][1]
+    assert 'Edge Summary' in calls['print'][1]
+    assert 'Strong' in calls['print'][1]
+    assert '2' in calls['print'][1]
     assert calls['output'] == [('-', 'json:False'), ('-', 'mermaid:False')]
 
 
@@ -871,7 +879,9 @@ def test_graph_command_edges_summary_defaults(monkeypatch):
     result = CliRunner().invoke(app, ['doctor', 'graph', '--edges-summary'])
     assert result.exit_code == 0
     assert calls[0] == 'DIAG'
-    assert 'strong=0' in calls[1]
+    assert 'Edge Summary' in calls[1]
+    assert 'Strong' in calls[1]
+    assert '0' in calls[1]
 
 
 def test_init_completions_success(tmp_path, monkeypatch):

@@ -11,9 +11,12 @@ Use this rule for `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`, and
 
 ## Canonical sources
 
-- Read `AGENTS.md` first.
-- Use `tools/mcp/README.md` for MCP truth surfaces and operational boundaries.
-- Treat `.config/tooling/mcp/assembly.toml`, `catalog.toml`, `targets.toml`, and `runtime.toml` as
+- Read [`AGENTS.md`](../../AGENTS.md) first.
+- Use [`tools/mcp/README.md`](../../tools/mcp/README.md) for MCP truth surfaces and operational boundaries.
+- Treat [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml),
+  [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml),
+  [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml), and
+  [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml) as
   tracked source-of-truth inputs.
 
 ---

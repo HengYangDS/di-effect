@@ -1113,7 +1113,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-032"
+doc_id = "DOC-ARCH-058"
 path = "architecture/README.md"
 title = "Core Documents Index"
 type = "index"
@@ -1125,7 +1125,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-027"
+doc_id = "DOC-ARCH-055"
 path = "architecture/architecture-layers.md"
 title = "Architecture Layers and Concurrency"
 type = "spec"
@@ -1257,7 +1257,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-029"
+doc_id = "DOC-ARCH-056"
 path = "architecture/implementation-reference.md"
 title = "Implementation Reference"
 type = "spec"
@@ -1341,7 +1341,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-031"
+doc_id = "DOC-ARCH-057"
 path = "architecture/implementation-roadmap.md"
 title = "Implementation Roadmap and Optimization"
 type = "spec"
@@ -1473,7 +1473,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-028"
+doc_id = "DOC-ARCH-059"
 path = "architecture/type-system.md"
 title = "Type System Specification"
 type = "spec"
@@ -1533,7 +1533,7 @@ source_of_truth = true
 notes = "DEC index and navigation"
 
 [[documents]]
-doc_id = "DOC-ROOT-020"
+doc_id = "DOC-DEC-003"
 path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
 title = "Historical SDD Tooling Selection (Superseded)"
 type = "decision"
@@ -1557,7 +1557,7 @@ source_of_truth = true
 notes = "DEC-001 OpenSpec governance"
 
 [[documents]]
-doc_id = "DOC-ROOT-017"
+doc_id = "DOC-DEC-004"
 path = "dec/current/dec-002-architecture-tooling-structurizr.md"
 title = "Architecture Tooling Baseline (Structurizr)"
 type = "decision"
@@ -1569,7 +1569,7 @@ source_of_truth = true
 notes = "DEC-002 Structurizr tooling decision"
 
 [[documents]]
-doc_id = "DOC-ROOT-018"
+doc_id = "DOC-DEC-005"
 path = "dec/current/dec-003-architecture-tooling-likec4.md"
 title = "Architecture Tooling Baseline (LikeC4)"
 type = "decision"
@@ -1581,7 +1581,7 @@ source_of_truth = true
 notes = "DEC-003 LikeC4 tooling decision"
 
 [[documents]]
-doc_id = "DOC-ROOT-019"
+doc_id = "DOC-DEC-006"
 path = "dec/current/dec-004-architecture-checks-python.md"
 title = "Python Architecture Checks"
 type = "decision"
@@ -1593,7 +1593,7 @@ source_of_truth = true
 notes = "DEC-004 Python checks decision"
 
 [[documents]]
-doc_id = "DOC-ROOT-021"
+doc_id = "DOC-DEC-007"
 path = "dec/current/dec-006-enterprise-agentic-control-plane.md"
 title = "Enterprise Agentic Control Plane"
 type = "decision"
@@ -1605,7 +1605,7 @@ source_of_truth = true
 notes = "DEC-006 enterprise control plane"
 
 [[documents]]
-doc_id = "DOC-ROOT-022"
+doc_id = "DOC-DEC-008"
 path = "dec/current/dec-007-provider-boundary-and-single-master-enforcement.md"
 title = "Provider Boundary and Single-Master Enforcement"
 type = "decision"
@@ -1617,7 +1617,7 @@ source_of_truth = true
 notes = "DEC-007 provider boundary enforcement"
 
 [[documents]]
-doc_id = "DOC-ROOT-023"
+doc_id = "DOC-DEC-009"
 path = "dec/current/dec-008-openspec-only-sdd-toolchain.md"
 title = "OpenSpec-Only SDD Toolchain"
 type = "decision"
@@ -1629,7 +1629,7 @@ source_of_truth = true
 notes = "DEC-008 OpenSpec-only SDD toolchain"
 
 [[documents]]
-doc_id = "DOC-DEC-TEMPLATE"
+doc_id = "DOC-DEC-010"
 path = "dec/templates/dec-template.md"
 title = "DEC-XXX: [English Title]"
 type = "template"
@@ -1689,6 +1689,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-297"
+path = "guides/data-platform/appendix/operational-templates-and-matrices.md"
+title = "Data Platform - Appendix - Operational Templates and Matrices"
+type = "guide"
+domain = "DATA"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DATA-034"
 path = "guides/data-platform/bi-consumption.md"
 title = "Data Platform - BI and Consumption"
@@ -1713,7 +1725,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-194"
+doc_id = "DOC-DATA-194"
 path = "guides/data-platform/connectors/a-share-mid-low-frequency-quant-scenario.md"
 title = "Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario"
 type = "spec"
@@ -1725,7 +1737,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-188"
+doc_id = "DOC-DATA-188"
 path = "guides/data-platform/connectors/db-and-object-store-poc.md"
 title = "Data Platform - DB and Object Store PoC"
 type = "spec"
@@ -1737,7 +1749,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-183"
+doc_id = "DOC-DATA-183"
 path = "guides/data-platform/connectors/distributed-compute.md"
 title = "Data Platform - Connectors and IO - Distributed Compute"
 type = "spec"
@@ -1749,7 +1761,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-186"
+doc_id = "DOC-DATA-186"
 path = "guides/data-platform/connectors/fusion-acceptance-use-cases.md"
 title = "Data Platform - Fusion Acceptance Use Cases (Minimal)"
 type = "spec"
@@ -1761,7 +1773,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-193"
+doc_id = "DOC-DATA-193"
 path = "guides/data-platform/connectors/memmap-io-poc.md"
 title = "Data Platform - Memmap IO PoC"
 type = "spec"
@@ -1773,7 +1785,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-187"
+doc_id = "DOC-DATA-187"
 path = "guides/data-platform/connectors/multi-sink-fan-out-poc.md"
 title = "Data Platform - Multi-Sink Fan-Out PoC"
 type = "spec"
@@ -1785,7 +1797,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-191"
+doc_id = "DOC-DATA-191"
 path = "guides/data-platform/connectors/multi-source-fusion-poc.md"
 title = "Data Platform - Multi-Source Fusion PoC"
 type = "spec"
@@ -1797,7 +1809,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-192"
+doc_id = "DOC-DATA-192"
 path = "guides/data-platform/connectors/quant-daily-e2e.md"
 title = "Data Platform - Quant Daily E2E"
 type = "spec"
@@ -1809,7 +1821,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-210"
+doc_id = "DOC-DATA-210"
 path = "guides/data-platform/connectors/rdbms-to-dolphindb.md"
 title = "Data Platform - RDBMS to DolphinDB PoC"
 type = "spec"
@@ -1821,7 +1833,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-189"
+doc_id = "DOC-DATA-189"
 path = "guides/data-platform/connectors/redis-snapshot-poc.md"
 title = "Data Platform - Redis Snapshot PoC"
 type = "spec"
@@ -1833,7 +1845,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-185"
+doc_id = "DOC-DATA-185"
 path = "guides/data-platform/connectors/source-resilience-cheatsheet.md"
 title = "Data Platform - Source Resilience Cheatsheet"
 type = "spec"
@@ -1845,7 +1857,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-184"
+doc_id = "DOC-DATA-184"
 path = "guides/data-platform/connectors/sql-and-dolphindb.md"
 title = "Data Platform - Connectors and IO - SQL and DolphinDB"
 type = "spec"
@@ -1941,7 +1953,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-216"
+doc_id = "DOC-DATA-216"
 path = "guides/data-platform/integration-recommendations.md"
 title = "Data Platform - Integration Recommendations"
 type = "guide"
@@ -1989,7 +2001,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-211"
+doc_id = "DOC-DATA-211"
 path = "guides/data-platform/operations/delivery-and-finops.md"
 title = "Data Platform - Operations Runbook - Delivery and FinOps"
 type = "spec"
@@ -2001,7 +2013,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-196"
+doc_id = "DOC-DATA-196"
 path = "guides/data-platform/operations/governance-and-compliance.md"
 title = "Data Platform - Operations Runbook - Governance and Compliance"
 type = "spec"
@@ -2025,7 +2037,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-215"
+doc_id = "DOC-DATA-215"
 path = "guides/data-platform/operations/hot-path-sla-5s.md"
 title = "Data Platform - Operations Runbook - Hot Path SLA (5s)"
 type = "spec"
@@ -2037,7 +2049,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-214"
+doc_id = "DOC-DATA-214"
 path = "guides/data-platform/operations/incident-template.md"
 title = "Data Platform - Operations Runbook - Incident Template (Minimal)"
 type = "spec"
@@ -2049,7 +2061,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-213"
+doc_id = "DOC-DATA-213"
 path = "guides/data-platform/operations/operational-checklist.md"
 title = "Data Platform - Operations Runbook - Operational Checklist"
 type = "spec"
@@ -2073,7 +2085,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-195"
+doc_id = "DOC-DATA-195"
 path = "guides/data-platform/operations/platform-baseline.md"
 title = "Data Platform - Operations Runbook - Platform Baseline"
 type = "spec"
@@ -2085,7 +2097,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-212"
+doc_id = "DOC-DATA-212"
 path = "guides/data-platform/operations/reliability-and-integration.md"
 title = "Data Platform - Operations Runbook - Reliability and Integration"
 type = "spec"
@@ -2109,7 +2121,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-207"
+doc_id = "DOC-DATA-207"
 path = "guides/data-platform/pit-cdc/binlog-cdc-to-pit-poc.md"
 title = "Data Platform - Binlog CDC to PIT PoC"
 type = "spec"
@@ -2121,7 +2133,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-209"
+doc_id = "DOC-DATA-209"
 path = "guides/data-platform/pit-cdc/cdc-merge-and-checkpointing-appendix.md"
 title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing Appendix"
 type = "spec"
@@ -2133,7 +2145,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-203"
+doc_id = "DOC-DATA-203"
 path = "guides/data-platform/pit-cdc/cdc-merge-and-checkpointing.md"
 title = "Data Platform - PIT and CDC - CDC Merge and Checkpointing"
 type = "spec"
@@ -2145,7 +2157,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-201"
+doc_id = "DOC-DATA-201"
 path = "guides/data-platform/pit-cdc/foundations.md"
 title = "Data Platform - PIT and CDC - Foundations"
 type = "spec"
@@ -2157,7 +2169,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-206"
+doc_id = "DOC-DATA-206"
 path = "guides/data-platform/pit-cdc/multi-source-pit-poc.md"
 title = "Data Platform - Multi-source PIT PoC"
 type = "spec"
@@ -2169,7 +2181,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-202"
+doc_id = "DOC-DATA-202"
 path = "guides/data-platform/pit-cdc/operations-and-recovery.md"
 title = "Data Platform - PIT and CDC - Operations and Recovery"
 type = "spec"
@@ -2181,7 +2193,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-208"
+doc_id = "DOC-DATA-208"
 path = "guides/data-platform/pit-cdc/pit-for-a-share-fundamentals-three-statements.md"
 title = "Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)"
 type = "spec"
@@ -2193,7 +2205,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-204"
+doc_id = "DOC-DATA-204"
 path = "guides/data-platform/pit-cdc/query-and-failure-handling.md"
 title = "Data Platform - PIT and CDC - Query and Failure Handling"
 type = "spec"
@@ -2205,7 +2217,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-205"
+doc_id = "DOC-DATA-205"
 path = "guides/data-platform/pit-cdc/rdbms-cdc-to-pit-poc.md"
 title = "Data Platform - RDBMS CDC to PIT PoC"
 type = "spec"
@@ -2829,6 +2841,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-220"
+path = "guides/usage/application-patterns/system-spec-and-pipeline-patterns.md"
+title = "Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-029"
 path = "guides/usage/basic-usage.md"
 title = "Core Code Examples - Basic Usage"
@@ -2889,6 +2913,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-219"
+path = "guides/usage/migration-guide/best-practices-and-troubleshooting.md"
+title = "DI+Effect Migration Guide - Best Practices and Troubleshooting"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-031"
 path = "guides/usage/optimization-error.md"
 title = "Core Code Examples - Optimization & Error Handling"
@@ -2901,7 +2937,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-033"
+doc_id = "DOC-ONBOARD-001"
 path = "onboarding/contributing.md"
 title = "Contributing"
 type = "spec"
@@ -2913,7 +2949,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-034"
+doc_id = "DOC-ONBOARD-002"
 path = "onboarding/doc-structure.md"
 title = "SSOT Documentation Structure"
 type = "spec"
@@ -2925,7 +2961,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-035"
+doc_id = "DOC-ONBOARD-003"
 path = "onboarding/getting-started.md"
 title = "Getting Started"
 type = "spec"
@@ -2937,7 +2973,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-036"
+doc_id = "DOC-ONBOARD-004"
 path = "onboarding/guidelines-overview.md"
 title = "Guidelines"
 type = "spec"
@@ -2949,7 +2985,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-037"
+doc_id = "DOC-ONBOARD-005"
 path = "onboarding/how-to-read.md"
 title = "How to Read SSOT Documentation"
 type = "spec"
@@ -2961,7 +2997,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-038"
+doc_id = "DOC-ONBOARD-006"
 path = "onboarding/rules-overview.md"
 title = "Rules (Docs Mirror)"
 type = "spec"
@@ -2973,7 +3009,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-039"
+doc_id = "DOC-OPS-006"
 path = "operations/agentic-workspace.md"
 title = "Agentic Team Workspace"
 type = "spec"
@@ -2985,7 +3021,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-061"
+doc_id = "DOC-OPS-029"
 path = "operations/blueprint/README.md"
 title = "Local-First Decoupling Blueprint"
 type = "index"
@@ -2997,7 +3033,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-040"
+doc_id = "DOC-OPS-007"
 path = "operations/blueprint/bp-001-repository-mechanism-landscape.md"
 title = "Repository Mechanism Landscape"
 type = "spec"
@@ -3009,7 +3045,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-041"
+doc_id = "DOC-OPS-008"
 path = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"
 title = "Local-First Pluggable Architecture"
 type = "spec"
@@ -3021,7 +3057,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-042"
+doc_id = "DOC-OPS-009"
 path = "operations/blueprint/bp-003-docos-design.md"
 title = "DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)"
 type = "spec"
@@ -3033,7 +3069,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-043"
+doc_id = "DOC-OPS-010"
 path = "operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md"
 title = "Best Landing Path (Migration Plan + Residual Cleanup + Deep Doc Governance)"
 type = "spec"
@@ -3045,7 +3081,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-044"
+doc_id = "DOC-OPS-011"
 path = "operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md"
 title = "IDE Interaction Plane Adaptation Strategy (PyCharm / VS Code / Others)"
 type = "spec"
@@ -3057,7 +3093,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-045"
+doc_id = "DOC-OPS-012"
 path = "operations/blueprint/bp-006-tool-capability-contract-openspec.md"
 title = "Tool Capability Contract (OpenSpec)"
 type = "spec"
@@ -3069,7 +3105,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-046"
+doc_id = "DOC-OPS-013"
 path = "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md"
 title = "W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)"
 type = "spec"
@@ -3081,7 +3117,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-047"
+doc_id = "DOC-OPS-014"
 path = "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md"
 title = "Execution Wave Status and Next Batch (A+B+C+D+E+F+G)"
 type = "spec"
@@ -3093,7 +3129,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-048"
+doc_id = "DOC-OPS-015"
 path = "operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md"
 title = "P2/P3 Landing Playbook (Stability Window + Deep Doc Governance)"
 type = "spec"
@@ -3105,7 +3141,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-049"
+doc_id = "DOC-OPS-016"
 path = "operations/blueprint/bp-010-p4-master-switch-live-verification.md"
 title = "P4 Master Controller Switch Live Verification Record"
 type = "spec"
@@ -3117,7 +3153,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-050"
+doc_id = "DOC-OPS-017"
 path = "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md"
 title = "P4 Master Controller Switch Inspection Archive Runbook"
 type = "spec"
@@ -3129,7 +3165,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-051"
+doc_id = "DOC-OPS-018"
 path = "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md"
 title = "P4 Ops-Cycle Live Verification"
 type = "spec"
@@ -3141,7 +3177,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-052"
+doc_id = "DOC-OPS-019"
 path = "operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md"
 title = "P5/P6 Active Scope Guard (Provider Contract Decoupling + Legacy Term Regression Prevention)"
 type = "spec"
@@ -3153,7 +3189,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-053"
+doc_id = "DOC-OPS-020"
 path = "operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md"
 title = "P6 Document Governance: planning/02 Theme Pruning Roadmap"
 type = "spec"
@@ -3165,7 +3201,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-054"
+doc_id = "DOC-OPS-021"
 path = "operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md"
 title = "P6 Archive Candidate Queue and Execution Checklist"
 type = "spec"
@@ -3177,7 +3213,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-055"
+doc_id = "DOC-OPS-022"
 path = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"
 title = "Acceptance Closeout and Baseline Freeze"
 type = "spec"
@@ -3189,7 +3225,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-056"
+doc_id = "DOC-OPS-023"
 path = "operations/blueprint/bp-017-run-mode-operations-and-slo.md"
 title = "Problem-Triggered Operations and SLO (Non-Cadence Targets)"
 type = "spec"
@@ -3201,7 +3237,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-057"
+doc_id = "DOC-OPS-024"
 path = "operations/blueprint/bp-018-weekly-run-mode-report-template.md"
 title = "Weekly Run-Mode Report Template (Historical, Sealed)"
 type = "spec"
@@ -3213,7 +3249,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-058"
+doc_id = "DOC-OPS-025"
 path = "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md"
 title = "Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)"
 type = "spec"
@@ -3225,7 +3261,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-059"
+doc_id = "DOC-OPS-026"
 path = "operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md"
 title = "Blueprint Authority Chain and Historical Evidence Entry Map"
 type = "spec"
@@ -3237,7 +3273,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-060"
+doc_id = "DOC-OPS-027"
 path = "operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md"
 title = "Trigger-Based Execution Entry and Handoff Hardening Plan"
 type = "spec"
@@ -3249,7 +3285,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-331"
+doc_id = "DOC-OPS-028"
 path = "operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md"
 title = "Repo Ontology and RepoOS Control Plane Blueprint"
 type = "spec"
@@ -3285,7 +3321,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-062"
+doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
 type = "spec"
@@ -3297,7 +3333,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-063"
+doc_id = "DOC-OPS-031"
 path = "operations/ci-contract.md"
 title = "CI Contract"
 type = "spec"
@@ -3309,7 +3345,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-064"
+doc_id = "DOC-OPS-032"
 path = "operations/deployment-checklist.md"
 title = "Documentation Portal Deployment Checklist"
 type = "spec"
@@ -3321,7 +3357,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-065"
+doc_id = "DOC-OPS-033"
 path = "operations/notice.md"
 title = "SSOT Notice"
 type = "spec"
@@ -3333,7 +3369,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-066"
+doc_id = "DOC-OPS-034"
 path = "operations/registry-guide.md"
 title = "REGISTRY - Document Registry (SSOT)"
 type = "spec"
@@ -3357,7 +3393,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-069"
+doc_id = "DOC-OPS-036"
 path = "operations/release/README.md"
 title = "Release Hub"
 type = "index"
@@ -3369,7 +3405,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-068"
+doc_id = "DOC-OPS-035"
 path = "operations/release/gitlab-release-guide.md"
 title = "GitLab Release Creation Guide - v0.3.0"
 type = "spec"
@@ -4041,7 +4077,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-071"
+doc_id = "DOC-PORTAL-001"
 path = "portal/README.md"
 title = "di-effect Documentation Portal"
 type = "index"
@@ -4053,7 +4089,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-176"
+doc_id = "DOC-RESEARCH-255"
 path = "studies/README.md"
 title = "Studies Documentation"
 type = "index"
@@ -4089,7 +4125,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-175"
+doc_id = "DOC-RESEARCH-254"
 path = "studies/platform/governance/README.md"
 title = "Platform Governance Framework"
 type = "index"
@@ -5325,7 +5361,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-177"
+doc_id = "DOC-RESEARCH-256"
 path = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
 title = "美国股票统计套利：数据侧子项目方案（规划稿）"
 type = "spec"
@@ -5337,7 +5373,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-178"
+doc_id = "DOC-RESEARCH-257"
 path = "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
 title = "美国股票统计套利项目：内部执行计划（0-12 个月）"
 type = "spec"
@@ -5349,7 +5385,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-179"
+doc_id = "DOC-RESEARCH-258"
 path = "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
 title = "美国股票统计套利项目总方案（规划稿）"
 type = "spec"
@@ -5361,7 +5397,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-180"
+doc_id = "DOC-RESEARCH-259"
 path = "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
 title = "美国股票统计套利项目规划总纲（管理层短版）"
 type = "spec"
@@ -5373,7 +5409,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-181"
+doc_id = "DOC-RESEARCH-260"
 path = "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
 title = "美国股票统计套利项目：管理层汇报稿（Planning 版）"
 type = "spec"
@@ -5385,7 +5421,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ROOT-326"
+doc_id = "DOC-RESEARCH-261"
 path = "studies/vendors/dolphindb/README.md"
 title = "DolphinDB Evaluation - Complete Studies Documentation"
 type = "index"

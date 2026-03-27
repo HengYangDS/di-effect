@@ -76,6 +76,10 @@ format-check:
     just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
     just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
 
+section-headers:
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+
 section-governance-fix:
     just docker-gate-up
     just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix --init-missing-sections"
@@ -244,6 +248,12 @@ mcp-doctor-strict:
 mcp-doctor-json:
     python -m di_effect_tooling.mcp doctor --json
 
+ai-ide-audit:
+    python -m scripts.run.run_ai_ide_audit
+
+ai-ide-audit-mcp:
+    python -m scripts.run.run_ai_ide_audit --with-mcp
+
 ide-check:
     python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
 
@@ -252,6 +262,9 @@ ide-sync:
 
 ide-apply:
     python -m scripts.sync.sync_ide_settings --ide-dir .idea
+
+openspec-full-chain-drill:
+    python -m scripts.run.run_openspec_full_chain_drill
 
 # ==============================================================================
 # Test Lanes

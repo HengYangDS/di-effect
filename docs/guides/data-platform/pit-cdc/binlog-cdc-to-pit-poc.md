@@ -48,7 +48,7 @@ emits a stream checkpoint (binlog cursor), and emits CDC lag/ops metrics for val
 
 ## PoC DSL (Binlog CDC to PIT)
 
-File: `examples/cdc_and_pit/binlog_realtime.py`
+File: [`examples/cdc_and_pit/binlog_realtime.py`](../../../../examples/cdc_and_pit/binlog_realtime.py)
 
 ```python
 from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
@@ -124,6 +124,6 @@ RUN-80 examples.cdc_and_pit.binlog_realtime
 
 ## Evidence Bundle
 
-- Example file: `examples/cdc_and_pit/binlog_realtime.py`
+- Example file: [`examples/cdc_and_pit/binlog_realtime.py`](../../../../examples/cdc_and_pit/binlog_realtime.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)

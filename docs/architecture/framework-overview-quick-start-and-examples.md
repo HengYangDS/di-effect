@@ -1,6 +1,9 @@
 # Framework Overview - Quick Start and Examples
 
-- **Parent**: [Framework Overview](framework-overview.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-27
+- **Reference map**: [Framework Overview](framework-overview.md)
+- **Back**: [Framework Overview](framework-overview.md)
 - **Purpose**: Detailed onboarding, runnable examples, FAQ, and appendix material extracted from the top-level overview.
 
 ---
@@ -69,14 +72,14 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 #### Benchmark Results
 
-| Scenario                            | Performance        | Comparison                              |
-| ----------------------------------- | ------------------ | --------------------------------------- |
-| DI resolution (not compiled)        | Baseline           | Baseline                                |
-| DI resolution (compiled, ADR-013)   | Faster             | Targets in `guides/perf/benchmarks.md`  |
-| Compilation overhead (one-time)     | Workload-dependent | Measure via `guides/perf/benchmarks.md` |
-| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                     |
-| Effect.map chain (10 steps)         | In-memory          | Measure via `guides/perf/benchmarks.md` |
-| ThreadSafeInjector overhead         | Bounded            | Measure via `guides/perf/benchmarks.md` |
+| Scenario                            | Performance        | Comparison                                                  |
+| ----------------------------------- | ------------------ | ----------------------------------------------------------- |
+| DI resolution (not compiled)        | Baseline           | Baseline                                                    |
+| DI resolution (compiled, ADR-013)   | Faster             | Targets in [Benchmark Guide](../guides/perf/benchmarks.md)  |
+| Compilation overhead (one-time)     | Workload-dependent | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
+| AsyncInjector concurrent resolution | Faster             | I/O overlap benefit                                         |
+| Effect.map chain (10 steps)         | In-memory          | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
+| ThreadSafeInjector overhead         | Bounded            | Measure via [Benchmark Guide](../guides/perf/benchmarks.md) |
 
 #### Memory Usage
 
@@ -87,7 +90,7 @@ Injector:
 - Compilation cache: O(F) plans (function count)
 
 Rule of thumb: memory is proportional to graph size and plan count; measure in your environment.
-Targets and sample workloads live in `guides/perf/benchmarks.md`.
+Targets and sample workloads live in [Benchmark Guide](../guides/perf/benchmarks.md).
 ```
 
 #### Optimization Suggestions
@@ -180,7 +183,7 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 - `examples/core/basic_di.py`: minimal sync Injector flow.
 - `examples/core/async_di.py`: AsyncInjector concurrency example.
-- Full list: `examples/README.md`.
+- Full list: [Examples Index](../../examples/README.md).
 
 #### Web App - FastAPI + AsyncInjector
 
@@ -534,13 +537,13 @@ class ANoCycle:
 
 #### How large is the overhead?
 
-- **DI resolution**: baseline (not compiled), targets in `guides/perf/benchmarks.md` (compiled)
+- **DI resolution**: baseline (not compiled), targets in [Benchmark Guide](../guides/perf/benchmarks.md) (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
 - **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro
   measurements
 
 **Conclusion**: Compare DI overhead against your real workload and confirm with
-`guides/perf/benchmarks.md`.
+[Benchmark Guide](../guides/perf/benchmarks.md).
 
 #### How do I debug resolution issues?
 

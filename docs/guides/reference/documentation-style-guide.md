@@ -24,8 +24,8 @@
 - Reference map points to the domain map (index) for the document.
 - Split section files link to their parent document.
 - If the document is the domain map, use "This document".
-- Data-platform domain map: `guides/data-platform/README.md#data-platform---overview`.
-- ADR domain map: `adr/adr-index.md`.
+- Data-platform domain map: [`docs/guides/data-platform/README.md#data-platform---overview`](../data-platform/README.md#data-platform---overview).
+- ADR domain map: [`docs/adr/adr-index.md`](../../adr/adr-index.md).
 - Use a single-line Reference map entry (avoid wrapped link lines).
 
 ### Headings
@@ -37,14 +37,14 @@
 ### File Naming
 
 - Governed docs root is `docs/`; naming policy is loaded from
-  `.config/tooling/repo/doc_naming.toml`.
+  [`.config/tooling/repo/doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml).
 - Default rule for docs is lowercase kebab-case: `lowercase-kebab-case.md`.
 - Ordered filenames use `NN-lowercase-kebab.md` and are allowed only in policy-listed series
   directories.
 - ADR filenames use `adr-NNN-lowercase-kebab.md`.
 - Live convention filenames under `docs/` are limited to `README.md` and `CHANGELOG.md`.
 - Repo-wide uppercase Markdown convention files are limited to `README.md`, `CHANGELOG.md`,
-  `LICENSE.md`, `CONTRIBUTING.md`, `SKILL.md`, plus root `AGENTS.md`.
+  `LICENSE.md`, `CONTRIBUTING.md`, `SKILL.md`, plus root [`AGENTS.md`](../../../AGENTS.md).
 - Any new exception must be added to the tracked policy first; do not introduce ad hoc casing
   waivers in individual checks.
 
@@ -82,7 +82,7 @@ Approved language identifiers:
 - `bash`, `diff`, `groovy`, `ini`, `json`, `markdown`, `mermaid`, `powershell`, `promql`,
   `pycon`, `python`, `sql`, `text`, `toml`, `yaml`.
 - To add a new identifier, update this list plus
-  `scripts/checks/check_doc_format.py` and `scripts/checks/check_markdown_format.py`.
+  [`scripts/checks/check_doc_format.py`](../../../scripts/checks/check_doc_format.py) and [`scripts/checks/check_markdown_format.py`](../../../scripts/checks/check_markdown_format.py).
 
 Command and output separation:
 
@@ -161,7 +161,8 @@ print("ok")
 ### Tables
 
 - Include a header row and separator row.
-- Columns 2-7; prefer 2-5. Split tables that exceed five columns or 120 characters.
+- Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 120 characters unless a
+  matrix-style reference table needs 8-9 columns.
 - Keep column counts consistent across rows.
 - Use noun-style headers and include units in headers when relevant.
 - Keep column types consistent (text vs numeric vs status).
@@ -208,6 +209,9 @@ print("ok")
 - In docs under `docs/`, link to `docs/...` or local files to keep Sphinx happy.
 - In navigation or entry documents, render concrete repo files as Markdown links instead of bare
   code-formatted paths.
+- For tracked repo entrypoints with human-navigation value, link stable non-Markdown files too
+  (for example `.toml`, `.yaml`, `.yml`, `.py`, `.json`, `.ini`, `.txt`, `justfile`,
+  `Dockerfile`).
 - Never embed host-specific absolute filesystem paths such as Windows user-home or POSIX home-
   directory paths in tracked docs; use repo-relative links or neutral placeholders instead.
 - Avoid linking to directories; link to a specific file (e.g., `EXAMPLES.md`).
@@ -229,25 +233,25 @@ These are already wired into the repo and are the default path:
 - Format: `python -m scripts.run.run_markdown_format` (mdformat).
 - Format lint (SSOT): `python -m scripts.checks.check_doc_format`.
 - Markdown lint: `python -m scripts.checks.check_markdown_lint` (markdownlint-cli2,
-  config `.config/lint/markdown/.markdownlint-cli2.yaml`).
+  config [`.config/lint/markdown/.markdownlint-cli2.yaml`](../../../.config/lint/markdown/.markdownlint-cli2.yaml)).
 - Structure lint: `python -m scripts.checks.check_markdown_structure` (thematic breaks + table
   structure).
 - Mermaid render: `python -m scripts.checks.check_mermaid_render --root docs` (config
-  `.config/lint/markdown/mermaid.json`).
+  [`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)).
 - Link check: `python -m scripts.lint.check_doc_links`.
 - Doc path guidance: `python -m scripts.checks.check_doc_path_guidance`.
-- External link check: `lychee` (config `.config/tooling/docs/lychee.toml`, required for full doc
+- External link check: `lychee` (config [`.config/tooling/docs/lychee.toml`](../../../.config/tooling/docs/lychee.toml), required for full doc
   checks).
-- Spelling: `codespell` (config `.config/lint/prose/codespell.ini`).
+- Spelling: `codespell` (config [`.config/lint/prose/codespell.ini`](../../../.config/lint/prose/codespell.ini)).
 - Prose lint: `python -m scripts.run.run_vale --include-ssot` (config
-  `.config/lint/prose/vale.ini`).
+  [`.config/lint/prose/vale.ini`](../../../.config/lint/prose/vale.ini)).
 - Size check: `python -m scripts.checks.check_doc_size`.
 - EOF cleanup: `pre-commit run end-of-file-fixer --all-files` (preferred).
 - Line endings: `pre-commit run mixed-line-ending --all-files` (preferred).
 - Thematic breaks: `mdformat` (no custom fixer required).
 - Docs index: `python -m scripts.maintenance.generate_docs_toctree`.
 - Full gate: `python -m scripts.run.run_doc_checks`.
-- Governance policy: `.config/tooling/docs/governance.toml`.
+- Governance policy: [`.config/tooling/docs/governance.toml`](../../../.config/tooling/docs/governance.toml).
 - Freshness gate: `python -m scripts.checks.check_doc_freshness`.
 - Auto blocks: `python -m scripts.maintenance.update_doc_auto_blocks`.
 - Table and markdown normalization (SSOT): `python -m scripts.run.run_markdown_format --include-ssot`.
@@ -255,9 +259,9 @@ These are already wired into the repo and are the default path:
 Notes:
 
 - mdformat includes `docs/` by default; use `--exclude-ssot` to skip canonical docs.
-- Pre-commit hooks are configured in `.pre-commit-config.yaml`.
+- Pre-commit hooks are configured in [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml).
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  `.config/lint/markdown/.markdownlint-cli2.yaml` as the canonical dotfile name (stable; do not
+  [`.config/lint/markdown/.markdownlint-cli2.yaml`](../../../.config/lint/markdown/.markdownlint-cli2.yaml) as the canonical dotfile name (stable; do not
   rename or relocate).
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to

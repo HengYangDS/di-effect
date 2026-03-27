@@ -19,7 +19,7 @@ from typing import Callable
 from typing import Optional
 
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.runtime.wrapping import wraps_async_only
 

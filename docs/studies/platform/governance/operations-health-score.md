@@ -1,11 +1,11 @@
 # Metadata and Runbooks: Health Score
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## GOV-03.01 Data Map Health Score Template
 
 Health score definition is canonical in SSOT:
-`../../../../guides/data-platform/07_OPERATIONS/hot-path-sla-runbook.md` (Dataset Health
+[hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md) (Dataset Health
 Score).
 
 Inputs (minimum):
@@ -20,6 +20,8 @@ Notes:
 
 - Scores are for visualization and routing only.
 - L2/L3 can reduce latency weights and raise quality/cost weights with approval.
-- Thresholds for latency/freshness use GOV-06.07 in `sla-sla-baselines.md` baselines; release
-  gates use GOV-04.07 in `release-release-acceptance.md`.
-- Status bands are defined in the SSOT runbook and referenced by GOV-04.08 in `operations-health-alerts.md`.
+- Thresholds for latency/freshness use GOV-06.07 in
+  [sla-sla-baselines.md](./sla-sla-baselines.md) baselines; release gates use GOV-04.07 in
+  [release-release-acceptance.md](./release-release-acceptance.md).
+- Status bands are defined in the SSOT runbook and referenced by GOV-04.08 in
+  [operations-health-alerts.md](./operations-health-alerts.md).

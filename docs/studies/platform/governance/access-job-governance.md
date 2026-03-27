@@ -46,5 +46,6 @@ Notes:
 
 - `window` must be derived from `calendar`.
 - Critical jobs write `run_id` and `schema.version` for traceability.
-- Resolve `sla_s` and `timeout_s` via tier rules GOV-11.06 in `cost-tier-rules.md` and SLA
-  baselines GOV-06.07 in `sla-sla-baselines.md`.
+- Resolve `sla_s` and `timeout_s` via tier rules GOV-11.06 in
+  [`cost-tier-rules.md`](cost-tier-rules.md) and SLA baselines GOV-06.07 in
+  [`sla-sla-baselines.md`](sla-sla-baselines.md).

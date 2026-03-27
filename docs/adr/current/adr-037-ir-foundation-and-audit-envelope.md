@@ -88,12 +88,13 @@ duplicate target values here.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix is SSOT in `tox.ini`.
+- **Compatibility**: Python 3.6-3.13; CI matrix is SSOT in [`tox.ini`](../../../tox.ini).
 - **Core boundary**: No changes to Result/Effect/Computation/Injector semantics.
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
-- **SSOT**: Policy keys are owned by `di_effect_data/pkgdata/policy/registry.toml` and Policy DSL -
+- **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) and Policy DSL -
   Metadata Keys.
-- **Documentation**: New SSOT docs must be registered in `docs/operations/registry-guide.md`.
+- **Documentation**: New SSOT docs must be registered in [REGISTRY - Document Registry
+  (SSOT)](../../operations/registry-guide.md).
 
 ---
 
@@ -193,7 +194,8 @@ switch; failures in IR emission are treated as errors.
 - **ADR-034**: Pipeline DSL Extension Contract
 - **ADR-035**: Orchestration Adapter Contract
 - **ADR-027**: Hook Contracts and Event Taxonomy
-- **SSOT**: `docs/guides/data-platform/spec-plan-runner.md`
+- **SSOT**: [Data Platform - Spec/Plan/Runner
+  Architecture](../../guides/data-platform/spec-plan-runner.md)
 
 ---
 

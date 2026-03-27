@@ -22,6 +22,8 @@ from di_effect_cli.doctor.serializers import emit_json
 from di_effect_cli.doctor.serializers import format_value
 from di_effect_cli.doctor.serializers import json_line
 from di_effect_cli.doctor.serializers import safe_json
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.config.env import parse_env_value
 
@@ -274,15 +276,31 @@ def render_config(
         }
         emit_json(payload)
         return
-    rich_print('Config precedence: CLI > env > file > default')
-    rich_print('Env prefix: {0}'.format(prefix))
-    if config_path:
-        rich_print('Config file: {0}'.format(config_path))
-    if config_section:
-        rich_print('Config section: {0}'.format(config_section))
+    sections = [
+        render_section(
+            'Context',
+            rows=[
+                ('Precedence', 'cli -> env -> file -> default'),
+                ('Env prefix', prefix),
+                ('Config file', config_path or '-'),
+                ('Config section', config_section or '-'),
+            ],
+        )
+    ]
     if not resolved:
-        rich_print('No keys discovered.')
+        sections.append(render_section('Values', body=['No keys discovered.']))
+        rich_print(render_report('Config Resolution', sections))
         return
-    for item in resolved:
-        value = format_value(item.value)
-        rich_print('{0}={1} ({2})'.format(item.key, value, item.source))
+    sections.append(
+        render_section(
+            'Values',
+            rows=[
+                (
+                    item.key,
+                    '{0} ({1})'.format(format_value(item.value), item.source),
+                )
+                for item in resolved
+            ],
+        )
+    )
+    rich_print(render_report('Config Resolution', sections))

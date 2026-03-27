@@ -35,8 +35,8 @@ from di_effect_data.runtime import RunContext
 if TYPE_CHECKING:
     from di_effect_data.pipeline.builder import PipelineBuilder
     from di_effect_data.pipeline.spec.core import StepSpec
-    from di_effect_data.pipeline.spec.helpers import Edge
-    from di_effect_data.pipeline.spec.helpers import StepLike
+    from di_effect_data.pipeline.spec.normalization import Edge
+    from di_effect_data.pipeline.spec.normalization import StepLike
 
 # ============================================================================
 # Exports

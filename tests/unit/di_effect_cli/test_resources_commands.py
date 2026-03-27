@@ -79,11 +79,11 @@ def test_resources_command_resolve_path(tmp_path, monkeypatch):
 
     captured = {}
 
-    def fake_emit_line(*values, **kwargs):
+    def fake_emit_report(*values, **kwargs):
         captured['values'] = values
         captured['kwargs'] = kwargs
 
-    monkeypatch.setattr(resources_commands, 'emit_line', fake_emit_line)
+    monkeypatch.setattr(resources_commands, 'emit_report', fake_emit_report)
     app = typer.Typer()
     resources_commands.register_resources_command(app, typer)
     target = tmp_path / 'data.txt'
@@ -91,7 +91,10 @@ def test_resources_command_resolve_path(tmp_path, monkeypatch):
 
     result = CliRunner().invoke(app, ['resources', 'resolve', str(target)])
     assert result.exit_code == 0
-    assert captured['values'] == (str(target),)
+    assert 'Resolved Resource' in captured['values'][0]
+    assert str(target) in captured['values'][0]
+    assert 'absolute' in captured['values'][0]
+    assert captured['kwargs'] == {}
 
 
 def test_resources_command_resolve_json(tmp_path, monkeypatch):
@@ -115,6 +118,8 @@ def test_resources_command_resolve_json(tmp_path, monkeypatch):
     assert payload['value'] == str(target)
     assert payload['path'] == str(target)
     assert payload['source'] == 'absolute'
+    assert 'stream' in captured['kwargs']
+    assert hasattr(captured['kwargs']['stream'], 'write')
 
 
 def test_resources_command_builds_config(tmp_path, monkeypatch):
@@ -135,12 +140,12 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
                 source='absolute',
             )
 
-    def fake_emit_line(*values, **kwargs):
+    def fake_emit_report(*values, **kwargs):
         captured['emit'] = values
         captured['emit_kwargs'] = kwargs
 
     monkeypatch.setattr(resources_commands, 'ResourceResolver', StubResolver)
-    monkeypatch.setattr(resources_commands, 'emit_line', fake_emit_line)
+    monkeypatch.setattr(resources_commands, 'emit_report', fake_emit_report)
 
     app = typer.Typer()
     resources_commands.register_resources_command(app, typer)
@@ -178,6 +183,8 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
     assert config.verify is False
     assert captured['value'] == 'alpha'
     assert captured['type'] == 'sql'
+    assert 'Resolved Resource' in captured['emit'][0]
+    assert str(tmp_path / 'resolved.txt') in captured['emit'][0]
 
 
 def test_resources_package_boundary_has_no_registration_helper():

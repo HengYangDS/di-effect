@@ -2,10 +2,11 @@
 
 This folder provides mode-specific git policy templates for agentic workflows.
 
-- `interactive.toml`: strict local development profile.
-- `supervised.toml`: agent execution with human release oversight.
-- `unattended.toml`: scheduled automation with bounded autonomous inclusion.
-- `docs-governance-batch.toml`: manual docs/governance batch profile with larger bounded commit budgets.
+- [`interactive.toml`](interactive.toml): strict local development profile.
+- [`supervised.toml`](supervised.toml): agent execution with human release oversight.
+- [`unattended.toml`](unattended.toml): scheduled automation with bounded autonomous inclusion.
+- [`docs-governance-batch.toml`](docs-governance-batch.toml): manual docs/governance batch
+  profile with larger bounded commit budgets.
 
 Use a profile with `--git-config`:
 
@@ -15,4 +16,5 @@ python -m di_effect_cli.agents.cli autopilot --json-lines --git-config .config/t
 python -m di_effect_cli.agents.cli commit --plan --git-config .config/tooling/agents/profiles/docs-governance-batch.toml
 ```
 
-Keep `git.unattended.toml` aligned with `profiles/unattended.toml` if both are used.
+Keep [`.config/tooling/agents/git.unattended.toml`](../git.unattended.toml) aligned with
+[`.config/tooling/agents/profiles/unattended.toml`](unattended.toml) if both are used.

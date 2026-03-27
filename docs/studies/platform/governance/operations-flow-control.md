@@ -1,6 +1,6 @@
 # Isolation and Ops: Flow Control
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## GOV-05.04 Flow Control and Backpressure Strategy
 
@@ -28,5 +28,6 @@ State model:
 Notes:
 
 - Each degradation emits audit events with start/end times.
-- Align with runbook thresholds per GOV-03.02 in `operations-runbook-template.md` and SLA baselines per
-  GOV-06.07 in `sla-sla-baselines.md`.
+- Align with runbook thresholds per GOV-03.02 in
+  [operations-runbook-template.md](./operations-runbook-template.md) and SLA baselines per
+  GOV-06.07 in [sla-sla-baselines.md](./sla-sla-baselines.md).

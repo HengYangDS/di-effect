@@ -1,6 +1,6 @@
 # Requirements Manifests
 
-Generated dependency snapshots derived from `pyproject.toml`.
+Generated dependency snapshots derived from [`pyproject.toml`](../../pyproject.toml).
 
 ---
 
@@ -13,26 +13,26 @@ Generated dependency snapshots derived from `pyproject.toml`.
 
 ## Files
 
-- `requirements-dev.txt`: dev requirements (RUN-61).
-- `requirements-dev.lock`: dev lockfile (RUN-72).
-- `requirements-optional-pydantic1.txt`: optional pydantic\<2 (RUN-63).
-- `requirements-optional-pydantic1.lock`: optional pydantic\<2 lockfile (RUN-72).
-- `requirements-optional-pydantic2.txt`: optional pydantic>=2 base (AI/LLM) (RUN-63).
-- `requirements-optional-pydantic2.lock`: optional pydantic>=2 base lockfile (RUN-72).
-- `requirements-optional-pydantic2-orchestration.txt`: airflow/dagster/prefect (RUN-63).
-- `requirements-optional-pydantic2-orchestration.lock`: orchestration lockfile (RUN-72).
-- `requirements-optional-pydantic2-governance.txt`: datahub (RUN-63).
-- `requirements-optional-pydantic2-governance.lock`: governance lockfile (RUN-72).
-- `requirements-optional-pydantic2-db.txt`: dolphindb (RUN-63).
-- `requirements-optional-pydantic2-db.lock`: db lockfile (RUN-72).
-- `requirements-optional-pydantic2-dataeng.txt`: soda (RUN-63).
-- `requirements-optional-pydantic2-dataeng.lock`: dataeng lockfile (RUN-72).
+- [`requirements-dev.txt`](requirements-dev.txt): dev requirements (RUN-61).
+- [`requirements-dev.lock`](requirements-dev.lock): dev lockfile (RUN-72).
+- [`requirements-optional-pydantic1.txt`](requirements-optional-pydantic1.txt): optional pydantic\<2 (RUN-63).
+- [`requirements-optional-pydantic1.lock`](requirements-optional-pydantic1.lock): optional pydantic\<2 lockfile (RUN-72).
+- [`requirements-optional-pydantic2.txt`](requirements-optional-pydantic2.txt): optional pydantic>=2 base (AI/LLM) (RUN-63).
+- [`requirements-optional-pydantic2.lock`](requirements-optional-pydantic2.lock): optional pydantic>=2 base lockfile (RUN-72).
+- [`requirements-optional-pydantic2-orchestration.txt`](requirements-optional-pydantic2-orchestration.txt): airflow/dagster/prefect (RUN-63).
+- [`requirements-optional-pydantic2-orchestration.lock`](requirements-optional-pydantic2-orchestration.lock): orchestration lockfile (RUN-72).
+- [`requirements-optional-pydantic2-governance.txt`](requirements-optional-pydantic2-governance.txt): datahub (RUN-63).
+- [`requirements-optional-pydantic2-governance.lock`](requirements-optional-pydantic2-governance.lock): governance lockfile (RUN-72).
+- [`requirements-optional-pydantic2-db.txt`](requirements-optional-pydantic2-db.txt): dolphindb (RUN-63).
+- [`requirements-optional-pydantic2-db.lock`](requirements-optional-pydantic2-db.lock): db lockfile (RUN-72).
+- [`requirements-optional-pydantic2-dataeng.txt`](requirements-optional-pydantic2-dataeng.txt): soda (RUN-63).
+- [`requirements-optional-pydantic2-dataeng.lock`](requirements-optional-pydantic2-dataeng.lock): dataeng lockfile (RUN-72).
 
 ---
 
 ## Generation
 
-- `.txt` manifests are generated from `pyproject.toml` (RUN-61/RUN-63).
+- `.txt` manifests are generated from [`pyproject.toml`](../../pyproject.toml) (RUN-61/RUN-63).
 - `.lock` files are pinned with the repo lock tooling (RUN-72/RUN-73).
 - Lock compilation uses `uv pip compile --universal --no-strip-markers` to keep a single lock
   portable across Windows/Linux/macOS while preserving platform markers.

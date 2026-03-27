@@ -45,7 +45,8 @@ Key takeaways:
 - `script.hash` is a script registry/audit field, not a policy metadata key.
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`,
   `data.freshness.s`).
-- The signal dictionary lives in Signal Dictionary (Minimal); keep names stable and adapter-emitted.
+- The signal dictionary lives in [Signal Dictionary
+  (Minimal)](appendix.md#signal-dictionary-minimal); keep names stable and adapter-emitted.
 
 ---
 
@@ -88,8 +89,9 @@ Rules:
 1. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`.
 1. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
 1. Canary a run and verify `di-effect resources resolve` points at the expected file.
-1. Remove deprecated file paths from examples/ and docs/EXAMPLES.md, then update script registry
-   references.
+1. Remove deprecated file paths from tracked example scripts and
+   [`docs/guides/usage/code-examples.md`](../usage/code-examples.md), then update script
+   registry references.
 1. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
 
 ---
@@ -265,9 +267,8 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in Policy Conflict Resolution (see
-[Policy Conflict Resolution](appendix.md#policy-conflict-resolution)); avoid ad-hoc rules in
-adapters.
+Note: Policy conflict precedence is centralized in [Policy Conflict
+Resolution](appendix.md#policy-conflict-resolution); avoid ad-hoc rules in adapters.
 
 Notes:
 

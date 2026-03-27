@@ -6,9 +6,12 @@
 
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
-- The data-platform guide set (`guides/data-platform/README.md`, 00_INTRO/overview.md,
-  `dsl.md`, `adapters.md`, `appendix.md`) is the intended human-facing source for DSL and
-  orchestration; it mirrors ADR-034/ADR-035. If a consolidated
+- The data-platform guide set ([Data Platform Guide](../../../guides/data-platform/README.md), [Data Platform
+  Overview](../../../guides/data-platform/data-platform-overview.md), [Data Platform
+  DSL](../../../guides/data-platform/dsl.md), [Data Platform
+  Adapters](../../../guides/data-platform/adapters.md), [Data Platform
+  Appendix](../../../guides/data-platform/appendix.md)) is the intended human-facing source for DSL
+  and orchestration; it mirrors ADR-034/ADR-035. If a consolidated
   `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.
 
 - Pipeline DSL stays in extensions; core has no parser and no new runtime layers.
@@ -36,9 +39,9 @@
   are extension-owned and adapter-mapped.
 
 - Metadata keys are dot-separated and lower-case; the policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`) is the key-level SSOT (ADR-034/ADR-035); Policy
-  DSL - Metadata Keys in `guides/data-platform/appendix.md` is the mirror. Validation is strict
-  in CI; runtime warns and preserves unknown keys.
+  ([`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the key-level SSOT (ADR-034/ADR-035); [Policy
+  DSL - Metadata Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is
+  the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
 
 - Machine-readable exports (JSON) are optional and extension-owned; when present they are derived
   from the policy registry.

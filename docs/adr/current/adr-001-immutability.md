@@ -104,7 +104,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 #### Performance and Stability Targets
 
-- **Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+- **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
   This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
@@ -112,7 +112,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
@@ -127,7 +127,7 @@ targets while supporting version management, concurrency safety, and deep immuta
   objects; `pyrsistent` is used where structural sharing matters (graph). MapBackend selection is
   defined in ADR-029.
 
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend
   versions (immutables) are defined in ADR-029; pins/ranges and env markers are SSOT in
@@ -317,7 +317,7 @@ and Stability Targets and validated at implementation stage.
 **Acceptance**: Implementation stage only.
 
 1. CI install verification: ENV-12 covers Python 3.6 and 3.7+ (dependencies constrained by
-   `pyproject.toml` markers).
+   [`pyproject.toml`](../../../pyproject.toml) markers).
 1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
    default retention window (current + previous) enforced.
 1. Scope version binding test: Scope does not mix instances across registry versions; switching

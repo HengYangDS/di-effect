@@ -71,7 +71,7 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 - Use compat as the public import path for runtime backports and backend selection.
 - Avoid wrapping stdlib-name backports (contextvars, graphlib) to keep import parity.
 - Provide deterministic selection and diagnostics for backends.
-- Keep version markers and dependency ranges in `pyproject.toml`.
+- Keep version markers and dependency ranges in [`pyproject.toml`](../../../pyproject.toml).
 
 ### Assumptions
 
@@ -86,14 +86,14 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` (wrapper with capability-driven slots
@@ -102,7 +102,7 @@ This ADR defines which budgets apply.
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and packages in `pyproject.toml`; no bespoke compat
+- **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); no bespoke compat
   frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -215,7 +215,7 @@ flowchart LR
 ## Compatibility Strategy
 
 - **Primary path**: Use stdlib modules when available (no wrapper cost).
-- **Fallback path**: Use backport packages provided via `pyproject.toml` markers.
+- **Fallback path**: Use backport packages provided via [`pyproject.toml`](../../../pyproject.toml) markers.
 - **Fail-fast rule**: Required dependencies must raise explicit errors when missing; fallbacks are
   only for optional extras.
 - **Backend selection**: Fast path when optional backends are available; fallback is always present

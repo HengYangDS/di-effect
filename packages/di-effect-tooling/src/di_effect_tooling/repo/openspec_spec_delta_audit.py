@@ -11,18 +11,20 @@ Boundary: Local filesystem inspection only; no subprocess or network access.
 
 from pathlib import Path
 from typing import Iterable
-from typing import Optional
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.openspec_change_aggregate import OpenSpecChangeAggregate
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ADVISORY
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
-from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_TASKS
 from di_effect_tooling.repo.openspec_change_findings import OpenSpecChangeFinding
 from di_effect_tooling.repo.openspec_change_findings import render_change_findings
 from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
+from di_effect_tooling.repo.openspec_change_routing_surface import OpenSpecChangeRoutingSurface
 from di_effect_tooling.repo.openspec_change_surface import ChangedRepoSurface
+from di_effect_tooling.repo.openspec_changed_change_aggregate import OpenSpecChangedChangeAggregate
+from di_effect_tooling.repo.openspec_changed_routing_surface_aggregate import (
+    OpenSpecChangedRoutingSurfaceAggregate,
+)
+from di_effect_tooling.repo.openspec_changed_spec_aggregate import OpenSpecChangedSpecAggregate
 from di_effect_tooling.repo.openspec_changed_surface_aggregate import (
     OpenSpecChangedSurfaceAggregate,
 )
@@ -57,35 +59,83 @@ class OpenSpecSpecDeltaAudit:
     """Audit result for one spec-delta gate evaluation.
 
     Attributes:
-        surface (ChangedRepoSurface): Derived changed-path classification.
-        surface_aggregate (Optional[OpenSpecChangedSurfaceAggregate]): Aggregate view over the changed path set.
-        change_aggregates (Tuple[OpenSpecChangeAggregate, ...]): Active change aggregates referenced by the changed surface.
-        change_findings (Tuple[OpenSpecChangeFinding, ...]): Flattened change-completeness findings for referenced active changes.
-        content_findings (Tuple[OpenSpecSpecFinding, ...]): Changed OpenSpec markdown content findings.
-        scaffold_findings (Tuple[OpenSpecChangeFinding, ...]): Required change scaffold findings kept for compatibility callers.
-        routing_entries (Tuple[ChangeRoutingEntry, ...]): Flattened routing entries for referenced active changes.
-        routing_findings (Tuple[OpenSpecRoutingFinding, ...]): Typed routing findings derived from the referenced active changes.
+        surface_aggregate (OpenSpecChangedSurfaceAggregate): Aggregate view over the changed path
+            set.
     """
 
-    surface: ChangedRepoSurface
-    surface_aggregate: Optional[OpenSpecChangedSurfaceAggregate] = None
-    change_aggregates: Tuple[OpenSpecChangeAggregate, ...] = ()
-    change_findings: Tuple[OpenSpecChangeFinding, ...] = ()
-    content_findings: Tuple[OpenSpecSpecFinding, ...] = ()
-    scaffold_findings: Tuple[OpenSpecChangeFinding, ...] = ()
-    routing_entries: Tuple[ChangeRoutingEntry, ...] = ()
-    routing_findings: Tuple[OpenSpecRoutingFinding, ...] = ()
+    surface_aggregate: OpenSpecChangedSurfaceAggregate
+
+    @property
+    def surface(self) -> ChangedRepoSurface:
+        """Return derived changed-path classification.
+
+        Returns:
+            ChangedRepoSurface: Derived changed-path classification.
+        """
+        return self.surface_aggregate.surface
+
+    @property
+    def changed_change_aggregate(self) -> OpenSpecChangedChangeAggregate:
+        """Return flattened change aggregate for referenced active changes.
+
+        Returns:
+            OpenSpecChangedChangeAggregate: Changed-scope change aggregate.
+        """
+        return self.surface_aggregate.changed_change_aggregate
+
+    @property
+    def routing_surface_aggregate(self) -> OpenSpecChangedRoutingSurfaceAggregate:
+        """Return flattened routing aggregate for referenced active changes.
+
+        Returns:
+            OpenSpecChangedRoutingSurfaceAggregate: Changed-scope routing aggregate.
+        """
+        return self.surface_aggregate.routing_surface_aggregate
+
+    @property
+    def changed_spec_aggregate(self) -> OpenSpecChangedSpecAggregate:
+        """Return flattened spec aggregate for changed OpenSpec markdown paths.
+
+        Returns:
+            OpenSpecChangedSpecAggregate: Changed-scope spec aggregate.
+        """
+        return self.surface_aggregate.changed_spec_aggregate
 
     @property
     def spec_path_audits(self) -> Tuple[OpenSpecSpecPathAudit, ...]:
         """Return changed OpenSpec markdown path audits when available.
 
         Returns:
-            Tuple[OpenSpecSpecPathAudit, ...]: Changed path audits, or an empty tuple.
+            Tuple[OpenSpecSpecPathAudit, ...]: Changed path audits.
         """
-        if self.surface_aggregate is None:
-            return ()
-        return self.surface_aggregate.spec_path_audits
+        return self.changed_spec_aggregate.spec_path_audits
+
+    @property
+    def spec_findings(self) -> Tuple[OpenSpecSpecFinding, ...]:
+        """Return changed OpenSpec markdown findings in ontology-first naming.
+
+        Returns:
+            Tuple[OpenSpecSpecFinding, ...]: Changed spec findings.
+        """
+        return self.changed_spec_aggregate.findings
+
+    @property
+    def change_aggregates(self) -> Tuple[OpenSpecChangeAggregate, ...]:
+        """Return active change aggregates referenced by the changed surface.
+
+        Returns:
+            Tuple[OpenSpecChangeAggregate, ...]: Referenced change aggregates.
+        """
+        return self.changed_change_aggregate.change_aggregates
+
+    @property
+    def change_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return flattened change-completeness findings for referenced active changes.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Change findings.
+        """
+        return self.changed_change_aggregate.findings
 
     @property
     def required_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
@@ -94,7 +144,52 @@ class OpenSpecSpecDeltaAudit:
         Returns:
             Tuple[OpenSpecChangeFinding, ...]: Required change findings.
         """
-        return self.scaffold_findings
+        return self.changed_change_aggregate.required_findings
+
+    @property
+    def scaffold_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return required change findings for compatibility callers.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Required change findings.
+        """
+        return self.required_findings
+
+    @property
+    def routing_surfaces(self) -> Tuple[OpenSpecChangeRoutingSurface, ...]:
+        """Return routing surfaces for referenced active changes.
+
+        Returns:
+            Tuple[OpenSpecChangeRoutingSurface, ...]: Routing surfaces.
+        """
+        return self.routing_surface_aggregate.routing_surfaces
+
+    @property
+    def routing_entries(self) -> Tuple[ChangeRoutingEntry, ...]:
+        """Return flattened routing entries for referenced active changes.
+
+        Returns:
+            Tuple[ChangeRoutingEntry, ...]: Routing entries.
+        """
+        return self.routing_surface_aggregate.entries
+
+    @property
+    def routing_governance_findings(self) -> Tuple[OpenSpecRoutingFinding, ...]:
+        """Return gate-grade routing governance findings for referenced active changes.
+
+        Returns:
+            Tuple[OpenSpecRoutingFinding, ...]: Routing governance findings.
+        """
+        return self.routing_surface_aggregate.governance_findings
+
+    @property
+    def routing_findings(self) -> Tuple[OpenSpecRoutingFinding, ...]:
+        """Return typed routing findings for referenced active changes.
+
+        Returns:
+            Tuple[OpenSpecRoutingFinding, ...]: Routing findings.
+        """
+        return self.routing_surface_aggregate.findings
 
     @property
     def proposal_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
@@ -103,7 +198,7 @@ class OpenSpecSpecDeltaAudit:
         Returns:
             Tuple[OpenSpecChangeFinding, ...]: Proposal findings.
         """
-        return _change_findings_in_category(self.change_findings, OPENSPEC_CHANGE_FINDING_PROPOSAL)
+        return self.changed_change_aggregate.proposal_findings
 
     @property
     def tasks_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
@@ -112,7 +207,7 @@ class OpenSpecSpecDeltaAudit:
         Returns:
             Tuple[OpenSpecChangeFinding, ...]: Tasks findings.
         """
-        return _change_findings_in_category(self.change_findings, OPENSPEC_CHANGE_FINDING_TASKS)
+        return self.changed_change_aggregate.tasks_findings
 
     @property
     def advisory_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
@@ -121,7 +216,7 @@ class OpenSpecSpecDeltaAudit:
         Returns:
             Tuple[OpenSpecChangeFinding, ...]: Advisory findings.
         """
-        return _change_findings_in_category(self.change_findings, OPENSPEC_CHANGE_FINDING_ADVISORY)
+        return self.changed_change_aggregate.advisory_findings
 
     @property
     def blocking_change_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
@@ -130,7 +225,7 @@ class OpenSpecSpecDeltaAudit:
         Returns:
             Tuple[OpenSpecChangeFinding, ...]: Blocking change findings.
         """
-        return tuple(finding for finding in self.change_findings if finding.is_blocking)
+        return self.changed_change_aggregate.blocking_findings
 
     @property
     def change_issues(self) -> Tuple[str, ...]:
@@ -151,6 +246,15 @@ class OpenSpecSpecDeltaAudit:
         return render_spec_findings(self.content_findings)
 
     @property
+    def content_findings(self) -> Tuple[OpenSpecSpecFinding, ...]:
+        """Return changed OpenSpec markdown findings for gate-compatibility callers.
+
+        Returns:
+            Tuple[OpenSpecSpecFinding, ...]: Changed content findings.
+        """
+        return self.spec_findings
+
+    @property
     def scaffold_issues(self) -> Tuple[str, ...]:
         """Return rendered scaffold findings for compatibility callers.
 
@@ -167,6 +271,15 @@ class OpenSpecSpecDeltaAudit:
             Tuple[str, ...]: Rendered routing finding lines.
         """
         return render_routing_findings(self.routing_findings)
+
+    @property
+    def routing_governance_issues(self) -> Tuple[str, ...]:
+        """Return rendered routing governance findings for diagnostic callers.
+
+        Returns:
+            Tuple[str, ...]: Rendered routing governance finding lines.
+        """
+        return render_routing_findings(self.routing_governance_findings)
 
     @property
     def issues(self) -> Tuple[str, ...]:
@@ -210,41 +323,4 @@ def audit_openspec_spec_delta(
         code_prefixes=code_prefixes,
         ignored_prefixes=ignored_prefixes,
     )
-    surface = surface_aggregate.surface
-    if not surface.spec_touched:
-        return OpenSpecSpecDeltaAudit(
-            surface=surface,
-            surface_aggregate=surface_aggregate,
-        )
-
-    return OpenSpecSpecDeltaAudit(
-        surface=surface,
-        surface_aggregate=surface_aggregate,
-        change_aggregates=surface_aggregate.change_aggregates,
-        change_findings=surface_aggregate.change_findings,
-        content_findings=surface_aggregate.spec_findings,
-        scaffold_findings=surface_aggregate.required_findings,
-        routing_entries=surface_aggregate.routing_entries,
-        routing_findings=surface_aggregate.routing_findings,
-    )
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _change_findings_in_category(
-    findings: Tuple[OpenSpecChangeFinding, ...],
-    category: str,
-) -> Tuple[OpenSpecChangeFinding, ...]:
-    """Return change findings in one stable category.
-
-    Args:
-        findings (Tuple[OpenSpecChangeFinding, ...]): Change findings to filter.
-        category (str): Target category.
-
-    Returns:
-        Tuple[OpenSpecChangeFinding, ...]: Findings in the requested category.
-    """
-    return tuple(finding for finding in findings if finding.category == category)
+    return OpenSpecSpecDeltaAudit(surface_aggregate=surface_aggregate)

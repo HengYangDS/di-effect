@@ -74,8 +74,8 @@ Key takeaways:
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
-- Tier-based expectations are defined in Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal)).
+- Tier-based expectations are defined in [Tier-to-Threshold Matrix
+  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
 ---
 
@@ -125,10 +125,9 @@ Notes:
 Notes:
 
 - Apply overrides by `catalog.tier`.
-- Defaults align with Default Thresholds (Minimal) (see
-  [Default Thresholds (Minimal)](../appendix.md#default-thresholds-minimal)).
-- Tier-to-signal mapping lives in Tier-to-Threshold Matrix (Minimal) (see
-  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal)).
+- Defaults align with [Default Thresholds (Minimal)](../appendix.md#default-thresholds-minimal).
+- Tier-to-signal mapping lives in [Tier-to-Threshold Matrix
+  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
 ---
 
@@ -633,15 +632,13 @@ Notes:
 
 Notes:
 
-- Use Integration Acceptance Checklist (Minimum) as the acceptance checklist (see
-  [Integration Acceptance Checklist
-  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum)).
+- Use [Integration Acceptance Checklist
+  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) as the acceptance checklist.
 - Reference [Data Platform - Integration Recommendations](../integration-recommendations.md)
   for landing
   templates.
-- Use Canary and Rollback Template (Minimal) for canary/rollback template (see
-  [Canary and Rollback Template
-  (Minimal)](../appendix.md#canary-and-rollback-template-minimal)).
+- Use [Canary and Rollback Template
+  (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
 
 ---
 

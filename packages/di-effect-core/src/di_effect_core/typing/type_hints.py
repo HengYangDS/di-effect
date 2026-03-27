@@ -1,6 +1,6 @@
-"""Typing utilities with caching.
+"""Cached type-hint inspection.
 
-Responsibility: Provide cached typing inspection helpers so reuse stays efficient.
+Responsibility: Provide cached type-hint inspection helpers so reuse stays efficient.
 Usage: Use internally for typing analysis.
 Boundary: No dependency resolution.
 """

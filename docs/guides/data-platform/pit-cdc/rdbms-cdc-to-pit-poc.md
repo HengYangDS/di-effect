@@ -42,7 +42,7 @@ alongside the PIT sink.
 
 ## PoC DSL (RDBMS CDC to PIT)
 
-File: `examples/cdc_and_pit/cdc_to_pit.py`
+File: [`examples/cdc_and_pit/cdc_to_pit.py`](../../../../examples/cdc_and_pit/cdc_to_pit.py)
 
 ```python
 from di_effect_data.io_spec.rdbms import rdbms_source
@@ -97,6 +97,6 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 
 ## Evidence Bundle
 
-- Example file: `examples/cdc_and_pit/cdc_to_pit.py`
+- Example file: [`examples/cdc_and_pit/cdc_to_pit.py`](../../../../examples/cdc_and_pit/cdc_to_pit.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_cdc_pit_poc_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_cdc_pit_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)

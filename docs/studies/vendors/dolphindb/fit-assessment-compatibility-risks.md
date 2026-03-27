@@ -1,11 +1,11 @@
 # Overview and Fit: Compatibility Risks
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
-## DDB-01.07 Compatibility and Upgrade Risks (Baseline: per DDB-01.09 in `fit-assessment-version-facts.md`)
+## DDB-01.07 Compatibility and Upgrade Risks (Baseline: per DDB-01.09 in [fit-assessment-version-facts.md](./fit-assessment-version-facts.md))
 
 Note: These items are version-specific; revalidate against release notes and update DDB-01.09 in
-`fit-assessment-version-facts.md` on each upgrade.
+[fit-assessment-version-facts.md](./fit-assessment-version-facts.md) on each upgrade.
 
 ### DDB-01.07.01 SQL and semantic changes
 
@@ -29,8 +29,10 @@ Note: These items are version-specific; revalidate against release notes and upd
 
 ### DDB-01.07.04 Other compatibility notes
 
-- Versioned limits and constraints: DDB-01.09 in `fit-assessment-version-facts.md`.
+- Versioned limits and constraints: DDB-01.09 in
+  [fit-assessment-version-facts.md](./fit-assessment-version-facts.md).
 - `objectComponent` returns left/operator/right.
 - `loadText` parses boolean empty values as null.
 - `enlist/flatten` dictionary behavior updated.
-- Runtime support changes follow DDB-01.09 in `fit-assessment-version-facts.md`.
+- Runtime support changes follow DDB-01.09 in
+  [fit-assessment-version-facts.md](./fit-assessment-version-facts.md).

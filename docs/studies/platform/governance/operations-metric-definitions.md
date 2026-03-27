@@ -1,6 +1,6 @@
 # Isolation and Ops: Metric Definitions
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## GOV-05.05 Semantic Metric Definitions and Versioning
 
@@ -39,4 +39,4 @@ Notes:
 - Metric changes require gate approvals and version bumps.
 - Map metrics to serving tables or materialized views.
 - Resolve `policy.metric.window.default` via the observability window policy per GOV-09.01 in
-  `observability-sla-metrics.md`.
+  [observability-sla-metrics.md](./observability-sla-metrics.md).

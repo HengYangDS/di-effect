@@ -8,29 +8,29 @@
 
 ## Top-Level Layout
 
-| Path                      | Purpose            | Notes                                                                                                                                                                                                             |
-| ------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`. |
-| `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                   |
-| `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                       |
-| `.github/`                | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                 |
-| `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                         |
-| `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                |
-| `docs/`                   | Documentation      | SSOT lives in `docs/`; research notes live in `docs/studies/` (non-normative).                                                                                                                                    |
-| `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                    |
-| `openspec/specs/`         | Specs              | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior.                                                                                                           |
-| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs).                                                                                               |
-| `docs/adr/`               | ADR                | Architecture Decision Records (`current/ADR-NNN-TITLE.md`).                                                                                                                                                       |
-| `docs/dec/`               | DEC                | Tooling and process decisions (`DEC-NN-slug.md`). Separate from ADR.                                                                                                                                              |
-| `examples/`               | Examples           | Runtime artifacts go to `var/`.                                                                                                                                                                                   |
-| `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                           |
-| `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                      |
-| `scripts/`                | Automation         | See RUN/ENV registry.                                                                                                                                                                                             |
-| `skills/`                 | Local AI skills    | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including shared OpenSpec action skills and di-effect-specific policy extensions.                                       |
-| `tests/`                  | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                               |
-| `tools/`                  | Tool configs       | Compose files, templates; no state.                                                                                                                                                                               |
-| `var/`                    | Runtime artifacts  | Canonical location below.                                                                                                                                                                                         |
-| `sitecustomize.py`        | Runtime hook       | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                                                                        |
+| Path                      | Purpose            | Notes                                                                                                                                                                                                                          |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.config/`                | Tooling configs    | Curated config surface. Source templates under `.config/ci/`, `.config/env/`, `.config/lint/`, `.config/ide/`; generated manifests under `.config/requirements/`; tooling env manifests under `.config/tooling/`.              |
+| `.ai/`                    | Local AI configs   | MCP client configuration and related local AI tooling metadata.                                                                                                                                                                |
+| `.pre-commit-config.yaml` | Pre-commit hooks   | Must live at repo root for default discovery by pre-commit.                                                                                                                                                                    |
+| `.github/`                | GitHub workflows   | Optional generated workflows (for example `.github/workflows/ci.yml`); keep source templates under `.config/ci/`.                                                                                                              |
+| `.gitlab-ci.yml`          | GitLab CI pipeline | Optional generated pipeline file; template source is `.config/ci/gitlab-ci.yml.template`.                                                                                                                                      |
+| `.githooks/`              | Git hooks          | Enable with `git config core.hooksPath .githooks`.                                                                                                                                                                             |
+| `docs/`                   | Documentation      | SSOT lives in [docs/README.md](../../README.md); research notes live in `docs/studies/` (non-normative).                                                                                                                       |
+| `openspec/config.yaml`    | OpenSpec config    | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                                 |
+| `openspec/specs/`         | Specs              | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior. See [openspec/specs/README.md](../../../openspec/specs/README.md).                                                     |
+| `openspec/changes/`       | Changes            | Folder-per-change proposals with artifacts (`.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`, delta specs). See [openspec/changes/README.md](../../../openspec/changes/README.md).                                     |
+| `docs/adr/`               | ADR                | Architecture Decision Records. See [ADR Index](../../adr/adr-index.md).                                                                                                                                                        |
+| `docs/dec/`               | DEC                | Tooling and process decisions. See [DEC Index](../../dec/README.md). Separate from ADR.                                                                                                                                        |
+| `examples/`               | Examples           | Runtime artifacts go to `var/`. See [examples/README.md](../../../examples/README.md).                                                                                                                                         |
+| `packages/`               | Monorepo packages  | src layout per package.                                                                                                                                                                                                        |
+| `rules/`                  | Policy rules       | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                                   |
+| `scripts/`                | Automation         | See RUN/ENV registry and [scripts/README.md](../../../scripts/README.md).                                                                                                                                                      |
+| `skills/`                 | Local AI skills    | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including shared OpenSpec action skills and di-effect-specific policy extensions. See [skills/README.md](../../../skills/README.md). |
+| `tests/`                  | Test suites        | Outputs go to `var/reports/tests/`.                                                                                                                                                                                            |
+| `tools/`                  | Tool configs       | Compose files, templates; no state.                                                                                                                                                                                            |
+| `var/`                    | Runtime artifacts  | Canonical location below.                                                                                                                                                                                                      |
+| `sitecustomize.py`        | Runtime hook       | Routes pycache/Hypothesis to `var/cache/`.                                                                                                                                                                                     |
 
 ---
 
@@ -56,7 +56,7 @@
 - Default: lowercase `kebab-case.md`.
 - Convention files keep their tracked canonical names only where the local surface requires them:
   `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE.md`. Repo-root
-  `AGENTS.md` is a stable entrypoint, not a general casing precedent.
+  [AGENTS.md](../../../AGENTS.md) is a stable entrypoint, not a general casing precedent.
 - Registered series prefixes are allowed only in their canonical folders:
   `adr-`, `dec-`, `aar-`, `bp-`, `co-`, `eco-`, `ir-`.
 - New series-prefix families require SSOT approval plus registration in
@@ -147,7 +147,7 @@ regenerate with RUN-16 or `just docs`.
 ## Tools Layout (Config vs State)
 
 - `tools/` stores config and compose definitions only.
-- See `tools/README.md` for the config-to-state mapping.
+- See [tools/README.md](../../../tools/README.md) for the config-to-state mapping.
 - Tool state belongs in `var/tools/<tool>/` (DBs, indexes, logs, metadata).
 - Integration stack state (Postgres/MySQL/Redis/RabbitMQ/Redpanda/MSSQL/DolphinDB) lives under
   `var/tools/integration/`.

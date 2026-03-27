@@ -16,6 +16,8 @@ from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.openspec_change_routing import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change_surface import ACTIVE_CHANGE_STATE
 from di_effect_tooling.repo.openspec_change_surface import ARCHIVED_CHANGE_STATE
+from di_effect_tooling.repo.openspec_proposal_metadata import MODIFIED_CAPABILITIES_SECTION
+from di_effect_tooling.repo.openspec_proposal_metadata import NEW_CAPABILITIES_SECTION
 
 # ============================================================================
 # Exports
@@ -27,8 +29,10 @@ __all__ = [
     'OPENSPEC_ROUTING_FINDING_RESOLUTION',
     'OPENSPEC_ROUTING_FINDING_NORMALIZATION',
     'OPENSPEC_ROUTING_FINDING_FACET',
+    'OPENSPEC_ROUTING_FINDING_GOVERNANCE',
     'OpenSpecRoutingFinding',
     'render_routing_findings',
+    'routing_governance_findings_for_entries',
     'routing_findings_for_entries',
 ]
 
@@ -42,6 +46,7 @@ OPENSPEC_ROUTING_FINDING_WARNING = 'warning'
 OPENSPEC_ROUTING_FINDING_RESOLUTION = 'resolution'
 OPENSPEC_ROUTING_FINDING_NORMALIZATION = 'normalization'
 OPENSPEC_ROUTING_FINDING_FACET = 'facet'
+OPENSPEC_ROUTING_FINDING_GOVERNANCE = 'governance'
 
 
 @frozen
@@ -110,6 +115,23 @@ def routing_findings_for_entries(
         findings.extend(_route_resolution_findings(entry))
         findings.extend(_normalization_findings(entry))
         findings.extend(_facet_findings(entry))
+    return tuple(findings)
+
+
+def routing_governance_findings_for_entries(
+    entries: Sequence[ChangeRoutingEntry],
+) -> Tuple[OpenSpecRoutingFinding, ...]:
+    """Return active-route governance findings for routing entries.
+
+    Args:
+        entries (Sequence[ChangeRoutingEntry]): Routing entries to project.
+
+    Returns:
+        Tuple[OpenSpecRoutingFinding, ...]: Stable ordered governance findings.
+    """
+    findings = []
+    for entry in entries:
+        findings.extend(_governance_findings(entry))
     return tuple(findings)
 
 
@@ -263,6 +285,80 @@ def _facet_findings(entry: ChangeRoutingEntry) -> Tuple[OpenSpecRoutingFinding, 
             )
         )
     return tuple(findings)
+
+
+def _governance_findings(entry: ChangeRoutingEntry) -> Tuple[OpenSpecRoutingFinding, ...]:
+    """Return governance findings for one routing entry.
+
+    Args:
+        entry (ChangeRoutingEntry): Routing entry to evaluate.
+
+    Returns:
+        Tuple[OpenSpecRoutingFinding, ...]: Governance findings for active entries only.
+    """
+    if entry.state != ACTIVE_CHANGE_STATE:
+        return ()
+
+    if entry.section == NEW_CAPABILITIES_SECTION:
+        if entry.normalized_capability is None:
+            return ()
+        if entry.alias_normalized:
+            return (
+                _finding(
+                    entry,
+                    severity=OPENSPEC_ROUTING_FINDING_ERROR,
+                    category=OPENSPEC_ROUTING_FINDING_GOVERNANCE,
+                    code='existing_capability_alias_marked_new',
+                    message=(
+                        'proposal marks alias `{0}` for existing live capability `{1}` as new'.format(
+                            entry.capability,
+                            _normalized_capability_text(entry),
+                        )
+                    ),
+                ),
+            )
+        return (
+            _finding(
+                entry,
+                severity=OPENSPEC_ROUTING_FINDING_ERROR,
+                category=OPENSPEC_ROUTING_FINDING_GOVERNANCE,
+                code='existing_capability_marked_new',
+                message='proposal marks existing capability `{0}` as new'.format(entry.capability),
+            ),
+        )
+
+    if entry.section != MODIFIED_CAPABILITIES_SECTION:
+        return ()
+
+    if entry.alias_normalized:
+        return (
+            _finding(
+                entry,
+                severity=OPENSPEC_ROUTING_FINDING_ERROR,
+                category=OPENSPEC_ROUTING_FINDING_GOVERNANCE,
+                code='modified_capability_uses_alias',
+                message=(
+                    'proposal modifies live capability `{0}` through alias `{1}`; '
+                    'route active changes directly by live capability name'.format(
+                        _normalized_capability_text(entry),
+                        entry.capability,
+                    )
+                ),
+            ),
+        )
+    if entry.normalized_capability is None:
+        return (
+            _finding(
+                entry,
+                severity=OPENSPEC_ROUTING_FINDING_ERROR,
+                category=OPENSPEC_ROUTING_FINDING_GOVERNANCE,
+                code='unknown_capability_marked_modified',
+                message='proposal marks unknown capability `{0}` as modified'.format(
+                    entry.capability
+                ),
+            ),
+        )
+    return ()
 
 
 def _finding(

@@ -256,7 +256,12 @@ def _run_parallel_batch(
 
     def _worker(index: int, step: dict) -> dict:
         label = str(step.get('label', 'policy-step'))
-        step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
+        step_env = policy_shared._build_step_env(
+            label,
+            env,
+            policy_mode=args.policy_mode,
+            step=step,
+        )
         started = time.monotonic()
         exit_code = run_labeled_command(
             label,
@@ -363,7 +368,12 @@ def _run_steps(
 
             label = step['label']
             ran_any = True
-            step_env = policy_shared._build_step_env(label, env, policy_mode=args.policy_mode)
+            step_env = policy_shared._build_step_env(
+                label,
+                env,
+                policy_mode=args.policy_mode,
+                step=step,
+            )
             started = time.monotonic()
             exit_code = run_labeled_command(
                 label,

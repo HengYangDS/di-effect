@@ -170,7 +170,7 @@ def test_pipeline_require_run_context_helper(run_context_factory):
 
 
 def test_infer_schedule_granularity_helpers():
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('@hourly') == 'hour'
     assert pipeline_module._infer_schedule_granularity('@daily') == 'day'
@@ -185,19 +185,19 @@ def test_infer_schedule_granularity_helpers():
 
 
 def test_infer_schedule_granularity_rejects_blank_schedule():
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity('   ') is None
 
 
 def test_infer_schedule_granularity_from_fields_returns_none_when_unmatched():
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 1 1 1 1') is None
 
 
 def test_infer_schedule_granularity_from_fields_branches():
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 * * 1') == 'week'
     assert pipeline_module._infer_schedule_granularity_from_fields('0 0 1 * *') == 'month'
@@ -209,7 +209,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
     from datetime import datetime
     from datetime import timedelta
 
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     class _StubIterator:
         def __init__(self, base, delta):
@@ -246,7 +246,7 @@ def test_infer_schedule_granularity_uses_croniter_when_available(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     class _BadOptional:
         available = True
@@ -259,7 +259,7 @@ def test_infer_schedule_granularity_with_croniter_require_error(monkeypatch):
 
 
 def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     class _BadCroniter:
         def croniter(self, _schedule, _base):
@@ -276,7 +276,7 @@ def test_infer_schedule_granularity_with_croniter_iterator_error(monkeypatch):
 
 
 def test_granularity_from_seconds_ranges():
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
 
     day = 24 * 60 * 60
     week = 7 * day
@@ -290,7 +290,7 @@ def test_granularity_from_seconds_ranges():
 
 
 def test_infer_schedule_granularity_falls_back_without_croniter(monkeypatch):
-    import di_effect_data.pipeline.spec.helpers as pipeline_module
+    import di_effect_data.pipeline.spec.normalization as pipeline_module
     from di_effect_core.exceptions.optional import DependencyError
 
     class _MissingOptional:

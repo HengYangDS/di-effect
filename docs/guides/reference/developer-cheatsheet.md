@@ -135,7 +135,7 @@ _imports = (
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
-  `rules/lint/module_layout.schema.json`.
+  [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json).
 
 - Use exact Title Case names; header names are case-sensitive. Allowed alias: `Types & Constants`
   -> `Types and Constants`.
@@ -551,7 +551,7 @@ Notes:
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
-- See `.config/env/integration/.env.integration.example` for a template; RUN-41 in
+- See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; RUN-41 in
   [Runbook Registry](runbook-registry.md) reads
   `.config/env/integration/.env.integration.local` when present.
 - Use RUN-40 in [Runbook Registry](runbook-registry.md) with `up --profile heavy` to
@@ -811,7 +811,7 @@ result = await async_injector.run(handler)
 
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
 
-- SSOT metadata block is required after H1 (SSOT-26 in `runbook-registry.md`)
+- SSOT metadata block is required after H1 (SSOT-26 in [Runbook Registry](runbook-registry.md))
 
 ---
 
@@ -823,11 +823,11 @@ result = await async_injector.run(handler)
 
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-- SSOT policy: `package-metadata-policy.md`
+- SSOT policy: [Package Metadata Policy](package-metadata-policy.md)
 
 - Extras are MECE; `all` is the full union
 
-- Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see `runbook-registry.md`)
+- Run RUN-02..RUN-05, RUN-08, and RUN-65..RUN-67 (see [Runbook Registry](runbook-registry.md))
 
 ---
 

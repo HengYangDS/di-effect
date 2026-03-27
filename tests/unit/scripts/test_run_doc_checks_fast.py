@@ -30,7 +30,7 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     markdown_file.write_text('# demo\n', encoding='utf-8')
 
     calls = {
-        'scan': None,
+        'commands': [],
         'steps': None,
     }
 
@@ -55,8 +55,8 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     monkeypatch.setattr(run_doc_checks_fast, 'apply_pythonpath', lambda **_kwargs: {})
     monkeypatch.setattr(run_doc_checks_fast, 'emit_line', lambda _message: None)
 
-    def _fake_run_scan(label, command, cwd):  # noqa: ANN001
-        calls['scan'] = {'label': label, 'command': command, 'cwd': cwd}
+    def _fake_run_scan(label, command, cwd, env=None):  # noqa: ANN001
+        calls['commands'].append({'label': label, 'command': command, 'cwd': cwd, 'env': env})
         return 0
 
     def _fake_run_steps(steps, cwd, env, primary_count, max_workers):  # noqa: ANN001
@@ -89,13 +89,70 @@ def test_run_with_auto_optimize_executes_scan_then_fast_checks(monkeypatch, tmp_
     )
 
     assert code == 0
-    assert calls['scan'] is not None
-    assert calls['scan']['label'] == 'Docs opportunity scan'
-    assert '--detect-only' in calls['scan']['command']
-    assert calls['scan']['cwd'] == tmp_path
+    assert [call['label'] for call in calls['commands']] == [
+        'Check doc registry sync',
+        'Docs opportunity scan',
+    ]
+    assert calls['commands'][0]['command'] == run_doc_checks_fast.build_module_command(
+        'scripts.docs.generate_ssot_views',
+        '--check',
+    )
+    assert '--detect-only' in calls['commands'][1]['command']
+    assert all(call['cwd'] == tmp_path for call in calls['commands'])
     assert calls['steps'] is not None
     assert len(calls['steps']['steps']) == 1
     assert calls['steps']['max_workers'] == 3
+
+
+def test_run_with_deleted_docs_only_executes_registry_sync_check(monkeypatch, tmp_path):
+    calls = []
+
+    monkeypatch.setattr(run_doc_checks_fast, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_doc_checks_fast, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_doc_checks_fast, '_resolve_markdown_paths', lambda _args, _root: [])
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        '_resolve_changed_markdown_rel_paths',
+        lambda _args, _root, _md_paths: ['docs/guides/reference/removed.md'],
+    )
+    monkeypatch.setattr(run_doc_checks_fast, 'apply_pythonpath', lambda **_kwargs: {})
+    monkeypatch.setattr(run_doc_checks_fast, 'emit_line', lambda _message: None)
+    monkeypatch.setattr(
+        run_doc_checks_fast,
+        'run_labeled_command',
+        lambda label, command, cwd, env=None: (
+            calls.append({'label': label, 'command': command, 'cwd': cwd, 'env': env}) or 0
+        ),
+    )
+
+    code = run_doc_checks_fast.run(
+        ctx=SimpleNamespace(),
+        paths=[],
+        base=None,
+        head=None,
+        doc_jobs=None,
+        jobs=None,
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+        auto_optimize=False,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert code == 0
+    assert calls == [
+        {
+            'label': 'Check doc registry sync',
+            'command': run_doc_checks_fast.build_module_command(
+                'scripts.docs.generate_ssot_views',
+                '--check',
+            ),
+            'cwd': tmp_path,
+            'env': {},
+        }
+    ]
 
 
 def test_resolve_primary_step_count_includes_chunked_leading_batches():

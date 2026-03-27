@@ -90,7 +90,7 @@ dependency-robust while extensions remain discoverable and governed?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -104,9 +104,9 @@ This ADR defines which budgets apply.
 - **Compat boundary**: Runtime backports and backend selection live in `di-effect-compat` (ADR-032).
 - **Stdlib boundary**: Core does not depend on `di-effect-stdlib`; stdlib depends on compat and may
   depend on core types.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.
 
 **Continued**:
@@ -170,8 +170,10 @@ This ADR defines which budgets apply.
   dependencies.
 - Prefer extras-based installation for optional dependencies shared by core/stdlib; use separate
   packages for large integrations.
-- Keep app-layer minimization patterns aligned with `guides/usage/enterprise-positioning.md`
-  (Section 9) and `guides/usage/code-examples.md`; do not add facades or implicit scanning.
+- Keep app-layer minimization patterns aligned with [Enterprise
+  Positioning](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+  and [Code Examples](../../guides/usage/code-examples.md); do not add facades or implicit
+  scanning.
 
 ### Derivation Steps - From Invariants to Design
 

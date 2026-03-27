@@ -5,7 +5,6 @@ Usage: Use when constructing timezone objects.
 Boundary: No timezone database management.
 """
 
-from importlib import import_module
 from typing import Any
 from typing import cast
 
@@ -14,10 +13,13 @@ from typing import cast
 # ============================================================================
 
 try:
-    zoneinfo_module = cast(Any, import_module('zoneinfo'))
+    zoneinfo_module = cast(Any, __import__('zoneinfo'))
 except ImportError:
     try:
-        zoneinfo_module = cast(Any, import_module('backports.zoneinfo'))
+        zoneinfo_module = cast(
+            Any,
+            __import__('backports.zoneinfo', fromlist=['ZoneInfo', 'available_timezones']),
+        )
     except ImportError as exc:
         raise ImportError('backports.zoneinfo is required on Python < 3.9') from exc
 

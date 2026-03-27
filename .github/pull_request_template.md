@@ -13,7 +13,7 @@
 
 - [ ] Local quality/test/CI gates were run in Docker gate (`gate-dev`/`gate-ci`), not host Python.
 - [ ] `python -m scripts.checks.check_execution_boundary` passes.
-- [ ] `.githooks/pre-commit` and `.githooks/pre-push` behavior was preserved or intentionally updated.
+- [ ] [`.githooks/pre-commit`](../.githooks/pre-commit) and [`.githooks/pre-push`](../.githooks/pre-push) behavior was preserved or intentionally updated.
 - [ ] Break-glass (`DI_EFFECT_ALLOW_HOST_GATES=1`) was not used, or usage is justified below.
 
 ---
@@ -21,7 +21,7 @@
 ## Concurrency and Ownership Checklist
 
 - [ ] Manual human window lock (`var/tools/autonomous/locks/manual-window.lock`) handling is respected.
-- [ ] Agent/unattended git policy remains aligned with `.config/tooling/agents/git.unattended.toml`.
+- [ ] Agent/unattended git policy remains aligned with [`.config/tooling/agents/git.unattended.toml`](../.config/tooling/agents/git.unattended.toml).
 - [ ] Unexpected in-scope workspace changes were intentionally included and validated.
 
 ---

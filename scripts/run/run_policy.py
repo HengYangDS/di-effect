@@ -517,8 +517,13 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
     if args.base is None:
         args.base = get_env('DI_EFFECT_DIFF_BASE', default=None)
     root = repo_root()
-    changed_files, change_flags = _resolve_changed(root, args)
-    docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
+    if args.list_gates:
+        changed_files = None
+        change_flags = {}
+        docs_scoped_files = None
+    else:
+        changed_files, change_flags = _resolve_changed(root, args)
+        docs_scoped_files = _resolve_docs_scoped_files(root, args, changed_files)
     section_governance_stage = _resolve_section_governance_stage(args.policy_mode)
     work_tracking_lock_strict_readiness = get_env_bool(
         _POLICY_WORK_TRACKING_STRICT_READINESS_ENV,
@@ -802,6 +807,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     full_module_layout = get_env_bool('DI_EFFECT_MODULE_LAYOUT_FULL', default=False) or (
         policy_mode in (_POLICY_MODE_FULL, _POLICY_MODE_SCHEDULED)
     )
+    module_layout_env = {'DI_EFFECT_MODULE_LAYOUT_FULL': '1'} if full_module_layout else None
     if changed_only or not full_module_layout:
         _append_changed_scope(module_layout_command, base=base, head=head)
     if changed_only:
@@ -840,6 +846,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     docs_root_value = DOC_NAMING_GOVERNED_ROOT
     docs_root_path = resolve_docs_root(docs_root_value, repo_root=root)
     doc_naming_targets = list(docs_targets)
+    doc_registry_sync_command = [
+        sys.executable,
+        '-m',
+        'scripts.docs.generate_ssot_views',
+        '--check',
+    ]
     ssot_targets = [
         path
         for path in markdown_targets_for_checks
@@ -1289,6 +1301,16 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '-m',
         'scripts.checks.check_non_semantic_naming',
     ]
+    semantic_identifier_review_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_semantic_identifier_review',
+    ]
+    doc_redirect_mapping_duplication_command = [
+        sys.executable,
+        '-m',
+        'scripts.checks.check_doc_redirect_mapping_duplication',
+    ]
     package_metadata_policy_command = [
         sys.executable,
         'scripts/sync/sync_package_metadata_policy.py',
@@ -1304,6 +1326,8 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     if changed_only:
         _append_changed_scope(non_semantic_naming_command, base=base, head=head)
+        _append_changed_scope(semantic_identifier_review_command, base=base, head=head)
+        _append_changed_scope(doc_redirect_mapping_duplication_command, base=base, head=head)
         _append_changed_scope(package_metadata_policy_command, base=base, head=head)
         _append_changed_scope(script_literals_command, base=base, head=head)
         _append_changed_scope(tool_stack_drift_command, base=base, head=head)
@@ -1593,6 +1617,11 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             requires=['text'],
         ),
         _make_step(
+            'Check doc registry sync',
+            doc_registry_sync_command,
+            requires=['docs', 'scripts'],
+        ),
+        _make_step(
             'Check doc naming',
             [
                 sys.executable,
@@ -1734,6 +1763,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             'Check module layout',
             module_layout_command,
             requires=['python'],
+            env=module_layout_env,
         ),
         _make_step(
             'Check package init boundaries',
@@ -1892,7 +1922,17 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                     'Check non-semantic naming',
                     non_semantic_naming_command,
                     requires=['text'],
-                )
+                ),
+                _make_step(
+                    'Check semantic identifier review',
+                    semantic_identifier_review_command,
+                    requires=['text'],
+                ),
+                _make_step(
+                    'Check doc redirect mapping duplication',
+                    doc_redirect_mapping_duplication_command,
+                    requires=['text'],
+                ),
             ]
             if non_semantic_naming_enabled
             else []

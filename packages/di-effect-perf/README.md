@@ -6,7 +6,7 @@ Performance and resilience extensions for di-effect.
 
 ## Modules
 
-- `di_effect_perf.async_utils`
+- `di_effect_perf.loop_resources`
 - `di_effect_perf.caching`
 - `di_effect_perf.optimization`
 - `di_effect_perf.parallel`
@@ -17,7 +17,7 @@ Performance and resilience extensions for di-effect.
 ## Usage
 
 ```python
-import di_effect_perf.async_utils
+import di_effect_perf.loop_resources
 ```
 
 Import explicit submodules; the package root exports no public API.
@@ -36,5 +36,5 @@ See pyproject.toml for exact requirements.
 
 ## Docs
 
-- `docs/README.md`
-- `docs/guides/reference/quick-reference.md`
+- [docs/README.md](../../docs/README.md)
+- [docs/guides/reference/quick-reference.md](../../docs/guides/reference/quick-reference.md)

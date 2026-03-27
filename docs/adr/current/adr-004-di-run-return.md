@@ -84,7 +84,7 @@ business errors?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
@@ -94,7 +94,7 @@ This ADR defines which budgets apply.
 - **Result Semantics**: Result[E, T] follows ADR-023; error channel policy follows ADR-028.
 - **Exception Hierarchy**: Framework exceptions follow ADR-007.
 - **TypeVar Policy**: Type variables follow ADR-009.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
@@ -106,7 +106,7 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

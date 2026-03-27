@@ -1,6 +1,6 @@
 # Closeout Summary: Integration Map
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ## DDB-17.01 External System Integration Map
 
@@ -19,4 +19,5 @@ Principles:
 
 - Inputs must be idempotent; outputs must be traceable.
 - External systems must emit lineage and audit events.
-- Detailed surfaces and plugin coverage: DDB-03.09 in `integration-ecosystem.md`.
+- Detailed surfaces and plugin coverage: DDB-03.09 in
+  [integration-ecosystem.md](./integration-ecosystem.md).

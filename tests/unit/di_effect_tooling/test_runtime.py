@@ -66,9 +66,14 @@ def test_report_cli_error_plain(monkeypatch, capsys):
     exit_code = runtime_module.report_cli_error('oops', hint='try again', evidence='log')
     captured = capsys.readouterr().err
     assert exit_code == 1
-    assert 'ERROR: oops' in captured
-    assert 'Hint: try again' in captured
-    assert 'Evidence: log' in captured
+    assert 'Error' in captured
+    assert 'Summary' in captured
+    assert 'Message' in captured
+    assert 'oops' in captured
+    assert 'Hint' in captured
+    assert 'try again' in captured
+    assert 'Evidence' in captured
+    assert 'log' in captured
 
 
 def test_run_app_handles_cli_error(monkeypatch):
@@ -98,7 +103,8 @@ def test_report_cli_error_uses_env_evidence(monkeypatch, capsys):
     monkeypatch.setenv(runtime_module.EVIDENCE_LOG_ENV, 'log-path')
     runtime_module.report_cli_error('oops')
     captured = capsys.readouterr().err
-    assert 'Evidence: log-path' in captured
+    assert 'Evidence' in captured
+    assert 'log-path' in captured
 
 
 def test_run_app_handles_click_exception(capsys):
@@ -140,7 +146,9 @@ def test_run_app_handles_system_exit_non_int(monkeypatch, capsys):
         raise SystemExit('bad')
 
     assert runtime_module.run_app(app) == 1
-    assert 'ERROR: bad' in capsys.readouterr().err
+    captured = capsys.readouterr().err
+    assert 'Summary' in captured
+    assert 'bad' in captured
 
 
 def test_run_app_reraises_in_debug(monkeypatch):
@@ -161,4 +169,6 @@ def test_run_app_reports_exception_when_not_debug(monkeypatch, capsys):
         raise ValueError('boom')
 
     assert runtime_module.run_app(app) == 1
-    assert 'ERROR: boom' in capsys.readouterr().err
+    captured = capsys.readouterr().err
+    assert 'Summary' in captured
+    assert 'boom' in captured

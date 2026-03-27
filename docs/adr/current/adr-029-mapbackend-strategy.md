@@ -14,7 +14,7 @@
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
 > boundary is defined in ADR-032; immutability and version semantics are defined in ADR-001.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`.
+> **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -91,14 +91,14 @@ ensuring stable semantics and diagnostics across environments?
 
 #### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
@@ -113,7 +113,7 @@ This ADR defines which budgets apply.
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 
 - **Dependency Versions**: Version ranges and extras SSOT in
   [pyproject.toml](../../../pyproject.toml).

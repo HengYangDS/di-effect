@@ -22,7 +22,7 @@ links:
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by `.node-version`.
+- Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---
 
@@ -41,7 +41,7 @@ links:
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by `.node-version`.
+- Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
 ---
 
@@ -68,4 +68,5 @@ links:
 ## Evidence
 
 - LikeC4 reference: <https://likec4.dev>
-- Architecture modeling spec: `openspec/specs/architecture-modeling/spec.md`
+- Architecture modeling spec:
+  [`openspec/specs/architecture-modeling/spec.md`](../../../openspec/specs/architecture-modeling/spec.md)

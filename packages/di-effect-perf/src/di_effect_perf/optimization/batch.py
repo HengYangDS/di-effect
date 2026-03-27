@@ -22,11 +22,10 @@ from typing import Union
 from typing import cast
 
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
-from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
-from di_effect_perf.async_utils import get_loop_resource
+from di_effect_perf.loop_resources import get_loop_resource
 
 # ============================================================================
 # Exports
@@ -40,7 +39,8 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-Task = Union[Awaitable[Any], Callable[[], Awaitable[Any]]]
+TaskFactory = Callable[[], Awaitable[Any]]
+Task = Union[Awaitable[Any], TaskFactory]
 
 # ============================================================================
 # Public API
@@ -89,7 +89,11 @@ class BatchExecutor:
         Returns:
             Any: Computed result.
         """
-        value = task() if callable(task) else task
+        if callable(task):
+            task_factory = cast(TaskFactory, task)
+            value = task_factory()
+        else:
+            value = task
         if inspect.isawaitable(value):
             return await value
         return value
@@ -112,7 +116,7 @@ class BatchExecutor:
                     value if is_result_instance(value) else Success(value),
                 )
             except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = cast(Result[Exception, Any], Failure(exc))
+                result = cast(Result[Exception, Any], Result.failure(exc))
 
             if result.is_success():
                 self._stats['successful'] += 1

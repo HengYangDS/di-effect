@@ -265,7 +265,7 @@ first with `di = di.use(Injector())`.
 
 - `examples/core/async_di.py` (run: RUN-80 `examples.core.async_di`)
 
-- Full list: `examples/README.md`
+- Full list: [`examples/README.md`](../../../examples/README.md)
 
 ---
 

@@ -9,14 +9,16 @@
 ## Phase 0: SSOT continuity
 
 - Snapshot ADR set before further edits.
-- Keep `adr-index.md` and `adr-dependency-map.md` aligned with accepted ADRs.
+- Keep [ADR Index](../../adr-index.md) and [ADR: Dependency
+  Map - di-effect-core](../../adr-dependency-map.md) aligned with accepted ADRs.
 - Keep data-platform guides aligned with ADR-034/ADR-035 and Policy DSL - Metadata Keys.
-- Keep app-layer minimization patterns aligned with `guides/usage/enterprise-positioning.md` and
-  `guides/usage/code-examples.md`.
+- Keep app-layer minimization patterns aligned with [Enterprise
+  Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+  and [Code Examples](../../../guides/usage/code-examples.md).
 
 ### Phase 1: Policy registry sustainment
 
-- Maintain `di_effect_data/pkgdata/policy/registry.toml` as the key-level SSOT for metadata.
+- Maintain [`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) as the key-level SSOT for metadata.
 - Regenerate Policy DSL - Metadata Keys from the registry and keep optional JSON export generation.
 - Keep policy registry lint and export validation wired into extension CI.
 

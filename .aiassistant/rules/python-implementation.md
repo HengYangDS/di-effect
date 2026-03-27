@@ -5,14 +5,14 @@ apply: always
 # Python Implementation
 
 Use this rule for Python code paths such as `packages/**`, `scripts/**`, `tests/**`,
-`conftest.py`, and `sitecustomize.py`.
+[`conftest.py`](../../conftest.py), and [`sitecustomize.py`](../../sitecustomize.py).
 
 ---
 
 ## Canonical sources
 
-- Read `AGENTS.md` first.
-- Follow authority order from `rules/agents/agents.md`.
+- Read [`AGENTS.md`](../../AGENTS.md) first.
+- Follow authority order from [`rules/agents/agents.md`](../../rules/agents/agents.md).
 - Use [`rules/guidelines.md`](../../rules/guidelines.md) and
   [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for
   engineering and layout constraints.

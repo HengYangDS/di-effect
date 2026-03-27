@@ -14,11 +14,15 @@ import os
 import sys
 from typing import Any
 from typing import Callable
+from typing import List
 from typing import Optional
+from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.cli.output import emit
 from di_effect_tooling.cli.output import is_log_json
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -118,11 +122,15 @@ def report_cli_error(
             evidence=evidence,
         )
         return exit_code
-    emit('ERROR: ' + message, level='error', stream=sys.stderr)
+    summary_rows: List[Tuple[str, Any]] = [('Message', message)]
+    if exit_code != 1:
+        summary_rows.append(('Exit code', exit_code))
+    sections = [render_section('Summary', rows=summary_rows)]
     if hint:
-        emit('Hint: ' + hint, level='error', stream=sys.stderr)
+        sections.append(render_section('Hint', bullets=[hint]))
     if evidence:
-        emit('Evidence: ' + evidence, level='error', stream=sys.stderr)
+        sections.append(render_section('Evidence', bullets=[evidence]))
+    emit(render_report('Error', sections), level='error', stream=sys.stderr)
     return exit_code
 
 

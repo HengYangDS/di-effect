@@ -148,7 +148,7 @@ class AsyncInjector:
 **Characteristics**:
 
 - Full async support
-- `asyncio.gather` concurrent resolution (speedup targets in `guides/perf/benchmarks.md`)
+- `asyncio.gather` concurrent resolution (speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md))
 - local shim for `asyncio.to_thread` (not in compat modules)
 - Non-blocking event loop
 

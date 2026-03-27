@@ -15,7 +15,7 @@
 > including evaluation of third-party serializers; it does not define API schema validation or
 > network payload contracts.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; optional integration uses
+> **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml); optional integration uses
 > `optional.py`.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -102,14 +102,14 @@ integrated without violating core guarantees?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
@@ -117,7 +117,7 @@ This ADR defines which budgets apply.
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this
@@ -308,8 +308,8 @@ flowchart LR
 - **ADR-023**: Result Type Definition (uses safe encoder contract)
 - **ADR-025**: Optional Dependencies
 - **ADR-027**: Hook contracts and event taxonomy
-- `pyproject.toml`
-- `tox.ini`
+- [`pyproject.toml`](../../../pyproject.toml)
+- [`tox.ini`](../../../tox.ini)
 - `SECURITY.md`
 
 ---

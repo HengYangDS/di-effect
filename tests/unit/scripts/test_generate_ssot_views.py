@@ -63,6 +63,59 @@ def test_run_formats_generated_registry_markdown(tmp_path: Path, monkeypatch):
     assert content.endswith('\n<!-- formatted -->\n')
 
 
+def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path, monkeypatch):
+    docs_root = tmp_path / 'docs'
+    dec_root = docs_root / 'dec'
+    current_dir = dec_root / 'current'
+    templates_dir = dec_root / 'templates'
+    current_dir.mkdir(parents=True, exist_ok=True)
+    templates_dir.mkdir(parents=True, exist_ok=True)
+    current_doc = current_dir / 'dec-002-example.md'
+    template_doc = templates_dir / 'dec-template.md'
+    current_doc.write_text('# DEC-002 Example\n', encoding='utf-8')
+    template_doc.write_text('# DEC Template\n', encoding='utf-8')
+
+    monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
+
+    documents = generate_ssot_views._sync_documents(  # noqa: SLF001
+        existing={
+            'dec/README.md': {'doc_id': 'DOC-DEC-002'},
+            'dec/current/dec-002-example.md': {'doc_id': 'DOC-ROOT-017'},
+            'dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-TEMPLATE'},
+        },
+        current_paths=[current_doc, template_doc],
+        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['dec/']}],
+        prune=True,
+    )
+
+    assert documents == [
+        {
+            'doc_id': 'DOC-DEC-003',
+            'path': 'dec/current/dec-002-example.md',
+            'title': 'DEC-002 Example',
+            'type': 'spec',
+            'domain': 'DEC',
+            'status': 'active',
+            'owner': 'architecture-committee',
+            'review_after': documents[0]['review_after'],
+            'source_of_truth': True,
+            'notes': '',
+        },
+        {
+            'doc_id': 'DOC-DEC-004',
+            'path': 'dec/templates/dec-template.md',
+            'title': 'DEC Template',
+            'type': 'template',
+            'domain': 'DEC',
+            'status': 'active',
+            'owner': 'architecture-committee',
+            'review_after': documents[1]['review_after'],
+            'source_of_truth': True,
+            'notes': '',
+        },
+    ]
+
+
 def test_cli_defaults_to_filesystem_source(monkeypatch):
     captured = {}
 

@@ -9,6 +9,7 @@ Boundary: Operates on control-plane state; does not register CLI commands.
 # Imports
 # ============================================================================
 
+import sys
 import time
 from contextlib import suppress
 from datetime import datetime
@@ -17,6 +18,8 @@ from types import SimpleNamespace
 from typing import Any
 from typing import Dict
 from typing import List
+from typing import Optional
+from typing import Tuple
 
 from di_effect_cli.agents.commands.claims import claim_task
 from di_effect_cli.agents.commands.claims import release_task
@@ -44,6 +47,9 @@ from di_effect_cli.agents.state.score import analyze_state
 from di_effect_cli.agents.state.score import select_candidate
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -106,8 +112,9 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                     tasks, _ = build_state(load_events())
                     claims = load_claims()
                     analysis = analyze_state(tasks, claims)
-                    for line in analysis['warnings'][:10]:
-                        emit_line('WARN: {0}'.format(line))
+                    warnings = analysis['warnings'][:10]
+                    if warnings:
+                        _emit_runtime_report('Watch Warnings', bullets=warnings)
                 else:
                     run_doctor(SimpleNamespace(json=False))
             if focus_enabled:
@@ -147,7 +154,7 @@ def run_watch(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
                 sync_board()
                 board_file = get_paths().board_file
                 if board_file.exists() and not quiet:
-                    emit_line(board_file.read_text(encoding='utf-8'))
+                    emit_line(board_file.read_text(encoding='utf-8'), stream=sys.stdout)
             cycles += 1
             if args.max_cycles and cycles >= args.max_cycles:
                 break
@@ -191,15 +198,15 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                 if candidate:
                     if candidate['stale'] and not args.force:
                         if not quiet:
-                            emit_line(
-                                'Skipped stale claim without --force: {0}'.format(
-                                    candidate['task_id']
-                                )
+                            _emit_runtime_report(
+                                'Autopilot',
+                                rows=[('Task', candidate['task_id'])],
+                                body=['Skipped stale claim without --force.'],
                             )
                     else:
                         claim_task(candidate['task_id'], agent_id, args.ttl_min, force=args.force)
                 elif not quiet:
-                    emit_line('No eligible tasks found.')
+                    _emit_runtime_report('Autopilot', body=['No eligible tasks found.'])
 
             _pulse_agent(agent_id, silent=True, quiet=quiet)
 
@@ -245,7 +252,10 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         )
                     )
                 elif len(agent_claims) > 1 and not quiet:
-                    emit_line('Skipping sync-files with multiple claims.')
+                    _emit_runtime_report(
+                        'Autopilot',
+                        body=['Skipping sync-files with multiple claims.'],
+                    )
 
             if args.auto_release_idle and git_clean:
                 current_tasks, _ = build_state(load_events())
@@ -274,7 +284,14 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         }
                     )
                     if not quiet:
-                        emit_line('Auto-released idle task {0}.'.format(task['id']))
+                        _emit_runtime_report(
+                            'Autopilot',
+                            rows=[
+                                ('Task', task['id']),
+                                ('Action', 'auto-release idle'),
+                                ('Idle minutes', int(age_min)),
+                            ],
+                        )
 
             if (auto_commit or auto_commit_plan) and git_files:
                 agent_claims = claims_for_agent(agent_id, load_claims())
@@ -301,7 +318,10 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                         )
                     )
                 elif len(agent_claims) > 1 and not quiet:
-                    emit_line('Skipping auto-commit with multiple claims.')
+                    _emit_runtime_report(
+                        'Autopilot',
+                        body=['Skipping auto-commit with multiple claims.'],
+                    )
 
             emit_warnings = not (auto_commit_plan or args.json_lines)
             if quiet:
@@ -309,8 +329,9 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                 current_claims = load_claims()
                 if emit_warnings:
                     analysis = analyze_state(current_tasks, current_claims)
-                    for line in analysis['warnings'][:10]:
-                        emit_line('WARN: {0}'.format(line))
+                    warnings = analysis['warnings'][:10]
+                    if warnings:
+                        _emit_runtime_report('Autopilot Warnings', bullets=warnings)
             elif emit_warnings:
                 run_doctor(SimpleNamespace(json=False))
 
@@ -354,7 +375,11 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
         touched.append(claim['task_id'])
     if not touched:
         if not quiet:
-            emit_line('No claims found for agent {0}.'.format(agent_id))
+            _emit_runtime_report(
+                'Agent Pulse',
+                rows=[('Agent', agent_id)],
+                body=['No claims found.'],
+            )
         return 0
     if not silent:
         append_event(
@@ -366,3 +391,26 @@ def _pulse_agent(agent_id: str, *, silent: bool, quiet: bool = False) -> int:
         )
     sync_board()
     return 0
+
+
+def _emit_runtime_report(
+    title: str,
+    *,
+    rows: Optional[List[Tuple[str, Any]]] = None,
+    bullets: Optional[List[str]] = None,
+    body: Optional[List[str]] = None,
+) -> None:
+    """Emit a human-facing runtime report to stdout.
+
+    Args:
+        title (str): Report title.
+        rows (Optional[List[Tuple[str, Any]]]): Summary key/value rows.
+        bullets (Optional[List[str]]): Detail bullets rendered in the report.
+        body (Optional[List[str]]): Detail body lines rendered in the report.
+    """
+    sections = []
+    if rows:
+        sections.append(render_section('Summary', rows=rows))
+    if bullets or body:
+        sections.append(render_section('Details', bullets=bullets or [], body=body or []))
+    emit_report(render_report(title, sections))

@@ -15,6 +15,7 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import TypedDict
 
 from di_effect_cli.agents.core.time import parse_ts
 
@@ -23,9 +24,27 @@ from di_effect_cli.agents.core.time import parse_ts
 # ============================================================================
 
 __all__ = [
+    'StateAnalysis',
     'analyze_state',
     'select_candidate',
 ]
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+
+class StateAnalysis(TypedDict):
+    """Structured diagnostics analysis output.
+
+    Attributes:
+        warnings (List[str]): Warning lines derived from state analysis.
+        suggestions (List[str]): Suggested operator follow-up actions.
+    """
+
+    warnings: List[str]
+    suggestions: List[str]
+
 
 # ============================================================================
 # Public API
@@ -35,7 +54,7 @@ __all__ = [
 def analyze_state(  # noqa: C901
     tasks: Dict[str, Dict],
     claims: Dict[str, Dict],
-) -> Dict[str, List[str]]:
+) -> StateAnalysis:
     """Analyze control-plane state and return warnings/suggestions.
 
     Args:
@@ -43,7 +62,7 @@ def analyze_state(  # noqa: C901
         claims (Dict[str, Dict]): Claim mapping from load_claims.
 
     Returns:
-        Dict[str, List[str]]: Warnings and suggestions lists.
+        StateAnalysis: Warnings and suggestions lists.
     """
     warnings: List[str] = []
     suggestions: List[str] = []
@@ -83,7 +102,7 @@ def analyze_state(  # noqa: C901
                     ', '.join(task_ids),
                 )
             )
-    return {'warnings': warnings, 'suggestions': suggestions}
+    return StateAnalysis(warnings=warnings, suggestions=suggestions)
 
 
 def select_candidate(

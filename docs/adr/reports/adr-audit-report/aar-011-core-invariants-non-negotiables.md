@@ -16,7 +16,7 @@
 1. **Minimal core dependencies**: no heavy optional runtime dependencies in core; optional features
    remain lazy; zero-dependency is not a requirement when mature packages reduce risk.
 
-**Continued**: 8. **Reuse-first**: prefer mature packages listed in `pyproject.toml`; avoid bespoke
+**Continued**: 8. **Reuse-first**: prefer mature packages listed in [`pyproject.toml`](../../../../pyproject.toml); avoid bespoke
 core frameworks. 9. **Keying consistency**: identity for dependencies must be deterministic and
 collision-safe. 10. **Scope correctness**: lifecycle semantics must be explicit and audit-friendly.
 11\. **Testability**: core behavior must be deterministic, observable, and straightforward to test
@@ -38,8 +38,9 @@ separation**: pipeline edges are not DI dependencies; adapters preserve both gra
 **Continued**: 22. **Deterministic adapter exports**: orchestration adapters export stable
 identifiers and ordering with parity tests against local Injector runs. 23. **Policy clarity**:
 metadata schema and validation are extension-owned (ADR-034/ADR-035); the policy registry
-(`di_effect_data/pkgdata/policy/registry.toml`) is the key-level SSOT; Policy DSL - Metadata Keys in
-`guides/data-platform/appendix.md` is the documentation mirror. Registry format is TOML SSOT;
+([`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the key-level SSOT; [Policy DSL - Metadata
+Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
+mirror. Registry format is TOML SSOT;
 JSON exports are derived; YAML is config-only. Optional machine-readable exports are derived from
 the policy registry. Precedence and conflict rules are explicit; CI validates strictly; runtime
 warns and preserves unknown keys. 24. **Observability data-only**: core returns structured payloads

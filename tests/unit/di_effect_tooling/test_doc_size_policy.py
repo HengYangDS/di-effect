@@ -16,7 +16,7 @@ import di_effect_tooling.repo.doc_size_policy as doc_size_policy
 def test_defaults_are_loaded():
     assert doc_size_policy.DOC_SIZE_SOFT_THRESHOLD == 800
     assert doc_size_policy.DOC_SIZE_HARD_THRESHOLD == 1200
-    assert doc_size_policy.DOC_SIZE_EXEMPT_FILENAMES
+    assert doc_size_policy.DOC_SIZE_EXEMPT_FILENAMES == ()
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

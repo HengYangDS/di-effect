@@ -10,6 +10,7 @@ Boundary: Delegates resolution to stdlib helpers.
 # ============================================================================
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 from typing import List
@@ -21,6 +22,9 @@ from di_effect_stdlib.resources.resolver import ResolvedResource
 from di_effect_stdlib.resources.resolver import ResourceResolver
 from di_effect_stdlib.resources.resolver import ResourceResolverConfig
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 
 # ============================================================================
 # Exports
@@ -114,9 +118,12 @@ def register_resources_command(app: Any, typer: Any) -> None:
         resolver = ResourceResolver(config=config)
         resolved = resolver.resolve(value, resource_type=resource_type)
         if json_output:
-            emit_line(json.dumps(_serialize_resolved(resolved), indent=2, sort_keys=True))
+            emit_line(
+                json.dumps(_serialize_resolved(resolved), indent=2, sort_keys=True),
+                stream=sys.stdout,
+            )
         else:
-            emit_line(str(resolved.path))
+            emit_report(_render_resolved_resource(resolved))
 
     app.add_typer(resources, name='resources')
 
@@ -176,3 +183,26 @@ def _serialize_resolved(resolved: ResolvedResource) -> dict:
         'version': resolved.version,
         'dialect': resolved.dialect,
     }
+
+
+def _render_resolved_resource(resolved: ResolvedResource) -> str:
+    summary_rows = [
+        ('Input', resolved.value),
+        ('Path', str(resolved.path)),
+        ('Source', resolved.source),
+    ]
+    metadata_rows = []
+    for label, value in (
+        ('URI', resolved.uri),
+        ('CID', resolved.cid),
+        ('Pack', resolved.pack),
+        ('Type', resolved.type),
+        ('Version', resolved.version),
+        ('Dialect', resolved.dialect),
+    ):
+        if value:
+            metadata_rows.append((label, value))
+    sections = [render_section('Summary', rows=summary_rows)]
+    if metadata_rows:
+        sections.append(render_section('Metadata', rows=metadata_rows))
+    return render_report('Resolved Resource', sections)

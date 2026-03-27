@@ -8,7 +8,7 @@
 
 - Write failures: check permissions and disk capacity.
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ---
 
@@ -18,8 +18,8 @@
 - Enable HA for critical stream tables.
 - Validate subscription recovery and replay paths.
 - SLA dashboards and alerts ready (aligned to DDB-07.05 in
-  `poc-planning-acceptance-metrics.md` and GOV-06.07 in
-  `../../platform/governance/sla-sla-baselines.md`).
+  [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) and GOV-06.07 in
+  [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
 - Rollback path and incident plan complete.
 
 ---

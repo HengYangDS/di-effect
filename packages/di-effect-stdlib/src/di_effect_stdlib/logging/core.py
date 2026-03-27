@@ -14,8 +14,9 @@ from typing import Any
 from typing import List
 from typing import Optional
 from typing import TextIO
+from typing import cast
 
-from typing_extensions import TypeAlias
+from typing_extensions import Protocol
 
 from di_effect_core.optional.core import optional
 from di_effect_stdlib.logging._shared import _level_to_int
@@ -29,14 +30,12 @@ from di_effect_stdlib.logging.processors import _build_default_processors
 
 _STRUCTLOG = optional('structlog')
 
-# Type definitions for structlog stay permissive at the compat boundary.
-FilteringBoundLogger = Any
-
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
+    'BoundLogger',
     'configure',
     'configure_defaults',
     'get_logger',
@@ -50,7 +49,32 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-BoundLogger: TypeAlias = FilteringBoundLogger
+
+class BoundLogger(Protocol):
+    """Minimal structured logger protocol at the optional-dependency boundary."""
+
+    def bind(self, **new_values: Any) -> 'BoundLogger':
+        """Return a logger with additional bound context.
+
+        Args:
+            **new_values (Any): Context values to bind to the logger.
+
+        Returns:
+            BoundLogger: Logger carrying the additional context.
+        """
+        ...
+
+    def __getattr__(self, name: str) -> Any:
+        """Return a logging method or attribute exposed by the backend logger.
+
+        Args:
+            name (str): Attribute name requested from the logger.
+
+        Returns:
+            Any: Backend logger attribute or bound logging method.
+        """
+        ...
+
 
 # ============================================================================
 # Public API
@@ -241,7 +265,7 @@ def get_logger(
             configure_production()
 
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core.get_logger')
-    logger = structlog_mod.get_logger(name)
+    logger = cast(BoundLogger, structlog_mod.get_logger(name))
 
     # Bind initial context if provided
     if initial_context:

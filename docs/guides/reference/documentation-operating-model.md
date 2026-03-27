@@ -321,7 +321,8 @@ The repository-specific adoption contract is tracked in
 In other words:
 
 - this document defines the reusable model,
-- `documentation-system-adoption.md` defines the project-level canonical adoption set,
+- [Documentation System Adoption Contract](documentation-system-adoption.md) defines the
+  project-level canonical adoption set,
 - `OpenSpec` defines the change workflow,
 - blueprint documents define local migration order,
 - runbooks define executable commands.

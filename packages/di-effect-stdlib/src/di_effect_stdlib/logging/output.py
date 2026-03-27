@@ -1,7 +1,7 @@
 """Console output helpers for structured logging.
 
-Responsibility: Provide structured console output with optional structlog/rich.
-Usage: Instantiate ConsoleOutput and call log helpers for CLI-style output.
+Responsibility: Emit structured console output through logging backends.
+Usage: Instantiate ConsoleOutput for event logs and CLI-oriented console messages.
 Boundary: No filesystem or network I/O beyond logger configuration.
 """
 

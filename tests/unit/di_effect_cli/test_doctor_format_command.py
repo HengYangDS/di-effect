@@ -57,9 +57,10 @@ def test_format_command_text_ok(monkeypatch, tmp_path):
     result = CliRunner().invoke(app, ['doctor', 'format', '--path', str(target)])
 
     assert result.exit_code == 0
-    assert any('Policy status: ok' in line for line in lines)
-    assert any('Recommended:' in line for line in lines)
-    assert any('Next steps:' in line for line in lines)
+    assert any('Format Guidance' in line for line in lines)
+    assert any('Policy status' in line and 'ok' in line for line in lines)
+    assert any('Recommendation' in line for line in lines)
+    assert any('Next Steps' in line for line in lines)
 
 
 def test_format_command_text_strict_disallowed_json(monkeypatch, tmp_path):
@@ -82,7 +83,7 @@ def test_format_command_text_strict_disallowed_json(monkeypatch, tmp_path):
     )
 
     assert result.exit_code == 1
-    assert any('Violations:' in line for line in lines)
+    assert any('Violations' in line for line in lines)
     assert any('Migrate to TOML and remove the JSON file.' in line for line in lines)
 
 

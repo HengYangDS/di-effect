@@ -11,6 +11,7 @@ Boundary: JSON read/write only; no process execution.
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Dict
 from typing import Optional
@@ -48,6 +49,8 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
+WINDOWS_ABSOLUTE_PATH_RE = re.compile(r'^[A-Za-z]:[\\/]')
 
 
 def read_json(path: Union[str, Path]) -> Optional[Dict[str, object]]:
@@ -398,9 +401,26 @@ def _resolve_repo_relative_env_path(
     if value is None:
         return None
     path = Path(value).expanduser()
-    if not path.is_absolute():
+    if not _is_absolute_env_path(value):
         path = (root / path).resolve()
     return normalize_slash_path(str(path))
+
+
+def _is_absolute_env_path(value: str) -> bool:
+    """Return whether one environment path token is absolute on POSIX, Windows, or UNC.
+
+    Args:
+        value (str): Raw environment path token to classify.
+
+    Returns:
+        bool: True when the token is absolute on POSIX, Windows, or UNC.
+    """
+    token = str(value or '').strip()
+    if not token:
+        return False
+    if token.startswith(('\\\\', '//')):
+        return True
+    return Path(token).is_absolute() or WINDOWS_ABSOLUTE_PATH_RE.match(token) is not None
 
 
 def _build_mysql_template_env_values(

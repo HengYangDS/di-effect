@@ -162,7 +162,14 @@ def test_audit_openspec_change_folder_passes_complete_change(tmp_path: Path) -> 
 
     audit = module.audit_openspec_change_folder(folder)
 
+    assert audit.surface_aggregate.folder == folder
     assert audit.findings == ()
+    assert len(audit.routing_entries) == 1
+    assert audit.routing_entries[0].normalized_capability == 'quality'
+    assert audit.routing_surface.entries == audit.routing_entries
+    assert audit.surface_aggregate.routing_surface is audit.routing_surface
+    assert audit.routing_governance_findings == ()
+    assert audit.routing_findings == ()
     assert audit.errors == ()
     assert audit.warnings == ()
 
@@ -213,6 +220,96 @@ def test_audit_openspec_change_folder_requires_design_for_new_capability(
         'design.md is required when introducing new capabilities' in error for error in audit.errors
     )
     assert audit.warnings == ()
+
+
+def test_audit_openspec_change_folder_rejects_modified_capability_alias(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'openspec-validation')
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
+        '\n'.join(
+            [
+                'family = "spec-governance"',
+                'owner_object = "repo-openspec-validation-layer"',
+                'primary_invariant = "repo-local validation"',
+                'routing_question = "validation?"',
+                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
+                'aliases = ["legacy-validation"]',
+                '',
+                '[recommended_facets]',
+                'lifecycle = ["validation"]',
+                'surface = ["docs"]',
+                'consumer = ["human"]',
+                'authority = ["repo-local"]',
+                '',
+            ]
+        ),
+    )
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', modified=('legacy-validation',))
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'legacy-validation')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any(
+        finding.code == 'modified_capability_uses_alias' for finding in audit.proposal_findings
+    )
+    assert [finding.code for finding in audit.routing_governance_findings] == [
+        'modified_capability_uses_alias',
+    ]
+    assert [finding.code for finding in audit.routing_findings] == ['alias_normalized']
+    assert any(
+        'proposal modifies live capability `openspec-validation` through alias `legacy-validation`'
+        in error
+        for error in audit.errors
+    )
+
+
+def test_audit_openspec_change_folder_rejects_new_capability_alias_for_live_capability(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'openspec-validation')
+    _write(
+        tmp_path / 'openspec' / 'specs' / 'openspec-validation' / 'capability.toml',
+        '\n'.join(
+            [
+                'family = "spec-governance"',
+                'owner_object = "repo-openspec-validation-layer"',
+                'primary_invariant = "repo-local validation"',
+                'routing_question = "validation?"',
+                'decision_axes = ["lifecycle", "surface", "consumer", "authority"]',
+                'aliases = ["legacy-validation"]',
+                '',
+                '[recommended_facets]',
+                'lifecycle = ["validation"]',
+                'surface = ["docs"]',
+                'consumer = ["human"]',
+                'authority = ["repo-local"]',
+                '',
+            ]
+        ),
+    )
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(folder / 'proposal.md', new=('legacy-validation',), modified=())
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'legacy-validation')
+    _write(folder / 'design.md', '# Design\n')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any(
+        finding.code == 'existing_capability_alias_marked_new'
+        for finding in audit.proposal_findings
+    )
+    assert any(
+        'proposal marks alias `legacy-validation` for existing live capability `openspec-validation` as new'
+        in error
+        for error in audit.errors
+    )
 
 
 def test_audit_openspec_change_folder_reports_tasks_status_and_advisory_warning(

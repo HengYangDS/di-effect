@@ -98,7 +98,7 @@ consistent, and maintainable way across Python 3.6+?
 ### Assumptions
 
 - CI validates import behavior across the compatibility window.
-- Backport packages are available via `pyproject.toml` environment markers.
+- Backport packages are available via [`pyproject.toml`](../../../pyproject.toml) environment markers.
 
 ### Non-Goals
 
@@ -112,14 +112,14 @@ consistent, and maintainable way across Python 3.6+?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
@@ -128,7 +128,7 @@ This ADR defines which budgets apply.
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Pins and ranges are SSOT in [pyproject.toml](../../../pyproject.toml);
   older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
@@ -271,18 +271,18 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                    | Impact                         | Level  | Mitigation                                             |
-| ----------------------- | ------------------------------ | ------ | ------------------------------------------------------ |
-| Backport behavior drift | Subtle runtime differences     | Medium | Lock ranges in `pyproject.toml` and test key behaviors |
-| Missing wheels          | Install failures on old Python | Medium | Environment markers and CI install checks              |
-| API surface creep       | Uncontrolled growth            | Low    | `__all__` as SSOT + ADR update requirement             |
+| Risk                    | Impact                         | Level  | Mitigation                                                                        |
+| ----------------------- | ------------------------------ | ------ | --------------------------------------------------------------------------------- |
+| Backport behavior drift | Subtle runtime differences     | Medium | Lock ranges in [`pyproject.toml`](../../../pyproject.toml) and test key behaviors |
+| Missing wheels          | Install failures on old Python | Medium | Environment markers and CI install checks                                         |
+| API surface creep       | Uncontrolled growth            | Low    | `__all__` as SSOT + ADR update requirement                                        |
 
 **Acceptance**: Implementation stage only.
 
 1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
    `di_effect_compat.metadata` across the compatibility window.
 1. `entry_points` parameter support is validated on old and new versions.
-1. Backport dependencies resolve via `pyproject.toml` markers.
+1. Backport dependencies resolve via [`pyproject.toml`](../../../pyproject.toml) markers.
 
 ---
 
@@ -294,7 +294,7 @@ flowchart LR
   accepting stdlib.
 - **Direct exports**: Compat capability modules export public names directly; no private alias
   re-exports.
-- **Dependency Policy**: Versions and markers are defined in `pyproject.toml`.
+- **Dependency Policy**: Versions and markers are defined in [`pyproject.toml`](../../../pyproject.toml).
 - **Optional dependencies**: Optional loaders must use `di_effect_compat.metadata` (ADR-025).
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do
   not re-export.

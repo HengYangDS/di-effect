@@ -90,8 +90,10 @@
 - Diagnostics are data-only; payload details follow ADR-007/028.
 - App surface is minimal: Registry, Graph, Injector, and Result are sufficient; no facade is
   required.
-- App-layer minimization patterns live in `guides/usage/enterprise-positioning.md` (Section 9)
-  and `guides/usage/code-examples.md`; keep them extension-free by default.
+- App-layer minimization patterns live in [Enterprise
+  Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+  and [Code Examples](../../../guides/usage/code-examples.md); keep them extension-free by
+  default.
 
 ### Readability, Maintainability, Extensibility
 

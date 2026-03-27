@@ -40,7 +40,7 @@ DolphinDB and CSV sinks.
 
 ## PoC DSL (Multi-Source Fusion)
 
-File: `examples/data_fusion/multi_source_fusion.py`
+File: [`examples/data_fusion/multi_source_fusion.py`](../../../../examples/data_fusion/multi_source_fusion.py)
 
 ```python
 from di_effect_data.io_spec.dolphindb import dolphindb_sink
@@ -128,13 +128,13 @@ run_pipeline_with_io(spec, io_manager)
 - The PoC uses SQLite and CSV files as dependency-free stand-ins.
 - `updated_at` chooses the latest record during merge (reconciliation step).
 - Optional `faker` usage is guarded; static data is used when unavailable.
-- PIT merge follows in the CDC/PIT section (05_PIT_CDC).
+- PIT merge follows in the CDC/PIT section ([pit-cdc.md](../pit-cdc.md)).
 
 ---
 
 ## Evidence Bundle
 
-- Example file: `examples/data_fusion/multi_source_fusion.py`
+- Example file: [`examples/data_fusion/multi_source_fusion.py`](../../../../examples/data_fusion/multi_source_fusion.py)
 - Smoke test:
-  `tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`
+  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.

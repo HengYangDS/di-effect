@@ -98,7 +98,8 @@ Workflow (minimal):
   - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH` to a JSON/TOML file (for example
     `var/tools/data_map/health_overrides.json`) and run
     `python -m tools.data_map.scripts.generate_snapshot`
-- Seed overrides: `examples/governance_and_quality/data_map_health_overrides.sample.toml`
+- Seed overrides:
+  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../../../examples/governance_and_quality/data_map_health_overrides.sample.toml)
 
 Schema reference:
 [Data Map Health Extension (Optional)](../appendix.md#data-map-health-extension-optional).

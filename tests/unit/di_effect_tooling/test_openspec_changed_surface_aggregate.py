@@ -98,8 +98,14 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
     assert aggregate.surface.active_change_dirs == (change_dir,)
     assert len(aggregate.change_aggregates) == 1
     assert aggregate.change_aggregates[0].folder == change_dir
+    assert aggregate.changed_change_aggregate.change_aggregates == aggregate.change_aggregates
+    assert aggregate.changed_spec_aggregate.spec_path_audits == aggregate.spec_path_audits
     assert len(aggregate.spec_path_audits) == 1
+    assert len(aggregate.routing_surfaces) == 1
+    assert aggregate.routing_surface_aggregate.routing_surfaces == aggregate.routing_surfaces
     assert len(aggregate.routing_entries) == 1
+    assert aggregate.routing_surfaces[0].entries == aggregate.routing_entries
+    assert aggregate.routing_governance_findings == ()
     assert aggregate.routing_findings == ()
     assert aggregate.routing_entries[0].proposal_path == 'openspec/changes/add-feature/proposal.md'
     assert (
@@ -107,6 +113,8 @@ def test_read_openspec_changed_surface_aggregate_collects_change_and_spec_audits
         == 'openspec/changes/add-feature/specs/quality/spec.md'
     )
     assert aggregate.required_findings == ()
+    assert aggregate.change_findings == aggregate.changed_change_aggregate.findings
+    assert aggregate.spec_findings == aggregate.changed_spec_aggregate.findings
     assert aggregate.spec_findings
 
 
@@ -124,4 +132,6 @@ def test_read_openspec_changed_surface_aggregate_returns_surface_only_when_spec_
     assert aggregate.surface.code_touched is True
     assert aggregate.surface.spec_touched is False
     assert aggregate.change_aggregates == ()
+    assert aggregate.changed_change_aggregate.change_aggregates == ()
+    assert aggregate.changed_spec_aggregate.spec_path_audits == ()
     assert aggregate.spec_path_audits == ()

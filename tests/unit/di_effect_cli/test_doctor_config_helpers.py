@@ -69,7 +69,8 @@ def test_render_config_no_keys(monkeypatch):
         config_section=None,
         json_output=False,
     )
-    assert messages[-1] == 'No keys discovered.'
+    assert 'Config Resolution' in messages[-1]
+    assert 'No keys discovered.' in messages[-1]
 
 
 def test_format_toml_value_list():
@@ -211,5 +212,7 @@ def test_render_config_includes_paths(monkeypatch):
         config_section='policy',
         json_output=False,
     )
-    assert any('Config file:' in msg for msg in messages)
-    assert any('Config section:' in msg for msg in messages)
+    assert any('Config file' in msg for msg in messages)
+    assert any('config.toml' in msg for msg in messages)
+    assert any('Config section' in msg for msg in messages)
+    assert any('policy' in msg for msg in messages)

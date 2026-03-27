@@ -364,14 +364,14 @@ last_updated = "2026-03-22"
 
 稳定路径契约至少覆盖以下资产：
 
-- `rules/agents/agents.md`
-- `rules/agents/autonomy.md`
-- `rules/agents/coordination.md`
-- `rules/guidelines.md`
-- `docs/README.md`（若未来迁移，必须保留兼容入口）
+- [`rules/agents/agents.md`](../../../rules/agents/agents.md)
+- [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
+- [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
+- [`rules/guidelines.md`](../../../rules/guidelines.md)
+- [`docs/README.md`](../../README.md)（若未来迁移，必须保留兼容入口）
 - 关键 runbook / repo layout / autonomous execution 文档
 - `openspec/specs/*/spec.md`
-- `openspec/changes/template.md`
+- [`openspec/changes/template.md`](../../../openspec/changes/template.md)
 - `skills/*/agents/interface.yaml`
 
 原则：

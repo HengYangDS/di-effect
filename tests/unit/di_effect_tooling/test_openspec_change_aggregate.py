@@ -104,8 +104,10 @@ def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) 
     aggregate = module.read_active_change_aggregate(folder)
 
     assert aggregate.folder == folder
+    assert aggregate.surface_aggregate.folder == folder
     assert aggregate.contract.folder == folder
     assert aggregate.audit.folder == folder
+    assert aggregate.audit.surface_aggregate == aggregate.surface_aggregate
     assert aggregate.relative_folder.endswith('openspec/changes/my-change')
     assert len(aggregate.delta_spec_audits) == 1
     assert (
@@ -115,7 +117,12 @@ def test_read_active_change_aggregate_reuses_contract_and_audit(tmp_path: Path) 
     assert len(aggregate.routing_entries) == 1
     assert aggregate.routing_entries[0].proposal_path == 'openspec/changes/my-change/proposal.md'
     assert aggregate.routing_entries[0].normalized_capability == 'quality'
+    assert aggregate.routing_surface is aggregate.audit.routing_surface
+    assert aggregate.routing_surface.entries == aggregate.routing_entries
+    assert aggregate.routing_governance_findings == ()
+    assert aggregate.routing_surface.governance_findings == aggregate.routing_governance_findings
     assert aggregate.routing_findings == ()
+    assert aggregate.routing_surface.findings == aggregate.routing_findings
     assert aggregate.delta_spec_findings == ()
     assert aggregate.errors == ()
     assert aggregate.warnings == (

@@ -66,4 +66,5 @@ links:
 ## Evidence
 
 - Structurizr DSL reference: <https://docs.structurizr.com/dsl>
-- Architecture modeling spec: `openspec/specs/architecture-modeling/spec.md`
+- Architecture modeling spec:
+  [`openspec/specs/architecture-modeling/spec.md`](../../../openspec/specs/architecture-modeling/spec.md)

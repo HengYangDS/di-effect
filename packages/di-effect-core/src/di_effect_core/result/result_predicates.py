@@ -1,7 +1,7 @@
-"""Result helper utilities.
+"""Result predicate helpers.
 
-Responsibility: Provide lightweight Result helpers so call sites stay consistent.
-Usage: Use for instance checks and small utilities.
+Responsibility: Provide lightweight Result predicates so call sites stay consistent.
+Usage: Use for Result outcome inspection.
 Boundary: No IO or effect execution.
 """
 

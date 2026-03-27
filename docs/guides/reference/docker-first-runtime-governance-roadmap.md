@@ -94,8 +94,8 @@ Must not run on host (except break-glass):
 
 Policy SSOT:
 
-- `.config/tooling/repo/execution_boundary.toml`.
-- `scripts/checks/check_execution_boundary.py`.
+- [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml).
+- [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py).
 
 ---
 

@@ -44,13 +44,13 @@ from di_effect_core.markers.kinds import KIND_UNMARKED
 from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E
 from di_effect_core.types import R
 from di_effect_core.types import T
-from di_effect_core.typing.utils import PRIMITIVE_TYPES
-from di_effect_core.typing.utils import get_type_hints_cached
+from di_effect_core.typing.type_hints import PRIMITIVE_TYPES
+from di_effect_core.typing.type_hints import get_type_hints_cached
 
 # ============================================================================
 # Exports

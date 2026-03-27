@@ -35,6 +35,8 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.repo.paths.cache import cache_file_path
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
@@ -512,17 +514,38 @@ def _register_plugins(app: Any, typer: Any) -> None:
         typer (Any): Typer module reference.
     """
     infos = _inspect_plugins(typer, reserved=RESERVED_COMMANDS)
+    warnings = []
     for info in infos:
         if info.status == 'loaded' and info.app is not None:
             app.add_typer(info.app, name=info.name)
             if info.manifest_errors:
-                rich_print(
-                    'warning: plugin {0} manifest invalid'.format(info.name),
-                    file=sys.stderr,
-                )
+                warnings.append((info.name, 'manifest invalid'))
             continue
         message = info.message or info.status
-        rich_print(
-            'warning: plugin {0} {1}'.format(info.name, message),
-            file=sys.stderr,
-        )
+        warnings.append((info.name, message))
+    if warnings:
+        rich_print(_render_plugin_registration_warnings(warnings), file=sys.stderr)
+
+
+def _render_plugin_registration_warnings(warnings: List[Tuple[str, str]]) -> str:
+    """Render plugin registration warnings for stderr output.
+
+    Args:
+        warnings (List[Tuple[str, str]]): Plugin name and warning message pairs.
+
+    Returns:
+        str: Rendered report text written to stderr by the caller.
+    """
+    return render_report(
+        'Plugin Registration Warnings',
+        [
+            render_section(
+                'Summary',
+                rows=[('Warnings', len(warnings))],
+            ),
+            render_section(
+                'Plugins',
+                bullets=['{0}: {1}'.format(name, message) for name, message in warnings],
+            ),
+        ],
+    )

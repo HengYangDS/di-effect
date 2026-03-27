@@ -13,6 +13,7 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 from typing import Tuple
+from typing import Type
 from typing import Union
 from typing import cast
 
@@ -24,8 +25,8 @@ from di_effect_compat.tenacity import retry_if_exception_type
 from di_effect_compat.tenacity import stop_after_attempt
 from di_effect_compat.tenacity import wait_exponential
 from di_effect_compat.tenacity import wait_fixed
-from di_effect_core.result.helpers import is_result_instance
 from di_effect_core.result.outcomes import Failure
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
@@ -53,7 +54,7 @@ class RetryStrategy:
         wait_min (float): Minimum wait duration in seconds.
         wait_max (float): Maximum wait duration in seconds.
         wait_multiplier (float): Exponential wait multiplier.
-        retry_on (Tuple[type, ...]): Exception types that should be retried.
+        retry_on (Tuple[Type[Exception], ...]): Exception types that should be retried.
     """
 
     attempts: int = 3
@@ -61,9 +62,11 @@ class RetryStrategy:
     wait_min: float = 1.0
     wait_max: float = 10.0
     wait_multiplier: float = 1.0
-    retry_on: Tuple[type, ...] = field(
+    retry_on: Tuple[Type[Exception], ...] = field(
         default=(Exception,),
-        converter=lambda value: (Exception,) if value is None else tuple(value),
+        converter=lambda value: (
+            (Exception,) if value is None else tuple(cast(Tuple[Type[Exception], ...], value))
+        ),
     )
 
     def to_tenacity_kwargs(self) -> dict:
@@ -96,7 +99,7 @@ def retry(
     wait_min: float = 1.0,
     wait_max: float = 10.0,
     wait_multiplier: float = 1.0,
-    retry_on: Optional[Tuple[type, ...]] = None,
+    retry_on: Optional[Tuple[Type[Exception], ...]] = None,
 ) -> Callable:
     """Build a retry decorator for callables or core Effect values.
 
@@ -106,7 +109,7 @@ def retry(
         wait_min (float): Minimum wait duration in seconds.
         wait_max (float): Maximum wait duration in seconds.
         wait_multiplier (float): Exponential wait multiplier.
-        retry_on (Optional[Tuple[type, ...]]): Exception types that should be retried.
+        retry_on (Optional[Tuple[Type[Exception], ...]]): Exception types that should be retried.
 
     Returns:
         Callable: Decorator that applies retry semantics.
@@ -193,9 +196,10 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
                 if (
                     is_result_instance(result)
                     and isinstance(result, Failure)
+                    and isinstance(result.error, Exception)
                     and isinstance(result.error, strategy.retry_on)
                 ):
-                    raise result.error
+                    raise cast(Exception, result.error)
                 return result
         raise RuntimeError('Retrying yielded no attempts')  # pragma: no cover
 

@@ -9,21 +9,21 @@ artifacts and defaults to local CI execution (`just ci`, or
 ## Role
 
 - **Role**: Source templates (curated).
-- **Consumers**: Optional generated `.github/workflows/ci.yml`, optional generated
-  `.gitlab-ci.yml`, or external CI configs.
+- **Consumers**: Optional generated [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
+  optional generated [`.gitlab-ci.yml`](../../.gitlab-ci.yml), or external CI configs.
 
 ---
 
 ## Templates
 
-- github-actions.yml.template
-- gitlab-ci.yml.template
-- act.local.yml
-- act.local.matrix.yml
-- gitlab-ci.local.yml
-- gitlab-ci.local.matrix.yml
-- justfile-ci.py.template
-- renovate.json.template
+- [`github-actions.yml.template`](github-actions.yml.template)
+- [`gitlab-ci.yml.template`](gitlab-ci.yml.template)
+- [`act.local.yml`](act.local.yml)
+- [`act.local.matrix.yml`](act.local.matrix.yml)
+- [`gitlab-ci.local.yml`](gitlab-ci.local.yml)
+- [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)
+- [`justfile-ci.py.template`](justfile-ci.py.template)
+- [`renovate.json.template`](renovate.json.template)
 
 ---
 
@@ -45,9 +45,9 @@ artifacts and defaults to local CI execution (`just ci`, or
 
 - Task-runner aliases (recommended): `just ci` (`just ci-fast`, `just ci-strict`)
 
-- Docker gate compose/project defaults are resolved by `justfile` from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`; prefer `just`
-  commands or `just docker-gate-exec ...` over raw
+- Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack_defaults.py);
+  prefer `just` commands or `just docker-gate-exec ...` over raw
   `docker compose --project-name ... -f tools/...` command copies.
 
 - Local full gate with automatic cross-platform safe fixes:
@@ -173,7 +173,7 @@ artifacts and defaults to local CI execution (`just ci`, or
   (`var/artifacts/refactor/` + `var/artifacts/skills/` +
   `var/reports/compliance/cross-platform-compat.json`).
 - Cross-platform compatibility guardrails are configured in
-  `.config/ci/cross-platform-compat.toml`.
+  [`.config/ci/cross-platform-compat.toml`](cross-platform-compat.toml).
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - Additional jobs validate pydantic v1 vs v2 compatibility using optional lockfiles.
 - Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
@@ -187,12 +187,12 @@ artifacts and defaults to local CI execution (`just ci`, or
   (coverage fail-under tolerance).
 - Pip-audit defaults are set via `DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT` and
   `DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR` to stabilize networked audits.
-- `run_changed_tests` can use `.config/ci/test-impact-map.toml` to map script/tool changes to test
-  targets; update mappings to match local coverage expectations.
+- `run_changed_tests` can use [`.config/ci/test-impact-map.toml`](test-impact-map.toml) to map
+  script/tool changes to test targets; update mappings to match local coverage expectations.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
-  from `.node-version` (NodeSource) to avoid distro-package drift.
+  from [`.node-version`](../../.node-version) (NodeSource) to avoid distro-package drift.
 - Docs jobs run `scripts.run.run_doc_checks` (linkcheck only on schedules) and
   `scripts.checks.check_doc_metrics`; they require Node/npm for Mermaid rendering.
 - Architecture jobs run `scripts.run.run_architecture_graphs` (changed-only by default, full on
@@ -204,7 +204,8 @@ artifacts and defaults to local CI execution (`just ci`, or
 
 ## Core Commands
 
-These templates rely on repo tooling (see `docs/guides/reference/runbook-registry.md`):
+These templates rely on repo tooling (see
+[`docs/guides/reference/runbook-registry.md`](../../docs/guides/reference/runbook-registry.md)):
 
 - RUN-01 (policy gates)
 - RUN-10 (tests)
@@ -217,7 +218,7 @@ These templates rely on repo tooling (see `docs/guides/reference/runbook-registr
 ## Notes
 
 - Matrix jobs (py36-py313) run a fast test pass to enforce compatibility.
-- Local matrix emulator templates (`act.local.matrix.yml`, `gitlab-ci.local.matrix.yml`) execute
+- Local matrix emulator templates ([`act.local.matrix.yml`](act.local.matrix.yml), [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)) execute
   `python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail` per Python version to align
   with hosted compatibility matrix behavior.
 - GitLab template assumes Linux container runners; use custom runners when adding Windows/macOS jobs.

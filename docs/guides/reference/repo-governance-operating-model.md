@@ -63,13 +63,13 @@ For any proposed governance change, apply this sequence without skipping steps:
 
 The governance system is implemented as five control planes.
 
-| Plane     | Objective                                  | Primary Sources                                     | Primary Executors                                  | Primary Evidence                                     |
-| --------- | ------------------------------------------ | --------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| Policy    | Declare enforceable rules once             | `.config/tooling/repo/*.toml`                       | `di_effect_tooling` policy modules + loaders       | policy logs and policy reports                       |
-| Execution | Route checks through stable entrypoints    | `justfile`, `scripts/run/*`, `.githooks/*`, CI jobs | local runners + hosted CI runners                  | gate execution traces                                |
-| Assurance | Detect defects, drift, and regressions     | lint/test/doc/schema configs                        | `scripts/checks/*`, test runners, pre-commit hooks | test/lint/compliance outputs                         |
-| Evidence  | Preserve auditable outputs                 | report/artifact path contracts                      | gate runners and sync scripts                      | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
-| Evolution | Keep control surfaces consistent over time | templates, registries, sync policies                | `scripts/sync/*`, `scripts/maintenance/*`          | generated registries, drift checks                   |
+| Plane     | Objective                                  | Primary Sources                                                          | Primary Executors                                  | Primary Evidence                                     |
+| --------- | ------------------------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
+| Policy    | Declare enforceable rules once             | `.config/tooling/repo/*.toml`                                            | `di_effect_tooling` policy modules + loaders       | policy logs and policy reports                       |
+| Execution | Route checks through stable entrypoints    | [`justfile`](../../../justfile), `scripts/run/*`, `.githooks/*`, CI jobs | local runners + hosted CI runners                  | gate execution traces                                |
+| Assurance | Detect defects, drift, and regressions     | lint/test/doc/schema configs                                             | `scripts/checks/*`, test runners, pre-commit hooks | test/lint/compliance outputs                         |
+| Evidence  | Preserve auditable outputs                 | report/artifact path contracts                                           | gate runners and sync scripts                      | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
+| Evolution | Keep control surfaces consistent over time | templates, registries, sync policies                                     | `scripts/sync/*`, `scripts/maintenance/*`          | generated registries, drift checks                   |
 
 ---
 
@@ -78,9 +78,9 @@ The governance system is implemented as five control planes.
 ### Docker-First Gate Contract
 
 - Local CI orchestration is container-first by design.
-- `scripts/run/run_ci_pipeline.py` enforces this contract for developer-triggered local CI runs.
-- `.githooks/pre-commit` and `.githooks/pre-push` route gate execution through Docker services.
-- `scripts/checks/check_execution_boundary.py` asserts boundary markers in `justfile`, hooks, and
+- [`scripts/run/run_ci_pipeline.py`](../../../scripts/run/run_ci_pipeline.py) enforces this contract for developer-triggered local CI runs.
+- [`.githooks/pre-commit`](../../../.githooks/pre-commit) and [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
+- [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py) asserts boundary markers in [`justfile`](../../../justfile), hooks, and
   CI runner code.
 - Explicit break-glass path: `DI_EFFECT_ALLOW_HOST_GATES=1`.
 
@@ -94,16 +94,16 @@ The governance system is implemented as five control planes.
 
 ## Control Surface Map
 
-| Concern                    | Declarative Source                             | Runtime Consumer               | Enforcer                                                       | Evidence                                        |
-| -------------------------- | ---------------------------------------------- | ------------------------------ | -------------------------------------------------------------- | ----------------------------------------------- |
-| Execution boundary         | `.config/tooling/repo/execution_boundary.toml` | `execution_boundary_policy.py` | `run_ci_pipeline.py`, git hooks, `check_execution_boundary.py` | gate logs + compliance checks                   |
-| Format selection           | `.config/tooling/repo/format_selection.toml`   | `format/policy.py`             | `check_format_selection.py`, formatter hooks                   | `var/reports/compliance/format-compliance.json` |
-| Lint modes and scopes      | `.config/tooling/repo/lint_gates.toml`         | `lint/gate_policy.py`          | `run_policy.py`, pre-commit hooks                              | policy logs and reports                         |
-| Config/repo shape          | `.config/tooling/repo/config_layout.toml`      | `config_layout_policy.py`      | `check_config_layout.py`                                       | compliance reports                              |
-| Package metadata/layout    | `.config/tooling/repo/package_*.toml`          | `*_policy.py` modules          | package checks + sync scripts                                  | policy report and sync outputs                  |
-| Docs governance            | `.config/tooling/repo/doc_*.toml`              | doc policy modules             | doc checks and runbooks                                        | docs artifacts and metrics                      |
-| Resource governance        | `.config/tooling/repo/resource_rules.toml`     | `resource_rules_policy.py`     | resource checks and generators                                 | resource registry artifacts                     |
-| Test and coverage contract | `pyproject.toml`, `tox.ini`                    | test runners                   | `run_tests.py`, tox, CI jobs                                   | junit, coverage, test reports                   |
+| Concern                    | Declarative Source                                                                                      | Runtime Consumer               | Enforcer                                                       | Evidence                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------- | ----------------------------------------------- |
+| Execution boundary         | [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml) | `execution_boundary_policy.py` | `run_ci_pipeline.py`, git hooks, `check_execution_boundary.py` | gate logs + compliance checks                   |
+| Format selection           | [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)     | `format/policy.py`             | `check_format_selection.py`, formatter hooks                   | `var/reports/compliance/format-compliance.json` |
+| Lint modes and scopes      | [`.config/tooling/repo/lint_gates.toml`](../../../.config/tooling/repo/lint_gates.toml)                 | `lint/gate_policy.py`          | `run_policy.py`, pre-commit hooks                              | policy logs and reports                         |
+| Config/repo shape          | [`.config/tooling/repo/config_layout.toml`](../../../.config/tooling/repo/config_layout.toml)           | `config_layout_policy.py`      | `check_config_layout.py`                                       | compliance reports                              |
+| Package metadata/layout    | `.config/tooling/repo/package_*.toml`                                                                   | `*_policy.py` modules          | package checks + sync scripts                                  | policy report and sync outputs                  |
+| Docs governance            | `.config/tooling/repo/doc_*.toml`                                                                       | doc policy modules             | doc checks and runbooks                                        | docs artifacts and metrics                      |
+| Resource governance        | [`.config/tooling/repo/resource_rules.toml`](../../../.config/tooling/repo/resource_rules.toml)         | `resource_rules_policy.py`     | resource checks and generators                                 | resource registry artifacts                     |
+| Test and coverage contract | [`pyproject.toml`](../../../pyproject.toml), [`tox.ini`](../../../tox.ini)                              | test runners                   | `run_tests.py`, tox, CI jobs                                   | junit, coverage, test reports                   |
 
 ---
 
@@ -112,13 +112,13 @@ The governance system is implemented as five control planes.
 These loops form an escalation chain: local feedback -> commit/push enforcement -> hosted CI ->
 scheduled assurance.
 
-| Loop                      | Trigger                  | Primary Action                                                              | Exit Condition                         | Main Outputs                     |
-| ------------------------- | ------------------------ | --------------------------------------------------------------------------- | -------------------------------------- | -------------------------------- |
-| Developer inner loop      | local edits              | targeted local checks (`just lint`, `just test`, direct runners)            | local checks pass                      | fast local feedback              |
-| Commit gate loop          | `git commit`             | `.githooks/pre-commit` runs containerized gate set                          | all commit-time gates pass             | validated staged changes         |
-| Push gate loop            | `git push`               | `.githooks/pre-push` runs fast/full CI pipeline entrypoint                  | push-time gates pass                   | validated branch updates         |
-| Hosted CI loop            | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks                           | job matrix passes                      | reports and CI artifacts         |
-| Scheduled governance loop | periodic schedule        | slower and stricter lanes (for example security and benchmark delta checks) | policy threshold and trend checks pass | longitudinal governance evidence |
+| Loop                      | Trigger                  | Primary Action                                                                            | Exit Condition                         | Main Outputs                     |
+| ------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------- |
+| Developer inner loop      | local edits              | targeted local checks (`just lint`, `just test`, direct runners)                          | local checks pass                      | fast local feedback              |
+| Commit gate loop          | `git commit`             | [`.githooks/pre-commit`](../../../.githooks/pre-commit) runs containerized gate set       | all commit-time gates pass             | validated staged changes         |
+| Push gate loop            | `git push`               | [`.githooks/pre-push`](../../../.githooks/pre-push) runs fast/full CI pipeline entrypoint | push-time gates pass                   | validated branch updates         |
+| Hosted CI loop            | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks                                         | job matrix passes                      | reports and CI artifacts         |
+| Scheduled governance loop | periodic schedule        | slower and stricter lanes (for example security and benchmark delta checks)               | policy threshold and trend checks pass | longitudinal governance evidence |
 
 ---
 
@@ -166,7 +166,7 @@ When changing governance behavior, apply this sequence:
 
 1. Update declarative policy first (`.config/tooling/repo/*.toml`) when applicable.
 1. Update runtime policy modules or check runners to consume the policy change.
-1. Update orchestration surfaces (`justfile`, hooks, CI templates) only after policy/runtime alignment.
+1. Update orchestration surfaces ([`justfile`](../../../justfile), hooks, CI templates) only after policy/runtime alignment.
 1. Add or update tests for both policy logic and boundary enforcement.
 1. Regenerate or sync derived artifacts where required (registries, appendices, templates).
 1. Run policy and test gates to confirm local/CI parity.

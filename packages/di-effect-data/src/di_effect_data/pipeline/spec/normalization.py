@@ -1,6 +1,6 @@
-"""Pipeline spec normalization helpers.
+"""Pipeline spec normalization and derivation.
 
-Responsibility: Normalize steps, edges, and metadata for pipeline specs.
+Responsibility: Normalize steps, edges, schedules, and metadata for pipeline specs.
 Usage: Use internally by pipeline builders and validators.
 Boundary: Does not execute pipelines.
 """
@@ -29,7 +29,7 @@ from di_effect_core.computation.core import Computation
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional
 from di_effect_core.result.base import Result
-from di_effect_core.result.helpers import is_result_instance
+from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
 

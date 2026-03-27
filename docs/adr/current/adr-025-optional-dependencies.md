@@ -14,7 +14,7 @@
 > **Boundary Statement**: This ADR defines the optional dependency resolution module for
 > di-effect-core; it is part of core and may depend on pluggy, packaging, and lazy-object-proxy.
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in `pyproject.toml`; hook contracts are
+> **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml); hook contracts are
 > defined in ADR-027.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -105,17 +105,17 @@ deterministic behavior, version validation, thread safety, and observability?
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in `guides/perf/benchmarks.md` (ADR Budget Targets).
+**Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
 ---
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
+- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
-- **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use `di_effect_core.exceptions.DependencyError` only.
 - **Backports**: Version lookup must use `di_effect_compat.metadata` (backports shim remains
@@ -193,7 +193,7 @@ validation; provide `optional_with_hooks` as an opt-in observability adapter tha
   (ADR-011).
 - Proxy `__repr__` includes name, spec, status, and version for debugging.
 - Orchestration adapters follow the extension adapter contract; pipeline policy registry
-  (`di_effect_data/pkgdata/policy/registry.toml`) rules follow the pipeline spec.
+  ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) rules follow the pipeline spec.
 
 ---
 

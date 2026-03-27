@@ -1,6 +1,6 @@
-"""Shared helpers for session and connection scopes.
+"""Session and connection lifecycle operations.
 
-Responsibility: Implement reusable close/commit/rollback/await helpers.
+Responsibility: Implement reusable close, commit, rollback, and acquire/release operations.
 Usage: Internal to di_effect_db.sessions submodules.
 Boundary: No scope management or pooling logic.
 """

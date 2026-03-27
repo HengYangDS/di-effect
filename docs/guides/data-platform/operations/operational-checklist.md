@@ -82,7 +82,8 @@ Evidence bundle (minimum):
 
 Notes:
 
-- For non-L1 datasets, apply tier thresholds via Tier-to-Threshold Matrix (Minimal).
+- For non-L1 datasets, apply tier thresholds via [Tier-to-Threshold Matrix
+  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 - Any active P1 incident defaults to no-go.
 
 ---

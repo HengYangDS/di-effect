@@ -13,8 +13,8 @@
 
 Notes:
 
-- Window boundaries follow trading sessions GOV-06.03 in `sla-trading-sessions.md` and change
-  calendar policy.
+- Window boundaries follow trading sessions GOV-06.03 in
+  [`sla-trading-sessions.md`](sla-trading-sessions.md) and change calendar policy.
 
 Emergency changes:
 

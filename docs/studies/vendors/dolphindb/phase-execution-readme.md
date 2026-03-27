@@ -2,15 +2,17 @@
 
 **Up:** [..](README.md)
 
-- **Last Updated**: 2026-02-20
+- **Last Updated**: 2026-03-27
 
 ---
 
 ## DDB-17.09 Detailed Phase Plan (0-4)
 
-Use this as the execution plan for the adoption phases per DDB-17.06 in `phase-execution-roadmap.md`. It expands
-scope, deliverables, and gates while keeping evidence and acceptance anchored to DDB-07.05 in
-`poc-planning-acceptance-metrics.md` and DDB-09.01 in `poc-planning-evidence-pack.md`.
+Use this as the execution plan for the adoption phases per DDB-17.06 in
+[phase-execution-roadmap.md](./phase-execution-roadmap.md). It expands scope, deliverables, and
+gates while keeping evidence and acceptance anchored to DDB-07.05 in
+[poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) and DDB-09.01 in
+[poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md).
 
 **Navigation**:
 

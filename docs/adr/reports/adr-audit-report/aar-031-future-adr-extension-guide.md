@@ -13,16 +13,17 @@
 1. Update the policy registry (SSOT) and regenerate Policy DSL - Metadata Keys as the mirror;
    update optional JSON exports if present; document conflict rules and runtime context
    normalization.
-1. Use `adr/templates/adr-template.md` and capture constraints, boundaries, acceptance gates, and
-   migration notes if breaking.
+1. Use the [ADR Template](../../templates/adr-template.md) and capture constraints, boundaries,
+   acceptance gates, and migration notes if breaking.
 1. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
    steps for application code.
 1. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)
    remain satisfied; update guides if needed.
 
 **Continued**: 9. Reference existing ADRs instead of duplicating semantics (MECE/DRY). 10. Update
-`adr-index.md` and `adr-dependency-map.md` with reading order and dependencies. 11. Keep ADRs
-English-only and scoped to core vs extension boundaries.
+[ADR Index](../../adr-index.md) and [ADR: Dependency
+Map - di-effect-core](../../adr-dependency-map.md) with reading order and dependencies. 11. Keep
+ADRs English-only and scoped to core vs extension boundaries.
 
 ---
 

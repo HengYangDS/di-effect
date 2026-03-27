@@ -10,9 +10,9 @@ Use this rule for `openspec/**`.
 
 ## Canonical sources
 
-- Read `AGENTS.md` first.
+- Read [`AGENTS.md`](../../AGENTS.md) first.
 - Treat official OpenSpec CLI semantics as primary.
-- Use `openspec/changes/README.md` for repo-local change lifecycle guidance.
+- Use [`openspec/changes/README.md`](../../openspec/changes/README.md) for repo-local change lifecycle guidance.
 
 ---
 

@@ -29,7 +29,7 @@ from di_effect_data.ir.runtime import emit_pipeline_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
-from di_effect_data.pipeline.spec.helpers import Edge
+from di_effect_data.pipeline.spec.normalization import Edge
 
 # ============================================================================
 # Exports

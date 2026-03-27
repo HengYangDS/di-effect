@@ -13,54 +13,55 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 ## Rules
 
-- Tooling env manifests (for example, Conda `environment.yml`) live here.
+- Tooling env manifests (for example, Conda
+  [`.config/tooling/conda/environment.yml`](conda/environment.yml)) live here.
 - Runtime `.env` templates must stay in `.config/env/`.
 
 ---
 
 ## Files
 
-- Conda base dev env: `.config/tooling/conda/environment.yml` (ENV-01).
-- MCP runtime overrides: `.config/tooling/mcp/runtime.toml`.
-- Repo layout overrides: `.config/tooling/repo/layout.toml`.
-- Section governance policy: `.config/tooling/repo/section_governance.toml`.
-- Format selection policy: `.config/tooling/repo/format_selection.toml`.
-- Execution boundary policy: `.config/tooling/repo/execution_boundary.toml`.
-- Config layout policy: `.config/tooling/repo/config_layout.toml`.
-- Commit message policy: `.config/tooling/repo/commit_message.toml`.
-- Doc naming policy: `.config/tooling/repo/doc_naming.toml`.
-- Root artifacts policy: `.config/tooling/repo/root_artifacts.toml`.
-- Spec deltas policy: `.config/tooling/repo/spec_deltas.toml`.
-- Resource rules policy: `.config/tooling/repo/resource_rules.toml`.
-- Script literals policy: `.config/tooling/repo/script_literals.toml`.
-- CLI framework policy: `.config/tooling/repo/cli_framework.toml`.
-- Diff coverage policy: `.config/tooling/repo/diff_coverage.toml`.
-- Doc format policy: `.config/tooling/repo/doc_format.toml`.
-- Compat imports policy: `.config/tooling/repo/compat_imports.toml`.
-- Doc registry policy: `.config/tooling/repo/doc_registry.toml`.
-- Optional dependencies policy: `.config/tooling/repo/optional_dependencies.toml`.
-- Artifacts policy: `.config/tooling/repo/artifacts.toml`.
-- Doc freshness policy: `.config/tooling/repo/doc_freshness.toml`.
-- Pipeline specs policy: `.config/tooling/repo/pipeline_specs.toml`.
-- Doc size policy: `.config/tooling/repo/doc_size.toml`.
-- Doc metrics policy: `.config/tooling/repo/doc_metrics.toml`.
-- Doc uniqueness policy: `.config/tooling/repo/doc_uniqueness.toml`.
-- Doc anchors policy: `.config/tooling/repo/doc_anchors.toml`.
-- Doc native markdown policy: `.config/tooling/repo/doc_native_markdown.toml`.
-- Package build targets policy: `.config/tooling/repo/package_build_targets.toml`.
-- Package data layout policy: `.config/tooling/repo/package_data_layout.toml`.
-- Package metadata policy: `.config/tooling/repo/package_metadata.toml`.
-- Noncanonical artifact paths policy: `.config/tooling/repo/noncanonical_artifact_paths.toml`.
-- Governance reporting policy: `.config/tooling/repo/governance_reporting.toml`.
-- Python 3.6 compatibility policy: `.config/tooling/repo/py36_compat.toml`.
+- Conda base dev env: [`.config/tooling/conda/environment.yml`](conda/environment.yml) (ENV-01).
+- MCP runtime overrides: [`.config/tooling/mcp/runtime.toml`](mcp/runtime.toml).
+- Repo layout overrides: [`.config/tooling/repo/layout.toml`](repo/layout.toml).
+- Section governance policy: [`.config/tooling/repo/section_governance.toml`](repo/section_governance.toml).
+- Format selection policy: [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml).
+- Execution boundary policy: [`.config/tooling/repo/execution_boundary.toml`](repo/execution_boundary.toml).
+- Config layout policy: [`.config/tooling/repo/config_layout.toml`](repo/config_layout.toml).
+- Commit message policy: [`.config/tooling/repo/commit_message.toml`](repo/commit_message.toml).
+- Doc naming policy: [`.config/tooling/repo/doc_naming.toml`](repo/doc_naming.toml).
+- Root artifacts policy: [`.config/tooling/repo/root_artifacts.toml`](repo/root_artifacts.toml).
+- Spec deltas policy: [`.config/tooling/repo/spec_deltas.toml`](repo/spec_deltas.toml).
+- Resource rules policy: [`.config/tooling/repo/resource_rules.toml`](repo/resource_rules.toml).
+- Script literals policy: [`.config/tooling/repo/script_literals.toml`](repo/script_literals.toml).
+- CLI framework policy: [`.config/tooling/repo/cli_framework.toml`](repo/cli_framework.toml).
+- Diff coverage policy: [`.config/tooling/repo/diff_coverage.toml`](repo/diff_coverage.toml).
+- Doc format policy: [`.config/tooling/repo/doc_format.toml`](repo/doc_format.toml).
+- Compat imports policy: [`.config/tooling/repo/compat_imports.toml`](repo/compat_imports.toml).
+- Doc registry policy: [`.config/tooling/repo/doc_registry.toml`](repo/doc_registry.toml).
+- Optional dependencies policy: [`.config/tooling/repo/optional_dependencies.toml`](repo/optional_dependencies.toml).
+- Artifacts policy: [`.config/tooling/repo/artifacts.toml`](repo/artifacts.toml).
+- Doc freshness policy: [`.config/tooling/repo/doc_freshness.toml`](repo/doc_freshness.toml).
+- Pipeline specs policy: [`.config/tooling/repo/pipeline_specs.toml`](repo/pipeline_specs.toml).
+- Doc size policy: [`.config/tooling/repo/doc_size.toml`](repo/doc_size.toml).
+- Doc metrics policy: [`.config/tooling/repo/doc_metrics.toml`](repo/doc_metrics.toml).
+- Doc uniqueness policy: [`.config/tooling/repo/doc_uniqueness.toml`](repo/doc_uniqueness.toml).
+- Doc anchors policy: [`.config/tooling/repo/doc_anchors.toml`](repo/doc_anchors.toml).
+- Doc native markdown policy: [`.config/tooling/repo/doc_native_markdown.toml`](repo/doc_native_markdown.toml).
+- Package build targets policy: [`.config/tooling/repo/package_build_targets.toml`](repo/package_build_targets.toml).
+- Package data layout policy: [`.config/tooling/repo/package_data_layout.toml`](repo/package_data_layout.toml).
+- Package metadata policy: [`.config/tooling/repo/package_metadata.toml`](repo/package_metadata.toml).
+- Noncanonical artifact paths policy: [`.config/tooling/repo/noncanonical_artifact_paths.toml`](repo/noncanonical_artifact_paths.toml).
+- Governance reporting policy: [`.config/tooling/repo/governance_reporting.toml`](repo/governance_reporting.toml).
+- Python 3.6 compatibility policy: [`.config/tooling/repo/py36_compat.toml`](repo/py36_compat.toml).
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
   when `format_selection.toml` adds explicit `txt` file exceptions).
 - Optional section governance exception registry:
   `.config/tooling/repo/section_governance_exceptions.toml` (create only for temporary, expiring
   waivers; missing by default means zero waivers).
-- Owner mapping registry: `.config/tooling/repo/owners.toml`.
-- Lint/doc gates policy: `.config/tooling/repo/lint_gates.toml`.
-- Autonomous learning config (SSOT): `.config/tooling/automation/learning.toml`.
+- Owner mapping registry: [`.config/tooling/repo/owners.toml`](repo/owners.toml).
+- Lint/doc gates policy: [`.config/tooling/repo/lint_gates.toml`](repo/lint_gates.toml).
+- Autonomous learning config (SSOT): [`.config/tooling/automation/learning.toml`](automation/learning.toml).
 - Optional deps (pydantic split and pydantic2 profiles) are installed after env creation.
 
 ---

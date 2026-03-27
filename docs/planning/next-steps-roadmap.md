@@ -78,7 +78,8 @@ Tasks:
 
 ### Priority 3: Documentation Style Guide
 
-Deliverable: `docs/guides/reference/documentation-style-guide.md` covering:
+Deliverable: [`docs/guides/reference/documentation-style-guide.md`](../guides/reference/documentation-style-guide.md)
+covering:
 
 - Heading hierarchy standards
 - List indentation rules (2-space standard)

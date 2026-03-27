@@ -13,4 +13,4 @@
 | ADR-034: Pipeline DSL Specification              | Extension | PipelineSpec/StepSpec, metadata schema, validation mode, graph separation, compile to core                                    | Accepted |
 | ADR-035: Orchestration Adapter Contract          | Extension | Adapter mapping, policy precedence/conflict rules, runtime context normalization, parity tests, deterministic export ordering | Accepted |
 
-All ADRs are authored in English and follow `adr/templates/adr-template.md`.
+All ADRs are authored in English and follow the [ADR Template](../../templates/adr-template.md).

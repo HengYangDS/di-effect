@@ -35,18 +35,18 @@ from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.metadata_validation import validate_metadata
 from di_effect_data.pipeline.dataset import _collect_dataset_ids
 from di_effect_data.pipeline.dataset import _is_dataset_id
-from di_effect_data.pipeline.spec.helpers import Edge
-from di_effect_data.pipeline.spec.helpers import StepCallable
-from di_effect_data.pipeline.spec.helpers import _infer_edges_from_io
-from di_effect_data.pipeline.spec.helpers import _infer_schedule_granularity
-from di_effect_data.pipeline.spec.helpers import _normalize_deps
-from di_effect_data.pipeline.spec.helpers import _step_computation
-from di_effect_data.pipeline.spec.helpers import _to_deps
-from di_effect_data.pipeline.spec.helpers import _to_edges
-from di_effect_data.pipeline.spec.helpers import _to_metadata
-from di_effect_data.pipeline.spec.helpers import _to_tuple
-from di_effect_data.pipeline.spec.helpers import _topological_order
-from di_effect_data.pipeline.spec.helpers import _unique_edges
+from di_effect_data.pipeline.spec.normalization import Edge
+from di_effect_data.pipeline.spec.normalization import StepCallable
+from di_effect_data.pipeline.spec.normalization import _infer_edges_from_io
+from di_effect_data.pipeline.spec.normalization import _infer_schedule_granularity
+from di_effect_data.pipeline.spec.normalization import _normalize_deps
+from di_effect_data.pipeline.spec.normalization import _step_computation
+from di_effect_data.pipeline.spec.normalization import _to_deps
+from di_effect_data.pipeline.spec.normalization import _to_edges
+from di_effect_data.pipeline.spec.normalization import _to_metadata
+from di_effect_data.pipeline.spec.normalization import _to_tuple
+from di_effect_data.pipeline.spec.normalization import _topological_order
+from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.runtime import RunContext
 
 # ============================================================================
