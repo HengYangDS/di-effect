@@ -176,11 +176,13 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         emit_line(f'Vale baseline written to {baseline_path.as_posix()}')
         return 0
 
-    if not baseline_path.exists():
-        emit_line('Vale baseline missing. Run with --refresh-baseline to generate it.')
+    if baseline_path.exists():
+        baseline = _load_baseline(baseline_path)
+    elif _uses_default_baseline(baseline_path, root):
+        baseline = []
+    else:
+        emit_line(f'Vale baseline {baseline_path.as_posix()} not found.')
         return 1
-
-    baseline = _load_baseline(baseline_path)
     new_alerts = _diff_alerts(alerts, baseline)
     if not new_alerts:
         return 0
@@ -199,6 +201,11 @@ def _normalize_path(path: Path, root: Path) -> Path:
     if path.is_absolute():
         return path
     return (root / path).resolve()
+
+
+def _uses_default_baseline(path: Path, root: Path) -> bool:
+    """Return True when the baseline path is the tracked default location."""
+    return path == _normalize_path(DEFAULT_BASELINE, root)
 
 
 def _should_include(path: Path, root: Path, include_ssot: bool) -> bool:

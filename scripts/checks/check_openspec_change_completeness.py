@@ -15,7 +15,7 @@ from di_effect_tooling.repo.openspec_archive_outcome import build_archive_wrappe
 from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
 from di_effect_tooling.repo.openspec_change_contract import OpenSpecChangeContract
 from di_effect_tooling.repo.openspec_change_contract import read_openspec_change_contract
-from di_effect_tooling.repo.openspec_change_routing import active_change_dirs
+from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 

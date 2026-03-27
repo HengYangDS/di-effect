@@ -202,6 +202,28 @@ def test_main_fails_when_change_folder_missing_delta(monkeypatch, tmp_path):
     assert any('missing required spec delta' in line for line in captured)
 
 
+def test_main_discovers_change_folder_from_nested_delta_spec_path(monkeypatch, tmp_path):
+    change_dir = tmp_path / 'openspec' / 'changes' / 'add-feature'
+    change_dir.mkdir(parents=True)
+    _write(change_dir / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(change_dir / 'tasks.md', '# Tasks\n')
+    _write(
+        change_dir / 'specs' / 'openspec-validation' / 'spec.md',
+        '# Delta for OpenSpec Validation\n\n## ADDED Requirements\n\n'
+        '### Requirement: New\nThe system MUST add x.\n\n'
+        '#### Scenario: New\n- GIVEN x\n- WHEN y\n- THEN z\n',
+    )
+    captured: List[str] = []
+    _patch_common(
+        monkeypatch,
+        tmp_path,
+        captured,
+        ['packages/demo.py', 'openspec/changes/add-feature/specs/openspec-validation/spec.md'],
+    )
+    assert module.main() == 1
+    assert any('missing required proposal.md' in line for line in captured)
+
+
 def test_main_requires_spec_delta_for_code_changes(monkeypatch, tmp_path):
     captured: List[str] = []
     _patch_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])

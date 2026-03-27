@@ -29,6 +29,7 @@ from di_effect_tooling.repo.openspec_capability_profiles import load_capability_
 from di_effect_tooling.repo.openspec_capability_profiles import load_openspec_capability_profiles
 from di_effect_tooling.repo.openspec_capability_profiles import validate_capability_profiles
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_catalog
+from di_effect_tooling.repo.openspec_spec_validation import extract_purpose_section_text
 
 # ============================================================================
 # Exports
@@ -53,11 +54,6 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-_MINIMUM_THEMATIC_BREAK = 3
-_PURPOSE_SECTION_RE = re.compile(
-    r'(?ms)^##\s+Purpose\s*$'
-    r'(?P<body>.*?)(?=^##\s+|\Z)'
-)
 OPENSPEC_TAXONOMY_README_PATH = Path('openspec/specs/README.md')
 OPENSPEC_TAXONOMY_OVERVIEW_BEGIN = '<!-- BEGIN GENERATED: openspec-taxonomy-overview -->'
 OPENSPEC_TAXONOMY_OVERVIEW_END = '<!-- END GENERATED: openspec-taxonomy-overview -->'
@@ -112,12 +108,7 @@ def extract_capability_purpose(text: str) -> str:
     Returns:
         str: Computed result.
     """
-    match = _PURPOSE_SECTION_RE.search(text)
-    if match is None:
-        return ''
-    lines = [line.rstrip() for line in match.group('body').splitlines()]
-    stripped = [line for line in lines if line.strip() and not _is_markdown_thematic_break(line)]
-    return ' '.join(line.strip() for line in stripped).strip()
+    return extract_purpose_section_text(text)
 
 
 def read_live_capability_catalog(root: Path) -> Dict[str, str]:
@@ -559,25 +550,6 @@ def _escape_table_cell(text: str) -> str:
         str: Computed result.
     """
     return str(text).replace('|', r'\|').strip()
-
-
-def _is_markdown_thematic_break(line: str) -> bool:
-    """Return True when one line is only a Markdown thematic break.
-
-    Args:
-        line (str): Value for `line`.
-
-    Returns:
-        bool: Computed result.
-    """
-    stripped = str(line).strip()
-    if len(stripped) < _MINIMUM_THEMATIC_BREAK:
-        return False
-    if set(stripped) == {'-'}:
-        return True
-    if set(stripped) == {'*'}:
-        return True
-    return set(stripped) == {'_'}
 
 
 def _or_not_applicable(value: Optional[str]) -> str:

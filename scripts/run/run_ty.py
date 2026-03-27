@@ -172,12 +172,14 @@ def _run(args: SimpleNamespace) -> int:
     if returncode == 0:
         return 0
 
-    if not baseline_path.exists():
-        emit_line('Ty baseline missing. Run with --refresh-baseline to generate it.')
-        return 1
-
-    baseline_keys = _load_baseline(baseline_path)
-    if baseline_keys is None:
+    if baseline_path.exists():
+        baseline_keys = _load_baseline(baseline_path)
+        if baseline_keys is None:
+            return 1
+    elif _uses_default_baseline(baseline_path, root):
+        baseline_keys = set()
+    else:
+        emit_line(f'Ty baseline {baseline_path.as_posix()} not found.', file=sys.stderr)
         return 1
     if not diagnostics:
         return returncode
@@ -381,6 +383,11 @@ def _diagnostic_key(item: Dict[str, Any]) -> Tuple[str, int, int, str, str]:
         str(item['severity']),
         str(item['rule']),
     )
+
+
+def _uses_default_baseline(path: Path, root: Path) -> bool:
+    """Return True when the baseline path is the tracked default location."""
+    return path == normalize_path(DEFAULT_BASELINE, root)
 
 
 def _load_baseline(path: Path) -> Optional[Set[Tuple[str, int, int, str, str]]]:

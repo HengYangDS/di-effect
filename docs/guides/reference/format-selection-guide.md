@@ -227,8 +227,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `resources/locks/section-governance.baseline.json`                                           | file   | Baseline       | Tracked section-governance trend baseline.                               |
 | `resources/packs/examples/manifest.json`                                                     | file   | Dual-format    | JSON export of TOML manifest.                                            |
 | `resources/registry/resources.json`                                                          | file   | Registry       | Generated resource registry.                                             |
-| `rules/lint/baselines/pydoclint-baseline.json`                                               | file   | Tool artifacts | Lint baselines.                                                          |
-| `rules/lint/baselines/vale-baseline.json`                                                    | file   | Tool artifacts | Lint baselines.                                                          |
 | `rules/lint/module_layout.schema.json`                                                       | file   | Tool artifacts | Lint schema.                                                             |
 | `tests/allure_categories.json`                                                               | file   | Tool-bound     | Allure configuration.                                                    |
 | `tools/likec4/package-lock.json`                                                             | file   | Tool-bound     | Node lockfile.                                                           |

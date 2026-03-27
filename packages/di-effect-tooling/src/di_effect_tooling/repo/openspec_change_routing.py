@@ -26,6 +26,10 @@ from di_effect_tooling.repo.openspec_capability_profiles import load_capability_
 from di_effect_tooling.repo.openspec_capability_profiles import load_capability_family_catalog
 from di_effect_tooling.repo.openspec_capability_profiles import load_openspec_capability_profiles
 from di_effect_tooling.repo.openspec_capability_profiles import validate_capability_profiles
+from di_effect_tooling.repo.openspec_change_surface import ACTIVE_CHANGE_STATE
+from di_effect_tooling.repo.openspec_change_surface import ARCHIVED_CHANGE_STATE
+from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
+from di_effect_tooling.repo.openspec_change_surface import archived_change_dirs
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_axes
 from di_effect_tooling.repo.openspec_dynamic_facets import validate_dynamic_facet_mapping
 from di_effect_tooling.repo.openspec_history_normalization import HISTORICAL_ROUTE_AMBIGUOUS
@@ -60,11 +64,6 @@ __all__ = [
 # ============================================================================
 # Types and Constants
 # ============================================================================
-
-ACTIVE_CHANGE_STATE = 'active'
-ARCHIVED_CHANGE_STATE = 'archived'
-_CHANGES_ROOT = Path('openspec/changes')
-_ARCHIVE_DIRNAME = 'archive'
 
 
 @frozen
@@ -158,40 +157,6 @@ class RoutingSignal:
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def active_change_dirs(root: Path) -> Tuple[Path, ...]:
-    """Return active OpenSpec change directories.
-
-    Args:
-        root (Path): Value for `root`.
-
-    Returns:
-        Tuple[Path, ...]: Computed result.
-    """
-    changes_root = root / _CHANGES_ROOT
-    if not changes_root.is_dir():
-        return ()
-    folders: List[Path] = []
-    for child in sorted(changes_root.iterdir()):
-        if child.is_dir() and child.name != _ARCHIVE_DIRNAME:
-            folders.append(child)
-    return tuple(folders)
-
-
-def archived_change_dirs(root: Path) -> Tuple[Path, ...]:
-    """Return archived OpenSpec change directories.
-
-    Args:
-        root (Path): Value for `root`.
-
-    Returns:
-        Tuple[Path, ...]: Computed result.
-    """
-    archive_root = root / _CHANGES_ROOT / _ARCHIVE_DIRNAME
-    if not archive_root.is_dir():
-        return ()
-    return tuple(child for child in sorted(archive_root.iterdir()) if child.is_dir())
 
 
 def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:

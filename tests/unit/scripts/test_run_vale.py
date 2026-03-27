@@ -40,3 +40,72 @@ def test_run_reports_install_hint_with_shared_env_var(monkeypatch, tmp_path: Pat
         'Vale CLI not found. Install via your package manager or release archive, '
         'or set {0}.'.format(run_vale.VALE_BIN_ENV)
     ]
+
+
+def test_run_treats_missing_default_baseline_as_empty_set(monkeypatch, tmp_path: Path):
+    lines = []
+    monkeypatch.setattr(run_vale, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_vale, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_vale, 'resolve_vale_bin', lambda: tmp_path / 'vale')
+    monkeypatch.setattr(
+        run_vale, '_collect_targets', lambda *_args, **_kwargs: [tmp_path / 'docs.md']
+    )
+    monkeypatch.setattr(
+        run_vale,
+        '_run_vale',
+        lambda *_args, **_kwargs: (
+            1,
+            [{'path': 'docs.md', 'line': 4, 'check': 'Demo.Rule', 'message': 'Sample'}],
+        ),
+    )
+    monkeypatch.setattr(run_vale, 'emit_line', lines.append)
+
+    exit_code = run_vale.run(
+        ctx=None,
+        paths=[],
+        config=str(run_vale.DEFAULT_CONFIG),
+        baseline=str(run_vale.DEFAULT_BASELINE),
+        refresh_baseline=False,
+        include_ssot=True,
+        changed_only=False,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert not any('not found' in line for line in lines)
+    assert 'Vale findings not in baseline:' in lines
+
+
+def test_run_fails_when_custom_baseline_is_missing(monkeypatch, tmp_path: Path):
+    lines = []
+    baseline_path = (tmp_path / 'var' / 'custom' / 'vale-baseline.json').resolve()
+    monkeypatch.setattr(run_vale, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_vale, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_vale, 'resolve_vale_bin', lambda: tmp_path / 'vale')
+    monkeypatch.setattr(
+        run_vale, '_collect_targets', lambda *_args, **_kwargs: [tmp_path / 'docs.md']
+    )
+    monkeypatch.setattr(run_vale, '_run_vale', lambda *_args, **_kwargs: (0, []))
+    monkeypatch.setattr(run_vale, 'emit_line', lines.append)
+
+    exit_code = run_vale.run(
+        ctx=None,
+        paths=[],
+        config=str(run_vale.DEFAULT_CONFIG),
+        baseline='var/custom/vale-baseline.json',
+        refresh_baseline=False,
+        include_ssot=True,
+        changed_only=False,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert lines == [f'Vale baseline {baseline_path.as_posix()} not found.']

@@ -4,18 +4,23 @@
 # Imports
 # ============================================================================
 
-import re
 from pathlib import Path
-from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
 from di_effect_tooling.repo.openspec_change_contract import read_openspec_change_contract
+from di_effect_tooling.repo.openspec_change_surface import classify_changed_surface
+from di_effect_tooling.repo.openspec_spec_validation import OPEN_SPEC_PREFIXES
+from di_effect_tooling.repo.openspec_spec_validation import is_archive_openspec_path
+from di_effect_tooling.repo.openspec_spec_validation import is_change_delta_spec_path
+from di_effect_tooling.repo.openspec_spec_validation import is_live_capability_spec_path
+from di_effect_tooling.repo.openspec_spec_validation import layout_issue_for_openspec_markdown
+from di_effect_tooling.repo.openspec_spec_validation import validate_delta_spec
+from di_effect_tooling.repo.openspec_spec_validation import validate_live_capability_spec
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
@@ -28,85 +33,15 @@ from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-OPEN_SPEC_PREFIXES = ('openspec/specs/', 'openspec/changes/')
-OPEN_SPEC_CONTROL_NAMES = {'README.md', 'template.md'}
-VALID_DELTA_SECTIONS = {
-    'ADDED Requirements',
-    'MODIFIED Requirements',
-    'REMOVED Requirements',
-    'RENAMED Requirements',
-}
-DELTA_REQUIREMENT_SECTIONS = (
-    'ADDED Requirements',
-    'MODIFIED Requirements',
-)
-SECTION_BLOCK_RE = re.compile(
-    r'(?ms)^##\s+(?P<title>.+?)\s*$'
-    r'(?P<body>.*?)(?=^##\s+|\Z)'
-)
-RENAMED_SECTION_RE = re.compile(
-    r'^##\s+RENAMED Requirements\s*$'
-    r'(?P<body>.*?)(?=^##\s+|\Z)',
-    flags=re.MULTILINE | re.DOTALL,
-)
-RENAMED_BLOCK_RE = re.compile(
-    r'^###\s+Requirement:\s+.+?$'
-    r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
-    flags=re.MULTILINE | re.DOTALL,
-)
-REQUIREMENT_BLOCK_RE = re.compile(
-    r'^###\s+Requirement:\s+.+?$'
-    r'(?P<body>.*?)(?=^###\s+Requirement:|^##\s+|\Z)',
-    flags=re.MULTILINE | re.DOTALL,
-)
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _normalize_paths(paths: Iterable[str]) -> List[str]:
-    """Normalize paths."""
-    return [normalize_slash_path(path).lstrip('./') for path in paths]
-
-
-def _has_prefix(
-    paths: Iterable[str],
-    prefixes: Iterable[str],
-    *,
-    ignore: Optional[Iterable[str]] = None,
-) -> bool:
-    """Return whether prefix."""
-    ignore_prefixes = tuple(ignore or ())
-    for path in paths:
-        if ignore_prefixes and path.startswith(ignore_prefixes):
-            continue
-        if path.startswith(tuple(prefixes)):
-            return True
-    return False
-
 
 def _is_archive_path(path: str) -> bool:
     """Return whether path is inside an archive directory."""
-    return '/archive/' in path
+    return is_archive_openspec_path(path)
 
 
 def _validate_capability_spec(path: str, text: str) -> List[str]:
-    """Validate a live capability spec uses the official Requirements/Scenarios format."""
-    issues: List[str] = []
-    h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
-    if 'Purpose' not in h2_headings:
-        issues.append(f'{path}: missing required ## Purpose section.')
-    if 'Requirements' not in h2_headings:
-        issues.append(f'{path}: missing required ## Requirements section.')
-    has_requirement = bool(re.search(r'^###\s+Requirement:', text, flags=re.MULTILINE))
-    has_scenario = bool(re.search(r'^####\s+Scenario:', text, flags=re.MULTILINE))
-    if not has_requirement:
-        issues.append(f'{path}: no ### Requirement: entries found.')
-    issues.extend(_requirement_issues(path, text))
-    if not has_scenario:
-        issues.append(f'{path}: no #### Scenario: entries found.')
-    return issues
+    """Backward-compatible wrapper for shared live capability validation."""
+    return list(validate_live_capability_spec(path, text))
 
 
 _validate_domain_spec = _validate_capability_spec
@@ -126,125 +61,14 @@ def _validate_change_folder(folder: Path) -> List[str]:
 
 
 def _validate_delta_spec(path: str, text: str) -> List[str]:
-    """Validate a delta spec inside a change folder."""
-    h2_headings = re.findall(r'^##\s+(.+?)\s*$', text, flags=re.MULTILINE)
-    found_delta = any(h in VALID_DELTA_SECTIONS for h in h2_headings)
-    if not found_delta:
-        return [
-            (
-                f'{path}: delta spec should contain '
-                '## ADDED/MODIFIED/REMOVED/RENAMED Requirements sections.'
-            )
-        ]
-
-    issues = _renamed_requirement_issues(path, text)
-    delta_requirement_text = _select_section_text(text, section_titles=DELTA_REQUIREMENT_SECTIONS)
-    issues.extend(_requirement_issues(path, delta_requirement_text))
-    return issues
-
-
-def _renamed_requirement_issues(path: str, text: str) -> List[str]:
-    """Return rename-block issues for delta specs."""
-    issues: List[str] = []
-    for match in RENAMED_SECTION_RE.finditer(text):
-        body = match.group('body')
-        blocks = list(RENAMED_BLOCK_RE.finditer(body))
-        if not blocks:
-            issues.append(f'{path}: renamed requirements section must include a requirement block.')
-            continue
-        for block in blocks:
-            block_body = block.group('body')
-            from_match = re.search(r'(?m)^-\s+FROM:\s+(.+?)\s*$', block_body)
-            to_match = re.search(r'(?m)^-\s+TO:\s+(.+?)\s*$', block_body)
-            if from_match is None or to_match is None:
-                issues.append(
-                    f'{path}: renamed requirements must provide both - FROM: and - TO: lines.'
-                )
-                continue
-            if not from_match.group(1).strip() or not to_match.group(1).strip():
-                issues.append(f'{path}: renamed requirement names must not be blank.')
-    return issues
-
-
-def _requirement_issues(path: str, text: str) -> List[str]:
-    """Return issues for requirement text that lacks MUST/SHALL language."""
-    issues: List[str] = []
-    for match in REQUIREMENT_BLOCK_RE.finditer(text):
-        body = match.group('body')
-        requirement_text = ''
-        scenario_found = False
-        for raw_line in body.splitlines():
-            line = raw_line.strip()
-            if not line:
-                continue
-            if line.startswith('#### Scenario:'):
-                scenario_found = True
-                continue
-            if line.startswith(('- GIVEN', '- WHEN', '- THEN')):
-                continue
-            if line.startswith(('- Reason:', '- Migration:')):
-                continue
-            if line.startswith(('- FROM:', '- TO:')):
-                continue
-            requirement_text = line
-            break
-        if not requirement_text and 'RENAMED Requirements' not in text:
-            issues.append(f'{path}: requirement is missing descriptive text after the heading.')
-            continue
-        if requirement_text and 'MUST' not in requirement_text and 'SHALL' not in requirement_text:
-            issues.append(
-                f'{path}: requirement text must contain MUST or SHALL '
-                f'(found: {requirement_text!r}).'
-            )
-        if (
-            'REMOVED Requirements' not in text
-            and 'RENAMED Requirements' not in text
-            and not scenario_found
-            and '#### Scenario:' not in body
-        ):
-            issues.append(f'{path}: requirement block is missing a #### Scenario: entry.')
-    return issues
-
-
-def _select_section_text(text: str, *, section_titles: Tuple[str, ...]) -> str:
-    """Return combined H2 section text for the requested section titles."""
-    selected = []
-    allowed_titles = set(section_titles)
-    for match in SECTION_BLOCK_RE.finditer(text):
-        title = match.group('title').strip()
-        if title not in allowed_titles:
-            continue
-        selected.append(match.group(0))
-    return '\n\n'.join(selected)
+    """Backward-compatible wrapper for shared delta validation."""
+    return list(validate_delta_spec(path, text))
 
 
 def _layout_issue(path: str) -> Optional[str]:
     """Return a layout issue when OpenSpec markdown is in an invalid location."""
-    if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
-        return None
-    parts = path.split('/')
-    name = Path(path).name
-    if len(parts) == 3 and name in OPEN_SPEC_CONTROL_NAMES:
-        return None
-    if path.startswith('openspec/specs/'):
-        if len(parts) == 4 and name in {'spec.md', 'design.md'} and parts[2] != 'archive':
-            return None
-        return (
-            f'{path}: invalid spec location. '
-            'Capability specs must be at openspec/specs/<capability>/spec.md and '
-            'optional supporting docs at openspec/specs/<capability>/design.md.'
-        )
-    if path.startswith('openspec/changes/'):
-        if _is_archive_path(path):
-            return None
-        if len(parts) >= 4 and parts[2] == 'active':
-            return (
-                f'{path}: invalid change location. '
-                'Active changes must be at openspec/changes/<slug>/, not '
-                'openspec/changes/active/<slug>/.'
-            )
-        return None
-    return None
+    issue = layout_issue_for_openspec_markdown(path)
+    return issue if issue else None
 
 
 # ============================================================================
@@ -260,17 +84,21 @@ def main() -> int:
         emit_line('No changed files detected.')
         return 0
 
-    normalized = _normalize_paths(changed)
-    spec_touched = _has_prefix(normalized, SPEC_PREFIXES)
-    code_touched = _has_prefix(normalized, CODE_PREFIXES, ignore=IGNORED_PREFIXES)
+    surface = classify_changed_surface(
+        root,
+        changed,
+        spec_prefixes=SPEC_PREFIXES,
+        code_prefixes=CODE_PREFIXES,
+        ignored_prefixes=IGNORED_PREFIXES,
+    )
 
-    if not code_touched:
+    if not surface.code_touched:
         emit_line('No code changes detected.')
         return 0
 
-    if spec_touched:
+    if surface.spec_touched:
         issues: List[str] = []
-        for path in normalized:
+        for path in surface.normalized_paths:
             if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
                 continue
             if _is_archive_path(path):
@@ -286,21 +114,12 @@ def main() -> int:
                 continue
             text = abs_path.read_text(encoding='utf-8')
 
-            if path.startswith('openspec/specs/') and path.endswith('/spec.md'):
+            if is_live_capability_spec_path(path):
                 issues.extend(_validate_capability_spec(path, text))
-            elif path.startswith('openspec/changes/') and '/specs/' in path:
+            elif is_change_delta_spec_path(path):
                 issues.extend(_validate_delta_spec(path, text))
 
-        change_folders = set()
-        for path in normalized:
-            if path.startswith('openspec/changes/') and not _is_archive_path(path):
-                parts = path.split('/')
-                if len(parts) >= 3 and parts[2] not in OPEN_SPEC_CONTROL_NAMES:
-                    folder = root / parts[0] / parts[1] / parts[2]
-                    if folder.is_dir():
-                        change_folders.add(folder)
-
-        for folder in change_folders:
+        for folder in surface.active_change_dirs:
             issues.extend(_validate_change_folder(folder))
 
         if issues:

@@ -11,10 +11,9 @@ repos:
   - id: check-toml
   - id: check-yaml
   - id: check-json
-    exclude: ^rules/lint/baselines/pydoclint-baseline\.json$
   - id: pretty-format-json
     args: [--autofix, --indent, "2", --no-sort-keys]
-    exclude: (^rules/lint/baselines/pydoclint-baseline\.json$|\.ipynb$)
+    exclude: \.ipynb$
   - id: end-of-file-fixer
   - id: mixed-line-ending
     args: [--fix=lf]

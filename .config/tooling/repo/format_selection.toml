@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-27"
 
 [root]
 # Explicit root-level files allowed to use non-default config formats.
@@ -87,8 +87,6 @@ allowed_files = [
   "resources/locks/section-governance.baseline.json",
   "resources/packs/examples/manifest.json",
   "resources/registry/resources.json",
-  "rules/lint/baselines/pydoclint-baseline.json",
-  "rules/lint/baselines/vale-baseline.json",
   "rules/lint/module_layout.schema.json",
   "tests/allure_categories.json",
   "tools/likec4/package.json",

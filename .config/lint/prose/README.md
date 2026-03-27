@@ -8,16 +8,10 @@ Configs for prose linting (codespell and Vale).
 
 - `codespell.ini`: codespell config.
 - `vale.ini`: Vale config (styles in `rules/lint/vale/styles/`).
-
----
-
-## Baselines
-
-- Vale baseline: `rules/lint/baselines/vale-baseline.json`.
+- Missing tracked Vale baselines are interpreted as zero debt.
 
 ---
 
 ## Runbook
 
 - Lint: RUN-99.
-- Refresh baseline: RUN-100.

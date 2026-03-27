@@ -171,7 +171,6 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
             or path == 'scripts/checks/check_tool_stack_drift.py'
             for path in normalized
         ),
-        'ty_baseline': 'rules/lint/baselines/ty-baseline.json' in normalized,
     }
     flags['policy'] = flags['data']
     return flags

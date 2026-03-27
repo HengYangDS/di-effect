@@ -353,7 +353,6 @@ def test_check_tooling_repo_registries_reports_missing_files(tmp_path):
     assert any('Missing noncanonical artifact paths policy' in issue for issue in issues)
     assert any('Missing governance reporting policy' in issue for issue in issues)
     assert any('Missing python 3.6 compatibility policy' in issue for issue in issues)
-    assert any('Missing ty baseline policy' in issue for issue in issues)
 
 
 def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
@@ -428,7 +427,6 @@ def test_check_tooling_repo_registries_accepts_valid_files(tmp_path):
     )
     (repo_dir / 'governance_reporting.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     (repo_dir / 'py36_compat.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
-    (repo_dir / 'ty_baseline.toml').write_text('[meta]\nversion = 1\n', encoding='utf-8')
     issues = check_config_layout._check_tooling_repo_registries(tmp_path)  # noqa: SLF001
     assert issues == []
 

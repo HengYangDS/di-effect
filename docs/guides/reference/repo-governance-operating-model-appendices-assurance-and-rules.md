@@ -115,8 +115,6 @@ Runbooks are aggregated as section anchors under the canonical runbook registry.
 - `rules/guidelines/README.md`
 - `rules/guidelines/scope_boundary.md`
 - `rules/guidelines.md`
-- `rules/lint/baselines/pydoclint-baseline.json`
-- `rules/lint/baselines/vale-baseline.json`
 - `rules/lint/module_layout.schema.json`
 - `rules/lint/README.md`
 - `rules/lint/vale/styles/project/Terms.yml`

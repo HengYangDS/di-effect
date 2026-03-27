@@ -469,9 +469,6 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'examples',
         'tools',
     ]
-    assert by_label['Check ty baseline policy']['requires'] == ['ty_baseline']
-    assert by_label['Generate ty baseline report']['requires'] == ['ty_baseline']
-    assert by_label['Generate ty baseline debt wave plan']['requires'] == ['ty_baseline']
     assert by_label['Check design doc counts']['modes'] == ['full', 'scheduled']
     assert by_label['Check quality tooling inventory']['requires'] == ['quality_inventory']
     assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
@@ -593,65 +590,12 @@ def test_policy_steps_run_public_import_contracts_for_doc_changes(tmp_path):
     ]
 
 
-def test_policy_steps_skip_ty_baseline_steps_without_ty_baseline_changes(tmp_path):
-    script_path = tmp_path / 'scripts' / 'run' / 'demo.py'
-    script_path.parent.mkdir(parents=True, exist_ok=True)
-    script_path.write_text('def demo() -> None:\n    return None\n', encoding='utf-8')
-    changed_files = ['scripts/run/demo.py']
-    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy._policy_steps(  # noqa: SLF001
-        True,
-        None,
-        None,
-        tmp_path,
-        changed_files,
-        changed_files,
-        True,
-        True,
-        True,
-        flags,
-        'local',
-        None,
-        None,
-        None,
+def test_build_change_flags_omit_retired_ty_baseline_flag():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        ['rules/lint/baselines/ty-baseline.json']
     )
-    by_label = {step['label']: step for step in steps}
-    ty_baseline_policy = by_label['Check ty baseline policy']
-    ty_baseline_report = by_label['Generate ty baseline report']
-    ty_baseline_wave_plan = by_label['Generate ty baseline debt wave plan']
 
-    assert flags['ty_baseline'] is False
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_policy,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is False
-    )
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_report,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is False
-    )
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_wave_plan,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is False
-    )
+    assert 'ty_baseline' not in flags
 
 
 def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_changes(tmp_path):
@@ -1002,13 +946,8 @@ def test_policy_steps_run_doc_path_guidance_for_root_markdown_changes(tmp_path):
     )
 
 
-def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):
-    baseline = tmp_path / 'rules' / 'lint' / 'baselines' / 'ty-baseline.json'
-    baseline.parent.mkdir(parents=True, exist_ok=True)
-    baseline.write_text(
-        '{"version": 1, "tool": "ty", "format": "concise", "diagnostics": []}\n', encoding='utf-8'
-    )
-    changed_files = ['rules/lint/baselines/ty-baseline.json']
+def test_policy_steps_do_not_include_retired_ty_baseline_steps(tmp_path):
+    changed_files = ['scripts/run/run_policy.py']
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy._policy_steps(  # noqa: SLF001
@@ -1028,41 +967,9 @@ def test_policy_steps_run_ty_baseline_steps_when_ty_baseline_changes(tmp_path):
         None,
     )
     by_label = {step['label']: step for step in steps}
-    ty_baseline_policy = by_label['Check ty baseline policy']
-    ty_baseline_report = by_label['Generate ty baseline report']
-    ty_baseline_wave_plan = by_label['Generate ty baseline debt wave plan']
-
-    assert flags['ty_baseline'] is True
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_policy,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is True
-    )
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_report,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is True
-    )
-    assert (
-        run_policy._should_run_step(  # noqa: SLF001
-            ty_baseline_wave_plan,
-            changed_only=True,
-            flags=flags,
-            changed_files=changed_files,
-            policy_mode='local',
-        )
-        is True
-    )
+    assert 'Check ty baseline policy' not in by_label
+    assert 'Generate ty baseline report' not in by_label
+    assert 'Generate ty baseline debt wave plan' not in by_label
 
 
 def test_policy_steps_include_work_tracking_and_summary_contract_checks(tmp_path):

@@ -98,7 +98,7 @@ def _classify_step_group(step: dict) -> str:
         return 'docs'
     if any(token in label for token in ('ruff', 'mypy', 'ty', 'pydoclint', 'docstring', 'py36')):
         return 'python_quality'
-    if {'python', 'pyproject', 'ty_baseline'} & requires:
+    if {'python', 'pyproject'} & requires:
         return 'python_quality'
     if 'bandit' in label or 'pip-audit' in label or 'resource' in label:
         return 'security'

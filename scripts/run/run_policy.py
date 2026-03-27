@@ -1347,21 +1347,6 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         'scripts/checks/check_format_selection.py',
         '--warn-only',
     ]
-    ty_baseline_check_command = [
-        sys.executable,
-        'scripts/checks/check_ty_baseline.py',
-    ]
-    _append_changed_scope(ty_baseline_check_command, base=base, head=head)
-    ty_baseline_report_command = [
-        sys.executable,
-        'scripts/maintenance/generate_ty_baseline_report.py',
-    ]
-    _append_changed_scope(ty_baseline_report_command, base=base, head=head)
-    ty_wave_plan_command = [
-        sys.executable,
-        'scripts/maintenance/plan_ty_debt_waves.py',
-    ]
-    _append_changed_scope(ty_wave_plan_command, base=base, head=head)
     format_selection_full_strict = get_env_bool(_POLICY_FORMAT_FULL_STRICT_ENV, default=False)
     include_cli_checks = not (cli_changed_only and changed_files is not None and not cli_targets)
     py36_step = _build_py36_step(
@@ -1498,21 +1483,6 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
             [sys.executable, 'scripts/checks/check_quality_tooling_inventory.py'],
             requires=['quality_inventory'],
             modes=list(QUALITY_INVENTORY_COVERAGE_MODES),
-        ),
-        _make_step(
-            'Check ty baseline policy',
-            ty_baseline_check_command,
-            requires=['ty_baseline'],
-        ),
-        _make_step(
-            'Generate ty baseline report',
-            ty_baseline_report_command,
-            requires=['ty_baseline'],
-        ),
-        _make_step(
-            'Generate ty baseline debt wave plan',
-            ty_wave_plan_command,
-            requires=['ty_baseline'],
         ),
         _make_step(
             'Audit strict quality profiles',
