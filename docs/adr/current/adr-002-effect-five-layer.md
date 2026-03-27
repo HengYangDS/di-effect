@@ -106,7 +106,7 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Follow
   [Guidelines: Context + Rationale (Docs
@@ -115,7 +115,7 @@ This ADR defines which budgets apply.
 - **Immutability**: Core data structures follow ADR-001.
 - **TypeVar Policy**: Core type variables follow ADR-009.
 - **Result Semantics**: Result is defined in ADR-023.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../../pyproject.toml)
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
   and lock files.
 
 **Continued**:

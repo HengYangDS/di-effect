@@ -117,3 +117,11 @@ def test_classify_changed_surface_respects_ignored_code_prefixes(tmp_path: Path)
     assert surface.spec_touched is True
     assert surface.code_touched is False
     assert surface.active_change_dirs == ()
+
+
+def test_infer_repo_root_from_change_dir_handles_repo_and_test_shapes(tmp_path: Path) -> None:
+    folder = _mkdir(tmp_path / 'openspec' / 'changes' / 'demo')
+    detached = _mkdir(tmp_path / 'demo-change')
+
+    assert module.infer_repo_root_from_change_dir(folder) == tmp_path
+    assert module.infer_repo_root_from_change_dir(detached) == tmp_path

@@ -7,6 +7,8 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+from typer.testing import CliRunner
+
 from scripts.docs import generate_ssot_views
 
 # ============================================================================
@@ -59,3 +61,19 @@ def test_run_formats_generated_registry_markdown(tmp_path: Path, monkeypatch):
     assert code == 0
     content = (docs_root / 'operations' / 'registry-guide.md').read_text(encoding='utf-8')
     assert content.endswith('\n<!-- formatted -->\n')
+
+
+def test_cli_defaults_to_filesystem_source(monkeypatch):
+    captured = {}
+
+    def _fake_run(args):
+        captured['source'] = args.source
+        return 0
+
+    monkeypatch.setattr(generate_ssot_views, '_run', _fake_run)
+    monkeypatch.setattr(generate_ssot_views, 'apply_cli_options', lambda *args, **kwargs: None)
+
+    result = CliRunner().invoke(generate_ssot_views.app, [])
+
+    assert result.exit_code == 0
+    assert captured['source'] == 'filesystem'

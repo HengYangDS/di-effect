@@ -243,7 +243,7 @@
 执行状态：
 
 1. 已完成。终局验收证据见
-   `docs/operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md`。
+   `docs/operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md`。
 
 ---
 

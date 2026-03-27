@@ -159,13 +159,13 @@ Key takeaways:
 - Store `table_name` as STRING; cast from SYMBOL when writing from raw CDC.
 - Schema details are defined in the PIT/CDC chapters (linked below).
 
-| Table              | Purpose             | Partition key | Notes                                                                                                                          |
-| ------------------ | ------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](03_cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
-| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](04_query-and-failure-handling.md#gap-registry-table-dolphindb)  |
+| Table              | Purpose             | Partition key | Notes                                                                                                                       |
+| ------------------ | ------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `cdc_checkpoint`   | resume CDC          | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
+| `cdc_event_log`    | idempotency         | `event_id`    | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
+| `cdc_watermark`    | event-time boundary | `job`         | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
+| `cdc_late_buffer`  | late-event buffer   | `table_name`  | see [Data Platform - PIT and CDC - CDC Merge and Checkpointing](cdc-merge-and-checkpointing.md#cdc-merge-and-checkpointing) |
+| `cdc_gap_registry` | missing intervals   | `table_name`  | see [Data Platform - PIT and CDC - Query and Failure Handling](query-and-failure-handling.md#gap-registry-table-dolphindb)  |
 
 Notes:
 

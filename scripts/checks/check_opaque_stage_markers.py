@@ -29,7 +29,7 @@ TARGET_PATHS = (
     'docs/guides/reference/runbook-registry.md',
     'docs/architecture/lifecycle-and-diagnostics.md',
     'docs/guides/data-platform/spec-plan-runner.md',
-    'docs/planning/ecosystem/eco-004-full-picture-progress.md',
+    'docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md',
     'docs/planning/ir/ir-001-execution-plan.md',
 )
 FORBIDDEN_PATTERNS: Tuple[Tuple[str, str], ...] = (

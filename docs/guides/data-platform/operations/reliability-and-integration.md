@@ -168,7 +168,7 @@ Notes:
 - Filter by `catalog.tier`, `ownership.team`, and `release.version`.
 - Annotate with audit events (`source.failover`, `source.degraded`) for context.
 - Incident template: [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](06_incident-template.md).
+  (Minimal)](incident-template.md).
 
 Minimal Grafana panel snippet (illustrative):
 

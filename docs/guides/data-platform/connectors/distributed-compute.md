@@ -792,7 +792,7 @@ Notes:
 
 - If schema differs, use a normalization step before merge.
 - Fail the merge if key or watermark alignment cannot be guaranteed.
-- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](#data-platform---fusion-acceptance-use-cases-minimal) for
+- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](fusion-acceptance-use-cases.md) for
   example evidence bundles.
 
 ---

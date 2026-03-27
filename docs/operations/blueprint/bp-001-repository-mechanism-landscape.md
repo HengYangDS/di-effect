@@ -1,7 +1,7 @@
-# Current State Full Picture (Plain Language)
+# Repository Mechanism Landscape
 
 - **Status**: Active
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-27
 
 ## One-Sentence Conclusion
 

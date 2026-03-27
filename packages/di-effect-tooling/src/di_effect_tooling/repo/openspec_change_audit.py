@@ -10,7 +10,6 @@ Boundary: Local filesystem inspection only; no subprocess or network access.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
@@ -18,8 +17,17 @@ from di_effect_tooling.repo.openspec_archive_outcome import build_archive_wrappe
 from di_effect_tooling.repo.openspec_capability_profiles import live_capability_dirs
 from di_effect_tooling.repo.openspec_change_contract import OpenSpecChangeContract
 from di_effect_tooling.repo.openspec_change_contract import read_openspec_change_contract
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ADVISORY
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ERROR
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_REQUIRED
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_TASKS
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_WARNING
+from di_effect_tooling.repo.openspec_change_findings import OpenSpecChangeFinding
+from di_effect_tooling.repo.openspec_change_findings import relative_change_folder
+from di_effect_tooling.repo.openspec_change_findings import render_change_findings
 from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
-from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.openspec_change_surface import infer_repo_root_from_change_dir
 
 # ============================================================================
 # Exports
@@ -28,16 +36,15 @@ from di_effect_tooling.repo.paths.strings import normalize_slash_path
 __all__ = [
     'OpenSpecChangeAudit',
     'audit_active_change_folders',
+    'audit_openspec_change_contract',
     'audit_openspec_change_folder',
     'audit_required_change_scaffold',
+    'audit_required_change_scaffold_findings',
 ]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
-
-_OPENSPEC_DIRNAME = 'openspec'
-_CHANGES_DIRNAME = 'changes'
 
 
 @frozen
@@ -47,14 +54,93 @@ class OpenSpecChangeAudit:
     Attributes:
         folder (Path): Active change folder path.
         contract (OpenSpecChangeContract): Shared change-folder contract.
-        errors (Tuple[str, ...]): Blocking audit findings.
-        warnings (Tuple[str, ...]): Advisory audit findings.
+        findings (Tuple[OpenSpecChangeFinding, ...]): Audit findings in stable order.
     """
 
     folder: Path
     contract: OpenSpecChangeContract
-    errors: Tuple[str, ...] = ()
-    warnings: Tuple[str, ...] = ()
+    findings: Tuple[OpenSpecChangeFinding, ...] = ()
+
+    @property
+    def relative_folder(self) -> str:
+        """Return the slash-normalized folder path for this audit.
+
+        Returns:
+            str: Computed result.
+        """
+        return relative_change_folder(self.folder)
+
+    @property
+    def error_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return blocking findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return tuple(finding for finding in self.findings if finding.is_blocking)
+
+    @property
+    def warning_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return advisory findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return tuple(finding for finding in self.findings if not finding.is_blocking)
+
+    @property
+    def required_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return required-scaffold findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_REQUIRED)
+
+    @property
+    def proposal_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return proposal/delta consistency findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_PROPOSAL)
+
+    @property
+    def tasks_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return tasks status findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_TASKS)
+
+    @property
+    def advisory_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+        """Return advisory findings for this change.
+
+        Returns:
+            Tuple[OpenSpecChangeFinding, ...]: Computed result.
+        """
+        return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_ADVISORY)
+
+    @property
+    def errors(self) -> Tuple[str, ...]:
+        """Return blocking finding lines for compatibility callers.
+
+        Returns:
+            Tuple[str, ...]: Computed result.
+        """
+        return render_change_findings(self.error_findings)
+
+    @property
+    def warnings(self) -> Tuple[str, ...]:
+        """Return advisory finding lines for compatibility callers.
+
+        Returns:
+            Tuple[str, ...]: Computed result.
+        """
+        return render_change_findings(self.warning_findings)
 
 
 # ============================================================================
@@ -83,8 +169,40 @@ def audit_required_change_scaffold(folder: Path) -> Tuple[str, ...]:
     Returns:
         Tuple[str, ...]: Missing required artifact and delta-spec findings.
     """
-    contract = read_openspec_change_contract(folder)
-    return _required_contract_issues(contract)
+    return render_change_findings(audit_required_change_scaffold_findings(folder))
+
+
+def audit_required_change_scaffold_findings(folder: Path) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return required scaffold findings for one active change folder.
+
+    Args:
+        folder (Path): Active change folder path.
+
+    Returns:
+        Tuple[OpenSpecChangeFinding, ...]: Missing required artifact and delta-spec findings.
+    """
+    return _required_contract_findings(read_openspec_change_contract(folder))
+
+
+def audit_openspec_change_contract(contract: OpenSpecChangeContract) -> OpenSpecChangeAudit:
+    """Audit one shared change contract against repo-local OpenSpec governance.
+
+    Args:
+        contract (OpenSpecChangeContract): Shared change-folder contract.
+
+    Returns:
+        OpenSpecChangeAudit: Audit result for the contract.
+    """
+    findings = []
+    findings.extend(_required_contract_findings(contract))
+    findings.extend(_proposal_capability_findings(contract))
+    findings.extend(_tasks_status_findings(contract))
+    findings.extend(_advisory_findings(contract))
+    return OpenSpecChangeAudit(
+        folder=contract.folder,
+        contract=contract,
+        findings=tuple(findings),
+    )
 
 
 def audit_openspec_change_folder(folder: Path) -> OpenSpecChangeAudit:
@@ -97,15 +215,7 @@ def audit_openspec_change_folder(folder: Path) -> OpenSpecChangeAudit:
         OpenSpecChangeAudit: Audit result for the folder.
     """
     contract = read_openspec_change_contract(folder)
-    errors = list(_required_contract_issues(contract))
-    errors.extend(_proposal_capability_issues(contract))
-    errors.extend(_tasks_status_issues(contract))
-    return OpenSpecChangeAudit(
-        folder=folder,
-        contract=contract,
-        errors=tuple(errors),
-        warnings=_advisory_warnings(contract),
-    )
+    return audit_openspec_change_contract(contract)
 
 
 # ============================================================================
@@ -113,135 +223,252 @@ def audit_openspec_change_folder(folder: Path) -> OpenSpecChangeAudit:
 # ============================================================================
 
 
-def _required_contract_issues(contract: OpenSpecChangeContract) -> Tuple[str, ...]:
-    """Return required-artifact and delta-spec issues for one change contract.
+def _required_contract_findings(
+    contract: OpenSpecChangeContract,
+) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return required-artifact and delta-spec findings for one change contract.
 
     Args:
         contract (OpenSpecChangeContract): Shared change-folder contract.
 
     Returns:
-        Tuple[str, ...]: Blocking findings.
+        Tuple[OpenSpecChangeFinding, ...]: Blocking findings.
     """
-    rel = _relative_change_folder(contract.folder)
-    issues: List[str] = []
+    rel = relative_change_folder(contract.folder)
+    findings = []
     for artifact in contract.missing_required_artifacts:
-        issues.append(f'{rel}: missing required {artifact}')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_REQUIRED,
+                code='missing_required_artifact',
+                message='missing required {0}'.format(artifact),
+            )
+        )
     if not contract.has_delta_specs:
-        issues.append(f'{rel}: missing required spec delta under specs/<capability>/spec.md')
-    return tuple(issues)
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_REQUIRED,
+                code='missing_delta_spec',
+                message='missing required spec delta under specs/<capability>/spec.md',
+            )
+        )
+    return tuple(findings)
 
 
-def _proposal_capability_issues(contract: OpenSpecChangeContract) -> Tuple[str, ...]:
-    """Return proposal/live/delta consistency issues for one change contract.
+def _proposal_capability_findings(
+    contract: OpenSpecChangeContract,
+) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return proposal/live/delta consistency findings for one change contract.
 
     Args:
         contract (OpenSpecChangeContract): Shared change-folder contract.
 
     Returns:
-        Tuple[str, ...]: Blocking findings.
+        Tuple[OpenSpecChangeFinding, ...]: Blocking findings.
     """
     folder = contract.folder
-    rel = _relative_change_folder(folder)
-    live_capabilities = set(_live_capability_names(_infer_repo_root(folder)))
+    rel = relative_change_folder(folder)
+    live_capabilities = set(_live_capability_names(infer_repo_root_from_change_dir(folder)))
     new_capabilities = set(contract.new_capabilities)
     modified_capabilities = set(contract.modified_capabilities)
     delta_capabilities = set(contract.delta_capabilities)
-    issues = [f'{rel}: {issue}' for issue in contract.proposal_contract.issues]
+    findings = [
+        OpenSpecChangeFinding(
+            relative_folder=rel,
+            severity=OPENSPEC_CHANGE_FINDING_ERROR,
+            category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+            code='proposal_contract_issue',
+            message=issue,
+        )
+        for issue in contract.proposal_contract.issues
+    ]
 
     for capability in sorted(new_capabilities):
         if capability in live_capabilities:
-            issues.append(f'{rel}: proposal marks existing capability `{capability}` as new')
+            findings.append(
+                OpenSpecChangeFinding(
+                    relative_folder=rel,
+                    severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                    category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                    code='existing_capability_marked_new',
+                    message='proposal marks existing capability `{0}` as new'.format(capability),
+                )
+            )
     for capability in sorted(modified_capabilities):
         if capability not in live_capabilities:
-            issues.append(f'{rel}: proposal marks unknown capability `{capability}` as modified')
+            findings.append(
+                OpenSpecChangeFinding(
+                    relative_folder=rel,
+                    severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                    category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                    code='unknown_capability_marked_modified',
+                    message='proposal marks unknown capability `{0}` as modified'.format(
+                        capability
+                    ),
+                )
+            )
 
     declared_capabilities = new_capabilities | modified_capabilities
     for capability in sorted(delta_capabilities - declared_capabilities):
-        issues.append(f'{rel}: delta capability `{capability}` is not declared in proposal.md')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                code='undeclared_delta_capability',
+                message='delta capability `{0}` is not declared in proposal.md'.format(capability),
+            )
+        )
     for capability in sorted(declared_capabilities - delta_capabilities):
-        issues.append(
-            f'{rel}: proposal capability `{capability}` has no matching delta spec folder'
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                code='missing_delta_for_declared_capability',
+                message='proposal capability `{0}` has no matching delta spec folder'.format(
+                    capability
+                ),
+            )
         )
 
     if new_capabilities and not (folder / 'design.md').is_file():
-        issues.append(
-            f'{rel}: design.md is required when introducing new capabilities '
-            f'({", ".join(sorted(new_capabilities))})'
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_PROPOSAL,
+                code='missing_design_for_new_capabilities',
+                message='design.md is required when introducing new capabilities ({0})'.format(
+                    ', '.join(sorted(new_capabilities))
+                ),
+            )
         )
 
-    return tuple(issues)
+    return tuple(findings)
 
 
-def _tasks_status_issues(contract: OpenSpecChangeContract) -> Tuple[str, ...]:
-    """Return tasks status block issues for one change contract.
+def _tasks_status_findings(contract: OpenSpecChangeContract) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return tasks status block findings for one change contract.
 
     Args:
         contract (OpenSpecChangeContract): Shared change-folder contract.
 
     Returns:
-        Tuple[str, ...]: Blocking findings.
+        Tuple[OpenSpecChangeFinding, ...]: Blocking findings.
     """
     if not contract.tasks_status.exists:
         return ()
 
-    rel = _relative_change_folder(contract.folder)
+    rel = relative_change_folder(contract.folder)
     status = contract.tasks_status
-    issues: List[str] = []
+    findings = []
 
     if not status.has_checklist:
-        issues.append(f'{rel}: tasks.md contains no checklist items')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_missing_checklist',
+                message='tasks.md contains no checklist items',
+            )
+        )
 
     if not status.has_progress:
-        issues.append(f'{rel}: tasks.md missing Progress status line')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_missing_progress',
+                message='tasks.md missing Progress status line',
+            )
+        )
     elif not status.progress_matches_checklist:
-        issues.append(
-            f'{rel}: tasks.md progress {status.progress_done}/{status.progress_total} '
-            f'does not match checklist {status.checked_count}/{status.total_count}'
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_progress_mismatch',
+                message=(
+                    'tasks.md progress {0}/{1} does not match checklist {2}/{3}'.format(
+                        status.progress_done,
+                        status.progress_total,
+                        status.checked_count,
+                        status.total_count,
+                    )
+                ),
+            )
         )
 
     if status.state is None:
-        issues.append(f'{rel}: tasks.md missing State status line')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_missing_state',
+                message='tasks.md missing State status line',
+            )
+        )
     elif status.is_archived:
-        issues.append(f'{rel}: active change tasks.md must not declare archived state')
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_declares_archived_state',
+                message='active change tasks.md must not declare archived state',
+            )
+        )
 
     if status.checklist_is_complete:
         archive_command = build_archive_wrapper_command(contract.folder.name, yes=True)
-        issues.append(
-            f'{rel}: all tasks are complete; archive the change with '
-            f'`{archive_command}` '
-            '(wraps official `openspec archive`; add `--skip-specs` only when live specs are already synced or spec updates are not required)'
+        findings.append(
+            OpenSpecChangeFinding(
+                relative_folder=rel,
+                severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                category=OPENSPEC_CHANGE_FINDING_TASKS,
+                code='tasks_complete_archive_required',
+                message=(
+                    'all tasks are complete; archive the change with '
+                    '`{0}` (wraps official `openspec archive`; add `--skip-specs` only when '
+                    'live specs are already synced or spec updates are not required)'.format(
+                        archive_command
+                    )
+                ),
+            )
         )
 
-    return tuple(issues)
+    return tuple(findings)
 
 
-def _advisory_warnings(contract: OpenSpecChangeContract) -> Tuple[str, ...]:
-    """Return advisory warnings for one active change folder.
+def _advisory_findings(contract: OpenSpecChangeContract) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return advisory findings for one active change folder.
 
     Args:
         contract (OpenSpecChangeContract): Shared change-folder contract.
 
     Returns:
-        Tuple[str, ...]: Advisory findings.
+        Tuple[OpenSpecChangeFinding, ...]: Advisory findings.
     """
     if (contract.folder / 'design.md').exists() or contract.new_capabilities:
         return ()
-    rel = _relative_change_folder(contract.folder)
-    return (f'{rel}: no design.md (advisory - required for cross-boundary changes)',)
-
-
-def _infer_repo_root(folder: Path) -> Path:
-    """Infer repository root from a real or test change folder path.
-
-    Args:
-        folder (Path): Active change folder path.
-
-    Returns:
-        Path: Repository root candidate.
-    """
-    if folder.parent.name == _CHANGES_DIRNAME and folder.parent.parent.name == _OPENSPEC_DIRNAME:
-        return folder.parent.parent.parent
-    return folder.parent
+    return (
+        OpenSpecChangeFinding(
+            relative_folder=relative_change_folder(contract.folder),
+            severity=OPENSPEC_CHANGE_FINDING_WARNING,
+            category=OPENSPEC_CHANGE_FINDING_ADVISORY,
+            code='missing_design_advisory',
+            message='no design.md (advisory - required for cross-boundary changes)',
+        ),
+    )
 
 
 def _live_capability_names(root: Path) -> Tuple[str, ...]:
@@ -256,13 +483,17 @@ def _live_capability_names(root: Path) -> Tuple[str, ...]:
     return tuple(capability_dir.name for capability_dir in live_capability_dirs(root))
 
 
-def _relative_change_folder(folder: Path) -> str:
-    """Return one stable slash-normalized change folder path.
+def _findings_in_category(
+    findings: Tuple[OpenSpecChangeFinding, ...],
+    category: str,
+) -> Tuple[OpenSpecChangeFinding, ...]:
+    """Return findings in one stable category.
 
     Args:
-        folder (Path): Active change folder path.
+        findings (Tuple[OpenSpecChangeFinding, ...]): Candidate findings.
+        category (str): Finding category to keep.
 
     Returns:
-        str: Slash-normalized folder path.
+        Tuple[OpenSpecChangeFinding, ...]: Filtered findings.
     """
-    return normalize_slash_path(str(folder))
+    return tuple(finding for finding in findings if finding.category == category)

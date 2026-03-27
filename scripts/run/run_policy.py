@@ -33,7 +33,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_COVERAGE_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.doc_registry_policy import DOC_REGISTRY_DEFAULT_ROOT
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GOVERNED_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import (
     DOCS_PLANNING_ARCHIVE_CANDIDATE_QUEUE_DRY_RUN_POLICY_JSON,
 )
@@ -837,8 +837,9 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     ]
     if docs_targets:
         mermaid_command.extend(docs_targets)
-    docs_root_value = DOC_REGISTRY_DEFAULT_ROOT
+    docs_root_value = DOC_NAMING_GOVERNED_ROOT
     docs_root_path = resolve_docs_root(docs_root_value, repo_root=root)
+    doc_naming_targets = list(docs_targets)
     ssot_targets = [
         path
         for path in markdown_targets_for_checks
@@ -1598,14 +1599,18 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
                 'scripts/checks/check_doc_naming.py',
                 '--root',
                 docs_root_value,
-                *ssot_scan_targets,
+                *doc_naming_targets,
             ],
-            requires=['docs_ssot_md'],
+            requires=['docs_md', 'doc_naming_policy'],
         ),
         _make_step(
             'Check doc filename casing',
-            [sys.executable, 'scripts/checks/check_doc_filename_casing.py'],
-            requires=['markdown'],
+            [
+                sys.executable,
+                'scripts/checks/check_doc_filename_casing.py',
+                *markdown_targets_for_checks,
+            ],
+            requires=['markdown', 'doc_naming_policy'],
         ),
         _make_step(
             'Check doc path guidance',

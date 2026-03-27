@@ -1,7 +1,8 @@
-"""Check that all Markdown filenames use lowercase.
+"""Check repo Markdown filename casing against the tracked naming policy.
 
-Convention filenames (README, CHANGELOG, LICENSE, CONTRIBUTING, REGISTRY, SKILL) and
-platform-required paths (.gitlab/) are exempt.
+Repo-wide convention files stay uppercase only when listed in
+`.config/tooling/repo/doc_naming.toml`. Platform-required paths under `.gitlab/`
+are exempt.
 
 Usage:
     python -m scripts.checks.check_doc_filename_casing
@@ -17,6 +18,7 @@ from pathlib import PurePosixPath
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Sequence
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -27,16 +29,16 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_ls_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_REPO_CONVENTION_FILES
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ROOT_ALLOW_FILES
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_CONVENTION_STEMS = frozenset(
-    {'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'REGISTRY', 'SKILL'}
-)
+_CONVENTION_FILES = frozenset(DOC_NAMING_REPO_CONVENTION_FILES)
 
-_ROOT_ALLOWED_PATHS = frozenset({'AGENTS.md'})
+_ROOT_ALLOWED_PATHS = frozenset(DOC_NAMING_ROOT_ALLOW_FILES)
 
 _SKIP_DIRS = frozenset(
     {
@@ -69,17 +71,23 @@ ROOT_OPTION = typer.Option(
     help='Repository root directory',
 )
 
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
 
 @app.command()
 def run(
     ctx: typer.Context,
     root: str = ROOT_OPTION,
+    paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the filename casing check."""
-    args = SimpleNamespace(root=root)
+    args = SimpleNamespace(root=root, paths=paths)
     apply_cli_options(
         ctx,
         args,
@@ -96,10 +104,14 @@ def run(
 # ============================================================================
 
 
-def _check_filename_casing(root: Path = Path('.')) -> List[str]:
+def _check_filename_casing(
+    root: Path = Path('.'),
+    *,
+    paths: Optional[Sequence[Path]] = None,
+) -> List[str]:
     """Return list of violation messages (empty == pass)."""
     violations: List[str] = []
-    for rel in _markdown_rel_paths(root):
+    for rel in _markdown_rel_paths(root, paths=paths):
         if any(part in _SKIP_DIRS for part in rel.parts):
             continue
         rel_text = rel.as_posix()
@@ -109,8 +121,7 @@ def _check_filename_casing(root: Path = Path('.')) -> List[str]:
             rel_text == prefix or rel_text.startswith(f'{prefix}/') for prefix in _PLATFORM_PREFIXES
         ):
             continue
-        stem = rel.stem
-        if stem in _CONVENTION_STEMS:
+        if rel.name in _CONVENTION_FILES:
             continue
         if rel.name != rel.name.lower():
             violations.append(rel_text)
@@ -124,7 +135,8 @@ def _check_filename_casing(root: Path = Path('.')) -> List[str]:
 
 def _run(args: SimpleNamespace) -> int:
     """Execute the filename casing check."""
-    violations = _check_filename_casing(Path(args.root))
+    root = Path(args.root).resolve()
+    violations = _check_filename_casing(root, paths=getattr(args, 'paths', None))
     if violations:
         emit_line(f'Filename casing: {len(violations)} violations')
         for v in violations[:20]:
@@ -137,20 +149,62 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def _markdown_rel_paths(root: Path) -> List[PurePosixPath]:
+def _markdown_rel_paths(
+    root: Path, *, paths: Optional[Sequence[Path]] = None
+) -> List[PurePosixPath]:
     """Return markdown relative paths from both the filesystem and git index."""
+    if paths:
+        return _to_markdown_rel_paths(root, _expand_markdown_paths(root, paths))
+
+    tracked = git_ls_files(root, ('.',), include_untracked=True, suffixes=('.md',))
+    if tracked:
+        rel_paths = _to_markdown_rel_paths(root, tracked)
+        if rel_paths:
+            return rel_paths
+
+    # Ignored or non-repo roots can produce an empty git scope even when files exist on disk.
+    return _to_markdown_rel_paths(root, sorted(root.rglob('*.md')))
+
+
+def _to_markdown_rel_paths(root: Path, candidates: Sequence[Path]) -> List[PurePosixPath]:
+    """Normalize candidate paths to unique repo-relative markdown paths."""
     rel_paths: List[PurePosixPath] = []
     seen = set()
-    tracked = git_ls_files(root, ('.',), include_untracked=True, suffixes=('.md',))
-    candidates = tracked if tracked is not None else sorted(root.rglob('*.md'))
-
     for md in candidates:
-        rel_text = md.relative_to(root).as_posix()
+        try:
+            rel_text = md.relative_to(root).as_posix()
+        except ValueError:
+            continue
         if rel_text in seen:
             continue
         seen.add(rel_text)
         rel_paths.append(PurePosixPath(rel_text))
     return rel_paths
+
+
+def _expand_markdown_paths(root: Path, paths: Sequence[Path]) -> List[Path]:
+    """Resolve explicit markdown file or directory inputs under ``root``."""
+    resolved: List[Path] = []
+    seen = set()
+    for raw in paths:
+        candidate = Path(raw)
+        if not candidate.is_absolute():
+            candidate = (root / candidate).resolve()
+        if candidate.is_file():
+            if candidate.suffix.lower() != '.md':
+                continue
+            if candidate not in seen:
+                seen.add(candidate)
+                resolved.append(candidate)
+            continue
+        if not candidate.is_dir():
+            continue
+        for md in sorted(candidate.rglob('*.md')):
+            if md in seen:
+                continue
+            seen.add(md)
+            resolved.append(md)
+    return resolved
 
 
 # ============================================================================

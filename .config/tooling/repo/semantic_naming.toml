@@ -1,0 +1,136 @@
+# ============================================================================
+# Semantic Naming Policy
+# ============================================================================
+#
+# Goal: keep names faithful to the thing they identify.
+# Paths should encode stable object identity, not editorial posture, migration
+# stage, hype, or transient state.
+#
+# Hard guards:
+# - block unstable status tokens in governed Markdown leaves and active change slugs
+# - block unregistered series-prefix families
+# - block opaque phase shells such as planning02 / p5-p6
+#
+# Treatment model:
+# - existing historical debt is registered explicitly below
+# - compatibility uses redirects and stable-path contracts, not copy-pasted debt
+# - new series-prefix families require SSOT approval and policy registration
+
+exceptions = []
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-27"
+
+[scan]
+markdown_roots = [
+  "docs",
+  "rules",
+  "skills",
+  "packages",
+  "examples",
+  "tools",
+  ".config",
+]
+code_roots = ["scripts"]
+change_roots = ["openspec/changes"]
+skip_prefixes = [
+  "docs/_generated",
+  "openspec/changes/archive",
+  "var",
+]
+skip_segments = [
+  "__pycache__",
+  ".git",
+  ".idea",
+  "archive",
+  "archives",
+  "node_modules",
+  ".tox",
+]
+
+[forbidden]
+tokens = [
+  "current",
+  "latest",
+  "final",
+  "old",
+  "misc",
+  "other",
+  "temp",
+  "tmp",
+]
+series_prefix = "^([a-z]{2,5})-(\\d{2,3})-[a-z0-9-]+$"
+
+[[forbidden_patterns]]
+name = "planning-phase-shell"
+regex = "\\bplanning[0-9]{2}\\b"
+reason = "Phase shell without domain meaning."
+
+[[forbidden_patterns]]
+name = "stage-window-shell"
+regex = "\\bp[0-9]+-p[0-9]+\\b"
+reason = "Stage range shell without a named object."
+
+[[forbidden_patterns]]
+name = "stacked-stage-shell"
+regex = "\\bp[0-9]+p[0-9]+\\b"
+reason = "Collapsed stage shell without a named object."
+
+[[forbidden_patterns]]
+name = "full-picture"
+regex = "\\bfull-picture\\b"
+reason = "Editorial completeness claim instead of object identity."
+
+[[forbidden_patterns]]
+name = "perfect-design"
+regex = "\\bperfect-design\\b"
+reason = "Promissory quality claim instead of object identity."
+
+[[forbidden_patterns]]
+name = "final-design"
+regex = "\\bfinal-design\\b"
+reason = "Temporal end-state claim instead of object identity."
+
+[[series_prefixes]]
+prefix = "adr"
+roots = ["docs/adr/current", "docs/adr/archives"]
+meaning = "Architecture decision record sequence"
+status = "canonical"
+
+[[series_prefixes]]
+prefix = "dec"
+roots = ["docs/dec/current", "docs/dec/archives"]
+meaning = "Tool and process decision sequence"
+status = "canonical"
+
+[[series_prefixes]]
+prefix = "aar"
+roots = ["docs/adr/reports/adr-audit-report"]
+meaning = "ADR audit report appendix sequence"
+status = "frozen"
+
+[[series_prefixes]]
+prefix = "bp"
+roots = ["docs/operations/blueprint"]
+meaning = "Blueprint sequence"
+status = "frozen"
+
+[[series_prefixes]]
+prefix = "co"
+roots = ["docs/planning/cutover"]
+meaning = "Cutover sequence"
+status = "frozen"
+
+[[series_prefixes]]
+prefix = "eco"
+roots = ["docs/planning/ecosystem", "docs/planning/ecosystem/ecosystem-plan"]
+meaning = "Ecosystem planning sequence"
+status = "frozen"
+
+[[series_prefixes]]
+prefix = "ir"
+roots = ["docs/planning/ir"]
+meaning = "IR execution planning sequence"
+status = "frozen"

@@ -1012,4 +1012,4 @@ Share your production patterns:
 - Submit case studies
 
 **Questions?** Open an issue with the `advanced-production` label:
-[Issue Guide](../../docs/CONTRIBUTING.md)
+[Issue Guide](../CONTRIBUTING.md)

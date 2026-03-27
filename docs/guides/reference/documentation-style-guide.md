@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-03-02
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -33,6 +33,20 @@
 - Use a single H1 per document.
 - Do not skip heading levels (H2 -> H3 is allowed; H2 -> H4 is not).
 - Add a blank line before and after headings.
+
+### File Naming
+
+- Governed docs root is `docs/`; naming policy is loaded from
+  `.config/tooling/repo/doc_naming.toml`.
+- Default rule for docs is lowercase kebab-case: `lowercase-kebab-case.md`.
+- Ordered filenames use `NN-lowercase-kebab.md` and are allowed only in policy-listed series
+  directories.
+- ADR filenames use `adr-NNN-lowercase-kebab.md`.
+- Live convention filenames under `docs/` are limited to `README.md` and `CHANGELOG.md`.
+- Repo-wide uppercase Markdown convention files are limited to `README.md`, `CHANGELOG.md`,
+  `LICENSE.md`, `CONTRIBUTING.md`, `SKILL.md`, plus root `AGENTS.md`.
+- Any new exception must be added to the tracked policy first; do not introduce ad hoc casing
+  waivers in individual checks.
 
 ### Paragraphs and Line Breaks
 

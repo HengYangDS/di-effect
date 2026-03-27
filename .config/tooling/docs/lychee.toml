@@ -1,5 +1,15 @@
 # Lychee configuration for documentation link checks.
-# Updated: 2026-03-26
+# Updated: 2026-03-27
 # Keep this file tool-native so the installed lychee binary can read it directly.
 
-exclude_path = [".git", ".venv", "venv", "var", "node_modules", "dist", "build", ".tox", "docs/_generated"]
+exclude_path = [
+  "(^|/)\\.git(/|$)",
+  "(^|/)\\.venv(/|$)",
+  "(^|/)venv(/|$)",
+  "(^|/)var(/|$)",
+  "(^|/)node_modules(/|$)",
+  "(^|/)dist(/|$)",
+  "(^|/)build(/|$)",
+  "(^|/)\\.tox(/|$)",
+  "(^|/)docs/_generated(/|$)",
+]

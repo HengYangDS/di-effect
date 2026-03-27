@@ -38,27 +38,32 @@
 
 ### Directories
 
-- Default: `snake_case` for internal directories and examples.
-- Research series directories: `NN_topic` (ordered sequences, lowercase) under `docs/studies/`.
-- Packages and user-facing domain roots: `kebab-case` (for example `packages/di-effect-core`,
-  `docs/guides/data-platform`).
-- SSOT series folders: `NN_NAME` (uppercase words with underscores).
-- ADR files: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
-- DEC files: `DEC-NN-slug.md` under `docs/dec/`.
-- `openspec/changes/`: folder names use `kebab-case` slugs; `openspec/specs/`: `<capability>/spec.md` plus optional sibling `design.md`.
+- Prefer names that encode the stable domain object, not editorial posture, migration stage, or
+  temporary status.
+- Default: lowercase `snake_case` for internal implementation directories that already follow a
+  local internal convention.
+- User-facing domain roots and package roots use `kebab-case` (for example
+  `packages/di-effect-core`, `docs/guides/data-platform`).
+- Explicit lifecycle containers are allowed only when the directory itself is the governed concept
+  (for example `docs/adr/current/`, `docs/adr/archives/`, `openspec/changes/archive/`); do not
+  invent new lifecycle folders without SSOT approval.
+- `openspec/changes/`: folder names use semantic `kebab-case` slugs; `openspec/specs/`:
+  `<capability>/spec.md` plus optional sibling `design.md`.
 
 ### Markdown Files
 
 - Index files: always `README.md`.
-- Root and `docs/` public docs: `SCREAMING_SNAKE.md` (for example `ARCHITECTURE.md`, `INSTALL.md`,
-  `QUICKSTART.md`, `TESTING.md`, `onboarding/contributing.md`, `EXAMPLES.md`).
-- Versioned release notes: `RELEASE_NOTES_vX.Y.Z.md` under `docs/release/`.
-- Internal docs outside SSOT (for example `docs/studies/`, `rules/guidelines/`): `snake_case.md`
-  (lowercase), except `README.md`.
-- SSOT docs: `NN_TITLE.md` or `NN_X_TITLE.md` in series folders; exceptions: `README.md`,
-  `NOTICE.md`, `adr-index.md`, `adr-template.md`.
-- ADR docs: `ADR-NNN-TITLE.md` under `docs/adr/current/`.
-- DEC docs: `DEC-NN-slug.md` under `docs/dec/`.
+- Default: lowercase `kebab-case.md`.
+- Convention files keep their tracked canonical names only where the local surface requires them:
+  `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE.md`. Repo-root
+  `AGENTS.md` is a stable entrypoint, not a general casing precedent.
+- Registered series prefixes are allowed only in their canonical folders:
+  `adr-`, `dec-`, `aar-`, `bp-`, `co-`, `eco-`, `ir-`.
+- New series-prefix families require SSOT approval plus registration in
+  `.config/tooling/repo/semantic_naming.toml`; do not invent ad hoc code families.
+- Paths encode stable identity. Status, freshness, compatibility windows, and ownership belong in
+  metadata, the registry, redirects, and stable-path contracts rather than in improvised filename
+  wording.
 - `openspec/changes/`: folder-per-change with `.openspec.yaml`, `proposal.md`, `tasks.md`, `design.md`.
 - `openspec/specs/`: `<capability>/spec.md` using Requirements/Scenarios format; optional `design.md` documents capability boundaries.
 - `openspec/config.yaml`: project-level configuration (schema, context, rules).
@@ -66,9 +71,21 @@
 
 ### Naming Rules
 
-- Do not mix casing styles within the same directory; `README.md` is exempt as the index file.
-- When adding new files, match the local convention and update links if you rename.
-- Avoid partial renames; casing changes must be accompanied by link updates and path checks.
+- Name the object, not the editorial stance or temporary state. Avoid unstable tokens such as
+  `current`, `latest`, `final`, `temp`, and rhetorical shells such as `full-picture` or
+  `perfect-design` unless they are explicitly registered as historical debt.
+- Prefer domain nouns over process shells. Words such as `plan`, `roadmap`, `summary`, and
+  `report` are acceptable only when they are the actual artifact type.
+- Keep one dominant concept per name; do not pack object, stage, audience, and migration intent
+  into one slug.
+- When a historical or consumer-facing path must remain for compatibility, register it in
+  `docs/_meta/redirects.toml` or `.config/tooling/repo/semantic_naming.toml` instead of
+  normalizing the debt into a new default.
+- Registered semantic naming exceptions are path-bound debt records, not precedent. Remove them
+  when the path disappears or when the current name no longer triggers the registered shell.
+- Validate naming through `python -m scripts.checks.check_doc_naming`,
+  `python -m scripts.checks.check_doc_filename_casing`, and
+  `python -m scripts.checks.check_non_semantic_naming`.
 
 ---
 

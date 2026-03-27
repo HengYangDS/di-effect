@@ -3,10 +3,10 @@
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
 - **Status Note**: Archived source retained for migration-window pointer; see current authority below.
-- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`; `docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md`
+- **Current Authority**: [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md); [BP-008 Execution Wave Status and Next Batch](../../../operations/blueprint/bp-008-execution-wave-status-and-next-batch.md)
 - **Archive Candidate**: Yes. Archived source for migration-window pointer retained at `planning/02/07`.
 - **Reference map**: [Planning Index](../../README.md)
-- **Back**: [Enterprise Cutover Planning](../../02/README.md)
+- **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -21,9 +21,9 @@ Docker-first runtime enforcement.
 
 This file contains migration-era detail. For current execution and cleanup authority, prioritize:
 
-- `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`
-- `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`
-- `docs/local-first-decoupling-blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
+- [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+- [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [BP-007 W0 Baseline Freeze Conflict Matrix](../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
@@ -67,18 +67,18 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 Map full-dialog constraints to enforceable rules so planning cannot drift into local interpretation.
 
-| Constraint Theme                        | Hard Rule                                                                             | Enforcement Surface                                                  |
-| --------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Enterprise internal priority            | Internal delivery speed and recoverability override public-distribution optimization  | GitLab-first operations, private runtime, checkpoint evidence        |
-| GitLab-first and future OSS capability  | GitLab remains primary authority; GitHub remains export or mirror surface             | provider boundary and authority lock gates                           |
-| IDE neutrality                          | JetBrains and VSCode are equal adapters; neither can become process authority         | script-first operations + MCP provider contract                      |
-| YouTrack optional adapter               | YouTrack can integrate only through adapter mode, never as primary lifecycle source   | single-master sentinels + provider contract checks                   |
-| Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths        | execution boundary policy + host rejection sentinel                  |
-| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecFact and provider-native APIs before custom orchestration | replacement matrix + change evidence + architecture review           |
-| No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                  | stage ledger docs + opaque marker checks                             |
-| No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                        | no-shims policy checks + legacy residue checks                       |
-| Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints             | scoped policy allowlist + compatibility checks                       |
-| Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts          | continuity protocol + checkpoint tooling + rollout evidence contract |
+| Constraint Theme                        | Hard Rule                                                                            | Enforcement Surface                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Enterprise internal priority            | Internal delivery speed and recoverability override public-distribution optimization | GitLab-first operations, private runtime, checkpoint evidence        |
+| GitLab-first and future OSS capability  | GitLab remains primary authority; GitHub remains export or mirror surface            | provider boundary and authority lock gates                           |
+| IDE neutrality                          | JetBrains and VSCode are equal adapters; neither can become process authority        | script-first operations + MCP provider contract                      |
+| YouTrack optional adapter               | YouTrack can integrate only through adapter mode, never as primary lifecycle source  | single-master sentinels + provider contract checks                   |
+| Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths       | execution boundary policy + host rejection sentinel                  |
+| Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecFact and provider-native APIs before custom orchestration        | replacement matrix + change evidence + architecture review           |
+| No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                 | stage ledger docs + opaque marker checks                             |
+| No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                       | no-shims policy checks + legacy residue checks                       |
+| Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints            | scoped policy allowlist + compatibility checks                       |
+| Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts         | continuity protocol + checkpoint tooling + rollout evidence contract |
 
 ---
 
@@ -133,16 +133,16 @@ Batch validity rule:
 
 ## Tooling Authority and Adapter Policy
 
-| Capability                 | Primary                  | Adapter(s)                                 | Constraint                               |
-| -------------------------- | ------------------------ | ------------------------------------------ | ---------------------------------------- |
-| Design governance          | OpenSpec                 | local spec authoring templates             | OpenSpec required for behavior deltas    |
-| Task/control authority     | GitLab-first provider    | YouTrack provider adapter                  | no dual-master truth                     |
-| Decomposition automation   | TaskMaster AI            | legacy local control-plane workflow        | deterministic replay required            |
-| Goal synthesis             | GSD                      | TaskMaster planning templates              | optional adapter, no control-plane truth |
-| Parallel execution         | Git worktree orchestration | scripted worktree orchestration          | package isolation required               |
-| Drift detection            | SpecFact                 | targeted local audit scripts               | measurable precision/recall floor        |
-| IDE interaction            | IDE-neutral MCP contract | JetBrains AI Assistant, VSCode assistants  | adapter cannot become authority          |
-| Runtime critical execution | Docker-first policy      | local convenience mode (non-critical only) | host bypass forbidden for critical lanes |
+| Capability                 | Primary                    | Adapter(s)                                 | Constraint                               |
+| -------------------------- | -------------------------- | ------------------------------------------ | ---------------------------------------- |
+| Design governance          | OpenSpec                   | local spec authoring templates             | OpenSpec required for behavior deltas    |
+| Task/control authority     | GitLab-first provider      | YouTrack provider adapter                  | no dual-master truth                     |
+| Decomposition automation   | TaskMaster AI              | legacy local control-plane workflow        | deterministic replay required            |
+| Goal synthesis             | GSD                        | TaskMaster planning templates              | optional adapter, no control-plane truth |
+| Parallel execution         | Git worktree orchestration | scripted worktree orchestration            | package isolation required               |
+| Drift detection            | SpecFact                   | targeted local audit scripts               | measurable precision/recall floor        |
+| IDE interaction            | IDE-neutral MCP contract   | JetBrains AI Assistant, VSCode assistants  | adapter cannot become authority          |
+| Runtime critical execution | Docker-first policy        | local convenience mode (non-critical only) | host bypass forbidden for critical lanes |
 
 ---
 

@@ -26,6 +26,7 @@ from di_effect_tooling.lint.vale_runtime import has_vale as has_vale_runtime
 from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.process.commands import require_executable
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GOVERNED_ROOT
 from di_effect_tooling.repo.docs_artifact_defaults import DOCS_LINKCHECK_DIR
 
 # ============================================================================
@@ -41,6 +42,7 @@ MARKDOWN_FORMAT_IDEMPOTENCE = 'scripts.checks.check_markdown_format_idempotence'
 MARKDOWN_MATH_FORMULAS = 'scripts.checks.check_markdown_math_formulas'
 MARKDOWN_STRUCTURE = 'scripts.checks.check_markdown_structure'
 MARKDOWN_NATIVE = 'scripts.checks.check_doc_native_markdown'
+MARKDOWN_FILENAME_CASING = 'scripts.checks.check_doc_filename_casing'
 DOC_MODULES = 'scripts.checks.check_doc_modules'
 DOC_IMPORTS = 'scripts.checks.check_doc_imports'
 OPAQUE_STAGE_MARKERS = 'scripts.checks.check_opaque_stage_markers'
@@ -73,6 +75,19 @@ DOCS_LINKCHECK = 'scripts.run.run_docs'
 
 MAX_INLINE_DOC_CHARS = 6000
 MAX_INLINE_DOC_COUNT = 200
+LYCHEE_EXCLUDED_PATH_PARTS = frozenset(
+    {
+        '.git',
+        '.tox',
+        '.venv',
+        '_generated',
+        'build',
+        'dist',
+        'node_modules',
+        'var',
+        'venv',
+    }
+)
 
 # ============================================================================
 # Helpers
@@ -134,6 +149,18 @@ def _build_doc_check_steps(  # noqa: PLR0913 - explicit configuration
                 rel_docs=rel_docs,
                 doc_jobs=doc_jobs,
                 markdown_root=markdown_root,
+            )
+        )
+        steps.extend(
+            _build_chunked_steps(
+                'Check doc naming',
+                rel_docs,
+                lambda chunk: build_module_command(
+                    DOC_NAMING,
+                    '--root',
+                    DOC_NAMING_GOVERNED_ROOT,
+                    *chunk,
+                ),
             )
         )
 
@@ -240,6 +267,13 @@ def _build_markdown_steps(rel_all: Sequence[str]) -> List[Dict[str, List[str]]]:
     """Build markdown-related check steps."""
     suffix = list(rel_all) if rel_all else []
     steps: List[Dict[str, List[str]]] = []
+    steps.extend(
+        _build_chunked_steps(
+            'Check doc filename casing',
+            suffix,
+            lambda chunk: build_module_command(MARKDOWN_FILENAME_CASING, *chunk),
+        )
+    )
     steps.extend(
         _build_chunked_steps(
             'Check markdown line breaks',
@@ -501,7 +535,10 @@ def _build_lychee_steps(
     file_only: bool = False,
 ) -> List[Dict[str, List[str]]]:
     """Build lychee steps with Windows-safe path batching."""
-    targets = list(rel_docs) if rel_docs else list(rel_all)
+    raw_targets = list(rel_docs) if rel_docs else list(rel_all)
+    targets = [target for target in raw_targets if not _is_lychee_excluded_target(target)]
+    if not targets:
+        return []
     return _build_chunked_steps(
         label,
         targets,
@@ -512,6 +549,14 @@ def _build_lychee_steps(
             file_only=file_only,
         ),
     )
+
+
+def _is_lychee_excluded_target(target: str) -> bool:
+    """Return whether an explicit lychee target is excluded by policy."""
+    normalized = str(target or '').replace('\\', '/').strip().lstrip('./')
+    if not normalized:
+        return True
+    return any(part in LYCHEE_EXCLUDED_PATH_PARTS for part in normalized.split('/'))
 
 
 def _build_mermaid_command(
@@ -602,13 +647,6 @@ def _build_ssot_steps(
             'Check SSOT metadata',
             suffix,
             lambda chunk: build_module_command(SSOT_METADATA, *chunk),
-        )
-    )
-    steps.extend(
-        _build_chunked_steps(
-            'Check SSOT naming',
-            suffix,
-            lambda chunk: build_module_command(DOC_NAMING, '--root', SSOT_ROOT, *chunk),
         )
     )
     steps.extend(

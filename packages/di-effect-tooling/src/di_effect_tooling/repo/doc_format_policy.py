@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Optional
 from typing import Tuple
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -98,10 +99,13 @@ def _as_prompt_tuple(raw: object) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _as_rel_path(raw: object) -> Path:
+def _as_optional_rel_path(raw: object) -> Optional[Path]:
     if not isinstance(raw, str):
         raise TypeError(f'Expected str path, got {type(raw).__name__}')
-    return Path(normalize_rel_path(raw))
+    token = normalize_rel_path(raw)
+    if not token:
+        return None
+    return Path(token)
 
 
 def _apply_payload(payload: dict) -> None:
@@ -121,7 +125,7 @@ def _apply_payload(payload: dict) -> None:
     DOC_FORMAT_MAX_ISSUES_PER_FILE = _as_int(limits['max_issues_per_file'])
     DOC_FORMAT_MAX_FILES = _as_int(limits['max_files'])
     DOC_FORMAT_DEFAULT_MAX_JOBS = _as_int(limits['default_max_jobs'])
-    DOC_FORMAT_BASELINE_PATH = _as_rel_path(limits['baseline_path'])
+    DOC_FORMAT_BASELINE_PATH = _as_optional_rel_path(limits['baseline_path'])
 
     tables = payload['tables']
     DOC_FORMAT_MIN_TABLE_COLS = _as_int(tables['min_cols'])

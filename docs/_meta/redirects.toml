@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-23"
+updated = "2026-03-27"
 compatibility_window_releases = 1
 
 [[redirects]]
@@ -189,3 +189,51 @@ from = "guides/cli-config-precedence.md"
 to = "guides/reference/cli-config-precedence.md"
 remove_after_release = "vNext"
 reason = "fix merged reference links with incorrect parent traversal"
+
+[[redirects]]
+from = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"
+to = "operations/blueprint/bp-001-repository-mechanism-landscape.md"
+remove_after_release = "vNext"
+reason = "semantic naming wave 1 blueprint rename"
+
+[[redirects]]
+from = "operations/blueprint/bp-002-target-end-state-perfect-design.md"
+to = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"
+remove_after_release = "vNext"
+reason = "semantic naming wave 1 blueprint rename"
+
+[[redirects]]
+from = "planning/ecosystem/eco-004-full-picture-progress.md"
+to = "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
+remove_after_release = "vNext"
+reason = "semantic naming wave 1 planning rename"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
+to = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"
+remove_after_release = "vNext"
+reason = "semantic naming wave 1 planning rename"
+
+[[redirects]]
+from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
+to = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement blueprint rename"
+
+[[redirects]]
+from = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"
+to = "adr/reports/adr-audit-report/aar-021-target-architecture.md"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement ADR audit rename"
+
+[[redirects]]
+from = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"
+to = "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement ADR audit rename"
+
+[[redirects]]
+from = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
+to = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement ADR audit rename"

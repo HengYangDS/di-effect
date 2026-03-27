@@ -76,7 +76,7 @@ Do not:
 
 - Full failover spec:
   [Multi-source Failover and Degradation
-  (Minimal)](01_distributed-compute.md#multi-source-failover-and-degradation-minimal)
+  (Minimal)](distributed-compute.md#multi-source-failover-and-degradation-minimal)
 - Ops runbook:
   [Source Failover and Degradation
   (Minimal)](../operations.md#source-failover-and-degradation-minimal)

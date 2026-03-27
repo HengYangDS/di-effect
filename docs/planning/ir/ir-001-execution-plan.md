@@ -17,15 +17,15 @@
 
 This document is split into focused sections:
 
-- [Executive Summary and Goals](ir-execution-plan/01-1-executive-summary-and-goals.md)
-- [Stage Plan (Month 1)](ir-execution-plan/02-2-stage-plan-month-1.md)
+- [Executive Summary and Goals](ir-execution-plan/executive-summary-and-goals.md)
+- [Stage Plan (Month 1)](ir-execution-plan/stage-plan-month-1.md)
 - [Stage 0-1 Implementation Tasks and
-  Footprint](ir-execution-plan/03-3-stage-0-1-implementation-tasks-and-footprint.md)
-- [Cross-Agent Coordination](ir-execution-plan/04-4-cross-agent-coordination.md)
-- [Stage 2-6 Detailed Plan](ir-execution-plan/05-5-stage-2-6-detailed-plan.md)
-- [Stage 2-6 Execution Breakdown](ir-execution-plan/06-6-stage-2-6-execution-breakdown.md)
-- [Data Platform Scenario Mapping](ir-execution-plan/07-7-data-platform-scenario-mapping.md)
+  Footprint](ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md)
+- [Cross-Agent Coordination](ir-execution-plan/cross-agent-coordination.md)
+- [Stage 2-6 Detailed Plan](ir-execution-plan/stage-2-6-detailed-plan.md)
+- [Stage 2-6 Execution Breakdown](ir-execution-plan/stage-2-6-execution-breakdown.md)
+- [Data Platform Scenario Mapping](ir-execution-plan/data-platform-scenario-mapping.md)
 - [Effort, Risk, Decisions, and
-  References](ir-execution-plan/08-8-effort-risk-decisions-and-references.md)
+  References](ir-execution-plan/effort-risk-decisions-and-references.md)
 
 For cross-links and navigation, use the section index above.

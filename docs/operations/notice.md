@@ -40,3 +40,8 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-26: SSOT metadata lint
 - SSOT-27: var layout lint
 - SSOT-29: IDE settings sync check
+
+Policy-aligned naming governance also runs through
+`python -m scripts.checks.check_non_semantic_naming`, which blocks unregistered series prefixes,
+unstable status tokens, and opaque naming shells from becoming new repo defaults while also
+rejecting stale or incomplete historical naming exceptions.

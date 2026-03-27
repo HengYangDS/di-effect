@@ -8,7 +8,7 @@
 ## Policy Engine
 
 - **Document Series**: 06 Optimization Strategy (Part 2/2)
-- **Previous**: [Unified Optimization Strategy](07_unified-optimization-strategy.md)
+- **Previous**: [Unified Optimization Strategy](unified-optimization-strategy.md)
 - **Next**: [Core Documents Index](../README.md)
 - **Reading Time**: 15 minutes
 

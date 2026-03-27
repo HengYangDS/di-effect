@@ -130,7 +130,7 @@ notes = "Generated summary view over canonical RepoOS inputs"
 
 [[documents]]
 doc_id = "DOC-ROOT-330"
-path = "_meta/health_report.md"
+path = "_meta/health-report.md"
 title = "DocOS Health Report"
 type = "spec"
 domain = "ROOT"
@@ -922,8 +922,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-105"
-path = "adr/reports/adr-audit-report/aar-021-target-end-state-final-design.md"
-title = "ADR Audit Report: Target End State - Final Design"
+path = "adr/reports/adr-audit-report/aar-021-target-architecture.md"
+title = "ADR Audit Report: Target Architecture"
 type = "appendix"
 domain = "ADR"
 status = "active"
@@ -1006,8 +1006,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-112"
-path = "adr/reports/adr-audit-report/aar-028-post-029-adrs-current.md"
-title = "ADR Audit Report: Post-029 ADRs - Current"
+path = "adr/reports/adr-audit-report/aar-028-post-029-adr-snapshot.md"
+title = "ADR Audit Report: Post-029 ADR Snapshot"
 type = "appendix"
 domain = "ADR"
 status = "active"
@@ -1018,8 +1018,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-113"
-path = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
-title = "ADR Audit Report: Final ADR Shape - Current"
+path = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"
+title = "ADR Audit Report: ADR Set Shape Snapshot"
 type = "appendix"
 domain = "ADR"
 status = "active"
@@ -1200,6 +1200,30 @@ notes = ""
 doc_id = "DOC-ARCH-046"
 path = "architecture/architecture-layers/module-dependencies-and-extensions.md"
 title = "Module Dependencies and Extensions"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-053"
+path = "architecture/framework-overview-foundations-and-concepts.md"
+title = "Framework Overview - Foundations and Concepts"
+type = "spec"
+domain = "ARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ARCH-054"
+path = "architecture/framework-overview-quick-start-and-api-reference.md"
+title = "Framework Overview - Quick Start and API Reference"
 type = "spec"
 domain = "ARCH"
 status = "active"
@@ -1845,6 +1869,30 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-295"
+path = "guides/data-platform/data-platform-fast-read.md"
+title = "Data Platform - Fast Read"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-296"
+path = "guides/data-platform/data-platform-overview.md"
+title = "Data Platform - Overview"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DATA-045"
 path = "guides/data-platform/domain-modeling.md"
 title = "Data Domain and Business Domain Modeling"
@@ -1965,6 +2013,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-293"
+path = "guides/data-platform/operations/hot-path-sla-5s-health-scoring-and-overrides.md"
+title = "Data Platform - Operations Runbook - Hot Path Health Scoring and Overrides"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-215"
 path = "guides/data-platform/operations/hot-path-sla-5s.md"
 title = "Data Platform - Operations Runbook - Hot Path SLA (5s)"
@@ -1996,6 +2056,18 @@ type = "spec"
 domain = "DATA"
 status = "active"
 owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-294"
+path = "guides/data-platform/operations/platform-baseline-performance-and-backfill.md"
+title = "Data Platform - Operations Runbook - Performance and Backfill"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -2649,6 +2721,30 @@ source_of_truth = true
 notes = "Resource URI migration notice"
 
 [[documents]]
+doc_id = "DOC-GUIDE-217"
+path = "guides/reference/runbook-registry-governance-rollout-closure.md"
+title = "Runbook Governance Rollout Closure"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-218"
+path = "guides/reference/runbook-registry-justfile-and-ci.md"
+title = "Runbook Registry - justfile + CI"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-018"
 path = "guides/reference/runbook-registry.md"
 title = "Runbook Registry"
@@ -2891,7 +2987,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ROOT-061"
 path = "operations/blueprint/README.md"
-title = "Local-First Decoupling Blueprint (Full Picture)"
+title = "Local-First Decoupling Blueprint"
 type = "index"
 domain = "OPS"
 status = "active"
@@ -2902,8 +2998,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-040"
-path = "operations/blueprint/bp-001-current-state-full-picture-plain-language.md"
-title = "Current State Full Picture (Plain Language)"
+path = "operations/blueprint/bp-001-repository-mechanism-landscape.md"
+title = "Repository Mechanism Landscape"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -2914,8 +3010,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-041"
-path = "operations/blueprint/bp-002-target-end-state-perfect-design.md"
-title = "Target End-State Perfect Design (Local-First + Pluggable + Deep Decoupling)"
+path = "operations/blueprint/bp-002-local-first-pluggable-architecture.md"
+title = "Local-First Pluggable Architecture"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -3082,8 +3178,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ROOT-055"
-path = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
-title = "P8 Final Acceptance and Baseline Freeze"
+path = "operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze.md"
+title = "Acceptance Closeout and Baseline Freeze"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -3156,6 +3252,30 @@ notes = ""
 doc_id = "DOC-ROOT-331"
 path = "operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane.md"
 title = "Repo Ontology and RepoOS Control Plane Blueprint"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-004"
+path = "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md"
+title = "Claim-Centric Living System Blueprint"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-005"
+path = "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md"
+title = "Full Mechanism Coverage and Convergence Map"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -3514,8 +3634,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-004"
-path = "planning/ecosystem/eco-004-full-picture-progress.md"
-title = "Full Picture and Progress Control"
+path = "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
+title = "Architecture Map and Progress Ledger"
 type = "plan"
 domain = "PLAN"
 status = "active"
@@ -3535,18 +3655,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Ecosystem plan appendix"
-
-[[documents]]
-doc_id = "DOC-PLAN-063"
-path = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-title = "Alignment with Final Design SSOT"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-064"
@@ -3576,6 +3684,18 @@ notes = ""
 doc_id = "DOC-PLAN-066"
 path = "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md"
 title = "Core Scope (di-effect-core)"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-063"
+path = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"
+title = "Design SSOT Alignment"
 type = "spec"
 domain = "PLAN"
 status = "active"

@@ -1,7 +1,7 @@
-# ADR Audit Report: Final ADR Shape - Current
+# ADR Audit Report: ADR Set Shape Snapshot
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
 | Category         | ADRs                                    | Status                        |

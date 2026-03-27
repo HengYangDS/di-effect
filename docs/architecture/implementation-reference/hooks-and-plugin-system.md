@@ -10,9 +10,9 @@
 
 - **Document Series**: 03 Implementation Guide (Part 4/5)
 
-- **Previous**: [Utility Implementations](03_utility-implementations.md)
+- **Previous**: [Utility Implementations](utility-implementations.md)
 
-- **Next**: [Testing and Acceptance Standards](05_testing-and-acceptance-standards.md)
+- **Next**: [Testing and Acceptance Standards](testing-and-acceptance-standards.md)
 
 - **Reading Time**: 25 minutes
 
@@ -354,7 +354,7 @@ Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path cove
 
 ## Next Steps
 
-Read [Testing and Acceptance Standards](05_testing-and-acceptance-standards.md) for:
+Read [Testing and Acceptance Standards](testing-and-acceptance-standards.md) for:
 
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)

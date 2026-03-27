@@ -113,10 +113,10 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use `di_effect_core.exceptions.DependencyError` only.
 - **Backports**: Version lookup must use `di_effect_compat.metadata` (backports shim remains
   available) (ADR-008, ADR-032).

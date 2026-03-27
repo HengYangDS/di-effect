@@ -22,6 +22,7 @@ from di_effect_compat.attrs import define
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.openspec_capability_profiles import capability_alias_map
+from di_effect_tooling.repo.openspec_capability_profiles import live_capability_dirs
 from di_effect_tooling.repo.openspec_capability_profiles import load_capability_families
 from di_effect_tooling.repo.openspec_capability_profiles import load_capability_family_catalog
 from di_effect_tooling.repo.openspec_capability_profiles import load_openspec_capability_profiles
@@ -59,6 +60,7 @@ __all__ = [
     'parse_proposal_capability_sections',
     'render_routing_signal_markdown',
     'read_change_routing_entries',
+    'read_change_routing_entries_for_folder',
 ]
 
 # ============================================================================
@@ -168,7 +170,7 @@ def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
     Returns:
         Tuple[ChangeRoutingEntry, ...]: Computed result.
     """
-    live_capabilities = set(read_live_capability_catalog(root))
+    live_capabilities = _read_live_capability_names(root)
     alias_map = capability_alias_map(load_openspec_capability_profiles(root))
     entries: List[ChangeRoutingEntry] = []
     for state, folders in (
@@ -176,24 +178,63 @@ def read_change_routing_entries(root: Path) -> Tuple[ChangeRoutingEntry, ...]:
         (ARCHIVED_CHANGE_STATE, archived_change_dirs(root)),
     ):
         for folder in folders:
-            proposal_path = folder / 'proposal.md'
-            if not proposal_path.is_file():
-                continue
-            contract = read_proposal_capability_contract(
-                proposal_path,
-                allow_legacy_via=state == ARCHIVED_CHANGE_STATE,
-            )
             entries.extend(
-                _routing_entries_for_folder(
-                    root=root,
-                    folder=folder,
+                read_change_routing_entries_for_folder(
+                    root,
+                    folder,
                     state=state,
-                    sections=contract.sections,
                     live_capabilities=live_capabilities,
                     alias_map=alias_map,
                 )
             )
     return tuple(entries)
+
+
+def read_change_routing_entries_for_folder(
+    root: Path,
+    folder: Path,
+    *,
+    state: str = ACTIVE_CHANGE_STATE,
+    live_capabilities: Optional[Set[str]] = None,
+    alias_map: Optional[Mapping[str, str]] = None,
+) -> Tuple[ChangeRoutingEntry, ...]:
+    """Return routed proposal entries for one tracked change folder.
+
+    Args:
+        root (Path): Repository root.
+        folder (Path): Tracked change folder.
+        state (str): Change state for the folder.
+        live_capabilities (Optional[Set[str]]): Optional preloaded live capability names.
+        alias_map (Optional[Mapping[str, str]]): Optional preloaded capability alias mapping.
+
+    Returns:
+        Tuple[ChangeRoutingEntry, ...]: Routed proposal entries for the folder.
+    """
+    proposal_path = folder / 'proposal.md'
+    if not proposal_path.is_file():
+        return ()
+    resolved_live_capabilities = (
+        _read_live_capability_names(root) if live_capabilities is None else set(live_capabilities)
+    )
+    resolved_alias_map = (
+        capability_alias_map(load_openspec_capability_profiles(root))
+        if alias_map is None
+        else alias_map
+    )
+    contract = read_proposal_capability_contract(
+        proposal_path,
+        allow_legacy_via=state == ARCHIVED_CHANGE_STATE,
+    )
+    return tuple(
+        _routing_entries_for_folder(
+            root=root,
+            folder=folder,
+            state=state,
+            sections=contract.sections,
+            live_capabilities=resolved_live_capabilities,
+            alias_map=resolved_alias_map,
+        )
+    )
 
 
 def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
@@ -527,6 +568,18 @@ class _RoutingSnapshotState:
     alias_normalized_entries: int = 0
     historical_rule_normalized_entries: int = 0
     historical_facet_normalized_entries: int = 0
+
+
+def _read_live_capability_names(root: Path) -> Set[str]:
+    """Return live capability names without forcing full taxonomy validation.
+
+    Args:
+        root (Path): Value for `root`.
+
+    Returns:
+        Set[str]: Computed result.
+    """
+    return {capability_dir.name for capability_dir in live_capability_dirs(root)}
 
 
 def _routing_entries_for_folder(

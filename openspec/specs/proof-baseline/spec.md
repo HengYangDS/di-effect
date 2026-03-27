@@ -75,37 +75,16 @@ Governed autonomy and opportunity workflows MUST use shared artifact-path defaul
 The repository MUST retire tracked proof baseline artifacts and baseline-only governance surfaces
 once the tracked baseline payload reaches zero live entries.
 
-#### Scenario: tracked ty baseline reaches zero diagnostics
+#### Scenario: tracked doc-format baseline reaches zero issues
 
-- GIVEN the tracked `ty` baseline contains zero diagnostics
-- WHEN repository proof-baseline inputs are refreshed
-- THEN the tracked baseline file and its baseline-only governance/reporting surfaces MUST be
-  removed
-- AND `ty` execution without a tracked baseline MUST treat all current diagnostics as live debt
-
-#### Scenario: tracked vale baseline reaches zero alerts
-
-- GIVEN the tracked `vale` baseline contains zero alerts
-- WHEN the tracked proof-baseline artifacts are refreshed
-- THEN the tracked baseline file MUST be removed
-- AND Vale execution without a tracked baseline MUST compare against an empty baseline set
-
-#### Scenario: tracked pydoclint baseline reaches zero findings
-
-- GIVEN the repository no longer uses a tracked `pydoclint` baseline to suppress live findings
-- WHEN proof-baseline docs and policy allowlists are refreshed
-- THEN empty tracked pydoclint baseline artifacts MUST be removed
-- AND the official runbook surface MUST stop advertising refresh flows for that retired baseline
-
-#### Scenario: tracked section-governance trend baseline reaches zero regressions
-
-- GIVEN the tracked section-governance trend baseline summary contains zero violating files and
-  zero violations
-- WHEN proof-baseline and governance-reporting surfaces are refreshed
-- THEN the tracked `resources/locks/section-governance.baseline.json` file MUST be removed
-- AND default policy/reporting flows MUST stop passing that baseline path just to preserve a zero
-  shell
-- AND explicit custom baseline paths MUST remain supported for manual regression comparison
+- GIVEN the repository no longer carries a tracked `doc_format` baseline file for known formatting
+  debt
+- WHEN proof-baseline policy surfaces are refreshed
+- THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a
+  zero shell
+- AND doc-format checks without an explicit baseline path MUST treat the baseline set as empty
+- AND explicit custom baseline paths MUST remain supported and MUST fail fast when the path is
+  missing
 
 ### Requirement: Empty Exception Shells Retire Instead Of Persisting As Waiver Placeholders
 

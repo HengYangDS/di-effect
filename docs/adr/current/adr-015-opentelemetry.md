@@ -98,7 +98,7 @@ This ADR defines which budgets apply.
 - **Hook mechanism**: Observability uses hook interfaces (ADR-011, ADR-027).
 - **Extension index**: Official extensions are listed in ADR-020.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
@@ -108,7 +108,7 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Use opentelemetry-api/sdk from `pyproject.toml`; avoid custom tracing
   stacks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

@@ -50,21 +50,21 @@ flowchart LR
 
 ## Phase Roadmap
 
-| Phase       | Duration | Focus                     | Document                                                                                                    |
-| ----------- | -------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Phase 1** | 10 days  | MVP - Basic DI            | [Phase 1: MVP Implementation - 10 Days](#phase-1-mvp-implementation---10-days)                           |
-| **Phase 2** | 15 days  | Core Features - DI+Effect | [Phase 2: Core Features Implementation - 15 Days](#phase-2-core-features-implementation---15-days)       |
-| **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](#phase-3-advanced-features-implementation---8-days) |
-| **Phase 4** | 5 days   | Production Ready          | [Phase 4: Production Ready Implementation - 5 Days](#phase-4-production-ready-implementation---5-days)   |
+| Phase       | Duration | Focus                     | Document                                                                                                                 |
+| ----------- | -------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Phase 1** | 10 days  | MVP - Basic DI            | [Phase 1: MVP Implementation - 10 Days](implementation-roadmap/phase-1-mvp-implementation.md)                            |
+| **Phase 2** | 15 days  | Core Features - DI+Effect | [Phase 2: Core Features Implementation - 15 Days](implementation-roadmap/phase-2-core-features-implementation.md)        |
+| **Phase 3** | 8 days   | Advanced Features         | [Phase 3: Advanced Features Implementation - 8 Days](implementation-roadmap/phase-3-advanced-features-implementation.md) |
+| **Phase 4** | 5 days   | Production Ready          | [Phase 4: Production Ready Implementation - 5 Days](implementation-roadmap/phase-4-production-ready-implementation.md)   |
 
 **Total**: 38 days code implementation
 
 **Navigation**:
 
-- [Phase 1: MVP Implementation - 10 Days](#phase-1-mvp-implementation---10-days)
-- [Phase 2: Core Features Implementation - 15 Days](#phase-2-core-features-implementation---15-days)
-- [Phase 3: Advanced Features Implementation - 8 Days](#phase-3-advanced-features-implementation---8-days)
-- [Phase 4: Production Ready Implementation - 5 Days](#phase-4-production-ready-implementation---5-days)
+- [Phase 1: MVP Implementation - 10 Days](implementation-roadmap/phase-1-mvp-implementation.md)
+- [Phase 2: Core Features Implementation - 15 Days](implementation-roadmap/phase-2-core-features-implementation.md)
+- [Phase 3: Advanced Features Implementation - 8 Days](implementation-roadmap/phase-3-advanced-features-implementation.md)
+- [Phase 4: Production Ready Implementation - 5 Days](implementation-roadmap/phase-4-production-ready-implementation.md)
 
 ---
 
@@ -72,16 +72,16 @@ flowchart LR
 
 ### By Goal
 
-**"I want to start implementation"**: → Begin with [Phase 1: MVP](#phase-1-mvp-implementation---10-days) (Basic DI
+**"I want to start implementation"**: → Begin with [Phase 1: MVP](implementation-roadmap/phase-1-mvp-implementation.md) (Basic DI
 container)
 
 **"I need to understand the architecture"**: → Read
-[Phase 2: Core Features](#phase-2-core-features-implementation---15-days) (Five-Layer Architecture)
+[Phase 2: Core Features](implementation-roadmap/phase-2-core-features-implementation.md) (Five-Layer Architecture)
 
-**"I need optimization guidance"**: → See [Phase 3: Advanced Features](#phase-3-advanced-features-implementation---8-days)
+**"I need optimization guidance"**: → See [Phase 3: Advanced Features](implementation-roadmap/phase-3-advanced-features-implementation.md)
 (Compilation cache, diagnostics)
 
-**"I need production checklist"**: → Check [Phase 4: Production Ready](#phase-4-production-ready-implementation---5-days)
+**"I need production checklist"**: → Check [Phase 4: Production Ready](implementation-roadmap/phase-4-production-ready-implementation.md)
 (Observability, resilience)
 
 ### By Role
@@ -160,7 +160,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 
 - [Layers & DSL](architecture-layers.md) - Five-layer architecture overview
 - [Core Types](type-system.md) - Type system specification
-- [DI System](implementation-reference.md#dependency-injection-system-implementation) - Dependency injection deep dive
+- [DI System](implementation-reference/dependency-injection-system-implementation.md) - Dependency injection deep dive
 
 ### ADRs
 
@@ -171,7 +171,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 ### Guides
 
 - [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md)
-- [Testing Strategy](implementation-reference.md#testing-and-acceptance-standards)
+- [Testing Strategy](implementation-reference/testing-and-acceptance-standards.md)
 - [Code Examples](../guides/usage/code-examples.md)
 
 ---
@@ -194,17 +194,3 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 - [Type System Implementation Guide](implementation-roadmap/type-system-implementation-guide.md)
 - [Unified Optimization Strategy](implementation-roadmap/unified-optimization-strategy.md)
 - [Policy Engine](implementation-roadmap/policy-engine.md)
-
-```{toctree}
-:hidden:
-:maxdepth: 1
-
-implementation-roadmap/phase-1-mvp-implementation
-implementation-roadmap/phase-2-core-features-implementation
-implementation-roadmap/phase-3-advanced-features-implementation
-implementation-roadmap/phase-4-production-ready-implementation
-implementation-roadmap/observability-implementation-guide
-implementation-roadmap/type-system-implementation-guide
-implementation-roadmap/unified-optimization-strategy
-implementation-roadmap/policy-engine
-```

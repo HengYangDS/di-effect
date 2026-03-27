@@ -1,9 +1,7 @@
 # Blueprint Authority Chain and Historical Evidence Entry Map
 
 - **Status**: Active
-- **Last Updated**: 2026-03-24
-
-Last Updated: 2026-03-21
+- **Last Updated**: 2026-03-27
 
 ## Purpose
 
@@ -17,13 +15,16 @@ This file defines unified entry rules to prevent execution from being derailed b
 
 The following documents belong to the current executable authority chain:
 
-1. `bp-001-current-state-full-picture-plain-language.md`
-1. `bp-002-target-end-state-perfect-design.md`
+1. `bp-001-repository-mechanism-landscape.md`
+1. `bp-002-local-first-pluggable-architecture.md`
 1. `bp-004-implementation-program-and-legacy-erasure.md`
 1. `bp-005-ide-adapter-strategy-pycharm-vscode.md`
 1. `bp-006-tool-capability-contract-openspec.md`
+1. `bp-022-repo-ontology-and-repoos-control-plane.md`
+1. `bp-023-claim-centric-living-system-blueprint.md`
+1. `bp-024-full-mechanism-coverage-and-convergence-map.md`
 1. `bp-008-execution-wave-status-and-next-batch.md`
-1. `bp-016-p8-final-acceptance-and-baseline-freeze.md`
+1. `bp-016-acceptance-closeout-and-baseline-freeze.md`
 1. `bp-020-blueprint-authority-and-historical-entry-map.md`
 1. `bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`
 
@@ -54,8 +55,10 @@ The following documents are retained as historical evidence and are not used as 
 
 When conflicts arise between documents, resolve by the following priority:
 
-1. `15` (end-state freeze) takes precedence over all phase documents.
-1. `07` (current execution status) takes precedence over historical evidence documents.
+1. `16` (acceptance closeout and baseline freeze) takes precedence over historical phase documents.
+1. `24` (full mechanism coverage and convergence map) takes precedence over ad hoc subsystem-only end-state models and unclassified mechanism coverage claims.
+1. `23` (claim-centric living system blueprint) takes precedence over ad hoc session-local target designs, token-flow guesses, and informal agent workflow notes.
+1. `08` (current execution wave status) takes precedence over stale wave checklists and historical status snapshots.
 1. `21` (trigger entry and handoff contract) takes precedence over old phase command examples.
 1. The historical evidence chain only provides "what was done at the time"; it does not define "what should be done now."
 

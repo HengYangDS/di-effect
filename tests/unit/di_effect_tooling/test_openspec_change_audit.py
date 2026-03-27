@@ -7,6 +7,11 @@
 from pathlib import Path
 
 import di_effect_tooling.repo.openspec_change_audit as module
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ADVISORY
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_REQUIRED
+from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_TASKS
+from di_effect_tooling.repo.openspec_change_findings import render_change_findings
 
 # ============================================================================
 # Helpers
@@ -157,6 +162,7 @@ def test_audit_openspec_change_folder_passes_complete_change(tmp_path: Path) -> 
 
     audit = module.audit_openspec_change_folder(folder)
 
+    assert audit.findings == ()
     assert audit.errors == ()
     assert audit.warnings == ()
 
@@ -173,6 +179,9 @@ def test_audit_openspec_change_folder_reports_required_and_proposal_mismatches(
 
     audit = module.audit_openspec_change_folder(folder)
 
+    assert all(
+        finding.category == OPENSPEC_CHANGE_FINDING_PROPOSAL for finding in audit.proposal_findings
+    )
     assert any(
         'proposal marks unknown capability `governance` as modified' in error
         for error in audit.errors
@@ -198,6 +207,8 @@ def test_audit_openspec_change_folder_requires_design_for_new_capability(
 
     audit = module.audit_openspec_change_folder(folder)
 
+    assert len(audit.proposal_findings) == 1
+    assert audit.proposal_findings[0].code == 'missing_design_for_new_capabilities'
     assert any(
         'design.md is required when introducing new capabilities' in error for error in audit.errors
     )
@@ -216,8 +227,34 @@ def test_audit_openspec_change_folder_reports_tasks_status_and_advisory_warning(
 
     audit = module.audit_openspec_change_folder(folder)
 
+    assert all(
+        finding.category == OPENSPEC_CHANGE_FINDING_TASKS for finding in audit.tasks_findings
+    )
+    assert all(
+        finding.category == OPENSPEC_CHANGE_FINDING_ADVISORY for finding in audit.advisory_findings
+    )
     assert any('archive the change with' in error for error in audit.errors)
     assert len(audit.warnings) == 1
     assert audit.warnings[0].endswith(
         'my-change: no design.md (advisory - required for cross-boundary changes)'
     )
+
+
+def test_audit_required_change_scaffold_findings_expose_typed_category(
+    tmp_path: Path,
+) -> None:
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write(folder / 'tasks.md', '# Tasks\n')
+
+    findings = module.audit_required_change_scaffold_findings(folder)
+
+    assert [finding.category for finding in findings] == [
+        OPENSPEC_CHANGE_FINDING_REQUIRED,
+        OPENSPEC_CHANGE_FINDING_REQUIRED,
+    ]
+    assert [finding.code for finding in findings] == [
+        'missing_required_artifact',
+        'missing_delta_spec',
+    ]
+    assert render_change_findings(findings) == module.audit_required_change_scaffold(folder)

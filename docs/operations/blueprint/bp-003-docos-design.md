@@ -1,7 +1,7 @@
 # DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-25
+- **Last Updated**: 2026-03-27
 
 ## 问题定义
 
@@ -566,7 +566,7 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 ### Phase 5 — 固化与运营 ✅
 
-- [x] 季度文档健康报告（`generate_health_report.py` → `docs/_meta/health_report.md`）
+- [x] 季度文档健康报告（`generate_health_report.py` → `docs/_meta/health-report.md`）
 - [x] `check_stable_path_integrity` 检查器（CI 门禁：stable paths 不可无感删除）
 - [x] `generate_stale_report.py`：基于 ownership 审查周期自动检测过期文档
 - [x] `generate_deprecated_proposals.py`：检测 `status: deprecated` 超 90 天的文档并生成归档建议

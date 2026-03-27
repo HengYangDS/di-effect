@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List
 
 from scripts.checks import check_doc_filename_casing as module
-from scripts.checks.check_doc_filename_casing import _CONVENTION_STEMS
+from scripts.checks.check_doc_filename_casing import _CONVENTION_FILES
 from scripts.checks.check_doc_filename_casing import _SKIP_DIRS
 from scripts.checks.check_doc_filename_casing import _check_filename_casing
 
@@ -56,9 +56,17 @@ def test_root_agents_exempt(tmp_path: Path) -> None:
     assert _check_filename_casing(tmp_path) == []
 
 
-def test_registry_exempt(tmp_path: Path) -> None:
+def test_legacy_registry_is_no_longer_exempt(tmp_path: Path) -> None:
     _make_files(tmp_path, ['docs/ssot/REGISTRY.md'])
-    assert _check_filename_casing(tmp_path) == []
+    assert _check_filename_casing(tmp_path) == ['docs/ssot/REGISTRY.md']
+
+
+def test_empty_git_scope_falls_back_to_filesystem(tmp_path: Path, monkeypatch) -> None:
+    _make_files(tmp_path, ['docs/ssot/REGISTRY.md'])
+
+    monkeypatch.setattr(module, 'git_ls_files', lambda *args, **kwargs: [])
+
+    assert _check_filename_casing(tmp_path) == ['docs/ssot/REGISTRY.md']
 
 
 def test_tracked_git_case_drift_detected(tmp_path: Path, monkeypatch) -> None:
@@ -73,8 +81,24 @@ def test_tracked_git_case_drift_detected(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_convention_files_exempt(tmp_path: Path) -> None:
-    for stem in _CONVENTION_STEMS:
-        assert stem in {'README', 'CHANGELOG', 'LICENSE', 'CONTRIBUTING', 'REGISTRY', 'SKILL'}
+    assert (
+        frozenset({'README.md', 'CHANGELOG.md', 'LICENSE.md', 'CONTRIBUTING.md', 'SKILL.md'})
+        == _CONVENTION_FILES
+    )
+
+
+def test_stem_match_is_not_enough_for_exemption(tmp_path: Path) -> None:
+    _make_files(tmp_path, ['docs/README-guide.md'])
+
+    assert _check_filename_casing(tmp_path) == ['docs/README-guide.md']
+
+
+def test_explicit_paths_scope_the_check(tmp_path: Path) -> None:
+    _make_files(tmp_path, ['docs/guide.md', 'docs/MyDoc.md'])
+
+    result = _check_filename_casing(tmp_path, paths=[Path('docs/MyDoc.md')])
+
+    assert result == ['docs/MyDoc.md']
 
 
 def test_skip_dirs_defined() -> None:

@@ -143,14 +143,23 @@ Code** (omit if not applicable).
 
 ## Document Naming and Series Labels
 
-- Use numeric series labels for **filenames only**: `NN_TITLE.md` or `NN_X_TITLE.md` within a
-  series folder. Avoid numeric stacking in headers.
-- Series containers live in the **directory name** (domain folder or `NN_NAME` folder); file names
-  use a single numeric prefix (`NN_TITLE.md`).
-- Split section files may use `NN_X_TITLE.md` to preserve ordering; keep `X` to a single digit and
-  avoid deeper numeric stacking.
-- Avoid double numeric prefixes in file names (no `01_01_...` or `04_CONNECTORS/04_01_...`).
-- Allowed exceptions: `README.md`, `adr-template.md`.
+- Default document filenames use lowercase `kebab-case`.
+- File names describe the stable subject. Status, freshness, owner, and review cadence belong in
+  metadata, registry records, redirects, and stable-path contracts.
+- Convention files may keep their tracked canonical names only when the surface requires them:
+  `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE.md`, and repo-root
+  [`AGENTS.md`](../../../AGENTS.md).
+- Registered series prefixes are allowed only for tracked families:
+  `adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`. Treat these as catalog keys, not as a free-form
+  naming habit.
+- New series families require SSOT approval and registration in
+  [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml)
+  before use.
+- Historical naming exceptions must stay exact and temporary. If the filename no longer carries the
+  registered token or shell, remove the exception instead of keeping a dormant waiver.
+- Do not encode unstable state or rhetorical claims in names (`current`, `latest`, `final`,
+  `temp`, `full-picture`, `perfect-design`) unless the path is explicitly registered as
+  compatibility debt.
 - In headers and cross-references, prefer descriptive titles; use a file path or Doc ID when
   disambiguation is needed.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).

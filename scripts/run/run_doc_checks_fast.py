@@ -36,6 +36,7 @@ from scripts.run.doc_checks_plan import build_doc_check_steps
 
 EXCLUDE_PARTS = DEFAULT_SKIP_PARTS
 PRIMARY_DOC_CHECK_LABEL_PREFIXES = (
+    'Check doc filename casing',
     'Check markdown line breaks',
     'Check markdown EOF',
 )

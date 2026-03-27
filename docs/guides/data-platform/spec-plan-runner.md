@@ -25,7 +25,7 @@ Reference map:
 
 - Dao -> Fa -> Shu -> Yong in [Data Platform - Overview](README.md#data-platform---overview).
 - Full-picture SSOT in
-  [Full Picture and Progress Control](../../planning/ecosystem/eco-004-full-picture-progress.md).
+  [Architecture Map and Progress Ledger](../../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md).
 
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "dagre"}}}%%
@@ -57,17 +57,17 @@ Key points:
 
 ## Data Platform Canonical Mapping
 
-| Concept               | Canonical Artifact                                                                | Evidence                                                                                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Concept               | Canonical Artifact                                                                | Evidence                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pipeline spec         | `PipelineSpec`, `StepSpec`                                                        | `packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`, `docs/guides/data-platform/dsl.md`, `docs/adr/current/adr-034-pipeline-dsl-specification.md` |
-| Plan                  | `PipelinePlan`, `PipelineCompiler.compile_spec`                                   | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`                                                                                                                 |
-| Runner                | `PipelineRunner.run_plan` -> `Injector.run`                                       | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `packages/di-effect-core/src/di_effect_core/compiler/spec_plan.py`                                             |
-| Metadata policy SSOT  | `di_effect_data/pkgdata/policy/registry.toml` + Policy DSL - Metadata Keys mirror | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/appendix.md`, [SSOT-11](../reference/runbook-registry.md)    |
-| Policy validation     | `validate_metadata` with policy engine                                            | `packages/di-effect-data/src/di_effect_data/metadata_validation.py`, `docs/architecture/implementation-roadmap.md`                                                                  |
-| Orchestrator export   | Adapter contracts compile PipelineSpec to native artifacts                        | `docs/guides/data-platform/adapters.md`                                                                                                                               |
-| Script registry       | immutable script artifacts + hash pin                                             | `packages/di-effect-data/src/di_effect_data/script_registry.py`, docs/guides/data-platform/07_OPERATIONS/platform-baseline.md                                       |
+| Plan                  | `PipelinePlan`, `PipelineCompiler.compile_spec`                                   | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`                                                                                                    |
+| Runner                | `PipelineRunner.run_plan` -> `Injector.run`                                       | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `packages/di-effect-core/src/di_effect_core/compiler/spec_plan.py`                                |
+| Metadata policy SSOT  | `di_effect_data/pkgdata/policy/registry.toml` + Policy DSL - Metadata Keys mirror | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/appendix.md`, [SSOT-11](../reference/runbook-registry.md)  |
+| Policy validation     | `validate_metadata` with policy engine                                            | `packages/di-effect-data/src/di_effect_data/metadata_validation.py`, `docs/architecture/implementation-roadmap.md`                                               |
+| Orchestrator export   | Adapter contracts compile PipelineSpec to native artifacts                        | `docs/guides/data-platform/adapters.md`                                                                                                                          |
+| Script registry       | immutable script artifacts + hash pin                                             | `packages/di-effect-data/src/di_effect_data/script_registry.py`, docs/guides/data-platform/07_OPERATIONS/platform-baseline.md                                    |
 | Observability signals | event envelope + hook schema                                                      | `docs/adr/current/adr-027-hook-contracts.md`, `docs/guides/data-platform/governance-observability.md`                                                            |
-| Run context           | `RunContext` (PIT, calendar, symbology, universe)                                 | `docs/guides/data-platform/domain-modeling.md`                                                                                                                        |
+| Run context           | `RunContext` (PIT, calendar, symbology, universe)                                 | `docs/guides/data-platform/domain-modeling.md`                                                                                                                   |
 
 ---
 
@@ -113,21 +113,21 @@ Canonical references:
 
 ## Coverage Matrix
 
-| Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                                   |
-| ------------------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/ecosystem/eco-004-full-picture-progress.md`, `docs/architecture/architecture-layers.md`                                                                                  |
-| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/ecosystem/eco-004-full-picture-progress.md`, `docs/operations/registry-guide.md`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                |
-| DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                               |
-| Metadata SSOT + lint                       | Registry TOML + Policy DSL - Metadata Keys mirror + lint script   | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/appendix.md`, [SSOT-11](../reference/runbook-registry.md) |
-| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`, `docs/planning/ecosystem/eco-003-closed-loop-checklist.md`                                                                |
-| Doc registry                               | Single doc index                                                  | `docs/operations/registry-guide.md`                                                                                                                                                    |
+| Coverage item                              | Canonical artifact                                                | Evidence                                                                                                                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dao -> Fa -> Shu -> Yong (Fa only runtime) | Core layers + compile-to-core rule                                | `docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md`, `docs/architecture/architecture-layers.md`                                                    |
+| Canonical SSOT model                       | PipelineSpec/StepSpec, policy registry, hook schema, doc registry | `docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md`, `docs/operations/registry-guide.md`, `docs/adr/current/adr-034-pipeline-dsl-specification.md` |
+| DSL minimalism + deterministic compile     | Edge normalization + stable order + metadata precedence           | `packages/di-effect-data/src/di_effect_data/pipeline/plan.py`, `docs/adr/current/adr-034-pipeline-dsl-specification.md`                                                  |
+| Metadata SSOT + lint                       | Registry TOML + Policy DSL - Metadata Keys mirror + lint script   | `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`, `docs/guides/data-platform/appendix.md`, [SSOT-11](../reference/runbook-registry.md)          |
+| Progress snapshot + update protocol        | Alignment + closed-loop checklists                                | `docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`, `docs/planning/ecosystem/eco-003-closed-loop-checklist.md`                                                |
+| Doc registry                               | Single doc index                                                  | `docs/operations/registry-guide.md`                                                                                                                                      |
 
 ---
 
 ## Next Steps
 
 - Follow the global priority list in
-  [Full Picture and Progress Control](../../planning/ecosystem/eco-004-full-picture-progress.md) (publish + CI
+  [Architecture Map and Progress Ledger](../../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md) (publish + CI
   tier boundaries; profiling + label normalization; rollout templates + CDC/PIT smoke tests).
 - Extend adapter parity tests to assert Spec/Plan/Runner invariants (local run vs export ordering +
   Result boundary).

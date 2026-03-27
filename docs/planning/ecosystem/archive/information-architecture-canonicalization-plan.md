@@ -2,7 +2,7 @@
 
 - **Status**: Transitional
 - **Last Updated**: 2026-03-19
-- **Current Authority**: `docs/local-first-decoupling-blueprint/bp-001-current-state-full-picture-plain-language.md`; `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`; `docs/local-first-decoupling-blueprint/bp-009-stability-window-and-doc-governance-playbook.md`
+- **Current Authority**: `docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`; `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`; `docs/operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md`
 - **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
@@ -24,8 +24,8 @@ artifacts without hidden chat memory.
 This file is retained for migration planning continuity. Current canonical design and implementation
 authorities are:
 
-- `docs/local-first-decoupling-blueprint/bp-002-target-end-state-perfect-design.md`
-- `docs/local-first-decoupling-blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
+- `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
 
 Legacy runtime brand terms in this file are historical planning residue only.
 

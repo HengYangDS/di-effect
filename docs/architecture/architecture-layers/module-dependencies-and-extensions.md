@@ -8,7 +8,7 @@
 ## Module Dependencies and Extensions
 
 - **Document Series**: 01 Architecture (Part 2/2)
-- **Previous**: [Architecture Overview](01_architecture-overview.md#architecture-overview)
+- **Previous**: [Architecture Overview](architecture-overview.md#architecture-overview)
 - **Next**: [Core Type System Specification](../type-system.md)
 - **Reading Time**: 20 minutes
 
@@ -24,7 +24,7 @@ Developers who need to understand the internal module layout and extension mecha
 
 ### Prerequisites
 
-- Read [Architecture Overview](01_architecture-overview.md#architecture-overview)
+- Read [Architecture Overview](architecture-overview.md#architecture-overview)
 - Understand the five-layer architecture and concurrency model
 
 ### Module Dependencies

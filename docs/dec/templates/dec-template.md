@@ -1,21 +1,28 @@
 ---
 id: DEC-XXX-short-slug
 status: Draft
-owner: "[team or individual]"
+owner: '[team or individual]'
 date: YYYY-MM-DD
 updated: YYYY-MM-DD
-summary: "[one-line summary]"
-supersedes: ""
-superseded_by: ""
+summary: '[one-line summary]'
+supersedes: ''
+superseded_by: ''
 links: []
 ---
 
 # DEC-XXX: [English Title]
 
+- **Last Updated**: 2026-03-27 (replace when creating the DEC)
 - **Decision Makers**: [Team] | [Role]
 - **Status**: Draft | Accepted | Superseded
 - **Decision Date**: YYYY-MM-DD
 - **Scope**: [SDD workflow | Modeling tools | Quality tooling | Control plane | ...]
+
+Reference maps:
+
+- [DEC Index](../README.md)
+- [ADR Index](../../adr/README.md)
+- [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 
 ## Context
 
@@ -50,7 +57,7 @@ What becomes easier or more difficult because of this change?
 ## Alternatives Considered
 
 | Alternative | Pros | Cons | Why Rejected |
-|-------------|------|------|--------------|
+| ----------- | ---- | ---- | ------------ |
 | Option A    | ...  | ...  | ...          |
 | Option B    | ...  | ...  | ...          |
 
@@ -64,14 +71,15 @@ Key implementation details or migration steps.
 
 ## Related
 
-- ADRs: [ADR-NNN](../../adr/current/adr-nnn-slug.md) (if applicable)
-- DECs: [DEC-NNN](../current/dec-nnn-slug.md) (if applicable)
-- OpenSpec changes: (if applicable)
+- ADRs: [ADR Index](../../adr/README.md); related file example:
+  `../../adr/current/adr-nnn-slug.md`
+- DECs: [DEC Index](../README.md); sibling file example: `../current/dec-nnn-slug.md`
+- OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 
 ---
 
 ## Version History
 
 | Version | Date       | Change          |
-|---------|------------|-----------------|
+| ------- | ---------- | --------------- |
 | 1.0     | YYYY-MM-DD | Initial version |

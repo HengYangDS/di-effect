@@ -15,7 +15,7 @@
 > typing backports are handled in ADR-009; the compat boundary is defined in ADR-032.
 >
 > **Ops Note**: Dependency ranges and environment markers are SSOT in
-> [pyproject.toml](../../../../pyproject.toml); fallback behavior is defined in
+> [pyproject.toml](../../../pyproject.toml); fallback behavior is defined in
 > [Compatibility Strategy](#compatibility-strategy).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
@@ -120,7 +120,7 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Compatibility**: Python 3.6+; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
@@ -129,7 +129,7 @@ This ADR defines which budgets apply.
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
 - **Dependency reuse**: Prefer mature packages in `pyproject.toml`; avoid bespoke frameworks.
-- **Dependency Versions**: Pins and ranges are SSOT in [pyproject.toml](../../../../pyproject.toml);
+- **Dependency Versions**: Pins and ranges are SSOT in [pyproject.toml](../../../pyproject.toml);
   older versions may be pinned while newer versions use compatible ranges.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

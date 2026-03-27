@@ -28,6 +28,7 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import ParameterSource
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
@@ -80,7 +81,7 @@ PATHS_ARGUMENT = typer.Argument(
 )
 
 BASELINE_OPTION = typer.Option(
-    str(DEFAULT_BASELINE),
+    None if DEFAULT_BASELINE is None else str(DEFAULT_BASELINE),
     '--baseline',
     help='Baseline file with known issues to ignore.',
 )
@@ -113,7 +114,7 @@ JOBS_OPTION = typer.Option(
 @app.command()
 def run(
     ctx: typer.Context,
-    baseline: str = BASELINE_OPTION,
+    baseline: Optional[str] = BASELINE_OPTION,
     update_baseline: bool = UPDATE_BASELINE_OPTION,
     no_baseline: bool = NO_BASELINE_OPTION,
     warn_only: bool = WARN_ONLY_OPTION,
@@ -124,15 +125,17 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run documentation formatting checks."""
+    baseline_is_default = _param_is_default(ctx, 'baseline')
     args = SimpleNamespace(
         baseline=baseline,
+        baseline_is_default=baseline_is_default,
         update_baseline=update_baseline,
         no_baseline=no_baseline,
         warn_only=warn_only,
         jobs=jobs,
         paths=paths,
     )
-    apply_cli_options(
+    applied = apply_cli_options(
         ctx,
         args,
         config_path=config_path,
@@ -140,6 +143,8 @@ def run(
         log_json=log_json,
         script_path=Path(__file__),
     )
+    if 'baseline' in applied:
+        args.baseline_is_default = False
     return _run(args)
 
 
@@ -428,14 +433,15 @@ def _check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> L
     return issues
 
 
-def _load_baseline(path: Optional[Path]) -> Set[str]:
+def _load_baseline(path: Optional[Path]) -> Optional[Set[str]]:
     """Load the baseline issue set from disk."""
     if path is None or not path.exists():
         return set()
     try:
         lines = read_text(path, encoding='utf-8').splitlines()
-    except OSError:
-        return set()
+    except OSError as exc:
+        emit_line(f'Unable to read doc format baseline {path.as_posix()}: {exc}')
+        return None
     return {line.strip() for line in lines if line.strip() and not line.strip().startswith('#')}
 
 
@@ -452,6 +458,19 @@ def _print_header() -> None:
     emit_line('DOCUMENTATION FORMAT CHECK')
     emit_line('=' * 80)
     emit_line()
+
+
+def _param_is_default(ctx: typer.Context, param: str) -> bool:
+    """Return True when a CLI parameter still uses its declared default."""
+    if ctx is None or ParameterSource is None:
+        return True
+    get_source = getattr(ctx, 'get_parameter_source', None)
+    if get_source is None:
+        return True
+    source = get_source(param)
+    if source is None:
+        return True
+    return source == ParameterSource.DEFAULT
 
 
 def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) -> List[str]:
@@ -553,8 +572,15 @@ def _run(args: SimpleNamespace) -> int:
     docs_dir = root / 'docs'
     _print_header()
     all_issues = _collect_issues(root, docs_dir, args.paths, args.jobs)
-    baseline_path = None if args.no_baseline else Path(args.baseline)
+    baseline_token = str(getattr(args, 'baseline', '') or '').strip()
+    baseline_path = None if args.no_baseline or not baseline_token else Path(baseline_token)
+    baseline_is_default = bool(getattr(args, 'baseline_is_default', False))
+    if baseline_path is not None and not baseline_is_default and not baseline_path.exists():
+        emit_line(f'Doc format baseline {baseline_path.as_posix()} not found.')
+        return 1
     baseline = _load_baseline(baseline_path)
+    if baseline is None:
+        return 1
 
     if args.update_baseline:
         return _update_baseline(baseline_path, all_issues)

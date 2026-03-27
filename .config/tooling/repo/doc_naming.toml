@@ -2,13 +2,13 @@
 # Doc Naming Policy
 # ============================================================================
 #
-# Naming convention: lowercase-kebab-case with tracked convention-file exceptions
+# Naming convention: lowercase-kebab-case with scoped convention-file exceptions
 #
 # Categories:
 #   general  — lowercase-kebab-case (e.g. framework-overview.md)
 #   ordered  — NN-lowercase-kebab (e.g. 01-executive-intent.md)
 #   adr      — adr-NNN-lowercase-kebab (e.g. adr-001-immutability.md)
-#   readme   — README.md convention files
+#   conventions — tracked convention filenames (README.md, CHANGELOG.md, etc.)
 #
 # Ordered files (NN- prefix) are allowed ONLY in directories that require
 # explicit reading order: dec/, blueprint/, planning/ subdirs,
@@ -19,9 +19,12 @@
 #   UPPER_SNAKE.md     (except README.md)
 
 [meta]
-version = 2
+version = 3
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-03-27"
+
+[scope]
+governed_root = "docs"
 
 [patterns]
 # General docs: lowercase-kebab-case
@@ -34,8 +37,18 @@ adr = "^adr-\\d{3}-[a-z0-9-]+\\.md$"
 forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
-# Files exempt from all naming rules
-exempt = ["README.md"]
+# Governed-doc convention files. Keep this list aligned to live docs/ filenames.
+exempt = ["README.md", "CHANGELOG.md"]
+# Repo-wide Markdown convention files for filename-casing checks.
+repo_convention_files = [
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE.md",
+  "CONTRIBUTING.md",
+  "SKILL.md",
+]
+# Exact repo-root Markdown files allowed to stay uppercase.
+root_allow_files = ["AGENTS.md"]
 # Directories where NN- ordered prefix is allowed
 ordered_dirs = [
   "dec",

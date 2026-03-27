@@ -20,8 +20,8 @@ Active governance note:
 For control-plane default, tool-capability boundary, and legacy-removal authority, use:
 
 1. [Local-First Decoupling Blueprint README](../operations/blueprint/README.md)
-1. [Current State Full Picture](../operations/blueprint/bp-001-current-state-full-picture-plain-language.md)
-1. [Target End State Perfect Design](../operations/blueprint/bp-002-target-end-state-perfect-design.md)
+1. [Repository Mechanism Landscape](../operations/blueprint/bp-001-repository-mechanism-landscape.md)
+1. [Local-First Pluggable Architecture](../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
 1. [Implementation Program And Legacy Erasure](../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 1. [Tool Capability Contract](../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
@@ -35,7 +35,7 @@ planning entry as historical and resolve in favor of the blueprint.
 - [Ecosystem Plan (Monorepo + Extensions)](ecosystem/eco-001-ecosystem-plan.md): Monorepo layout, core boundary, extension panorama.
 - [SSOT Alignment Checklist](ecosystem/eco-002-ssot-alignment-checklist.md): SSOT baseline and code alignment checklist.
 - [Closed-Loop Checklist (Ecosystem Completion)](ecosystem/eco-003-closed-loop-checklist.md): Closed-loop completion checklist and boundaries.
-- [Full Picture and Progress Control](ecosystem/eco-004-full-picture-progress.md): Full-picture architecture map and progress ledger.
+- [Architecture Map and Progress Ledger](ecosystem/eco-004-architecture-map-and-progress-ledger.md): Full-picture architecture map and progress ledger.
 - [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](ir/ir-001-execution-plan.md): IR foundation execution plan and migration stages.
 - [Enterprise Agentic Platform Cutover Playbook](cutover/co-001-enterprise-agentic-platform-cutover-playbook.md): End-to-end Docker-first and GitLab-first cutover plan.
 - [Cross-Dialog Continuity Protocol](cutover/co-002-cross-dialog-continuity-protocol.md): Session-boundary recovery contract for human plus multi-agent execution.

@@ -1,24 +1,27 @@
-# Local-First Decoupling Blueprint (Full Picture)
+# Local-First Decoupling Blueprint
 
 - **Status**: Active
-- **Last Updated**: 2026-03-26
+- **Last Updated**: 2026-03-27
 
-This directory provides three things:
+This directory provides four things:
 
-1. Current state full picture (plain language, no concept detours)
-1. Target end-state perfect design (local-first, pluggable, switchable master controller, no reinventing wheels)
-1. Best landing path (including brief dual-track, deprecation marking window, and ultimate complete residual deletion)
+1. Repository mechanism landscape (as-is mechanism map without concept detours)
+1. Local-first pluggable architecture (target architecture, switchable master controller, capability reuse first)
+1. Implementation program and legacy erasure (landing path, deprecation window, and residual deletion order)
+1. Full mechanism coverage and convergence map (proof that current mechanisms collapse into one kernel without islands)
 
 ## Current Authority Execution Chain (Only This Set Is Needed for Execution)
 
-1. `bp-001-current-state-full-picture-plain-language.md`
-1. `bp-002-target-end-state-perfect-design.md`
+1. `bp-001-repository-mechanism-landscape.md`
+1. `bp-002-local-first-pluggable-architecture.md`
 1. `bp-004-implementation-program-and-legacy-erasure.md`
 1. `bp-005-ide-adapter-strategy-pycharm-vscode.md`
 1. `bp-006-tool-capability-contract-openspec.md`
 1. `bp-022-repo-ontology-and-repoos-control-plane.md`
+1. `bp-023-claim-centric-living-system-blueprint.md`
+1. `bp-024-full-mechanism-coverage-and-convergence-map.md`
 1. `bp-008-execution-wave-status-and-next-batch.md`
-1. `bp-016-p8-final-acceptance-and-baseline-freeze.md`
+1. `bp-016-acceptance-closeout-and-baseline-freeze.md`
 1. `bp-020-blueprint-authority-and-historical-entry-map.md`
 1. `bp-021-problem-triggered-execution-and-handoff-hardening-plan.md`
 

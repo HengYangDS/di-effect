@@ -2,7 +2,7 @@
 
 - **Document Series**: 00 Planning (Part 3/4)
 - **Previous**: [SSOT Alignment Checklist](eco-002-ssot-alignment-checklist.md)
-- **Next**: [Full Picture and Progress Control](eco-004-full-picture-progress.md)
+- **Next**: [Architecture Map and Progress Ledger](eco-004-architecture-map-and-progress-ledger.md)
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-03-01
 - **Status**: Active

@@ -10,7 +10,7 @@
 
 - **Document Series**: 03 Implementation Guide (Part 5/5)
 
-- **Previous**: [Hooks and Plugin System](04_hooks-and-plugin-system.md)
+- **Previous**: [Hooks and Plugin System](hooks-and-plugin-system.md)
 
 - **Next**: [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
 

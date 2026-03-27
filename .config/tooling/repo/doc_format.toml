@@ -11,7 +11,7 @@ updated = "2026-03-05"
 max_issues_per_file = 10
 max_files = 30
 default_max_jobs = 8
-baseline_path = "docs/.format_baseline.txt"
+baseline_path = ""
 
 [tables]
 min_cols = 2

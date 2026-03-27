@@ -1,7 +1,7 @@
 # Provider Readiness Boundary Productionization Plan
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -18,7 +18,7 @@ design into productionized, testable, and recoverable repository behavior.
 This file is retained for migration execution context. For current target-state policy and adapter
 contracts, use:
 
-- `docs/operations/blueprint/bp-002-target-end-state-perfect-design.md`
+- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
 - `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
 - `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`
 

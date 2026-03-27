@@ -376,42 +376,6 @@
     }
   ],
   "stable_path_count": 31,
-  "machine_docs": [
-    {
-      "path": ".config/tooling/repo/meta/asset_kinds.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/meta/relation_types.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/meta/surface_roles.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/meta/projection_contracts.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/assembly_dependency_contracts.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/action_profile_contracts.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    },
-    {
-      "path": ".config/tooling/repo/import_boundary_contracts.toml",
-      "zone": "ROOT",
-      "type": "machine-policy"
-    }
-  ],
-  "machine_doc_count": 7
+  "machine_docs": [],
+  "machine_doc_count": 0
 }

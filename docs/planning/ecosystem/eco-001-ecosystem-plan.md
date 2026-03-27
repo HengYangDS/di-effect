@@ -2,7 +2,7 @@
 
 - **Document Series**: 00 Planning (Part 1/4)
 - **Previous**: -
-- **Next**: [Alignment with Final Design SSOT](ecosystem-plan/alignment-with-final-design-ssot.md)
+- **Next**: [Design SSOT Alignment](ecosystem-plan/design-ssot-alignment.md)
 - **Reading Time**: 35 minutes
 - **Last Updated**: 2026-03-24
 - **Status**: Complete
@@ -20,7 +20,7 @@ This document is split into focused sections:
 - [Executive Summary](ecosystem-plan/executive-summary.md)
 - [Goals](ecosystem-plan/goals.md)
 - [Non-goals](ecosystem-plan/non-goals.md)
-- [Alignment with Final Design SSOT](ecosystem-plan/alignment-with-final-design-ssot.md)
+- [Design SSOT Alignment](ecosystem-plan/design-ssot-alignment.md)
 - [Core Architecture Overview](ecosystem-plan/core-architecture-overview.md)
 - [Core Scope (di-effect-core)](ecosystem-plan/core-scope-di-effect-core.md)
 - [Core Dependency Policy](ecosystem-plan/core-dependency-policy.md)

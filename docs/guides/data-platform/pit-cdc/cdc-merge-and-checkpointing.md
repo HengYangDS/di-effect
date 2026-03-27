@@ -220,7 +220,7 @@ Notes:
 ### Advanced CDC Scenarios (Appendix)
 
 Moved to [Data Platform - PIT and CDC - CDC Merge and Checkpointing
-Appendix](90_cdc-merge-and-checkpointing-appendix.md) for:
+Appendix](cdc-merge-and-checkpointing-appendix.md) for:
 
 - Stream/table checkpoint consistency and idempotency patterns.
 - Retry/replay, watermark, rollback, and repair runbooks.

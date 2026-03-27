@@ -32,6 +32,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import load_redirect_entries
+from di_effect_tooling.docs.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -50,50 +52,11 @@ DEFAULT_PATHS = (
     Path('examples'),
     Path('README.md'),
 )
+DOC_REDIRECTS_PATH = Path('docs/_meta/redirects.toml')
 
 EXPLICIT_REPO_MAPPINGS: Tuple[Tuple[str, str], ...] = (
     ('docs/studies/vendors/README.md', 'docs/studies/vendors/index.md'),
     ('docs/studies/platform/README.md', 'docs/studies/platform/index.md'),
-    (
-        'docs/guides/data-platform/04_CONNECTORS/11_QUANT_DAILY_E2E.md',
-        'docs/guides/data-platform/connectors.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/02_1_PAGE_LAYOUT.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/04_2_MERMAID_DIAGRAM_RULES.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/05_3_TABLE_RULES.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/06_4_CONTENT_BLOCKS.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/07_5_CODE_BLOCKS.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/08_6_ADR_DOCUMENT_STANDARDS.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/09_7_ARCHITECTURE_DIAGRAM_PRINCIPLES.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/10_8_DOCUMENT_QUALITY_CHECKLIST.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
-    (
-        'docs/guides/design/01_DESIGN_STYLE_GUIDE/11_9_FAQ.md',
-        'docs/guides/design/design-style-guide.md',
-    ),
     ('docs/guides/design/02_1_PAGE_LAYOUT.md', 'docs/guides/design/design-style-guide.md'),
     (
         'docs/guides/design/04_2_MERMAID_DIAGRAM_RULES.md',
@@ -117,7 +80,7 @@ EXPLICIT_REPO_MAPPINGS: Tuple[Tuple[str, str], ...] = (
     ('docs/guides/design/11_9_FAQ.md', 'docs/guides/design/design-style-guide.md'),
     (
         'docs/planning/00/04-full-picture-progress.md',
-        'docs/planning/ecosystem/eco-004-full-picture-progress.md',
+        'docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md',
     ),
     (
         'docs/planning/ecosystem/01-ecosystem-plan.md',
@@ -133,7 +96,7 @@ EXPLICIT_REPO_MAPPINGS: Tuple[Tuple[str, str], ...] = (
     ),
     (
         'docs/planning/ecosystem/04-full-picture-progress.md',
-        'docs/planning/ecosystem/eco-004-full-picture-progress.md',
+        'docs/planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md',
     ),
     (
         'docs/planning/ecosystem/archive/07-enterprise-agentic-master-execution-plan.md',
@@ -273,6 +236,7 @@ def _build_research_link_mappings(root: Path) -> Tuple[Dict[Path, Path], Dict[Pa
         if actual_path.exists():
             legacy_to_actual[old_path] = actual_path
             actual_to_legacy[actual_path] = old_path
+    _register_exact_doc_redirects(root, legacy_to_actual, actual_to_legacy)
     for tree in LEGACY_TREES:
         _register_tree(root, tree, legacy_to_actual, actual_to_legacy)
     return legacy_to_actual, actual_to_legacy
@@ -286,6 +250,7 @@ def _normalize_research_legacy_links(
 ) -> List[Path]:
     """Normalize documentation links across the provided markdown files."""
     legacy_to_actual, actual_to_legacy = _build_research_link_mappings(root)
+    redirect_entries = load_redirect_entries(root / DOC_REDIRECTS_PATH)
     changed: List[Path] = []
     for path in markdown_files:
         file_path = path.resolve()
@@ -295,6 +260,8 @@ def _normalize_research_legacy_links(
             current_file=file_path,
             legacy_to_actual=legacy_to_actual,
             actual_to_legacy=actual_to_legacy,
+            redirect_entries=redirect_entries,
+            repo_root=root.resolve(),
         )
         if updated == original:
             continue
@@ -310,9 +277,12 @@ def _rewrite_research_legacy_links(
     current_file: Path,
     legacy_to_actual: Dict[Path, Path],
     actual_to_legacy: Dict[Path, Path],
+    redirect_entries: Sequence[Dict[str, str]] = (),
+    repo_root: Optional[Path] = None,
 ) -> str:
     """Rewrite legacy documentation paths inside text."""
     current_file = current_file.resolve()
+    repo_root = (repo_root or ROOT).resolve()
     legacy_origin = actual_to_legacy.get(current_file)
 
     def _replace(match: Match[str]) -> str:
@@ -325,6 +295,8 @@ def _rewrite_research_legacy_links(
             current_file=current_file,
             legacy_origin=legacy_origin,
             legacy_to_actual=legacy_to_actual,
+            redirect_entries=redirect_entries,
+            repo_root=repo_root,
         )
         if resolved is None:
             return token
@@ -389,6 +361,29 @@ def _register_bucket(
             actual_to_legacy.setdefault(actual_file, legacy_file)
 
 
+def _register_exact_doc_redirects(
+    root: Path,
+    legacy_to_actual: Dict[Path, Path],
+    actual_to_legacy: Dict[Path, Path],
+) -> None:
+    """Register exact Markdown redirects from the DocOS control-plane SSOT."""
+    redirect_entries = load_redirect_entries(root / DOC_REDIRECTS_PATH)
+    docs_root = (root / 'docs').resolve()
+    for entry in redirect_entries:
+        source = entry.get('from', '')
+        if entry.get('match') != 'exact' or not source.endswith('.md'):
+            continue
+        target = resolve_redirect_target(source, redirect_entries)
+        if target == source or not target.endswith('.md'):
+            continue
+        old_path = (docs_root / source).resolve()
+        actual_path = (docs_root / target).resolve()
+        if not actual_path.exists():
+            continue
+        legacy_to_actual[old_path] = actual_path
+        actual_to_legacy.setdefault(actual_path, old_path)
+
+
 def _extract_local_legacy_targets(path: Path) -> List[str]:
     """Return legacy same-bucket markdown targets referenced by a readme."""
     content = read_text(path, encoding='utf-8')
@@ -429,15 +424,29 @@ def _resolve_target(
     current_file: Path,
     legacy_origin: Optional[Path],
     legacy_to_actual: Dict[Path, Path],
+    redirect_entries: Sequence[Dict[str, str]],
+    repo_root: Path,
 ) -> Optional[str]:
     """Return the rewritten relative path for a legacy token."""
-    current_target = _resolve_candidate_target(current_file, file_part, legacy_to_actual)
+    current_target = _resolve_candidate_target(
+        current_file,
+        file_part,
+        legacy_to_actual,
+        redirect_entries=redirect_entries,
+        repo_root=repo_root,
+    )
     if current_target is not None:
         current_rel = Path(os.path.relpath(current_target, start=current_file.parent)).as_posix()
         if current_rel == file_part:
             return current_rel
     for base in _candidate_bases(current_file, legacy_origin):
-        actual_target = _resolve_candidate_target(base, file_part, legacy_to_actual)
+        actual_target = _resolve_candidate_target(
+            base,
+            file_part,
+            legacy_to_actual,
+            redirect_entries=redirect_entries,
+            repo_root=repo_root,
+        )
         if actual_target is None:
             continue
         return Path(os.path.relpath(actual_target, start=current_file.parent)).as_posix()
@@ -448,13 +457,26 @@ def _resolve_candidate_target(
     base_file: Path,
     file_part: str,
     legacy_to_actual: Dict[Path, Path],
+    *,
+    redirect_entries: Sequence[Dict[str, str]],
+    repo_root: Path,
 ) -> Optional[Path]:
     """Resolve one candidate target from a base file context."""
-    candidate = _resolve_candidate_path(base_file.parent / file_part, legacy_to_actual)
+    candidate = _resolve_candidate_path(
+        base_file.parent / file_part,
+        legacy_to_actual,
+        redirect_entries=redirect_entries,
+        repo_root=repo_root,
+    )
     if candidate is not None:
         return candidate
     for trimmed in _iter_trimmed_parent_paths(file_part):
-        candidate = _resolve_candidate_path(base_file.parent / trimmed, legacy_to_actual)
+        candidate = _resolve_candidate_path(
+            base_file.parent / trimmed,
+            legacy_to_actual,
+            redirect_entries=redirect_entries,
+            repo_root=repo_root,
+        )
         if candidate is not None:
             return candidate
     return None
@@ -463,6 +485,9 @@ def _resolve_candidate_target(
 def _resolve_candidate_path(
     candidate: Path,
     legacy_to_actual: Dict[Path, Path],
+    *,
+    redirect_entries: Sequence[Dict[str, str]],
+    repo_root: Path,
 ) -> Optional[Path]:
     """Resolve one candidate path using explicit mappings and the filesystem."""
     try:
@@ -472,8 +497,36 @@ def _resolve_candidate_path(
     actual_target = legacy_to_actual.get(resolved)
     if actual_target is not None:
         return actual_target
+    redirect_target = _resolve_doc_redirect_path(repo_root, resolved, redirect_entries)
+    if redirect_target is not None:
+        return redirect_target
     if resolved.exists():
         return resolved
+    return None
+
+
+def _resolve_doc_redirect_path(
+    repo_root: Path,
+    candidate: Path,
+    redirect_entries: Sequence[Dict[str, str]],
+) -> Optional[Path]:
+    """Resolve one docs/ path through control-plane redirect rules."""
+    if not redirect_entries:
+        return None
+    try:
+        rel = candidate.relative_to(repo_root)
+    except ValueError:
+        return None
+    rel_path = rel.as_posix()
+    if not rel_path.startswith('docs/'):
+        return None
+    doc_rel = rel_path[len('docs/') :]
+    redirected = resolve_redirect_target(doc_rel, redirect_entries)
+    if redirected == doc_rel or not redirected.endswith('.md'):
+        return None
+    redirected_path = (repo_root / 'docs' / redirected).resolve()
+    if redirected_path.exists():
+        return redirected_path
     return None
 
 

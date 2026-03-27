@@ -1,7 +1,7 @@
 # OpenSpec Inventory and Cutover Matrix
 
 - **Status**: Complete
-- **Last Updated**: 2026-03-26
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -20,7 +20,7 @@ This document is the authoritative execution log for structure migration batches
 This inventory matrix remains valid as baseline evidence, but target-state decisions and execution
 contracts are governed by:
 
-- `docs/operations/blueprint/bp-002-target-end-state-perfect-design.md`
+- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
 - `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
 
 Tool-boundary clarification:

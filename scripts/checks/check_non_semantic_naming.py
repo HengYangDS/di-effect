@@ -1,4 +1,4 @@
-"""Block non-semantic naming tokens in governed file names and change slugs."""
+"""Block semantic naming drift and stale exception inventory."""
 
 # ============================================================================
 # Imports
@@ -19,6 +19,16 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_EXCEPTIONS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_FORBIDDEN_PATTERNS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_FORBIDDEN_TOKENS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SCAN_CHANGE_ROOTS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SCAN_CODE_ROOTS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SERIES_PREFIX_PATTERN
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SKIP_PREFIXES
+from di_effect_tooling.repo.semantic_naming_policy import SEMANTIC_NAMING_SKIP_SEGMENTS
 
 # ============================================================================
 # Config
@@ -26,15 +36,19 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_SCAN_ROOTS: Tuple[str, ...] = (
-    'openspec/changes',
-    'scripts',
+    *SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS,
+    *SEMANTIC_NAMING_SCAN_CODE_ROOTS,
+    *SEMANTIC_NAMING_SCAN_CHANGE_ROOTS,
 )
-
-FORBIDDEN_PATTERNS: Tuple[Pattern[str], ...] = (
-    re.compile(r'\bplanning[0-9]{2}\b', re.IGNORECASE),
-    re.compile(r'\bp[0-9]+-p[0-9]+\b', re.IGNORECASE),
-    re.compile(r'\bp[0-9]+p[0-9]+\b', re.IGNORECASE),
+FORBIDDEN_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...] = tuple(
+    (entry.name, re.compile(entry.regex, re.IGNORECASE))
+    for entry in SEMANTIC_NAMING_FORBIDDEN_PATTERNS
 )
+SERIES_PREFIX_RE = re.compile(SEMANTIC_NAMING_SERIES_PREFIX_PATTERN, re.IGNORECASE)
+REGISTERED_SERIES_PREFIXES = {
+    entry.prefix: entry for entry in SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES
+}
+EXCEPTION_MAP = {entry.path: entry for entry in SEMANTIC_NAMING_EXCEPTIONS}
 
 # ============================================================================
 # Helpers
@@ -55,7 +69,9 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             'Usage: python -m scripts.checks.check_non_semantic_naming '
             '[--changed-only] [--base REF] [--head REF] [PATH ...]'
         )
-        emit_line('Check governed file names and OpenSpec change slugs for non-semantic tokens.')
+        emit_line(
+            'Check governed file names, OpenSpec change slugs, and semantic naming exceptions.'
+        )
         return args, 0
 
     index = 0
@@ -114,6 +130,24 @@ def _change_scope_from_path(path: str) -> str:
     return '/'.join(parts[:3])
 
 
+def _path_in_roots(path: str, roots: Sequence[str]) -> bool:
+    """Return whether one repo-relative path is under any configured root."""
+    normalized = _normalize_path(path)
+    return any(normalized == root or normalized.startswith(f'{root}/') for root in roots)
+
+
+def _should_skip_path(path: str) -> bool:
+    """Return whether one repo-relative path is outside semantic naming scope."""
+    normalized = _normalize_path(path)
+    if any(
+        normalized == prefix or normalized.startswith(f'{prefix}/')
+        for prefix in SEMANTIC_NAMING_SKIP_PREFIXES
+    ):
+        return True
+    parts = normalized.split('/')
+    return any(part in SEMANTIC_NAMING_SKIP_SEGMENTS for part in parts)
+
+
 def _iter_default_files(root: Path) -> Sequence[str]:
     """Yield repo-relative files for default scan roots."""
     collected: List[str] = []
@@ -125,7 +159,7 @@ def _iter_default_files(root: Path) -> Sequence[str]:
             if not file_path.is_file():
                 continue
             rel = file_path.relative_to(root).as_posix()
-            if '/__pycache__/' in f'/{rel}/':
+            if _should_skip_path(rel):
                 continue
             collected.append(rel)
     return sorted(set(collected))
@@ -167,41 +201,251 @@ def _resolve_targets(
 
 
 def _match_forbidden_token(text: str) -> Optional[str]:
-    """Return first forbidden token found in text."""
-    for pattern in FORBIDDEN_PATTERNS:
-        match = pattern.search(text)
-        if match is not None:
-            return match.group(0)
+    """Return first forbidden token found in one stem-like text."""
+    tokens = [token for token in re.split(r'[^a-z0-9]+', text.lower()) if token]
+    for token in SEMANTIC_NAMING_FORBIDDEN_TOKENS:
+        if token in tokens:
+            return token
     return None
 
 
-def _collect_issues(root: Path, *, targets: Sequence[str]) -> List[str]:
-    """Collect non-semantic naming violations."""
+def _find_forbidden_tokens(text: str) -> Tuple[str, ...]:
+    """Return all forbidden tokens present in one stem-like text."""
+    tokens = {token for token in re.split(r'[^a-z0-9]+', text.lower()) if token}
+    return tuple(token for token in SEMANTIC_NAMING_FORBIDDEN_TOKENS if token in tokens)
+
+
+def _match_forbidden_pattern(text: str) -> Optional[Tuple[str, str]]:
+    """Return first forbidden pattern hit in one stem-like text."""
+    for name, pattern in FORBIDDEN_PATTERNS:
+        match = pattern.search(text)
+        if match is not None:
+            return name, match.group(0)
+    return None
+
+
+def _find_forbidden_patterns(text: str) -> Tuple[str, ...]:
+    """Return all forbidden pattern names present in one stem-like text."""
+    return tuple(name for name, pattern in FORBIDDEN_PATTERNS if pattern.search(text) is not None)
+
+
+def _allowed_exception_tokens(
+    path: str, *, allow_exceptions: bool = True
+) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+    """Return allowed tokens and pattern names for one repo-relative path."""
+    if not allow_exceptions:
+        return (), ()
+    entry = EXCEPTION_MAP.get(_normalize_path(path))
+    if entry is None:
+        return (), ()
+    return entry.tokens, entry.patterns
+
+
+def _check_markdown_filename(path: str, *, allow_exceptions: bool = True) -> List[str]:
+    """Return semantic naming issues for one governed Markdown file."""
+    issues: List[str] = []
+    normalized = _normalize_path(path)
+    stem = Path(normalized).stem.lower()
+    allowed_tokens, allowed_patterns = _allowed_exception_tokens(
+        normalized, allow_exceptions=allow_exceptions
+    )
+
+    series_match = SERIES_PREFIX_RE.match(stem)
+    if series_match is not None:
+        prefix = series_match.group(1).lower()
+        entry = REGISTERED_SERIES_PREFIXES.get(prefix)
+        if entry is None:
+            issues.append(
+                '{0}: unregistered series prefix "{1}" in file name'.format(
+                    normalized,
+                    prefix,
+                )
+            )
+        elif not any(
+            normalized == root or normalized.startswith(f'{root}/') for root in entry.roots
+        ):
+            issues.append(
+                '{0}: series prefix "{1}" is only allowed under {2}'.format(
+                    normalized,
+                    prefix,
+                    ', '.join(entry.roots),
+                )
+            )
+
+    token = _match_forbidden_token(stem)
+    if token is not None and token not in allowed_tokens:
+        issues.append(
+            '{0}: forbidden unstable token "{1}" in file name'.format(
+                normalized,
+                token,
+            )
+        )
+
+    pattern_match = _match_forbidden_pattern(stem)
+    if pattern_match is not None:
+        name, matched_text = pattern_match
+        if name not in allowed_patterns:
+            issues.append(
+                '{0}: forbidden semantic shell "{1}" via pattern "{2}"'.format(
+                    normalized,
+                    matched_text,
+                    name,
+                )
+            )
+
+    return issues
+
+
+def _check_code_filename(path: str) -> List[str]:
+    """Return semantic naming issues for one code or automation file name."""
+    issues: List[str] = []
+    normalized = _normalize_path(path)
+    filename = Path(normalized).name
+    pattern_match = _match_forbidden_pattern(filename.lower())
+    if pattern_match is None:
+        return issues
+    name, matched_text = pattern_match
+    issues.append(
+        '{0}: forbidden non-semantic shell "{1}" in file name ({2})'.format(
+            normalized,
+            matched_text,
+            name,
+        )
+    )
+    return issues
+
+
+def _check_change_scope(change_scope: str, *, allow_exceptions: bool = True) -> List[str]:
+    """Return semantic naming issues for one active change folder slug."""
+    issues: List[str] = []
+    normalized = _normalize_path(change_scope)
+    slug = normalized.rsplit('/', 1)[-1].lower()
+    allowed_tokens, allowed_patterns = _allowed_exception_tokens(
+        normalized, allow_exceptions=allow_exceptions
+    )
+
+    token = _match_forbidden_token(slug)
+    if token is not None and token not in allowed_tokens:
+        issues.append(
+            '{0}/: forbidden unstable token "{1}" in change folder name'.format(
+                normalized,
+                token,
+            )
+        )
+
+    pattern_match = _match_forbidden_pattern(slug)
+    if pattern_match is not None:
+        name, matched_text = pattern_match
+        if name not in allowed_patterns:
+            issues.append(
+                '{0}/: forbidden semantic shell "{1}" in change folder name ({2})'.format(
+                    normalized,
+                    matched_text,
+                    name,
+                )
+            )
+    return issues
+
+
+def _exception_subject_text(path: str, *, root: Path) -> str:
+    """Return the semantic subject text that one exception entry governs."""
+    normalized = _normalize_path(path)
+    candidate = root / normalized
+    change_scope = _change_scope_from_path(normalized)
+    if candidate.is_dir():
+        return normalized.rsplit('/', 1)[-1].lower()
+    if change_scope:
+        return change_scope.rsplit('/', 1)[-1].lower()
+    if candidate.suffix.lower() == '.md':
+        return Path(normalized).stem.lower()
+    return Path(normalized).name.lower()
+
+
+def _validate_exception_inventory(root: Path) -> List[str]:
+    """Return semantic naming policy drift errors for registered exceptions."""
+    issues: List[str] = []
+    for normalized, entry in sorted(EXCEPTION_MAP.items()):
+        target = root / normalized
+        if not target.exists():
+            issues.append(f'Semantic naming exception path not found: {normalized}')
+            continue
+
+        active_issues = _collect_issues(root, targets=(normalized,))
+        if active_issues:
+            issues.extend(
+                f'Semantic naming exception is incomplete for {normalized}: {issue}'
+                for issue in active_issues
+            )
+
+        raw_issues = _collect_issues(root, targets=(normalized,), allow_exceptions=False)
+        if not raw_issues:
+            issues.append(f'Semantic naming exception is stale and no longer needed: {normalized}')
+            continue
+
+        subject = _exception_subject_text(normalized, root=root)
+        token_hits = set(_find_forbidden_tokens(subject))
+        pattern_hits = set(_find_forbidden_patterns(subject))
+
+        for token in entry.tokens:
+            if token not in token_hits:
+                issues.append(
+                    'Semantic naming exception declares token "{0}" not present in current name: {1}'.format(
+                        token,
+                        normalized,
+                    )
+                )
+        for pattern_name in entry.patterns:
+            if pattern_name not in pattern_hits:
+                issues.append(
+                    'Semantic naming exception declares pattern "{0}" not present in current name: {1}'.format(
+                        pattern_name,
+                        normalized,
+                    )
+                )
+        for token in sorted(token_hits):
+            if token not in entry.tokens:
+                issues.append(
+                    'Semantic naming exception is missing token "{0}" for current name: {1}'.format(
+                        token,
+                        normalized,
+                    )
+                )
+        for pattern_name in sorted(pattern_hits):
+            if pattern_name not in entry.patterns:
+                issues.append(
+                    'Semantic naming exception is missing pattern "{0}" for current name: {1}'.format(
+                        pattern_name,
+                        normalized,
+                    )
+                )
+    return issues
+
+
+def _collect_issues(
+    root: Path, *, targets: Sequence[str], allow_exceptions: bool = True
+) -> List[str]:
+    """Collect semantic naming violations across governed surfaces."""
     issues: List[str] = []
     checked_scopes = set()
     for rel in sorted(set(targets)):
         path = root / rel
         if not path.exists() or not path.is_file():
             continue
+        if _should_skip_path(rel):
+            continue
 
-        token = _match_forbidden_token(path.name)
-        if token is not None:
-            issues.append('{0}: forbidden non-semantic token "{1}" in file name'.format(rel, token))
+        if path.suffix.lower() == '.md' and _path_in_roots(
+            rel, SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS
+        ):
+            issues.extend(_check_markdown_filename(rel, allow_exceptions=allow_exceptions))
+        elif _path_in_roots(rel, SEMANTIC_NAMING_SCAN_CODE_ROOTS):
+            issues.extend(_check_code_filename(rel))
 
         change_scope = _change_scope_from_path(rel)
         if not change_scope or change_scope in checked_scopes:
             continue
         checked_scopes.add(change_scope)
-        slug = change_scope.rsplit('/', 1)[-1]
-        token = _match_forbidden_token(slug)
-        if token is None:
-            continue
-        issues.append(
-            '{0}/: forbidden non-semantic token "{1}" in change folder name'.format(
-                change_scope,
-                token,
-            )
-        )
+        issues.extend(_check_change_scope(change_scope, allow_exceptions=allow_exceptions))
     return issues
 
 
@@ -217,6 +461,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return code
 
     root = repo_root()
+    issues = _validate_exception_inventory(root)
     targets = _resolve_targets(
         root,
         changed_only=bool(args.changed_only),
@@ -224,14 +469,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         head=args.head,
         paths=args.paths,
     )
-    issues = _collect_issues(root, targets=targets)
+    issues.extend(_collect_issues(root, targets=targets))
     if issues:
-        emit_line('Non-semantic naming violations:')
+        emit_line('Semantic naming violations:')
         for issue in issues:
             emit_line(f'- {issue}')
         return 1
 
-    emit_line('Non-semantic naming check passed.')
+    emit_line('Semantic naming check passed.')
     return 0
 
 

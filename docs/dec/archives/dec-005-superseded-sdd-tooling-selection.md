@@ -4,7 +4,7 @@ status: superseded
 owner: architecture-committee
 date: 2026-02-23
 summary: Historical SDD tooling selection retained only for audit traceability.
-superseded_by: docs/dec/dec-008-openspec-only-sdd-toolchain.md
+superseded_by: docs/dec/current/dec-008-openspec-only-sdd-toolchain.md
 links:
   spec: openspec/specs/governance/spec.md
 ---
@@ -13,7 +13,7 @@ links:
 
 - **Last Updated**: 2026-03-22
 - **Status**: Superseded
-- **Reference map**: [DEC Index](README.md)
+- **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
@@ -29,19 +29,23 @@ An earlier selection was recorded before the current toolchain contract stabiliz
 
 ## Decision
 
-This decision is superseded by DEC-08. Active workflows must follow the current
-OpenSpec-only contract.
+This decision is superseded by
+[DEC-008: OpenSpec-Only SDD Toolchain](../current/dec-008-openspec-only-sdd-toolchain.md).
+Active workflows must follow the current
+[spec workflow](../../guides/reference/spec-workflow.md).
 
 ---
 
 ## Consequences
 
 1. This document remains archive-only and must not be referenced as active policy.
-1. Any new implementation work must reference DEC-08 instead.
+1. Any new implementation work must reference
+   [DEC-008](../current/dec-008-openspec-only-sdd-toolchain.md) instead.
 
 ---
 
 ## Evidence
 
-- Superseded by: `docs/dec/dec-008-openspec-only-sdd-toolchain.md`
-- Current workflow: `docs/guides/reference/spec-workflow.md`
+- Superseded by:
+  [DEC-008: OpenSpec-Only SDD Toolchain](../current/dec-008-openspec-only-sdd-toolchain.md)
+- Current workflow: [Spec Workflow](../../guides/reference/spec-workflow.md)

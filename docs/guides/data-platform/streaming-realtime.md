@@ -236,9 +236,9 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 Reference skeletons:
 
 - Airflow:
-  [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
+  [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
   (nightly reconcile/backfill)
-- Dagster: [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) (hot path
+- Dagster: [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) (hot path
   streaming assets)
 
 ### SLA Budget + Degradation

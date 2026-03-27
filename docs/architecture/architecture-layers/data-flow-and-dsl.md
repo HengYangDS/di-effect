@@ -93,7 +93,7 @@ you stay within core Redis commands.
 
 - **Document Series**: 01 Architecture (Part 1/2)
 - **Previous**: [Examples and FAQ](../framework-overview.md#examples-and-faq)
-- **Next**: [Module Dependencies and Extensions](06_module-dependencies-and-extensions.md#module-dependencies-and-extensions)
+- **Next**: [Module Dependencies and Extensions](module-dependencies-and-extensions.md#module-dependencies-and-extensions)
 - **Reading Time**: 25 minutes
 
 ### Section Index

@@ -80,6 +80,9 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         ),
         'examples': _has_prefix(normalized, [f'{EXAMPLES_DIRNAME}/']),
         'docs': _has_prefix(normalized, [f'{DOCS_DIRNAME}/']),
+        'docs_md': any(
+            path.startswith(f'{DOCS_DIRNAME}/') and path.endswith('.md') for path in normalized
+        ),
         'docs_ssot': any(is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME) for path in normalized),
         'planning': _has_prefix(normalized, [f'{DOCS_DIRNAME}/planning/']),
         'idea': _has_prefix(normalized, ['.idea/']) or _has_suffix(normalized, ['.iml']),
@@ -107,6 +110,18 @@ def _build_change_flags(paths: List[str]) -> Dict[str, bool]:
         ),
         'toml': _has_suffix(normalized, ['.toml']),
         'lint_config': _has_prefix(normalized, ['.config/lint/']),
+        'doc_naming_policy': any(
+            path
+            in {
+                '.config/tooling/repo/doc_naming.toml',
+                'scripts/checks/check_doc_naming.py',
+                'scripts/checks/check_doc_filename_casing.py',
+                'scripts/run/doc_checks_plan.py',
+                'scripts/run/run_policy.py',
+                'packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py',
+            }
+            for path in normalized
+        ),
         'ci_templates': _has_prefix(normalized, ['.config/ci/', '.github/', '.gitlab/'])
         or '.gitlab-ci.yml' in normalized,
         'mcp': _has_prefix(

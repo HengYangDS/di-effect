@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Sync SSOT control-plane registry from markdown/filesystem sources."""
+"""Sync SSOT control-plane registry from the canonical filesystem source."""
 
 # ============================================================================
 # Imports
@@ -50,7 +50,10 @@ DOC_ID_RE = re.compile(r'^DOC-([A-Z]+)-(\d+)$')
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Sync SSOT control-plane registry.', add_completion=False)
+app = typer.Typer(
+    help='Sync SSOT control-plane registry from the canonical filesystem source.',
+    add_completion=False,
+)
 
 
 @app.command()
@@ -65,9 +68,9 @@ def run(  # noqa: PLR0913
         help='Legacy REGISTRY markdown path.',
     ),
     source: str = typer.Option(
-        'registry-md',
+        'filesystem',
         '--source',
-        help='Sync source: registry-md or filesystem.',
+        help='Sync source: filesystem (default) or registry-md compatibility mode.',
     ),
     prune: bool = typer.Option(True, '--prune/--no-prune', help='Prune missing entries.'),
     check: bool = typer.Option(False, '--check', help='Check mode (no writes).'),

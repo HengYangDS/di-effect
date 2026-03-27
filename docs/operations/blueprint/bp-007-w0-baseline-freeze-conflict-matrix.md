@@ -1,7 +1,7 @@
 # W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)
 
 - **Status**: Frozen
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-27
 
 ## Purpose
 
@@ -13,8 +13,8 @@ Put "current facts, target state, conflicting documents, and resolution actions"
 
 The following documents have the highest interpretation priority in this migration round:
 
-1. `docs/operations/blueprint/bp-001-current-state-full-picture-plain-language.md`
-1. `docs/operations/blueprint/bp-002-target-end-state-perfect-design.md`
+1. `docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`
+1. `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
 1. `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
 1. `docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`
 1. `docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`

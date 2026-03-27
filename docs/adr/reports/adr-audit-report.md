@@ -33,7 +33,7 @@ This document is split into focused sections:
 - [SSOT Drift Scan (Core + Guides)](adr-audit-report/aar-018-ssot-drift-scan-core-guides.md)
 - [Design Corrections](adr-audit-report/aar-019-design-corrections.md)
 - [Field Metaphor Audit](adr-audit-report/aar-020-field-metaphor-audit.md)
-- [Target End State - Final Design](adr-audit-report/aar-021-target-end-state-final-design.md)
+- [Target End State - Final Design](adr-audit-report/aar-021-target-architecture.md)
 - [Pipeline DSL and Orchestration Alignment -
   Extension-only](adr-audit-report/aar-022-pipeline-dsl-and-orchestration-alignment-extension-only.md)
 - [Integration Architecture Pattern
@@ -45,8 +45,8 @@ This document is split into focused sections:
   Matrix](adr-audit-report/aar-026-constraint-to-adr-traceability-matrix.md)
 - [Optimization Mapping - Before to
   After](adr-audit-report/aar-027-optimization-mapping-before-to-after.md)
-- [Post-029 ADRs - Current](adr-audit-report/aar-028-post-029-adrs-current.md)
-- [Final ADR Shape - Current](adr-audit-report/aar-029-final-adr-shape-current.md)
+- [Post-029 ADRs - Current](adr-audit-report/aar-028-post-029-adr-snapshot.md)
+- [Final ADR Shape - Current](adr-audit-report/aar-029-adr-set-shape-snapshot.md)
 - [ADR Ordering Plan](adr-audit-report/aar-030-adr-ordering-plan.md)
 - [Future ADR Extension Guide](adr-audit-report/aar-031-future-adr-extension-guide.md)
 - [Next Step Plan - Sustainment and

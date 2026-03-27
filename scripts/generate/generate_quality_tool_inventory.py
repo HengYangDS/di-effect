@@ -887,6 +887,7 @@ def _render_markdown(payload: Dict[str, object]) -> str:
     lines = [
         '# Quality Tooling Inventory',
         '',
+        '- **Last Updated**: {0}'.format(str(payload.get('generated_at_utc', 'unknown'))[:10]),
         '- Generated at (UTC): {0}'.format(payload.get('generated_at_utc', 'unknown')),
         '- Policy steps: {0}'.format(summary.get('policy_step_count', 0)),
         '- Policy tools: {0}'.format(summary.get('policy_tool_count', 0)),

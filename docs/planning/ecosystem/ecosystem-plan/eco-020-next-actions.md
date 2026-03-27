@@ -6,7 +6,7 @@
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
-- Track progress in [Full Picture and Progress Control](../eco-004-full-picture-progress.md) and keep it
+- Track progress in [Architecture Map and Progress Ledger](../eco-004-architecture-map-and-progress-ledger.md) and keep it
   aligned with 00_02/00_03.
 - Publish packages (v0.3.0 artifacts pending).
 - Publish extension compatibility matrix and support policy.

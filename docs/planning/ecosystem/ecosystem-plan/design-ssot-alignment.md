@@ -1,7 +1,7 @@
-# Alignment with Final Design SSOT
+# Design SSOT Alignment
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
 
 Core stays aligned with the SSOT design set:

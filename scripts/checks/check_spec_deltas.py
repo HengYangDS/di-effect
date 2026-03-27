@@ -5,61 +5,18 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_change_audit import audit_required_change_scaffold
-from di_effect_tooling.repo.openspec_change_surface import classify_changed_surface
-from di_effect_tooling.repo.openspec_spec_validation import OPEN_SPEC_PREFIXES
-from di_effect_tooling.repo.openspec_spec_validation import is_archive_openspec_path
-from di_effect_tooling.repo.openspec_spec_validation import is_change_delta_spec_path
-from di_effect_tooling.repo.openspec_spec_validation import is_live_capability_spec_path
-from di_effect_tooling.repo.openspec_spec_validation import layout_issue_for_openspec_markdown
-from di_effect_tooling.repo.openspec_spec_validation import validate_delta_spec
-from di_effect_tooling.repo.openspec_spec_validation import validate_live_capability_spec
+from di_effect_tooling.repo.openspec_spec_delta_audit import audit_openspec_spec_delta
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.repo.spec_deltas_policy import CODE_PREFIXES
-from di_effect_tooling.repo.spec_deltas_policy import IGNORED_PREFIXES
-from di_effect_tooling.repo.spec_deltas_policy import SPEC_PREFIXES
 
 # ============================================================================
 # Config
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-
-def _is_archive_path(path: str) -> bool:
-    """Return whether path is inside an archive directory."""
-    return is_archive_openspec_path(path)
-
-
-def _validate_capability_spec(path: str, text: str) -> List[str]:
-    """Backward-compatible wrapper for shared live capability validation."""
-    return list(validate_live_capability_spec(path, text))
-
-
-_validate_domain_spec = _validate_capability_spec
-
-
-def _validate_change_folder(folder: Path) -> List[str]:
-    """Backward-compatible wrapper for shared required change scaffold audit."""
-    return list(audit_required_change_scaffold(folder))
-
-
-def _validate_delta_spec(path: str, text: str) -> List[str]:
-    """Backward-compatible wrapper for shared delta validation."""
-    return list(validate_delta_spec(path, text))
-
-
-def _layout_issue(path: str) -> Optional[str]:
-    """Return a layout issue when OpenSpec markdown is in an invalid location."""
-    issue = layout_issue_for_openspec_markdown(path)
-    return issue if issue else None
-
 
 # ============================================================================
 # Main
@@ -74,47 +31,17 @@ def main() -> int:
         emit_line('No changed files detected.')
         return 0
 
-    surface = classify_changed_surface(
-        root,
-        changed,
-        spec_prefixes=SPEC_PREFIXES,
-        code_prefixes=CODE_PREFIXES,
-        ignored_prefixes=IGNORED_PREFIXES,
-    )
+    audit = audit_openspec_spec_delta(root, changed)
+    surface = audit.surface
 
     if not surface.code_touched:
         emit_line('No code changes detected.')
         return 0
 
     if surface.spec_touched:
-        issues: List[str] = []
-        for path in surface.normalized_paths:
-            if not path.endswith('.md') or not path.startswith(OPEN_SPEC_PREFIXES):
-                continue
-            if _is_archive_path(path):
-                continue
-
-            layout = _layout_issue(path)
-            if layout is not None:
-                issues.append(layout)
-                continue
-
-            abs_path = root / path
-            if not abs_path.exists():
-                continue
-            text = abs_path.read_text(encoding='utf-8')
-
-            if is_live_capability_spec_path(path):
-                issues.extend(_validate_capability_spec(path, text))
-            elif is_change_delta_spec_path(path):
-                issues.extend(_validate_delta_spec(path, text))
-
-        for folder in surface.active_change_dirs:
-            issues.extend(_validate_change_folder(folder))
-
-        if issues:
+        if audit.issues:
             emit_line('OpenSpec validation failed.')
-            for issue in issues:
+            for issue in audit.issues:
                 emit_line(f'- {issue}')
             return 1
         emit_line('Spec delta detected.')

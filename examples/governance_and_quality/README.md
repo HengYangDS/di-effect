@@ -851,4 +851,4 @@ After mastering governance and quality:
 - Streaming lineage updates
 
 **Questions?** Open an issue with the `governance` label:
-[Issue Guide](../../docs/CONTRIBUTING.md)
+[Issue Guide](../CONTRIBUTING.md)

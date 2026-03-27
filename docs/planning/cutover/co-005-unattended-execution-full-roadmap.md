@@ -1,7 +1,7 @@
 # Unattended Execution Full Roadmap
 
 - **Status**: Transitional
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
 - **Back**: [Enterprise Cutover Planning](README.md)
 - **Owner**: Architecture Committee
@@ -17,7 +17,7 @@ evidence at each stage boundary.
 
 This file is retained as migration guidance. Current authority is:
 
-- `docs/operations/blueprint/bp-002-target-end-state-perfect-design.md`
+- `docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`
 - `docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
 - `docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`
 
@@ -25,16 +25,16 @@ This file is retained as migration guidance. Current authority is:
 
 ## Stage Ledger
 
-| Stage ID               | Objective                                  | Mandatory Outputs                                                         | Exit Gate                                |
-| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------- |
-| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync                        | OpenSpec and registry checks pass        |
-| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation            | Provider tests and MCP gate checks pass  |
-| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                                | No dual-master task source detected      |
-| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                   | Local bypass blocked for critical flows  |
-| `docs_governance`      | Docs orchestration readiness               | Work package templates, package-level evidence, filesystem registry sync  | Package isolation and docs checks pass   |
-| `drift_control`        | Drift governance activation                | Drift report pipeline, policy gates, and remediation loop                  | Drift backlog process is automated       |
-| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                   | Zero unresolved legacy sentinel findings |
-| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                              | End-to-end pilot epics complete          |
+| Stage ID               | Objective                                  | Mandatory Outputs                                                        | Exit Gate                                |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
+| `baseline_alignment`   | OpenSpec and planning baseline convergence | Finalized spec/decision/change docs, registry sync                       | OpenSpec and registry checks pass        |
+| `provider_readiness`   | Provider boundary productionization        | Provider-ready bootstrap/workflow, profile-provider validation           | Provider tests and MCP gate checks pass  |
+| `authority_lock`       | GitLab-first control-plane lock            | Task flows resolved through provider layer                               | No dual-master task source detected      |
+| `runtime_enforcement`  | Docker-first runtime lock                  | Gate-critical and release-critical flows on Docker path                  | Local bypass blocked for critical flows  |
+| `docs_governance`      | Docs orchestration readiness               | Work package templates, package-level evidence, filesystem registry sync | Package isolation and docs checks pass   |
+| `drift_control`        | Drift governance activation                | Drift report pipeline, policy gates, and remediation loop                | Drift backlog process is automated       |
+| `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                  | Zero unresolved legacy sentinel findings |
+| `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                             | End-to-end pilot epics complete          |
 
 ---
 

@@ -1,12 +1,12 @@
 """Generate DocOS quarterly health report.
 
 Reads catalog.json and agent_manifest.json, computes key health metrics,
-and writes a Markdown report to docs/_meta/health_report.md.
+and writes a Markdown report to docs/_meta/health-report.md.
 
 Usage::
 
     python -m scripts.docs.generate_health_report
-    python -m scripts.docs.generate_health_report --output docs/_meta/health_report.md
+    python -m scripts.docs.generate_health_report --output docs/_meta/health-report.md
 """
 
 # ============================================================================
@@ -40,7 +40,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 
 _DEFAULT_CATALOG = Path('docs/_meta/catalog.json')
 _DEFAULT_MANIFEST = Path('docs/_meta/agent_manifest.json')
-_DEFAULT_OUTPUT = Path('docs/_meta/health_report.md')
+_DEFAULT_OUTPUT = Path('docs/_meta/health-report.md')
 
 # ============================================================================
 # Config

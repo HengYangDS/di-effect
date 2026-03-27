@@ -88,7 +88,7 @@ This ADR defines which budgets apply.
 - **Immutability**: Core structures are immutable (ADR-001).
 - **Scope writes**: Locks apply to mutable Scope store only.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009).
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs
@@ -101,7 +101,7 @@ This ADR defines which budgets apply.
 - **Backend consistency**: MapBackend selection is process-wide and must not vary across threads
   (ADR-029).
 - **Scope binding**: Scope remains version-bound (ADR-001, ADR-005).
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---

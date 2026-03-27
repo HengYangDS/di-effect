@@ -113,7 +113,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
@@ -131,7 +131,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend
   versions (immutables) are defined in ADR-029; pins/ranges and env markers are SSOT in
-  [pyproject.toml](../../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses
+  [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses
   compatible ranges.
 
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.

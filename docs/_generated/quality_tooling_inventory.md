@@ -1,6 +1,7 @@
 # Quality Tooling Inventory
 
-- Generated at (UTC): 2026-03-27T05:43:46Z
+- **Last Updated**: 2026-03-27
+- Generated at (UTC): 2026-03-27T09:59:09Z
 - Policy steps: 137
 - Policy tools: 126
 - Pre-commit hooks: 53
@@ -91,8 +92,8 @@
 | Check design doc counts                    | `scripts/sync/update_design_doc_counts.py`                  | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/sync/update_design_doc_counts.py --check`                                                                                                     |
 | Check dev requirements                     | `scripts/generate/generate_dev_requirements.py`             | `full,scheduled`       | `packages,requirements`                        | `python scripts/generate/generate_dev_requirements.py --check`                                                                                                |
 | Check doc anchors                          | `scripts/checks/check_doc_anchors.py`                       | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_anchors.py docs/ssot`                                                                                                        |
-| Check doc filename casing                  | `scripts/checks/check_doc_filename_casing.py`               | `full,scheduled`       | `markdown`                                     | `python scripts/checks/check_doc_filename_casing.py`                                                                                                          |
-| Check doc naming                           | `scripts/checks/check_doc_naming.py`                        | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_naming.py --root docs docs/ssot`                                                                                             |
+| Check doc filename casing                  | `scripts/checks/check_doc_filename_casing.py`               | `full,scheduled`       | `doc_naming_policy,markdown`                   | `python scripts/checks/check_doc_filename_casing.py`                                                                                                          |
+| Check doc naming                           | `scripts/checks/check_doc_naming.py`                        | `full,scheduled`       | `doc_naming_policy,docs_md`                    | `python scripts/checks/check_doc_naming.py --root docs`                                                                                                       |
 | Check doc path guidance                    | `scripts/checks/check_doc_path_guidance.py`                 | `full,scheduled`       | `markdown`                                     | `python scripts/checks/check_doc_path_guidance.py`                                                                                                            |
 | Check doc placeholders                     | `scripts/maintenance/scan_placeholders.py`                  | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/maintenance/scan_placeholders.py --root docs docs/ssot`                                                                                       |
 | Check doc registry                         | `scripts/checks/check_doc_registry.py`                      | `full,scheduled`       | `docs_ssot_md`                                 | `python scripts/checks/check_doc_registry.py docs/ssot`                                                                                                       |

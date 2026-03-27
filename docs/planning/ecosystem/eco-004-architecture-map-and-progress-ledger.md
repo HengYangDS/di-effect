@@ -1,10 +1,10 @@
-# Full Picture and Progress Control
+# Architecture Map and Progress Ledger
 
 - **Document Series**: 00 Planning (Part 4/4)
 - **Previous**: [Closed-Loop Checklist (Ecosystem Completion)](eco-003-closed-loop-checklist.md)
 - **Next**: -
 - **Reading Time**: 15 minutes
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Status**: Active
 - **Status Notes**: SSOT progress tracking
 - **Version**: 2.57
@@ -15,7 +15,7 @@
 
 ## Executive Summary
 
-> **Section Goal**: Provide a full-picture map and a visible progress ledger.
+> **Section Goal**: Provide an architecture map and a visible progress ledger.
 
 This document binds first-principles design to execution tracking. It answers "where we are" and
 "what is next" while preserving SSOT, MECE, DRY, and SOLID.

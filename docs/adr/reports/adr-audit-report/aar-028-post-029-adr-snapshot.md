@@ -1,7 +1,7 @@
-# ADR Audit Report: Post-029 ADRs - Current
+# ADR Audit Report: Post-029 ADR Snapshot
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
 | ADR                                              | Scope     | Decision focus                                                                                                                | Status   |

@@ -32,6 +32,7 @@ __all__ = [
     'archived_change_dirs',
     'changed_active_change_dirs',
     'classify_changed_surface',
+    'infer_repo_root_from_change_dir',
     'normalize_changed_paths',
 ]
 
@@ -166,6 +167,20 @@ def changed_active_change_dirs(root: Path, paths: Iterable[str]) -> Tuple[Path, 
         seen.add(key)
         folders.append(folder)
     return tuple(folders)
+
+
+def infer_repo_root_from_change_dir(folder: Path) -> Path:
+    """Infer repository root from a real or test change folder path.
+
+    Args:
+        folder (Path): Active change folder path.
+
+    Returns:
+        Path: Repository root candidate.
+    """
+    if folder.parent.name == _CHANGES_ROOT.name and folder.parent.parent.name == 'openspec':
+        return folder.parent.parent.parent
+    return folder.parent
 
 
 def classify_changed_surface(

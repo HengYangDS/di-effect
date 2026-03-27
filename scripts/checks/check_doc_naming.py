@@ -1,13 +1,12 @@
 #!/usr/bin/env python
-"""Validate doc naming conventions.
+"""Validate governed-doc naming conventions.
 
-Rules (lowercase-kebab-case):
-- General files: lowercase-kebab-case (e.g. framework-overview.md)
-- Ordered files: NN-lowercase-kebab (e.g. 01-executive-intent.md)
-  Only allowed in specific directories (dec/, blueprint/, etc.)
-- ADRs: ADR-NNN-TITLE.md (industry standard, uppercase allowed)
-- README.md: exempt everywhere
-- Forbidden: NN_UPPER_SNAKE.md (old style)
+Rules:
+- General docs: lowercase-kebab-case (for example `framework-overview.md`)
+- Ordered docs: `NN-lowercase-kebab.md` in policy-listed series directories only
+- ADR docs: `adr-NNN-lowercase-kebab.md`
+- Governed docs convention files: `README.md`, `CHANGELOG.md`
+- Forbidden legacy form: `NN_UPPER_SNAKE.md`
 """
 
 # ============================================================================
@@ -32,10 +31,12 @@ from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ADR_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_DOCS_CONVENTION_FILES
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_DIRS
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_EXEMPT_FILES
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_FORBIDDEN_PATTERN
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GENERAL_PATTERN
+from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_GOVERNED_ROOT
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_DIRS
 from di_effect_tooling.repo.doc_naming_policy import DOC_NAMING_ORDERED_PATTERN
 from di_effect_tooling.repo.root import repo_root
@@ -52,6 +53,7 @@ ADR_RE = re.compile(DOC_NAMING_ADR_PATTERN)
 FORBIDDEN_RE = re.compile(DOC_NAMING_FORBIDDEN_PATTERN)
 
 EXEMPT = set(DOC_NAMING_EXEMPT_FILES)
+DOCS_CONVENTION_FILES = tuple(DOC_NAMING_DOCS_CONVENTION_FILES)
 ORDERED_DIRS = set(DOC_NAMING_ORDERED_DIRS)
 EXEMPT_DIRS = set(DOC_NAMING_EXEMPT_DIRS)
 
@@ -70,7 +72,7 @@ PATHS_ARGUMENT = typer.Argument(
 @app.command()
 def run(
     ctx: typer.Context,
-    root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
+    root: str = typer.Option(DOC_NAMING_GOVERNED_ROOT, '--root', help='Root directory to scan.'),
     paths: List[Path] = PATHS_ARGUMENT,
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -118,6 +120,38 @@ def _is_in_adr_dir(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return len(rel.parts) > 0 and rel.parts[0] == 'adr'
+
+
+def _live_convention_files(root: Path, *, repo: Path) -> set:
+    """Return live convention filenames under the governed docs root."""
+    files = resolve_doc_paths(root, repo_root=repo)
+    names = set()
+    for path in files:
+        try:
+            rel = path.relative_to(root)
+        except ValueError:
+            continue
+        if 'archives' in rel.parts:
+            continue
+        if EXEMPT_DIRS & set(rel.parts):
+            continue
+        if is_translation_backup(path):
+            continue
+        names.add(path.name)
+    return names
+
+
+def _validate_convention_inventory(root: Path, *, repo: Path) -> List[str]:
+    """Return policy drift errors for configured docs convention files."""
+    live = _live_convention_files(root, repo=repo)
+    return [
+        'Configured docs convention filename not found under {0}: {1}'.format(
+            root.as_posix(),
+            name,
+        )
+        for name in DOCS_CONVENTION_FILES
+        if name not in live
+    ]
 
 
 def _validate_naming(path: Path, root: Path) -> List[str]:
@@ -168,7 +202,7 @@ def _run(args) -> int:
         emit_line(f'Root not found: {root}', file=sys.stderr)
         return 2
 
-    errors: List[str] = []
+    errors = _validate_convention_inventory(root, repo=repo)
     if args.paths:
         candidates = resolve_doc_paths(root, paths=args.paths, repo_root=repo)
     else:

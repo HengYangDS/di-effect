@@ -6,14 +6,11 @@
 
 from pathlib import Path
 from typing import List
-from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.openspec_change_audit import audit_active_change_folders
-from di_effect_tooling.repo.openspec_change_audit import audit_openspec_change_folder
+from di_effect_tooling.repo.openspec_change_aggregate import read_active_change_aggregates
 from di_effect_tooling.repo.openspec_change_contract import REQUIRED_ACTIVE_CHANGE_ARTIFACTS
-from di_effect_tooling.repo.openspec_change_surface import active_change_dirs
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -22,24 +19,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
-CHANGES_DIR = 'openspec/changes'
 REQUIRED_ARTIFACTS = REQUIRED_ACTIVE_CHANGE_ARTIFACTS
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _active_change_folders(root: Path) -> List[Path]:
-    """Return all non-archive change folders (direct children only)."""
-    return list(active_change_dirs(root))
-
-
-def _check_folder(folder: Path) -> Tuple[List[str], List[str]]:
-    """Check a single change folder for required and advisory artifacts."""
-    audit = audit_openspec_change_folder(folder)
-    return list(audit.errors), list(audit.warnings)
-
 
 # ============================================================================
 # Main
@@ -49,18 +29,18 @@ def _check_folder(folder: Path) -> Tuple[List[str], List[str]]:
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    audits = audit_active_change_folders(root)
+    aggregates = read_active_change_aggregates(root)
 
-    if not audits:
+    if not aggregates:
         emit_line('No active change folders found.')
         return 0
 
     all_errors: List[str] = []
     all_warnings: List[str] = []
 
-    for audit in audits:
-        all_errors.extend(audit.errors)
-        all_warnings.extend(audit.warnings)
+    for aggregate in aggregates:
+        all_errors.extend(aggregate.errors)
+        all_warnings.extend(aggregate.warnings)
 
     for warning in all_warnings:
         emit_line(f'[WARN] {warning}')
@@ -79,7 +59,7 @@ def main() -> int:
         )
         return 1
 
-    emit_line(f'All {len(audits)} active change folder(s) are complete.')
+    emit_line(f'All {len(aggregates)} active change folder(s) are complete.')
     return 0
 
 

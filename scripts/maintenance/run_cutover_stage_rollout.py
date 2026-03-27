@@ -875,7 +875,7 @@ def _capture_stage_checkpoints(
             '--spec-ref',
             'docs/planning/cutover/co-005-unattended-execution-full-roadmap.md',
             '--spec-ref',
-            'docs/operations/blueprint/bp-002-target-end-state-perfect-design.md',
+            'docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md',
             '--work-item',
             'cutover:{0}'.format(stage),
             '--output-root',

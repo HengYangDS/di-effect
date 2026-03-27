@@ -33,7 +33,7 @@ Key takeaways:
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; signals are emitted by adapters and hooks.
 - Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](07_hot-path-sla-5s.md).
+  (5s)](hot-path-sla-5s.md).
 
 Summary:
 

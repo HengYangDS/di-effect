@@ -13,9 +13,9 @@ Phase 4 closes production readiness by consolidating observability, profiling, r
 
 ## Related Sections
 
-- [Observability Implementation Guide - ADR-011](04_observability-implementation-guide.md)
-- [Type System Implementation Guide](05_type-system-implementation-guide.md)
+- [Observability Implementation Guide - ADR-011](observability-implementation-guide.md)
+- [Type System Implementation Guide](type-system-implementation-guide.md)
 - [Milestone Checkpoints](../implementation-roadmap.md#milestone-checkpoints)
-- [Unified Optimization Strategy](07_unified-optimization-strategy.md)
+- [Unified Optimization Strategy](unified-optimization-strategy.md)
 
 Phase 4 is intentionally thin here because the detailed implementation authority lives in the two focused companion guides above.

@@ -1,7 +1,7 @@
-# ADR Audit Report: Target End State - Final Design
+# ADR Audit Report: Target Architecture
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-03-27
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
 ---

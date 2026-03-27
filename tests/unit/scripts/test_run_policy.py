@@ -320,6 +320,17 @@ def test_build_change_flags_detects_handoff_contract_scope():
     assert flags['handoff'] is True
 
 
+def test_build_change_flags_detects_doc_naming_policy_scope():
+    flags = run_policy._build_change_flags(  # noqa: SLF001
+        [
+            'docs/operations/release/CHANGELOG.md',
+            '.config/tooling/repo/doc_naming.toml',
+        ]
+    )
+    assert flags['docs_md'] is True
+    assert flags['doc_naming_policy'] is True
+
+
 def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
     steps = [
         {
@@ -450,7 +461,8 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
         'ci_templates',
     ]
     assert by_label['Check agent backend contract']['requires'] == ['markdown']
-    assert by_label['Check doc filename casing']['requires'] == ['markdown']
+    assert by_label['Check doc naming']['requires'] == ['docs_md', 'doc_naming_policy']
+    assert by_label['Check doc filename casing']['requires'] == ['markdown', 'doc_naming_policy']
     assert by_label['Check doc path guidance']['requires'] == ['markdown']
     assert by_label['Check OpenSpec archive layout']['requires'] == []
     assert by_label['Check action profile contracts']['requires'] == ['scripts', 'config']
@@ -858,6 +870,7 @@ def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
     assert doc_filename_step['command'] == [
         run_policy.sys.executable,
         'scripts/checks/check_doc_filename_casing.py',
+        *changed_files,
     ]
     assert doc_path_guidance_step['command'] == [
         run_policy.sys.executable,
@@ -896,9 +909,60 @@ def test_policy_steps_run_doc_filename_casing_for_root_markdown_changes(tmp_path
     casing_step = by_label['Check doc filename casing']
 
     assert flags['markdown'] is True
+    assert casing_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_filename_casing.py',
+        'AGENTS.md',
+    ]
     assert (
         run_policy._should_run_step(  # noqa: SLF001
             casing_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
+def test_policy_steps_run_doc_naming_for_non_ssot_docs_changes(tmp_path):
+    changelog = tmp_path / 'docs' / 'operations' / 'release' / 'CHANGELOG.md'
+    changelog.parent.mkdir(parents=True, exist_ok=True)
+    changelog.write_text('# Changelog\n', encoding='utf-8')
+    changed_files = ['docs/operations/release/CHANGELOG.md']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    by_label = {step['label']: step for step in steps}
+    naming_step = by_label['Check doc naming']
+
+    assert flags['docs_md'] is True
+    assert naming_step['command'] == [
+        run_policy.sys.executable,
+        'scripts/checks/check_doc_naming.py',
+        '--root',
+        'docs',
+        'docs/operations/release/CHANGELOG.md',
+    ]
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            naming_step,
             changed_only=True,
             flags=flags,
             changed_files=changed_files,

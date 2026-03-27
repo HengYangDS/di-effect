@@ -95,7 +95,7 @@ This ADR defines which budgets apply.
 - **Exception Hierarchy**: Framework exceptions follow ADR-007.
 - **TypeVar Policy**: Type variables follow ADR-009.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in `tox.ini` `envlist` (see
-  [tox.ini](../../../../tox.ini)).
+  [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions` (ADR-009); runtime gaps use
   ADR-008.
 - **Project Standard**: Use `di_effect_compat.attrs.frozen` for simple value objects; no dataclasses
@@ -105,7 +105,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../../pyproject.toml).
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports and packages listed in `pyproject.toml`; avoid
   bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
