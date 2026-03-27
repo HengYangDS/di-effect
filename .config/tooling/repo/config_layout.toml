@@ -125,6 +125,7 @@ allowed_suffixes = [".toml", ".yaml", ".yml", ".json", ".md"]
 
 [tooling_repo]
 # Canonical repository policy directory and required registry/policy files.
+# Optional waiver registries are omitted until active exceptions exist.
 directory = ".config/tooling/repo"
 
 # Required tooling repo file entries:
@@ -137,14 +138,6 @@ label = "section governance policy"
 [[tooling_repo.required]]
 path = "format_selection.toml"
 label = "format selection policy"
-
-[[tooling_repo.required]]
-path = "format_exceptions.toml"
-label = "format exception registry"
-
-[[tooling_repo.required]]
-path = "section_governance_exceptions.toml"
-label = "section governance exception registry"
 
 [[tooling_repo.required]]
 path = "owners.toml"

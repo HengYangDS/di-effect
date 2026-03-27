@@ -63,7 +63,13 @@ def test_is_extension_allowed_txt_contracts():
         format_selection.is_extension_allowed('packages/di-effect-core/requirements.txt', '.txt')
         is True
     )
-    assert format_selection.is_extension_allowed('docs/.size_exemptions.txt', '.txt') is True
+    assert (
+        format_selection.is_extension_allowed(
+            'tests/snapshots/unit/di_effect_cli/test_doctor/doctor_graph_summary.txt',
+            '.txt',
+        )
+        is True
+    )
     assert format_selection.is_extension_allowed('notes/todo.txt', '.txt') is False
 
 

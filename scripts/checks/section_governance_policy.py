@@ -305,9 +305,25 @@ def _parse_iso_date(raw: object) -> Optional[date]:
         return None
 
 
-def _load_exceptions(path: Path) -> Tuple[Tuple[SectionException, ...], Tuple[str, ...]]:
+def _paths_match(path: Path, other: Optional[Path]) -> bool:
+    """Return whether two paths point at the same normalized location."""
+    if other is None:
+        return False
+    try:
+        return path.resolve(strict=False) == other.resolve(strict=False)
+    except OSError:
+        return path.as_posix() == other.as_posix()
+
+
+def _load_exceptions(
+    path: Path,
+    *,
+    default_path: Optional[Path] = None,
+) -> Tuple[Tuple[SectionException, ...], Tuple[str, ...]]:
     """Load scoped section governance exceptions."""
     if not path.is_file():
+        if _paths_match(path, default_path):
+            return (), ()
         return (), (f'missing exception registry: {path.as_posix()}',)
 
     try:

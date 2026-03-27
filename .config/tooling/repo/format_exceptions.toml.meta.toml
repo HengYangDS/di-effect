@@ -1,6 +1,0 @@
-# Sidecar metadata for format_exceptions.toml
-owner = "architecture-committee"
-description = "Format check exception list."
-doc_type = "machine-policy"
-last_validated = "2026-03-25"
-schema_ref = ".config/tooling/docs/schemas/policy-toml.schema.json"

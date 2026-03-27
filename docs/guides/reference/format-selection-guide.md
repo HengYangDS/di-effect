@@ -1,7 +1,7 @@
 # Format Selection Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-03-05
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Reference Guides Index](README.md)
 
 Back: [Guides - Reference](README.md)
@@ -51,8 +51,10 @@ These tool-bound files are allowed at repo root (generated files are optional):
 - `.txt` is conditional, not a default:
   - allowed for dependency requirement manifests (`requirements.txt`);
   - allowed for snapshot fixtures under `tests/snapshots/**`;
-  - allowed for explicit approved exceptions (for example `docs/.size_exemptions.txt`);
-  - allowed under `var/` for runtime evidence artifacts.
+  - allowed under `var/` for runtime evidence artifacts;
+  - optional file-level exceptions are allowed only when explicitly listed in
+    `.config/tooling/repo/format_selection.toml` and documented in
+    `.config/tooling/repo/format_exceptions.toml`.
 - `.log` is runtime-only and must live under `var/`.
 - `.jsonl` is runtime-only and must live under `var/`.
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
@@ -142,8 +144,8 @@ Use the dual-format pattern: keep TOML as the source of truth and export JSON fo
 
 **When is `.txt` acceptable?**
 
-Only for explicit contracts such as dependency requirement manifests, approved exceptions, or
-runtime/snapshot artifacts. For prose use `.md`; for configs use `.toml`.
+Only for dependency requirement manifests, runtime/snapshot artifacts, or an explicitly documented
+policy exception. For prose use `.md`; for configs use `.toml`.
 
 ---
 
@@ -265,9 +267,11 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ---
 
-## Exception Registry
+## Optional Exception Registry
 
-- Path: `.config/tooling/repo/format_exceptions.toml`.
+- Path: `.config/tooling/repo/format_exceptions.toml` (create only when
+  `.config/tooling/repo/format_selection.toml` defines non-empty `txt.allowed_files`).
+- Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
   - `path`
@@ -276,10 +280,10 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
   - `reason`
   - `expires_on` (`YYYY-MM-DD`)
 - Policy checks fail when:
-  - the registry is missing or malformed;
+  - the registry is malformed;
   - required fields are missing;
   - an exception is expired;
-  - policy txt exceptions are not documented in the registry.
+  - explicit `txt.allowed_files` exceptions are not documented in the registry.
 
 ---
 

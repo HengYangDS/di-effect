@@ -1,7 +1,7 @@
 # Repository Governance Operating Model: Completeness Appendices (Part 1)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-20
+- **Last Updated**: 2026-03-27
 - **Reference map**: [Reference Guides Index](README.md)
 
 Back: [Completeness Appendices Index](repo-governance-operating-model-appendices.md)
@@ -10,7 +10,7 @@ Back: [Completeness Appendices Index](repo-governance-operating-model-appendices
 
 Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts, packages).
 
-### Appendix A: Policy Config Files (`.config/tooling/repo`, 35)
+### Appendix A: Policy Config Files (`.config/tooling/repo`, 33)
 
 - `.config/tooling/repo/artifacts.toml`
 - `.config/tooling/repo/cli_framework.toml`
@@ -28,7 +28,6 @@ Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts
 - `.config/tooling/repo/doc_size.toml`
 - `.config/tooling/repo/doc_uniqueness.toml`
 - `.config/tooling/repo/execution_boundary.toml`
-- `.config/tooling/repo/format_exceptions.toml`
 - `.config/tooling/repo/format_selection.toml`
 - `.config/tooling/repo/governance_reporting.toml`
 - `.config/tooling/repo/layout.toml`
@@ -45,7 +44,6 @@ Part 1 includes appendices A-G (config, lint, CI, hooks, pre-commit ids, scripts
 - `.config/tooling/repo/root_artifacts.toml`
 - `.config/tooling/repo/script_literals.toml`
 - `.config/tooling/repo/section_governance.toml`
-- `.config/tooling/repo/section_governance_exceptions.toml`
 - `.config/tooling/repo/spec_deltas.toml`
 
 ### Appendix B: Lint Config Files (`.config/lint`, 19)

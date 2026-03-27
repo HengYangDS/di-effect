@@ -10,6 +10,7 @@ from typing import Optional
 from typing import Tuple
 
 from scripts.checks import check_section_governance as module
+from scripts.checks import section_governance_policy as governance_policy
 
 # ============================================================================
 # Helpers
@@ -270,6 +271,31 @@ def test_parse_args_defaults_use_policy_paths():
     assert args.trend_baseline is None
 
 
+def test_load_exceptions_tolerates_missing_default_registry(tmp_path: Path):
+    default_path = tmp_path / '.config' / 'tooling' / 'repo' / 'section_governance_exceptions.toml'
+
+    entries, issues = governance_policy._load_exceptions(  # noqa: SLF001
+        default_path,
+        default_path=default_path,
+    )
+
+    assert entries == ()
+    assert issues == ()
+
+
+def test_load_exceptions_reports_missing_custom_registry(tmp_path: Path):
+    default_path = tmp_path / '.config' / 'tooling' / 'repo' / 'section_governance_exceptions.toml'
+    custom_path = tmp_path / 'custom' / 'exceptions.toml'
+
+    entries, issues = governance_policy._load_exceptions(  # noqa: SLF001
+        custom_path,
+        default_path=default_path,
+    )
+
+    assert entries == ()
+    assert any('missing exception registry' in issue for issue in issues)
+
+
 def test_main_fail_on_regression_requires_baseline_without_policy_default(monkeypatch):
     monkeypatch.setattr(
         module,
@@ -329,7 +355,7 @@ def test_main_fail_on_regression_uses_policy_default_baseline(monkeypatch, tmp_p
             fallback_profile=module._FALLBACK_PROFILE,  # noqa: SLF001
         ),
     )
-    monkeypatch.setattr(module, '_load_exceptions', lambda _path: ((), ()))
+    monkeypatch.setattr(module, '_load_exceptions', lambda _path, default_path=None: ((), ()))
     monkeypatch.setattr(module, '_resolve_candidates', lambda _root, _args: ([], False))
     monkeypatch.setattr(module, '_filter_targets', lambda _root, _cands, _policy: [])
     monkeypatch.setattr(

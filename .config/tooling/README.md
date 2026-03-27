@@ -53,8 +53,11 @@ Developer tooling environment manifests (not runtime `.env` templates).
 - Noncanonical artifact paths policy: `.config/tooling/repo/noncanonical_artifact_paths.toml`.
 - Governance reporting policy: `.config/tooling/repo/governance_reporting.toml`.
 - Python 3.6 compatibility policy: `.config/tooling/repo/py36_compat.toml`.
-- Format exception registry: `.config/tooling/repo/format_exceptions.toml`.
-- Section governance exception registry: `.config/tooling/repo/section_governance_exceptions.toml`.
+- Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
+  when `format_selection.toml` adds explicit `txt` file exceptions).
+- Optional section governance exception registry:
+  `.config/tooling/repo/section_governance_exceptions.toml` (create only for temporary, expiring
+  waivers; missing by default means zero waivers).
 - Owner mapping registry: `.config/tooling/repo/owners.toml`.
 - Lint/doc gates policy: `.config/tooling/repo/lint_gates.toml`.
 - Autonomous learning config (SSOT): `.config/tooling/automation/learning.toml`.

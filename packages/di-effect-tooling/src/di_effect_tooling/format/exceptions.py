@@ -1,6 +1,6 @@
-"""Format exception registry helpers.
+"""Optional format exception registry helpers.
 
-Responsibility: Parse and validate format exception metadata.
+Responsibility: Parse and validate optional format exception metadata.
 Usage: Used by format policy checks and compliance reports.
 Boundary: Read-only filesystem access.
 """
@@ -70,11 +70,12 @@ def build_format_exception_report(  # noqa: C901, PLR0912, PLR0915
     seen_paths = set()
 
     if not registry_path.exists():
-        issues.append(
-            'Missing format exception registry: {0}'.format(
-                FORMAT_EXCEPTION_REGISTRY_PATH.as_posix()
+        if policy_txt:
+            issues.append(
+                'Missing format exception registry: {0}'.format(
+                    FORMAT_EXCEPTION_REGISTRY_PATH.as_posix()
+                )
             )
-        )
         return {
             'path': FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
             'entries': entries,

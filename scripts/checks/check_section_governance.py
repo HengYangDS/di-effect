@@ -830,7 +830,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         emit_line('Unknown profile(s): {0}'.format(', '.join(unknown_profiles)), file=sys.stderr)
         return 2
 
-    exceptions, exception_issues = _load_exceptions(exceptions_path)
+    default_exceptions_path = None
+    if SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH:
+        default_exceptions_path = Path(SECTION_GOVERNANCE_EXCEPTIONS_DEFAULT_PATH)
+        if not default_exceptions_path.is_absolute():
+            default_exceptions_path = root / default_exceptions_path
+
+    exceptions, exception_issues = _load_exceptions(
+        exceptions_path,
+        default_path=default_exceptions_path,
+    )
 
     candidates, fallback_from_changed_only = _resolve_candidates(root, args)
     targets = _filter_targets(root, candidates, policy)
