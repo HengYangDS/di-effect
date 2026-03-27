@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: implemented
-- Progress: 9/10 completed
+- State: archived
+- Progress: 10/10 completed
 - Last Updated: 2026-03-27
+
+---
+
+## Completed Work
 
 ---
 
@@ -38,5 +42,5 @@
 
 - [x] 2.1 Run `python -m scripts.checks.check_openspec_change_completeness`.
 - [x] 2.2 Run `python -m scripts.run.run_policy --mode full`.
-- [ ] 2.3 Archive `refactor-openspec-change-contract-helpers` after live spec synchronization
+- [x] 2.3 Archive `refactor-openspec-change-contract-helpers` after live spec synchronization
   is intentionally finalized.

@@ -62,44 +62,57 @@ Repository OpenSpec validation MUST treat optional proposal dynamic facet metada
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 
-Repository OpenSpec validation MUST fail when the tracked capability registry, live capability specs, and generated taxonomy projections drift from one another.
+Repository OpenSpec validation MUST fail when capability-local profiles, live capability
+specs, and generated taxonomy projections drift from one another.
 
-#### Scenario: Registry and live specs diverge
+#### Scenario: Live specs and capability profiles diverge
 
 - GIVEN a live capability spec is added, removed, or renamed
-- WHEN the capability registry or generated overview is not updated to match
+- WHEN the sibling `capability.toml` file is missing, duplicated, or stale
 - THEN repository validation MUST fail
-- AND the failure MUST identify the missing or stale registry or projection entry
+- AND the failure MUST identify the missing or stale capability profile
 
-#### Scenario: Registry boundary distinctions remain valid and reciprocal
+#### Scenario: Capability owner tuples remain unique
 
-- GIVEN a capability registry entry declares boundary distinctions
-- WHEN repository validation checks that entry
-- THEN each boundary reference MUST resolve to a live capability distinct from the current capability
-- AND each distinction MUST be nonblank
-- AND the neighboring capability MUST declare the originating capability as a reciprocal boundary
+- GIVEN capability-local profiles declare family and owner tuple metadata
+- WHEN repository validation checks the live topology
+- THEN each live capability MUST resolve to a unique
+  `family + owner_object + primary_invariant` tuple
+- AND duplicated tuples MUST fail validation
 
-#### Scenario: Registry decision axes and recommended facets resolve through the tracked facet registry
+#### Scenario: Capability profile facet hints resolve through the tracked facet registry
 
-- GIVEN a capability registry entry declares decision axes or recommended facet values
-- WHEN repository validation checks that entry
-- THEN each declared axis and value MUST resolve through the tracked dynamic facet registry
+- GIVEN a capability-local profile declares decision axes or recommended facet values
+- WHEN repository validation checks that profile
+- THEN each declared axis and value MUST resolve through the tracked dynamic facet
+  registry
 - AND unknown axes or values MUST fail validation
+
+#### Scenario: Generated taxonomy projection matches capability-local profiles
+
+- GIVEN the repository publishes a generated taxonomy overview block in
+  `openspec/specs/README.md`
+- WHEN repo-local OpenSpec validation runs
+- THEN the rendered block MUST match the aggregated live capability specs and capability
+  profiles exactly
+- AND stale projection content MUST fail validation with a synchronization hint
 
 ### Requirement: Historical Alias Normalization Stays Explicit
 
-Routing and reporting helpers MUST only normalize archived capability history through aliases that are explicitly declared in the tracked capability registry.
+Routing and reporting helpers MUST only normalize archived capability history through
+aliases that are explicitly declared in capability-local profiles.
 
 #### Scenario: Archived history uses a declared alias
 
 - GIVEN an archived change references a historical capability alias
 - WHEN routing signals normalize that entry
-- THEN the alias MUST resolve through the tracked capability registry
+- THEN the alias MUST resolve through the tracked capability-local profile metadata
 - AND the normalized live capability MUST be reported explicitly
 
 #### Scenario: Undeclared alias remains unresolved
 
-- GIVEN an archived change references a capability label that is neither live nor declared as an alias
+- GIVEN an archived change references a capability label that is neither live nor
+  declared as an alias
 - WHEN routing signals inspect that entry
 - THEN the entry MUST remain unresolved
 - AND the report MUST surface the unresolved label instead of silently guessing
@@ -187,3 +200,36 @@ Repository OpenSpec routing evidence MUST normalize known archived facet drift e
 - WHEN routing-signal evidence evaluates that entry
 - THEN the invalid facet metadata MUST be reported separately
 - AND the invalid values MUST NOT be counted as valid live facet coverage
+
+### Requirement: Proposal Capability Contract Diagnostics Stay Consistent
+
+Repo-local OpenSpec validation and routing consumers MUST interpret active proposal
+capability sections through the same contract rules so direct-capability diagnostics stay
+consistent without changing live capability ownership semantics.
+
+#### Scenario: Missing section or malformed capability bullet is reported consistently
+
+- GIVEN an active `proposal.md` omits a required capability section or contains a malformed
+  capability bullet
+- WHEN repo-local OpenSpec validation reads the proposal contract
+- THEN the proposal MUST fail validation
+- AND the failure output MUST identify the missing section or malformed bullet using the
+  shared proposal contract rules
+
+#### Scenario: Metadata and facet diagnostics survive shared proposal parsing
+
+- GIVEN an active proposal bullet is parsed successfully but lacks required metadata or uses
+  invalid dynamic facet values
+- WHEN repo-local OpenSpec validation evaluates the parsed contract
+- THEN the change MUST fail validation
+- AND the failure output MUST preserve both metadata and dynamic-facet diagnostics for that
+  capability
+
+#### Scenario: Dynamic facet policy load failure does not erase parsed capability coverage
+
+- GIVEN repo-local OpenSpec validation can parse proposal capability bullets but the tracked
+  dynamic facet policy is invalid
+- WHEN the shared proposal contract is read
+- THEN the parsed capability entries MUST remain available to downstream validation consumers
+- AND the contract MUST surface the facet-policy failure explicitly instead of silently
+  dropping proposal coverage

@@ -12,26 +12,37 @@ OpenSpec change lifecycle semantics: when a change is required, where active wor
 
 ### Requirement: Spec-Driven Change Process
 
-Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec change folder before implementation begins, and accepted current truth MUST remain at `openspec/specs/<capability>/spec.md`.
+Every change to the system that is more than a one-line correction MUST be captured as an
+OpenSpec change folder before implementation begins, accepted current truth MUST remain at
+`openspec/specs/<capability>/spec.md`, and repo-local closeout MUST verify that active
+change state actually transitioned to canonical archive state.
 
-#### Scenario: New feature proposal
-
-- GIVEN a contributor with a feature idea
-- WHEN the contributor runs `/opsx:propose <slug>`
-- THEN a change folder is created under `openspec/changes/<slug>/`
-- AND the folder contains at minimum `proposal.md`
-
-#### Scenario: Change archival
-
-- GIVEN a change with all tasks completed
-- WHEN the contributor runs `/opsx:archive`
-- THEN delta specs merge into `openspec/specs/<capability>/spec.md`
-- AND the change folder moves to `openspec/changes/archive/<date-slug>/`
-
-#### Scenario: Task status remains change-local until archive
+#### Scenario: Task status remains synchronized until archive
 
 - GIVEN a change folder under `openspec/changes/<slug>/`
-- WHEN implementation progresses or completes
-- THEN contributors update `tasks.md` checkboxes to reflect actual state
-- AND the change remains active until `openspec archive <slug>` or `/opsx:archive` runs
-- AND no custom status folders are introduced under `openspec/changes/` or `openspec/specs/`
+- WHEN repo-local completeness validation evaluates `tasks.md`
+- THEN `State` and `Progress` status lines MUST be present
+- AND `Progress` MUST match the checked and total checklist counts
+- AND active changes MUST NOT declare `State: archived`
+
+#### Scenario: Completed active tasks direct the contributor to archive
+
+- GIVEN an active change whose `tasks.md` checklist is fully checked
+- WHEN repo-local completeness validation runs
+- THEN the change MUST fail completeness validation
+- AND the failure MUST direct the contributor to `python -m scripts.maintenance.archive_openspec_change <slug> --yes`
+
+#### Scenario: Repo-local archive closeout verifies canonical archive state
+
+- GIVEN official `openspec archive <slug>` reports success
+- WHEN repo-local `archive_openspec_change` performs closeout
+- THEN the active change directory MUST no longer exist
+- AND a canonical archive directory MUST exist under `openspec/changes/archive/`
+- AND archived `tasks.md` MUST declare `State: archived` and complete progress before closeout succeeds
+
+#### Scenario: Spec patch drift stops repo-local cleanup before state verification
+
+- GIVEN official archive output reports spec header drift and no state change
+- WHEN repo-local `archive_openspec_change` classifies that result
+- THEN it MUST fail before repo-local cleanup runs
+- AND it MUST suggest `--skip-specs` only when live specs are already synchronized elsewhere
