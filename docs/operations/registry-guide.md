@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-03-26
+- **Last Updated**: 2026-03-27
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -11,7 +11,7 @@
 > **Section Goal**: Provide a single human-readable registry view for SSOT docs.
 
 The canonical machine-readable source of truth is [`docs/_meta/registry.toml`](../_meta/registry.toml).
-This document is a derived view generated from that registry and must not be edited by hand.
+`REGISTRY.md` is a derived view generated from that registry and must not be edited by hand.
 
 ---
 
@@ -25,6 +25,7 @@ This document is a derived view generated from that registry and must not be edi
 | ADR      | Architecture Decision Records | `DOC-ADR-001`      | Path/domain mapping from taxonomy |
 | DEC      | Tool & Process Decisions      | `DOC-DEC-001`      | Path/domain mapping from taxonomy |
 | GUIDE    | Guides                        | `DOC-GUIDE-001`    | Path/domain mapping from taxonomy |
+| DATA     | Data Platform Guides          | `DOC-DATA-001`     | Path/domain mapping from taxonomy |
 | PLAN     | Planning                      | `DOC-PLAN-001`     | Path/domain mapping from taxonomy |
 | OPS      | Operations                    | `DOC-OPS-001`      | Path/domain mapping from taxonomy |
 | ONBOARD  | Onboarding                    | `DOC-ONBOARD-001`  | Path/domain mapping from taxonomy |
@@ -48,22 +49,23 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code     | Path Prefix   | Example                         |
-| -------- | ------------- | ------------------------------- |
-| ARCH     | architecture/ | architecture/README.md          |
-| ADR      | adr/          | adr/README.md                   |
-| DEC      | dec/          | dec/README.md                   |
-| GUIDE    | guides/       | guides/README.md                |
-| PLAN     | planning/     | planning/README.md              |
-| OPS      | operations/   | operations/agentic-workspace.md |
-| ONBOARD  | onboarding/   | onboarding/contributing.md      |
-| RESEARCH | studies/      | studies/README.md               |
-| PORTAL   | portal/       | portal/README.md                |
-| API      | api/          |                                 |
-| RULES    | rules/        |                                 |
-| SKILLS   | skills/       |                                 |
-| OPENSPEC | openspec/     |                                 |
-| PKG      | packages/     |                                 |
+| Code     | Path Prefix           | Example                         |
+| -------- | --------------------- | ------------------------------- |
+| ARCH     | architecture/         | architecture/README.md          |
+| ADR      | adr/                  | adr/README.md                   |
+| DEC      | dec/                  | dec/README.md                   |
+| GUIDE    | guides/               | guides/README.md                |
+| DATA     | guides/data-platform/ | guides/data-platform/README.md  |
+| PLAN     | planning/             | planning/README.md              |
+| OPS      | operations/           | operations/agentic-workspace.md |
+| ONBOARD  | onboarding/           | onboarding/contributing.md      |
+| RESEARCH | studies/              | studies/README.md               |
+| PORTAL   | portal/               | portal/README.md                |
+| API      | api/                  |                                 |
+| RULES    | rules/                |                                 |
+| SKILLS   | skills/               |                                 |
+| OPENSPEC | openspec/             |                                 |
+| PKG      | packages/             |                                 |
 
 Rules:
 
@@ -97,6 +99,7 @@ Rules:
 | DOC-ARCH-045 | architecture/architecture-layers/data-flow-and-dsl.md                               | Spec  | Active |       |
 | DOC-ARCH-042 | architecture/architecture-layers/five-layer-architecture.md                         | Spec  | Active |       |
 | DOC-ARCH-046 | architecture/architecture-layers/module-dependencies-and-extensions.md              | Spec  | Active |       |
+| DOC-ARCH-051 | architecture/framework-overview-quick-start-and-examples.md                         | Spec  | Active |       |
 | DOC-ARCH-026 | architecture/framework-overview.md                                                  | Spec  | Active |       |
 | DOC-ROOT-029 | architecture/implementation-reference.md                                            | Spec  | Active |       |
 | DOC-ARCH-032 | architecture/implementation-reference/core-type-implementation-appendix.md          | Spec  | Active |       |
@@ -114,6 +117,7 @@ Rules:
 | DOC-ARCH-040 | architecture/implementation-roadmap/policy-engine.md                                | Spec  | Active |       |
 | DOC-ARCH-037 | architecture/implementation-roadmap/type-system-implementation-guide.md             | Spec  | Active |       |
 | DOC-ARCH-039 | architecture/implementation-roadmap/unified-optimization-strategy.md                | Spec  | Active |       |
+| DOC-ARCH-052 | architecture/lifecycle-and-diagnostics-health-checks.md                             | Spec  | Active |       |
 | DOC-ARCH-050 | architecture/lifecycle-and-diagnostics.md                                           | Spec  | Active |       |
 | DOC-ROOT-028 | architecture/type-system.md                                                         | Spec  | Active |       |
 | DOC-ARCH-048 | architecture/type-system/computation-injector-and-supporting-types.md               | Spec  | Active |       |
@@ -226,53 +230,6 @@ Rules:
 | Doc ID        | Path                                                                               | Role  | Status | Notes                                               |
 | ------------- | ---------------------------------------------------------------------------------- | ----- | ------ | --------------------------------------------------- |
 | DOC-GUIDE-011 | guides/README.md                                                                   | Index | Active |                                                     |
-| DOC-DATA-040  | guides/data-platform/README.md                                                     | Index | Active |                                                     |
-| DOC-DATA-005  | guides/data-platform/adapters.md                                                   | Guide | Active |                                                     |
-| DOC-DATA-039  | guides/data-platform/appendix.md                                                   | Guide | Active |                                                     |
-| DOC-DATA-034  | guides/data-platform/bi-consumption.md                                             | Guide | Active |                                                     |
-| DOC-DATA-289  | guides/data-platform/connectors.md                                                 | Spec  | Active |                                                     |
-| DOC-GUIDE-194 | guides/data-platform/connectors/a-share-mid-low-frequency-quant-scenario.md        | Spec  | Active |                                                     |
-| DOC-GUIDE-188 | guides/data-platform/connectors/db-and-object-store-poc.md                         | Spec  | Active |                                                     |
-| DOC-GUIDE-183 | guides/data-platform/connectors/distributed-compute.md                             | Spec  | Active |                                                     |
-| DOC-GUIDE-186 | guides/data-platform/connectors/fusion-acceptance-use-cases.md                     | Spec  | Active |                                                     |
-| DOC-GUIDE-193 | guides/data-platform/connectors/memmap-io-poc.md                                   | Spec  | Active |                                                     |
-| DOC-GUIDE-187 | guides/data-platform/connectors/multi-sink-fan-out-poc.md                          | Spec  | Active |                                                     |
-| DOC-GUIDE-191 | guides/data-platform/connectors/multi-source-fusion-poc.md                         | Spec  | Active |                                                     |
-| DOC-GUIDE-192 | guides/data-platform/connectors/quant-daily-e2e.md                                 | Spec  | Active |                                                     |
-| DOC-GUIDE-210 | guides/data-platform/connectors/rdbms-to-dolphindb.md                              | Spec  | Active |                                                     |
-| DOC-GUIDE-189 | guides/data-platform/connectors/redis-snapshot-poc.md                              | Spec  | Active |                                                     |
-| DOC-GUIDE-185 | guides/data-platform/connectors/source-resilience-cheatsheet.md                    | Spec  | Active |                                                     |
-| DOC-GUIDE-184 | guides/data-platform/connectors/sql-and-dolphindb.md                               | Spec  | Active |                                                     |
-| DOC-DATA-037  | guides/data-platform/data-apis-sharing.md                                          | Guide | Active |                                                     |
-| DOC-DATA-045  | guides/data-platform/domain-modeling.md                                            | Guide | Active |                                                     |
-| DOC-DATA-003  | guides/data-platform/dsl.md                                                        | Guide | Active |                                                     |
-| DOC-DATA-036  | guides/data-platform/feature-store-ml.md                                           | Guide | Active |                                                     |
-| DOC-DATA-026  | guides/data-platform/governance-observability.md                                   | Guide | Active |                                                     |
-| DOC-GUIDE-216 | guides/data-platform/integration-recommendations.md                                | Guide | Active |                                                     |
-| DOC-DATA-051  | guides/data-platform/ir-execution-architecture.md                                  | Guide | Active | IR execution architecture                           |
-| DOC-DATA-004  | guides/data-platform/metadata-policy.md                                            | Guide | Active |                                                     |
-| DOC-DATA-291  | guides/data-platform/operations.md                                                 | Spec  | Active |                                                     |
-| DOC-GUIDE-211 | guides/data-platform/operations/delivery-and-finops.md                             | Spec  | Active |                                                     |
-| DOC-GUIDE-196 | guides/data-platform/operations/governance-and-compliance.md                       | Spec  | Active |                                                     |
-| DOC-GUIDE-215 | guides/data-platform/operations/hot-path-sla-5s.md                                 | Spec  | Active |                                                     |
-| DOC-GUIDE-214 | guides/data-platform/operations/incident-template.md                               | Spec  | Active |                                                     |
-| DOC-GUIDE-213 | guides/data-platform/operations/operational-checklist.md                           | Spec  | Active |                                                     |
-| DOC-GUIDE-195 | guides/data-platform/operations/platform-baseline.md                               | Spec  | Active |                                                     |
-| DOC-GUIDE-212 | guides/data-platform/operations/reliability-and-integration.md                     | Spec  | Active |                                                     |
-| DOC-DATA-290  | guides/data-platform/pit-cdc.md                                                    | Spec  | Active |                                                     |
-| DOC-GUIDE-207 | guides/data-platform/pit-cdc/binlog-cdc-to-pit-poc.md                              | Spec  | Active |                                                     |
-| DOC-GUIDE-209 | guides/data-platform/pit-cdc/cdc-merge-and-checkpointing-appendix.md               | Spec  | Active |                                                     |
-| DOC-GUIDE-203 | guides/data-platform/pit-cdc/cdc-merge-and-checkpointing.md                        | Spec  | Active |                                                     |
-| DOC-GUIDE-201 | guides/data-platform/pit-cdc/foundations.md                                        | Spec  | Active |                                                     |
-| DOC-GUIDE-206 | guides/data-platform/pit-cdc/multi-source-pit-poc.md                               | Spec  | Active |                                                     |
-| DOC-GUIDE-202 | guides/data-platform/pit-cdc/operations-and-recovery.md                            | Spec  | Active |                                                     |
-| DOC-GUIDE-208 | guides/data-platform/pit-cdc/pit-for-a-share-fundamentals-three-statements.md      | Spec  | Active |                                                     |
-| DOC-GUIDE-204 | guides/data-platform/pit-cdc/query-and-failure-handling.md                         | Spec  | Active |                                                     |
-| DOC-GUIDE-205 | guides/data-platform/pit-cdc/rdbms-cdc-to-pit-poc.md                               | Spec  | Active |                                                     |
-| DOC-DATA-048  | guides/data-platform/quant-platform-blueprint.md                                   | Guide | Active |                                                     |
-| DOC-DATA-047  | guides/data-platform/reference-services.md                                         | Guide | Active |                                                     |
-| DOC-DATA-041  | guides/data-platform/spec-plan-runner.md                                           | Guide | Active |                                                     |
-| DOC-DATA-035  | guides/data-platform/streaming-realtime.md                                         | Guide | Active |                                                     |
 | DOC-GUIDE-013 | guides/design/README.md                                                            | Index | Active |                                                     |
 | DOC-GUIDE-004 | guides/design/design-style-guide.md                                                | Guide | Active |                                                     |
 | DOC-GUIDE-008 | guides/design/guide-organization.md                                                | Guide | Active |                                                     |
@@ -323,6 +280,59 @@ Rules:
 | DOC-GUIDE-006 | guides/usage/enterprise-positioning.md                                             | Guide | Active |                                                     |
 | DOC-GUIDE-009 | guides/usage/migration-guide.md                                                    | Guide | Active |                                                     |
 | DOC-GUIDE-031 | guides/usage/optimization-error.md                                                 | Guide | Active |                                                     |
+
+### Data Platform Guides
+
+| Doc ID        | Path                                                                          | Role  | Status | Notes                     |
+| ------------- | ----------------------------------------------------------------------------- | ----- | ------ | ------------------------- |
+| DOC-DATA-040  | guides/data-platform/README.md                                                | Index | Active |                           |
+| DOC-DATA-005  | guides/data-platform/adapters.md                                              | Guide | Active |                           |
+| DOC-DATA-039  | guides/data-platform/appendix.md                                              | Guide | Active |                           |
+| DOC-DATA-034  | guides/data-platform/bi-consumption.md                                        | Guide | Active |                           |
+| DOC-DATA-289  | guides/data-platform/connectors.md                                            | Spec  | Active |                           |
+| DOC-GUIDE-194 | guides/data-platform/connectors/a-share-mid-low-frequency-quant-scenario.md   | Spec  | Active |                           |
+| DOC-GUIDE-188 | guides/data-platform/connectors/db-and-object-store-poc.md                    | Spec  | Active |                           |
+| DOC-GUIDE-183 | guides/data-platform/connectors/distributed-compute.md                        | Spec  | Active |                           |
+| DOC-GUIDE-186 | guides/data-platform/connectors/fusion-acceptance-use-cases.md                | Spec  | Active |                           |
+| DOC-GUIDE-193 | guides/data-platform/connectors/memmap-io-poc.md                              | Spec  | Active |                           |
+| DOC-GUIDE-187 | guides/data-platform/connectors/multi-sink-fan-out-poc.md                     | Spec  | Active |                           |
+| DOC-GUIDE-191 | guides/data-platform/connectors/multi-source-fusion-poc.md                    | Spec  | Active |                           |
+| DOC-GUIDE-192 | guides/data-platform/connectors/quant-daily-e2e.md                            | Spec  | Active |                           |
+| DOC-GUIDE-210 | guides/data-platform/connectors/rdbms-to-dolphindb.md                         | Spec  | Active |                           |
+| DOC-GUIDE-189 | guides/data-platform/connectors/redis-snapshot-poc.md                         | Spec  | Active |                           |
+| DOC-GUIDE-185 | guides/data-platform/connectors/source-resilience-cheatsheet.md               | Spec  | Active |                           |
+| DOC-GUIDE-184 | guides/data-platform/connectors/sql-and-dolphindb.md                          | Spec  | Active |                           |
+| DOC-DATA-037  | guides/data-platform/data-apis-sharing.md                                     | Guide | Active |                           |
+| DOC-DATA-045  | guides/data-platform/domain-modeling.md                                       | Guide | Active |                           |
+| DOC-DATA-003  | guides/data-platform/dsl.md                                                   | Guide | Active |                           |
+| DOC-DATA-036  | guides/data-platform/feature-store-ml.md                                      | Guide | Active |                           |
+| DOC-DATA-026  | guides/data-platform/governance-observability.md                              | Guide | Active |                           |
+| DOC-GUIDE-216 | guides/data-platform/integration-recommendations.md                           | Guide | Active |                           |
+| DOC-DATA-051  | guides/data-platform/ir-execution-architecture.md                             | Guide | Active | IR execution architecture |
+| DOC-DATA-004  | guides/data-platform/metadata-policy.md                                       | Guide | Active |                           |
+| DOC-DATA-291  | guides/data-platform/operations.md                                            | Spec  | Active |                           |
+| DOC-GUIDE-211 | guides/data-platform/operations/delivery-and-finops.md                        | Spec  | Active |                           |
+| DOC-GUIDE-196 | guides/data-platform/operations/governance-and-compliance.md                  | Spec  | Active |                           |
+| DOC-GUIDE-215 | guides/data-platform/operations/hot-path-sla-5s.md                            | Spec  | Active |                           |
+| DOC-GUIDE-214 | guides/data-platform/operations/incident-template.md                          | Spec  | Active |                           |
+| DOC-GUIDE-213 | guides/data-platform/operations/operational-checklist.md                      | Spec  | Active |                           |
+| DOC-GUIDE-195 | guides/data-platform/operations/platform-baseline.md                          | Spec  | Active |                           |
+| DOC-GUIDE-212 | guides/data-platform/operations/reliability-and-integration.md                | Spec  | Active |                           |
+| DOC-DATA-290  | guides/data-platform/pit-cdc.md                                               | Spec  | Active |                           |
+| DOC-GUIDE-207 | guides/data-platform/pit-cdc/binlog-cdc-to-pit-poc.md                         | Spec  | Active |                           |
+| DOC-GUIDE-209 | guides/data-platform/pit-cdc/cdc-merge-and-checkpointing-appendix.md          | Spec  | Active |                           |
+| DOC-GUIDE-203 | guides/data-platform/pit-cdc/cdc-merge-and-checkpointing.md                   | Spec  | Active |                           |
+| DOC-GUIDE-201 | guides/data-platform/pit-cdc/foundations.md                                   | Spec  | Active |                           |
+| DOC-GUIDE-206 | guides/data-platform/pit-cdc/multi-source-pit-poc.md                          | Spec  | Active |                           |
+| DOC-GUIDE-202 | guides/data-platform/pit-cdc/operations-and-recovery.md                       | Spec  | Active |                           |
+| DOC-GUIDE-208 | guides/data-platform/pit-cdc/pit-for-a-share-fundamentals-three-statements.md | Spec  | Active |                           |
+| DOC-GUIDE-204 | guides/data-platform/pit-cdc/query-and-failure-handling.md                    | Spec  | Active |                           |
+| DOC-GUIDE-205 | guides/data-platform/pit-cdc/rdbms-cdc-to-pit-poc.md                          | Spec  | Active |                           |
+| DOC-DATA-292  | guides/data-platform/platform-architecture-and-contracts.md                   | Spec  | Active |                           |
+| DOC-DATA-048  | guides/data-platform/quant-platform-blueprint.md                              | Guide | Active |                           |
+| DOC-DATA-047  | guides/data-platform/reference-services.md                                    | Guide | Active |                           |
+| DOC-DATA-041  | guides/data-platform/spec-plan-runner.md                                      | Guide | Active |                           |
+| DOC-DATA-035  | guides/data-platform/streaming-realtime.md                                    | Guide | Active |                           |
 
 ### Planning
 
@@ -706,4 +716,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-03-26 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-03-27 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

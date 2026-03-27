@@ -6,7 +6,7 @@ Rules (lowercase-kebab-case):
 - Ordered files: NN-lowercase-kebab (e.g. 01-executive-intent.md)
   Only allowed in specific directories (dec/, blueprint/, etc.)
 - ADRs: ADR-NNN-TITLE.md (industry standard, uppercase allowed)
-- README.md and REGISTRY.md: exempt everywhere
+- README.md: exempt everywhere
 - Forbidden: NN_UPPER_SNAKE.md (old style)
 """
 

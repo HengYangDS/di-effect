@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-23"
+updated = "2026-03-27"
 
 # ── Docs-internal domains ────────────────────────────────────────────
 
@@ -33,6 +33,13 @@ name = "Guides"
 prefixes = ["guides/"]
 default_type = "guide"
 default_owner = "docs-maintainers"
+
+[[domains]]
+code = "DATA"
+name = "Data Platform Guides"
+prefixes = ["guides/data-platform/"]
+default_type = "guide"
+default_owner = "architecture-committee"
 
 [[domains]]
 code = "PLAN"

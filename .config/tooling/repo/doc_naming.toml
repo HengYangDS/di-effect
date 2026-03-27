@@ -8,7 +8,7 @@
 #   general  — lowercase-kebab-case (e.g. framework-overview.md)
 #   ordered  — NN-lowercase-kebab (e.g. 01-executive-intent.md)
 #   adr      — adr-NNN-lowercase-kebab (e.g. adr-001-immutability.md)
-#   readme   — README.md / REGISTRY.md convention files
+#   readme   — README.md convention files
 #
 # Ordered files (NN- prefix) are allowed ONLY in directories that require
 # explicit reading order: dec/, blueprint/, planning/ subdirs,
@@ -35,7 +35,7 @@ forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
 # Files exempt from all naming rules
-exempt = ["README.md", "REGISTRY.md"]
+exempt = ["README.md"]
 # Directories where NN- ordered prefix is allowed
 ordered_dirs = [
   "dec",
