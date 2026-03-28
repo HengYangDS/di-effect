@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 11/12 completed
+- State: archived
+- Progress: 12/12 completed
 - Last Updated: 2026-03-28
+
+---
+
+## Completed Work
 
 ---
 
@@ -39,4 +43,4 @@
   capture the resulting evidence and final task state.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only` and confirm the
   config-layout hotspot stays manifest-scoped instead of full-scanning.
-- [ ] 2.4 Land the change through commit/push and then archive or hand off closeout.
+- [x] 2.4 Land the change through commit/push and then archive or hand off closeout.
