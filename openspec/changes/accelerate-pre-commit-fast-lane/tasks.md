@@ -1,0 +1,40 @@
+# Tasks: Accelerate Pre-Commit Fast Lane
+
+---
+
+## Status
+
+- State: in-progress
+- Progress: 9/10 completed
+- Last Updated: 2026-03-29
+
+---
+
+## Change Preparation
+
+- [x] 0.1 Confirm the pre-commit latency pattern from hook telemetry and representative
+  repro runs.
+- [x] 0.2 Route the behavior change to `proof-lane-execution`.
+- [x] 0.3 Record the fast-lane and autofix-retry design decisions.
+
+---
+
+## Implementation
+
+- [x] 1.1 Narrow `.githooks/pre-commit` autofix-only retries to the auto-fixed file set.
+- [x] 1.2 Add a tracked fast-lane pre-commit config and prefer it for ordinary local
+  commits.
+- [x] 1.3 Prefer the host toolchain for the default fast lane while preserving Docker as an
+  explicit fallback.
+- [x] 1.4 Remove unnecessary always-run execution-boundary dispatch from the default commit
+  path.
+
+---
+
+## Validation
+
+- [x] 2.1 Run targeted hook unit tests plus quality-inventory sync checks for the new
+  runtime surface.
+- [x] 2.2 Reproduce host-vs-Docker fast-lane timing on a representative local batch.
+- [ ] 2.3 Push the fast-lane update to `origin/dev` and record the resulting ref and
+  remaining timing trade-offs.

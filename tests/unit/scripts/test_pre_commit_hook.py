@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib.util
+import subprocess
 import sys
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -132,6 +133,31 @@ def test_compose_base_command_uses_canonical_tools_env_file(monkeypatch, tmp_pat
     assert command[:4] == ['docker', 'compose', '--env-file', str(env_file)]
 
 
+def test_resolve_pre_commit_config_path_prefers_fast_config(monkeypatch, tmp_path: Path):
+    (tmp_path / '.pre-commit-config.yaml').write_text('repos: []\n', encoding='utf-8')
+    (tmp_path / '.pre-commit-fast.yaml').write_text('repos: []\n', encoding='utf-8')
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_ENFORCE_HEAVY_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV, raising=False)  # noqa: SLF001
+
+    path = pre_commit_hook._resolve_pre_commit_config_path(tmp_path)  # noqa: SLF001
+
+    assert path == tmp_path / '.pre-commit-fast.yaml'
+
+
+def test_resolve_pre_commit_config_path_uses_full_config_when_heavy_enforced(
+    monkeypatch,
+    tmp_path: Path,
+):
+    (tmp_path / '.pre-commit-config.yaml').write_text('repos: []\n', encoding='utf-8')
+    (tmp_path / '.pre-commit-fast.yaml').write_text('repos: []\n', encoding='utf-8')
+    monkeypatch.setenv(pre_commit_hook.PRE_COMMIT_ENFORCE_HEAVY_ENV, '1')  # noqa: SLF001
+    monkeypatch.delenv(pre_commit_hook.PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV, raising=False)  # noqa: SLF001
+
+    path = pre_commit_hook._resolve_pre_commit_config_path(tmp_path)  # noqa: SLF001
+
+    assert path == tmp_path / '.pre-commit-config.yaml'
+
+
 def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
     monkeypatch,
     tmp_path,
@@ -141,15 +167,22 @@ def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
     monkeypatch.setattr(pre_commit_hook, '_unstaged_files', lambda _repo_root: [])
     monkeypatch.setattr(pre_commit_hook, '_env_int', lambda *_a, **_kw: 0)
 
-    def fake_run_pre_commit(repo_root, *, host_mode, manifest_rel_path=None, target_paths=None):
+    def fake_run_pre_commit_result(
+        repo_root, *, host_mode, manifest_rel_path=None, target_paths=None
+    ):
         calls.append(list(target_paths or []))
         if target_paths:
             exc = OSError('argv too long')
             exc.winerror = 206
             raise exc
-        return 0
+        return subprocess.CompletedProcess(
+            ['pre-commit', 'run'],
+            0,
+            stdout='',
+            stderr='',
+        )
 
-    monkeypatch.setattr(pre_commit_hook, '_run_pre_commit', fake_run_pre_commit)
+    monkeypatch.setattr(pre_commit_hook, '_run_pre_commit_result', fake_run_pre_commit_result)
 
     result = pre_commit_hook._run_pre_commit_with_autofix(  # noqa: SLF001
         tmp_path,
@@ -160,6 +193,106 @@ def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
 
     assert result == 0
     assert calls == [['pkg/a.py', 'pkg/b.py'], []]
+
+
+def test_can_scope_autofix_retry_only_for_autofix_failures():
+    assert (
+        pre_commit_hook._can_scope_autofix_retry(  # noqa: SLF001
+            '\n'.join(
+                [
+                    'fix end of files.........................................................Failed',
+                    '- hook id: end-of-file-fixer',
+                    '- exit code: 1',
+                    '- files were modified by this hook',
+                ]
+            )
+        )
+        is True
+    )
+    assert (
+        pre_commit_hook._can_scope_autofix_retry(  # noqa: SLF001
+            '\n'.join(
+                [
+                    'Ruff lint (changed files)................................................Failed',
+                    '- hook id: ruff',
+                    '- exit code: 1',
+                ]
+            )
+        )
+        is False
+    )
+
+
+def test_run_pre_commit_with_autofix_reruns_only_autostaged_paths_for_autofix_only_failure(
+    monkeypatch,
+    tmp_path,
+):
+    calls = []
+    staged_chunks = []
+    unstaged_states = iter(
+        [
+            [],
+            ['docs/fixed.md'],
+            [],
+        ]
+    )
+    results = iter(
+        [
+            subprocess.CompletedProcess(
+                ['pre-commit', 'run'],
+                1,
+                stdout='\n'.join(
+                    [
+                        'fix end of files.........................................................Failed',
+                        '- hook id: end-of-file-fixer',
+                        '- exit code: 1',
+                        '- files were modified by this hook',
+                    ]
+                ),
+                stderr='',
+            ),
+            subprocess.CompletedProcess(
+                ['pre-commit', 'run'],
+                0,
+                stdout='',
+                stderr='',
+            ),
+        ]
+    )
+
+    monkeypatch.setattr(
+        pre_commit_hook, '_unstaged_files', lambda _repo_root: next(unstaged_states)
+    )
+    monkeypatch.setattr(pre_commit_hook, '_env_int', lambda *_a, **_kw: 1)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_stage_paths',
+        lambda _repo_root, paths: staged_chunks.append(list(paths)) or 0,
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_write_changed_files_manifest',
+        lambda _repo_root, paths: 'var/tools/autonomous/cache/pre-commit-changed-files.txt',
+    )
+
+    def fake_run_pre_commit_result(
+        repo_root, *, host_mode, manifest_rel_path=None, target_paths=None
+    ):
+        calls.append(list(target_paths or []))
+        return next(results)
+
+    monkeypatch.setattr(pre_commit_hook, '_run_pre_commit_result', fake_run_pre_commit_result)
+
+    result = pre_commit_hook._run_pre_commit_with_autofix(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        staged_paths=['docs/fixed.md', 'packages/demo.py'],
+        manifest_rel_path=None,
+    )
+
+    assert result == 0
+    assert staged_chunks == [['docs/fixed.md']]
+    assert calls == [['docs/fixed.md', 'packages/demo.py'], ['docs/fixed.md']]
 
 
 def test_build_pre_commit_env_skips_expensive_semantic_hooks_by_default(monkeypatch):

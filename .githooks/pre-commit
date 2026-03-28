@@ -40,12 +40,14 @@ from _tool_stack_defaults import AUTONOMY_COMPOSE_RELATIVE
 # ============================================================================
 
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
+FORCE_DOCKER_GATES_ENV = 'DI_EFFECT_FORCE_DOCKER_GATES'
 DOCKER_PRUNE_ON_START_ENV = 'DI_EFFECT_DOCKER_PRUNE_ON_GATE_START'
 FORCE_ROOT_ARTIFACT_CHECK_ENV = 'DI_EFFECT_FORCE_ROOT_ARTIFACT_CHECK'
 ROOT_ARTIFACT_CHECK_TTL_ENV = 'DI_EFFECT_ROOT_ARTIFACT_CHECK_TTL_SECONDS'
 DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
+PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit-root-artifacts.ok')
 DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
@@ -728,15 +730,33 @@ def _run_with_index_lock_retry(
     env: Optional[Dict[str, str]] = None,
 ) -> int:
     """Run command with bounded retries for transient git index lock conflicts."""
+    return int(
+        _run_with_index_lock_retry_result(
+            command,
+            repo_root=repo_root,
+            env=env,
+        ).returncode
+    )
+
+
+def _run_with_index_lock_retry_result(
+    command: List[str],
+    *,
+    repo_root: Path,
+    env: Optional[Dict[str, str]] = None,
+) -> subprocess.CompletedProcess:
+    """Run command with bounded retries and return the final completed process."""
     retries = PRE_COMMIT_INDEX_LOCK_RETRIES
+    last_result = _completed_process(command, return_code=1, lines=[])
     for attempt in range(1, retries + 1):
         result = _stream_command_with_heartbeat(command, cwd=repo_root, env=env)
+        last_result = result
         if result.returncode == 0:
-            return 0
+            return result
         if not _is_index_lock_conflict(result):
-            return int(result.returncode)
+            return result
         if attempt == retries:
-            return int(result.returncode)
+            return result
         _reap_stale_index_lock(repo_root)
         backoff = PRE_COMMIT_INDEX_LOCK_RETRY_BASE_SECONDS * attempt
         sys.stderr.write(
@@ -744,7 +764,7 @@ def _run_with_index_lock_retry(
             f'retrying in {backoff:.1f}s ({attempt}/{retries}).\n'
         )
         time.sleep(backoff)
-    return 1
+    return last_result
 
 
 def _is_windows_argv_limit_error(exc: OSError) -> bool:
@@ -759,6 +779,55 @@ def _pre_commit_command() -> Optional[List[str]]:
     if shutil.which('pre-commit'):
         return ['pre-commit']
     return None
+
+
+def _resolve_pre_commit_config_path(repo_root: Path) -> Path:
+    """Return the fast-lane config by default and fall back to the canonical full config."""
+    root_config = repo_root / '.pre-commit-config.yaml'
+    fast_config = repo_root / PRE_COMMIT_FAST_CONFIG_RELATIVE
+    enforce_heavy = _env_enabled(PRE_COMMIT_ENFORCE_HEAVY_ENV, default=False) or _env_enabled(
+        PRE_COMMIT_ENFORCE_DOC_HEAVY_ENV,
+        default=False,
+    )
+    if not enforce_heavy and fast_config.exists():
+        return fast_config
+    return root_config
+
+
+def _should_use_host_pre_commit(repo_root: Path) -> bool:
+    """Return whether the default fast lane should use the host toolchain."""
+    if _allow_host_gates():
+        return True
+    if _env_enabled(FORCE_DOCKER_GATES_ENV, default=False):
+        return False
+    return (
+        _resolve_pre_commit_config_path(repo_root).name == PRE_COMMIT_FAST_CONFIG_RELATIVE.name
+        and _pre_commit_command() is not None
+    )
+
+
+def _can_scope_autofix_retry(output: str) -> bool:
+    """Return True when every failed hook block reflects hook-applied file fixes only."""
+    failed_blocks = 0
+    in_failed_block = False
+    block_has_autofix_marker = False
+    for raw_line in str(output or '').splitlines():
+        line = str(raw_line or '').rstrip()
+        if line.endswith(('Passed', 'Skipped', 'Failed')):
+            if in_failed_block:
+                failed_blocks += 1
+                if not block_has_autofix_marker:
+                    return False
+            in_failed_block = line.endswith('Failed')
+            block_has_autofix_marker = False
+            continue
+        if in_failed_block and 'files were modified by this hook' in line:
+            block_has_autofix_marker = True
+    if in_failed_block:
+        failed_blocks += 1
+        if not block_has_autofix_marker:
+            return False
+    return failed_blocks > 0
 
 
 def _merged_skip_value(existing: str, extra_hooks: Sequence[str]) -> str:
@@ -820,17 +889,19 @@ def _build_universal_gate_env(*, manifest_rel_path: Optional[str] = None) -> Dic
     return env
 
 
-def _run_pre_commit(
+def _run_pre_commit_result(
     repo_root: Path,
     *,
     host_mode: bool,
     manifest_rel_path: Optional[str] = None,
     target_paths: Optional[Sequence[str]] = None,
-) -> int:
+) -> subprocess.CompletedProcess:
     """Run pre-commit using host or docker gate depending on policy."""
-    config_path = repo_root / '.pre-commit-config.yaml'
+    config_path = _resolve_pre_commit_config_path(repo_root)
     if not config_path.exists():
-        return 0
+        return _completed_process(['pre-commit', 'run'], return_code=0, lines=[])
+    if config_path.name != '.pre-commit-config.yaml':
+        sys.stdout.write('[pre-commit] fast config selected: {0}\n'.format(config_path.name))
     pre_commit_env = _build_pre_commit_env(manifest_rel_path=manifest_rel_path)
     skip_value = str(pre_commit_env.get('SKIP', '') or '').strip()
     manifest_value = str(pre_commit_env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
@@ -842,8 +913,8 @@ def _run_pre_commit(
     if host_mode:
         command = _pre_commit_command()
         if not command:
-            return 0
-        return _run_with_index_lock_retry(
+            return _completed_process(['pre-commit', 'run'], return_code=0, lines=[])
+        return _run_with_index_lock_retry_result(
             [
                 *command,
                 'run',
@@ -862,7 +933,7 @@ def _run_pre_commit(
         docker_env_args.extend(['-e', f'SKIP={skip_value}'])
     if manifest_value:
         docker_env_args.extend(['-e', f'{CHANGED_FILES_MANIFEST_ENV}={manifest_value}'])
-    return _run_with_index_lock_retry(
+    return _run_with_index_lock_retry_result(
         [
             *_compose_base_command(repo_root),
             'exec',
@@ -881,6 +952,54 @@ def _run_pre_commit(
         ],
         repo_root=repo_root,
     )
+
+
+def _run_pre_commit(
+    repo_root: Path,
+    *,
+    host_mode: bool,
+    manifest_rel_path: Optional[str] = None,
+    target_paths: Optional[Sequence[str]] = None,
+) -> int:
+    """Run pre-commit and return its exit status."""
+    return int(
+        _run_pre_commit_result(
+            repo_root,
+            host_mode=host_mode,
+            manifest_rel_path=manifest_rel_path,
+            target_paths=target_paths,
+        ).returncode
+    )
+
+
+def _run_pre_commit_for_scope(
+    repo_root: Path,
+    *,
+    host_mode: bool,
+    manifest_rel_path: Optional[str] = None,
+    target_paths: Sequence[str],
+) -> subprocess.CompletedProcess:
+    """Run one scoped pre-commit attempt with Windows argv fallback."""
+    try:
+        return _run_pre_commit_result(
+            repo_root,
+            host_mode=host_mode,
+            manifest_rel_path=manifest_rel_path,
+            target_paths=target_paths,
+        )
+    except OSError as exc:
+        if not target_paths or not _is_windows_argv_limit_error(exc):
+            raise
+        sys.stdout.write(
+            '[pre-commit] falling back to staged-index pre-commit run '
+            '(Windows argv limit exceeded for file-scoped mode).\n'
+        )
+        return _run_pre_commit_result(
+            repo_root,
+            host_mode=host_mode,
+            manifest_rel_path=manifest_rel_path,
+            target_paths=[],
+        )
 
 
 def _run_universal_gate_mirror(
@@ -985,26 +1104,13 @@ def _run_pre_commit_with_autofix(
                 '[pre-commit] falling back to staged-index pre-commit run '
                 '(staged/unstaged overlap detected).\n'
             )
-        try:
-            hook_code = _run_pre_commit(
-                repo_root,
-                host_mode=host_mode,
-                manifest_rel_path=active_manifest_rel_path,
-                target_paths=scoped_paths,
-            )
-        except OSError as exc:
-            if not scoped_paths or not _is_windows_argv_limit_error(exc):
-                raise
-            sys.stdout.write(
-                '[pre-commit] falling back to staged-index pre-commit run '
-                '(Windows argv limit exceeded for file-scoped mode).\n'
-            )
-            hook_code = _run_pre_commit(
-                repo_root,
-                host_mode=host_mode,
-                manifest_rel_path=active_manifest_rel_path,
-                target_paths=[],
-            )
+        hook_result = _run_pre_commit_for_scope(
+            repo_root,
+            host_mode=host_mode,
+            manifest_rel_path=active_manifest_rel_path,
+            target_paths=scoped_paths,
+        )
+        hook_code = int(hook_result.returncode)
         if hook_code == 0:
             return 0
         if round_index >= max_rounds:
@@ -1016,7 +1122,14 @@ def _run_pre_commit_with_autofix(
         stage_code = _stage_paths(repo_root, auto_stage_paths)
         if stage_code != 0:
             return int(stage_code)
-        target_paths = _merge_unique_paths(target_paths, auto_stage_paths)
+        if _can_scope_autofix_retry(str(hook_result.stdout or '')):
+            target_paths = _merge_unique_paths(auto_stage_paths, [])
+            sys.stdout.write(
+                '[pre-commit] autofix-only failure detected; rerunning modified files only '
+                '({0} path(s)).\n'.format(len(target_paths))
+            )
+        else:
+            target_paths = _merge_unique_paths(target_paths, auto_stage_paths)
         active_manifest_rel_path = _write_changed_files_manifest(repo_root, target_paths)
         round_index += 1
         sys.stdout.write(
@@ -1172,7 +1285,7 @@ def main() -> int:  # noqa: C901
     }
     staged_paths: List[str] = []
     manifest_rel_path: Optional[str] = None
-    host_mode = _allow_host_gates()
+    host_mode = _should_use_host_pre_commit(repo_root)
 
     def _finish(code: int) -> int:
         stage_seconds['total'] = max(0.0, time.monotonic() - started_total)
@@ -1193,7 +1306,7 @@ def main() -> int:  # noqa: C901
             sys.stderr.write(f'  {path}: {", ".join(issues)}\n')
         return _finish(1)
 
-    config_exists = (repo_root / '.pre-commit-config.yaml').exists()
+    config_exists = _resolve_pre_commit_config_path(repo_root).exists()
     root_artifact_required = _should_run_root_artifact_check(repo_root)
     steps = _build_pre_commit_steps(
         staged_paths=staged_paths,
@@ -1209,6 +1322,8 @@ def main() -> int:  # noqa: C901
 
     _reap_stale_index_lock(repo_root)
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
+    if host_mode and not _allow_host_gates():
+        sys.stdout.write('[pre-commit] host fast path selected (local toolchain available).\n')
     if not host_mode:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(repo_root)

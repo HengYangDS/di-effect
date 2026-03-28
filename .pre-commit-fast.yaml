@@ -1,0 +1,112 @@
+# Fast-lane pre-commit subset mirrored from .pre-commit-config.yaml.
+# The root config remains canonical; this file trims hook orchestration overhead
+# for the default local commit path in .githooks/pre-commit.
+
+repos:
+  # ============================================================================
+  # Upstream Hygiene (fast, auto-fixable)
+  # ============================================================================
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v4.6.0
+  hooks:
+  - id: check-added-large-files
+  - id: fix-byte-order-marker
+  - id: check-merge-conflict
+  - id: check-toml
+  - id: check-yaml
+  - id: check-json
+  - id: pretty-format-json
+    args: [--autofix, --indent, "2", --no-sort-keys]
+    exclude: \.ipynb$
+  - id: end-of-file-fixer
+  - id: mixed-line-ending
+    args: [--fix=lf]
+  - id: trailing-whitespace
+
+  # ============================================================================
+  # Shell (format + lint)
+  # ============================================================================
+- repo: https://github.com/scop/pre-commit-shfmt
+  rev: v3.12.0-2
+  hooks:
+  - id: shfmt
+    args: [-i, "2", -bn, -ci, -s]
+- repo: https://github.com/shellcheck-py/shellcheck-py
+  rev: v0.11.0.1
+  hooks:
+  - id: shellcheck
+    args: [--severity=style]
+    types: [shell]
+
+  # ============================================================================
+  # Config formats (YAML/JSON/TOML)
+  # ============================================================================
+- repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+  rev: v2.16.0
+  hooks:
+  - id: pretty-format-yaml
+    args: [--autofix, --indent, "2", --preserve-quotes]
+    exclude: ^\.config/lint/markdown/\.markdownlint-cli2\.yaml$
+  - id: pretty-format-ini
+    args: [--autofix]
+- repo: https://github.com/adrienverge/yamllint
+  rev: v1.35.1
+  hooks:
+  - id: yamllint
+    args: [-c, .config/lint/yaml/yamllint.yaml]
+- repo: https://github.com/ComPWA/taplo-pre-commit
+  rev: v0.9.3
+  hooks:
+  - id: taplo-format
+    args: [--config, .config/lint/toml/taplo.toml]
+  - id: taplo-lint
+    args: [--config, .config/lint/toml/taplo.toml]
+
+  # ============================================================================
+  # Ruff (pinned, consistent tooling)
+  # ============================================================================
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.1
+  hooks:
+  - id: ruff
+    name: Ruff lint (changed files)
+    types: [python]
+  - id: ruff-format
+    name: Ruff format (check-only)
+    args: [--check]
+    types: [python]
+
+  # ============================================================================
+  # Local Repo Gates (fast-lane subset)
+  # ============================================================================
+- repo: local
+  hooks:
+  - id: check-execution-boundary
+    name: Check execution boundary
+    entry: python -m scripts.checks.check_execution_boundary
+    language: system
+    pass_filenames: false
+    files: ^(justfile|\.githooks/|scripts/run/run_ci_pipeline\.py|\.config/tooling/agents/git\.unattended\.toml|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md)
+  - id: check-ini-syntax
+    name: Check INI syntax
+    entry: python -m scripts.checks.check_ini_syntax
+    language: system
+    files: \.(ini|cfg)$
+  - id: check-module-layout
+    name: Check module layout (RUN-95)
+    entry: python -m scripts.checks.check_module_layout --changed-only
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-visibility-paths
+    name: Check visibility boundaries (SSOT)
+    entry: python -m scripts.checks.check_visibility_paths --changed-only
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-spec-deltas
+    name: Require spec delta for code changes
+    entry: python -m scripts.checks.check_spec_deltas
+    language: system
+    pass_filenames: false
+    files: ^(packages/|examples/|scripts/|tools/|tests/)
