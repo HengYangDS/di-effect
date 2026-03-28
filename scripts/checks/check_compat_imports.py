@@ -56,6 +56,38 @@ SCRIPT_TOML_MODULES = tuple(COMPAT_IMPORTS_SCRIPT_TOML_MODULES)
 EXTRA_PATHS = COMPAT_IMPORTS_EXTRA_PATHS
 _REQUIREMENT_NAME_RE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9._-]*)')
 
+
+def _build_stdlib_symbol_map() -> Dict[str, Tuple[str, ...]]:
+    """Return disallowed stdlib symbols keyed by module name."""
+    grouped: Dict[str, List[str]] = {}
+    for module, symbol in DISALLOWED_STDLIB_MODULE_SYMBOLS:
+        grouped.setdefault(module, []).append(symbol)
+    return {module: tuple(symbols) for module, symbols in grouped.items()}
+
+
+def _build_text_scan_hints() -> Tuple[str, ...]:
+    """Return source-text tokens that imply compat scanning may be needed."""
+    hints: Set[str] = {'-c', 'di_effect_compat', 'typing', 'typing_extensions'}
+
+    for module in DISALLOWED_MODULES:
+        hints.add(module)
+    for module in DISALLOWED_RUNTIME_MODULES + DISALLOWED_BACKPORTS + DISALLOWED_STDLIB:
+        hints.add(module)
+        hints.update(part for part in module.split('.') if part)
+    for module in SCRIPT_TOML_MODULES:
+        hints.add(module)
+    for module, symbol in DISALLOWED_STDLIB_MODULE_SYMBOLS:
+        hints.add(module)
+        hints.add(symbol)
+        hints.update(part for part in module.split('.') if part)
+    for symbol in DISALLOWED_TYPING_SYMBOLS:
+        hints.add(symbol)
+    return tuple(sorted(hints))
+
+
+DISALLOWED_STDLIB_SYMBOL_MAP = _build_stdlib_symbol_map()
+TEXT_SCAN_HINTS = _build_text_scan_hints()
+
 # ============================================================================
 # Helpers
 # ============================================================================
@@ -85,9 +117,7 @@ def _is_disallowed_compat_path(module: str) -> bool:
 
 def _module_disallowed_symbols(module: str) -> Tuple[str, ...]:
     """Return disallowed symbol names for one stdlib module."""
-    return tuple(
-        symbol for candidate, symbol in DISALLOWED_STDLIB_MODULE_SYMBOLS if candidate == module
-    )
+    return DISALLOWED_STDLIB_SYMBOL_MAP.get(module, ())
 
 
 def _combined_import_targets(module: str, node: ast.ImportFrom) -> Tuple[str, ...]:
@@ -107,6 +137,16 @@ def _read_source_text(path: Path) -> str:
         return read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
         return read_text(path, encoding='utf-8', errors='ignore')
+
+
+def _may_need_compat_scan(text: str) -> bool:
+    """Return whether file text contains any compat-policy signal."""
+    return any(hint in text for hint in TEXT_SCAN_HINTS)
+
+
+def _may_contain_inline_python_command(text: str) -> bool:
+    """Return whether file text can contain a static ``-c`` payload."""
+    return '-c' in text
 
 
 def _source_line(text: str, lineno: int) -> str:
@@ -178,10 +218,15 @@ def _scan_ast(
     seen: Set[Tuple[int, str]] = set()
     typing_aliases: Set[str] = set()
     stdlib_symbol_aliases: Dict[str, Tuple[str, ...]] = {}
+    attribute_nodes: List[ast.Attribute] = []
     uses_typing_extensions = False
 
     for node in ast.walk(tree):
         lineno = int(getattr(node, 'lineno', 1))
+
+        if isinstance(node, ast.Attribute):
+            attribute_nodes.append(node)
+            continue
 
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -266,34 +311,23 @@ def _scan_ast(
         if is_script and _module_matches(module, SCRIPT_TOML_MODULES):
             _record_hit(hits, seen, lineno=lineno, text=text)
 
-    if typing_aliases:
-        for node in ast.walk(tree):
-            lineno = int(getattr(node, 'lineno', 1))
-            if not isinstance(node, ast.Attribute):
-                continue
+    if typing_aliases or stdlib_symbol_aliases:
+        for node in attribute_nodes:
             if not isinstance(node.value, ast.Name):
                 continue
-            if node.value.id not in typing_aliases:
-                continue
-            if node.attr not in DISALLOWED_TYPING_SYMBOLS:
-                continue
-            _record_hit(hits, seen, lineno=lineno, text=text)
-
-    if stdlib_symbol_aliases:
-        for node in ast.walk(tree):
+            alias_name = node.value.id
             lineno = int(getattr(node, 'lineno', 1))
-            if not isinstance(node, ast.Attribute):
+            if alias_name in typing_aliases and node.attr in DISALLOWED_TYPING_SYMBOLS:
+                _record_hit(hits, seen, lineno=lineno, text=text)
                 continue
-            if not isinstance(node.value, ast.Name):
-                continue
-            disallowed_symbols = stdlib_symbol_aliases.get(node.value.id)
+            disallowed_symbols = stdlib_symbol_aliases.get(alias_name)
             if disallowed_symbols is None:
                 continue
             if node.attr not in disallowed_symbols:
                 continue
             _record_hit(hits, seen, lineno=lineno, text=text)
 
-    if scan_inline_scripts:
+    if scan_inline_scripts and _may_contain_inline_python_command(text):
         for lineno in _scan_inline_python_commands(tree, is_script=is_script):
             _record_hit(hits, seen, lineno=lineno, text=text)
 
@@ -333,6 +367,8 @@ def _scan_file(path: Path, *, is_script: bool) -> Tuple[List[Tuple[int, str]], b
     if 'di_effect_compat' in path.parts:
         return hits, False
     content = _read_source_text(path)
+    if not _may_need_compat_scan(content):
+        return hits, False
     try:
         tree = ast.parse(content, filename=str(path))
     except SyntaxError:

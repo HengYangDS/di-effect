@@ -254,6 +254,47 @@ def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
     assert hits == []
 
 
+def test_scan_file_skips_parse_for_irrelevant_source(tmp_path: Path, monkeypatch) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'from pathlib import Path\n\nVALUE = Path.cwd()\n',
+    )
+
+    def _fail_parse(*args, **kwargs):  # noqa: ANN001
+        raise AssertionError('ast.parse should not run for irrelevant source')
+
+    monkeypatch.setattr(module.ast, 'parse', _fail_parse)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == []
+
+
+def test_scan_file_uses_single_ast_walk_without_inline_scripts(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    path = _write(
+        tmp_path / 'demo.py',
+        'import typing as t\n\nVALUE = t.Protocol\n',
+    )
+    original_walk = module.ast.walk
+    calls = []
+
+    def _recording_walk(node):  # noqa: ANN001
+        calls.append(type(node).__name__)
+        return original_walk(node)
+
+    monkeypatch.setattr(module.ast, 'walk', _recording_walk)  # noqa: SLF001
+
+    hits, uses_typing_extensions = module._scan_file(path, is_script=False)  # noqa: SLF001
+
+    assert uses_typing_extensions is False
+    assert hits == [(3, 'VALUE = t.Protocol')]
+    assert len(calls) == 1
+
+
 def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
     _write_pyproject(package_dir, '  "typing-extensions>=4.0",')

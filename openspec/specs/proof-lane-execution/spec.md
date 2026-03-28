@@ -216,6 +216,16 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - THEN it MAY reuse those accelerators
 - AND it MUST still evaluate every file in the configured py36 compatibility surface
 
+#### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
+
+- GIVEN `check_compat_imports.py` runs inside `python -m scripts.run.run_policy --mode full`
+- WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
+  violations from one main tree walk, and resolves inline `-c` payloads only when source text can
+  contain them
+- THEN it MAY reuse those accelerators
+- AND it MUST still evaluate every file in the configured compat-import surface and preserve the
+  existing violation set
+
 ### Requirement: Policy Runtime Propagates Resolved Changed Scope to Nested Checks
 
 The repository MUST propagate the exact changed-only scope resolved by `run_policy` to nested checks
