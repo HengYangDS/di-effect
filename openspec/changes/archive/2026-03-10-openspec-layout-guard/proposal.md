@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-openspec-layout-guard
 status: draft
 owner: architecture-committee
@@ -9,8 +9,7 @@ spec: openspec/specs/governance/spec.md
 decision: docs/dec/accepted/dec-001-open-spec-governance.md
 ssot_refs:
 
-- docs/ssot/guides/reference/spec-workflow.md
-
+  - docs/ssot/guides/reference/spec-workflow.md
 ---
 
 # OpenSpec Layout Guard
@@ -20,9 +19,9 @@ ssot_refs:
 ## Summary
 
 Added a layout validation rule in `check_spec_deltas` that rejects OpenSpec markdown files placed
-directly under `openspec/specs/`, the removed `openspec/decisions/` surface, or
-`openspec/changes/` (except control files), forcing artifacts into canonical
-domain specs, active change folders, or archived change folders.
+directly under `openspec/specs/`, the removed `openspec/decisions/` surface, or `openspec/changes/`
+(except control files), forcing artifacts into canonical domain specs, active change folders, or
+archived change folders.
 
 ---
 
@@ -71,8 +70,8 @@ domain specs, active change folders, or archived change folders.
 
 ## Migration Notes
 
-- Move any draft OpenSpec markdown from flat roots into `openspec/changes/<slug>/`
-  or `openspec/specs/<domain>/spec.md` before committing.
+- Move any draft OpenSpec markdown from flat roots into `openspec/changes/<slug>/` or
+  `openspec/specs/<domain>/spec.md` before committing.
 
 ---
 

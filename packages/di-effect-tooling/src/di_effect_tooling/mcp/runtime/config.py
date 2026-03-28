@@ -385,7 +385,16 @@ def _normalize_mcp_command_for_host_policy(
     windows: bool,
     policy: 'McpHostCommandPolicy',
 ) -> str:
-    """Rewrite managed launcher commands for the current host using runtime policy."""
+    """Rewrite managed launcher commands for the current host using runtime policy.
+
+    Args:
+        command (str): Raw launcher command token.
+        windows (bool): Whether Windows normalization rules should be applied.
+        policy (McpHostCommandPolicy): Host launcher normalization policy.
+
+    Returns:
+        str: Host-normalized launcher command token.
+    """
     normalized = command.strip()
     if not normalized:
         return normalized
@@ -409,7 +418,14 @@ def _normalize_mcp_command_for_host_policy(
 def _resolve_host_command_policy(
     runtime_spec: Optional['McpRuntimeSpec'],
 ) -> 'McpHostCommandPolicy':
-    """Return the host launcher normalization policy from runtime spec."""
+    """Return the host launcher normalization policy from runtime spec.
+
+    Args:
+        runtime_spec (Optional[McpRuntimeSpec]): Runtime spec override when already loaded.
+
+    Returns:
+        McpHostCommandPolicy: Effective host launcher normalization policy.
+    """
     if runtime_spec is None:
         from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
 
@@ -418,12 +434,28 @@ def _resolve_host_command_policy(
 
 
 def _command_has_suffix(command: str, suffixes: Tuple[str, ...]) -> bool:
-    """Return whether a command ends with any managed suffix."""
+    """Return whether a command ends with any managed suffix.
+
+    Args:
+        command (str): Normalized command token.
+        suffixes (Tuple[str, ...]): Managed suffix candidates.
+
+    Returns:
+        bool: True when any managed suffix matches the command token.
+    """
     return _match_suffix(command, suffixes) is not None
 
 
 def _match_suffix(command: str, suffixes: Tuple[str, ...]) -> Optional[str]:
-    """Return the matched managed suffix for a command, if any."""
+    """Return the matched managed suffix for a command, if any.
+
+    Args:
+        command (str): Normalized command token.
+        suffixes (Tuple[str, ...]): Managed suffix candidates.
+
+    Returns:
+        Optional[str]: Matching suffix when present, otherwise ``None``.
+    """
     for suffix in suffixes:
         if command.endswith(suffix):
             return suffix

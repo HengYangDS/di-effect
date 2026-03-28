@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-work-tracking-provider-contract-completeness-gate
 status: draft
 owner: architecture-committee
@@ -9,11 +9,10 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # Work-Tracking Provider Contract Completeness Gate
@@ -22,8 +21,8 @@ ssot_refs:
 
 ## Summary
 
-Added a dedicated control-plane contract gate that validates provider semantics as a single
-cohesive policy:
+Added a dedicated control-plane contract gate that validates provider semantics as a single cohesive
+policy:
 
 - GitLab remains single-master lifecycle authority.
 - YouTrack remains adapter-only.
@@ -89,8 +88,8 @@ cohesive policy:
 ## Migration Notes
 
 - No runtime migration is required for existing GitLab-first workflows.
-- Teams using YouTrack adapter mode must keep `DI_EFFECT_YOUTRACK_URL`,
-  `DI_EFFECT_YOUTRACK_TOKEN`, and `DI_EFFECT_YOUTRACK_PROJECT` configured.
+- Teams using YouTrack adapter mode must keep `DI_EFFECT_YOUTRACK_URL`, `DI_EFFECT_YOUTRACK_TOKEN`,
+  and `DI_EFFECT_YOUTRACK_PROJECT` configured.
 
 ---
 

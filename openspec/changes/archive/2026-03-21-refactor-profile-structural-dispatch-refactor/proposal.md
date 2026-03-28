@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-refactor-profile-structural-dispatch-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/maintenance/refactor_profile_signals.py
-
+  - scripts/maintenance/refactor_profile_signals.py
 ---
 
 # Refactor Profile Structural Dispatch Refactor
@@ -19,8 +18,8 @@ ssot_refs:
 
 ## Summary
 
-Introduced `_collect_structural_family_signals` and routed the DRY/semantic-clone/SOLID/shim
-wrapper collectors through it.
+Introduced `_collect_structural_family_signals` and routed the DRY/semantic-clone/SOLID/shim wrapper
+collectors through it.
 
 ---
 

@@ -579,7 +579,7 @@ def render(  # noqa: PLR0913
 
 
 @app.command()
-def doctor(  # noqa: PLR0913, C901
+def doctor(  # noqa: PLR0913, PLR0915, C901
     ctx: typer.Context,
     repo_root_path: Optional[str] = typer.Option(
         None,
@@ -1437,7 +1437,17 @@ def _collect_doctor_required_executables(
     runtime_spec: McpRuntimeSpec,
     resolved_python: str,
 ) -> Set[str]:
-    """Collect required bare executables from managed payloads for doctor checks."""
+    """Collect required bare executables from managed payloads for doctor checks.
+
+    Args:
+        managed_payload (Dict[str, object]): Managed MCP payload under inspection.
+        client_configs (Iterable[Dict[str, str]]): Client config payloads to validate.
+        runtime_spec (McpRuntimeSpec): MCP runtime spec for host normalization.
+        resolved_python (str): Resolved MCP Python executable token.
+
+    Returns:
+        Set[str]: Bare executables that doctor should verify on PATH.
+    """
     executables: Set[str] = set()
     for payload in _iter_doctor_managed_payloads(
         managed_payload,
@@ -1455,9 +1465,18 @@ def _iter_doctor_managed_payloads(
     *,
     client_configs: Iterable[Dict[str, str]],
     runtime_spec: McpRuntimeSpec,
-) -> Iterable[Dict[str, object]]:
-    """Yield distinct managed payload variants relevant to doctor validation."""
-    yield managed_payload
+) -> Tuple[Dict[str, object], ...]:
+    """Return distinct managed payload variants relevant to doctor validation.
+
+    Args:
+        managed_payload (Dict[str, object]): Base managed MCP payload.
+        client_configs (Iterable[Dict[str, str]]): Client config payloads to inspect.
+        runtime_spec (McpRuntimeSpec): MCP runtime spec for host normalization.
+
+    Returns:
+        Tuple[Dict[str, object], ...]: Distinct managed payload variants that doctor should inspect.
+    """
+    payloads: List[Dict[str, object]] = [managed_payload]
     seen_targets: Set[str] = set()
     for client in client_configs:
         target_name = _resolve_client_mcp_target(client)
@@ -1467,13 +1486,14 @@ def _iter_doctor_managed_payloads(
         sanitized = sanitize_mcp_payload_for_target(managed_payload, target=target_name)
         adapted = sanitized or managed_payload
         normalized = normalize_mcp_payload_for_host(adapted, runtime_spec=runtime_spec)
-        yield normalized or adapted
+        payloads.append(normalized or adapted)
     if 'repo-local-ai' in seen_targets:
-        return
+        return tuple(payloads)
     sanitized = sanitize_mcp_payload_for_target(managed_payload, target='repo-local-ai')
     adapted = sanitized or managed_payload
     normalized = normalize_mcp_payload_for_host(adapted, runtime_spec=runtime_spec)
-    yield normalized or adapted
+    payloads.append(normalized or adapted)
+    return tuple(payloads)
 
 
 def _collect_doctor_payload_executables(
@@ -1481,7 +1501,15 @@ def _collect_doctor_payload_executables(
     *,
     resolved_python: str,
 ) -> Set[str]:
-    """Collect bare executable commands that doctor should resolve on PATH."""
+    """Collect bare executable commands that doctor should resolve on PATH.
+
+    Args:
+        payload (Dict[str, object]): Managed MCP payload to inspect.
+        resolved_python (str): Resolved MCP Python executable token.
+
+    Returns:
+        Set[str]: Bare executable names that should be discoverable on PATH.
+    """
     executables: Set[str] = set()
     servers = _require_mcp_servers_map(payload, source='doctor managed payload')
     normalized_python = resolved_python.strip().lower()
@@ -1501,7 +1529,15 @@ def _normalize_doctor_executable(
     *,
     resolved_python: str,
 ) -> Optional[str]:
-    """Return one PATH-resolved executable name for doctor checks, if applicable."""
+    """Return one PATH-resolved executable name for doctor checks, if applicable.
+
+    Args:
+        command (object): Raw launcher command candidate.
+        resolved_python (str): Resolved MCP Python executable token.
+
+    Returns:
+        Optional[str]: Bare executable name to check, or ``None`` when no PATH lookup is needed.
+    """
     if not isinstance(command, str):
         return None
     normalized = command.strip()
@@ -1515,7 +1551,14 @@ def _normalize_doctor_executable(
 
 
 def _doctor_executable_check_name(executable: str) -> str:
-    """Return a stable doctor check name for one executable."""
+    """Return a stable doctor check name for one executable.
+
+    Args:
+        executable (str): Executable name reported by doctor.
+
+    Returns:
+        str: Stable check identifier for the executable.
+    """
     token = ''.join(ch.lower() if ch.isalnum() else '_' for ch in executable).strip('_')
     return 'exe_{0}'.format(token or 'command')
 
@@ -1523,7 +1566,14 @@ def _doctor_executable_check_name(executable: str) -> str:
 def _build_doctor_host_launcher_policy_payload(
     runtime_spec: McpRuntimeSpec,
 ) -> Dict[str, object]:
-    """Return host launcher policy details for doctor diagnostics."""
+    """Return host launcher policy details for doctor diagnostics.
+
+    Args:
+        runtime_spec (McpRuntimeSpec): MCP runtime spec providing host launcher policy rules.
+
+    Returns:
+        Dict[str, object]: Serializable host launcher policy details for diagnostics.
+    """
     policy = runtime_spec.host_command_policy
     return {
         'wrapper_commands': list(policy.wrapper_commands),

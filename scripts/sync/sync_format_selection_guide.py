@@ -61,6 +61,7 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
     'resources/packs/examples/manifest.json': ('Dual-format', 'JSON export of TOML manifest.'),
     'resources/registry/resources.json': ('Registry', 'Generated resource registry.'),
     'rules/lint/module_layout.schema.json': ('Tool artifacts', 'Lint schema.'),
+    'system/kernel.schema.json': ('Schema', 'Governance kernel graph schema.'),
     'tests/allure_categories.json': ('Tool-bound', 'Allure configuration.'),
     'tools/likec4/package.json': ('Tool-bound', 'Node package metadata.'),
     'tools/likec4/package-lock.json': ('Tool-bound', 'Node lockfile.'),

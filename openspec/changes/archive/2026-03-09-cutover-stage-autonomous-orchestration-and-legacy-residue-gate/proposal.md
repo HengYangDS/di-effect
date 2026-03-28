@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260309-cutover-stage-autonomous-orchestration-and-legacy-residue-gate
 status: draft
 owner: architecture-committee
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---
 
 # Cutover-Stage Autonomous Orchestration and Legacy Residue Gate
@@ -20,7 +19,9 @@ ssot_refs:
 
 ## Summary
 
-Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for semantic cutover stages. Add a dedicated policy gate that fails on tracked backup/residual artifacts and remove the tracked `changes.py.bak_before_patch` legacy file.
+Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for semantic cutover
+stages. Add a dedicated policy gate that fails on tracked backup/residual artifacts and remove the
+tracked `changes.py.bak_before_patch` legacy file.
 
 ---
 
@@ -53,8 +54,10 @@ Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for
 - Add policy gate for tracked backup/residual artifacts.
 - Remove tracked legacy backup artifact from policy module tree.
 - Make `docs_governance` DocOS check warn-only in `--fast` mode for unattended operational runs.
-- Make `legacy_erasure` legacy marker check changed-only in `--fast` mode and full-scope in strict mode.
-- Use policy inventory snapshot in `operational_closeout` fast lane to avoid blocking closeout on unrelated strict policy drift.
+- Make `legacy_erasure` legacy marker check changed-only in `--fast` mode and full-scope in strict
+  mode.
+- Use policy inventory snapshot in `operational_closeout` fast lane to avoid blocking closeout on
+  unrelated strict policy drift.
 
 ---
 
@@ -86,7 +89,8 @@ Introduce `run_cutover_stage_rollout` as the unattended execution entrypoint for
 
 ## Migration Notes
 
-- Replace manual command chaining with: `python -m scripts.maintenance.run_cutover_stage_rollout --fast`
+- Replace manual command chaining with:
+  `python -m scripts.maintenance.run_cutover_stage_rollout --fast`
 - Do not commit `*.bak`, `*.orig`, `*.rej`, `*~`, or tracked `__pycache__` paths.
 
 ---

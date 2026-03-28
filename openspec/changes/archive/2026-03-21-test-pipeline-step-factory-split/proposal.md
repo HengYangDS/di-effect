@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-test-pipeline-step-factory-split
 status: accepted
 owner: codex
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- tests/unit/di_effect_data/test_pipeline.py
-- tests/unit/di_effect_data/test_pipeline_step_factories.py
-
+  - tests/unit/di_effect_data/test_pipeline.py
+  - tests/unit/di_effect_data/test_pipeline_step_factories.py
 ---
 
 # Test Pipeline Step Factory Split

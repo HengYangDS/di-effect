@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-specfact-drift-gitlab-sync-and-closeout-pilot
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-- docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
-
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # SpecFact Drift GitLab Sync And Closeout Pilot
@@ -22,17 +21,16 @@ ssot_refs:
 ## Summary
 
 Implemented a deterministic sync lane that converts SpecFact drift findings into GitLab issue
-actions (create/update/close) with owner and SLA labels, and wired this lane into
-`drift_control`. Added a dedicated operational closeout pilot checklist document for dry-run
-closure evidence.
+actions (create/update/close) with owner and SLA labels, and wired this lane into `drift_control`.
+Added a dedicated operational closeout pilot checklist document for dry-run closure evidence.
 
 ---
 
 ## Why
 
 `drift_control` previously validated structural gates but did not operationalize remediation
-ownership. The new sync lane closes this gap by binding drift findings to accountable issue
-tracking artifacts.
+ownership. The new sync lane closes this gap by binding drift findings to accountable issue tracking
+artifacts.
 
 ---
 
@@ -85,8 +83,8 @@ Revert this change set as one unit to remove the drift sync lane and related pla
 
 ## Migration Notes
 
-No compatibility layer is introduced. Drift ownership sync is now an explicit cutover-stage
-contract lane.
+No compatibility layer is introduced. Drift ownership sync is now an explicit cutover-stage contract
+lane.
 
 ---
 

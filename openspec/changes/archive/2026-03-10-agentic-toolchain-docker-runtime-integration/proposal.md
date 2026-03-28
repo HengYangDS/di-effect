@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-agentic-toolchain-docker-runtime-integration
 status: draft
 owner: architecture-committee
@@ -9,12 +9,11 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-- docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-
+  - docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---
 
 # Agentic Toolchain Docker Runtime Integration
@@ -31,8 +30,8 @@ gate contract checks.
 
 ## Why
 
-- Previous planning selected OpenSpec, legacy task orchestrator, legacy parallel spec runner, and SpecFact adapter roles but did
-  not provide executable runtime surfaces in repository tooling.
+- Previous planning selected OpenSpec, legacy task orchestrator, legacy parallel spec runner, and
+  SpecFact adapter roles but did not provide executable runtime surfaces in repository tooling.
 - Missing runtime assets caused a structural gap between strategy docs and actual operations.
 - Runtime governance requires explicit, testable contract checks rather than implicit assumptions.
 
@@ -75,11 +74,10 @@ gate contract checks.
 - Removed autonomy-runtime coupling from agentic stack (`tools/autonomy/scripts` reuse and
   autonomy-specific compose environment keys).
 - Added optional SpecFact install adapter via `DI_EFFECT_SPECFACT_PIP_REF`.
-- Added runtime contract check:
-  `python -m scripts.checks.check_agentic_toolchain_runtime`.
+- Added runtime contract check: `python -m scripts.checks.check_agentic_toolchain_runtime`.
 - Added rollout stage enforcement step for agentic runtime contract in `runtime_enforcement`.
-- Added planning SSOT runtime document:
-  `08-agentic-toolchain-runtime-stack.md` and registered it as `DOC-PLAN-053`.
+- Added planning SSOT runtime document: `08-agentic-toolchain-runtime-stack.md` and registered it as
+  `DOC-PLAN-053`.
 
 ---
 
@@ -96,8 +94,7 @@ gate contract checks.
 
 - `python -m scripts.checks.check_agentic_toolchain_runtime`
 - `pytest --no-cov tests/unit/scripts/test_check_agentic_toolchain_runtime.py tests/unit/scripts/test_run_cutover_stage_rollout.py`
-- `python -m scripts.run.run_markdown_format --check`
-  `docs/ssot/REGISTRY.md`
+- `python -m scripts.run.run_markdown_format --check` `docs/ssot/REGISTRY.md`
   `docs/ssot/planning/02/README.md`
   `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
@@ -108,14 +105,12 @@ gate contract checks.
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
-- `python -m scripts.run.run_doc_checks_fast`
-  `docs/ssot/planning/02/README.md`
+- `python -m scripts.run.run_doc_checks_fast` `docs/ssot/planning/02/README.md`
   `docs/ssot/planning/02/05-toolchain-integration-and-replacement-matrix.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
   `docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md`
-  `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md`
-  `docs/ssot/REGISTRY.md`
+  `docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md` `docs/ssot/REGISTRY.md`
   `openspec/changes/archive/2026-03-10-agentic-toolchain-docker-runtime-integration/`
 - `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going --env-file .config/env/tools/.env.tools.local`
 
@@ -140,5 +135,4 @@ gate contract checks.
 
 ## Evidence
 
-- Cutover rollout report:
-  `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- Cutover rollout report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`

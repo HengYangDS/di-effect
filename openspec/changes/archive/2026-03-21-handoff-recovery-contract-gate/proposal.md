@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-handoff-recovery-contract-gate
 status: accepted
 owner: codex
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
-- docs/local-first-decoupling-blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md
-
+  - docs/local-first-decoupling-blueprint/bp-008-execution-wave-status-and-next-batch.md
+  - docs/local-first-decoupling-blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md
 ---
 
 # Handoff Recovery Contract Gate
@@ -20,13 +19,15 @@ ssot_refs:
 
 ## Summary
 
-Added a dedicated handoff recovery contract flow with one generator and one checker, and wired both into `run_policy`.
+Added a dedicated handoff recovery contract flow with one generator and one checker, and wired both
+into `run_policy`.
 
 ---
 
 ## Why
 
-Checkpoint and handoff recoverability was documented but not enforced as a first-class gate. This made continuity quality dependent on manual discipline.
+Checkpoint and handoff recoverability was documented but not enforced as a first-class gate. This
+made continuity quality dependent on manual discipline.
 
 ---
 
@@ -80,7 +81,8 @@ Both are scoped by `handoff/scripts` change flags in changed-only mode.
 
 ## Migration Notes
 
-No data migration required. Existing handoff corpus under `var/reports/codex_session_handoffs` remains source-of-truth input.
+No data migration required. Existing handoff corpus under `var/reports/codex_session_handoffs`
+remains source-of-truth input.
 
 ---
 

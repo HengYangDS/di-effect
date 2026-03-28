@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260308-control-plane-dual-master-sentinel-and-evidence
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
-- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
-
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+  - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
 ---
 
 # Control-Plane Dual-Master Sentinel And Evidence
@@ -22,8 +21,8 @@ ssot_refs:
 ## Summary
 
 Add a dedicated policy check that rejects dual-master drift and wire its enforcement into
-`run_policy`. Extend `run_agentic_workflow` summary payloads with explicit control-plane lock
-status fields for recovery-grade evidence.
+`run_policy`. Extend `run_agentic_workflow` summary payloads with explicit control-plane lock status
+fields for recovery-grade evidence.
 
 ---
 

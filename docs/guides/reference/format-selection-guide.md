@@ -229,6 +229,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 | `resources/packs/examples/manifest.json`                                                     | file   | Dual-format    | JSON export of TOML manifest.                                                   |
 | `resources/registry/resources.json`                                                          | file   | Registry       | Generated resource registry.                                                    |
 | `rules/lint/module_layout.schema.json`                                                       | file   | Tool artifacts | Lint schema.                                                                    |
+| `system/kernel.schema.json`                                                                  | file   | Schema         | Governance kernel graph schema.                                                 |
 | `tests/allure_categories.json`                                                               | file   | Tool-bound     | Allure configuration.                                                           |
 | `tools/likec4/package-lock.json`                                                             | file   | Tool-bound     | Node lockfile.                                                                  |
 | `tools/likec4/package.json`                                                                  | file   | Tool-bound     | Node package metadata.                                                          |

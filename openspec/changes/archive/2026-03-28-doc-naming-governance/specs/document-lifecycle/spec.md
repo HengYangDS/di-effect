@@ -1,4 +1,4 @@
-﻿# Delta for document-lifecycle
+# Delta for document-lifecycle
 
 ---
 
@@ -34,8 +34,8 @@ or expires.
 
 #### Scenario: naming exception enters the review window
 
-- GIVEN a tracked doc naming exception with `expires_on` inside
-  `governance.review_window_days` of the current UTC date
+- GIVEN a tracked doc naming exception with `expires_on` inside `governance.review_window_days` of
+  the current UTC date
 - WHEN `di_effect_tooling.repo.doc_naming_policy` loads the policy
 - THEN policy loading MUST fail with the exception identity and remaining days
 - AND maintainers MUST renew or retire the entry before the naming gates can pass
@@ -53,10 +53,10 @@ or expires.
 
 ### Requirement: Naming Exceptions Track Live Convention Files Only
 
-Documentation naming exception lists MUST only retain live convention filenames, live ordered
-series directories, live exempt directories, and live repo-root allowlist entries that still
-resolve on the governed docs or repository surface, and repo-wide Markdown casing checks MUST
-resolve those allowlists from the same tracked naming policy.
+Documentation naming exception lists MUST only retain live convention filenames, live ordered series
+directories, live exempt directories, and live repo-root allowlist entries that still resolve on the
+governed docs or repository surface, and repo-wide Markdown casing checks MUST resolve those
+allowlists from the same tracked naming policy.
 
 #### Scenario: governed docs convention inventory stays aligned to live files
 
@@ -86,8 +86,7 @@ resolve those allowlists from the same tracked naming policy.
 
 #### Scenario: repo-wide allowlist inventory stays aligned to live repo files
 
-- GIVEN the tracked doc naming policy lists repo convention filenames or root-allowed Markdown
-  paths
+- GIVEN the tracked doc naming policy lists repo convention filenames or root-allowed Markdown paths
 - WHEN the casing lane refreshes its live repository inventory
 - THEN any configured repo filename or root-allowed path missing from the live repo surface MUST be
   reported
@@ -146,8 +145,8 @@ preserve current-truth identity and compatibility in the same change.
 - WHEN the rename wave updates repository current truth
 - THEN the document registry MUST preserve the existing Doc ID while updating the canonical path and
   title
-- AND a compatibility redirect from the retired path to the new canonical path MUST be published
-  for the tracked compatibility window
+- AND a compatibility redirect from the retired path to the new canonical path MUST be published for
+  the tracked compatibility window
 
 #### Scenario: retiring an exception closes references and the waiver itself
 

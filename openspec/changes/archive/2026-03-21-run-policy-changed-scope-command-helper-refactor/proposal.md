@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-run-policy-changed-scope-command-helper-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/run/run_policy.py
-
+  - scripts/run/run_policy.py
 ---
 
 # Run Policy Changed Scope Command Helper Refactor

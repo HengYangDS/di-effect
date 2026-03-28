@@ -262,6 +262,9 @@ def load_runtime_env(
 
     Returns:
         Tuple[Dict[str, str], Optional[Path]]: Merged env mapping and resolved env file path.
+
+    Raises:
+        ValueError: If an explicitly requested env file path cannot be resolved on disk.
     """
     env = _string_env_map(base_env)
     if no_env_file:
@@ -503,7 +506,14 @@ def _normalize_env_file_override(
 def _normalize_resolved_env_paths(
     resolved: Optional[Union[Path, Tuple[Path, ...]]],
 ) -> Tuple[Path, ...]:
-    """Normalize one resolver result into an ordered tuple of paths."""
+    """Normalize one resolver result into an ordered tuple of paths.
+
+    Args:
+        resolved (Optional[Union[Path, Tuple[Path, ...]]]): Resolver output to normalize.
+
+    Returns:
+        Tuple[Path, ...]: Ordered resolved env file paths.
+    """
     if resolved is None:
         return ()
     if isinstance(resolved, Path):

@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-docos-control-plane-single-source
 status: draft
 owner: architecture-committee
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # DocOS Control Plane Single-Source Enforcement
@@ -83,5 +82,6 @@ is retained for legacy dual-source behavior.
 
 ## Evidence
 
-- Strict cutover-stage failure root cause pointed to mixed-source registry drift in `docs_governance`.
+- Strict cutover-stage failure root cause pointed to mixed-source registry drift in
+  `docs_governance`.
 - Updated rollout command now uses filesystem source consistently for batch-02 and batch-06 flows.

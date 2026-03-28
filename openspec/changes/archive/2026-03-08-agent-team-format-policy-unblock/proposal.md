@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260308-agent-team-format-policy-unblock
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 spec: openspec/specs/agentic/spec.md
 ssot_refs:
 
-- .config/tooling/repo/format_selection.toml
-- .config/requirements/skills.curated.txt
-- scripts/ops/bootstrap_agentic_team_workspace.py
-
+  - .config/tooling/repo/format_selection.toml
+  - .config/requirements/skills.curated.txt
+  - scripts/ops/bootstrap_agentic_team_workspace.py
 ---
 
 # Agent Team Format Policy Unblock
@@ -28,8 +27,8 @@ artifacts with the repository format-selection contract.
 
 ## Why
 
-- The curated skills file previously lived under `.config/tooling/agents/team/` and
-  violated plain-text location policy.
+- The curated skills file previously lived under `.config/tooling/agents/team/` and violated
+  plain-text location policy.
 - The role-matrix JSON template existed as a stable machine contract but was not explicitly
   allowlisted.
 - Unattended pipelines were blocked by `check-format-selection`, causing avoidable operational
@@ -49,15 +48,14 @@ artifacts with the repository format-selection contract.
 ## Spec Delta
 
 - Keeps OpenSpec docs-first governance unchanged.
-- Hardens execution reliability by removing format-policy false negatives from team bootstrap
-  paths.
+- Hardens execution reliability by removing format-policy false negatives from team bootstrap paths.
 
 ---
 
 ## Risks
 
-- Consumers that hardcoded the previous curated-skills file path need to follow the updated
-  default path.
+- Consumers that hardcoded the previous curated-skills file path need to follow the updated default
+  path.
 - Future template files may regress if format policy and template layout diverge again.
 
 ---

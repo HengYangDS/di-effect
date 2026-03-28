@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-opaque-stage-marker-doc-gate
 status: draft
 owner: architecture-committee
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-- docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
-
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/13-information-architecture-canonicalization-plan.md
 ---
 
 # Opaque Stage Marker Doc-Gate Integration
@@ -28,9 +27,9 @@ run.
 
 ## Why
 
-Semantic stage naming is the canonical policy for enterprise cutover execution. Opaque `P*`
-markers can re-enter planning surfaces when edits bypass strict stage semantics. The repository had
-an existing checker (`check_opaque_stage_markers`) but it was not part of the fast doc-check path.
+Semantic stage naming is the canonical policy for enterprise cutover execution. Opaque `P*` markers
+can re-enter planning surfaces when edits bypass strict stage semantics. The repository had an
+existing checker (`check_opaque_stage_markers`) but it was not part of the fast doc-check path.
 
 ---
 

@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260309-cutover-stage-strict-lane-readiness-hardening
 status: draft
 owner: architecture-committee
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
 ---
 
 # Cutover-Stage Strict Lane Readiness Hardening
@@ -19,7 +18,8 @@ ssot_refs:
 
 ## Summary
 
-Harden strict cutover-stage execution by removing false-positive blockers and making provider gate environment loading deterministic.
+Harden strict cutover-stage execution by removing false-positive blockers and making provider gate
+environment loading deterministic.
 
 ---
 
@@ -73,7 +73,8 @@ Harden strict cutover-stage execution by removing false-positive blockers and ma
 
 ## Migration Notes
 
-- Replace strict rollout invocations with `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going` during diagnostics.
+- Replace strict rollout invocations with
+  `python -m scripts.maintenance.run_cutover_stage_rollout --keep-going` during diagnostics.
 - Use `--no-env-file` only when environment values are managed by the calling runtime.
 
 ---

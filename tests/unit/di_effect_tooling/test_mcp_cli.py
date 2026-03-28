@@ -149,7 +149,7 @@ def test_resolve_shared_overlay_default_profile_uses_official_everything_server(
 
 def test_build_target_drift_detail_reports_windows_wrapper_addition():
     detail = cli_module._build_target_drift_detail(  # noqa: SLF001
-        Path('C:/Users/test/.junie/mcp/mcp.json'),
+        Path('var/test-fixtures/junie/mcp/mcp.json'),
         {'mcpServers': {'filesystem': {'command': 'npx'}}},
         {'mcpServers': {'filesystem': {'command': 'npx.cmd'}}},
         runtime_spec=_runtime_spec(),
@@ -160,7 +160,7 @@ def test_build_target_drift_detail_reports_windows_wrapper_addition():
 
 def test_build_target_drift_detail_reports_windows_wrapper_removal():
     detail = cli_module._build_target_drift_detail(  # noqa: SLF001
-        Path('/home/test/.junie/mcp/mcp.json'),
+        Path('var/test-fixtures/junie/mcp/mcp.json'),
         {'mcpServers': {'filesystem': {'command': 'npx.cmd'}}},
         {'mcpServers': {'filesystem': {'command': 'npx'}}},
         runtime_spec=_runtime_spec(),
@@ -800,13 +800,17 @@ def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp
         'run_command',
         lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
     )
+
+    def _find_executable(name: str):
+        return {
+            _expected_npx_command(): '/bin/{0}'.format(_expected_npx_command()),
+            'uvx': '/bin/uvx',
+        }.get(name)
+
     monkeypatch.setattr(
         cli_module,
         'find_executable',
-        lambda name: {
-            _expected_npx_command(): '/bin/{0}'.format(_expected_npx_command()),
-            'uvx': '/bin/uvx',
-        }.get(name),
+        _find_executable,
     )
     monkeypatch.setattr(
         cli_module,

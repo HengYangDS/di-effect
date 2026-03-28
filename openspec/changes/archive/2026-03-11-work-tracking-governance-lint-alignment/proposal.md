@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260311-work-tracking-governance-lint-alignment
 status: in_review
 owner: architecture-committee
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/guides/reference/runbook-registry.md
-- docs/ssot/guides/reference/repo-layout.md
-
+  - docs/ssot/guides/reference/runbook-registry.md
+  - docs/ssot/guides/reference/repo-layout.md
 ---
 
 # Work-Tracking Governance Lint Alignment
@@ -20,14 +19,15 @@ ssot_refs:
 
 ## Summary
 
-Normalize work-tracking governance modules so policy, lint, and module-layout gates pass consistently in unattended rollout runs.
+Normalize work-tracking governance modules so policy, lint, and module-layout gates pass
+consistently in unattended rollout runs.
 
 ---
 
 ## Why
 
-`run_autonomy_full_rollout --profile fast` advanced past earlier blockers and exposed hard
-failures in `run_policy`:
+`run_autonomy_full_rollout --profile fast` advanced past earlier blockers and exposed hard failures
+in `run_policy`:
 
 - `ruff` violations in work-tracking policy/provider surfaces.
 - module-layout violations in work-tracking module sections.
@@ -49,7 +49,8 @@ This change records and scopes the remediation.
 
 ## Spec Delta
 
-- Keep work-tracking provider enforcement behavior unchanged while making exception text lint-compliant.
+- Keep work-tracking provider enforcement behavior unchanged while making exception text
+  lint-compliant.
 - Keep provider API surface in `provider.py` and avoid forwarding exports in package `__init__`.
 - Ensure module section headers follow the enforced layout schema.
 - Ensure CI parity lane inside full autonomy rollout executes in Docker `gate-ci` service.
@@ -58,7 +59,8 @@ This change records and scopes the remediation.
 
 ## Risks
 
-- Low: import-path convenience from `di_effect_tooling.work_tracking` remains intentionally empty (`__all__ = []`); callers must import from `provider.py`.
+- Low: import-path convenience from `di_effect_tooling.work_tracking` remains intentionally empty
+  (`__all__ = []`); callers must import from `provider.py`.
 - Low: message-string refactors could alter exact error text formatting.
 
 ---

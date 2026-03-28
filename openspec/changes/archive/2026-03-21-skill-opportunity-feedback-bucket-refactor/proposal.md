@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-skill-opportunity-feedback-bucket-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/maintenance/tune_skill_opportunity_weights.py
-
+  - scripts/maintenance/tune_skill_opportunity_weights.py
 ---
 
 # Skill Opportunity Feedback Bucket Refactor

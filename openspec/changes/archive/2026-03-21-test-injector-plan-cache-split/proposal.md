@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-test-injector-plan-cache-split
 status: accepted
 owner: codex
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- tests/unit/di_effect_core/test_injector.py
-- tests/unit/di_effect_core/test_injector_plan_cache.py
-
+  - tests/unit/di_effect_core/test_injector.py
+  - tests/unit/di_effect_core/test_injector_plan_cache.py
 ---
 
 # Test Injector Plan-Cache Split
@@ -20,8 +19,8 @@ ssot_refs:
 
 ## Summary
 
-Moved plan-cache and precompiled-resolution focused injector tests from
-`test_injector.py` into `test_injector_plan_cache.py`.
+Moved plan-cache and precompiled-resolution focused injector tests from `test_injector.py` into
+`test_injector_plan_cache.py`.
 
 ---
 

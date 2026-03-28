@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-check-module-layout-directional-helper-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/checks/check_module_layout.py
-
+  - scripts/checks/check_module_layout.py
 ---
 
 # Check Module Layout Directional Helper Refactor

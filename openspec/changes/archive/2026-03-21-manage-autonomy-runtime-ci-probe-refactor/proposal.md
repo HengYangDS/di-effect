@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-manage-autonomy-runtime-ci-probe-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/maintenance/manage_autonomy_runtime.py
-
+  - scripts/maintenance/manage_autonomy_runtime.py
 ---
 
 # Manage Autonomy Runtime CI Probe Refactor

@@ -691,10 +691,19 @@ def _normalize_json_value(value: object, *, key: str) -> object:
 def _backfill_legacy_catalog_servers(catalog: McpCatalog) -> McpCatalog:
     """Backfill concrete server payloads for legacy schema-1 catalog configs.
 
-    The historical catalog only owned component/export routing while the concrete payloads
-    lived in tracked pkgdata JSON resources. New runtime helpers need concrete server payloads,
-    so legacy configs are upgraded in-memory by reading the existing pkgdata resources instead
-    of forcing an all-at-once catalog migration.
+    The historical catalog only owned component/export routing while the concrete payloads lived in
+    tracked pkgdata JSON resources. New runtime helpers need concrete server payloads, so legacy
+    configs are upgraded in-memory by reading the existing pkgdata resources instead of forcing an
+    all-at-once catalog migration.
+
+    Args:
+        catalog (McpCatalog): Parsed legacy MCP catalog.
+
+    Returns:
+        McpCatalog: Catalog with concrete server payloads materialized per export.
+
+    Raises:
+        ConfigError: If a referenced source server or pkgdata payload is invalid.
     """
     servers: Dict[str, Dict[str, object]] = {}
     components: Dict[str, Dict[str, object]] = {}
@@ -745,7 +754,17 @@ def _backfill_legacy_catalog_servers(catalog: McpCatalog) -> McpCatalog:
 
 
 def _load_catalog_resource_payload(resource: str) -> Mapping[str, object]:
-    """Load one pkgdata MCP JSON resource as a validated mapping."""
+    """Load one pkgdata MCP JSON resource as a validated mapping.
+
+    Args:
+        resource (str): Package-data MCP resource path.
+
+    Returns:
+        Mapping[str, object]: Parsed JSON object payload.
+
+    Raises:
+        ConfigError: If the resource payload is not valid JSON or not a JSON object.
+    """
     text = (
         read_mcp_pkgdata_text(
             resource,
@@ -777,7 +796,19 @@ def _require_resource_servers(
     component: str,
     resource: str,
 ) -> Mapping[str, object]:
-    """Return the ``mcpServers`` mapping from one pkgdata resource payload."""
+    """Return the ``mcpServers`` mapping from one pkgdata resource payload.
+
+    Args:
+        payload (Mapping[str, object]): Parsed pkgdata resource payload.
+        component (str): Catalog component name for error context.
+        resource (str): Package-data resource path for error context.
+
+    Returns:
+        Mapping[str, object]: Raw ``mcpServers`` mapping from the resource payload.
+
+    Raises:
+        ConfigError: If the payload does not define an object-valued ``mcpServers`` field.
+    """
     raw_servers = payload.get('mcpServers')
     if not isinstance(raw_servers, Mapping):
         raise ConfigError(

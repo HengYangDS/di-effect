@@ -1,15 +1,15 @@
-﻿# Proposal: Doc Naming Governance
+# Proposal: Doc Naming Governance
 
 ## Why
 
 The repository's document naming policy had one unresolved live debt even after exception inventory
-tightening: the ADR and DEC active decision roots still used the temporal directory name
-`current/` even though those collections were governed as accepted, binding decisions. That made
-the highest-authority decision surface violate the same semantic naming rules the repository was
-trying to enforce elsewhere. In parallel, exception inventories could drift away from live docs or
-repo files, and exception expiry only failed after the deadline instead of before it. Together
-those gaps left hidden policy debt in place and made repo-wide enforcement inconsistent with the
-tracked naming policy.
+tightening: the ADR and DEC active decision roots still used the temporal directory name `current/`
+even though those collections were governed as accepted, binding decisions. That made the
+highest-authority decision surface violate the same semantic naming rules the repository was trying
+to enforce elsewhere. In parallel, exception inventories could drift away from live docs or repo
+files, and exception expiry only failed after the deadline instead of before it. Together those gaps
+left hidden policy debt in place and made repo-wide enforcement inconsistent with the tracked naming
+policy.
 
 ---
 
@@ -17,9 +17,9 @@ tracked naming policy.
 
 - Add governance-level review-window enforcement to the tracked semantic naming policy so every
   exception must be renewed or retired before expiry.
-- Keep ordered directory exceptions empty by default and fail when configured docs convention
-  files, ordered dirs, exempt dirs, repo convention files, or root-allowed Markdown paths no
-  longer resolve to live surfaces.
+- Keep ordered directory exceptions empty by default and fail when configured docs convention files,
+  ordered dirs, exempt dirs, repo convention files, or root-allowed Markdown paths no longer resolve
+  to live surfaces.
 - Make the repo-wide Markdown filename casing lane consume the same tracked allowlists as the
   governed docs naming lane, including repo-root convention basenames such as `LICENSE`.
 - Retire the live `docs/adr/current/` and `docs/dec/accepted/` directory debt by renaming the active

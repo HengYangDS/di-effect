@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260311-rollout-checkpoint-id-uniqueness
 status: in_review
 owner: architecture-committee
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-- docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
-
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # Rollout Checkpoint ID Uniqueness

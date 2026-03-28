@@ -6,7 +6,7 @@
 
 from copy import deepcopy
 
-from di_effect_tooling.repo import governance_kernel as module
+import di_effect_tooling.repo.governance_kernel as module
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================

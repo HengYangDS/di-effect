@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260308-control-plane-lock-runtime-enforcement
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
-- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
-
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+  - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
 ---
 
 # Control-Plane Lock Runtime Enforcement
@@ -21,8 +20,8 @@ ssot_refs:
 
 ## Summary
 
-Implement runtime enforcement for the GitLab-first single-master policy by extending
-provider policy parsing, lock-state evaluation, and workflow preflight behavior.
+Implement runtime enforcement for the GitLab-first single-master policy by extending provider policy
+parsing, lock-state evaluation, and workflow preflight behavior.
 
 ---
 

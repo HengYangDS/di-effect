@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-master-plan-completeness-and-env-contract
 status: in_review
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-- docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
-
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
 ---
 
 # Enterprise Agentic Master Plan Completeness And Env Contract
@@ -29,9 +28,9 @@ structure governance.
 
 ## Why
 
-The planning surface had partial coverage of full-dialog constraints and inconsistent linkage between
-documentation and executable orchestration details. The env layout contract also required explicit
-automation to avoid hidden drift between template and local runtime overlays.
+The planning surface had partial coverage of full-dialog constraints and inconsistent linkage
+between documentation and executable orchestration details. The env layout contract also required
+explicit automation to avoid hidden drift between template and local runtime overlays.
 
 ---
 
@@ -87,7 +86,8 @@ Mitigation:
 ## Rollback
 
 - Revert this change note and associated planning/script deltas in one batch commit.
-- Restore previous rollout protocol wording if stage baseline contract change causes policy mismatch.
+- Restore previous rollout protocol wording if stage baseline contract change causes policy
+  mismatch.
 
 ---
 

@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260308-work-tracking-provider-runtime-guardrails
 status: draft
 owner: architecture-committee
@@ -9,9 +9,8 @@ decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 spec: openspec/specs/agentic/spec.md
 ssot_refs:
 
-- docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
-- docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
-
+  - docs/ssot/planning/02/01-enterprise-agentic-platform-cutover-playbook.md
+  - docs/ssot/planning/02/02-cross-dialog-continuity-protocol.md
 ---
 
 # Work Tracking Provider Runtime Guardrails
@@ -85,7 +84,8 @@ bootstrap/workflow execution, and add explicit rollout checkpoint capture for cr
 
 ## Migration Notes
 
-- Work-tracking provider defaults to `gitlab`; YouTrack and legacy control-plane v2 remain selectable via policy.
+- Work-tracking provider defaults to `gitlab`; YouTrack and legacy control-plane v2 remain
+  selectable via policy.
 - Checkpoint artifacts are written under `var/state/rollout/` for handoff recovery.
 
 ---

@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-discover-refactor-opportunities-signal-batch-helper-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/maintenance/discover_refactor_opportunities.py
-
+  - scripts/maintenance/discover_refactor_opportunities.py
 ---
 
 # Discover Refactor Opportunities Signal Batch Helper Refactor

@@ -90,7 +90,14 @@ class McpHostCommandPolicy(object):
         windows_preserve_suffixes: Tuple[str, ...],
         posix_strip_suffixes: Tuple[str, ...],
     ) -> None:
-        """Initialize the host launcher policy."""
+        """Initialize the host launcher policy.
+
+        Args:
+            wrapper_commands (Tuple[str, ...]): Commands treated as managed wrappers.
+            windows_wrapper_suffix (str): Suffix appended for Windows wrapper commands.
+            windows_preserve_suffixes (Tuple[str, ...]): Suffixes preserved on Windows.
+            posix_strip_suffixes (Tuple[str, ...]): Suffixes stripped from managed POSIX wrappers.
+        """
         self.wrapper_commands = wrapper_commands
         self.windows_wrapper_suffix = windows_wrapper_suffix
         self.windows_preserve_suffixes = windows_preserve_suffixes
@@ -98,7 +105,14 @@ class McpHostCommandPolicy(object):
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpHostCommandPolicy':
-        """Build a host launcher policy from a config mapping."""
+        """Build a host launcher policy from a config mapping.
+
+        Args:
+            mapping (Mapping[str, object]): Host command policy mapping.
+
+        Returns:
+            McpHostCommandPolicy: Parsed host launcher policy.
+        """
         _validate_mapping_keys(mapping, _HOST_COMMAND_POLICY_KEYS, context='host_command_policy')
         return cls(
             wrapper_commands=_normalize_lower_str_list(
@@ -120,7 +134,11 @@ class McpHostCommandPolicy(object):
         )
 
     def to_mapping(self) -> Dict[str, object]:
-        """Return a mapping view of the host launcher policy."""
+        """Return a mapping view of the host launcher policy.
+
+        Returns:
+            Dict[str, object]: Serializable host launcher policy mapping.
+        """
         return {
             'wrapper_commands': list(self.wrapper_commands),
             'windows_wrapper_suffix': self.windows_wrapper_suffix,
@@ -404,9 +422,6 @@ def _validate_keys(mapping: Mapping[str, object]) -> None:
 
     Args:
         mapping (Mapping[str, object]): Runtime spec mapping.
-
-    Raises:
-        ConfigError: If expected keys are missing or unexpected keys are present.
     """
     _validate_mapping_keys(mapping, _EXPECTED_KEYS, context='MCP runtime config')
 
@@ -435,7 +450,16 @@ def _validate_mapping_keys(
     *,
     context: str,
 ) -> None:
-    """Validate expected keys in a config mapping."""
+    """Validate expected keys in a config mapping.
+
+    Args:
+        mapping (Mapping[str, object]): Config mapping to validate.
+        expected_keys (Tuple[str, ...]): Allowed keys for the mapping.
+        context (str): Human-readable config context for error messages.
+
+    Raises:
+        ConfigError: If the mapping contains unknown keys or misses required keys.
+    """
     unknown_message = 'Unknown {0} key'.format(context)
     missing_message = 'Missing {0} key'.format(context)
     for key in mapping:
@@ -447,7 +471,18 @@ def _validate_mapping_keys(
 
 
 def _merge_mapping_value(base_value: object, override_value: object) -> Dict[str, object]:
-    """Merge one nested mapping override onto a base mapping."""
+    """Merge one nested mapping override onto a base mapping.
+
+    Args:
+        base_value (object): Base mapping candidate.
+        override_value (object): Override mapping candidate.
+
+    Returns:
+        Dict[str, object]: Merged mapping payload.
+
+    Raises:
+        ConfigError: If either input is not a mapping.
+    """
     if not isinstance(base_value, Mapping) or not isinstance(override_value, Mapping):
         raise ConfigError('Expected mapping override for MCP runtime config')
     merged = dict(base_value)
@@ -518,12 +553,31 @@ def _normalize_str_list(value: object, key: str) -> Tuple[str, ...]:
 
 
 def _normalize_lower_str_list(value: object, key: str) -> Tuple[str, ...]:
-    """Normalize a string list into lowercase canonical values."""
+    """Normalize a string list into lowercase canonical values.
+
+    Args:
+        value (object): Raw list value.
+        key (str): Mapping key for error context.
+
+    Returns:
+        Tuple[str, ...]: Lowercase normalized string values.
+    """
     return tuple(item.lower() for item in _normalize_str_list(value, key))
 
 
 def _normalize_suffix(value: object, key: str) -> str:
-    """Normalize one executable suffix."""
+    """Normalize one executable suffix.
+
+    Args:
+        value (object): Raw suffix value.
+        key (str): Mapping key for error context.
+
+    Returns:
+        str: Dot-prefixed lowercase suffix.
+
+    Raises:
+        ConfigError: If the suffix is empty or not dot-prefixed.
+    """
     suffix = _require_str(value, key).lower()
     if not suffix.startswith('.'):
         raise ConfigError('Expected dot-prefixed suffix', key=key)
@@ -531,7 +585,18 @@ def _normalize_suffix(value: object, key: str) -> str:
 
 
 def _normalize_suffix_list(value: object, key: str) -> Tuple[str, ...]:
-    """Normalize a list of executable suffixes."""
+    """Normalize a list of executable suffixes.
+
+    Args:
+        value (object): Raw suffix list value.
+        key (str): Mapping key for error context.
+
+    Returns:
+        Tuple[str, ...]: Normalized executable suffixes.
+
+    Raises:
+        ConfigError: If the suffix list is invalid.
+    """
     if not isinstance(value, list):
         raise ConfigError('Expected list of suffixes', key=key)
     suffixes = []
@@ -541,10 +606,21 @@ def _normalize_suffix_list(value: object, key: str) -> Tuple[str, ...]:
 
 
 def _normalize_host_command_policy(value: object) -> McpHostCommandPolicy:
-    """Normalize host launcher policy mapping."""
+    """Normalize host launcher policy mapping.
+
+    Args:
+        value (object): Raw host command policy payload.
+
+    Returns:
+        McpHostCommandPolicy: Parsed host launcher policy.
+
+    Raises:
+        ConfigError: If the payload is not a mapping.
+    """
     if not isinstance(value, Mapping):
         raise ConfigError('Expected host_command_policy mapping', key='host_command_policy')
-    return McpHostCommandPolicy.from_mapping(value)
+    policy_mapping = cast(Mapping[str, object], value)
+    return McpHostCommandPolicy.from_mapping(policy_mapping)
 
 
 def _normalize_import_checks(value: object) -> Tuple[Tuple[str, str], ...]:
@@ -617,9 +693,10 @@ def _normalize_check_mapping(
             module, spec = entry
             attr = None
     elif isinstance(entry, Mapping):
-        module = _require_mapping_key(entry, 'module')
-        spec = _require_mapping_key(entry, 'spec')
-        attr = _require_mapping_key(entry, 'attr') if expect_attr else None
+        entry_mapping = cast(Mapping[str, object], entry)
+        module = _require_mapping_key(entry_mapping, 'module')
+        spec = _require_mapping_key(entry_mapping, 'spec')
+        attr = _require_mapping_key(entry_mapping, 'attr') if expect_attr else None
     else:
         raise ConfigError('Expected runtime check mapping')
     if not isinstance(module, str) or not module.strip():
@@ -653,16 +730,23 @@ def _normalize_smoke_tool_calls(
     for entry in value:
         if not isinstance(entry, Mapping):
             raise ConfigError('Expected smoke_tool_calls mapping entries')
-        server = _require_str(_require_mapping_key(entry, 'server'), 'smoke_tool_calls.server')
-        tool = _require_str(_require_mapping_key(entry, 'tool'), 'smoke_tool_calls.tool')
-        if 'args' not in entry:
+        entry_mapping = cast(Mapping[str, object], entry)
+        server = _require_str(
+            _require_mapping_key(entry_mapping, 'server'),
+            'smoke_tool_calls.server',
+        )
+        tool = _require_str(
+            _require_mapping_key(entry_mapping, 'tool'),
+            'smoke_tool_calls.tool',
+        )
+        if 'args' not in entry_mapping:
             args = None
         else:
-            raw_args = entry['args']
+            raw_args = entry_mapping['args']
             if not isinstance(raw_args, Mapping):
                 raise ConfigError(
                     'Expected mapping args in smoke_tool_calls', key='smoke_tool_calls'
                 )
-            args = dict(raw_args)
+            args = dict(cast(Mapping[str, object], raw_args))
         calls.append((server, tool, args))
     return tuple(calls)

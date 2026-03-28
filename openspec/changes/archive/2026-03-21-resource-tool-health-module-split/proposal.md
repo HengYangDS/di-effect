@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-resource-tool-health-module-split
 status: accepted
 owner: codex
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/generate/resource_tool.py
-- scripts/generate/resource_tool_health.py
-
+  - scripts/generate/resource_tool.py
+  - scripts/generate/resource_tool_health.py
 ---
 
 # Resource Tool Health Module Split
@@ -27,8 +26,8 @@ Extracted resource health-check execution from `scripts/generate/resource_tool.p
 
 ## Why
 
-`resource_tool.py` exceeded module-size hard limit and mixed CLI wiring with execution workflow details.
-The split reduces single-file responsibility and keeps the CLI command surface stable.
+`resource_tool.py` exceeded module-size hard limit and mixed CLI wiring with execution workflow
+details. The split reduces single-file responsibility and keeps the CLI command surface stable.
 
 ---
 
@@ -43,8 +42,8 @@ The split reduces single-file responsibility and keeps the CLI command surface s
 ## Spec Delta
 
 The `resource-tool health` command now delegates check execution to
-`scripts/generate/resource_tool_health.py::_run_health_checks`, while preserving
-the command chain and output contract.
+`scripts/generate/resource_tool_health.py::_run_health_checks`, while preserving the command chain
+and output contract.
 
 ---
 

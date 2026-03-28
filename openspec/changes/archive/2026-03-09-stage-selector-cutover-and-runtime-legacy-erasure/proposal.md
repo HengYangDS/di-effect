@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260309-stage-selector-cutover-and-runtime-legacy-erasure
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/guides/reference/autonomous-execution.md
-
+  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/guides/reference/autonomous-execution.md
 ---
 
 # Stage Selector Cutover and Runtime Legacy Erasure
@@ -113,5 +112,4 @@ legacy execution flag residue from runtime entrypoints and Docker scheduler wiri
 ## Evidence
 
 - Unit tests and gate outputs captured from the validation command set above.
-- Cutover stage rollout report:
-  `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- Cutover stage rollout report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`

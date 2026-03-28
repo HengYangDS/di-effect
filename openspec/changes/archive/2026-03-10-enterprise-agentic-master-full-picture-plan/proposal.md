@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-enterprise-agentic-master-full-picture-plan
 status: draft
 owner: architecture-committee
@@ -9,11 +9,10 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/README.md
-- docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
-- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
-
+  - docs/ssot/planning/02/README.md
+  - docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md
+  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
 ---
 
 # Enterprise Agentic Master Full-Picture Plan
@@ -69,8 +68,7 @@ roadmap as the authoritative full-picture execution contract.
 
 ## Validation
 
-- `python -m scripts.run.run_markdown_format --check`
-  `docs/ssot/planning/02/README.md`
+- `python -m scripts.run.run_markdown_format --check` `docs/ssot/planning/02/README.md`
   `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
@@ -78,8 +76,7 @@ roadmap as the authoritative full-picture execution contract.
 - `python -m scripts.checks.check_doc_registry`
 - `python -m scripts.docs.generate_ssot_views --check`
 - `python -m scripts.checks.check_opaque_stage_markers`
-- `python -m scripts.run.run_doc_checks_fast`
-  `docs/ssot/planning/02/README.md`
+- `python -m scripts.run.run_doc_checks_fast` `docs/ssot/planning/02/README.md`
   `docs/ssot/planning/02/04-enterprise-agentic-full-picture-blueprint.md`
   `docs/ssot/planning/02/06-unattended-execution-full-roadmap.md`
   `docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md`
@@ -106,5 +103,4 @@ roadmap as the authoritative full-picture execution contract.
 
 ## Evidence
 
-- Cutover rollout report:
-  `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- Cutover rollout report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`

@@ -1,4 +1,4 @@
-﻿# Design: Doc Naming Governance
+# Design: Doc Naming Governance
 
 ## Context
 
@@ -10,12 +10,12 @@ The repository already used a tracked semantic naming policy, but four inconsist
    they were already broken;
 1. the default ordered-directory inventory had accumulated stale names, which widened the apparent
    rule beyond what the live docs surface actually used; and
-1. the highest-authority ADR and DEC collections still lived under `current/`, a temporal label
-   that did not describe the stable semantic state of those decision sets.
+1. the highest-authority ADR and DEC collections still lived under `current/`, a temporal label that
+   did not describe the stable semantic state of those decision sets.
 
 This change touches repo-local policy config, the policy loader, naming gates, registry
-synchronization, generated DocOS artifacts, active decision paths, and their tests, but all
-behavior still belongs to one stable capability owner: `document-lifecycle`.
+synchronization, generated DocOS artifacts, active decision paths, and their tests, but all behavior
+still belongs to one stable capability owner: `document-lifecycle`.
 
 ---
 
@@ -78,20 +78,17 @@ behavior still belongs to one stable capability owner: `document-lifecycle`.
 ## Risks / Trade-offs
 
 - Risk: stricter load-time validation can fail local workflows as an exception approaches expiry or
-  after a directory or file is retired.
-  Mitigation: failure messages identify the exact entry and remaining days so maintainers can renew
-  or remove the row immediately.
+  after a directory or file is retired. Mitigation: failure messages identify the exact entry and
+  remaining days so maintainers can renew or remove the row immediately.
 - Risk: repo-wide casing inventory now depends on the shared policy even for non-Markdown repo-root
-  basenames.
-  Mitigation: dedicated repo-filename normalization keeps this scope narrow and still rejects
-  path-shaped values.
+  basenames. Mitigation: dedicated repo-filename normalization keeps this scope narrow and still
+  rejects path-shaped values.
 - Risk: renaming high-fan-out decision roots could silently churn registry identity or leave active
-  consumers behind.
-  Mitigation: add redirect-aware registry sync, update active consumers in the same change, and
-  validate link, registry, and naming gates after regeneration.
-- Risk: historical OpenSpec proposals and archive docs still reference `current/` paths.
-  Mitigation: keep those historical references untouched where they are part of the audit trail and
-  rely on compatibility redirects rather than rewriting archive history.
+  consumers behind. Mitigation: add redirect-aware registry sync, update active consumers in the
+  same change, and validate link, registry, and naming gates after regeneration.
+- Risk: historical OpenSpec proposals and archive docs still reference `current/` paths. Mitigation:
+  keep those historical references untouched where they are part of the audit trail and rely on
+  compatibility redirects rather than rewriting archive history.
 
 ---
 

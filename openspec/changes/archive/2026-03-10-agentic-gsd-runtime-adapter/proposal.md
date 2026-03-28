@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260310-agentic-gsd-runtime-adapter
 status: draft
 owner: architecture-committee
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
-
+  - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
 ---
 
 # Agentic legacy goal synthesis adapter Runtime Adapter
@@ -19,15 +18,16 @@ ssot_refs:
 
 ## Summary
 
-Added optional legacy goal synthesis adapter runtime integration to the Docker-first agentic toolchain stack. The adapter is
-policy-controlled, disabled by default, and enforced through runtime contract checks.
+Added optional legacy goal synthesis adapter runtime integration to the Docker-first agentic
+toolchain stack. The adapter is policy-controlled, disabled by default, and enforced through runtime
+contract checks.
 
 ---
 
 ## Why
 
-- The selected collaboration stack includes legacy goal synthesis adapter alongside OpenSpec, legacy task orchestrator, legacy parallel spec runner, and
-  SpecFact.
+- The selected collaboration stack includes legacy goal synthesis adapter alongside OpenSpec, legacy
+  task orchestrator, legacy parallel spec runner, and SpecFact.
 - Runtime support must be explicit in repository infrastructure, not only in planning narrative.
 - Optional adapters must remain bounded by environment policy and healthcheck semantics.
 
@@ -56,8 +56,10 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 - Added policy env keys:
   - `DI_EFFECT_GSD_PIP_REF`
   - `DI_EFFECT_GSD_REQUIRED`
-- Updated runtime contract checker and tests to require legacy goal synthesis adapter topology markers.
-- Updated SSOT planning docs to treat legacy goal synthesis adapter as an optional adapter in the toolchain runtime stack.
+- Updated runtime contract checker and tests to require legacy goal synthesis adapter topology
+  markers.
+- Updated SSOT planning docs to treat legacy goal synthesis adapter as an optional adapter in the
+  toolchain runtime stack.
 
 ---
 
@@ -65,8 +67,8 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 
 - If `DI_EFFECT_GSD_REQUIRED=true` is set without a valid install reference, service healthcheck
   fails by design.
-- Different legacy goal synthesis adapter distributions may expose a non-`gsd` CLI binary name; this requires policy update
-  before enabling hard requirement mode.
+- Different legacy goal synthesis adapter distributions may expose a non-`gsd` CLI binary name; this
+  requires policy update before enabling hard requirement mode.
 
 ---
 
@@ -82,7 +84,8 @@ policy-controlled, disabled by default, and enforced through runtime contract ch
 ## Rollback
 
 - Revert this change set as one unit.
-- Remove `gsd` service/image references and the two legacy goal synthesis adapter env keys from runtime policy.
+- Remove `gsd` service/image references and the two legacy goal synthesis adapter env keys from
+  runtime policy.
 
 ---
 

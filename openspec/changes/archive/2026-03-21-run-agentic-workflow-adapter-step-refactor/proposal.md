@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-run-agentic-workflow-adapter-step-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/run/run_agentic_workflow.py
-
+  - scripts/run/run_agentic_workflow.py
 ---
 
 # Run Agentic Workflow Adapter-Step Refactor
@@ -19,8 +18,8 @@ ssot_refs:
 
 ## Summary
 
-Consolidated duplicated GitLab/YouTrack runtime builders into shared adapter helpers:
-autopilot command, init step, and execution-step assembly.
+Consolidated duplicated GitLab/YouTrack runtime builders into shared adapter helpers: autopilot
+command, init step, and execution-step assembly.
 
 ---
 

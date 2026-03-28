@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260308-work-tracking-provider-cli-hygiene
 status: draft
 owner: architecture-committee
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
 
-- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-
+  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
 ---
 
 # Work-Tracking Provider CLI Hygiene

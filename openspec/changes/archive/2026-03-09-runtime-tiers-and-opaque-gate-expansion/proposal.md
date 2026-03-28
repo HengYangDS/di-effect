@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260309-runtime-tiers-and-opaque-gate-expansion
 status: draft
 owner: architecture-committee
@@ -9,10 +9,9 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md
-- docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md
-- docs/ssot/guides/data-platform/spec-plan-runner.md
-
+  - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md
+  - docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md
+  - docs/ssot/guides/data-platform/spec-plan-runner.md
 ---
 
 # Runtime Tiers Naming and Opaque Gate Expansion
@@ -72,8 +71,7 @@ canonical docs that should not reintroduce opaque stage tokens.
 
 ## Validation
 
-- `python -m scripts.run.run_markdown_format --check`
-  `docs/ssot/REGISTRY.md`
+- `python -m scripts.run.run_markdown_format --check` `docs/ssot/REGISTRY.md`
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS.md`
   `docs/ssot/core/04/02_LIFECYCLE_DIAGNOSTICS/09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`
   `docs/ssot/guides/data-platform/spec-plan-runner.md`
@@ -97,12 +95,10 @@ canonical docs that should not reintroduce opaque stage tokens.
 ## Migration Notes
 
 - This change is documentation-only and does not require data migration.
-- Consumers with hardcoded links should update references to
-  `09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`.
+- Consumers with hardcoded links should update references to `09_8_HEALTH_CHECKS_RUNTIME_TIERS.md`.
 
 ---
 
 ## Evidence
 
-- Cutover rollout report:
-  `var/artifacts/autonomy/cutover_stage_rollout_report.json`
+- Cutover rollout report: `var/artifacts/autonomy/cutover_stage_rollout_report.json`

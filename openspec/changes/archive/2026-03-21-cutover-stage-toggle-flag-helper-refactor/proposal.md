@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-cutover-stage-toggle-flag-helper-refactor
 status: accepted
 owner: codex
@@ -9,8 +9,7 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- scripts/maintenance/run_cutover_stage_rollout.py
-
+  - scripts/maintenance/run_cutover_stage_rollout.py
 ---
 
 # Cutover Stage Toggle-Flag Helper Refactor
@@ -19,8 +18,8 @@ ssot_refs:
 
 ## Summary
 
-Introduced `_append_env_toggle_flag` and reused it when building stability, master-switch drill,
-and master-switch snapshot command flags in `run_cutover_stage_rollout.py`.
+Introduced `_append_env_toggle_flag` and reused it when building stability, master-switch drill, and
+master-switch snapshot command flags in `run_cutover_stage_rollout.py`.
 
 ---
 

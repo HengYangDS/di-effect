@@ -1,4 +1,4 @@
-﻿---
+---
 id: CHG-20260321-test-metadata-step-semantics-split
 status: accepted
 owner: codex
@@ -9,9 +9,8 @@ spec: openspec/specs/agentic/spec.md
 decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
 
-- tests/unit/di_effect_data/test_metadata.py
-- tests/unit/di_effect_data/test_metadata_step_semantics.py
-
+  - tests/unit/di_effect_data/test_metadata.py
+  - tests/unit/di_effect_data/test_metadata_step_semantics.py
 ---
 
 # Test Metadata Step Semantics Split
