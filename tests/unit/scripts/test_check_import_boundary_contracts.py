@@ -7,11 +7,20 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
+import di_effect_tooling.git.commands as git_commands
 from scripts.checks import check_import_boundary_contracts as module
 
 # ============================================================================
 # Helpers
 # ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _clear_changed_scope(monkeypatch):
+    git_commands._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
+    monkeypatch.delenv('DI_EFFECT_CHANGED_FILES_MANIFEST', raising=False)
 
 
 def _write(path: Path, content: str) -> None:
@@ -89,3 +98,84 @@ def test_collect_source_scope_violations_flags_missing_scope(tmp_path: Path, mon
     assert violations == [
         'scripts/runner.py:1: source scope is undefined; update import_boundary_contracts.toml [source_scope]'
     ]
+
+
+def test_collect_internal_module_boundary_violations_scopes_to_manifest_files(
+    tmp_path: Path,
+    monkeypatch,
+):
+    manifest = tmp_path / 'changed-files.txt'
+    _write(tmp_path / 'scripts' / 'runner.py', 'import di_effect_core.injector.plan_ops\n')
+    _write(tmp_path / 'tools' / 'ignored.py', 'def Result():\n    return 1\n')
+    manifest.write_text('scripts/runner.py\n', encoding='utf-8')
+    git_commands._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
+    monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
+    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts', 'tools'))
+
+    violations = module._collect_internal_module_boundary_violations(tmp_path)  # noqa: SLF001
+
+    assert any('scripts/runner.py:1' in item for item in violations)
+    assert not any('tools/ignored.py' in item for item in violations)
+
+
+def test_collect_source_scope_violations_scopes_to_manifest_files(tmp_path: Path, monkeypatch):
+    manifest = tmp_path / 'changed-files.txt'
+    _write(tmp_path / 'scripts' / 'runner.py', 'import di_effect_tooling\n')
+    _write(tmp_path / 'tools' / 'blocked.py', 'import di_effect_governance\n')
+    manifest.write_text('scripts/runner.py\n', encoding='utf-8')
+    git_commands._MANIFEST_CACHE = ('', None, None)  # noqa: SLF001
+    monkeypatch.setenv('DI_EFFECT_CHANGED_FILES_MANIFEST', str(manifest))
+    monkeypatch.setattr(
+        module,
+        '_ORDERED_SOURCE_SCOPE_ROWS',
+        [
+            SimpleNamespace(path_prefix='scripts/', source_scope_id='act:repo-scripts'),
+            SimpleNamespace(path_prefix='tools/', source_scope_id='act:repo-tools'),
+        ],
+    )
+    monkeypatch.setattr(
+        module,
+        '_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX',
+        {
+            'scripts/': {'di-effect-tooling'},
+            'tools/': {'di-effect-tooling'},
+        },
+    )
+    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts', 'tools'))
+
+    violations = module._collect_source_scope_violations(tmp_path)  # noqa: SLF001
+
+    assert violations == []
+
+
+def test_main_collects_both_violation_sets_in_single_read_pass(tmp_path: Path, monkeypatch):
+    read_calls = []
+    _write(
+        tmp_path / 'scripts' / 'runner.py',
+        'import di_effect_core.injector.plan_ops\nimport di_effect_governance\n',
+    )
+    original_read_text = module.read_text
+
+    def _counting_read_text(*args, **kwargs):  # noqa: ANN001
+        read_calls.append(args[0])
+        return original_read_text(*args, **kwargs)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'read_text', _counting_read_text)
+    monkeypatch.setattr(module, 'emit_line', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        module,
+        '_ORDERED_SOURCE_SCOPE_ROWS',
+        [SimpleNamespace(path_prefix='scripts/', source_scope_id='act:repo-scripts')],
+    )
+    monkeypatch.setattr(
+        module,
+        '_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX',
+        {'scripts/': {'di-effect-tooling'}},
+    )
+    monkeypatch.setattr(module, '_SCAN_ROOTS', ('scripts',))
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert read_calls == [tmp_path / 'scripts' / 'runner.py']
