@@ -22,6 +22,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -143,7 +144,7 @@ def _run(args: SimpleNamespace) -> int:
     """Execute the orphan markdown check."""
     registry_path = Path(str(args.registry))
     if not registry_path.is_file():
-        emit_line(f'WARNING: registry not found at {registry_path}, skipping check')
+        emit_check_skip('Doc orphan check', reason=f'registry not found at {registry_path}')
         return 0
 
     registered = _load_registry_paths(registry_path)

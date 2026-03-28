@@ -6,7 +6,9 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_mermaid_render
 
 # ============================================================================
@@ -96,3 +98,30 @@ def test_prune_stale_scope_artifacts_only_prunes_current_scope(tmp_path):
     assert (output_dir / f'{keep_stem}.svg').exists()
     assert not (output_dir / f'{stale_stem}.svg').exists()
     assert (output_dir / f'{other_stem}.svg').exists()
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
+    messages = []
+    config_path = tmp_path / 'mermaid.json'
+    config_path.write_text('{}\n', encoding='utf-8')
+    output_dir = tmp_path / 'artifacts'
+
+    monkeypatch.setattr(check_mermaid_render, '_expand_paths', lambda paths, repo: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_mermaid_render._run(  # noqa: SLF001
+        SimpleNamespace(
+            paths=[Path('docs')],
+            strip_default_renderer=False,
+            forbid_legacy_neutral_theme=False,
+            cache=True,
+            jobs=0,
+        ),
+        tmp_path,
+        tmp_path / 'docs',
+        config_path,
+        output_dir,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Mermaid render skipped: no Markdown files to scan.']

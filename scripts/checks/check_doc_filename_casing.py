@@ -136,7 +136,8 @@ def _check_filename_casing(
 def _run(args: SimpleNamespace) -> int:
     """Execute the filename casing check."""
     root = Path(args.root).resolve()
-    violations = _check_filename_casing(root, paths=getattr(args, 'paths', None))
+    violations = _validate_policy_inventory(root)
+    violations.extend(_check_filename_casing(root, paths=getattr(args, 'paths', None)))
     if violations:
         emit_line(f'Filename casing: {len(violations)} violations')
         for v in violations[:20]:
@@ -164,6 +165,33 @@ def _markdown_rel_paths(
 
     # Ignored or non-repo roots can produce an empty git scope even when files exist on disk.
     return _to_markdown_rel_paths(root, sorted(root.rglob('*.md')))
+
+
+def _validate_policy_inventory(root: Path) -> List[str]:
+    """Return policy drift errors for configured casing exceptions."""
+    rel_paths = _markdown_rel_paths(root)
+    live_names = {rel.name for rel in rel_paths}
+    live_names.update(entry.name for entry in root.iterdir() if entry.is_file())
+    live_paths = {rel.as_posix() for rel in rel_paths}
+    errors = [
+        'Configured repo convention filename not found under {0}: {1}'.format(
+            root.as_posix(),
+            name,
+        )
+        for name in sorted(_CONVENTION_FILES)
+        if name not in live_names
+    ]
+    errors.extend(
+        [
+            'Configured root-allowed Markdown path not found under {0}: {1}'.format(
+                root.as_posix(),
+                rel_path,
+            )
+            for rel_path in sorted(_ROOT_ALLOWED_PATHS)
+            if rel_path not in live_paths
+        ]
+    )
+    return errors
 
 
 def _to_markdown_rel_paths(root: Path, candidates: Sequence[Path]) -> List[PurePosixPath]:

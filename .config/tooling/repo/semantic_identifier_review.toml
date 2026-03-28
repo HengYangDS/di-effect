@@ -1,17 +1,25 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-03-28"
 
 [scan]
 python_roots = ["packages", "scripts"]
 module_python_roots = ["packages", "scripts", "tests", "examples", "tools"]
+structured_key_exact_python_roots = [
+  "packages/di-effect-cli/src/di_effect_cli/agents",
+]
+structured_key_python_roots = ["packages", "scripts"]
 symbol_python_roots = ["packages", "scripts"]
 skip_prefixes = ["var", "openspec/changes/archive"]
 skip_segments = ["__pycache__", ".git", ".idea", "node_modules", ".tox"]
 
 [module_review]
 tokens = ["helper", "helpers", "util", "utils", "manager"]
+
+[structured_key_review]
+exact_keys = ["owner"]
+suffixes = ["_owner", "_min"]
 
 [symbol_review]
 tokens = ["current", "latest", "tmp", "manager"]
@@ -23,6 +31,30 @@ max_sunset_days = 180
 path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
 decision = "retain"
 reason = "manager names the public scope lifecycle coordination surface anchored by ScopeManager."
+
+[[structured_key_entries]]
+path = "packages/di-effect-data/src/di_effect_data/bi.py"
+key = "catalog_owner"
+decision = "retain"
+reason = "catalog_owner mirrors the upstream BI metadata contract and distinguishes it from ownership.team."
+
+[[structured_key_entries]]
+path = "scripts/docs/generate_stale_report.py"
+key = "stale_by_owner"
+decision = "retain"
+reason = "stale_by_owner is an aggregate report bucket keyed by owner, not a first-class domain field."
+
+[[structured_key_entries]]
+path = "scripts/docs/new_doc.py"
+key = "default_owner"
+decision = "retain"
+reason = "default_owner names the docs generator default in the domain spec template contract."
+
+[[structured_key_entries]]
+path = "scripts/maintenance/format_migration_audit.py"
+key = "counts_by_owner"
+decision = "retain"
+reason = "counts_by_owner is an aggregate report bucket keyed by owner, not a durable schema field."
 
 [[symbol_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"

@@ -55,8 +55,9 @@ popular frameworks:
 - **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
-registration explicit. See guides/usage/enterprise-positioning.md Section 9 and
-guides/usage/code-examples.md Section 11.
+registration explicit. See
+[Application-Layer Minimization Patterns - SSOT](enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+and [Core Code Examples - Application Patterns](application-patterns.md).
 
 ---
 
@@ -1042,9 +1043,11 @@ Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshootin
 
 After migration, explore advanced features:
 
-1. **Progressive compilation** (ADR-013): performance targets in BENCHMARK_SPEC
-1. **Async DI** (ADR-010): AsyncInjector support
-1. **Observability** (ADR-015): OpenTelemetry integration (extension-only)
+1. **Progressive compilation** ([ADR-013](../../adr/current/adr-013-progressive-compilation.md)):
+   performance targets in BENCHMARK_SPEC
+1. **Async DI** ([ADR-010](../../adr/current/adr-010-async-processing.md)): AsyncInjector support
+1. **Observability** ([ADR-015](../../adr/current/adr-015-opentelemetry.md)):
+   OpenTelemetry integration (extension-only)
 1. **Effect composition**: functional programming patterns
 1. **Lazy dependencies**: circular dependency resolution
 

@@ -14,6 +14,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -95,7 +96,7 @@ def run(
 
     candidates = resolve_doc_paths(root, paths=args.paths, repo_root=root)
     if not candidates:
-        emit_line('No markdown files to check.')
+        emit_check_skip('Markdown math formula', reason='no markdown files to check')
         return 0
 
     cache_enabled = _resolve_cache_enabled(args.cache)
@@ -106,7 +107,7 @@ def run(
         fingerprint = _compute_fingerprint(candidates, root)
         cached = cache_entries.get(_cache_key(), {}) if fingerprint else {}
         if cached.get('fingerprint') == fingerprint:
-            emit_line('Markdown math formula cache hit; skipping.')
+            emit_check_skip('Markdown math formula', reason='cache hit')
             return 0
 
     for path in candidates:

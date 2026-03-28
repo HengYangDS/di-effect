@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_sys_path
@@ -162,15 +164,18 @@ def main() -> int:
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
-                emit_line('Plugin manifest schema cache hit; skipping.')
+                emit_check_skip('Plugin manifest schema', reason='cache hit')
                 return 0
     errors: List[str] = []
     _check_schema(errors)
     _check_validation(errors)
     if errors:
-        emit_line('Plugin manifest schema check failed:')
-        for message in errors:
-            emit_line('- {0}'.format(message))
+        emit_check_failure_report(
+            'Plugin Manifest Schema',
+            rows=[('Cache enabled', bool(cache_enabled))],
+            issues=errors,
+            hint='Keep plugin manifest schema and validation helpers aligned in di_effect_core.hooks.plugins.',
+        )
         return 1
     if cache_entries is not None and cache_path is not None and fingerprint:
         cache_entries[_cache_key()] = {'fingerprint': fingerprint}

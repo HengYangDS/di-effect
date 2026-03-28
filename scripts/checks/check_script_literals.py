@@ -14,6 +14,7 @@ from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -100,7 +101,10 @@ def _resolve_scan_paths(root: Path, args: SimpleNamespace) -> List[Path]:
             include_untracked=False,
         )
         if changed is None:
-            emit_line('Unable to resolve git changed files; falling back to full scan.')
+            emit_check_notice(
+                'Script literals',
+                notice='unable to resolve git changed files; falling back to full scan',
+            )
             candidates = list(_iter_scan_paths(root))
         else:
             candidates = [_resolve_input_path(root, rel) for rel in changed]

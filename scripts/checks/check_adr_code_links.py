@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -333,7 +334,7 @@ def main() -> int:
         adr_root_rel=ADR_ROOT_REL,
         mapped_code_paths=mapped_paths,
     ):
-        emit_line('ADR code links unaffected by current change scope.')
+        emit_check_skip('ADR code links', reason='unaffected by current change scope')
         return 0
 
     errors = _validate_registry(root, registry, adr_root)

@@ -30,6 +30,8 @@ uv venv var/venvs/dev --python 3.12
 uv pip sync .config/requirements/requirements-dev.lock
 ```
 
+Lockfile: [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
+
 Optional dependency profiles (pick only what you need, and at most one pydantic2 profile per env):
 
 ```bash
@@ -38,6 +40,10 @@ uv pip install -r .config/requirements/requirements-optional-pydantic1.lock
 uv pip install -r .config/requirements/requirements-optional-pydantic2.lock
 ```
 
+Optional profile lockfiles:
+[requirements-optional-pydantic1.lock](../../.config/requirements/requirements-optional-pydantic1.lock),
+[requirements-optional-pydantic2.lock](../../.config/requirements/requirements-optional-pydantic2.lock).
+
 Fallback when lockfiles are intentionally unavailable:
 
 ```bash
@@ -45,6 +51,10 @@ uv pip install -r .config/requirements/requirements-optional-pydantic1.txt
 # or:
 uv pip install -r .config/requirements/requirements-optional-pydantic2.txt
 ```
+
+Fallback floating profiles:
+[requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt),
+[requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt).
 
 ---
 
@@ -62,6 +72,8 @@ If lockfile is unavailable for your workflow, use:
 ```bash
 python -m pip install -r .config/requirements/requirements-dev.txt
 ```
+
+Fallback file: [requirements-dev.txt](../../.config/requirements/requirements-dev.txt).
 
 ---
 
@@ -133,8 +145,10 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 
 - Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
 - Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
-- Keep local overrides in untracked file `.config/env/integration/.env.integration.local`.
-- Keep local overrides in untracked file `.config/env/tools/.env.tools.local`.
+- Keep local overrides in untracked file `.config/env/integration/.env.integration.local`, seeded
+  from [`.env.integration.example`](../../.config/env/integration/.env.integration.example).
+- Keep local overrides in untracked file `.config/env/tools/.env.tools.local`, seeded from
+  [`.env.tools.example`](../../.config/env/tools/.env.tools.example).
 
 For full command catalog and advanced workflows, see:
 

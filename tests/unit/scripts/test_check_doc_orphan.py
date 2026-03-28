@@ -5,8 +5,10 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_orphan as module
 
 # ============================================================================
@@ -104,6 +106,20 @@ def test_find_orphans_exempt_prefix(tmp_path: Path) -> None:
 
 def test_main_missing_registry(tmp_path: Path) -> None:
     assert module.main(['--registry', str(tmp_path / 'no.toml')]) == 0
+
+
+def test_run_emits_skip_when_registry_is_missing(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(registry=str(tmp_path / 'no.toml'), zones=None)
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Doc orphan check skipped: registry not found at {0}.'.format(tmp_path / 'no.toml')
+    ]
 
 
 def test_main_ok(tmp_path: Path) -> None:

@@ -16,6 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOVERY_CONTRACT_JSON
@@ -227,14 +228,26 @@ def main() -> int:
     contract_path = root / CONTRACT_PATH
     payload = _load_contract(contract_path)
     if payload is None:
-        emit_line('Handoff recovery contract missing or invalid JSON: {0}'.format(CONTRACT_PATH))
-        emit_line('Run: python -m scripts.maintenance.generate_handoff_recovery_contract')
+        emit_check_failure_report(
+            'Handoff Recovery Contract',
+            rows=[('Path', CONTRACT_PATH.as_posix())],
+            issues=['Contract JSON missing or invalid.'],
+            hint='Run: python -m scripts.maintenance.generate_handoff_recovery_contract',
+            issue_title='Issue',
+        )
         return 1
     issues = _collect_issues(payload, root=root)
     if issues:
-        emit_line('Handoff recovery contract check failed:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
+        batch = payload.get('batch')
+        batch_id = str(batch.get('id', '')).strip() if isinstance(batch, dict) else ''
+        rows = [('Path', CONTRACT_PATH.as_posix())]
+        if batch_id:
+            rows.append(('Batch', batch_id))
+        emit_check_failure_report(
+            'Handoff Recovery Contract',
+            rows=rows,
+            issues=issues,
+        )
         return 1
     emit_line('Handoff recovery contract check passed.')
     return 0

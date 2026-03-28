@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.action_profile_contracts_policy import ACTION_PROFILE_CONTRACT_ROWS
 from di_effect_tooling.repo.action_profile_contracts_policy import (
@@ -300,13 +301,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if issues:
-        emit_line('Action profile contract check failed:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line('')
-        emit_line(
-            'Use pkgdata baseline TOML + tracked repo TOML override + optional env override; '
-            'do not keep collaboration defaults as script-local constants.'
+        emit_check_failure_report(
+            'Action Profile Contract',
+            rows=[('Scripts', len(ACTION_PROFILE_CONTRACT_ROWS))],
+            issues=issues,
+            hint=(
+                'Use pkgdata baseline TOML + tracked repo TOML override + optional env '
+                'override; do not keep collaboration defaults as script-local constants.'
+            ),
         )
         return 1
     emit_line('Action profile contract check passed.')

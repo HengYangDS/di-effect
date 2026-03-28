@@ -27,6 +27,7 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -439,7 +440,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     normalized_paths = _expand_paths(normalized_paths, repo)
 
     if not normalized_paths:
-        emit_line('No Markdown files to scan.')
+        emit_check_skip('Mermaid render', reason='no Markdown files to scan')
         return 0
 
     cmd = _select_command(repo)

@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -373,7 +374,7 @@ def _run(args: SimpleNamespace) -> int:
         head=args.head,
     )
     if not candidates:
-        emit_line('No Python files to check.')
+        emit_check_skip('Python 3.6 compatibility', reason='no Python files to check')
         return 0
 
     violations: List[Tuple[Path, str]] = []

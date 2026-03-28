@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_work_tracking_provider_contract as module
 
 # ============================================================================
@@ -213,3 +214,29 @@ def test_collect_issues_reports_mcp_profile_provider_mismatch(tmp_path, monkeypa
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('contract profile provider mismatch' in issue for issue in issues)
+
+
+def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'WORK_TRACKING_ALLOWED_PROVIDERS', ('gitlab', 'youtrack'))
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda root: [
+            'env tools example missing required key for provider youtrack: DI_EFFECT_YOUTRACK_PROJECT'
+        ],
+    )
+
+    exit_code = module.main()
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Work-Tracking Provider Contract' in output
+    assert 'Summary' in output
+    assert 'Master provider' in output
+    assert 'Allowed providers' in output
+    assert 'Issues' in output
+    assert 'Hint' in output
+    assert 'DI_EFFECT_YOUTRACK_PROJECT' in output

@@ -20,8 +20,8 @@
 ### Basic Dependency Injection
 
 - **Example ID**: `BASIC-DI-001`
-- **Document references**: core/framework-overview.md ("00 Quick Start Guide"),
-  core/type-system.md
+- **Document references**: [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
+  [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from typing import Dict, List
@@ -77,8 +77,8 @@ result = injector.run(notify_user, user_id=123)
 ### Scope Management
 
 - **Example ID**: `SCOPE-001`
-- **Document references**: core/framework-overview.md ("00 Quick Start Guide"),
-  core/architecture-layers.md
+- **Document references**: [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
+  [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from typing import List, Any
@@ -146,8 +146,8 @@ result2 = injector.run(process_request)
 ### Circular Dependency Handling - Lazy
 
 - **Example ID**: `LAZY-001`
-- **Document references**: core/implementation-reference.md ("03 Utility Implementations"),
-  core/lifecycle-and-diagnostics.md
+- **Document references**: [Utility Implementations](../../architecture/implementation-reference/utility-implementations.md),
+  [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -201,7 +201,8 @@ result = injector.run(use_services)
 ### Effect Basics
 
 - **Example ID**: `EFFECT-001`
-- **Document references**: core/type-system.md, core/architecture-layers.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md),
+  [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -239,7 +240,7 @@ result_error = safe_divide_and_double(10, 0).run({})
 ### Result Monad Operations
 
 - **Example ID**: `RESULT-001`
-- **Document references**: core/type-system.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from di_effect_core.result.base import Result

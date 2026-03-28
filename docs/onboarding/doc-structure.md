@@ -51,18 +51,21 @@ Key entries:
 - README.md: Quick navigation hub.
 - structure.md: This file (detailed structure).
 - how-to-read.md: Reading strategies and paths.
-- operations/: Operations guides and generated registry views.
-- operations/registry-guide.md: Document registry view (canonical generated index).
-- operations/notice.md: SSOT context and validation tools.
+- operations/: Operations guides and generated registry views (start with
+  [notice.md](../operations/notice.md)).
+- [operations/registry-guide.md](../operations/registry-guide.md): Document registry view
+  (canonical generated index).
+- [operations/notice.md](../operations/notice.md): SSOT context and validation tools.
 - index.rst: Sphinx index.
-- core/: Core design (see registry for full list).
-- adr/: Architecture Decision Records (hub).
-- adr/current/: Active ADRs (one file per ADR).
+- architecture/: Core design surfaces (see [Architecture README](../architecture/README.md) and
+  the registry for the full list).
+- [adr/README.md](../adr/README.md): Architecture Decision Records hub.
+- [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
 - adr/archives/: Superseded ADRs.
 - adr/reports/: ADR audit and supporting analysis.
 - adr/templates/: ADR templates.
-- guides/: Developer guides (see registry).
-- planning/: Roadmap and execution.
+- [guides/README.md](../guides/README.md): Developer guides (see registry).
+- [planning/README.md](../planning/README.md): Roadmap and execution.
 
 ---
 

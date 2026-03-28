@@ -20,8 +20,8 @@
 ### Multi-Threading Concurrency
 
 - **Example ID**: `CONCURRENT-001`
-- **Document references**: core/framework-overview.md ("00 Examples and FAQ"),
-  core/architecture-layers.md
+- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
+  [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from di_effect_core.injector.threading import ThreadSafeInjector
@@ -75,8 +75,8 @@ values = sorted(result.value for result in results if result.is_success())
 ### Async Execution
 
 - **Example ID**: `ASYNC-001`
-- **Document references**: core/framework-overview.md ("00 Examples and FAQ"),
-  core/architecture-layers.md
+- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
+  [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from typing import List, Any
@@ -124,7 +124,8 @@ async def run_async() -> Any:
 ### Constructor Injection
 
 - **Example ID**: `CONSTRUCTOR-001`
-- **Document references**: core/lifecycle-and-diagnostics.md, ADR-006
+- **Document references**: [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md),
+  [ADR-006](../../adr/current/adr-006-constructor-injection.md)
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -174,7 +175,7 @@ result = injector.run(use_database)
 ### Computation Type
 
 - **Example ID**: `COMPUTATION-001`
-- **Document references**: core/type-system.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from di_effect_core.computation.core import Computation
@@ -234,7 +235,7 @@ outcome = result.fold(
 ### Custom Effect Type
 
 - **Example ID**: `CUSTOM-EFFECT-001`
-- **Document references**: core/type-system.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from di_effect_core.runtime.effect import Effect
@@ -287,7 +288,7 @@ result_error = validate_age(-5).run({})
 ### DI Testing
 
 - **Example ID**: `TEST-DI-001`
-- **Document references**: core/framework-overview.md ("00 Examples and FAQ")
+- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq)
 
 ```python
 from typing import Any
@@ -335,7 +336,7 @@ def test_notify_with_mock() -> Any:
 ### Effect Testing
 
 - **Example ID**: `TEST-EFFECT-001`
-- **Document references**: core/type-system.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from typing import Any

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List
 from typing import Tuple
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.repo.openspec_change_aggregate import OpenSpecChangeAggregate
 from di_effect_tooling.repo.openspec_change_contract import OpenSpecChangeContract
 from di_effect_tooling.repo.openspec_change_findings import OPENSPEC_CHANGE_FINDING_ERROR
@@ -79,6 +80,7 @@ def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], changed_file
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'git_changed_files', lambda *_a, **_kw: changed_files)
     monkeypatch.setattr(module, 'emit_line', captured.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
 
 
 def _surface_aggregate(
@@ -173,7 +175,7 @@ def test_main_returns_zero_when_no_changed_files(monkeypatch, tmp_path: Path) ->
     _patch_common(monkeypatch, tmp_path, captured, [])
 
     assert module.main() == 0
-    assert captured == ['No changed files detected.']
+    assert captured == ['Spec delta skipped: no changed files.']
 
 
 def test_main_returns_zero_when_no_code_changes(monkeypatch, tmp_path: Path) -> None:
@@ -190,7 +192,7 @@ def test_main_returns_zero_when_no_code_changes(monkeypatch, tmp_path: Path) -> 
     )
 
     assert module.main() == 0
-    assert captured == ['No code changes detected.']
+    assert captured == ['Spec delta skipped: no code changes.']
 
 
 def test_main_passes_when_spec_delta_audit_has_no_issues(monkeypatch, tmp_path: Path) -> None:

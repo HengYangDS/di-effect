@@ -15,6 +15,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -261,7 +262,7 @@ def _run(args) -> int:
     diff_text = _git_diff(base, args.head)
     changed = _parse_hunks(diff_text)
     if not changed:
-        emit_line('No changed lines detected.')
+        emit_check_skip('Diff coverage', reason='no changed lines detected')
         return 0
     coverage_path = Path(args.coverage_json)
     if not coverage_path.is_absolute():
@@ -275,7 +276,7 @@ def _run(args) -> int:
         args.show_missing,
     )
     if total == 0:
-        emit_line('No executable Python lines changed.')
+        emit_check_skip('Diff coverage', reason='no executable Python lines changed')
         return 0
     percentage = (covered / total) * 100.0
     emit_line(f'Diff coverage: {percentage:.2f}% ({covered}/{total} lines)')

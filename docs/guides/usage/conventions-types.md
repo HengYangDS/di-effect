@@ -20,7 +20,7 @@
 ### Standard Terminology Mapping
 
 - **Example ID**: `NAMING-001`
-- **Document references**: guides/reference/glossary.md
+- **Document references**: [Glossary](../reference/glossary.md)
 
 | Concept         | Standard term     | Forbidden usage                    |
 | --------------- | ----------------- | ---------------------------------- |
@@ -47,7 +47,8 @@ effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 ### Centralized TypeVar Management
 
 - **Example ID**: `TYPEVAR-001`
-- **Document references**: core/type-system.md, core/implementation-roadmap.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md),
+  [Implementation Guide](../../architecture/implementation-roadmap.md)
 
 ```python
 # Correct: import centralized TypeVars from types.py
@@ -92,7 +93,7 @@ def compose(f: Callable[[U], V], g: Callable[[V], T]) -> Callable[[U], T]:
 ### Variance Decision Rules
 
 - **Example ID**: `VARIANCE-001`
-- **Document references**: core/type-system.md
+- **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from di_effect_core.types import T, E_contra

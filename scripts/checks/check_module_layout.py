@@ -18,11 +18,16 @@ from typing import Tuple
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -153,8 +158,11 @@ def run(
         return 1
     if not args.changed_only and not _full_scan_allowed():
         args.changed_only = True
-        emit_line(
-            'Defaulting to --changed-only (set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan).'
+        emit_check_notice(
+            'Module layout',
+            notice=(
+                'defaulting to --changed-only; set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan'
+            ),
         )
     targets = _resolve_targets(root)
 
@@ -163,7 +171,7 @@ def run(
     if explicit_target_files is not None:
         target_files = explicit_target_files
         if target_files == []:
-            emit_line('No explicit Python files under target paths.')
+            emit_check_skip('Module layout', reason='no explicit Python files under target paths')
             return 0
     elif args.changed_only:
         target_files = _resolve_target_files(root, base=args.base, head=args.head)
@@ -181,14 +189,25 @@ def run(
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
-                emit_line('Module layout cache hit; skipping.')
+                emit_check_skip('Module layout', reason='cache hit')
                 return 0
 
     offenders, warnings = _collect_results(root, schema, target_files, targets)
 
-    _print_issue_block('Module layout warnings:', root, warnings)
+    _emit_issue_report(
+        'Module Layout Warnings',
+        status='warning',
+        root=root,
+        items=warnings,
+    )
     if offenders:
-        _print_issue_block('Module layout check failed:', root, offenders)
+        _emit_issue_report(
+            'Module Layout',
+            status='failed',
+            root=root,
+            items=offenders,
+            level='error',
+        )
         return 1
 
     if cache_enabled and cache_entries is not None and not warnings and fingerprint:
@@ -1788,12 +1807,15 @@ def _resolve_target_files(
     """Resolve target files."""
     changed = git_changed_files(root, base, head)
     if changed is None:
-        emit_line('Unable to resolve git diff; falling back to full scan.')
+        emit_check_notice(
+            'Module layout',
+            notice='unable to resolve git diff; falling back to full scan',
+        )
         return None
     changed_paths = [(root / path).resolve() for path in changed if path.endswith('.py')]
     target_files = [path for path in changed_paths if _is_target_python_path(root, path)]
     if not target_files:
-        emit_line('No changed Python files under target paths.')
+        emit_check_skip('Module layout', reason='no changed Python files under target paths')
         return []
     return target_files
 
@@ -1821,19 +1843,39 @@ def _collect_results(
     return offenders, warnings
 
 
-def _print_issue_block(
+def _emit_issue_report(
     title: str,
+    *,
+    status: str,
     root: Path,
     items: List[Tuple[Path, List[str]]],
+    level: str = 'info',
 ) -> None:
-    """Return print issue block."""
+    """Emit one human-facing module-layout issue report."""
     if not items:
         return
-    emit_line(title)
+    bullets = []
     for path, messages in items:
         rel = path.relative_to(root)
         for message in messages:
-            emit_line(f'- {rel}: {message}')
+            bullets.append('{0}: {1}'.format(rel, message))
+    emit_report(
+        render_report(
+            title,
+            [
+                render_section(
+                    'Summary',
+                    rows=[
+                        ('Status', status),
+                        ('Files', len(items)),
+                        ('Issues', len(bullets)),
+                    ],
+                ),
+                render_section('Issues', bullets=bullets),
+            ],
+        ),
+        level=level,
+    )
 
 
 # ============================================================================

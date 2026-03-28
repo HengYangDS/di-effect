@@ -20,6 +20,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -150,7 +151,7 @@ def _run(args) -> int:
     raw_paths = [Path(item) for item in (args.paths or [])]
     candidates = resolve_doc_paths(root, paths=raw_paths, repo_root=repo)
     if not candidates:
-        emit_line('No markdown files to check.')
+        emit_check_skip('Mermaid label length', reason='no markdown files to check')
         return 0
     for md in candidates:
         try:

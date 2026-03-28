@@ -68,7 +68,7 @@ version handling.
 
 - Auto-include: disabled (`auto_include_unrelated=false`, `auto_include_untracked=false`).
 
-- Shared files: require a single merge owner; commits to shared paths by non-owner are rejected.
+- Shared files: require a single `shared_file_owner_task_id`; only that task may commit shared paths.
 
 - CI: task branches run scoped checks; full CI gates merges to dev/MR.
 

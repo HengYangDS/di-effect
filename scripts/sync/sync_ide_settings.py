@@ -4,9 +4,11 @@
 # Imports
 # ============================================================================
 
+from contextlib import contextmanager
 import io
 import json
 import os
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import SimpleNamespace
@@ -64,6 +66,10 @@ _ROOT_EXCLUDE_DIRS = (
     'venv',
 )
 _JUNIE_CONTROLLED_KEYS = ('guidelinesPath',)
+_SYNC_LOCK_RELATIVE = Path('var/tmp/ide-settings-sync.lock')
+_SYNC_LOCK_TIMEOUT_SECONDS = 30.0
+_SYNC_LOCK_POLL_SECONDS = 0.2
+_SYNC_LOCK_STALE_SECONDS = 300.0
 
 # ============================================================================
 # CLI
@@ -152,6 +158,76 @@ def _resolve_line_length(data: dict) -> int:
     if isinstance(line_length, int):
         return line_length
     return 100
+
+
+def _sync_lock_message(lock_path: Path) -> str:
+    """Return the lock contention message."""
+    return (
+        'IDE settings sync is already running; wait for the active sync/check to finish. '
+        'If no sync is active, remove stale lock {0}.'.format(lock_path)
+    )
+
+
+def _remove_stale_sync_lock(lock_path: Path) -> bool:
+    """Remove a stale sync lock file when it is older than the safety window."""
+    try:
+        mtime = lock_path.stat().st_mtime
+    except OSError:
+        return False
+    if time.time() - mtime < _SYNC_LOCK_STALE_SECONDS:
+        return False
+    try:
+        lock_path.unlink()
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    emit_line(f'Removed stale IDE settings sync lock: {lock_path}')
+    return True
+
+
+@contextmanager
+def _ide_sync_lock(root: Path):
+    """Serialize IDE sync/apply/check calls within one repo."""
+    lock_path = root / _SYNC_LOCK_RELATIVE
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + _SYNC_LOCK_TIMEOUT_SECONDS
+    waiting = False
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if _remove_stale_sync_lock(lock_path):
+                continue
+            if time.time() >= deadline:
+                raise RuntimeError(_sync_lock_message(lock_path))
+            if not waiting:
+                emit_line('IDE settings sync lock busy; waiting for active sync/check to finish...')
+                waiting = True
+            time.sleep(_SYNC_LOCK_POLL_SECONDS)
+            continue
+        try:
+            payload = 'pid={0}\nstarted_at={1}\n'.format(os.getpid(), int(time.time()))
+            os.write(fd, payload.encode('utf-8'))
+        except Exception:
+            try:
+                os.close(fd)
+            finally:
+                try:
+                    lock_path.unlink()
+                except OSError:
+                    pass
+            raise
+        else:
+            os.close(fd)
+        break
+    try:
+        yield
+    finally:
+        try:
+            lock_path.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def _indent(elem: ET.Element, level: int = 0) -> None:
@@ -723,14 +799,8 @@ def _emit_sync_result(*, check: bool, changed: List[str]) -> int:
     return 0
 
 
-def _run(args: SimpleNamespace) -> int:
-    """Run."""
-    root = repo_root()
-    idea_dir = (root / args.ide_dir).resolve()
-    if not idea_dir.exists():
-        emit_line('IDE settings directory not found: {0}'.format(idea_dir))
-        return 2
-
+def _run_locked(args: SimpleNamespace, root: Path, idea_dir: Path) -> int:
+    """Run once the sync lock has been acquired."""
     pyproject = root / 'pyproject.toml'
     data = load_pyproject(pyproject)
     line_length = _resolve_line_length(data)
@@ -890,6 +960,21 @@ def _run(args: SimpleNamespace) -> int:
         return 2
 
     return _emit_sync_result(check=bool(args.check), changed=changed)
+
+
+def _run(args: SimpleNamespace) -> int:
+    """Run."""
+    root = repo_root()
+    idea_dir = (root / args.ide_dir).resolve()
+    if not idea_dir.exists():
+        emit_line('IDE settings directory not found: {0}'.format(idea_dir))
+        return 2
+    try:
+        with _ide_sync_lock(root):
+            return _run_locked(args, root, idea_dir)
+    except RuntimeError as exc:
+        emit_line(str(exc))
+        return 2
 
 
 # ============================================================================

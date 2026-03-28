@@ -1,0 +1,51 @@
+# Governance Kernel Bootstrap
+
+This directory bootstraps the repository governance kernel described in the active blueprints.
+It does not replace local owner truth. It binds existing owner surfaces to claims, proofs,
+projections, and exceptions so the repository can move from hand-maintained gates to compiled
+governance.
+
+## Design Intent
+
+1. Keep owner truth local.
+1. Route every governed change through one semantic resolver.
+1. Compile stage-appropriate gates from one profile instead of maintaining parallel lists.
+1. Make derived views disposable and reproducible.
+1. Turn late failures into earlier construction or commit-time constraints.
+
+---
+
+## Current Scope
+
+- Bootstrap only.
+- No existing owner surface is displaced.
+- No generated graph or capsules are checked in until a compiler exists.
+- `system/` is the future semantic center, not yet the merge-time authority.
+
+---
+
+## Layout
+
+- `charter.md`: concise constitutional text for humans.
+- [`.config/tooling/system/kernel.schema.yaml`](../.config/tooling/system/kernel.schema.yaml):
+  allowed kernel graph node and edge kinds for machines.
+- `profile.toml`: claim bindings, proof closures, projection closures, stage policy.
+- `exceptions.toml`: central exception registry policy and empty-state baseline.
+- `universal_gate_mvp.md`: MVP design and rollout path for the compiled universal gate.
+
+---
+
+## Non-Goals
+
+- Duplicating OpenSpec, DocOS, RepoOS, MCP, or work-tracking truth in a new metadata dump.
+- Checking in hand-maintained generated outputs under `system/generated/`.
+- Replacing current scripts and gates before the resolver and compiler are proven.
+
+---
+
+## Immediate Next Steps
+
+1. Implement a resolver in the current repo tooling host that maps changed paths to claim closure.
+1. Generate a boot capsule and a machine graph from `profile.toml`.
+1. Introduce a `run_universal_gate` command in observe mode before replacing current hooks.
+1. Move repetitive late failures into construction wrappers, path-scoped static checks, or both.

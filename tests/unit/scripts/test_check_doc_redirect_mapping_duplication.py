@@ -6,6 +6,7 @@
 
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_redirect_mapping_duplication as module
 
 # ============================================================================
@@ -153,7 +154,7 @@ def test_check_ignores_non_docs_and_uncovered_paths(tmp_path, monkeypatch):
 
 def test_run_skips_when_no_relevant_files_changed(monkeypatch):
     emitted = []
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
     monkeypatch.setattr(
         module,
         '_resolve_scope_paths',
@@ -171,4 +172,28 @@ def test_run_skips_when_no_relevant_files_changed(monkeypatch):
     )
 
     assert exit_code == 0
-    assert emitted == ['Doc redirect mapping duplication: no relevant files changed.']
+    assert emitted == ['Doc redirect mapping duplication skipped: no relevant files changed.']
+
+
+def test_run_skips_when_no_relevant_files_in_scope(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
+    monkeypatch.setattr(
+        module,
+        '_resolve_scope_paths',
+        lambda *_args, **_kwargs: ('docs/guides/demo.md',),
+    )
+    monkeypatch.setattr(module, '_mapping_sources_for_scope', lambda *args, **kwargs: ())
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            changed_only=False,
+            base=None,
+            head=None,
+            redirects=module.DEFAULT_REDIRECTS_PATH,
+            paths=['docs/guides/demo.md'],
+        )
+    )
+
+    assert exit_code == 0
+    assert emitted == ['Doc redirect mapping duplication skipped: no relevant files in scope.']

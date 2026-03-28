@@ -9,6 +9,7 @@ from typing import Dict
 from typing import List
 from typing import Set
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -48,7 +49,7 @@ def main() -> int:
     root = repo_root()
     tests_root = root / 'tests'
     if not tests_root.exists():
-        emit_line('tests/ directory not found.')
+        emit_check_skip('Test layout', reason='tests/ directory not found')
         return 0
 
     layers: Dict[str, Set[str]] = {

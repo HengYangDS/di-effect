@@ -1,7 +1,7 @@
 # Legacy Control-Plane Operating Model v1 (Draft)
 
 - **Status**: Draft
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-03-28
 - **Scope**: Human + Agents operating system for this repo
 - **Non-Normative**: Research draft; SSOT updates required before enforcement
 - Related:
@@ -111,6 +111,12 @@ Example knobs (per profile):
   "owner": "human|agent_id"
 }
 ```
+
+Historical mapping:
+
+- In this draft, `owner` means task-accountable agent identity.
+- The current live control-plane contract renamed that field to `responsible_agent_id`.
+- Keep `owner` here only as a historical migration trace, not as current SSOT.
 
 ### ChangeContract
 
@@ -238,6 +244,11 @@ Concrete mapping (current repo):
 1. `python -m di_effect_cli.agents.cli commit --plan --json`
 1. `python -m di_effect_cli.agents.cli commit --json`
 1. `python -m di_effect_cli.agents.cli release <task_id> --status done`
+
+Current live contract note:
+
+- `--owner <agent_id>` is legacy control-plane syntax retained here for traceability.
+- Current live CLI guidance prefers `--responsible-agent-id <agent_id>`.
 
 For unattended cycles:
 

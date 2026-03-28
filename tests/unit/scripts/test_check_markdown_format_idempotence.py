@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 from scripts.checks import check_markdown_format_idempotence
 
@@ -48,3 +49,21 @@ def test_format_once_returns_input_when_mdformat_opts_missing(tmp_path: Path, mo
         )
         == content
     )
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(check_markdown_format_idempotence, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_markdown_format_idempotence,
+        'resolve_doc_paths',
+        lambda *args, **kwargs: [],
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_markdown_format_idempotence._run(  # noqa: SLF001
+        check_markdown_format_idempotence.SimpleNamespace(paths=[Path('docs')])
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown format idempotence skipped: no markdown files to check.']

@@ -32,6 +32,7 @@ from di_effect_cli.agents.commands.tasks import run_sync
 from di_effect_cli.agents.commands.tasks import run_task_add
 from di_effect_cli.agents.commands.tasks import run_task_update
 from di_effect_cli.agents.commands.validators import branch_strategy_option
+from di_effect_cli.agents.commands.validators import commit_cadence_minutes_option
 from di_effect_cli.agents.commands.validators import priority_option
 from di_effect_cli.agents.commands.validators import release_status_option
 from di_effect_cli.agents.commands.validators import risk_budget_option
@@ -611,9 +612,21 @@ def _task_add(  # noqa: PLR0913
         help='Acceptance criteria (repeatable).',
     ),
     risk_budget: Optional[str] = typer.Option(None, '--risk-budget', callback=risk_budget_option),
-    owner: str = typer.Option('', '--owner'),
+    responsible_agent_id: str = typer.Option(
+        '',
+        '--responsible-agent-id',
+        '--owner',
+        help='Responsible agent id. Also accepts --owner.',
+    ),
     commit_type: str = typer.Option('', '--type'),
     files: str = typer.Option('', '--files'),
+    shared_files: str = typer.Option('', '--shared-files'),
+    shared_file_owner_task_id: str = typer.Option('', '--shared-file-owner-task-id'),
+    commit_cadence_minutes: Optional[int] = typer.Option(
+        None,
+        '--commit-cadence-minutes',
+        callback=commit_cadence_minutes_option,
+    ),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: int = typer.Option(0, '--priority', callback=priority_option),
 ) -> int:
@@ -628,9 +641,12 @@ def _task_add(  # noqa: PLR0913
         goal (str): Task goal description.
         acceptance (Optional[List[str]]): Acceptance criteria list.
         risk_budget (Optional[str]): Risk budget (low/medium/high).
-        owner (str): Task owner identifier.
+        responsible_agent_id (str): Responsible agent id for the task contract.
         commit_type (str): Optional commit type (feat/fix/etc).
         files (str): File list string.
+        shared_files (str): Shared-file list string.
+        shared_file_owner_task_id (str): Task id that owns shared-file commits.
+        commit_cadence_minutes (Optional[int]): Target commit cadence in minutes.
         files_from_git (bool): Whether to infer files from git.
         priority (int): Task priority.
 
@@ -647,9 +663,12 @@ def _task_add(  # noqa: PLR0913
             goal=goal,
             acceptance=acceptance,
             risk_budget=risk_budget,
-            owner=owner,
+            responsible_agent_id=responsible_agent_id,
             commit_type=commit_type,
             files=files,
+            shared_files=shared_files,
+            shared_file_owner_task_id=shared_file_owner_task_id,
+            commit_cadence_minutes=commit_cadence_minutes,
             files_from_git=files_from_git,
             priority=priority,
         )
@@ -669,9 +688,21 @@ def _task_update(  # noqa: PLR0913
         help='Acceptance criteria (repeatable).',
     ),
     risk_budget: Optional[str] = typer.Option(None, '--risk-budget', callback=risk_budget_option),
-    owner: Optional[str] = typer.Option(None, '--owner'),
+    responsible_agent_id: Optional[str] = typer.Option(
+        None,
+        '--responsible-agent-id',
+        '--owner',
+        help='Responsible agent id. Also accepts --owner.',
+    ),
     commit_type: Optional[str] = typer.Option(None, '--type'),
     files: str = typer.Option('', '--files'),
+    shared_files: Optional[str] = typer.Option(None, '--shared-files'),
+    shared_file_owner_task_id: Optional[str] = typer.Option(None, '--shared-file-owner-task-id'),
+    commit_cadence_minutes: Optional[int] = typer.Option(
+        None,
+        '--commit-cadence-minutes',
+        callback=commit_cadence_minutes_option,
+    ),
     files_from_git: bool = typer.Option(False, '--files-from-git'),
     priority: Optional[int] = typer.Option(None, '--priority', callback=priority_option),
 ) -> int:
@@ -685,9 +716,12 @@ def _task_update(  # noqa: PLR0913
         goal (Optional[str]): Updated task goal.
         acceptance (Optional[List[str]]): Updated acceptance criteria list.
         risk_budget (Optional[str]): Updated risk budget.
-        owner (Optional[str]): Updated task owner.
+        responsible_agent_id (Optional[str]): Updated responsible agent id.
         commit_type (Optional[str]): Updated commit type.
         files (str): File list string.
+        shared_files (Optional[str]): Updated shared-file list string.
+        shared_file_owner_task_id (Optional[str]): Updated shared-file owner task id.
+        commit_cadence_minutes (Optional[int]): Updated commit cadence in minutes.
         files_from_git (bool): Whether to infer files from git.
         priority (Optional[int]): Updated task priority.
 
@@ -703,9 +737,12 @@ def _task_update(  # noqa: PLR0913
             goal=goal,
             acceptance=acceptance,
             risk_budget=risk_budget,
-            owner=owner,
+            responsible_agent_id=responsible_agent_id,
             commit_type=commit_type,
             files=files,
+            shared_files=shared_files,
+            shared_file_owner_task_id=shared_file_owner_task_id,
+            commit_cadence_minutes=commit_cadence_minutes,
             files_from_git=files_from_git,
             priority=priority,
         )

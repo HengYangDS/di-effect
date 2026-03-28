@@ -24,6 +24,8 @@ from di_effect_compat.attrs import frozen
 from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -120,7 +122,7 @@ def run(
     policy = _load_policy(config_path)
     classes = _load_doc_classes(policy)
     if not classes:
-        emit_line('No doc classes configured.')
+        emit_check_skip('Document freshness', reason='no doc classes configured')
         return 0
 
     docs_to_check = _resolve_docs_to_check(
@@ -133,7 +135,7 @@ def run(
         paths=args.paths,
     )
     if not docs_to_check:
-        emit_line('No documents selected for freshness check.')
+        emit_check_skip('Document freshness', reason='no documents selected for freshness check')
         return 0
 
     failures, stale_details = _check_docs(docs_to_check, classes)
@@ -216,7 +218,10 @@ def _resolve_docs_to_check(
 
     changed = _resolve_changed_files(root, base=base, head=head)
     if changed is None:
-        emit_line('Unable to resolve git diff; falling back to full scan.')
+        emit_check_notice(
+            'Document freshness',
+            notice='unable to resolve git diff; falling back to full scan',
+        )
         return _collect_class_docs(root, classes)
 
     docs = set(_select_changed_docs(root, changed))

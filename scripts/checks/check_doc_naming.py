@@ -20,6 +20,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+from typing import Set
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -125,8 +126,21 @@ def _is_in_adr_dir(path: Path, root: Path) -> bool:
 
 def _live_convention_files(root: Path, *, repo: Path) -> set:
     """Return live convention filenames under the governed docs root."""
-    files = resolve_doc_paths(root, repo_root=repo)
     names = set()
+    for rel in _live_doc_rel_paths(root, repo=repo):
+        names.add(rel.name)
+    return names
+
+
+def _live_doc_rel_paths(
+    root: Path,
+    *,
+    repo: Path,
+    include_exempt_dirs: bool = False,
+) -> List[Path]:
+    """Return governed doc paths relative to ``root``."""
+    files = resolve_doc_paths(root, repo_root=repo)
+    rel_paths: List[Path] = []
     for path in files:
         try:
             rel = path.relative_to(root)
@@ -134,12 +148,12 @@ def _live_convention_files(root: Path, *, repo: Path) -> set:
             continue
         if 'archives' in rel.parts:
             continue
-        if EXEMPT_DIRS & set(rel.parts):
+        if not include_exempt_dirs and EXEMPT_DIRS & set(rel.parts):
             continue
         if is_translation_backup(path):
             continue
-        names.add(path.name)
-    return names
+        rel_paths.append(rel)
+    return rel_paths
 
 
 def _validate_convention_inventory(root: Path, *, repo: Path) -> List[str]:
@@ -152,6 +166,38 @@ def _validate_convention_inventory(root: Path, *, repo: Path) -> List[str]:
         )
         for name in DOCS_CONVENTION_FILES
         if name not in live
+    ]
+
+
+def _validate_ordered_dir_inventory(root: Path, *, repo: Path) -> List[str]:
+    """Return policy drift errors for configured ordered dir segments."""
+    live_dirs: Set[str] = set()
+    for rel in _live_doc_rel_paths(root, repo=repo):
+        if not ORDERED_RE.match(rel.name):
+            continue
+        live_dirs.update(rel.parts[:-1])
+    return [
+        'Configured ordered dir not found under {0}: {1}'.format(
+            root.as_posix(),
+            name,
+        )
+        for name in ORDERED_DIRS
+        if name not in live_dirs
+    ]
+
+
+def _validate_exempt_dir_inventory(root: Path, *, repo: Path) -> List[str]:
+    """Return policy drift errors for configured exempt dir segments."""
+    live_dirs: Set[str] = set()
+    for rel in _live_doc_rel_paths(root, repo=repo, include_exempt_dirs=True):
+        live_dirs.update(rel.parts[:-1])
+    return [
+        'Configured exempt dir not found under {0}: {1}'.format(
+            root.as_posix(),
+            name,
+        )
+        for name in EXEMPT_DIRS
+        if name not in live_dirs
     ]
 
 
@@ -204,6 +250,8 @@ def _run(args) -> int:
         return 2
 
     errors = _validate_convention_inventory(root, repo=repo)
+    errors.extend(_validate_ordered_dir_inventory(root, repo=repo))
+    errors.extend(_validate_exempt_dir_inventory(root, repo=repo))
     if args.paths:
         candidates = resolve_doc_paths(root, paths=args.paths, repo_root=repo)
     else:

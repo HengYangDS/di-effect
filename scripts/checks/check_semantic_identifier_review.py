@@ -1,4 +1,4 @@
-"""Require explicit semantic review for vague Python module names and public identifiers."""
+"""Require explicit semantic review for vague module, symbol, and structured-key names."""
 
 # ============================================================================
 # Imports
@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -51,6 +52,21 @@ from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES,
+)
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import (
@@ -60,6 +76,9 @@ from di_effect_tooling.repo.semantic_identifier_review_policy import (
     SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS,
 )
 from di_effect_tooling.repo.semantic_identifier_review_policy import SemanticIdentifierModuleReview
+from di_effect_tooling.repo.semantic_identifier_review_policy import (
+    SemanticIdentifierStructuredKeyReview,
+)
 from di_effect_tooling.repo.semantic_identifier_review_policy import SemanticIdentifierSymbolReview
 
 # ============================================================================
@@ -83,6 +102,16 @@ class SymbolCandidate(NamedTuple):
     tokens: Tuple[str, ...]
 
 
+class StructuredKeyCandidate(NamedTuple):
+    """One structured key literal that hit a reviewed exact-key or suffix bucket."""
+
+    path: str
+    key: str
+    line: int
+    suffixes: Tuple[str, ...]
+    exact_keys: Tuple[str, ...]
+
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -91,18 +120,33 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 POLICY_REL_PATH = SEMANTIC_IDENTIFIER_REVIEW_POLICY_PATH
 SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS
 MODULE_SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
+STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS = (
+    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS
+)
+STRUCTURED_KEY_SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS
 SYMBOL_SCAN_PYTHON_ROOTS = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS
-ALL_SCAN_PYTHON_ROOTS = tuple(dict.fromkeys(MODULE_SCAN_PYTHON_ROOTS + SYMBOL_SCAN_PYTHON_ROOTS))
+ALL_SCAN_PYTHON_ROOTS = tuple(
+    dict.fromkeys(
+        MODULE_SCAN_PYTHON_ROOTS
+        + STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS
+        + STRUCTURED_KEY_SCAN_PYTHON_ROOTS
+        + SYMBOL_SCAN_PYTHON_ROOTS
+    )
+)
 SKIP_PREFIXES = SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES
 SKIP_SEGMENTS = SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS
 MODULE_REVIEW_TOKENS = SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS
+STRUCTURED_KEY_REVIEW_EXACT_KEYS = SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS
+STRUCTURED_KEY_REVIEW_SUFFIXES = SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES
 SYMBOL_REVIEW_TOKENS = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS
 MODULE_REVIEW_ENTRIES = SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES
+STRUCTURED_KEY_REVIEW_ENTRIES = SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES
 SYMBOL_REVIEW_ENTRIES = SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES
 COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS = (
     SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS
 )
 IDENTIFIER_PART_RE = re.compile(r'[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+')
+IDENTIFIER_LITERAL_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 
 # ============================================================================
 # Helpers
@@ -124,7 +168,7 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             '[--changed-only] [--base REF] [--head REF] [PATH ...]'
         )
         emit_line(
-            'Require reviewed semantics for vague Python module buckets and public identifier tokens.'
+            'Require reviewed semantics for vague module buckets, structured-key suffixes, and public identifier tokens.'
         )
         return args, 0
 
@@ -317,6 +361,124 @@ def _collect_symbol_candidates(
     return candidates, issues
 
 
+def _string_literal(node: ast.AST) -> Optional[str]:
+    """Return one string literal value from an AST node."""
+    value = getattr(node, 'value', None)
+    if isinstance(value, str):
+        return value
+    return None
+
+
+def _collect_structured_key_candidates(
+    root: Path,
+    targets: Sequence[str],
+) -> Tuple[Dict[Tuple[str, str], StructuredKeyCandidate], List[str]]:
+    """Collect reviewed structured key suffix and exact-key candidates from target files."""
+    candidates: Dict[Tuple[str, str], StructuredKeyCandidate] = {}
+    issues: List[str] = []
+    for rel in targets:
+        if not (
+            _path_in_roots(rel, STRUCTURED_KEY_SCAN_PYTHON_ROOTS)
+            or _path_in_roots(rel, STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS)
+        ):
+            continue
+        path = root / rel
+        try:
+            tree = ast.parse(path.read_text(encoding='utf-8-sig'))
+        except SyntaxError as exc:
+            issues.append(
+                f'{rel}:{exc.lineno or 1}: unable to parse Python for structured key review'
+            )
+            continue
+        if _path_in_roots(rel, STRUCTURED_KEY_SCAN_PYTHON_ROOTS):
+            for node in ast.walk(tree):
+                key_literal = _string_literal(node)
+                if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
+                    continue
+                suffixes = tuple(
+                    suffix
+                    for suffix in STRUCTURED_KEY_REVIEW_SUFFIXES
+                    if key_literal.endswith(suffix)
+                )
+                if not suffixes:
+                    continue
+                _merge_structured_key_candidate(
+                    candidates,
+                    path=rel,
+                    key=key_literal,
+                    line=getattr(node, 'lineno', 1),
+                    suffixes=suffixes,
+                    exact_keys=(),
+                )
+        if _path_in_roots(rel, STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS):
+            for key_literal, line in _iter_structured_key_exact_literals(tree):
+                exact_keys = tuple(
+                    token for token in STRUCTURED_KEY_REVIEW_EXACT_KEYS if key_literal == token
+                )
+                if not exact_keys:
+                    continue
+                _merge_structured_key_candidate(
+                    candidates,
+                    path=rel,
+                    key=key_literal,
+                    line=line,
+                    suffixes=(),
+                    exact_keys=exact_keys,
+                )
+    return candidates, issues
+
+
+def _merge_structured_key_candidate(
+    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    *,
+    path: str,
+    key: str,
+    line: int,
+    suffixes: Tuple[str, ...],
+    exact_keys: Tuple[str, ...],
+) -> None:
+    """Merge one structured-key candidate into the path/key accumulator."""
+    candidate_key = (path, key)
+    existing = candidates.get(candidate_key)
+    if existing is None:
+        candidates[candidate_key] = StructuredKeyCandidate(
+            path=path,
+            key=key,
+            line=line,
+            suffixes=suffixes,
+            exact_keys=exact_keys,
+        )
+        return
+    candidates[candidate_key] = StructuredKeyCandidate(
+        path=path,
+        key=key,
+        line=min(existing.line, line),
+        suffixes=tuple(dict.fromkeys(existing.suffixes + suffixes)),
+        exact_keys=tuple(dict.fromkeys(existing.exact_keys + exact_keys)),
+    )
+
+
+def _iter_structured_key_exact_literals(tree: ast.AST) -> List[Tuple[str, int]]:
+    """Return exact-key candidates from dict keys and literal collections."""
+    literals: List[Tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            for key_node in node.keys:
+                key_literal = _string_literal(key_node)
+                if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
+                    continue
+                literals.append((key_literal, getattr(key_node, 'lineno', 1)))
+            continue
+        if not isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            continue
+        for element in node.elts:
+            key_literal = _string_literal(element)
+            if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
+                continue
+            literals.append((key_literal, getattr(element, 'lineno', 1)))
+    return literals
+
+
 def _module_entry_map(
     entries: Sequence[SemanticIdentifierModuleReview],
 ) -> Dict[str, SemanticIdentifierModuleReview]:
@@ -350,6 +512,24 @@ def _symbol_entry_map(
 ) -> Dict[Tuple[str, str], SemanticIdentifierSymbolReview]:
     """Return symbol review entries keyed by path and symbol."""
     return {(entry.path, entry.symbol): entry for entry in entries}
+
+
+def _structured_key_entry_map(
+    entries: Sequence[SemanticIdentifierStructuredKeyReview],
+) -> Dict[Tuple[str, str], SemanticIdentifierStructuredKeyReview]:
+    """Return structured-key review entries keyed by path and key literal."""
+    return {(entry.path, entry.key): entry for entry in entries}
+
+
+def _structured_key_issue_detail(candidate: StructuredKeyCandidate) -> str:
+    """Return the review-hit detail text for one structured-key candidate."""
+    if candidate.suffixes and not candidate.exact_keys:
+        return 'unreviewed structured key suffix(es): {0}'.format(', '.join(candidate.suffixes))
+    if candidate.exact_keys and not candidate.suffixes:
+        return 'unreviewed structured key exact key(s): {0}'.format(', '.join(candidate.exact_keys))
+    buckets = ['suffix:{0}'.format(suffix) for suffix in candidate.suffixes]
+    buckets.extend('exact:{0}'.format(key) for key in candidate.exact_keys)
+    return 'unreviewed structured key review bucket(s): {0}'.format(', '.join(buckets))
 
 
 def _validate_module_reviews(
@@ -476,16 +656,73 @@ def _validate_symbol_reviews(
     return issues
 
 
+def _validate_structured_key_reviews(
+    root: Path,
+    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    *,
+    target_paths: Sequence[str],
+    full_scan: bool,
+) -> List[str]:
+    """Return structured-key review coverage and staleness issues."""
+    entry_map = _structured_key_entry_map(STRUCTURED_KEY_REVIEW_ENTRIES)
+    issues: List[str] = []
+    for key, candidate in sorted(candidates.items()):
+        if key not in entry_map:
+            issues.append(
+                '{0}:{1}:{2}: {3}'.format(
+                    candidate.path,
+                    candidate.line,
+                    candidate.key,
+                    _structured_key_issue_detail(candidate),
+                )
+            )
+    target_path_set = set(target_paths)
+    scoped_keys = (
+        set(entry_map) if full_scan else {key for key in entry_map if key[0] in target_path_set}
+    )
+    for key in sorted(scoped_keys):
+        path, structured_key = key
+        if not (root / path).is_file():
+            issues.append(
+                f'{path}:{structured_key}: stale structured key review entry path not found'
+            )
+            continue
+        if key not in candidates:
+            issues.append(
+                f'{path}:{structured_key}: stale structured key review entry no longer matches review buckets or key disappeared'
+            )
+            continue
+        entry = entry_map[key]
+        if entry.decision == 'rename_planned' and not entry.candidate:
+            issues.append(
+                f'{path}:{structured_key}: rename_planned structured key entry is missing candidate'
+            )
+    return issues
+
+
 def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> List[str]:
     """Collect identifier review issues for one scope."""
     issues: List[str] = []
     module_candidates = _collect_module_candidates(targets)
+    structured_key_candidates, structured_key_parse_issues = _collect_structured_key_candidates(
+        root,
+        targets,
+    )
     symbol_candidates, parse_issues = _collect_symbol_candidates(root, targets)
+    issues.extend(structured_key_parse_issues)
     issues.extend(parse_issues)
     issues.extend(
         _validate_module_reviews(
             root,
             module_candidates,
+            target_paths=targets,
+            full_scan=full_scan,
+        )
+    )
+    issues.extend(
+        _validate_structured_key_reviews(
+            root,
+            structured_key_candidates,
             target_paths=targets,
             full_scan=full_scan,
         )
@@ -504,16 +741,26 @@ def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> L
 def _render_summary() -> str:
     """Render a compact review inventory summary."""
     module_decisions = Counter(entry.decision for entry in MODULE_REVIEW_ENTRIES)
+    structured_key_decisions = Counter(entry.decision for entry in STRUCTURED_KEY_REVIEW_ENTRIES)
     symbol_decisions = Counter(entry.decision for entry in SYMBOL_REVIEW_ENTRIES)
     module_tail = ', '.join(
         f'{decision}={module_decisions[decision]}' for decision in sorted(module_decisions)
     )
+    structured_key_tail = ', '.join(
+        '{0}={1}'.format(decision, structured_key_decisions[decision])
+        for decision in sorted(structured_key_decisions)
+    )
     symbol_tail = ', '.join(
         f'{decision}={symbol_decisions[decision]}' for decision in sorted(symbol_decisions)
     )
-    return 'Semantic identifier review passed: modules={0} ({1}); symbols={2} ({3})'.format(
+    return (
+        'Semantic identifier review passed: modules={0} ({1}); '
+        'structured_keys={2} ({3}); symbols={4} ({5})'
+    ).format(
         len(MODULE_REVIEW_ENTRIES),
         module_tail or 'none',
+        len(STRUCTURED_KEY_REVIEW_ENTRIES),
+        structured_key_tail or 'none',
         len(SYMBOL_REVIEW_ENTRIES),
         symbol_tail or 'none',
     )
@@ -530,7 +777,7 @@ def _run(args: SimpleNamespace) -> int:
         paths=tuple(args.paths),
     )
     if bool(args.changed_only) and not full_scan and not targets:
-        emit_line('Semantic identifier review: no relevant files changed.')
+        emit_check_skip('Semantic identifier review', reason='no relevant files changed')
         return 0
     issues = _collect_issues(root, targets=targets, full_scan=full_scan)
     if issues:

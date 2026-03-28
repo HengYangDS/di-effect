@@ -22,8 +22,11 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 UI endpoint:
 `http://localhost:<DI_EFFECT_YOUTRACK_PORT from .config/env/tools/.env.tools.local>`
 
-OAuth discovery endpoint (required by `mcp-remote` during MCP auth negotiation):
-`http://localhost:<DI_EFFECT_YOUTRACK_OAUTH_PORT from .config/env/tools/.env.tools.local>/hub`
+Hub discovery endpoint (used by `mcp-remote` during MCP auth negotiation):
+`http://localhost:<DI_EFFECT_YOUTRACK_PORT from .config/env/tools/.env.tools.local>/hub`
+
+MCP endpoint:
+`http://localhost:<DI_EFFECT_YOUTRACK_PORT from .config/env/tools/.env.tools.local>/mcp`
 
 ---
 
@@ -54,3 +57,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/youtrack/d
 - Keep this stack local-first for personal development and virtual team simulation.
 - For production collaboration, point `YOUTRACK_MCP_URL` to your managed YouTrack endpoint and keep
   token scope minimal.
+- The canonical local host binding is now a single `DI_EFFECT_YOUTRACK_PORT`. Historical local
+  state that was initialized with `localhost:8080` can keep emitting stale Hub base URLs. If MCP
+  auth still redirects to `8080` after you switch to `8081`, reset or migrate the persisted
+  runtime state under `var/tools/youtrack/{conf,data}` before re-running the stack.

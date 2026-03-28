@@ -22,6 +22,7 @@ import di_effect_cli.agents.io.output as output_mod
 import di_effect_cli.agents.io.paths as paths_mod
 import di_effect_cli.agents.state.board as board_mod
 import di_effect_cli.agents.state.claims as claims_mod
+import di_effect_cli.agents.state.coordination as coordination_mod
 import di_effect_cli.agents.state.events as events_mod
 import di_effect_cli.agents.state.presence as presence_mod
 import di_effect_cli.agents.state.projection as projection_mod
@@ -167,14 +168,34 @@ def test_state_build_and_counts(monkeypatch):
         {'type': 'task.add', 'task_id': 'task-1', 'title': 'T1', 'status': 'next'},
         {'type': 'task.update', 'task_id': 'task-1', 'scope': 'core'},
         {'type': 'task.move', 'task_id': 'task-1', 'status': 'now'},
-        {'payload': {'type': 'task.update', 'task_id': 'task-1', 'owner': 'agent-1'}},
+        {
+            'payload': {
+                'type': 'task.update',
+                'task_id': 'task-1',
+                'responsible_agent_id': 'agent-1',
+            }
+        },
         {'type': 'claim', 'task_id': 'task-1', 'agent': 'agent-1'},
         {'type': 'release', 'task_id': 'task-1', 'status': 'done'},
-        {'type': 'note', 'task_id': 'task-1', 'message': 'note'},
+        {
+            'type': 'note',
+            'task_id': 'task-1',
+            'ts': '2026-03-01T00:00:00Z',
+            'message': 'commit abcd',
+        },
+        {
+            'type': 'note',
+            'task_id': 'task-1',
+            'ts': '2026-03-01T01:00:00Z',
+            'message': 'push origin',
+        },
     ]
     tasks, notes = state_mod.build_state(events)
     assert 'task-1' in tasks
     assert notes
+    assert tasks['task-1']['responsible_agent_id'] == 'agent-1'
+    assert tasks['task-1']['last_commit_ts'] == '2026-03-01T00:00:00Z'
+    assert tasks['task-1']['last_push_ts'] == '2026-03-01T01:00:00Z'
     counts = state_mod.status_counts(tasks)
     assert counts['done'] == 1
 
@@ -192,7 +213,7 @@ def test_state_projection_states():
             'goal': '',
             'acceptance': [],
             'risk_budget': '',
-            'owner': '',
+            'responsible_agent_id': '',
             'files': [],
         },
         't-ready': {
@@ -203,7 +224,7 @@ def test_state_projection_states():
             'goal': 'Ship safely',
             'acceptance': ['tests pass'],
             'risk_budget': 'medium',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['a.py'],
         },
         't-claimed': {
@@ -214,7 +235,7 @@ def test_state_projection_states():
             'goal': 'Claimed task',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['b.py'],
         },
         't-impl': {
@@ -225,7 +246,7 @@ def test_state_projection_states():
             'goal': 'Implement',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['c.py'],
         },
         't-validating': {
@@ -236,7 +257,7 @@ def test_state_projection_states():
             'goal': 'Validate',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['d.py'],
         },
         't-committable': {
@@ -247,7 +268,7 @@ def test_state_projection_states():
             'goal': 'Commit',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['e.py'],
         },
         't-merged': {
@@ -258,7 +279,7 @@ def test_state_projection_states():
             'goal': 'Merge',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['f.py'],
         },
         't-blocked': {
@@ -269,7 +290,7 @@ def test_state_projection_states():
             'goal': 'Blocked',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['g.py'],
         },
         't-learned': {
@@ -280,7 +301,7 @@ def test_state_projection_states():
             'goal': 'Learn',
             'acceptance': ['tests pass'],
             'risk_budget': 'low',
-            'owner': 'agent-1',
+            'responsible_agent_id': 'agent-1',
             'files': ['h.py'],
         },
     }
@@ -367,6 +388,67 @@ def test_score_analyze_and_select():
     assert candidate['task_id'] in {'t1', 't2'}
 
 
+def test_coordination_state_tracks_shared_owner_and_blocked_overlap():
+    tasks = {
+        't1': {
+            'id': 't1',
+            'title': 'Task 1',
+            'status': 'now',
+            'files': ['shared.py', 'private.py'],
+            'shared_files': ['shared.py'],
+            'shared_file_owner_task_id': 't1',
+        },
+        't2': {
+            'id': 't2',
+            'title': 'Task 2',
+            'status': 'next',
+            'files': ['shared.py', 'conflict.py'],
+            'shared_files': ['shared.py'],
+            'shared_file_owner_task_id': 't1',
+        },
+        't3': {
+            'id': 't3',
+            'title': 'Task 3',
+            'status': 'next',
+            'files': ['conflict.py'],
+            'shared_files': [],
+            'shared_file_owner_task_id': '',
+        },
+    }
+    claims = {
+        't1': {'task_id': 't1', 'agent': 'agent-1', 'stale': False},
+        't2': {'task_id': 't2', 'agent': 'agent-2', 'stale': False},
+    }
+    coordination = coordination_mod.build_coordination_state(tasks, claims)
+    assert coordination['files']['shared.py']['status'] == 'shared-owned'
+    assert coordination['files']['shared.py']['owner_task_id'] == 't1'
+    assert 'shared.py' in coordination['tasks']['t1']['owned_shared_files']
+    assert 'shared.py' in coordination['tasks']['t2']['non_owned_shared_files']
+    assert coordination['files']['conflict.py']['status'] == 'blocked'
+    assert 'conflict.py' in coordination['tasks']['t2']['blocked_overlap_files']
+
+
+def test_score_analyze_reports_cadence_and_push_pending():
+    tasks = {
+        't1': {
+            'id': 't1',
+            'title': 'Task 1',
+            'status': 'now',
+            'files': ['a.py'],
+            'priority': 1,
+            'updated': time_mod.now_ts(),
+            'reason': '',
+            'commit_cadence_minutes': 5,
+            'last_commit_ts': '2026-01-01T00:00:00Z',
+            'last_push_ts': '2025-12-31T00:00:00Z',
+        }
+    }
+    claims = {'t1': {'task_id': 't1', 'agent': 'agent-1', 'stale': False}}
+    analysis = score_mod.analyze_state(tasks, claims)
+    assert any('missed commit cadence' in warning for warning in analysis['warnings'])
+    assert any('Push t1 when ready' in suggestion for suggestion in analysis['suggestions'])
+
+
 def test_git_helpers(monkeypatch, tmp_path):
     class DummyResult:
         def __init__(self, returncode=0, stdout='', stderr=''):
@@ -426,13 +508,26 @@ def test_board_sync(monkeypatch, tmp_path):
         'build_state',
         lambda events: (
             {
-                't1': {'id': 't1', 'title': 'Task 1', 'status': 'now', 'files': []},
+                't1': {
+                    'id': 't1',
+                    'title': 'Task 1',
+                    'status': 'now',
+                    'responsible_agent_id': 'agent-1',
+                    'files': ['a.py'],
+                    'shared_files': ['a.py'],
+                    'shared_file_owner_task_id': 't1',
+                    'commit_cadence_minutes': 30,
+                    'last_commit_ts': '2026-02-28T00:00:00Z',
+                    'last_push_ts': '2026-02-27T00:00:00Z',
+                },
                 't2': {
                     'id': 't2',
                     'title': 'Task 2',
                     'status': 'blocked',
                     'reason': 'waiting',
                     'files': ['a.py'],
+                    'shared_files': ['a.py'],
+                    'shared_file_owner_task_id': 't1',
                 },
             },
             [{'ts': '2026-02-28', 'agent': 'agent-1', 'message': 'note'}],
@@ -456,6 +551,9 @@ def test_board_sync(monkeypatch, tmp_path):
     assert 'Task 2' in content
     assert 'State projection:' in content
     assert 'projection:' in content
+    assert 'responsible-agent: agent-1' in content
+    assert 'shared-file-owner-task: t1' in content
+    assert 'push: pending' in content
 
 
 def test_config_load(monkeypatch, tmp_path):

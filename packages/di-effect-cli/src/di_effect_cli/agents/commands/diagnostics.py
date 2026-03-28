@@ -92,7 +92,7 @@ def run_doctor(args: SimpleNamespace) -> int:
     return 0
 
 
-def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
+def run_focus(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912
     """Recommend the next control-plane task and optionally claim it.
 
     Args:
@@ -144,7 +144,19 @@ def run_focus(args: SimpleNamespace) -> int:  # noqa: C901
         }
     else:
         summary = 'score {0}'.format(candidate['score'])
-        if overlap:
+        blocked_overlap = candidate.get('blocked_overlap') or []
+        shared_overlap = candidate.get('shared_overlap') or []
+        if blocked_overlap:
+            preview = ', '.join(blocked_overlap[:OVERLAP_PREVIEW_LIMIT])
+            if len(blocked_overlap) > OVERLAP_PREVIEW_LIMIT:
+                preview = '{0}, ...'.format(preview)
+            summary = '{0}; overlap: {1}'.format(summary, preview)
+        elif shared_overlap:
+            preview = ', '.join(shared_overlap[:OVERLAP_PREVIEW_LIMIT])
+            if len(shared_overlap) > OVERLAP_PREVIEW_LIMIT:
+                preview = '{0}, ...'.format(preview)
+            summary = '{0}; shared overlap: {1}'.format(summary, preview)
+        elif overlap:
             preview = ', '.join(overlap[:OVERLAP_PREVIEW_LIMIT])
             if len(overlap) > OVERLAP_PREVIEW_LIMIT:
                 preview = '{0}, ...'.format(preview)

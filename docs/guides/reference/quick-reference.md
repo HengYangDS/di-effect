@@ -599,17 +599,21 @@ async def run_async() -> Any:
 
 - Full policy gate: RUN-01 in [Runbook Registry](runbook-registry.md).
 
-- Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output).
+- Preview gate list: `python -m scripts.run.run_policy --list` (`--json` for machine output;
+  implementation: [run_policy.py](../../../scripts/run/run_policy.py)).
 
 - Build target gate: RUN-08 (Hatch wheel include/sources).
 
 - Metadata sync: RUN-66 (package metadata) and RUN-67 (build targets).
 
-- Script literal guard: `python -m scripts.checks.check_script_literals`.
+- Script literal guard: `python -m scripts.checks.check_script_literals`
+  ([check_script_literals.py](../../../scripts/checks/check_script_literals.py)).
 
-- Format selection guard: `python -m scripts.checks.check_format_selection`.
+- Format selection guard: `python -m scripts.checks.check_format_selection`
+  ([check_format_selection.py](../../../scripts/checks/check_format_selection.py)).
 
-- Metadata block lint: SSOT-26 (`check_ssot_metadata.py`) in
+- Metadata block lint: SSOT-26
+  ([check_ssot_metadata.py](../../../scripts/checks/check_ssot_metadata.py)) in
   [Runbook Registry](runbook-registry.md).
 
 ---
@@ -622,17 +626,23 @@ async def run_async() -> Any:
 
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-- Compliance report: `python -m scripts.run.run_compliance_report`.
+- Compliance report: `python -m scripts.run.run_compliance_report`
+  ([run_compliance_report.py](../../../scripts/run/run_compliance_report.py)).
 
-- Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`.
+- Compliance diff: `python -m scripts.maintenance.diff_compliance_report --baseline <path>`
+  ([diff_compliance_report.py](../../../scripts/maintenance/diff_compliance_report.py)).
 
-- Migration audit: `python -m scripts.maintenance.format_migration_audit`.
+- Migration audit: `python -m scripts.maintenance.format_migration_audit`
+  ([format_migration_audit.py](../../../scripts/maintenance/format_migration_audit.py)).
 
-- Migration audit by owner: `python -m scripts.maintenance.format_migration_audit --owner <owner>`.
+- Migration audit by owner: `python -m scripts.maintenance.format_migration_audit --owner <owner>`
+  ([format_migration_audit.py](../../../scripts/maintenance/format_migration_audit.py)).
 
-- Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`.
+- Template scaffold: `python -m scripts.maintenance.scaffold_format_templates`
+  ([scaffold_format_templates.py](../../../scripts/maintenance/scaffold_format_templates.py)).
 
-- Template schema check: `python -m scripts.checks.check_format_template_schema`.
+- Template schema check: `python -m scripts.checks.check_format_template_schema`
+  ([check_format_template_schema.py](../../../scripts/checks/check_format_template_schema.py)).
 
 - Format advisor: `di-effect doctor format --path <file>`.
 
@@ -652,6 +662,8 @@ Example (JSON output + strict):
 ```bash
 di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
 ```
+
+Sample policy file: [mermaid.json](../../../.config/lint/markdown/mermaid.json).
 
 ---
 
@@ -690,12 +702,15 @@ Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 | ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
 | Project status      | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
 
-- **App-layer minimization**: see guides/usage/enterprise-positioning.md Section 9 and
-  guides/usage/code-examples.md Section 11.
-- **Spec pipeline**: SystemSpec -> validate -> compile (see CODE_EXAMPLES.md Section 11).
-  **SPEC_ERR\_\* codes**: stable strings for CI parsing (see CODE_EXAMPLES.md Section 11).
+- **App-layer minimization**: see
+  [Application-Layer Minimization Patterns - SSOT](../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+  and [Core Code Examples - Application Patterns](../usage/application-patterns.md).
+- **Spec pipeline**: SystemSpec -> validate -> compile (see
+  [SystemSpec and Pipeline Patterns](../usage/application-patterns/system-spec-and-pipeline-patterns.md)).
+  **SPEC_ERR\_\* codes**: stable strings for CI parsing (see
+  [SystemSpec Validation - Deterministic Checks](../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks)).
 - **SpecIssue**: recommended diagnostics shape, not required by core runtime.
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed.
-- **Spec cache**: fingerprint includes provider identity + spec version token (CODE_EXAMPLES.md
-  Section 11).
+- **Spec cache**: fingerprint includes provider identity + spec version token (see
+  [Spec Fingerprint and Injector Cache - Minimal Example](../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example)).
 - **Next step**: Read [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.

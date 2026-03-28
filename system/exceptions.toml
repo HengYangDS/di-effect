@@ -1,0 +1,35 @@
+[meta]
+version = 1
+state = "bootstrap"
+owner = "architecture-committee"
+updated = "2026-03-28"
+
+[policy]
+single_registry = true
+allow_out_of_band_waivers = false
+require_claim_id = true
+require_owner = true
+require_reason = true
+require_created_at = true
+require_expires_at = true
+default_ttl_days = 30
+max_ttl_days = 90
+expired_entries_block = true
+
+[review]
+required_stages = ["commit", "push", "ci_full", "scheduled"]
+
+[empty_state]
+active_entries = 0
+message = "No active exceptions are registered."
+
+[example_entry]
+id = "example.temporary-waiver"
+active = false
+claim_id = "docos-governance"
+owner = "architecture-committee"
+reason = "Temporary waiver while a generator is migrated."
+created_utc = "2026-03-28T00:00:00Z"
+expires_utc = "2026-04-27T00:00:00Z"
+required_stage = "ci_full"
+mitigation = "Replace manual projection with a declared derive command."

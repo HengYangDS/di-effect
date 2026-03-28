@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_policy_ssot_guard as module
 
 # ============================================================================
@@ -80,3 +81,26 @@ def test_collect_issues_flags_hardcoded_mcp_profile_literal(tmp_path: Path):
     )
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
     assert any('hardcoded MCP profile literal' in item for item in issues)
+
+
+def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
+    _policy_file(
+        tmp_path,
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/sample_policy.py',
+        '_DEFAULT_FOO = "bar"\n',
+    )
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.main()
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Policy SSOT Guard' in output
+    assert 'Summary' in output
+    assert 'Status' in output
+    assert 'failed' in output
+    assert 'Policy modules' in output
+    assert 'Issues' in output
+    assert 'private default constants' in output
+    assert 'Hint' in output

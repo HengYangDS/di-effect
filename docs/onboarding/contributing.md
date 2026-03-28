@@ -28,7 +28,8 @@ commands.
 - Create the venv: ENV-14.
 - Activate the venv using your shell's standard activation command.
 - Upgrade pip: ENV-15.
-- Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`.
+- Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`
+  using [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
 - Fallback when lockfile is intentionally unavailable: ENV-04.
 
 ### uv
@@ -40,12 +41,12 @@ commands.
 
 Optional groups (pydantic split):
 
-- .config/requirements/requirements-optional-pydantic1.txt
-- .config/requirements/requirements-optional-pydantic2.txt
-- .config/requirements/requirements-optional-pydantic2-orchestration.txt
-- .config/requirements/requirements-optional-pydantic2-governance.txt
-- .config/requirements/requirements-optional-pydantic2-db.txt
-- .config/requirements/requirements-optional-pydantic2-dataeng.txt
+- [requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt)
+- [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
+- [requirements-optional-pydantic2-orchestration.txt](../../.config/requirements/requirements-optional-pydantic2-orchestration.txt)
+- [requirements-optional-pydantic2-governance.txt](../../.config/requirements/requirements-optional-pydantic2-governance.txt)
+- [requirements-optional-pydantic2-db.txt](../../.config/requirements/requirements-optional-pydantic2-db.txt)
+- [requirements-optional-pydantic2-dataeng.txt](../../.config/requirements/requirements-optional-pydantic2-dataeng.txt)
 
 Use the pydantic2 base file plus at most one profile per environment.
 
@@ -69,8 +70,10 @@ ENV-09 to install dev deps.
 - Ruff is the only formatter; reformat must match `python -m ruff format`.
 - MyPy must read `pyproject.toml` and use the same interpreter as the CLI.
 - Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
-  `python -m scripts.run.run_ide_apply` (or `just ide-apply`, or
-  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`).
+  `python -m scripts.run.run_ide_apply`
+  ([run_ide_apply.py](../../scripts/run/run_ide_apply.py)) (or `just ide-apply`, or
+  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
+  ([sync_ide_settings.py](../../scripts/sync/sync_ide_settings.py))).
 
 ---
 
@@ -105,24 +108,27 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches. Use `just git-clean` or `just git-clean-dry` to run manually.
 - Pre-commit hooks are optional but recommended (ENV-19 + RUN-93; run with RUN-96; config lives at
-  `.pre-commit-config.yaml`). The set includes:
-  - Secrets: gitleaks (`.gitleaksignore` supports fingerprints for false positives).
+  [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
+  - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false
+    positives).
   - Schemas: check-jsonschema (JSON draft-07) + Spectral (JSON/YAML schemas, manual stage, pinned
     CLI version).
   - Notebooks: nbstripout to drop outputs.
   - Shell/formatting: shfmt, shellcheck, YAML/JSON/TOML formatters, yamllint, taplo.
   - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks.
     To ignore a gitleaks false positive, capture the finding fingerprint from the hook output and add
-    it to `.gitleaksignore` (one per line; comments with `#` allowed). Prefer rotating or deleting the
-    secret instead of ignoring when possible.
+    it to [`.gitleaksignore`](../../.gitleaksignore) (one per line; comments with `#` allowed).
+    Prefer rotating or deleting the secret instead of ignoring when possible.
   - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification,
-    and remediation plan; get reviewer sign-off before adding to `.gitleaksignore`.
+    and remediation plan; get reviewer sign-off before adding to
+    [`.gitleaksignore`](../../.gitleaksignore).
 
 ---
 
 ## Hosted CI Templates (Optional)
 
-- This repo keeps hosted CI definitions as templates under `.config/ci/`.
+- This repo keeps hosted CI definitions as templates under
+  [`.config/ci/README.md`](../../.config/ci/README.md).
 - Generate GitHub workflow on demand:
   `python -m scripts.sync.sync_ci_templates --target github --force`.
 - Generate GitLab pipeline on demand:
@@ -137,11 +143,16 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 ## Documentation
 
-- Canonical docs live in docs/ (architecture/, guides/, adr/, dec/, planning/). Update the registry and counts as required.
+- Canonical docs live in [Architecture](../architecture/README.md), [Guides](../guides/README.md),
+  [ADR](../adr/README.md), [DEC](../dec/README.md), and [Planning](../planning/README.md). Update
+  the registry and counts as required.
 - Follow the design style guide: [design-style-guide.md](../guides/design/design-style-guide.md)
-- Format Markdown with `python -m scripts.run.run_markdown_format`.
-- Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof` and
-  `python -m scripts.maintenance.normalize_markdown_thematic_breaks`.
+- Format Markdown with `python -m scripts.run.run_markdown_format`
+  ([run_markdown_format.py](../../scripts/run/run_markdown_format.py)).
+- Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof`
+  ([normalize_markdown_eof.py](../../scripts/maintenance/normalize_markdown_eof.py)) and
+  `python -m scripts.maintenance.normalize_markdown_thematic_breaks`
+  ([normalize_markdown_thematic_breaks.py](../../scripts/maintenance/normalize_markdown_thematic_breaks.py)).
 - Use native Markdown in .md (avoid Sphinx/MyST directives); run
   `python -m scripts.run.run_doc_checks_fast` for quick validation.
 
@@ -149,9 +160,14 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 ## Requirements Files
 
-- .config/requirements/requirements-dev.txt and
-  .config/requirements/requirements-optional-pydantic\*.txt are auto-generated.
-- SSOT is pyproject.toml (tool.di_effect.dev_requirements + package metadata).
+- [requirements-dev.txt](../../.config/requirements/requirements-dev.txt) and generated optional
+  pydantic profiles such as
+  [requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt)
+  and
+  [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
+  are auto-generated.
+- SSOT is [`pyproject.toml`](../../pyproject.toml)
+  (`tool.di_effect.dev_requirements` + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
 ---

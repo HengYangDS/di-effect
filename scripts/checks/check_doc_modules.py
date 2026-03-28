@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -93,7 +94,7 @@ def run(
         repo_root=root,
     )
     if not md_paths:
-        emit_line('No markdown files to check.')
+        emit_check_skip('Doc module commands', reason='no markdown files to check')
         return 0
     missing = _check_modules(md_paths, root)
     if not missing:

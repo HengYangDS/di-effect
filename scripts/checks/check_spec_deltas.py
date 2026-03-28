@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -66,14 +67,14 @@ def main() -> int:
     root = repo_root()
     changed = git_changed_files(root, base=None, head=None)
     if not changed:
-        emit_line('No changed files detected.')
+        emit_check_skip('Spec delta', reason='no changed files')
         return 0
 
     surface_aggregate = read_openspec_changed_surface_aggregate(root, changed)
     surface = surface_aggregate.surface
 
     if not surface.code_touched:
-        emit_line('No code changes detected.')
+        emit_check_skip('Spec delta', reason='no code changes')
         return 0
 
     if surface.spec_touched:

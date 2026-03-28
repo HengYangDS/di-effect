@@ -17,6 +17,7 @@ import di_effect_cli.agents.commands.runtime as runtime_cmd
 import di_effect_cli.agents.commands.tasks as tasks_cmd
 import di_effect_cli.agents.commands.validators as validators
 import di_effect_cli.agents.core.constants as constants
+import di_effect_cli.agents.core.time as time_mod
 
 # ============================================================================
 # Helpers
@@ -44,6 +45,7 @@ def _make_paths(root: Path) -> SimpleNamespace:
 def test_validators():
     assert validators.status_option('now') == 'now'
     assert validators.priority_option(constants.PRIORITY_MIN) == constants.PRIORITY_MIN
+    assert validators.commit_cadence_minutes_option(15) == 15
     assert validators.risk_budget_option('medium') == 'medium'
     assert validators.release_status_option('keep') == 'keep'
     assert validators.branch_strategy_option('') == ''
@@ -56,6 +58,12 @@ def test_validators():
 
     try:
         validators.priority_option(constants.PRIORITY_MAX + 1)
+        assert False, 'Expected BadParameter'
+    except Exception as exc:
+        assert exc.__class__.__name__ == 'BadParameter'
+
+    try:
+        validators.commit_cadence_minutes_option(0)
         assert False, 'Expected BadParameter'
     except Exception as exc:
         assert exc.__class__.__name__ == 'BadParameter'
@@ -88,7 +96,10 @@ def test_task_commands(monkeypatch):
         goal='Deliver a safe change',
         acceptance=['Tests pass', 'Policy passes'],
         risk_budget='medium',
-        owner='agent-1',
+        responsible_agent_id='agent-1',
+        shared_files='a.py',
+        shared_file_owner_task_id='task-1',
+        commit_cadence_minutes=30,
         priority=1,
         files='a.py',
         files_from_git=False,
@@ -99,8 +110,11 @@ def test_task_commands(monkeypatch):
     add_event = recorded['events'][0]
     assert add_event['goal'] == 'Deliver a safe change'
     assert add_event['risk_budget'] == 'medium'
-    assert add_event['owner'] == 'agent-1'
+    assert add_event['responsible_agent_id'] == 'agent-1'
     assert add_event['acceptance'] == ['Tests pass', 'Policy passes']
+    assert add_event['shared_files'] == ['a.py']
+    assert add_event['shared_file_owner_task_id'] == 'task-1'
+    assert add_event['commit_cadence_minutes'] == 30
 
     monkeypatch.setattr(tasks_cmd, 'task_exists', lambda _task: True)
     args = SimpleNamespace(
@@ -157,7 +171,7 @@ def test_task_add_requires_contract_fields(monkeypatch):
         goal='',
         acceptance=[],
         risk_budget='',
-        owner='',
+        responsible_agent_id='',
         agent='agent-1',
     )
     assert tasks_cmd.run_task_add(args) != 0
@@ -512,6 +526,83 @@ def test_task_status_human_output(monkeypatch, tmp_path, capsys):
     assert 'board view' in out
 
 
+def test_task_status_json_uses_explicit_coordination_fields(monkeypatch, capsys):
+    monkeypatch.setattr(tasks_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(tasks_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        tasks_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Task 1',
+                    'status': 'now',
+                    'scope': 'core',
+                    'priority': 1,
+                    'files': ['a.py'],
+                    'shared_files': ['a.py'],
+                    'shared_file_owner_task_id': 'task-1',
+                    'commit_cadence_minutes': 15,
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(tasks_cmd, 'load_claims', dict)
+    monkeypatch.setattr(
+        tasks_cmd,
+        'build_coordination_state',
+        lambda tasks, claims: {
+            'warnings': [],
+            'tasks': {
+                'task-1': {
+                    'owned_shared_files': ['a.py'],
+                    'invalid_shared_ownership_files': [],
+                }
+            },
+            'files': {
+                'a.py': {
+                    'status': 'shared-owned',
+                    'owner_task_id': 'task-1',
+                }
+            },
+        },
+    )
+    monkeypatch.setattr(
+        tasks_cmd,
+        'build_state_projection',
+        lambda tasks, claims, events: {'task-1': {'state': 'implementing'}},
+    )
+
+    args = SimpleNamespace(json=True, json_lines=False)
+    assert tasks_cmd.run_status(args) == 0
+    payload = json.loads(capsys.readouterr().out)
+    task_payload = payload['tasks'][0]
+    assert task_payload['shared_file_owner_task_id'] == 'task-1'
+    assert task_payload['commit_cadence_minutes'] == 15
+    assert sorted(task_payload) == sorted(
+        [
+            'claim',
+            'commit_cadence_minutes',
+            'coordination',
+            'files',
+            'last_commit_ts',
+            'last_push_ts',
+            'priority',
+            'push_pending',
+            'scope',
+            'responsible_agent_id',
+            'shared_file_owner_task_id',
+            'shared_files',
+            'state_projection',
+            'status',
+            'task_id',
+            'title',
+        ]
+    )
+
+
 def test_diagnostics_focus_human(monkeypatch, capsys):
     monkeypatch.setattr(diagnostics_cmd, 'build_state', lambda events: ({'t1': {'id': 't1'}}, []))
     monkeypatch.setattr(diagnostics_cmd, 'load_events', list)
@@ -788,6 +879,352 @@ def test_commit_command_execute(monkeypatch, tmp_path):
     )
     assert commit_cmd.run_commit(args) == 0
     assert any(event.get('type') == 'note' for event in events)
+
+
+def test_commit_command_rejects_non_owner_shared_file(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(commit_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(commit_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
+
+    class DummyLock:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(commit_cmd, 'FileLock', DummyLock)
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_git_config',
+        lambda _path: {
+            'enabled': True,
+            'auto_commit': True,
+            'branch_strategy': 'none',
+            'branch_prefix': 'task',
+            'commit_message_template': '{task_id}: {title}',
+            'require_claim': True,
+            'require_clean': False,
+            'require_index_clean': True,
+            'allow_untracked': True,
+            'max_files': 0,
+            'max_lines': 0,
+            'sync_files_on_commit': False,
+            'pre_commit_commands': [],
+            'push': False,
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Owner observer',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['shared.py'],
+                    'shared_files': ['shared.py'],
+                    'shared_file_owner_task_id': 'task-2',
+                },
+                'task-2': {
+                    'id': 'task-2',
+                    'title': 'Owner',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['shared.py'],
+                    'shared_files': ['shared.py'],
+                    'shared_file_owner_task_id': 'task-2',
+                },
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_claims',
+        lambda: {
+            'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False},
+            'task-2': {'task_id': 'task-2', 'agent': 'agent-2', 'stale': False},
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        commit_plan,
+        'git_status_entries',
+        lambda: [{'path': 'shared.py', 'untracked': False, 'rename_from': None}],
+    )
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='task-1',
+        message='',
+        message_template='',
+        git_config=None,
+        branch_strategy='',
+        branch_prefix='',
+        push=None,
+        remote='',
+        dry_run=False,
+        plan=True,
+        json=False,
+        json_lines=False,
+        error_only=False,
+        json_tag='',
+        quiet=False,
+        require_enabled=False,
+    )
+    assert commit_cmd.run_commit(args) != 0
+
+
+def test_commit_command_blocks_shared_worktree_branch_switch(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(commit_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(commit_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
+    monkeypatch.setattr(commit_cmd, 'git_current_branch', lambda: 'main')
+    called = {'checkout': False}
+
+    def fake_checkout(_branch):
+        called['checkout'] = True
+        return True
+
+    monkeypatch.setattr(commit_cmd, 'git_checkout_branch', fake_checkout)
+    monkeypatch.setattr(commit_plan, 'git_diff_numstat', lambda paths: {'a.py': (1, 0)})
+    monkeypatch.setattr(commit_plan, 'git_count_file_lines', lambda path: 1)
+
+    class DummyLock:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(commit_cmd, 'FileLock', DummyLock)
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_git_config',
+        lambda _path: {
+            'enabled': True,
+            'auto_commit': True,
+            'branch_strategy': 'task',
+            'branch_prefix': 'task',
+            'commit_message_template': '{task_id}: {title}',
+            'require_claim': True,
+            'require_clean': False,
+            'require_index_clean': True,
+            'allow_untracked': True,
+            'max_files': 0,
+            'max_lines': 0,
+            'sync_files_on_commit': False,
+            'pre_commit_commands': [],
+            'push': False,
+            'protect_shared_worktree_branch_switch': True,
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Task 1',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['a.py'],
+                },
+                'task-2': {
+                    'id': 'task-2',
+                    'title': 'Task 2',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['b.py'],
+                },
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_claims',
+        lambda: {
+            'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False},
+            'task-2': {'task_id': 'task-2', 'agent': 'agent-2', 'stale': False},
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        commit_plan,
+        'git_status_entries',
+        lambda: [{'path': 'a.py', 'untracked': False, 'rename_from': None}],
+    )
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='task-1',
+        message='',
+        message_template='',
+        git_config=None,
+        branch_strategy='',
+        branch_prefix='',
+        push=None,
+        remote='',
+        dry_run=False,
+        plan=True,
+        json=False,
+        json_lines=False,
+        error_only=False,
+        json_tag='',
+        quiet=False,
+        require_enabled=False,
+    )
+    assert commit_cmd.run_commit(args) != 0
+    assert called['checkout'] is False
+
+
+def test_commit_command_defers_push_on_recent_foreign_push(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(commit_cmd, 'sync_board', lambda: None)
+
+    events = []
+    monkeypatch.setattr(commit_cmd, 'append_event', events.append)
+
+    class DummyLock:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(commit_cmd, 'FileLock', DummyLock)
+    monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_git_config',
+        lambda _path: {
+            'enabled': True,
+            'auto_commit': True,
+            'branch_strategy': 'none',
+            'branch_prefix': 'task',
+            'commit_message_template': '{task_id}: {title}',
+            'require_claim': True,
+            'require_clean': False,
+            'require_index_clean': True,
+            'allow_untracked': True,
+            'max_files': 0,
+            'max_lines': 0,
+            'sync_files_on_commit': False,
+            'pre_commit_commands': [],
+            'push': True,
+            'remote': 'origin',
+            'push_cooldown_seconds': 3600,
+        },
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_events',
+        lambda: [
+            {
+                'type': 'note',
+                'task_id': 'task-2',
+                'agent': 'agent-2',
+                'ts': time_mod.now_ts(),
+                'message': 'push origin',
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Task 1',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['a.py'],
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_claims',
+        lambda: {'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False}},
+    )
+    monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        commit_plan,
+        'git_status_entries',
+        lambda: [{'path': 'a.py', 'untracked': False, 'rename_from': None}],
+    )
+    monkeypatch.setattr(commit_plan, 'git_diff_numstat', lambda paths: {'a.py': (1, 0)})
+    monkeypatch.setattr(commit_plan, 'git_count_file_lines', lambda path: 1)
+
+    class DummyResult:
+        def __init__(self, returncode=0, stdout='', stderr=''):
+            self.returncode = returncode
+            self.stdout = stdout
+            self.stderr = stderr
+
+    calls = []
+
+    def fake_git_run(args):
+        calls.append(tuple(args))
+        if args and args[0] == 'commit':
+            return DummyResult(stdout='commit')
+        if args[:2] == ['rev-parse', 'HEAD']:
+            return DummyResult(stdout='abcd1234\n')
+        return DummyResult(stdout='ok')
+
+    monkeypatch.setattr(commit_cmd, 'git_run', fake_git_run)
+    monkeypatch.setattr(commit_staging, 'git_run', fake_git_run)
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='task-1',
+        message='',
+        message_template='',
+        git_config=None,
+        branch_strategy='',
+        branch_prefix='',
+        push=True,
+        remote='',
+        dry_run=False,
+        plan=False,
+        json=False,
+        json_lines=False,
+        error_only=False,
+        json_tag='',
+        quiet=True,
+        require_enabled=False,
+    )
+    assert commit_cmd.run_commit(args) == 0
+    assert not any(call[:2] == ('push', 'origin') for call in calls)
 
 
 def test_runtime_autopilot(monkeypatch):

@@ -7,6 +7,7 @@
 from datetime import date
 from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_semantic_identifier_review as module
 
 # ============================================================================
@@ -18,11 +19,16 @@ def _patch_review_scope(
     monkeypatch,
     *,
     module_tokens=(),
+    structured_key_exact_keys=(),
+    structured_key_suffixes=(),
     symbol_tokens=(),
     module_entries=(),
+    structured_key_entries=(),
     symbol_entries=(),
     scan_roots=('packages',),
     module_scan_roots=None,
+    structured_key_exact_scan_roots=None,
+    structured_key_scan_roots=None,
     symbol_scan_roots=None,
 ):
     monkeypatch.setattr(module, 'COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS', 180)
@@ -31,6 +37,16 @@ def _patch_review_scope(
         module,
         'MODULE_SCAN_PYTHON_ROOTS',
         module_scan_roots if module_scan_roots is not None else scan_roots,
+    )
+    monkeypatch.setattr(
+        module,
+        'STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS',
+        structured_key_exact_scan_roots if structured_key_exact_scan_roots is not None else (),
+    )
+    monkeypatch.setattr(
+        module,
+        'STRUCTURED_KEY_SCAN_PYTHON_ROOTS',
+        structured_key_scan_roots if structured_key_scan_roots is not None else scan_roots,
     )
     monkeypatch.setattr(
         module,
@@ -43,6 +59,16 @@ def _patch_review_scope(
         tuple(
             dict.fromkeys(
                 (module_scan_roots if module_scan_roots is not None else scan_roots)
+                + (
+                    structured_key_exact_scan_roots
+                    if structured_key_exact_scan_roots is not None
+                    else ()
+                )
+                + (
+                    structured_key_scan_roots
+                    if structured_key_scan_roots is not None
+                    else scan_roots
+                )
                 + (symbol_scan_roots if symbol_scan_roots is not None else scan_roots)
             )
         ),
@@ -50,8 +76,11 @@ def _patch_review_scope(
     monkeypatch.setattr(module, 'SKIP_PREFIXES', ())
     monkeypatch.setattr(module, 'SKIP_SEGMENTS', ())
     monkeypatch.setattr(module, 'MODULE_REVIEW_TOKENS', module_tokens)
+    monkeypatch.setattr(module, 'STRUCTURED_KEY_REVIEW_EXACT_KEYS', structured_key_exact_keys)
+    monkeypatch.setattr(module, 'STRUCTURED_KEY_REVIEW_SUFFIXES', structured_key_suffixes)
     monkeypatch.setattr(module, 'SYMBOL_REVIEW_TOKENS', symbol_tokens)
     monkeypatch.setattr(module, 'MODULE_REVIEW_ENTRIES', module_entries)
+    monkeypatch.setattr(module, 'STRUCTURED_KEY_REVIEW_ENTRIES', structured_key_entries)
     monkeypatch.setattr(module, 'SYMBOL_REVIEW_ENTRIES', symbol_entries)
 
 
@@ -403,9 +432,139 @@ def test_collect_issues_flags_stale_symbol_review_entry(tmp_path, monkeypatch):
     ]
 
 
+def test_collect_issues_flags_unreviewed_structured_key_candidate(tmp_path, monkeypatch):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = {'merge_owner': 'task-1'}\n", encoding='utf-8')
+    _patch_review_scope(monkeypatch, structured_key_suffixes=('_owner',))
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:1:merge_owner: unreviewed structured key suffix(es): _owner'
+    ]
+
+
+def test_collect_issues_flags_unreviewed_structured_key_exact_candidate(tmp_path, monkeypatch):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = {'owner': 'agent-1'}\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_exact_keys=('owner',),
+        structured_key_exact_scan_roots=('packages',),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:1:owner: unreviewed structured key exact key(s): owner'
+    ]
+
+
+def test_collect_issues_flags_stale_structured_key_review_entry(tmp_path, monkeypatch):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = {'shared_file_owner_task_id': 'task-1'}\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_suffixes=('_owner',),
+        structured_key_entries=(
+            module.SemanticIdentifierStructuredKeyReview(
+                path='packages/pkg/runtime.py',
+                key='merge_owner',
+                decision='retain',
+                reason='legacy field',
+            ),
+        ),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=True,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:merge_owner: stale structured key review entry no longer matches review buckets or key disappeared'
+    ]
+
+
+def test_collect_issues_flags_stale_structured_key_exact_review_entry(tmp_path, monkeypatch):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = {'responsible_agent_id': 'agent-1'}\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_exact_keys=('owner',),
+        structured_key_exact_scan_roots=('packages',),
+        structured_key_entries=(
+            module.SemanticIdentifierStructuredKeyReview(
+                path='packages/pkg/runtime.py',
+                key='owner',
+                decision='retain',
+                reason='legacy field',
+            ),
+        ),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=True,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:owner: stale structured key review entry no longer matches review buckets or key disappeared'
+    ]
+
+
+def test_render_summary_includes_structured_key_inventory(monkeypatch):
+    _patch_review_scope(
+        monkeypatch,
+        module_entries=(
+            module.SemanticIdentifierModuleReview(
+                path='packages/pkg/helpers.py',
+                decision='retain',
+                reason='legacy bucket',
+                candidate='',
+            ),
+        ),
+        structured_key_entries=(
+            module.SemanticIdentifierStructuredKeyReview(
+                path='packages/pkg/runtime.py',
+                key='catalog_owner',
+                decision='retain',
+                reason='metadata contract',
+            ),
+        ),
+        symbol_entries=(
+            module.SemanticIdentifierSymbolReview(
+                path='packages/pkg/runtime.py',
+                symbol='current_subject',
+                decision='retain',
+                reason='runtime selector',
+            ),
+        ),
+    )
+
+    assert module._render_summary() == (  # noqa: SLF001
+        'Semantic identifier review passed: modules=1 (retain=1); '
+        'structured_keys=1 (retain=1); symbols=1 (retain=1)'
+    )
+
+
 def test_run_skips_when_no_relevant_files_changed(monkeypatch):
     emitted = []
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
     monkeypatch.setattr(
         module,
         '_resolve_targets',
@@ -422,4 +581,4 @@ def test_run_skips_when_no_relevant_files_changed(monkeypatch):
     )
 
     assert exit_code == 0
-    assert emitted == ['Semantic identifier review: no relevant files changed.']
+    assert emitted == ['Semantic identifier review skipped: no relevant files changed.']

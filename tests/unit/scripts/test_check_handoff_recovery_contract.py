@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_handoff_recovery_contract as module
 
 # ============================================================================
@@ -116,3 +117,23 @@ def test_collect_issues_accepts_empty_payload_when_no_batches_exist(tmp_path: Pa
     issues = module._collect_issues(payload, root=tmp_path)  # noqa: SLF001
 
     assert issues == []
+
+
+def test_main_emits_missing_contract_report(monkeypatch, tmp_path: Path, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.main()
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Handoff Recovery Contract' in output
+    assert 'Summary' in output
+    assert 'Status' in output
+    assert 'failed' in output
+    assert 'Path' in output
+    assert module.CONTRACT_PATH.as_posix() in output
+    assert 'Issue' in output
+    assert 'Contract JSON missing or invalid.' in output
+    assert 'Hint' in output
+    assert 'generate_handoff_recovery_contract' in output

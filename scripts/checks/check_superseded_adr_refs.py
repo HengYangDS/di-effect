@@ -13,6 +13,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -136,7 +137,10 @@ def _run(args) -> int:
         return 2
 
     if not superseded_ids:
-        emit_line('[superseded-adr] No superseded ADRs found; skip.')
+        emit_check_skip(
+            'Superseded ADR references',
+            reason='no superseded ADRs found in index',
+        )
         return 0
 
     issues = _collect_issues(scan_root, superseded_ids, args.paths)

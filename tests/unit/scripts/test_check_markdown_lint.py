@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_lint as module
 
 # ============================================================================
@@ -52,3 +54,68 @@ def test_write_scoped_config_uses_policy_output_path(tmp_path: Path, monkeypatch
 
     assert scoped == tmp_path / 'tmp' / 'scoped-mdlint.yaml'
     assert scoped.exists()
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
+    messages = []
+    config_path = tmp_path / module.MARKDOWNLINT_CONFIG
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text('globs:\n  - "**/*.md"\n', encoding='utf-8')
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        config=str(module.MARKDOWNLINT_CONFIG),
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+        paths=[Path('docs')],
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown lint skipped: no markdown files to check.']
+
+
+def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
+    messages = []
+    config_path = tmp_path / module.MARKDOWNLINT_CONFIG
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text('globs:\n  - "**/*.md"\n', encoding='utf-8')
+    markdown_path = tmp_path / 'docs' / 'guide.md'
+    markdown_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path.write_text('# Guide\n', encoding='utf-8')
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [markdown_path])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(module, '_resolve_cache_enabled', lambda value: True)
+    monkeypatch.setattr(module, '_resolve_cache_path', lambda root, value: tmp_path / 'cache.json')
+    monkeypatch.setattr(
+        module,
+        '_load_cache',
+        lambda path: {module._cache_key(config_path): {'fingerprint': 'abc'}},
+    )
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda config, paths, root: 'abc')
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        config=str(module.MARKDOWNLINT_CONFIG),
+        cache=True,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+        paths=[Path('docs')],
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown lint skipped: cache hit.']

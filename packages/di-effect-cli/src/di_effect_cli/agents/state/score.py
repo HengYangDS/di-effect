@@ -18,6 +18,7 @@ from typing import Optional
 from typing import TypedDict
 
 from di_effect_cli.agents.core.time import parse_ts
+from di_effect_cli.agents.state.coordination import build_coordination_state
 
 # ============================================================================
 # Exports
@@ -64,14 +65,16 @@ def analyze_state(  # noqa: C901
     Returns:
         StateAnalysis: Warnings and suggestions lists.
     """
-    warnings: List[str] = []
+    coordination = build_coordination_state(tasks, claims)
+    warnings: List[str] = list(coordination['warnings'])
     suggestions: List[str] = []
-    file_map: Dict[str, List[str]] = {}
+    now = datetime.now(timezone.utc)
     for task in sorted(tasks.values(), key=lambda item: str(item.get('id', ''))):
         task_id = task['id']
         status = task.get('status')
         title = task.get('title')
         claim = claims.get(task_id)
+        task_coordination = coordination['tasks'].get(task_id) or {}
         if title == 'UNDEFINED':
             warnings.append('Task {0} has no title.'.format(task_id))
         if status == 'now' and not claim:
@@ -83,25 +86,40 @@ def analyze_state(  # noqa: C901
             warnings.append('Task {0} has a claim but status is {1}.'.format(task_id, status))
         if status == 'next' and not claim:
             suggestions.append('Claim {0} (next unclaimed).'.format(task_id))
-        if status != 'done':
-            for file_path in task.get('files') or []:
-                if not file_path:
-                    continue
-                file_map.setdefault(file_path, []).append(task_id)
+        commit_cadence_minutes = _safe_int(task.get('commit_cadence_minutes'))
+        if commit_cadence_minutes and claim and not claim.get('stale'):
+            commit_age_min = _minutes_since(task.get('last_commit_ts'), now)
+            if commit_age_min is None or commit_age_min > float(commit_cadence_minutes):
+                detail = (
+                    'no commit recorded'
+                    if commit_age_min is None
+                    else 'last commit {0}m ago > {1}m'.format(
+                        int(commit_age_min),
+                        commit_cadence_minutes,
+                    )
+                )
+                warnings.append('Task {0} missed commit cadence ({1}).'.format(task_id, detail))
+                suggestions.append(
+                    'Plan or commit {0} to restore cadence ({1}m).'.format(
+                        task_id,
+                        commit_cadence_minutes,
+                    )
+                )
+        if task_coordination.get('invalid_shared_ownership_files'):
+            suggestions.append(
+                'Fix shared-file ownership for {0}: {1}.'.format(
+                    task_id,
+                    ', '.join(task_coordination['invalid_shared_ownership_files']),
+                )
+            )
+        if _push_pending(task) and status in ('now', 'done'):
+            suggestions.append('Push {0} when ready (commit ahead of last push).'.format(task_id))
     for task_id, claim in sorted(claims.items(), key=lambda item: item[0]):
         if claim.get('stale'):
             warnings.append('Claim for {0} is stale (agent: {1}).'.format(task_id, claim['agent']))
             suggestions.append('Take over stale claim {0} with --force.'.format(task_id))
         if task_id not in tasks:
             warnings.append('Claim {0} has no matching task.'.format(task_id))
-    for file_path, task_ids in sorted(file_map.items()):
-        if len(task_ids) > 1:
-            warnings.append(
-                'File overlap {0} in tasks: {1}.'.format(
-                    file_path,
-                    ', '.join(task_ids),
-                )
-            )
     return StateAnalysis(warnings=warnings, suggestions=suggestions)
 
 
@@ -125,6 +143,7 @@ def select_candidate(
         Optional[Dict]: Candidate metadata when available.
     """
     active_files = set()
+    coordination = build_coordination_state(tasks, claims)
     for task_id, claim in claims.items():
         if claim.get('stale'):
             continue
@@ -143,6 +162,7 @@ def select_candidate(
             include_stale=include_stale,
             avoid_overlap=avoid_overlap,
             active_files=active_files,
+            task_coordination=coordination['tasks'].get(task['id']) or {},
             score_config=score_config,
             now=now,
         )
@@ -167,6 +187,7 @@ def _score_task(  # noqa: C901, PLR0912
     include_stale: bool,
     avoid_overlap: bool,
     active_files: set,
+    task_coordination: Dict[str, Any],
     score_config: Dict[str, Any],
     now: datetime,
 ) -> Optional[Dict[str, Any]]:
@@ -180,11 +201,17 @@ def _score_task(  # noqa: C901, PLR0912
     if not claim and status not in ('now', 'next', 'blocked'):
         return None
 
-    overlap_files: List[str] = []
+    blocked_overlap_files: List[str] = []
+    shared_overlap_files: List[str] = []
     if avoid_overlap:
+        shared_files = set(task_coordination.get('owned_shared_files') or [])
+        shared_files.update(task_coordination.get('non_owned_shared_files') or [])
         for file_path in task.get('files') or []:
             if file_path and file_path in active_files:
-                overlap_files.append(file_path)
+                if file_path in shared_files:
+                    shared_overlap_files.append(file_path)
+                else:
+                    blocked_overlap_files.append(file_path)
 
     reasons: List[str] = []
     score = float(score_config.get('status_weight', {}).get(status, 0))
@@ -200,10 +227,14 @@ def _score_task(  # noqa: C901, PLR0912
         score += float(score_config.get('stale_claim_bonus', 0))
         reasons.append('stale claim bonus')
 
-    if overlap_files:
-        penalty = float(score_config.get('overlap_penalty', 0)) * len(overlap_files)
+    if blocked_overlap_files:
+        penalty = float(score_config.get('overlap_penalty', 0)) * len(blocked_overlap_files)
         score -= penalty
         reasons.append('overlap penalty')
+    if shared_overlap_files:
+        penalty = float(score_config.get('shared_overlap_penalty', 0)) * len(shared_overlap_files)
+        score -= penalty
+        reasons.append('shared overlap penalty')
 
     priority_value = 0
     try:
@@ -242,6 +273,32 @@ def _score_task(  # noqa: C901, PLR0912
         'score': round(score, 2),
         'reasons': reasons,
         'stale': bool(claim and claim.get('stale')),
-        'overlap': overlap_files,
+        'overlap': blocked_overlap_files + shared_overlap_files,
+        'blocked_overlap': blocked_overlap_files,
+        'shared_overlap': shared_overlap_files,
         'status': status,
     }
+
+
+def _minutes_since(value: Any, now: datetime) -> Optional[float]:
+    parsed = parse_ts(str(value or ''))
+    if not parsed:
+        return None
+    return max(0.0, (now - parsed).total_seconds() / 60.0)
+
+
+def _push_pending(task: Dict[str, Any]) -> bool:
+    last_commit = parse_ts(str(task.get('last_commit_ts') or ''))
+    if not last_commit:
+        return False
+    last_push = parse_ts(str(task.get('last_push_ts') or ''))
+    if not last_push:
+        return True
+    return last_commit > last_push
+
+
+def _safe_int(value: Any) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0

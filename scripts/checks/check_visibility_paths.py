@@ -14,6 +14,8 @@ from typing import Optional
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -81,7 +83,10 @@ def run(
     if args.changed_only:
         targets = _resolve_target_files(root, base=args.base, head=args.head)
         if targets == []:
-            emit_line('No changed Python files under packages/.')
+            emit_check_skip(
+                'Private import boundary',
+                reason='no changed Python files under packages/',
+            )
             return 0
     violations = _collect_violations(package_roots, targets)
     if not violations:
@@ -117,7 +122,10 @@ def _resolve_target_files(
     """Resolve changed Python files under packages/."""
     changed = git_changed_files(root, base, head)
     if changed is None:
-        emit_line('Unable to resolve git diff; falling back to full scan.')
+        emit_check_notice(
+            'Private import boundary',
+            notice='unable to resolve git diff; falling back to full scan',
+        )
         return None
     changed_paths = [root / path for path in changed if path.endswith('.py')]
     target_files = [

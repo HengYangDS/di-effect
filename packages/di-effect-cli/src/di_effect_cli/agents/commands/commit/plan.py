@@ -20,6 +20,7 @@ from di_effect_cli.agents.git.diff import git_count_file_lines
 from di_effect_cli.agents.git.diff import git_diff_numstat
 from di_effect_cli.agents.git.status import git_status_entries
 from di_effect_cli.agents.io.paths import get_paths
+from di_effect_cli.agents.state.coordination import build_coordination_state
 
 # ============================================================================
 # Exports
@@ -37,12 +38,19 @@ __all__ = [
 def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
     task_data: Optional[Dict[str, Any]],
     config: Dict[str, Any],
+    *,
+    task_id: str = '',
+    tasks: Optional[Dict[str, Dict[str, Any]]] = None,
+    claims: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """Build a commit plan from git status and config.
 
     Args:
         task_data (Optional[Dict[str, Any]]): Task metadata for file scoping.
         config (Dict[str, Any]): Git commit config.
+        task_id (str): Task identifier for coordination checks.
+        tasks (Optional[Dict[str, Dict[str, Any]]]): Full task mapping for overlap analysis.
+        claims (Optional[Dict[str, Dict[str, Any]]]): Claim mapping for active-overlap checks.
 
     Returns:
         Tuple[Optional[Dict[str, Any]], Optional[str]]: Plan payload and error message.
@@ -108,6 +116,65 @@ def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
     if outside:
         preview = ', '.join(sorted(outside)[:OVERLAP_PREVIEW_LIMIT])
         return None, 'Changes outside task.files: {0}.'.format(preview)
+    if task_id and tasks is not None and claims is not None:
+        coordination = build_coordination_state(tasks, claims)
+        task_coordination = coordination['tasks'].get(task_id) or {}
+        invalid_candidates = [
+            path
+            for path in candidates
+            if path in (task_coordination.get('invalid_shared_ownership_files') or [])
+        ]
+        if invalid_candidates:
+            return (
+                None,
+                'Shared-file ownership invalid for: {0}.'.format(_preview(invalid_candidates)),
+            )
+        shared_non_owner = [
+            path
+            for path in candidates
+            if path in (task_coordination.get('non_owned_shared_files') or [])
+        ]
+        if shared_non_owner:
+            owner_task_ids = sorted(
+                {
+                    str(coordination['files'].get(path, {}).get('owner_task_id') or '').strip()
+                    for path in shared_non_owner
+                    if str(coordination['files'].get(path, {}).get('owner_task_id') or '').strip()
+                }
+            )
+            owner_label = ', '.join(owner_task_ids) or 'another task'
+            return (
+                None,
+                'Shared files owned by {0}: {1}. Only the shared-file owner task may commit them.'.format(
+                    owner_label,
+                    _preview(shared_non_owner),
+                ),
+            )
+        blocked_active_candidates: List[str] = []
+        foreign_tasks: List[str] = []
+        for path in candidates:
+            if path not in (task_coordination.get('blocked_overlap_files') or []):
+                continue
+            file_report = coordination['files'].get(path) or {}
+            active_foreign = [
+                foreign_task_id
+                for foreign_task_id in file_report.get('active_task_ids') or []
+                if foreign_task_id != task_id
+            ]
+            if not active_foreign:
+                continue
+            blocked_active_candidates.append(path)
+            for foreign_task_id in active_foreign:
+                if foreign_task_id not in foreign_tasks:
+                    foreign_tasks.append(foreign_task_id)
+        if blocked_active_candidates:
+            return (
+                None,
+                'Active overlap on {0} with tasks: {1}.'.format(
+                    _preview(blocked_active_candidates),
+                    ', '.join(foreign_tasks),
+                ),
+            )
     max_files = int(config.get('max_files') or 0)
     if max_files and len(candidates) > max_files:
         return (
@@ -139,3 +206,7 @@ def build_commit_plan(  # noqa: C901, PLR0911, PLR0912, PLR0915
         'candidates': candidates,
         'total_lines': total_lines,
     }, None
+
+
+def _preview(items: List[str]) -> str:
+    return ', '.join(sorted(items)[:OVERLAP_PREVIEW_LIMIT])

@@ -14,6 +14,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.bom_policy import BOM_CACHE_ENABLE_ENV
@@ -187,7 +188,7 @@ def _check_cache(cache_entries: dict, paths: Iterable[Path]) -> Tuple[bool, str]
     fingerprint = _compute_fingerprint(paths)
     cached = cache_entries.get('bom', {})
     if cached.get('fingerprint') == fingerprint:
-        emit_line('BOM/line ending cache hit; skipping.')
+        emit_check_skip('BOM/line ending', reason='cache hit')
         return True, fingerprint
     return False, fingerprint
 

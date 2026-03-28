@@ -12,6 +12,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -92,7 +93,7 @@ def _run(args) -> int:
 
     ssot_files = resolve_doc_paths(root, paths=args.paths, repo_root=repo_root())
     if not ssot_files:
-        emit_line('No SSOT markdown files to check.')
+        emit_check_skip('CJK check', reason='no SSOT markdown files to check')
         return 0
 
     errors = _scan_files(ssot_files)

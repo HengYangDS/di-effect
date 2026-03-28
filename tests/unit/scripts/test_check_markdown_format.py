@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_format
 
 # ============================================================================
@@ -42,3 +44,25 @@ def test_check_code_blocks_rejects_unknown_fence_language():
     )
 
     assert errors == [f'{path}:3 unsupported code fence language "unknown-directive"']
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_markdown_format, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_format, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_markdown_format, 'resolve_doc_paths', lambda *args, **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_markdown_format.run(  # type: ignore[misc]
+        None,
+        paths=[],
+        cache=False,
+        cache_path=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Markdown format skipped: no markdown files to check.']

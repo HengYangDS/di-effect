@@ -15,6 +15,7 @@ from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -148,7 +149,7 @@ def run(
     if args.paths:
         md_paths = resolve_doc_paths(root, paths=args.paths, repo_root=root)
         if not md_paths:
-            emit_line('No markdown files to check.')
+            emit_check_skip('Markdown lint', reason='no markdown files to check')
             return 0
         cache_enabled = _resolve_cache_enabled(args.cache)
         cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
@@ -158,7 +159,7 @@ def run(
             cache_key = _cache_key(config_path)
             cached = cache_entries.get(cache_key, {})
             if cached.get('fingerprint') == fingerprint:
-                emit_line('Markdown lint cache hit; skipping.')
+                emit_check_skip('Markdown lint', reason='cache hit')
                 return 0
         scoped_config = _write_scoped_config(config_path, md_paths, root)
         exit_code = _run_markdownlint(scoped_config, [], root)

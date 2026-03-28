@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -144,14 +145,16 @@ def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
     issues = _collect_issues(root)
+    policy_module_count = len(list(_iter_policy_files(root)))
     if issues:
-        emit_line('Policy SSOT guard check failed:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line('')
-        emit_line(
-            'Remove private defaults/fallback reads and hardcoded MCP profile literals; '
-            'use strict key checks with a single config source.'
+        emit_check_failure_report(
+            'Policy SSOT Guard',
+            rows=[('Policy modules', policy_module_count)],
+            issues=issues,
+            hint=(
+                'Remove private defaults/fallback reads and hardcoded MCP profile literals; '
+                'use strict key checks with a single config source.'
+            ),
         )
         return 1
     emit_line('Policy SSOT guard check passed.')

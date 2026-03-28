@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import List
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_change_aggregate import read_active_change_aggregates
@@ -32,7 +33,7 @@ def main() -> int:
     aggregates = read_active_change_aggregates(root)
 
     if not aggregates:
-        emit_line('No active change folders found.')
+        emit_check_skip('OpenSpec change completeness', reason='no active change folders found')
         return 0
 
     all_errors: List[str] = []

@@ -16,6 +16,8 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -130,12 +132,20 @@ def main() -> int:
     root = repo_root()
     issues, paths = _collect_issues(root)
     if not paths:
-        emit_line('No agentic workflow summary artifacts found under var/evidence; skipping.')
+        emit_check_skip(
+            'Agentic workflow summary contract',
+            reason='no artifacts found under var/evidence',
+        )
         return 0
     if issues:
-        emit_line('Agentic workflow summary contract check failed:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report(
+            'Agentic Workflow Summary Contract',
+            rows=[
+                ('Evidence root', SUMMARY_EVIDENCE_DIR.as_posix()),
+                ('Artifacts', len(paths)),
+            ],
+            issues=issues,
+        )
         return 1
     emit_line('Agentic workflow summary contract check passed.')
     return 0

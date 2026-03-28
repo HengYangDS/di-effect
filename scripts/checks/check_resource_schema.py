@@ -14,6 +14,7 @@ from typing import Optional
 from di_effect_stdlib.config.loaders.files import load_json_file
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -337,9 +338,15 @@ def main() -> int:
     _validate_lock(root, schema_lock, errors)
 
     if errors:
-        emit_line('Resource schema check failed:')
-        for message in errors:
-            emit_line('- {0}'.format(message))
+        emit_check_failure_report(
+            'Resource Schema',
+            rows=[('Packs root', packs_root.as_posix())],
+            issues=errors,
+            hint=(
+                'Keep resource schemas, pack manifests, metadata, registry, and lock payloads '
+                'aligned across TOML and JSON forms.'
+            ),
+        )
         return 1
     emit_line('Resource schema check passed.')
     return 0

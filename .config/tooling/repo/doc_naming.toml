@@ -10,9 +10,9 @@
 #   adr      — adr-NNN-lowercase-kebab (e.g. adr-001-immutability.md)
 #   conventions — tracked convention filenames (README.md, CHANGELOG.md, etc.)
 #
-# Ordered files (NN- prefix) are allowed ONLY in directories that require
-# explicit reading order: dec/, blueprint/, planning/ subdirs,
-# adr/reports/adr-audit-report/, adr/current/.
+# Ordered files (NN- prefix) are allowed ONLY in explicitly listed live
+# series directories. Keep the default inventory empty until a reviewed
+# numbered series actually exists.
 #
 # Forbidden patterns:
 #   NN_UPPER_SNAKE.md  (old style)
@@ -26,6 +26,10 @@ updated = "2026-03-27"
 [scope]
 governed_root = "docs"
 
+[governance]
+# Exceptions must be renewed or retired before they enter this review window.
+review_window_days = 30
+
 [patterns]
 # General docs: lowercase-kebab-case
 general = "^[a-z][a-z0-9-]*\\.md$"
@@ -38,6 +42,7 @@ forbidden = "^\\d{2}_[A-Z]"
 
 [allow]
 # Every non-default exception must be tracked with owner, reason, and review expiry.
+ordered_dirs = []
 
 [[allow.docs_convention_files]]
 name = "README.md"
@@ -64,9 +69,9 @@ reason = "Repository convention file for release-history surfaces."
 expires_on = "2027-03-27"
 
 [[allow.repo_convention_files]]
-name = "LICENSE.md"
+name = "LICENSE"
 owner = "architecture-committee"
-reason = "Repository legal notice file uses the conventional uppercase filename."
+reason = "Repository legal notice file stays at the conventional root filename."
 expires_on = "2027-03-27"
 
 [[allow.repo_convention_files]]
@@ -85,60 +90,6 @@ expires_on = "2027-03-27"
 path = "AGENTS.md"
 owner = "architecture-committee"
 reason = "Root agent entrypoint filename is a host interoperability contract."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "dec"
-owner = "architecture-committee"
-reason = "Decision-record directories preserve numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "blueprint"
-owner = "architecture-committee"
-reason = "Blueprint series preserves numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "adr-audit-report"
-owner = "architecture-committee"
-reason = "ADR audit appendices preserve numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "ecosystem-plan"
-owner = "architecture-committee"
-reason = "Ecosystem planning series preserves numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "archive"
-owner = "architecture-committee"
-reason = "Archived numbered planning series retain their original reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "ir-execution-plan"
-owner = "architecture-committee"
-reason = "IR execution planning series preserves numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "cutover"
-owner = "architecture-committee"
-reason = "Cutover planning series preserves numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "ecosystem"
-owner = "architecture-committee"
-reason = "Ecosystem planning directories preserve numeric reading order."
-expires_on = "2027-03-27"
-
-[[allow.ordered_dirs]]
-name = "ir"
-owner = "architecture-committee"
-reason = "IR planning directories preserve numeric reading order."
 expires_on = "2027-03-27"
 
 [[allow.exempt_dirs]]

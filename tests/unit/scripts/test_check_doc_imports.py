@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_doc_imports as module
 
 # ============================================================================
@@ -182,3 +184,23 @@ def test_collect_issues_scans_explicit_markdown_targets(tmp_path: Path) -> None:
 
     assert len(issues) == 1
     assert 'README.md:2:' in issues[0]
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        paths=['docs'],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Doc import examples skipped: no markdown files to check.']

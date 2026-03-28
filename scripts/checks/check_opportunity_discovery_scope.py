@@ -18,6 +18,9 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from scripts.checks import check_no_shims_or_deprecated as check_no_shims
 from scripts.maintenance import audit_process_lifecycle as audit_process
 from scripts.maintenance import build_repo_graph_index as graph_index
@@ -149,6 +152,34 @@ def _format_scope_snapshot() -> Dict[str, object]:
     }
 
 
+def _render_failure_report(issues: Sequence[str], snapshot: Dict[str, object]) -> str:
+    """Render one human-facing discovery-scope failure report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Issues', len(issues)),
+                ('Required surfaces', len(REQUIRED_SURFACES)),
+            ],
+        ),
+        render_section('Issues', bullets=list(issues)),
+    ]
+    refactor_prefixes = tuple(str(item) for item in snapshot.get('refactor_prefixes', ()) or ())
+    if refactor_prefixes:
+        sections.append(render_section('Refactor Prefixes', bullets=refactor_prefixes))
+    skill_rule_prefixes = tuple(str(item) for item in snapshot.get('skill_rule_prefixes', ()) or ())
+    if skill_rule_prefixes:
+        sections.append(render_section('Skill Rule Prefixes', bullets=skill_rule_prefixes))
+    defaults = snapshot.get('include_tests_defaults')
+    if isinstance(defaults, dict):
+        rows = []
+        for key in sorted(defaults):
+            rows.append((str(key), bool(defaults.get(key))))
+        sections.append(render_section('include_tests Defaults', rows=rows))
+    return render_report('Opportunity Discovery Scope', sections)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -158,19 +189,11 @@ def main() -> int:
     """CLI entrypoint."""
     issues = _collect_issues()
     if issues:
-        emit_line('Opportunity discovery scope check failed:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
         snapshot = _format_scope_snapshot()
-        emit_line('Current refactor prefixes: {0}'.format(', '.join(snapshot['refactor_prefixes'])))
-        emit_line(
-            'Current skill rule prefixes: {0}'.format(', '.join(snapshot['skill_rule_prefixes']))
+        emit_report(
+            _render_failure_report(issues, snapshot),
+            level='error',
         )
-        defaults = snapshot.get('include_tests_defaults')
-        if isinstance(defaults, dict):
-            emit_line('Current include_tests defaults:')
-            for key in sorted(defaults):
-                emit_line('- {0}: {1}'.format(key, bool(defaults.get(key))))
         return 1
     emit_line('Opportunity discovery scope check passed.')
     return 0

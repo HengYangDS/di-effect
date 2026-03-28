@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -116,7 +117,7 @@ def main() -> int:  # noqa: C901
     root = repo_root()
     docs_root = root / 'docs'
     if not docs_root.exists():
-        emit_line('docs/ directory not found.')
+        emit_check_skip('Non-canonical artifact paths', reason='docs/ directory not found')
         return 0
     cache_enabled = _resolve_cache_enabled()
     cache_path = _resolve_cache_path(root) if cache_enabled else None
@@ -127,7 +128,7 @@ def main() -> int:  # noqa: C901
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
-                emit_line('Non-canonical artifact path cache hit; skipping.')
+                emit_check_skip('Non-canonical artifact paths', reason='cache hit')
                 return 0
 
     offenders = []

@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime import typer
 
 __all__ = [
     'branch_strategy_option',
+    'commit_cadence_minutes_option',
     'priority_option',
     'risk_budget_option',
     'release_status_option',
@@ -74,6 +75,25 @@ def priority_option(value: Optional[int]) -> Optional[int]:
     if value < PRIORITY_MIN or value > PRIORITY_MAX:
         message = 'Priority must be between {0} and {1}.'.format(PRIORITY_MIN, PRIORITY_MAX)
         raise typer.BadParameter(message)
+    return value
+
+
+def commit_cadence_minutes_option(value: Optional[int]) -> Optional[int]:
+    """Validate the commit cadence minutes option.
+
+    Args:
+        value (Optional[int]): Cadence in minutes.
+
+    Returns:
+        Optional[int]: Validated cadence value.
+
+    Raises:
+        typer.BadParameter: When cadence is not positive.
+    """
+    if value is None:
+        return None
+    if value <= 0:
+        raise typer.BadParameter('Commit cadence minutes must be a positive integer.')
     return value
 
 

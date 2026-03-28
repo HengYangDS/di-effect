@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.output as output_module
 from di_effect_tooling.repo.action_profile_contracts_policy import ActionProfileContract
 from scripts.checks import check_action_profile_contracts as module
 
@@ -124,3 +125,29 @@ def test_collect_issues_passes_for_compliant_script(monkeypatch, tmp_path):
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert issues == []
+
+
+def test_main_emits_failure_report(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'ACTION_PROFILE_CONTRACT_ROWS', (_row(),))
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda root: [
+            'scripts/run/demo.py: missing repo override profile .config/tooling/demo.toml'
+        ],
+    )
+
+    exit_code = module.main()
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Action Profile Contract' in output
+    assert 'Summary' in output
+    assert 'Status' in output
+    assert 'failed' in output
+    assert 'Scripts' in output
+    assert 'Issues' in output
+    assert 'missing repo override profile' in output
+    assert 'Hint' in output

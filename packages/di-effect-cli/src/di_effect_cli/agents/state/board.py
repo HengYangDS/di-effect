@@ -16,8 +16,10 @@ from typing import Optional
 from di_effect_cli.agents.core.constants import STATUS_LABELS
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.core.time import now_ts
+from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.io.paths import get_paths
 from di_effect_cli.agents.state.claims import load_claims
+from di_effect_cli.agents.state.coordination import build_coordination_state
 from di_effect_cli.agents.state.events import load_events
 from di_effect_cli.agents.state.presence import load_agent_heartbeats
 from di_effect_cli.agents.state.projection import STATE_PROJECTION_ORDER
@@ -53,6 +55,7 @@ def sync_board() -> None:
     events = load_events()
     tasks, notes = build_state(events)
     claims = load_claims()
+    coordination = build_coordination_state(tasks, claims)
     projection = build_state_projection(tasks, claims, events)
     projection_counts = state_projection_counts(projection)
     paths = get_paths()
@@ -79,7 +82,14 @@ def sync_board() -> None:
             continue
         for task in bucket:
             claim = claims.get(task['id'])
-            lines.append(_render_task_line(task, claim, projection.get(task['id'])))
+            lines.append(
+                _render_task_line(
+                    task,
+                    claim,
+                    projection.get(task['id']),
+                    coordination['tasks'].get(task['id']),
+                )
+            )
     untracked = [claim for task_id, claim in claims.items() if task_id not in tasks]
     lines.append('')
     lines.append('## Agents')
@@ -102,7 +112,12 @@ def sync_board() -> None:
 # ============================================================================
 
 
-def _render_task_line(task: Dict, claim: Optional[Dict], projected: Optional[Dict]) -> str:  # noqa: C901
+def _render_task_line(  # noqa: C901, PLR0912
+    task: Dict,
+    claim: Optional[Dict],
+    projected: Optional[Dict],
+    coordination: Optional[Dict],
+) -> str:
     meta: List[str] = []
     if claim:
         meta.append('agent: {0}'.format(claim['agent']))
@@ -111,12 +126,23 @@ def _render_task_line(task: Dict, claim: Optional[Dict], projected: Optional[Dic
         meta.append('claim: none')
     if task.get('scope'):
         meta.append('scope: {0}'.format(task['scope']))
+    if task.get('responsible_agent_id'):
+        meta.append('responsible-agent: {0}'.format(task['responsible_agent_id']))
     if task.get('commit_type'):
         meta.append('type: {0}'.format(task['commit_type']))
     if task.get('priority'):
         meta.append('priority: {0}'.format(task['priority']))
     if task.get('status') == 'blocked' and task.get('reason'):
         meta.append('reason: {0}'.format(task['reason']))
+    shared_files = task.get('shared_files') or []
+    if shared_files:
+        meta.append('shared: {0}'.format(_preview(shared_files)))
+    if task.get('shared_file_owner_task_id'):
+        meta.append('shared-file-owner-task: {0}'.format(task['shared_file_owner_task_id']))
+    if task.get('commit_cadence_minutes'):
+        meta.append('commit-cadence: {0}m'.format(task['commit_cadence_minutes']))
+    if _push_pending(task):
+        meta.append('push: pending')
     if projected and projected.get('state'):
         meta.append('projection: {0}'.format(projected['state']))
         missing_fields = projected.get('missing_fields') or []
@@ -125,6 +151,15 @@ def _render_task_line(task: Dict, claim: Optional[Dict], projected: Optional[Dic
             if len(missing_fields) > MISSING_FIELD_PREVIEW_LIMIT:
                 preview = '{0}/...'.format(preview)
             meta.append('missing: {0}'.format(preview))
+    if coordination:
+        if coordination.get('blocked_overlap_files'):
+            meta.append('overlap: blocked')
+        if coordination.get('invalid_shared_ownership_files'):
+            meta.append('shared-ownership: invalid')
+        if coordination.get('owned_shared_files'):
+            meta.append('shared-role: owner')
+        if coordination.get('non_owned_shared_files'):
+            meta.append('shared-role: observer')
     files = task.get('files') or []
     if files:
         meta.append('files: {0}'.format(', '.join(files)))
@@ -180,3 +215,20 @@ def _render_agents() -> List[str]:
             line += ' ({0})'.format(', '.join(meta))
         lines.append(line)
     return lines
+
+
+def _preview(items: List[str], *, limit: int = 3) -> str:
+    preview = ', '.join(items[:limit])
+    if len(items) > limit:
+        preview = '{0}, ...'.format(preview)
+    return preview
+
+
+def _push_pending(task: Dict) -> bool:
+    last_commit = parse_ts(task.get('last_commit_ts'))
+    if not last_commit:
+        return False
+    last_push = parse_ts(task.get('last_push_ts'))
+    if not last_push:
+        return True
+    return last_commit > last_push

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import List
 
 from di_effect_tooling.artifacts.policy import VAR_CANONICAL_DIRS
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -28,7 +29,7 @@ def main() -> int:
     root = repo_root()
     var_root = root / 'var'
     if not var_root.exists():
-        emit_line('var/ directory not found.')
+        emit_check_skip('Var layout', reason='var/ directory not found')
         return 0
 
     offenders: List[Path] = []

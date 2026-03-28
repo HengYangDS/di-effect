@@ -18,6 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -850,7 +851,7 @@ def _run(args: SimpleNamespace) -> int:
     if args.paths:
         entries = _filter_entries(entries, root, args.paths)
     if not entries:
-        emit_line('No CLI entries to check.')
+        emit_check_skip('CLI smoke', reason='no CLI entries to check')
         return 0
     jobs = _resolve_jobs(len(entries), args.jobs)
     if jobs == 1:

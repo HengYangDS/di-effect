@@ -12,6 +12,7 @@ Boundary: Parse policy file with strict validation.
 import re
 from datetime import date
 from datetime import datetime
+from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
 from typing import Mapping
@@ -34,6 +35,7 @@ __all__ = [
     'DOC_NAMING_ORDERED_PATTERN',
     'DOC_NAMING_ADR_PATTERN',
     'DOC_NAMING_FORBIDDEN_PATTERN',
+    'DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS',
     'DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS',
     'DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS',
     'DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS',
@@ -61,6 +63,7 @@ DOC_NAMING_GENERAL_PATTERN: str
 DOC_NAMING_ORDERED_PATTERN: str
 DOC_NAMING_ADR_PATTERN: str
 DOC_NAMING_FORBIDDEN_PATTERN: str
+DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS: int
 DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
 DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
 DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
@@ -121,12 +124,31 @@ def _as_iso_date(raw: object, *, label: str) -> date:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 
 
+def _as_positive_int(raw: object, *, label: str) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        raise TypeError(f'Expected {label} int, got {type(raw).__name__}')
+    if raw <= 0:
+        raise ValueError(f'{label} must be positive')
+    return raw
+
+
+def _current_utc_date() -> date:
+    return datetime.now(timezone.utc).date()
+
+
 def _normalize_filename(raw: object, *, label: str) -> str:
     token = _as_string(raw, label=label)
     if '/' in token or '\\' in token:
         raise ValueError(f'{label} must be a single filename, not a path: {token!r}')
     if not token.endswith('.md'):
         raise ValueError(f'{label} must name a Markdown file: {token!r}')
+    return token
+
+
+def _normalize_repo_filename(raw: object, *, label: str) -> str:
+    token = _as_string(raw, label=label)
+    if '/' in token or '\\' in token:
+        raise ValueError(f'{label} must be a single repo filename, not a path: {token!r}')
     return token
 
 
@@ -155,40 +177,78 @@ def _normalize_dir_segment(raw: object, *, label: str) -> str:
     return token
 
 
+def _normalize_exception_value(raw: object, *, label: str, value_kind: str) -> str:
+    if value_kind == 'filename':
+        return _normalize_filename(raw, label=label)
+    if value_kind == 'repo_filename':
+        return _normalize_repo_filename(raw, label=label)
+    if value_kind == 'root_markdown_path':
+        return _normalize_root_markdown_path(raw, label=label)
+    if value_kind == 'dir_segment':
+        return _normalize_dir_segment(raw, label=label)
+    raise ValueError(f'Unsupported doc naming exception kind: {value_kind}')
+
+
+def _validate_exception_expiry(
+    *,
+    label: str,
+    value: str,
+    expires_on: date,
+    today: date,
+    review_window_days: int,
+) -> None:
+    if expires_on < today:
+        raise ValueError(f'{label}.{value}.expires_on expired on {expires_on.isoformat()}')
+    review_cutoff = today + timedelta(days=review_window_days)
+    if expires_on <= review_cutoff:
+        days_remaining = (expires_on - today).days
+        message = (
+            '{0}.{1}.expires_on enters the {2}-day review window on {3} '
+            '({4} day(s) remaining)'.format(
+                label,
+                value,
+                review_window_days,
+                expires_on.isoformat(),
+                days_remaining,
+            )
+        )
+        raise ValueError(message)
+
+
 def _as_exception_tuple(
     raw: object,
     *,
     label: str,
     value_field: str,
     value_kind: str,
+    review_window_days: int,
 ) -> Tuple[DocNamingExceptionEntry, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     entries = []
     seen = set()
-    today = datetime.now(timezone.utc).date()
+    today = _current_utc_date()
     for raw_item in raw:
         if not isinstance(raw_item, dict):
             raise TypeError(f'Expected {label} list[table]')
         item = cast(Mapping[str, object], raw_item)
         entry_label = f'{label}.{value_field}'
-        raw_value = item.get(value_field)
-        if value_kind == 'filename':
-            value = _normalize_filename(raw_value, label=entry_label)
-        elif value_kind == 'root_markdown_path':
-            value = _normalize_root_markdown_path(raw_value, label=entry_label)
-        elif value_kind == 'dir_segment':
-            value = _normalize_dir_segment(raw_value, label=entry_label)
-        else:
-            raise ValueError(f'Unsupported doc naming exception kind: {value_kind}')
+        value = _normalize_exception_value(
+            item.get(value_field), label=entry_label, value_kind=value_kind
+        )
         if value in seen:
             raise ValueError(f'Duplicate {label} entry: {value}')
         seen.add(value)
         owner = _as_string(item.get('owner'), label=f'{label}.{value}.owner')
         reason = _as_string(item.get('reason'), label=f'{label}.{value}.reason')
         expires_on = _as_iso_date(item.get('expires_on'), label=f'{label}.{value}.expires_on')
-        if expires_on < today:
-            raise ValueError(f'{label}.{value}.expires_on expired on {expires_on.isoformat()}')
+        _validate_exception_expiry(
+            label=label,
+            value=value,
+            expires_on=expires_on,
+            today=today,
+            review_window_days=review_window_days,
+        )
         entries.append(
             DocNamingExceptionEntry(
                 value=value,
@@ -210,6 +270,7 @@ def _apply_payload(payload: dict) -> None:
     global DOC_NAMING_ORDERED_PATTERN  # noqa: PLW0603
     global DOC_NAMING_ADR_PATTERN  # noqa: PLW0603
     global DOC_NAMING_FORBIDDEN_PATTERN  # noqa: PLW0603
+    global DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS  # noqa: PLW0603
     global DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS  # noqa: PLW0603
     global DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS  # noqa: PLW0603
     global DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS  # noqa: PLW0603
@@ -233,6 +294,14 @@ def _apply_payload(payload: dict) -> None:
         label='scope.governed_root',
     )
 
+    governance = payload.get('governance', {})
+    if not isinstance(governance, dict):
+        raise TypeError(f'Expected governance table, got {type(governance).__name__}')
+    DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = _as_positive_int(
+        governance.get('review_window_days', 30),
+        label='governance.review_window_days',
+    )
+
     patterns = payload['patterns']
     DOC_NAMING_GENERAL_PATTERN = _as_pattern(patterns['general'], label='patterns.general')
     DOC_NAMING_ORDERED_PATTERN = _as_pattern(patterns['ordered'], label='patterns.ordered')
@@ -247,30 +316,35 @@ def _apply_payload(payload: dict) -> None:
         label='allow.docs_convention_files',
         value_field='name',
         value_kind='filename',
+        review_window_days=DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
     DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS = _as_exception_tuple(
         allow.get('repo_convention_files', []),
         label='allow.repo_convention_files',
         value_field='name',
-        value_kind='filename',
+        value_kind='repo_filename',
+        review_window_days=DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
     DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS = _as_exception_tuple(
         allow.get('root_allow_files', []),
         label='allow.root_allow_files',
         value_field='path',
         value_kind='root_markdown_path',
+        review_window_days=DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
     DOC_NAMING_ORDERED_DIR_EXCEPTIONS = _as_exception_tuple(
         allow.get('ordered_dirs', []),
         label='allow.ordered_dirs',
         value_field='name',
         value_kind='dir_segment',
+        review_window_days=DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
     DOC_NAMING_EXEMPT_DIR_EXCEPTIONS = _as_exception_tuple(
         allow.get('exempt_dirs', []),
         label='allow.exempt_dirs',
         value_field='name',
         value_kind='dir_segment',
+        review_window_days=DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
     )
 
     DOC_NAMING_DOCS_CONVENTION_FILES = _entry_values(DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS)
@@ -295,6 +369,7 @@ DOC_NAMING_GENERAL_PATTERN = ''
 DOC_NAMING_ORDERED_PATTERN = ''
 DOC_NAMING_ADR_PATTERN = ''
 DOC_NAMING_FORBIDDEN_PATTERN = ''
+DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = 30
 DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS = ()
 DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS = ()
 DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS = ()

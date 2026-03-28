@@ -19,7 +19,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_compat.datetime import date_fromisoformat
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.config.loaders.files import load_toml_file
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import git_ls_files
 
@@ -427,14 +427,20 @@ def _resolve_candidates(root: Path, args: object) -> Tuple[List[Path], bool]:
                 path = (root / rel).resolve()
                 candidates.append(path)
             return candidates, fallback_from_changed_only
-        emit_line('Unable to resolve git changed files; falling back to tracked full scan.')
+        emit_check_notice(
+            'Section governance',
+            notice='unable to resolve git changed files; falling back to tracked full scan',
+        )
         fallback_from_changed_only = True
 
     tracked = git_ls_files(root, ['.'], include_untracked=False, suffixes=None)
     if tracked is not None:
         return [path.resolve() for path in tracked], fallback_from_changed_only
 
-    emit_line('Unable to resolve tracked files from git; falling back to filesystem scan.')
+    emit_check_notice(
+        'Section governance',
+        notice='unable to resolve tracked files from git; falling back to filesystem scan',
+    )
     candidates = [path.resolve() for path in root.rglob('*') if path.is_file()]
     return candidates, fallback_from_changed_only
 

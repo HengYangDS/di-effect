@@ -36,11 +36,17 @@ __all__ = [
     'SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS',
     'SemanticIdentifierReviewPolicy',
     'SemanticIdentifierModuleReview',
+    'SemanticIdentifierStructuredKeyReview',
     'SemanticIdentifierSymbolReview',
     'load_semantic_identifier_review_policy',
 ]
@@ -65,12 +71,21 @@ _DYNAMIC_POLICY_EXPORTS = {
     ),
     'SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS': 'scan_python_roots',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS': 'module_scan_python_roots',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS': (
+        'structured_key_exact_scan_python_roots'
+    ),
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS': (
+        'structured_key_scan_python_roots'
+    ),
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS': 'symbol_scan_python_roots',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES': 'skip_prefixes',
     'SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS': 'skip_segments',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS': 'module_tokens',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS': 'structured_key_exact_keys',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES': 'structured_key_suffixes',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS': 'symbol_tokens',
     'SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES': 'module_entries',
+    'SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES': 'structured_key_entries',
     'SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES': 'symbol_entries',
 }
 
@@ -119,6 +134,24 @@ class SemanticIdentifierSymbolReview(NamedTuple):
     reason: str
 
 
+class SemanticIdentifierStructuredKeyReview(NamedTuple):
+    """One reviewed structured key suffix candidate.
+
+    Attributes:
+        path (str): Repo-relative module path containing the key literal.
+        key (str): Structured key literal under review.
+        decision (str): Review decision recorded for the key.
+        reason (str): Reason the current key is retained or tolerated.
+        candidate (str): Planned replacement key when a rename is pending.
+    """
+
+    path: str
+    key: str
+    decision: str
+    reason: str
+    candidate: str = ''
+
+
 class SemanticIdentifierReviewPolicy(NamedTuple):
     """One loaded semantic identifier review policy.
 
@@ -126,24 +159,34 @@ class SemanticIdentifierReviewPolicy(NamedTuple):
         compatibility_surface_max_sunset_days (int): Max allowed sunset window in days.
         scan_python_roots (Tuple[str, ...]): Shared fallback repo roots scanned for identifier review.
         module_scan_python_roots (Tuple[str, ...]): Repo roots scanned for module naming review.
+        structured_key_exact_scan_python_roots (Tuple[str, ...]): Repo roots scanned for exact structured-key review.
+        structured_key_scan_python_roots (Tuple[str, ...]): Repo roots scanned for structured-key suffix review.
         symbol_scan_python_roots (Tuple[str, ...]): Repo roots scanned for public symbol naming review.
         skip_prefixes (Tuple[str, ...]): Repo-relative path prefixes excluded from review.
         skip_segments (Tuple[str, ...]): Path segments excluded from review.
         module_tokens (Tuple[str, ...]): Reviewed module naming bucket tokens.
+        structured_key_exact_keys (Tuple[str, ...]): Reviewed exact structured-key buckets.
+        structured_key_suffixes (Tuple[str, ...]): Reviewed structured-key suffix buckets.
         symbol_tokens (Tuple[str, ...]): Reviewed public symbol naming bucket tokens.
         module_entries (Tuple[SemanticIdentifierModuleReview, ...]): Reviewed module entries.
+        structured_key_entries (Tuple[SemanticIdentifierStructuredKeyReview, ...]): Reviewed structured-key entries.
         symbol_entries (Tuple[SemanticIdentifierSymbolReview, ...]): Reviewed symbol entries.
     """
 
     compatibility_surface_max_sunset_days: int = 180
     scan_python_roots: Tuple[str, ...] = ()
     module_scan_python_roots: Tuple[str, ...] = ()
+    structured_key_exact_scan_python_roots: Tuple[str, ...] = ()
+    structured_key_scan_python_roots: Tuple[str, ...] = ()
     symbol_scan_python_roots: Tuple[str, ...] = ()
     skip_prefixes: Tuple[str, ...] = ()
     skip_segments: Tuple[str, ...] = ()
     module_tokens: Tuple[str, ...] = ()
+    structured_key_exact_keys: Tuple[str, ...] = ()
+    structured_key_suffixes: Tuple[str, ...] = ()
     symbol_tokens: Tuple[str, ...] = ()
     module_entries: Tuple[SemanticIdentifierModuleReview, ...] = ()
+    structured_key_entries: Tuple[SemanticIdentifierStructuredKeyReview, ...] = ()
     symbol_entries: Tuple[SemanticIdentifierSymbolReview, ...] = ()
 
 
@@ -213,6 +256,14 @@ def _as_token_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
         seen.add(token)
         values.append(token)
     return tuple(values)
+
+
+def _as_suffix_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
+    values = _as_token_tuple(raw, label=label)
+    for suffix in values:
+        if not suffix.startswith('_'):
+            raise ValueError(f'{label} suffix must start with _: {suffix}')
+    return values
 
 
 def _as_optional_string(raw: object, *, label: str) -> str:
@@ -395,6 +446,43 @@ def _as_symbol_entry_tuple(raw: object) -> Tuple[SemanticIdentifierSymbolReview,
     return tuple(entries)
 
 
+def _as_structured_key_entry_tuple(
+    raw: object,
+) -> Tuple[SemanticIdentifierStructuredKeyReview, ...]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected structured_key_entries list, got {type(raw).__name__}')
+    entries = []
+    seen = set()
+    for raw_item in raw:
+        if not isinstance(raw_item, dict):
+            raise TypeError('Expected structured_key_entries list[table]')
+        item = cast(Mapping[str, object], raw_item)
+        path = _as_rel_path(item.get('path'), label='structured_key_entries.path')
+        key = _as_string(item.get('key'), label=f'{path}.key')
+        pair = (path, key)
+        if pair in seen:
+            raise ValueError(f'Duplicate structured key review entry: {path}:{key}')
+        seen.add(pair)
+        decision = _as_decision(item.get('decision'), label=f'{path}:{key}.decision')
+        if decision == 'compatibility_surface':
+            raise ValueError(
+                f'{path}:{key}.decision does not support compatibility_surface for structured keys'
+            )
+        candidate = _as_optional_string(item.get('candidate'), label=f'{path}:{key}.candidate')
+        if decision == 'rename_planned' and not candidate:
+            raise ValueError(f'{path}:{key}.candidate must be set for decision=rename_planned')
+        entries.append(
+            SemanticIdentifierStructuredKeyReview(
+                path=path,
+                key=key,
+                decision=decision,
+                reason=_as_string(item.get('reason'), label=f'{path}:{key}.reason'),
+                candidate=candidate,
+            )
+        )
+    return tuple(entries)
+
+
 def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
     compatibility_surface = payload.get('compatibility_surface', {}) or {}
     max_sunset_days = compatibility_surface.get('max_sunset_days', 180)
@@ -419,6 +507,23 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
             raw_module_scan_python_roots,
             label='scan.module_python_roots',
         )
+    raw_structured_key_scan_python_roots = scan.get('structured_key_python_roots')
+    if raw_structured_key_scan_python_roots is None:
+        structured_key_scan_python_roots = scan_python_roots
+    else:
+        structured_key_scan_python_roots = _as_string_tuple(
+            raw_structured_key_scan_python_roots,
+            label='scan.structured_key_python_roots',
+        )
+    raw_structured_key_exact_scan_python_roots = scan.get('structured_key_exact_python_roots')
+    structured_key_exact_scan_python_roots: Tuple[str, ...]
+    if raw_structured_key_exact_scan_python_roots is None:
+        structured_key_exact_scan_python_roots = ()
+    else:
+        structured_key_exact_scan_python_roots = _as_string_tuple(
+            raw_structured_key_exact_scan_python_roots,
+            label='scan.structured_key_exact_python_roots',
+        )
     raw_symbol_scan_python_roots = scan.get('symbol_python_roots')
     if raw_symbol_scan_python_roots is None:
         symbol_scan_python_roots = scan_python_roots
@@ -439,22 +544,38 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
         payload['module_review']['tokens'],
         label='module_review.tokens',
     )
+    structured_key_suffixes = _as_suffix_tuple(
+        payload.get('structured_key_review', {}).get('suffixes', []),
+        label='structured_key_review.suffixes',
+    )
+    structured_key_exact_keys = _as_token_tuple(
+        payload.get('structured_key_review', {}).get('exact_keys', []),
+        label='structured_key_review.exact_keys',
+    )
     symbol_tokens = _as_token_tuple(
         payload['symbol_review']['tokens'],
         label='symbol_review.tokens',
     )
     module_entries = _as_module_entry_tuple(payload.get('module_entries', []))
+    structured_key_entries = _as_structured_key_entry_tuple(
+        payload.get('structured_key_entries', [])
+    )
     symbol_entries = _as_symbol_entry_tuple(payload.get('symbol_entries', []))
     return SemanticIdentifierReviewPolicy(
         compatibility_surface_max_sunset_days=max_sunset_days,
         scan_python_roots=scan_python_roots,
         module_scan_python_roots=module_scan_python_roots,
+        structured_key_exact_scan_python_roots=structured_key_exact_scan_python_roots,
+        structured_key_scan_python_roots=structured_key_scan_python_roots,
         symbol_scan_python_roots=symbol_scan_python_roots,
         skip_prefixes=skip_prefixes,
         skip_segments=skip_segments,
         module_tokens=module_tokens,
+        structured_key_exact_keys=structured_key_exact_keys,
+        structured_key_suffixes=structured_key_suffixes,
         symbol_tokens=symbol_tokens,
         module_entries=module_entries,
+        structured_key_entries=structured_key_entries,
         symbol_entries=symbol_entries,
     )
 
@@ -484,10 +605,15 @@ def __getattr__(name: str) -> object:
 SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS: int
 SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS: Tuple[str, ...]
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS: Tuple[str, ...]
 SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES: Tuple[SemanticIdentifierModuleReview, ...]
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES: Tuple[SemanticIdentifierStructuredKeyReview, ...]
 SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES: Tuple[SemanticIdentifierSymbolReview, ...]

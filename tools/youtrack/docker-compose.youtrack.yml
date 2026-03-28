@@ -7,7 +7,6 @@ services:
     restart: unless-stopped
     ports:
     - ${DI_EFFECT_YOUTRACK_PORT}:8080
-    - ${DI_EFFECT_YOUTRACK_OAUTH_PORT}:8080
     volumes:
     - ../../var/tools/youtrack/data:/opt/youtrack/data
     - ../../var/tools/youtrack/conf:/opt/youtrack/conf

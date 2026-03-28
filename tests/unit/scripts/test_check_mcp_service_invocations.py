@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_mcp_service_invocations as module
 
 # ============================================================================
@@ -35,9 +36,25 @@ def _now_iso() -> str:
 
 
 def test_main_passes_when_no_sensitive_scope_changes(monkeypatch, tmp_path: Path):
+    captured = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'git_changed_files', lambda *_args, **_kwargs: ['packages/demo.py'])
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+
     assert module.main() == 0
+    assert captured == [
+        'MCP/service invocation evidence skipped: no MCP-sensitive service changes.'
+    ]
+
+
+def test_main_skips_when_no_changed_files(monkeypatch, tmp_path: Path):
+    captured = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'git_changed_files', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+
+    assert module.main() == 0
+    assert captured == ['MCP/service invocation evidence skipped: no changed files.']
 
 
 def test_main_fails_when_openspec_scope_lacks_evidence(monkeypatch, tmp_path: Path):

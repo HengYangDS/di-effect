@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -67,7 +68,7 @@ def _run(args: SimpleNamespace) -> int:
     root = repo_root()
     candidates = resolve_doc_paths(root, paths=args.paths, repo_root=root)
     if not candidates:
-        emit_line('No markdown files to check.')
+        emit_check_skip('Markdown format idempotence', reason='no markdown files to check')
         return 0
 
     config_dir = resolve_mdformat_config_dir(root)

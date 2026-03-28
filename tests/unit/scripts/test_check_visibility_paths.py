@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_visibility_paths as module
 
 # ============================================================================
@@ -58,3 +60,26 @@ def test_collect_violations_reports_parse_error(tmp_path: Path):
     violations = module._collect_violations(module_roots, [file_path])  # noqa: SLF001
     assert len(violations) == 1
     assert violations[0][1][0].startswith('Parse error:')
+
+
+def test_run_skips_when_no_changed_python_files(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
+    monkeypatch.setattr(module, '_resolve_target_files', lambda root, base, head: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        changed_only=True,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Private import boundary skipped: no changed Python files under packages/.']

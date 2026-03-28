@@ -87,7 +87,7 @@ def test_build_task_state_projects_event_history():
     assert task['title'] == 'Create visualizer'
     assert task['status'] == 'done'
     assert task['priority'] == 5
-    assert task['owner'] == 'alice'
+    assert task['responsible_agent_id'] == 'alice'
     assert task['scope'] == 'docs'
     assert task['goal'] == 'Produce static read-only dashboard'
     assert task['last_agent'] == 'agent-b'
@@ -129,7 +129,7 @@ def test_render_html_escapes_cells_and_contains_sections():
                 {
                     'path': 'openspec/specs/demo/spec.md',
                     'status': 'approved',
-                    'owner': 'alice',
+                    'responsible_agent_id': 'alice',
                     'date': '2026-03-11',
                     'summary': '<script>alert(1)</script>',
                 }
@@ -142,7 +142,7 @@ def test_render_html_escapes_cells_and_contains_sections():
                     'id': 'TASK-1',
                     'status': 'done',
                     'priority': 5,
-                    'owner': 'alice',
+                    'responsible_agent_id': 'alice',
                     'last_agent': 'agent-b',
                     'title': 'Create visualizer',
                 }
@@ -167,6 +167,7 @@ def test_render_html_escapes_cells_and_contains_sections():
     html = module._render_html(payload)  # noqa: SLF001
     assert 'OpenSpec Documents' in html
     assert 'Runtime Task State' in html
+    assert 'Responsible Agent' in html
     assert 'Feature Workspaces' in html
     assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
 

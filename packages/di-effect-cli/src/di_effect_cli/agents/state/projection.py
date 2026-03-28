@@ -44,7 +44,7 @@ STATE_PROJECTION_ORDER = (
     'blocked',
 )
 
-_REQUIRED_CONTRACT_FIELDS = ('scope', 'goal', 'acceptance', 'risk_budget', 'owner')
+_REQUIRED_CONTRACT_FIELDS = ('scope', 'goal', 'acceptance', 'risk_budget', 'responsible_agent_id')
 
 # ============================================================================
 # Public API

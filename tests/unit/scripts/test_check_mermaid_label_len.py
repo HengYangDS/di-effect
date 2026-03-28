@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_mermaid_label_len
 
 # ============================================================================
@@ -51,3 +54,17 @@ def test_scan_file_allows_wrapped_mermaid_label_segments(tmp_path):
     )
     hits = check_mermaid_label_len._scan_file(path, max_len=18)  # noqa: SLF001
     assert hits == []
+
+
+def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(check_mermaid_label_len, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_mermaid_label_len, 'resolve_doc_paths', lambda *args, **kwargs: [])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_mermaid_label_len._run(  # noqa: SLF001
+        check_mermaid_label_len.SimpleNamespace(root='.', max_len=18, paths=[Path('docs')])
+    )
+
+    assert exit_code == 0
+    assert messages == ['Mermaid label length skipped: no markdown files to check.']

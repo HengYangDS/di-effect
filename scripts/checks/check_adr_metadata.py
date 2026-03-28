@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -235,7 +236,7 @@ def _run(args) -> int:
 
     adr_files = _collect_adr_files(root, adr_root, args.paths)
     if not adr_files:
-        emit_line('No ADR files to check.')
+        emit_check_skip('ADR metadata', reason='no ADR files to check')
         return 0
 
     errors = _validate_adr_files(adr_files)

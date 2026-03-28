@@ -408,7 +408,8 @@ class B:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-**SSOT**: guides/usage/enterprise-positioning.md Section 9
+**SSOT**:
+[Application-Layer Minimization Patterns - SSOT](../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
 
 - **Module packs**: use `register_<domain>(registry)` functions for reusable registration bundles.
 - **Typed config adapter**: inject a single `Config` object; avoid raw env dicts in app code.
@@ -420,7 +421,8 @@ class B:
 
 **Continued**:
 
-- **Optional adapters**: integrations live in extensions, lazy-loaded per ADR-025.
+- **Optional adapters**: integrations live in extensions, lazy-loaded per
+  [ADR-025](../../adr/current/adr-025-optional-dependencies.md).
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
 - **Provider manifests**: declare ProviderSpec lists and loop-register (data-driven, diff-friendly).

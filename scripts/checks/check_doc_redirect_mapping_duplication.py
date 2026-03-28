@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.control_plane import load_redirect_entries
 from di_effect_tooling.docs.control_plane import resolve_redirect_target
@@ -239,7 +240,7 @@ def _run(args: SimpleNamespace) -> int:
         redirects_path=cast(str, args.redirects),
     )
     if args.changed_only and scope_paths == ():
-        emit_line('Doc redirect mapping duplication: no relevant files changed.')
+        emit_check_skip('Doc redirect mapping duplication', reason='no relevant files changed')
         return 0
     mapping_sources = _mapping_sources_for_scope(
         scope_paths,
@@ -250,7 +251,7 @@ def _run(args: SimpleNamespace) -> int:
         and not mapping_sources
         and _normalize_path(args.redirects) not in {_normalize_path(path) for path in scope_paths}
     ):
-        emit_line('Doc redirect mapping duplication: no relevant files in scope.')
+        emit_check_skip('Doc redirect mapping duplication', reason='no relevant files in scope')
         return 0
     issues = _check_doc_redirect_mapping_duplication(
         ROOT,

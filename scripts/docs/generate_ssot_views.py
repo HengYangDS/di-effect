@@ -188,7 +188,7 @@ def _load_registry_md(path: Path) -> Dict[str, dict]:
         if parts[0] in {'Doc ID', '---'} or parts[0].startswith('---'):
             continue
         doc_id, rel_path, role, status, notes = parts[:5]
-        rel = rel_path.replace('\\', '/').strip()
+        rel = _extract_registry_rel_path(rel_path)
         if not rel:
             continue
         entries[rel] = {
@@ -499,7 +499,7 @@ def _render_registry_md(documents: Sequence[dict], domains: Sequence[dict]) -> s
             lines.append(
                 '| {0} | {1} | {2} | {3} | {4} |'.format(
                     _escape_md_cell(str(doc.get('doc_id', ''))),
-                    _escape_md_cell(str(doc.get('path', ''))),
+                    _render_registry_doc_link(str(doc.get('path', ''))),
                     _escape_md_cell(_display_role(str(doc.get('type', 'reference')))),
                     _escape_md_cell(_display_status(str(doc.get('status', 'active')))),
                     _escape_md_cell(str(doc.get('notes', ''))),
@@ -563,9 +563,9 @@ def _domain_example(prefix: str, documents: Sequence[dict]) -> str:
     for doc in documents:
         path = str(doc.get('path', '')).strip()
         if normalized and path.startswith(normalized):
-            return path
+            return _render_registry_doc_link(path)
         if not normalized and '/' not in path:
-            return path
+            return _render_registry_doc_link(path)
     return ''
 
 
@@ -581,6 +581,30 @@ def _group_documents_by_domain(documents: Sequence[dict]) -> Dict[str, List[dict
 def _escape_md_cell(value: str) -> str:
     """Escape markdown table cell content."""
     return value.replace('|', '\\|').replace('\n', ' ')
+
+
+def _render_registry_doc_link(value: str) -> str:
+    """Render one docs-root-relative path as a markdown link from registry-guide.md."""
+    raw = str(value).strip().replace('\\', '/')
+    if not raw:
+        return ''
+    target = '../{0}'.format(raw.lstrip('/'))
+    return '[`{0}`]({1})'.format(_escape_md_cell(raw), target)
+
+
+def _extract_registry_rel_path(value: str) -> str:
+    """Extract docs-root-relative path text from a plain or linked registry table cell."""
+    raw = str(value).strip()
+    match = re.match(r'^\[(?P<label>.+?)\]\((?P<target>.+?)\)$', raw)
+    if not match:
+        return raw.replace('\\', '/').strip()
+    label = match.group('label').strip().strip('`').replace('\\', '/')
+    if label.endswith('.md'):
+        return label
+    target = match.group('target').strip().replace('\\', '/')
+    if target.startswith('../'):
+        return target[3:].strip()
+    return target.strip()
 
 
 def _write_or_check(path: Path, content: str, *, check: bool) -> bool:

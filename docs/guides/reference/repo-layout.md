@@ -55,7 +55,7 @@
 - Index files: always `README.md`.
 - Default: lowercase `kebab-case.md`.
 - Convention files keep their tracked canonical names only where the local surface requires them:
-  `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE.md`. Repo-root
+  `README.md`, `CHANGELOG.md`, `SKILL.md`, `CONTRIBUTING.md`, `LICENSE`. Repo-root
   [AGENTS.md](../../../AGENTS.md) is a stable entrypoint, not a general casing precedent.
 - Registered series prefixes are allowed only in their canonical folders:
   `adr-`, `dec-`, `aar-`, `bp-`, `co-`, `eco-`, `ir-`.

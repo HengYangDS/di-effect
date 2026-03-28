@@ -24,6 +24,7 @@ from typing import Sequence
 from typing import Set
 
 from di_effect_compat.datetime import datetime_fromisoformat
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -261,13 +262,16 @@ def main() -> int:
     root = repo_root()
     changed = git_changed_files(root, base=None, head=None)
     if not changed:
-        emit_line('No changed files detected.')
+        emit_check_skip('MCP/service invocation evidence', reason='no changed files')
         return 0
 
     normalized = _normalize_paths(changed)
     required = _required_services(normalized)
     if not required:
-        emit_line('No MCP-sensitive service changes detected.')
+        emit_check_skip(
+            'MCP/service invocation evidence',
+            reason='no MCP-sensitive service changes',
+        )
         return 0
 
     max_age = _resolve_max_age_hours()

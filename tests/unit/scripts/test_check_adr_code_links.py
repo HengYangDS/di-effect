@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_adr_code_links as links_check
 
 # ============================================================================
@@ -120,7 +121,7 @@ def test_main_skips_when_changed_scope_is_irrelevant(monkeypatch, tmp_path):
         '_mapped_code_paths',  # noqa: SLF001
         lambda _registry: {'packages/di-effect-core/src/di_effect_core/injector'},
     )
-    monkeypatch.setattr(links_check, 'emit_line', emitted.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
 
     validate_called = {'value': False}
 
@@ -132,4 +133,4 @@ def test_main_skips_when_changed_scope_is_irrelevant(monkeypatch, tmp_path):
     exit_code = links_check.main()
     assert exit_code == 0
     assert validate_called['value'] is False
-    assert any('unaffected' in line.lower() for line in emitted)
+    assert emitted == ['ADR code links skipped: unaffected by current change scope.']

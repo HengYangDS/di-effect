@@ -6,7 +6,9 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_mcp_render_contract as check
 
 # ============================================================================
@@ -280,3 +282,32 @@ def test_check_local_client_target_contract_reuses_loaded_target_rules(
 
     assert issues == []
     assert calls == [{'target': 'local-client', 'rules': context.target_rules, 'root': None}]
+
+
+def test_main_emits_failure_report(monkeypatch, tmp_path: Path, capsys):
+    context = SimpleNamespace(
+        assembly=SimpleNamespace(contract_profiles=('alpha', 'beta')),
+        root=tmp_path,
+    )
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check, '_build_render_context', lambda root: context)
+    monkeypatch.setattr(check, '_check_catalog_contract', lambda _context: [])
+    monkeypatch.setattr(
+        check, '_check_profiles', lambda _context, _profiles: ['[alpha] payload drift']
+    )
+    monkeypatch.setattr(
+        check, '_check_local_client_target_contract', lambda _context, _profiles: []
+    )
+
+    exit_code = check.main()
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'MCP Render Contract' in output
+    assert 'Summary' in output
+    assert 'Status' in output
+    assert 'failed' in output
+    assert 'Profiles' in output
+    assert 'Issues' in output
+    assert '[alpha] payload drift' in output

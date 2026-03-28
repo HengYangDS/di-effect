@@ -12,6 +12,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -193,7 +194,7 @@ def _run() -> int:
     cache_path, cache_entries = _resolve_cache_state(root)
     fingerprint, cache_hit = _resolve_cache_fingerprint(root, cache_entries)
     if cache_hit:
-        emit_line('CLI config wiring cache hit; skipping.')
+        emit_check_skip('CLI config wiring', reason='cache hit')
         return 0
 
     failures = _collect_failures(root)

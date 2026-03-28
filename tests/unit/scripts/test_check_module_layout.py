@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_module_layout
 
 # ============================================================================
@@ -73,3 +75,81 @@ def test_section_order_normalizes_descriptive_test_sections():
     result = check_module_layout._section_order_violations(lines, 'test', schema)  # noqa: SLF001
 
     assert result == []
+
+
+def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
+    offender = tmp_path / 'packages' / 'demo.py'
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
+    monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
+    monkeypatch.setattr(
+        check_module_layout, '_resolve_targets', lambda root: [tmp_path / 'packages']
+    )
+    monkeypatch.setattr(
+        check_module_layout,
+        '_collect_results',
+        lambda root, schema, target_files, targets: (
+            [(offender, ['Missing section dividers for module structure'])],
+            [],
+        ),
+    )
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        paths=[],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Module Layout' in output
+    assert 'Summary' in output
+    assert 'Status' in output
+    assert 'failed' in output
+    assert 'Files' in output
+    assert 'Issues' in output
+    assert 'packages\\demo.py' in output or 'packages/demo.py' in output
+    assert 'Missing section dividers for module structure' in output
+
+
+def test_run_skips_when_no_explicit_python_files(monkeypatch, tmp_path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
+    monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
+    monkeypatch.setattr(
+        check_module_layout, '_resolve_targets', lambda root: [tmp_path / 'packages']
+    )
+    monkeypatch.setattr(
+        check_module_layout, '_resolve_explicit_target_files', lambda root, paths: []
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        paths=[Path('docs')],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Module layout skipped: no explicit Python files under target paths.']

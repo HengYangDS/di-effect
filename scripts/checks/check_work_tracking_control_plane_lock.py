@@ -17,6 +17,7 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -24,6 +25,9 @@ from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -262,6 +266,44 @@ def _build_report(
     }
 
 
+def _render_failure_report(
+    *,
+    issues: Sequence[str],
+    statuses: Dict[str, Dict[str, object]],
+    strict_readiness: bool,
+) -> str:
+    """Render one human-facing control-plane lock failure report."""
+    provider_lines = []
+    for provider in sorted(statuses):
+        payload = statuses[provider]
+        provider_lines.append(
+            '{0}: authoritative={1} locked={2} adapter_only={3} ready={4} violations={5}'.format(
+                provider,
+                bool(payload.get('authoritative_provider')),
+                bool(payload.get('control_plane_locked')),
+                bool(payload.get('adapter_only')),
+                bool(payload.get('ready')),
+                len(payload.get('violations') or []),
+            )
+        )
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Strict readiness', bool(strict_readiness)),
+                ('Master provider', single_master_provider()),
+                ('Providers', len(statuses)),
+                ('Issues', len(issues)),
+            ],
+        ),
+        render_section('Issues', bullets=list(issues)),
+    ]
+    if provider_lines:
+        sections.append(render_section('Provider Statuses', bullets=provider_lines))
+    return render_report('Work-Tracking Control-Plane Lock', sections)
+
+
 def _run(
     *,
     strict_readiness: bool,
@@ -308,21 +350,14 @@ def _run(
         emit_line('Wrote control-plane lock report: {0}'.format(output_path))
 
     if issues:
-        emit_line('Work-tracking control-plane lock check failed:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line('Provider statuses:')
-        for provider in sorted(statuses):
-            payload = statuses[provider]
-            emit_line(
-                '- {0}: authoritative={1} locked={2} adapter_only={3} violations={4}'.format(
-                    provider,
-                    bool(payload.get('authoritative_provider')),
-                    bool(payload.get('control_plane_locked')),
-                    bool(payload.get('adapter_only')),
-                    len(payload.get('violations') or []),
-                )
-            )
+        emit_report(
+            _render_failure_report(
+                issues=issues,
+                statuses=statuses,
+                strict_readiness=bool(strict_readiness),
+            ),
+            level='error',
+        )
         return 1
     emit_line(
         'Work-tracking control-plane lock check passed (strict_readiness={0}).'.format(

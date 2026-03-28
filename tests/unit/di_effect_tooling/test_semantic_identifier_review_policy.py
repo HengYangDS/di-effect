@@ -20,12 +20,23 @@ def test_defaults_are_loaded():
     assert 'packages' in module.SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS
     assert 'tests' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
     assert 'examples' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS
+    assert 'scripts' in module.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS
+    assert (
+        'packages/di-effect-cli/src/di_effect_cli/agents'
+        in module.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS
+    )
     assert 'tests' not in module.SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS
     assert 'helper' in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS
+    assert 'owner' in module.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS
+    assert '_owner' in module.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES
     assert any(
         entry.path == 'packages/di-effect-core/src/di_effect_core/scope/manager.py'
         and entry.decision == 'retain'
         for entry in module.SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES
+    )
+    assert any(
+        entry.key == 'catalog_owner'
+        for entry in module.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES
     )
     assert any(
         entry.symbol == 'merge_latest_rows'
@@ -43,6 +54,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[scan]',
                 'python_roots = ["pkg"]',
                 'module_python_roots = ["pkg"]',
+                'structured_key_exact_python_roots = ["pkg/contracts.py"]',
+                'structured_key_python_roots = ["pkg"]',
                 'symbol_python_roots = ["pkg"]',
                 'skip_prefixes = ["var"]',
                 'skip_segments = ["__pycache__"]',
@@ -50,11 +63,21 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[module_review]',
                 'tokens = ["helpers"]',
                 '',
+                '[structured_key_review]',
+                'exact_keys = ["owner"]',
+                'suffixes = ["_owner"]',
+                '',
                 '[symbol_review]',
                 'tokens = ["current"]',
                 '',
                 '[compatibility_surface]',
                 'max_sunset_days = 30',
+                '',
+                '[[structured_key_entries]]',
+                'path = "pkg/runtime.py"',
+                'key = "catalog_owner"',
+                'decision = "retain"',
+                'reason = "external metadata contract"',
                 '',
                 '[[symbol_entries]]',
                 'path = "pkg/runtime.py"',
@@ -72,9 +95,23 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS == 30
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS == ('pkg',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS == ('pkg',)
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS == (
+            'pkg/contracts.py',
+        )
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS == ('pkg',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS == ('pkg',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS == ('helpers',)
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS == ('owner',)
+        assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES == ('_owner',)
         assert reloaded.SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES == ()
+        assert (
+            reloaded.SemanticIdentifierStructuredKeyReview(
+                path='pkg/runtime.py',
+                key='catalog_owner',
+                decision='retain',
+                reason='external metadata contract',
+            ),
+        ) == reloaded.SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES
         assert (
             reloaded.SemanticIdentifierSymbolReview(
                 path='pkg/runtime.py',

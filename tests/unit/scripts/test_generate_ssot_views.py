@@ -28,6 +28,48 @@ def test_render_registry_md_uses_current_governance_links():
     assert 'docs/ssot' not in content
 
 
+def test_render_registry_md_links_domain_examples_and_registry_paths():
+    content = generate_ssot_views._render_registry_md(  # noqa: SLF001
+        documents=[
+            {
+                'doc_id': 'DOC-ARCH-001',
+                'path': 'architecture/README.md',
+                'type': 'index',
+                'status': 'active',
+                'notes': '',
+                'domain': 'ARCH',
+            }
+        ],
+        domains=[{'code': 'ARCH', 'name': 'Architecture', 'prefixes': ['architecture/']}],
+    )
+
+    assert '[`architecture/README.md`](../architecture/README.md)' in content
+    assert (
+        '| ARCH | architecture/ | [`architecture/README.md`](../architecture/README.md) |'
+        in content
+    )
+
+
+def test_load_registry_md_accepts_linked_path_cells(tmp_path: Path):
+    path = tmp_path / 'registry-guide.md'
+    path.write_text(
+        '\n'.join(
+            [
+                '| Doc ID | Path | Role | Status | Notes |',
+                '| ------ | ---- | ---- | ------ | ----- |',
+                '| DOC-ARCH-001 | [`architecture/README.md`](../architecture/README.md) | Index | Active | |',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    payload = generate_ssot_views._load_registry_md(path)  # noqa: SLF001
+
+    assert payload['architecture/README.md']['doc_id'] == 'DOC-ARCH-001'
+    assert payload['architecture/README.md']['path'] == 'architecture/README.md'
+
+
 def test_run_formats_generated_registry_markdown(tmp_path: Path, monkeypatch):
     docs_root = tmp_path / 'docs'
     meta_dir = docs_root / '_meta'

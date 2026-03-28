@@ -6,7 +6,9 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_py36_compat as module
 
 # ============================================================================
@@ -222,3 +224,17 @@ def test_run_rejects_changed_only_with_paths(tmp_path: Path, monkeypatch):
     code = module._run(args)  # noqa: SLF001
 
     assert code == 2
+
+
+def test_run_skips_when_no_python_files(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_python_files', lambda *args, **kwargs: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    code = module._run(  # noqa: SLF001
+        SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
+    )
+
+    assert code == 0
+    assert messages == ['Python 3.6 compatibility skipped: no Python files to check.']

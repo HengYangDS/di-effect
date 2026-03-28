@@ -16,6 +16,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -214,7 +215,7 @@ def _run(args) -> int:
         if fingerprint:
             cached = cache_entries.get(_cache_key(), {})
             if cached.get('fingerprint') == fingerprint:
-                emit_line('CLI framework cache hit; skipping.')
+                emit_check_skip('CLI framework', reason='cache hit')
                 return 0
     violations = _scan_files(root, candidates)
     if violations:

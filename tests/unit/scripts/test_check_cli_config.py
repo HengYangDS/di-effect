@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_cli_config as module
 
 # ============================================================================
@@ -41,3 +43,21 @@ def test_resolve_cache_path_uses_policy_default(tmp_path: Path, monkeypatch):
     monkeypatch.delenv(module.CACHE_PATH_ENV, raising=False)
     cache_path = module._resolve_cache_path(tmp_path)  # noqa: SLF001
     assert cache_path == (tmp_path / module.CLI_CONFIG_DEFAULT_CACHE_PATH).resolve()
+
+
+def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        module,
+        '_resolve_cache_state',
+        lambda root: (tmp_path / 'cache.json', {'cli_config': {'fingerprint': 'abc'}}),
+    )
+    monkeypatch.setattr(module, '_resolve_cache_fingerprint', lambda root, entries: ('abc', True))
+
+    exit_code = module._run()  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI config wiring skipped: cache hit.']

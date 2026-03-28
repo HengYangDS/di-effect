@@ -68,6 +68,8 @@ def build_state(
             continue
         if event_type == 'note':
             notes.append(event)
+            if task_id:
+                _update_task_note(tasks, task_id, event)
             continue
     return tasks, notes
 
@@ -118,47 +120,59 @@ def _task_entry(task_id: str) -> Dict:
         'goal': '',
         'acceptance': [],
         'risk_budget': '',
-        'owner': '',
+        'responsible_agent_id': '',
         'files': [],
+        'shared_files': [],
+        'shared_file_owner_task_id': '',
+        'commit_cadence_minutes': 0,
         'reason': '',
         'priority': 0,
         'updated': None,
+        'last_commit_ts': None,
+        'last_push_ts': None,
         'last_agent': None,
     }
 
 
-def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901
-    if 'title' in event and event.get('title'):
-        task['title'] = str(event['title'])
-    if 'commit_type' in event:
-        task['commit_type'] = str(event.get('commit_type') or '')
-    if 'scope' in event:
-        task['scope'] = str(event.get('scope') or '')
-    if 'goal' in event:
-        task['goal'] = str(event.get('goal') or '')
-    if 'acceptance' in event:
-        acceptance = event.get('acceptance')
+def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901, PLR0912
+    if _event_has(event, 'title') and _event_field(event, 'title'):
+        task['title'] = str(_event_field(event, 'title'))
+    if _event_has(event, 'commit_type'):
+        task['commit_type'] = str(_event_field(event, 'commit_type') or '')
+    if _event_has(event, 'scope'):
+        task['scope'] = str(_event_field(event, 'scope') or '')
+    if _event_has(event, 'goal'):
+        task['goal'] = str(_event_field(event, 'goal') or '')
+    if _event_has(event, 'acceptance'):
+        acceptance = _event_field(event, 'acceptance')
         if isinstance(acceptance, list):
             task['acceptance'] = [str(item) for item in acceptance if str(item).strip()]
         elif isinstance(acceptance, str):
             task['acceptance'] = [acceptance] if acceptance.strip() else []
         else:
             task['acceptance'] = []
-    if 'risk_budget' in event:
-        task['risk_budget'] = str(event.get('risk_budget') or '')
-    if 'owner' in event:
-        task['owner'] = str(event.get('owner') or '')
-    if 'files' in event:
-        task['files'] = normalize_files(event.get('files'))
-    if 'status' in event and event.get('status') in STATUS_ORDER:
-        task['status'] = event['status']
-    if 'reason' in event:
-        task['reason'] = str(event.get('reason') or '')
-    if 'priority' in event:
-        try:
-            task['priority'] = int(event.get('priority') or 0)
-        except (TypeError, ValueError):
-            task['priority'] = 0
+    if _event_has(event, 'risk_budget'):
+        task['risk_budget'] = str(_event_field(event, 'risk_budget') or '')
+    if _event_has(event, 'responsible_agent_id'):
+        task['responsible_agent_id'] = str(_event_field(event, 'responsible_agent_id') or '')
+    elif _event_has(event, 'owner'):
+        task['responsible_agent_id'] = str(_event_field(event, 'owner') or '')
+    if _event_has(event, 'files'):
+        task['files'] = normalize_files(_event_field(event, 'files'))
+    if _event_has(event, 'shared_files'):
+        task['shared_files'] = normalize_files(_event_field(event, 'shared_files'))
+    if _event_has(event, 'shared_file_owner_task_id'):
+        task['shared_file_owner_task_id'] = str(
+            _event_field(event, 'shared_file_owner_task_id') or ''
+        )
+    if _event_has(event, 'commit_cadence_minutes'):
+        task['commit_cadence_minutes'] = _event_int(event, 'commit_cadence_minutes')
+    if _event_has(event, 'status') and _event_field(event, 'status') in STATUS_ORDER:
+        task['status'] = _event_field(event, 'status')
+    if _event_has(event, 'reason'):
+        task['reason'] = str(_event_field(event, 'reason') or '')
+    if _event_has(event, 'priority'):
+        task['priority'] = _event_int(event, 'priority')
 
 
 def _update_task(
@@ -171,3 +185,43 @@ def _update_task(
     task['updated'] = event.get('ts')
     task['last_agent'] = event.get('agent')
     tasks[task_id] = task
+
+
+def _update_task_note(tasks: Dict[str, Dict], task_id: str, event: Dict) -> None:
+    task = tasks.get(task_id, _task_entry(task_id))
+    message = str(_event_field(event, 'message') or '').strip().lower()
+    if message.startswith('commit '):
+        task['last_commit_ts'] = event.get('ts')
+    if message.startswith('push '):
+        task['last_push_ts'] = event.get('ts')
+    tasks[task_id] = task
+
+
+def _event_has(event: Dict, key: str) -> bool:
+    payload = event.get('payload')
+    return key in event or (isinstance(payload, dict) and key in payload)
+
+
+def _event_field(event: Dict, key: str) -> object:
+    payload = event.get('payload')
+    if isinstance(payload, dict) and key in payload:
+        return payload[key]
+    return event.get(key)
+
+
+def _event_int(event: Dict, key: str) -> int:
+    value = _event_field(event, key)
+    try:
+        if value is None:
+            return 0
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            return int(value)
+        if isinstance(value, str):
+            return int(value or 0)
+        return int(str(value))
+    except (TypeError, ValueError):
+        return 0

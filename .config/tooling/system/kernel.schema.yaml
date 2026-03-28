@@ -1,0 +1,285 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://di-effect.local/.config/tooling/system/kernel.schema.yaml",
+  "title": "di-effect governance kernel graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "generatedAtUtc",
+    "claims",
+    "proofSets",
+    "projections",
+    "relationships"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "generatedAtUtc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/claim"
+      }
+    },
+    "proofSets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/proofSet"
+      }
+    },
+    "projections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/projection"
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/exception"
+      },
+      "default": []
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/relationship"
+      }
+    }
+  },
+  "definitions": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "scaffold",
+        "edit",
+        "commit",
+        "push",
+        "ci_fast",
+        "ci_full",
+        "scheduled"
+      ]
+    },
+    "runtimeRequirement": {
+      "type": "string",
+      "enum": [
+        "none",
+        "git",
+        "filesystem",
+        "docker_gate",
+        "service",
+        "external",
+        "trend"
+      ]
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "ownerSurfaces",
+        "earliestStage",
+        "supportsChangedOnly"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ownerSurfaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "proofSetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "projectionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "constructionSetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/identifier"
+          },
+          "default": []
+        },
+        "earliestStage": {
+          "$ref": "#/definitions/stage"
+        },
+        "supportsChangedOnly": {
+          "type": "boolean"
+        },
+        "exceptionPolicy": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "proofSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "earliestStage",
+        "supportsChangedOnly",
+        "runtimeRequirement",
+        "commands"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "earliestStage": {
+          "$ref": "#/definitions/stage"
+        },
+        "supportsChangedOnly": {
+          "type": "boolean"
+        },
+        "runtimeRequirement": {
+          "$ref": "#/definitions/runtimeRequirement"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pathScopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "default": []
+        }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "deriveCommands",
+        "driftCheckCommands"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deriveCommands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "driftCheckCommands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "claimId",
+        "owner",
+        "reason",
+        "expiresAt",
+        "active"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "claimId": {
+          "$ref": "#/definitions/identifier"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiresAt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "type",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/definitions/identifier"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "owns",
+            "proves",
+            "derives",
+            "guards",
+            "emits",
+            "routes_to"
+          ]
+        },
+        "to": {
+          "$ref": "#/definitions/identifier"
+        }
+      }
+    }
+  }
+}

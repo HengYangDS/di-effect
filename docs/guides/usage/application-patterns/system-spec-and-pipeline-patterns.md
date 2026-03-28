@@ -25,7 +25,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.17
+- **Document references**: [Declarative SystemSpec - Composition Root](../enterprise-positioning.md#declarative-systemspec---composition-root)
 
 ```python
 from typing import Dict, List
@@ -114,7 +114,7 @@ injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-VALID-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.18
+- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
 ```python
 from typing import List
@@ -148,7 +148,7 @@ messages = format_issues(filtered)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-PACK-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.19
+- **Document references**: [Spec Packs - Pure Data Composition](../enterprise-positioning.md#spec-packs---pure-data-composition)
 
 ```python
 from typing import List
@@ -188,7 +188,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-MERGE-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.20
+- **Document references**: [Spec Composition Order - Base -> Env -> Test](../enterprise-positioning.md#spec-composition-order---base---env---test)
 
 ```python
 from typing import List
@@ -233,7 +233,7 @@ final_spec = merge_in_order([base, env, test])  # base -> env -> test
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-PIPE-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.18
+- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
 ```python
 from typing import List, Tuple
@@ -335,7 +335,8 @@ injector = compile_spec(spec)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-OVERLAY-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.18 and §9.20
+- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
+  and [Spec Composition Order - Base -> Env -> Test](../enterprise-positioning.md#spec-composition-order---base---env---test)
 
 ```python
 from typing import List, Tuple
@@ -449,7 +450,7 @@ injector = compile_spec(final_spec)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-ISSUE-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.18
+- **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
 ```python
 from typing import List
@@ -483,7 +484,7 @@ messages = format_issues(filtered)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-SPEC-HASH-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.21
+- **Document references**: [Spec Fingerprint + Injector Cache](../enterprise-positioning.md#spec-fingerprint--injector-cache)
 
 ```python
 from typing import Dict, List

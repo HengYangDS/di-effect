@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_cli_framework as module
 
 # ============================================================================
@@ -45,3 +47,22 @@ def test_scan_files_allows_click_import_outside_enforced_prefix(tmp_path: Path):
     _write(target, 'import click\n')
     violations = module._scan_files(root, [target])  # noqa: SLF001
     assert violations == []
+
+
+def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(module, '_collect_candidates', lambda root, pathspecs: [])
+    monkeypatch.setattr(module, '_resolve_cache_enabled', lambda: True)
+    monkeypatch.setattr(module, '_resolve_cache_path', lambda root: tmp_path / 'cache.json')
+    monkeypatch.setattr(
+        module, '_load_cache', lambda path: {'cli_framework': {'fingerprint': 'abc'}}
+    )
+    monkeypatch.setattr(module, '_compute_fingerprint', lambda candidates: 'abc')
+
+    exit_code = module._run(module.SimpleNamespace(root=None, paths=None))  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI framework skipped: cache hit.']

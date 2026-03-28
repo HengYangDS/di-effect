@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_work_tracking_control_plane_lock as module
 
 # ============================================================================
@@ -151,3 +152,48 @@ def test_run_strict_readiness_uses_shared_env_loader(tmp_path, monkeypatch):
     assert captured['strict_readiness'] is True
     assert captured['environ']['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
     assert captured['environ']['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8081'
+
+
+def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'single_master_provider', lambda: 'gitlab')
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda **_kwargs: (
+            ['non-master provider must emit lock violations: youtrack'],
+            {
+                'gitlab': {
+                    'authoritative_provider': True,
+                    'control_plane_locked': True,
+                    'adapter_only': False,
+                    'ready': True,
+                    'violations': [],
+                },
+                'youtrack': {
+                    'authoritative_provider': False,
+                    'control_plane_locked': False,
+                    'adapter_only': True,
+                    'ready': False,
+                    'violations': [],
+                },
+            },
+        ),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        strict_readiness=True,
+        env_file='.env.test',
+        no_env_file=True,
+        output_json='',
+    )
+    output = capsys.readouterr().out
+
+    assert exit_code == 1
+    assert 'Work-Tracking Control-Plane Lock' in output
+    assert 'Summary' in output
+    assert 'Strict readiness' in output
+    assert 'Provider Statuses' in output
+    assert 'non-master provider must emit lock violations: youtrack' in output
+    assert 'gitlab: authoritative=True' in output

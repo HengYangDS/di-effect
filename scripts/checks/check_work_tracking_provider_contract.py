@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -383,10 +384,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     _ = argv
     root = repo_root()
     issues = _collect_issues(root)
+    allowed = tuple(str(item) for item in WORK_TRACKING_ALLOWED_PROVIDERS)
+    master = single_master_provider()
+    expected_adapter = _expected_adapter_provider(master=master, allowed=allowed)
     if issues:
-        emit_line('Work-tracking provider contract check failed:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
+        rows = [
+            ('Master provider', master),
+            ('Allowed providers', len(allowed)),
+        ]
+        if expected_adapter:
+            rows.append(('Adapter provider', expected_adapter))
+        emit_check_failure_report(
+            'Work-Tracking Provider Contract',
+            rows=rows,
+            issues=issues,
+            hint=(
+                'Keep provider policy, env example keys, and MCP contract-profile selection '
+                'aligned with the single-master work-tracking model.'
+            ),
+        )
         return 1
     emit_line('Work-tracking provider contract check passed.')
     return 0

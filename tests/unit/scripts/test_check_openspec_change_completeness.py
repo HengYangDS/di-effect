@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks.check_openspec_change_completeness import REQUIRED_ARTIFACTS
 from scripts.checks.check_openspec_change_completeness import main
 
@@ -25,6 +26,7 @@ def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], audits) -> N
         'scripts.checks.check_openspec_change_completeness.emit_line',
         captured.append,
     )
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
     monkeypatch.setattr(
         'scripts.checks.check_openspec_change_completeness.read_active_change_aggregates',
         lambda *_a, **_kw: audits,
@@ -45,7 +47,7 @@ def test_main_returns_zero_when_no_active_change_folders(monkeypatch, tmp_path: 
     _patch_common(monkeypatch, tmp_path, captured, ())
 
     assert main() == 0
-    assert captured == ['No active change folders found.']
+    assert captured == ['OpenSpec change completeness skipped: no active change folders found.']
 
 
 def test_main_returns_zero_when_all_audits_are_clean(monkeypatch, tmp_path: Path) -> None:

@@ -228,7 +228,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 1. `python -m di_effect_cli.agents.cli init`
 1. `python -m di_effect_cli.agents.cli task add task-1 "Describe the task" --scope core`
    `--goal "Deliver scoped change safely" --acceptance "Policy gates pass"`
-   `--acceptance "Changed tests pass" --risk-budget medium --owner $AGENT_ID`
+   `--acceptance "Changed tests pass" --risk-budget medium --responsible-agent-id $AGENT_ID`
 1. `python -m di_effect_cli.agents.cli claim task-1`
 1. `python -m di_effect_cli.agents.cli note "Started work" --task task-1`
 1. `python -m di_effect_cli.agents.cli release task-1 --status done`
@@ -238,7 +238,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Core commands
 
 - `init`
-- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--owner`)
+- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--responsible-agent-id`; legacy alias `--owner` remains accepted)
 - `task add|update --files-from-git` (capture changed files from `git status`)
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
 - `claim`

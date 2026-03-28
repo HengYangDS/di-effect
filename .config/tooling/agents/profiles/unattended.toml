@@ -29,6 +29,8 @@ pre_commit_commands = [
 
 push = false
 remote = "origin"
+protect_shared_worktree_branch_switch = true
+push_cooldown_seconds = 300
 auto_commit = true
 auto_push = false
 auto_commit_plan = true

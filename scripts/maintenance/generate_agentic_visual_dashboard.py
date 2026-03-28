@@ -322,7 +322,7 @@ def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str
                 'id': task_id,
                 'title': 'UNDEFINED',
                 'status': 'next',
-                'owner': '',
+                'responsible_agent_id': '',
                 'priority': 0,
                 'scope': '',
                 'goal': '',
@@ -338,9 +338,11 @@ def _build_task_state(events: Sequence[Dict[str, object]]) -> Dict[str, Dict[str
             status = 'now'
         if status:
             task['status'] = status
-        owner = _event_field(event, 'owner')
-        if owner:
-            task['owner'] = owner
+        responsible_agent_id = _event_field(event, 'responsible_agent_id') or _event_field(
+            event, 'owner'
+        )
+        if responsible_agent_id:
+            task['responsible_agent_id'] = responsible_agent_id
         scope = _event_field(event, 'scope')
         if scope:
             task['scope'] = scope
@@ -572,7 +574,7 @@ def _render_task_rows(rows: Sequence[Dict[str, object]]) -> str:
                 escape(str(row.get('id') or '')),
                 escape(str(row.get('status') or '')),
                 escape(str(row.get('priority') or '')),
-                escape(str(row.get('owner') or '')),
+                escape(str(row.get('responsible_agent_id') or '')),
                 escape(str(row.get('last_agent') or '')),
                 escape(str(row.get('title') or '')),
             )
@@ -686,7 +688,7 @@ def _render_html(payload: Dict[str, object]) -> str:
         '<section><h2>OpenSpec Documents</h2><p class="muted">This view is derived from openspec/specs and openspec/changes only.</p>'
         '<table><thead><tr><th>Path</th><th>Status</th><th>Owner</th><th>Date</th><th>Summary</th></tr></thead><tbody>{8}</tbody></table></section>\n'
         '<section><h2>Runtime Task State</h2><p class="muted">Projected from runtime events log (read-only; legacy control-plane format compatible).</p>'
-        '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Owner</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'
+        '<table><thead><tr><th>ID</th><th>Status</th><th>Priority</th><th>Responsible Agent</th><th>Last Agent</th><th>Title</th></tr></thead><tbody>{9}</tbody></table></section>\n'
         '<section><h2>Feature Workspaces</h2><p class="muted">Scanned roots:</p><ul>{10}</ul>'
         '<table><thead><tr><th>Feature</th><th>Stage</th><th>Spec</th><th>Plan</th><th>Tasks</th><th>Path</th></tr></thead><tbody>{11}</tbody></table></section>\n'
         '</body>\n'

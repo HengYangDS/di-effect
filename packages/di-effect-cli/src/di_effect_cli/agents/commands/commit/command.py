@@ -10,17 +10,22 @@ Boundary: Delegates git operations to control-plane git helpers; no CLI registra
 # ============================================================================
 
 import shlex
+from datetime import datetime
+from datetime import timezone
 from typing import Any
 from typing import Dict
 from typing import List
+from typing import Optional
 
 from di_effect_cli.agents.commands.commit.message import build_commit_message
 from di_effect_cli.agents.commands.commit.plan import build_commit_plan
 from di_effect_cli.agents.commands.commit.staging import stage_files
 from di_effect_cli.agents.core.config import load_git_config
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
+from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.identity import get_agent_id
 from di_effect_cli.agents.core.identity import validate_task_id
+from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.git.branches import git_checkout_branch
 from di_effect_cli.agents.git.branches import git_current_branch
 from di_effect_cli.agents.git.branches import normalize_branch_name
@@ -138,7 +143,8 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
         return quiet_fail('Git auto-commit is disabled in config.', benign=True)
 
-    tasks, _ = build_state(load_events())
+    events = load_events()
+    tasks, _ = build_state(events)
     claims = load_claims()
 
     task_id = args.task_id
@@ -213,7 +219,13 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
     with FileLock(get_paths().git_lock_file):
         if config.get('require_index_clean') and git_has_staged_changes():
             return quiet_fail('Staged changes present; commit or reset the index first.')
-        plan, error_message = build_commit_plan(task_data, config)
+        plan, error_message = build_commit_plan(
+            task_data,
+            config,
+            task_id=task_id,
+            tasks=tasks,
+            claims=claims,
+        )
         if error_message:
             return quiet_fail(error_message, benign=True)
         if plan is None:
@@ -234,7 +246,13 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 )
                 if result.returncode != 0:
                     return quiet_fail('Pre-commit command failed: {0}'.format(command))
-            plan, error_message = build_commit_plan(task_data, config)
+            plan, error_message = build_commit_plan(
+                task_data,
+                config,
+                task_id=task_id,
+                tasks=tasks,
+                claims=claims,
+            )
             if error_message:
                 return quiet_fail(error_message, benign=True)
             if plan is None:
@@ -253,8 +271,27 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 normalize_branch_name(branch_segment),
             )
             current_branch = git_current_branch()
+            branch_switch_error = _shared_worktree_branch_switch_error(
+                agent_id=agent_id,
+                task_id=task_id,
+                current_branch=current_branch,
+                target_branch=branch_name,
+                claims=claims,
+                enabled=bool(config.get('protect_shared_worktree_branch_switch', True)),
+            )
+            if branch_switch_error:
+                return quiet_fail(branch_switch_error, benign=True)
             if current_branch != branch_name and not git_checkout_branch(branch_name):
                 return quiet_fail('Failed to switch to branch {0}.'.format(branch_name))
+
+        push_deferred_reason = ''
+        if config.get('push'):
+            push_deferred_reason = _push_cooldown_reason(
+                events=events,
+                task_id=task_id,
+                agent_id=agent_id,
+                cooldown_seconds=int(config.get('push_cooldown_seconds') or 0),
+            )
 
         if config.get('sync_files_on_commit'):
             existing_files = task_data.get('files') or []
@@ -286,7 +323,8 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                             'subject': subject,
                             'body': body,
                         },
-                        'push': bool(config.get('push')),
+                        'push': bool(config.get('push')) and not push_deferred_reason,
+                        'push_deferred_reason': push_deferred_reason,
                     }
                 )
                 emit_json(payload, json_lines=args.json_lines)
@@ -300,7 +338,8 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                         branch_name=branch_name,
                         subject=subject,
                         body=body,
-                        push=bool(config.get('push')),
+                        push=bool(config.get('push')) and not push_deferred_reason,
+                        push_reason=push_deferred_reason,
                     )
                 )
             return 0
@@ -330,7 +369,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
             )
 
         pushed = False
-        if config.get('push'):
+        if config.get('push') and not push_deferred_reason:
             remote = config.get('remote') or 'origin'
             push_result = git_run(['push', remote, 'HEAD'])
             if not push_result or push_result.returncode != 0:
@@ -362,6 +401,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                     },
                     'sha': commit_sha,
                     'push': pushed,
+                    'push_deferred_reason': push_deferred_reason,
                     'remote': config.get('remote') or 'origin',
                 }
             )
@@ -397,20 +437,24 @@ def _render_commit_plan_report(
     branch_name: Any,
     subject: str,
     body: str,
-    push: bool,
+    push: Any,
+    push_reason: str,
 ) -> str:
+    summary_rows = [
+        ('Task', task_id),
+        ('Files', len(candidates)),
+        ('Lines', total_lines),
+        ('Branch', branch_name or '-'),
+        ('Push', push),
+    ]
+    if push_reason:
+        summary_rows.append(('Push Gate', push_reason))
     return render_report(
         'Commit Plan',
         [
             render_section(
                 'Summary',
-                rows=[
-                    ('Task', task_id),
-                    ('Files', len(candidates)),
-                    ('Lines', total_lines),
-                    ('Branch', branch_name or '-'),
-                    ('Push', push),
-                ],
+                rows=summary_rows,
             ),
             render_section('Files', bullets=candidates or ['(none)']),
             render_section(
@@ -420,3 +464,100 @@ def _render_commit_plan_report(
             ),
         ],
     )
+
+
+def _shared_worktree_branch_switch_error(
+    *,
+    agent_id: str,
+    task_id: str,
+    current_branch: Any,
+    target_branch: str,
+    claims: Dict[str, Dict[str, Any]],
+    enabled: bool,
+) -> str:
+    if not enabled:
+        return ''
+    if not current_branch or current_branch == target_branch:
+        return ''
+    foreign_claims = []
+    for foreign_task_id in sorted(claims):
+        claim = claims[foreign_task_id]
+        if claim.get('stale'):
+            continue
+        if foreign_task_id == task_id:
+            continue
+        if claim.get('agent') == agent_id:
+            continue
+        foreign_claims.append('{0}({1})'.format(foreign_task_id, claim.get('agent') or 'unknown'))
+    if not foreign_claims:
+        return ''
+    preview = ', '.join(foreign_claims[:OVERLAP_PREVIEW_LIMIT])
+    if len(foreign_claims) > OVERLAP_PREVIEW_LIMIT:
+        preview = '{0}, ...'.format(preview)
+    return (
+        'Unsafe shared-worktree branch switch {0} -> {1} while foreign active claims exist: {2}. '
+        'Use branch_strategy=none or isolated worktrees.'
+    ).format(current_branch, target_branch, preview)
+
+
+def _push_cooldown_reason(
+    *,
+    events: List[Dict[str, Any]],
+    task_id: str,
+    agent_id: str,
+    cooldown_seconds: int,
+) -> str:
+    if cooldown_seconds <= 0:
+        return ''
+    latest = _latest_push_event(events)
+    if not latest:
+        return ''
+    if latest.get('task_id') == task_id or latest.get('agent') == agent_id:
+        return ''
+    latest_ts = parse_ts(str(latest.get('ts') or ''))
+    if not latest_ts:
+        return ''
+    elapsed = int(max(0.0, (datetime.now(timezone.utc) - latest_ts).total_seconds()))
+    if elapsed >= cooldown_seconds:
+        return ''
+    remaining = cooldown_seconds - elapsed
+    return 'cooldown {0}s remaining after push by {1}/{2}'.format(
+        remaining,
+        latest.get('task_id') or 'unknown-task',
+        latest.get('agent') or 'unknown-agent',
+    )
+
+
+def _latest_push_event(events: List[Dict[str, Any]]) -> Dict[str, Any]:
+    latest: Dict[str, Any] = {}
+    latest_ts: Optional[datetime] = None
+    for event in events:
+        event_type = str(_event_field(event, 'type') or '').strip()
+        task_id = str(_event_field(event, 'task_id') or '').strip()
+        if not task_id:
+            continue
+        is_push = event_type == 'push'
+        if not is_push and event_type == 'note':
+            message = str(_event_field(event, 'message') or '').strip().lower()
+            is_push = message.startswith('push ')
+        if not is_push:
+            continue
+        event_ts = parse_ts(str(event.get('ts') or ''))
+        if not event_ts:
+            continue
+        if latest_ts is not None and event_ts <= latest_ts:
+            continue
+        latest_ts = event_ts
+        latest = {
+            'task_id': task_id,
+            'agent': event.get('agent') or '',
+            'ts': event.get('ts') or '',
+        }
+    return latest
+
+
+def _event_field(event: Dict[str, Any], key: str) -> Any:
+    payload = event.get('payload')
+    if isinstance(payload, dict) and key in payload:
+        return payload[key]
+    return event.get(key)

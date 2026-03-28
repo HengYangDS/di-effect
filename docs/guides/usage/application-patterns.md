@@ -43,7 +43,8 @@ For cross-links and navigation, use the section index above.
 This section provides reusable patterns that reduce application-layer code while preserving
 testability and determinism.
 
-See guides/usage/enterprise-positioning.md §9 for SSOT decisions.
+See [Application-Layer Minimization Patterns - SSOT](enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+for SSOT decisions.
 
 ---
 
@@ -53,7 +54,7 @@ See guides/usage/enterprise-positioning.md §9 for SSOT decisions.
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-MODULE-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.1
+- **Document references**: [Registry Module Packs - Explicit Registration](enterprise-positioning.md#registry-module-packs---explicit-registration)
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -89,7 +90,7 @@ register_data_access(injector, dsn="postgresql://localhost")
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONFIG-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.2
+- **Document references**: [Typed Config Adapter Boundary](enterprise-positioning.md#typed-config-adapter-boundary)
 
 ```python
 import os
@@ -123,7 +124,7 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONFIG-002`
-- **Document references**: guides/usage/enterprise-positioning.md §9.2
+- **Document references**: [Typed Config Adapter Boundary](enterprise-positioning.md#typed-config-adapter-boundary)
 
 ```python
 from di_effect_stdlib.config.base import BaseConfig
@@ -152,7 +153,7 @@ config = load_config(
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-ALIAS-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.3
+- **Document references**: [DepKey Alias Map - TypeKey \<-> NameKey](enterprise-positioning.md#depkey-alias-map---typekey---namekey)
 
 ```python
 from typing import Dict, Any
@@ -191,7 +192,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-PROVIDER-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.4
+- **Document references**: [Provider Templates + Lifecycle Protocol](enterprise-positioning.md#provider-templates--lifecycle-protocol)
 
 ```python
 from typing import Any
@@ -230,7 +231,7 @@ injector.register(
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-RESULT-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.5
+- **Document references**: [Result Pipelines for Business Flow](enterprise-positioning.md#result-pipelines-for-business-flow)
 
 ```python
 from di_effect_core.result.base import Result
@@ -257,7 +258,7 @@ result = validate_user_id(42).flat_map(load_user)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-HOOKS-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.6
+- **Document references**: [Data-Only Diagnostics + Hooks](enterprise-positioning.md#data-only-diagnostics--hooks)
 
 ```python
 from typing import List, Any
@@ -287,7 +288,7 @@ global_hooks.register(DebugHooks())
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-OVERLAY-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.7
+- **Document references**: [Registry Composition + Environment Overlays](enterprise-positioning.md#registry-composition--environment-overlays)
 
 ```python
 from di_effect_core.injector.core import Injector
@@ -328,7 +329,7 @@ register_test_overrides(injector)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-TEST-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.11
+- **Document references**: [Test Harness Packs](enterprise-positioning.md#test-harness-packs)
 
 ```python
 from typing import Callable, Dict
@@ -360,7 +361,7 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-ADAPTER-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.9
+- **Document references**: [Extension Adapters - Optional Integrations](enterprise-positioning.md#extension-adapters---optional-integrations)
 
 ```python
 from typing import Any
@@ -391,7 +392,7 @@ def build_dataframe_adapter() -> Any:
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-DF-IO-001`
-- **Document references**: guides/data-platform/04_CONNECTORS/distributed-compute.md
+- **Document references**: [Distributed Compute](../data-platform/connectors/distributed-compute.md)
 
 ```python
 import pandas as pd
@@ -419,7 +420,7 @@ write_feather(arrow_tbl, "snapshot.feather")
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-CONNECTOR-001`
-- **Document references**: guides/data-platform/adapters.md
+- **Document references**: [Data Platform Adapters](../data-platform/adapters.md)
 
 ```python
 from di_effect_db.postgres import create_postgres_connection
@@ -443,7 +444,7 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-REUSE-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.13
+- **Document references**: [Package Capability Reuse - No Bespoke Frameworks](enterprise-positioning.md#package-capability-reuse---no-bespoke-frameworks)
 
 ```python
 from cachetools import TTLCache, cached
@@ -477,7 +478,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-MANIFEST-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.14
+- **Document references**: [Provider Manifest - Data-Driven Registration](enterprise-positioning.md#provider-manifest---data-driven-registration)
 
 ```python
 from typing import Callable, Iterable
@@ -526,7 +527,7 @@ register_manifest(injector, manifest)
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-HOOK-PACK-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.15
+- **Document references**: [Hook Packs - Single Registration](enterprise-positioning.md#hook-packs---single-registration)
 
 ```python
 from typing import List, Any
@@ -557,7 +558,7 @@ get_global_hooks().register(ObservabilityPack())
 - **Last Updated**: 2026-03-01
 - **Reference map**: `Application-Layer Minimization Patterns`
 - **Example ID**: `APP-BOOT-001`
-- **Document references**: guides/usage/enterprise-positioning.md §9.16
+- **Document references**: [Bootstrap Blueprint - Explicit Assembly](enterprise-positioning.md#bootstrap-blueprint---explicit-assembly)
 
 ```python
 from typing import Iterable

@@ -15,6 +15,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -148,6 +149,12 @@ def _run(args: SimpleNamespace) -> int:
             head=args.head,
             include_tests=bool(args.include_tests),
         )
+        if line_map is None:
+            emit_check_skip(
+                'Shim/re-export/deprecated-alias markers',
+                reason='unable to resolve changed files',
+            )
+            return 0
     else:
         line_map = _collect_full_scope_lines(root=root, include_tests=bool(args.include_tests))
 
@@ -168,7 +175,7 @@ def _collect_changed_only_lines(
     base: Optional[str],
     head: Optional[str],
     include_tests: bool,
-) -> Dict[str, List[Tuple[int, str]]]:
+) -> Optional[Dict[str, List[Tuple[int, str]]]]:
     """Collect added lines from changed files."""
     # Use explicit base/head only when caller provides --base.
     # Otherwise, inspect local staged + unstaged changes.
@@ -180,8 +187,7 @@ def _collect_changed_only_lines(
     if changed is None and resolved_base:
         changed = git_changed_files(root, None, None)
     if changed is None:
-        emit_line('Unable to resolve changed files; skipping check.')
-        return {}
+        return None
     targets = _filter_scan_paths(changed, include_tests=include_tests)
     if not targets:
         return {}

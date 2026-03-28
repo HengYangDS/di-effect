@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-170
 - **Status**: Deprecated (Transitional Baseline)
-- **Last Updated**: 2026-03-17
+- **Last Updated**: 2026-03-28
 - **Owner**: Architecture Committee
 - **Reference map**: [Guides - Reference](README.md)
 - **Back**: [Guides - Reference](README.md)
@@ -86,6 +86,12 @@ Required now:
 Required by v1 enforcement:
 
 - `goal`, `acceptance`, `risk_budget`, `owner`
+
+Historical mapping:
+
+- Legacy `owner` is the old task-accountability field.
+- The current live control-plane contract uses `responsible_agent_id`.
+- Do not introduce new live control-plane payloads or docs with the bare task-contract key `owner`.
 
 ### ChangeContract
 
