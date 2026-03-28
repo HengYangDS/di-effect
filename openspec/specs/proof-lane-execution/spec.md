@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do not overlap unstaged working-tree edits.
@@ -225,6 +223,16 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - THEN it MAY reuse those accelerators
 - AND it MUST still evaluate every file in the configured compat-import surface and preserve the
   existing violation set
+
+#### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
+
+- GIVEN `check_mcp_render_contract.py` runs inside `python -m scripts.run.run_policy --mode full`
+- WHEN the checker reuses one per-invocation render context with cached base-template,
+  component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
+- THEN it MAY reuse those accelerators
+- AND it MUST still validate every configured catalog component, contract profile, and local-client
+  adaptation outcome
+- AND it MUST preserve the existing MCP render-contract finding set
 
 ### Requirement: Policy Runtime Propagates Resolved Changed Scope to Nested Checks
 

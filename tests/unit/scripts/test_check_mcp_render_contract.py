@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 
 from scripts.checks import check_mcp_render_contract as check
@@ -11,6 +12,35 @@ from scripts.checks import check_mcp_render_contract as check
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+class _FakeAssembly(object):
+    """Minimal assembly stub for render-cache tests."""
+
+    contract_profiles = ('alpha', 'beta')
+
+    def profile_exports(self, profile: str):
+        if profile == 'alpha':
+            return (
+                {
+                    'export_name': 'filesystem',
+                    'resource': 'shared.json',
+                    'source_server': 'filesystem',
+                },
+            )
+        if profile == 'beta':
+            return (
+                {
+                    'export_name': 'filesystem-alt',
+                    'resource': 'shared.json',
+                    'source_server': 'filesystem',
+                },
+            )
+        raise AssertionError('unexpected profile')
+
+
+class _FakeTargetRules(object):
+    """Marker object for explicit target-rules reuse tests."""
 
 
 def test_collect_unresolved_vars_finds_nested_placeholders():
@@ -180,3 +210,73 @@ def test_validate_local_client_payload_contract_detects_unsanitized_payload():
     assert '[agentic-memory] local-client target must replace semantic memory' in issues
     assert '[agentic-memory] local-client target still exposes semantic memory' in issues
     assert '[agentic-memory] local-client target must remove memory env override state' in issues
+
+
+def test_render_profile_payload_reuses_base_and_component_render_cache(
+    tmp_path: Path,
+    monkeypatch,
+):
+    calls = []
+
+    def render_template_text(template: str, repo_root: str, mcp_python: str):
+        calls.append(template)
+        rendered = template.replace('"${REPO_ROOT}"', json.dumps(repo_root))
+        return json.loads(rendered)
+
+    def read_mcp_pkgdata_text(resource_name: str, **kwargs):  # noqa: ANN001
+        assert resource_name == 'shared.json'
+        return '{"mcpServers":{"filesystem":{"command":"npx","args":["${REPO_ROOT}"]}}}'
+
+    monkeypatch.setattr(
+        check,
+        'load_template_text',
+        lambda: '{"mcpServers":{"base":{"command":"python"}}}',
+    )  # noqa: SLF001
+    monkeypatch.setattr(check, 'render_template_text', render_template_text)  # noqa: SLF001
+    monkeypatch.setattr(check, 'read_mcp_pkgdata_text', read_mcp_pkgdata_text)  # noqa: SLF001
+
+    context = check._build_render_context(  # noqa: SLF001
+        tmp_path,
+        assembly=_FakeAssembly(),
+        target_rules=_FakeTargetRules(),
+        mcp_python='python',
+    )
+
+    alpha = check._render_profile_payload(context, 'alpha')  # noqa: SLF001
+    beta = check._render_profile_payload(context, 'beta')  # noqa: SLF001
+    again = check._render_profile_payload(context, 'alpha')  # noqa: SLF001
+
+    assert alpha['mcpServers']['filesystem']['args'] == [str(tmp_path)]
+    assert beta['mcpServers']['filesystem-alt']['args'] == [str(tmp_path)]
+    assert again is alpha
+    assert len(calls) == 2
+
+
+def test_check_local_client_target_contract_reuses_loaded_target_rules(
+    tmp_path: Path,
+    monkeypatch,
+):
+    calls = []
+
+    def apply_mcp_target_payload(payload, *, target=None, rules=None, root=None):  # noqa: ANN001
+        calls.append({'target': target, 'rules': rules, 'root': root})
+        return payload
+
+    monkeypatch.setattr(check, 'apply_mcp_target_payload', apply_mcp_target_payload)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_render_profile_payload',
+        lambda context, profile: {'mcpServers': {'filesystem': {'command': 'npx'}}},
+    )  # noqa: SLF001
+
+    context = check._build_render_context(  # noqa: SLF001
+        tmp_path,
+        assembly=_FakeAssembly(),
+        target_rules=_FakeTargetRules(),
+        mcp_python='python',
+    )
+
+    issues = check._check_local_client_target_contract(context, ['alpha'])  # noqa: SLF001
+
+    assert issues == []
+    assert calls == [{'target': 'local-client', 'rules': context.target_rules, 'root': None}]
