@@ -475,6 +475,70 @@ def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_pa
     assert inventory['uncovered_run_scripts'] == []
 
 
+def test_collect_script_inventory_marks_governance_kernel_proof_commands_as_covered(
+    monkeypatch,
+    tmp_path: Path,
+):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'checks').mkdir(parents=True, exist_ok=True)
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'checks' / 'check_governance_kernel_bootstrap.py').write_text(
+        '"""kernel bootstrap"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'checks' / 'check_lonely.py').write_text(
+        '"""lonely"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_universal_gate.py').write_text(
+        '"""universal gate"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_ci_pipeline.py').write_text(
+        '\n'.join(
+            [
+                'ENTRYPOINT = "scripts.run.run_universal_gate"',
+                '',
+                'def main() -> int:',
+                '    return 0',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+    monkeypatch.setattr(
+        module,
+        'load_governance_kernel_profile',
+        lambda _root=None: {
+            'proof_sets': {
+                'kernel-bootstrap-validate': {
+                    'commands': ['python -m scripts.checks.check_governance_kernel_bootstrap']
+                }
+            }
+        },
+    )
+
+    inventory = module._collect_script_inventory(  # noqa: SLF001
+        tmp_path,
+        policy_inventory={
+            'steps': [
+                {
+                    'script_paths': ['scripts/run/run_ci_pipeline.py'],
+                }
+            ]
+        },
+        pre_commit_inventory={'hooks': []},
+        justfile_inventory={'recipes': []},
+    )
+
+    assert inventory['direct_referenced_script_count'] == 1
+    assert inventory['covered_script_count'] >= 3
+    assert inventory['uncovered_check_scripts'] == ['scripts/checks/check_lonely.py']
+    assert inventory['uncovered_run_scripts'] == []
+
+
 def test_check_artifacts_detects_and_clears_drift(tmp_path: Path):
     payload = {
         'generated_at_utc': '2026-03-05T00:00:00+00:00',

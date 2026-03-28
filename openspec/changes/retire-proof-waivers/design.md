@@ -26,6 +26,8 @@ surfaces.
 1. Tracked doc-size filename exemptions retire once the parent guides fall below the hard threshold.
 1. Derived artifacts (`quality_tooling_inventory`, doc auto blocks) are regenerated instead of
    patched by hand.
+1. Governance-kernel proof commands declared in `system/profile.toml` count as covered only when
+   `scripts.run.run_universal_gate` is already reachable from tracked proof surfaces.
 
 ---
 

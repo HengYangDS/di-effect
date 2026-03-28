@@ -12,6 +12,7 @@ Boundary: Read repository metadata and command plans; does not execute quality g
 import ast
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -38,6 +39,7 @@ from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
@@ -266,6 +268,39 @@ def _normalize_command_tokens(command: Sequence[str], *, root: Optional[Path] = 
             continue
         normalized.append(cleaned)
     return normalized
+
+
+def _split_shell_like_command(command: str) -> List[str]:
+    """Split one shell-like command string from config surfaces."""
+    text = _safe_string(command)
+    if not text:
+        return []
+    try:
+        return shlex.split(text)
+    except ValueError:
+        return text.split()
+
+
+def _collect_governance_kernel_profile_script_paths(root: Path) -> Set[str]:
+    """Collect canonical proof wrapper script paths from the governance kernel profile."""
+    try:
+        profile = load_governance_kernel_profile(root)
+    except FileNotFoundError:
+        return set()
+    script_paths: Set[str] = set()
+    for section_name in ('proof_sets', 'projection_sets', 'construction_sets'):
+        section = profile.get(section_name)
+        if not isinstance(section, dict):
+            continue
+        for item in section.values():
+            if not isinstance(item, dict):
+                continue
+            for command in _string_list(item.get('commands')):
+                tokens = _normalize_command_tokens(_split_shell_like_command(command), root=root)
+                for script_path in _command_to_script_paths(tokens):
+                    if script_path.startswith(('scripts/checks/', 'scripts/run/')):
+                        script_paths.add(script_path)
+    return script_paths
 
 
 def _run_policy_list(root: Path, mode: str) -> dict:
@@ -719,6 +754,12 @@ def _collect_script_inventory(
     script_graph = _build_script_reference_graph(root, all_script_paths)
     covered = _expand_script_references(referenced, script_graph)
     covered = _expand_compatibility_aliases(covered, set(all_script_paths))
+    if 'scripts/run/run_universal_gate.py' in covered:
+        covered |= _expand_script_references(
+            _collect_governance_kernel_profile_script_paths(root),
+            script_graph,
+        )
+        covered = _expand_compatibility_aliases(covered, set(all_script_paths))
     missing_checks = [path for path in check_scripts if path not in covered]
     missing_runs = [path for path in run_scripts if path not in covered]
     return {
