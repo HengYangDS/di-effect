@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import sys
 from pathlib import Path
 
 from scripts.checks import check_py36_compat as module
@@ -125,6 +126,31 @@ def test_check_syntax_py36_accepts_typing_based_annotations(tmp_path: Path):
     )
     issue = module._check_syntax_py36(path)  # noqa: SLF001
     assert issue is None
+
+
+def test_check_syntax_py36_parses_once_with_py36_feature_version(tmp_path: Path, monkeypatch):
+    path = _write(
+        tmp_path,
+        'typing_ok.py',
+        'from typing import Optional\n\ndef f(x: Optional[str]) -> None:\n    return None\n',
+    )
+    original_parse = module.ast.parse
+    calls = []
+
+    def _recording_parse(*args, **kwargs):  # noqa: ANN001
+        calls.append(dict(kwargs))
+        return original_parse(*args, **kwargs)
+
+    monkeypatch.setattr(module.ast, 'parse', _recording_parse)  # noqa: SLF001
+
+    issue = module._check_syntax_py36(path)  # noqa: SLF001
+
+    assert issue is None
+    assert len(calls) == 1
+    if sys.version_info >= (3, 8):
+        assert calls[0].get('feature_version') == 6
+    else:
+        assert 'feature_version' not in calls[0]
 
 
 def test_collect_targets_includes_scripts_directory(tmp_path: Path, monkeypatch):

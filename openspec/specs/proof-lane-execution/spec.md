@@ -208,6 +208,14 @@ repo-backed discovery or single-pass read accelerators in `python -m scripts.run
 - THEN it MAY reuse those accelerators
 - AND it MUST still scan every Python file under the configured import-boundary roots
 
+#### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
+
+- GIVEN `check_py36_compat.py` runs inside `python -m scripts.run.run_policy --mode full`
+- WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
+  findings from consolidated tree analysis
+- THEN it MAY reuse those accelerators
+- AND it MUST still evaluate every file in the configured py36 compatibility surface
+
 ### Requirement: Policy Runtime Propagates Resolved Changed Scope to Nested Checks
 
 The repository MUST propagate the exact changed-only scope resolved by `run_policy` to nested checks
