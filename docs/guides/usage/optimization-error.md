@@ -21,7 +21,7 @@
 
 - **Example ID**: `PERF-COMPILE-001`
 - **Document references**: [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching),
-  [ADR-013](../../adr/current/adr-013-progressive-compilation.md)
+  [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)
 
 ```python
 from typing import Any
@@ -206,7 +206,7 @@ except DependencyCycleError as e:
 
 - **Example ID**: `VIZ-GRAPH-001`
 - **Document references**: [Dependency Injection System Implementation](../../architecture/implementation-reference/dependency-injection-system-implementation.md),
-  [ADR-018](../../adr/current/adr-018-graph-persistence.md)
+  [ADR-018](../../adr/accepted/adr-018-graph-persistence.md)
 
 ```python
 from typing import Any

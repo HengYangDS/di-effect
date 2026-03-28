@@ -1,16 +1,18 @@
----
+﻿---
 id: CHG-20260310-specfact-drift-gitlab-sync-and-closeout-pilot
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Add SpecFact drift-to-GitLab sync lane with owner/SLA mapping and publish operational closeout pilot checklist with dry-run evidence contract.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
+
+- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+- docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
+
 ---
 
 # SpecFact Drift GitLab Sync And Closeout Pilot

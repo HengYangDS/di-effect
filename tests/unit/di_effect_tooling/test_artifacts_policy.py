@@ -32,6 +32,7 @@ def test_defaults_are_loaded():
         'golden_path',
         'ir-cas',
     )
+    assert 'system' in artifacts_policy.VAR_CANONICAL_DIRS
     assert 'tools/airflow/logs' in artifacts_policy.TOOLS_STATE_PATTERNS
     assert artifacts_policy.TOOLS_CACHE_PATTERNS == ('tools/**/__pycache__',)
 

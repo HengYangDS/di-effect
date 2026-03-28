@@ -26,7 +26,7 @@ contracts are governed by:
 Tool-boundary clarification:
 
 1. This document records repo-local canonicalization for `openspec/specs` and `openspec/changes`.
-1. Decisions have been migrated out of OpenSpec to `docs/dec/` (see Batch 3).
+1. Decisions have been migrated out of OpenSpec to [DEC](../../dec/README.md) (see Batch 3).
 1. Official-tool invocation and boundary rules are defined in:
    [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md).
 
@@ -60,7 +60,7 @@ Final alignment to the official OpenSpec layout:
 
 | Legacy Path Pattern                                           | New Location                            | State     |
 | ------------------------------------------------------------- | --------------------------------------- | --------- |
-| former OpenSpec decision files in the legacy active surface   | `docs/dec/current/dec-00x-*.md`         | completed |
+| former OpenSpec decision files in the legacy active surface   | `docs/dec/accepted/dec-00x-*.md`        | completed |
 | former OpenSpec decision files in the legacy archived surface | `docs/dec/archives/dec-00x-*.md`        | completed |
 | `specs/active/000x-*.md` (legacy numbered)                    | `openspec/specs/<capability>/spec.md`   | completed |
 | `specs/active/` (flat numbered)                               | `openspec/specs/<capability>/spec.md`   | completed |
@@ -69,12 +69,14 @@ Final alignment to the official OpenSpec layout:
 Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
-1. decision files migrated to `docs/dec/current/` and `docs/dec/archives/`;
+1. decision files migrated to the [DEC surface](../../dec/README.md) (`docs/dec/accepted/` and
+   `docs/dec/archives/`);
 1. flat numbered specs consolidated into capability-local specs (`openspec/specs/<capability>/spec.md`);
 1. live ownership moved to capability-local surfaces; broad concern buckets remain navigation
    groupings, not spec owners;
 1. all flat change files archived; active changes now use folder-per-change format;
-1. `check_spec_deltas.py` rewritten to validate capability-local specs and change folders;
+1. [check_spec_deltas.py](../../../scripts/checks/check_spec_deltas.py) rewritten to validate
+   capability-local specs and change folders;
 1. PR/MR templates, workflow docs, and repo layout docs updated.
 
 ---
@@ -90,7 +92,8 @@ Policy:
 
 - specs are organized by capability, one `spec.md` per live capability owner;
 - changes use folder-per-change with required `proposal.md`;
-- tooling and process decisions live in `docs/dec/`; architecture ADRs remain in `docs/adr/`;
+- tooling and process decisions live in [DEC](../../dec/README.md); architecture ADRs remain in
+  [ADR](../../adr/README.md);
 - archived changes move to `openspec/changes/archive/<date>/`;
 - all path moves require link rewrites in the same commit.
 

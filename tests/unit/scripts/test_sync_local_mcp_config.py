@@ -5,11 +5,17 @@
 # ============================================================================
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from scripts.sync import sync_local_mcp_config
+
+
+def _expected_npx_command() -> str:
+    return 'npx.cmd' if os.name == 'nt' else 'npx'
+
 
 # ============================================================================
 # Tests
@@ -176,6 +182,7 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
         root=repo_root,
     )
 
+    assert sanitized['mcpServers']['filesystem']['command'] == _expected_npx_command()
     assert sanitized['mcpServers']['filesystem']['args'][-1] == '.'
     assert sanitized['mcpServers']['github']['env']['GITHUB_PERSONAL_ACCESS_TOKEN'] == '__SET_ME__'
     assert sanitized['mcpServers']['context7']['env']['CONTEXT7_API_KEY'] == '__SET_ME__'

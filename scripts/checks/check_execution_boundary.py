@@ -10,6 +10,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Tuple
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
@@ -17,9 +18,18 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_PATH
 from di_effect_tooling.repo.execution_boundary_policy import CI_PIPELINE_REQUIRED_MARKERS
+from di_effect_tooling.repo.execution_boundary_policy import COLLABORATION_PROFILE_SHARED_EXPECTED
+from di_effect_tooling.repo.execution_boundary_policy import (
+    COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS,
+)
 from di_effect_tooling.repo.execution_boundary_policy import DOCKER_GATE_DEFAULT_SERVICE
 from di_effect_tooling.repo.execution_boundary_policy import DOCKER_GATE_SERVICES
 from di_effect_tooling.repo.execution_boundary_policy import DOCKER_REQUIRED_RECIPES
+from di_effect_tooling.repo.execution_boundary_policy import GIT_POLICY_PATH
+from di_effect_tooling.repo.execution_boundary_policy import INTERACTIVE_PROFILE_PATH
+from di_effect_tooling.repo.execution_boundary_policy import (
+    INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND,
+)
 from di_effect_tooling.repo.execution_boundary_policy import JUSTFILE_PATH
 from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOOK_PATH
 from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_REQUIRED_MARKERS
@@ -28,6 +38,10 @@ from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_REQUIRED_M
 from di_effect_tooling.repo.execution_boundary_policy import RECIPE_DOCKER_SERVICE_MAP
 from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_GIT_POLICY_PATH
 from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_POLICY_EXPECTED
+from di_effect_tooling.repo.execution_boundary_policy import UNATTENDED_PROFILE_PATH
+from di_effect_tooling.repo.execution_boundary_policy import (
+    UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND,
+)
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -201,20 +215,203 @@ def _check_ci_pipeline_boundary(root: Path) -> List[str]:
 def _check_unattended_git_policy(root: Path) -> List[str]:
     """Validate unattended agent git policy for branch/auto-include discipline."""
     path = root / UNATTENDED_GIT_POLICY_PATH
+    payload, issues = _load_toml_payload(
+        path,
+        missing_label='unattended git policy',
+        parse_label='unattended git policy',
+    )
+    if payload is None:
+        return issues
+    issues.extend(
+        _validate_expected_values(
+            payload,
+            expected=UNATTENDED_POLICY_EXPECTED,
+            label='unattended git policy',
+        )
+    )
+    return issues
+
+
+def _check_collaboration_profiles(root: Path) -> List[str]:
+    """Validate tracked collaboration git profiles against execution-boundary contracts."""
+    git_policy_path = root / GIT_POLICY_PATH
+    unattended_policy_path = root / UNATTENDED_GIT_POLICY_PATH
+    interactive_profile_path = root / INTERACTIVE_PROFILE_PATH
+    unattended_profile_path = root / UNATTENDED_PROFILE_PATH
+
+    issues: List[str] = []
+    git_policy, git_policy_issues = _load_toml_payload(
+        git_policy_path,
+        missing_label='collaboration git policy',
+        parse_label='collaboration git policy',
+    )
+    issues.extend(git_policy_issues)
+    unattended_policy, unattended_policy_issues = _load_toml_payload(
+        unattended_policy_path,
+        missing_label='unattended git policy',
+        parse_label='unattended git policy',
+    )
+    issues.extend(unattended_policy_issues)
+    interactive_profile, interactive_profile_issues = _load_toml_payload(
+        interactive_profile_path,
+        missing_label='interactive collaboration profile',
+        parse_label='interactive collaboration profile',
+    )
+    issues.extend(interactive_profile_issues)
+    unattended_profile, unattended_profile_issues = _load_toml_payload(
+        unattended_profile_path,
+        missing_label='unattended collaboration profile',
+        parse_label='unattended collaboration profile',
+    )
+    issues.extend(unattended_profile_issues)
+
+    payloads = (
+        (GIT_POLICY_PATH, git_policy),
+        (UNATTENDED_GIT_POLICY_PATH, unattended_policy),
+        (INTERACTIVE_PROFILE_PATH, interactive_profile),
+        (UNATTENDED_PROFILE_PATH, unattended_profile),
+    )
+    for rel_path, payload in payloads:
+        if payload is None:
+            continue
+        issues.extend(
+            _validate_expected_values(
+                payload,
+                expected=COLLABORATION_PROFILE_SHARED_EXPECTED,
+                label=rel_path.as_posix(),
+            )
+        )
+
+    if unattended_policy is not None:
+        issues.extend(
+            _validate_expected_values(
+                unattended_policy,
+                expected=UNATTENDED_POLICY_EXPECTED,
+                label='unattended git policy',
+            )
+        )
+
+    if interactive_profile is not None:
+        issues.extend(
+            _validate_pre_commit_command(
+                interactive_profile,
+                label=INTERACTIVE_PROFILE_PATH.as_posix(),
+                expected_command=INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND,
+            )
+        )
+    if unattended_profile is not None:
+        issues.extend(
+            _validate_pre_commit_command(
+                unattended_profile,
+                label=UNATTENDED_PROFILE_PATH.as_posix(),
+                expected_command=UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND,
+            )
+        )
+
+    if unattended_policy is not None and unattended_profile is not None:
+        issues.extend(
+            _validate_profile_alignment(
+                reference=unattended_policy,
+                target=unattended_profile,
+                target_label=UNATTENDED_PROFILE_PATH.as_posix(),
+                reference_label=UNATTENDED_GIT_POLICY_PATH.as_posix(),
+                keys=COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS,
+            )
+        )
+    return issues
+
+
+def _load_toml_payload(
+    path: Path,
+    *,
+    missing_label: str,
+    parse_label: str,
+) -> Tuple[Optional[Dict[str, object]], List[str]]:
+    """Load one TOML mapping and return ``(payload, issues)``."""
     if not path.is_file():
-        return [f'missing unattended git policy: {UNATTENDED_GIT_POLICY_PATH.as_posix()}']
+        return None, ['missing {0}: {1}'.format(missing_label, path.as_posix())]
     try:
         payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
     except Exception as exc:  # noqa: BLE001
-        return [f'failed to parse unattended git policy: {exc}']
+        return None, ['failed to parse {0}: {1}'.format(parse_label, exc)]
     if not isinstance(payload, dict):
-        return ['unattended git policy must be a TOML object']
+        return None, ['{0} must be a TOML object'.format(parse_label)]
+    return payload, []
+
+
+def _validate_expected_values(
+    payload: Dict[str, object],
+    *,
+    expected: Dict[str, object],
+    label: str,
+) -> List[str]:
+    """Validate a payload against one expected-value map."""
     issues: List[str] = []
-    for key, expected in UNATTENDED_POLICY_EXPECTED.items():
+    for key, expected_value in expected.items():
         actual = payload.get(key)
+        if actual != expected_value:
+            issues.append(
+                '{0} mismatch: {1}={2!r}, expected {3!r}'.format(
+                    label,
+                    key,
+                    actual,
+                    expected_value,
+                )
+            )
+    return issues
+
+
+def _validate_pre_commit_command(
+    payload: Dict[str, object],
+    *,
+    label: str,
+    expected_command: str,
+) -> List[str]:
+    """Validate the first tracked pre-commit command for one collaboration profile."""
+    commands = payload.get('pre_commit_commands')
+    if not isinstance(commands, list):
+        return ['{0} pre_commit_commands must be a list'.format(label)]
+    if not commands:
+        return [
+            '{0} missing required pre_commit_commands entry: {1!r}'.format(
+                label,
+                expected_command,
+            )
+        ]
+    actual = commands[0]
+    if actual != expected_command:
+        return [
+            '{0} first pre_commit_commands entry must be {1!r}, got {2!r}'.format(
+                label,
+                expected_command,
+                actual,
+            )
+        ]
+    return []
+
+
+def _validate_profile_alignment(
+    reference: Dict[str, object],
+    target: Dict[str, object],
+    *,
+    target_label: str,
+    reference_label: str,
+    keys: Sequence[str],
+) -> List[str]:
+    """Validate that selected target keys stay aligned with a reference payload."""
+    issues: List[str] = []
+    for key in keys:
+        actual = target.get(key)
+        expected = reference.get(key)
         if actual != expected:
             issues.append(
-                f'unattended git policy mismatch: {key}={actual!r}, expected {expected!r}'
+                '{0} mismatch vs {1}: {2}={3!r}, expected {4!r}'.format(
+                    target_label,
+                    reference_label,
+                    key,
+                    actual,
+                    expected,
+                )
             )
     return issues
 
@@ -225,7 +422,7 @@ def _collect_issues(root: Path) -> List[str]:
     issues.extend(_check_justfile_boundary(root))
     issues.extend(_check_hook_boundary(root))
     issues.extend(_check_ci_pipeline_boundary(root))
-    issues.extend(_check_unattended_git_policy(root))
+    issues.extend(_check_collaboration_profiles(root))
     return issues
 
 

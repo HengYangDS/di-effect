@@ -4,16 +4,16 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -66,25 +66,42 @@ def _bootstrap_paths() -> None:
     apply_sys_path(repo_root())
 
 
+def _load_policy_registry_loader():
+    """Return the policy registry loader callable."""
+    from di_effect_data.metadata_registry.loader import load_policy_registry
+
+    return load_policy_registry
+
+
 def _run(path: Optional[str]) -> int:
     """Run."""
     _bootstrap_paths()
     try:
-        from di_effect_data.metadata_registry.loader import load_policy_registry
+        load_policy_registry = _load_policy_registry_loader()
     except ImportError as exc:
-        emit_line(f'ERROR: unable to import policy registry loader: {exc}', file=sys.stderr)
+        emit_check_error(
+            'Policy registry', reason='unable to import policy registry loader: {0}'.format(exc)
+        )
         return 1
 
     try:
         registry = load_policy_registry(path)
     except (OSError, TypeError, ValueError) as exc:
         location = path or 'default registry'
-        emit_line(f'ERROR: failed to load {location}: {exc}', file=sys.stderr)
+        emit_check_error(
+            'Policy registry',
+            reason='failed to load {0}: {1}'.format(location, exc),
+        )
         return 1
 
-    emit_line(f'OK: policy registry version {registry.version}')
-    emit_line(f'Keys: {len(registry.keys)}')
-    emit_line(f'Profiles: {len(registry.profiles)}')
+    emit_check_success(
+        'Policy registry',
+        detail='version {0}; keys={1}; profiles={2}'.format(
+            registry.version,
+            len(registry.keys),
+            len(registry.profiles),
+        ),
+    )
     return 0
 
 

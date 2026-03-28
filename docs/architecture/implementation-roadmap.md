@@ -164,9 +164,9 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 
 ### ADRs
 
-- [ADR-001: Immutability](../adr/current/adr-001-immutability.md)
-- [ADR-002: Five-Layer Architecture](../adr/current/adr-002-effect-five-layer.md)
-- [ADR-013: Compilation & Caching](../adr/current/adr-013-progressive-compilation.md)
+- [ADR-001: Immutability](../adr/accepted/adr-001-immutability.md)
+- [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md)
+- [ADR-013: Compilation & Caching](../adr/accepted/adr-013-progressive-compilation.md)
 
 ### Guides
 

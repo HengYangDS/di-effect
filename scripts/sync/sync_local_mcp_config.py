@@ -26,7 +26,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
+from di_effect_tooling.mcp.runtime.config import normalize_mcp_payload_for_host
 from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
+from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_DIRECT_ENV_KEYS
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE_SAMPLE_VALUES
@@ -165,12 +167,14 @@ def _sanitize_local_payload(
     payload: Dict[str, object],
     *,
     root: Optional[Path] = None,
+    runtime_spec: Optional[McpRuntimeSpec] = None,
 ) -> Dict[str, object]:
     """Apply repo-local safety overrides for the tracked MCP config payload.
 
     Args:
         payload (Dict[str, object]): Rendered MCP payload.
         root (Optional[Path]): Repository root override.
+        runtime_spec (Optional[McpRuntimeSpec]): Runtime policy override.
 
     Returns:
         Dict[str, object]: Sanitized payload safe to commit as repo-local config.
@@ -178,6 +182,9 @@ def _sanitize_local_payload(
     sanitized = sanitize_mcp_payload_for_target(payload, target='repo-local-ai')
     if sanitized is None:
         sanitized = payload
+    host_normalized = normalize_mcp_payload_for_host(sanitized, runtime_spec=runtime_spec)
+    if host_normalized is not None:
+        sanitized = host_normalized
     root_path = (root or repo_root()).resolve()
     sample_values = _build_repo_local_sample_values(root_path)
     return _normalize_tracked_repo_local_payload(
@@ -389,16 +396,17 @@ def _render_local_payload(
     shared_config: Optional[str],
     skip_shared: bool,
     profile: str,
+    runtime_spec: Optional[McpRuntimeSpec] = None,
 ) -> Dict[str, object]:
     """Render one repo-local MCP payload from the shared SSOT configuration."""
     assembly = mcp_cli._load_mcp_assembly_or_exit(root=root)  # noqa: SLF001
-    runtime_spec = load_mcp_runtime_spec(root=root)
+    effective_runtime_spec = runtime_spec or load_mcp_runtime_spec(root=root)
     resolved_python = resolve_mcp_python(
         str(root),
         mcp_python,
         python_cmd,
         ensure_venv_flag,
-        spec=runtime_spec,
+        spec=effective_runtime_spec,
     )
     template, shared = mcp_cli._load_template_and_shared_overlay(  # noqa: SLF001
         repo_root=str(root),

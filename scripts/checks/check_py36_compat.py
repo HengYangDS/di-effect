@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -363,7 +364,10 @@ def _run(args: SimpleNamespace) -> int:
     """Execute the Python 3.6 compatibility check."""
     root = repo_root()
     if args.paths and args.changed_only:
-        emit_line('--changed-only cannot be combined with explicit paths.', file=sys.stderr)
+        emit_check_error(
+            'Python 3.6 compatibility',
+            reason='--changed-only cannot be combined with explicit paths',
+        )
         return 2
 
     candidates = _iter_python_files(

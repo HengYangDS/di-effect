@@ -5,19 +5,20 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -88,7 +89,7 @@ def _run(args) -> int:
     """Run."""
     root = resolve_docs_root(str(ROOT))
     if not root.exists():
-        emit_line('docs/ssot dir not found.', file=sys.stderr)
+        emit_check_error('CJK check', reason='docs/ssot dir not found')
         return 2
 
     ssot_files = resolve_doc_paths(root, paths=args.paths, repo_root=repo_root())
@@ -98,12 +99,10 @@ def _run(args) -> int:
 
     errors = _scan_files(ssot_files)
     if errors:
-        for err in errors:
-            emit_line(f'- {err}')
-        emit_line('\nCJK check: FAIL')
+        emit_check_failure_report('CJK check', issues=errors)
         return 1
 
-    emit_line('CJK check: PASS')
+    emit_check_success('CJK check')
     return 0
 
 

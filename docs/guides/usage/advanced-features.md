@@ -125,7 +125,7 @@ async def run_async() -> Any:
 
 - **Example ID**: `CONSTRUCTOR-001`
 - **Document references**: [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md),
-  [ADR-006](../../adr/current/adr-006-constructor-injection.md)
+  [ADR-006](../../adr/accepted/adr-006-constructor-injection.md)
 
 ```python
 from di_effect_core.injector.core import Injector

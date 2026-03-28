@@ -14,6 +14,9 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -39,7 +42,10 @@ def _parse_args(argv: Sequence[str]) -> Tuple[List[str], int]:
         return [], 0
     unsupported = sorted({item for item in tokens if item.startswith('-')})
     if unsupported:
-        emit_line(f'Unsupported option(s): {" ".join(unsupported)}', file=sys.stderr)
+        emit_check_error(
+            'INI syntax',
+            reason='unsupported option(s): {0}'.format(' '.join(unsupported)),
+        )
         return [], 2
     return tokens, 0
 
@@ -116,11 +122,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     targets = _resolve_targets(root, raw_paths)
     issues = _collect_issues(targets, root)
     if issues:
-        emit_line('INI syntax violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report('INI syntax', issues=issues)
         return 1
-    emit_line('INI syntax check passed.')
+    emit_check_success('INI syntax')
     return 0
 
 

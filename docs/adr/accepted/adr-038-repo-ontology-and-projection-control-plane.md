@@ -99,7 +99,7 @@ That mismatch creates drift. `layer` language is reused at incompatible scales, 
 
 | Plane       | Canonical objects                                                   | Typical roots                                                                             |
 | ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Truth       | Capability, Decision                                                | `openspec/specs/`, `docs/adr/current/`, `docs/dec/current/`                               |
+| Truth       | Capability, Decision                                                | `openspec/specs/`, `docs/adr/accepted/`, `docs/dec/accepted/`                             |
 | Rule        | Policy, AssetKind, RelationType, SurfaceRole                        | `.config/tooling/repo/meta/`, `rules/`, domain-local control planes such as `docs/_meta/` |
 | Realization | Assembly, Module, Narrative, Action, EnvironmentShell, ResourcePack | `packages/`, `docs/`, `skills/`, `examples/`, `scripts/`, `tools/`, `resources/`          |
 | Proof       | ProofSet, gate, drill, report contract                              | `tests/`, proof scripts, check surfaces, retained drill contracts                         |

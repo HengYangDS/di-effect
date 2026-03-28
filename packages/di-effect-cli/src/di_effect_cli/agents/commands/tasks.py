@@ -103,9 +103,7 @@ def run_task_add(args: SimpleNamespace) -> int:  # noqa: C901
     commit_type = str(getattr(args, 'commit_type', '') or '')
     goal = str(getattr(args, 'goal', '') or '').strip()
     acceptance = _normalize_acceptance(getattr(args, 'acceptance', None))
-    responsible_agent_id = str(
-        getattr(args, 'responsible_agent_id', getattr(args, 'owner', '')) or ''
-    ).strip()
+    responsible_agent_id = _args_responsible_agent_id(args)
     try:
         risk_budget = risk_budget_option(getattr(args, 'risk_budget', None))
     except typer.BadParameter as exc:
@@ -178,10 +176,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
     goal_provided = getattr(args, 'goal', None) is not None
     acceptance_provided = getattr(args, 'acceptance', None) is not None
     risk_budget_provided = getattr(args, 'risk_budget', None) is not None
-    responsible_agent_id_provided = (
-        getattr(args, 'responsible_agent_id', None) is not None
-        or getattr(args, 'owner', None) is not None
-    )
+    responsible_agent_id_provided = _responsible_agent_id_option_provided(args)
     shared_files_provided = getattr(args, 'shared_files', None) is not None
     shared_file_owner_task_id_provided = (
         getattr(args, 'shared_file_owner_task_id', None) is not None
@@ -192,11 +187,9 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         _normalize_acceptance(getattr(args, 'acceptance', None)) if acceptance_provided else []
     )
     responsible_agent_id = (
-        str(getattr(args, 'responsible_agent_id', getattr(args, 'owner', '')) or '').strip()
+        _args_responsible_agent_id(args)
         if responsible_agent_id_provided
-        else str(
-            current_task.get('responsible_agent_id') or current_task.get('owner') or ''
-        ).strip()
+        else _task_responsible_agent_id(current_task)
     )
     shared_files = (
         normalize_files(getattr(args, 'shared_files', None))
@@ -251,7 +244,7 @@ def run_task_update(args: SimpleNamespace) -> int:  # noqa: C901, PLR0911, PLR09
         return fail('Risk budget cannot be empty when --risk-budget is provided.')
     if responsible_agent_id_provided and not responsible_agent_id:
         return fail(
-            'Responsible agent id cannot be empty when --responsible-agent-id/--owner is provided.'
+            'Responsible agent id cannot be empty when --responsible-agent-id or deprecated --owner is provided.'
         )
     if shared_files_provided and not shared_files:
         return fail('Shared files cannot be empty when --shared-files is provided.')
@@ -467,6 +460,45 @@ def run_status(args: SimpleNamespace) -> int:
 # ============================================================================
 
 
+def _args_responsible_agent_id(args: SimpleNamespace) -> str:
+    """Return the live task field while tolerating the deprecated CLI alias.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        str: Preferred responsible-agent identifier.
+    """
+    return str(getattr(args, 'responsible_agent_id', getattr(args, 'owner', '')) or '').strip()
+
+
+def _responsible_agent_id_option_provided(args: SimpleNamespace) -> bool:
+    """Return whether the live flag or deprecated CLI alias was provided.
+
+    Args:
+        args (SimpleNamespace): Parsed CLI arguments.
+
+    Returns:
+        bool: True when either responsible-agent option is present.
+    """
+    return (
+        getattr(args, 'responsible_agent_id', None) is not None
+        or getattr(args, 'owner', None) is not None
+    )
+
+
+def _task_responsible_agent_id(task: Dict) -> str:
+    """Return the live task field while tolerating pre-migration snapshots.
+
+    Args:
+        task (Dict): Task payload from control-plane state.
+
+    Returns:
+        str: Preferred responsible-agent identifier from stored task state.
+    """
+    return str(task.get('responsible_agent_id') or task.get('owner') or '').strip()
+
+
 def _normalize_acceptance(value: object) -> List[str]:
     if value is None:
         return []
@@ -504,7 +536,7 @@ def _status_task_payload(
         'priority': int(task.get('priority') or 0),
         'files': list(task.get('files') or []),
         'shared_files': list(task.get('shared_files') or []),
-        'responsible_agent_id': task.get('responsible_agent_id') or task.get('owner') or '',
+        'responsible_agent_id': _task_responsible_agent_id(task),
         'shared_file_owner_task_id': task.get('shared_file_owner_task_id') or '',
         'commit_cadence_minutes': int(task.get('commit_cadence_minutes') or 0),
         'last_commit_ts': task.get('last_commit_ts'),

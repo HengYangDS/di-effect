@@ -19,6 +19,7 @@ from typing import Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -184,7 +185,10 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
             '--trend-baseline',
         }:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Section governance',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -211,7 +215,10 @@ def _parse_args(argv: Sequence[str]) -> Tuple[SimpleNamespace, int]:
         index += 1
 
     if unsupported:
-        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        emit_check_error(
+            'Section governance',
+            reason='unsupported option(s): {0}'.format(' '.join(sorted(set(unsupported)))),
+        )
         return args, 2
     return args, 0
 
@@ -798,15 +805,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if code != 0:
         return code
     if args.dry_run and not args.fix:
-        emit_line('--dry-run requires --fix', file=sys.stderr)
+        emit_check_error('Section governance', reason='--dry-run requires --fix')
         return 2
     if args.init_missing_sections and not args.fix:
-        emit_line('--init-missing-sections requires --fix', file=sys.stderr)
+        emit_check_error('Section governance', reason='--init-missing-sections requires --fix')
         return 2
     if args.fail_on_regression and not (
         args.trend_baseline or SECTION_GOVERNANCE_TREND_BASELINE_DEFAULT_PATH
     ):
-        emit_line('--fail-on-regression requires --trend-baseline', file=sys.stderr)
+        emit_check_error(
+            'Section governance', reason='--fail-on-regression requires --trend-baseline'
+        )
         return 2
 
     root = repo_root()
@@ -820,14 +829,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         policy = _load_policy(config_path)
     except (ValueError, TypeError) as exc:
-        emit_line(str(exc), file=sys.stderr)
+        emit_check_error('Section governance', reason=str(exc))
         return 2
 
     selected_profiles = {name.strip().lower() for name in args.profile if name.strip()}
     known_profiles = {profile.name.lower() for profile in policy.profiles}
     unknown_profiles = sorted(selected_profiles - known_profiles)
     if unknown_profiles:
-        emit_line('Unknown profile(s): {0}'.format(', '.join(unknown_profiles)), file=sys.stderr)
+        emit_check_error(
+            'Section governance',
+            reason='unknown profile(s): {0}'.format(', '.join(unknown_profiles)),
+        )
         return 2
 
     default_exceptions_path = None

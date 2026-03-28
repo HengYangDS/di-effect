@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_active_legacy_terms as module
 
 # ============================================================================
@@ -65,3 +66,45 @@ def test_collect_issues_allows_sentinel_token_declaration_lines(tmp_path: Path):
         targets=('scripts/checks/check_work_tracking_provider_contract.py',),
     )
     assert issues == []
+
+
+def test_main_emits_failure_report_when_active_scope_uses_legacy_terms(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root: ['docs/active.md:1: forbidden legacy term "TaskMaster" in active scope'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Active-scope legacy term',
+                issues=['docs/active.md:1: forbidden legacy term "TaskMaster" in active scope'],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_active_scope_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Active-scope legacy term passed.']

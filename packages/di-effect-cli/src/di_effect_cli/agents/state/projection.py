@@ -14,7 +14,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
-from typing import cast
 
 # ============================================================================
 # Exports
@@ -91,7 +90,7 @@ def state_projection_counts(projection: Dict[str, Dict[str, Any]]) -> Dict[str, 
     Returns:
         Dict[str, int]: Counts keyed by projected task state.
     """
-    counts = cast(Dict[str, int], dict.fromkeys(STATE_PROJECTION_ORDER, 0))
+    counts = dict.fromkeys(STATE_PROJECTION_ORDER, 0)
     for entry in projection.values():
         state = str(entry.get('state') or '')
         if state in counts:

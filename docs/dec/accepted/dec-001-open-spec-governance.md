@@ -8,6 +8,7 @@ summary: Adopt OpenSpec as the repo-local governance layer with capability specs
 supersedes:
 superseded_by:
 links:
+
   - openspec/specs/change-lifecycle/spec.md
   - openspec/specs/official-surface-reuse/spec.md
   - openspec/specs/taxonomy-governance/spec.md
@@ -22,21 +23,23 @@ links:
 ## Summary
 
 - Adopt OpenSpec as the repo-local governance layer with two directories:
-  `openspec/specs/` (capability specs) and `openspec/changes/` (change proposals).
+  [OpenSpec specs](../../../openspec/specs/README.md) (capability specs) and
+  [OpenSpec changes](../../../openspec/changes/README.md) (change proposals).
 - Capability specs (`openspec/specs/<capability>/spec.md`) capture material behavior and API contracts
   using a Requirements/Scenarios format.
 - Optional boundary maps may live beside current truth at `openspec/specs/<capability>/design.md`.
-- Change proposals use the folder-per-change pattern under `openspec/changes/`.
+- Change proposals use the folder-per-change pattern under
+  [OpenSpec changes](../../../openspec/changes/README.md).
 - SSOT ADRs remain authoritative for core architecture decisions; OpenSpec governs
   spec-driven development workflow and change management.
-- Tooling and process decisions are recorded as `DEC-NNNN-*.md` in `docs/dec/`.
+- Tooling and process decisions are recorded as `DEC-NNNN-*.md` in [DEC](../README.md).
 
 ---
 
 ## Context
 
-- The repo has core architecture ADRs (`ADR-001` through `ADR-037`) under
-  `docs/adr/current/` covering framework design decisions.
+- The repo has core architecture ADRs (`ADR-001` through `ADR-037`) under the
+  [ADR index](../../adr/adr-index.md), covering framework design decisions.
 - A spec-delta gate in [`scripts/checks/check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py) enforces that code changes
   include corresponding OpenSpec artifacts.
 - OpenSpec provides a lightweight, repo-first governance layer aligned with the official
@@ -48,9 +51,10 @@ links:
 
 ## Decision
 
-- **Two-directory model**: `openspec/specs/` for live capability specs and `openspec/changes/`
-  for change proposals. No separate `decisions/` directory — tooling and process decisions
-  go to `docs/dec/DEC-*.md`.
+- **Two-directory model**: [OpenSpec specs](../../../openspec/specs/README.md) for live
+  capability specs and [OpenSpec changes](../../../openspec/changes/README.md) for change
+  proposals. No separate `decisions/` directory — tooling and process decisions go to
+  `docs/dec/DEC-*.md`.
 - **Capability specs**: Organized as `openspec/specs/<capability>/spec.md` with
   Purpose / Requirements / Scenarios structure. Live ownership is capability-local; broad concern
   buckets remain navigation groupings, not owner layers.
@@ -63,8 +67,8 @@ links:
   `openspec instructions`, and tracked shared workflow skills under `skills/openspec-*`
   as primary workflow surfaces. Repo-local gates and the tracked
   `skills/di-effect-openspec-workflow/` package extend those surfaces rather than replacing them.
-- **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in
-  `docs/adr/current/`. OpenSpec does not duplicate or override them.
+- **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in the
+  [ADR index](../../adr/adr-index.md). OpenSpec does not duplicate or override them.
 
 ---
 
@@ -79,7 +83,8 @@ links:
 
 ## Consequences
 
-- Code changes are expected to include a spec delta, enforced by `check_spec_deltas.py`.
+- Code changes are expected to include a spec delta, enforced by
+  [`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py).
 - OpenSpec provides a lightweight change-tracking path without fragmenting SSOT.
 - Capability specs serve as living documentation of current system requirements.
 - Capability granularity can evolve through governed split and merge decisions instead of
@@ -90,7 +95,9 @@ links:
 ## Evidence
 
 - OpenSpec official workflow: <https://github.com/Fission-AI/OpenSpec>
-- Capability specs validated by `check_spec_deltas.py` (Purpose/Requirements/Scenarios format).
+- Capability specs validated by
+  [`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py)
+  (Purpose/Requirements/Scenarios format).
 - Capability lifecycle: [`openspec/specs/change-lifecycle/spec.md`](../../../openspec/specs/change-lifecycle/spec.md)
 - Official surface reuse:
   [`openspec/specs/official-surface-reuse/spec.md`](../../../openspec/specs/official-surface-reuse/spec.md)

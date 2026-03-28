@@ -9,6 +9,8 @@
 # Scope:
 # - Declare only values that differ from packaged defaults.
 # - Omitted keys are inherited from the packaged runtime spec.
+# - Host launcher normalization policy also lives in runtime.toml; override it here only when
+#   repository policy must differ from the packaged defaults.
 
 # Server defaults
 # Ordered default servers used by MCP CLI flows when no explicit selection is provided.

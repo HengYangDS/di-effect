@@ -246,10 +246,12 @@ def _render_focus_report(candidate: Dict[str, object], *, summary: str, explain:
         )
     ]
     if explain:
+        reasons_value = candidate.get('reasons')
+        reasons = [str(item) for item in reasons_value] if isinstance(reasons_value, list) else []
         sections.append(
             render_section(
                 'Reasons',
-                bullets=[str(item) for item in candidate.get('reasons') or []] or ['(none)'],
+                bullets=reasons or ['(none)'],
             )
         )
     return render_report('Recommended Task', sections)

@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260310-openspec-layout-guard
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Enforce OpenSpec artifact placement so markdown records cannot be added to legacy flat roots.
 links:
-  spec: openspec/specs/governance/spec.md
-  decision: docs/dec/current/dec-001-open-spec-governance.md
+spec: openspec/specs/governance/spec.md
+decision: docs/dec/accepted/dec-001-open-spec-governance.md
 ssot_refs:
-  - docs/ssot/guides/reference/spec-workflow.md
+
+- docs/ssot/guides/reference/spec-workflow.md
+
 ---
 
 # OpenSpec Layout Guard

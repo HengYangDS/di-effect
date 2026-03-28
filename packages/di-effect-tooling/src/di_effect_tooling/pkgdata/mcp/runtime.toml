@@ -2,6 +2,15 @@
 
 mcp_version = "mcp>=1.0.0"
 default_timeout = 20
+default_server_names = []
+repo_packages = []
+doctor_optional_executables = ["docker"]
+
+[host_command_policy]
+wrapper_commands = ["bunx", "npx", "npm", "pnpm", "yarn", "yarnpkg"]
+windows_wrapper_suffix = ".cmd"
+windows_preserve_suffixes = [".bat", ".cmd", ".com", ".exe", ".ps1"]
+posix_strip_suffixes = [".bat", ".cmd"]
 
 [[runtime_import_checks]]
 module = "anyio.lowlevel"

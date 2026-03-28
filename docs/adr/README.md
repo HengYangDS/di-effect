@@ -5,7 +5,7 @@
 - **Status**: Active
 - **Reference map**: [ADR Index](adr-index.md)
 
-Core framework design decisions (`current/ADR-NNN-*.md`).
+Core framework design decisions (`accepted/ADR-NNN-*.md`).
 These cover immutability, layer boundaries, DI system, type system, concurrency, and other
 foundational architecture choices. Large ADRs may include a same-named section folder for
 appendices; the primary file stays the entry point.
@@ -21,54 +21,54 @@ ADR audit materials and supporting analysis live under `reports/`.
 
 ### Core, must-read
 
-| ADR                                                       | Title                                    | Topic                | Status   |
-| --------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
-| [ADR-001](current/adr-001-immutability.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
-| [ADR-002](current/adr-002-effect-five-layer.md)           | Five-Layer Effect Architecture           | Core architecture    | Accepted |
-| [ADR-004](current/adr-004-di-run-return.md)               | Injector.run Return Semantics            | Dependency injection | Accepted |
-| [ADR-005](current/adr-005-scope-abstraction.md)           | Scope Lifecycle Abstraction              | Lifecycle            | Accepted |
-| [ADR-009](current/adr-009-type-variable-management.md)    | Type Variable Management                 | Type system          | Accepted |
-| [ADR-023](current/adr-023-result-type-definition.md)      | Result Type Definition                   | Type system          | Accepted |
-| [ADR-028](current/adr-028-error-channel-policy.md)        | Exception vs Result Error Channel Policy | Error boundary       | Accepted |
-| [ADR-029](current/adr-029-mapbackend-strategy.md)         | MapBackend Strategy and Diagnostics      | Core backends        | Accepted |
-| [ADR-030](current/adr-030-dependency-key-policy.md)       | Dependency Key Identity Policy           | Dependency identity  | Accepted |
-| [ADR-032](current/adr-032-compatibility-base-boundary.md) | Compatibility Package Boundary           | Compatibility        | Accepted |
-| [ADR-033](current/adr-033-dependency-cycle-policy.md)     | Dependency Cycle Policy                  | Dependency graph     | Accepted |
+| ADR                                                        | Title                                    | Topic                | Status   |
+| ---------------------------------------------------------- | ---------------------------------------- | -------------------- | -------- |
+| [ADR-001](accepted/adr-001-immutability.md)                | Core Data Structure Immutability         | Core data structures | Accepted |
+| [ADR-002](accepted/adr-002-effect-five-layer.md)           | Five-Layer Effect Architecture           | Core architecture    | Accepted |
+| [ADR-004](accepted/adr-004-di-run-return.md)               | Injector.run Return Semantics            | Dependency injection | Accepted |
+| [ADR-005](accepted/adr-005-scope-abstraction.md)           | Scope Lifecycle Abstraction              | Lifecycle            | Accepted |
+| [ADR-009](accepted/adr-009-type-variable-management.md)    | Type Variable Management                 | Type system          | Accepted |
+| [ADR-023](accepted/adr-023-result-type-definition.md)      | Result Type Definition                   | Type system          | Accepted |
+| [ADR-028](accepted/adr-028-error-channel-policy.md)        | Exception vs Result Error Channel Policy | Error boundary       | Accepted |
+| [ADR-029](accepted/adr-029-mapbackend-strategy.md)         | MapBackend Strategy and Diagnostics      | Core backends        | Accepted |
+| [ADR-030](accepted/adr-030-dependency-key-policy.md)       | Dependency Key Identity Policy           | Dependency identity  | Accepted |
+| [ADR-032](accepted/adr-032-compatibility-base-boundary.md) | Compatibility Package Boundary           | Compatibility        | Accepted |
+| [ADR-033](accepted/adr-033-dependency-cycle-policy.md)     | Dependency Cycle Policy                  | Dependency graph     | Accepted |
 
 ### Recommended
 
-| ADR                                                            | Title                                        | Topic                 | Status   |
-| -------------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
-| [ADR-003](current/adr-003-effect-standardization.md)           | Core Effect Type Standardization             | Type system           | Accepted |
-| [ADR-006](current/adr-006-constructor-injection.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
-| [ADR-031](current/adr-031-field-capability-absorption.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
-| [ADR-007](current/adr-007-exceptions-implementation.md)        | Framework Exceptions Taxonomy                | Error system          | Accepted |
-| [ADR-008](current/adr-008-backports-integration.md)            | Backports Integration                        | Compatibility         | Accepted |
-| [ADR-010](current/adr-010-async-processing.md)                 | Async Injector Architecture                  | Concurrency           | Accepted |
-| [ADR-011](current/adr-011-observability-strategy.md)           | Observability Strategy                       | Observability         | Accepted |
-| [ADR-012](current/adr-012-thread-safety.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
-| [ADR-013](current/adr-013-progressive-compilation.md)          | Progressive Execution Plan Compilation       | Performance           | Accepted |
-| [ADR-020](current/adr-020-enterprise-architecture.md)          | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
-| [ADR-025](current/adr-025-optional-dependencies.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
-| [ADR-027](current/adr-027-hook-contracts.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
-| [ADR-034](current/adr-034-pipeline-dsl-specification.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
-| [ADR-037](current/adr-037-ir-foundation-and-audit-envelope.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
+| ADR                                                             | Title                                        | Topic                 | Status   |
+| --------------------------------------------------------------- | -------------------------------------------- | --------------------- | -------- |
+| [ADR-003](accepted/adr-003-effect-standardization.md)           | Core Effect Type Standardization             | Type system           | Accepted |
+| [ADR-006](accepted/adr-006-constructor-injection.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
+| [ADR-031](accepted/adr-031-field-capability-absorption.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
+| [ADR-007](accepted/adr-007-exceptions-implementation.md)        | Framework Exceptions Taxonomy                | Error system          | Accepted |
+| [ADR-008](accepted/adr-008-backports-integration.md)            | Backports Integration                        | Compatibility         | Accepted |
+| [ADR-010](accepted/adr-010-async-processing.md)                 | Async Injector Architecture                  | Concurrency           | Accepted |
+| [ADR-011](accepted/adr-011-observability-strategy.md)           | Observability Strategy                       | Observability         | Accepted |
+| [ADR-012](accepted/adr-012-thread-safety.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
+| [ADR-013](accepted/adr-013-progressive-compilation.md)          | Progressive Execution Plan Compilation       | Performance           | Accepted |
+| [ADR-020](accepted/adr-020-enterprise-architecture.md)          | Enterprise Architecture and Ecosystem Layout | Ecosystem planning    | Accepted |
+| [ADR-025](accepted/adr-025-optional-dependencies.md)            | Optional Dependency Resolution Policy        | Dependency management | Accepted |
+| [ADR-027](accepted/adr-027-hook-contracts.md)                   | Hook Contracts and Event Taxonomy            | Observability         | Accepted |
+| [ADR-034](accepted/adr-034-pipeline-dsl-specification.md)       | Pipeline DSL Extension Contract              | Pipeline DSL          | Accepted |
+| [ADR-037](accepted/adr-037-ir-foundation-and-audit-envelope.md) | Unified IR Foundation and Audit Envelope     | IR + governance       | Accepted |
 
 ### Extensions and optional
 
-| ADR                                                          | Title                                                 | Topic                  | Status     |
-| ------------------------------------------------------------ | ----------------------------------------------------- | ---------------------- | ---------- |
-| [ADR-014](current/adr-014-parallel-resolution.md)            | Synchronous Parallel Dependency Resolution            | Concurrency            | Accepted   |
-| [ADR-015](current/adr-015-opentelemetry.md)                  | Optional OpenTelemetry Integration                    | Observability          | Accepted   |
-| [ADR-016](current/adr-016-global-cache.md)                   | Cross-Injector Global Cache Strategy                  | Performance            | Accepted   |
-| [ADR-017](current/adr-017-hkt-simulation.md)                 | Higher-Kinded Types Simulation                        | Type system            | Accepted   |
-| [ADR-018](current/adr-018-graph-persistence.md)              | Dependency Graph Export Format                        | Tooling                | Accepted   |
-| [ADR-019](archives/adr-019-visualization.md)                 | Dependency Graph Visualization                        | Tooling                | Superseded |
-| [ADR-021](current/adr-021-config-dsl-syntax-sugar.md)        | Configuration Adapter and Syntax Sugar Specification  | Developer experience   | Accepted   |
-| [ADR-022](current/adr-022-operator-overloading.md)           | Operator Overloading and Algebraic Laws Specification | API syntax             | Accepted   |
-| [ADR-024](current/adr-024-result-extensions.md)              | Optional Result Combinator Extensions                 | API ergonomics         | Accepted   |
-| [ADR-026](current/adr-026-serialization-strategy.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
-| [ADR-035](current/adr-035-orchestration-adapter-contract.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
+| ADR                                                           | Title                                                 | Topic                  | Status     |
+| ------------------------------------------------------------- | ----------------------------------------------------- | ---------------------- | ---------- |
+| [ADR-014](accepted/adr-014-parallel-resolution.md)            | Synchronous Parallel Dependency Resolution            | Concurrency            | Accepted   |
+| [ADR-015](accepted/adr-015-opentelemetry.md)                  | Optional OpenTelemetry Integration                    | Observability          | Accepted   |
+| [ADR-016](accepted/adr-016-global-cache.md)                   | Cross-Injector Global Cache Strategy                  | Performance            | Accepted   |
+| [ADR-017](accepted/adr-017-hkt-simulation.md)                 | Higher-Kinded Types Simulation                        | Type system            | Accepted   |
+| [ADR-018](accepted/adr-018-graph-persistence.md)              | Dependency Graph Export Format                        | Tooling                | Accepted   |
+| [ADR-019](archives/adr-019-visualization.md)                  | Dependency Graph Visualization                        | Tooling                | Superseded |
+| [ADR-021](accepted/adr-021-config-dsl-syntax-sugar.md)        | Configuration Adapter and Syntax Sugar Specification  | Developer experience   | Accepted   |
+| [ADR-022](accepted/adr-022-operator-overloading.md)           | Operator Overloading and Algebraic Laws Specification | API syntax             | Accepted   |
+| [ADR-024](accepted/adr-024-result-extensions.md)              | Optional Result Combinator Extensions                 | API ergonomics         | Accepted   |
+| [ADR-026](accepted/adr-026-serialization-strategy.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
+| [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
 
 ---
 

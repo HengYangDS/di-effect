@@ -15,7 +15,8 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -28,8 +29,8 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 ACTIVE_DOC_PREFIXES = (
     'docs/architecture/',
     'docs/guides/',
-    'docs/adr/current/',
-    'docs/dec/current/',
+    'docs/adr/accepted/',
+    'docs/dec/accepted/',
     'docs/onboarding/',
     'docs/operations/',
     'docs/planning/',
@@ -302,12 +303,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
     issues = _collect_issues(repo_root(), list(argv or sys.argv[1:]) or None)
     if issues:
-        emit_line('Active doc OpenSpec spec-link violations detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Point active docs to live capability-local spec.md surfaces only.')
+        emit_check_failure_report(
+            'Active doc OpenSpec spec-link',
+            issues=issues,
+            hint='point active docs to live capability-local spec.md surfaces only',
+        )
         return 1
-    emit_line('Active doc OpenSpec spec-link check passed.')
+    emit_check_success('Active doc OpenSpec spec-link')
     return 0
 
 

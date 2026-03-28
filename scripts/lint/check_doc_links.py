@@ -42,6 +42,11 @@ from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.lint.gate_policy import DOC_LINKS_DEFAULT_ROOT
 from di_effect_tooling.repo.root import repo_root
 
+try:
+    from myst_parser.mdit_to_docutils.base import default_slugify as _myst_default_slugify
+except ImportError:  # pragma: no cover - fallback used only when optional dependency is absent
+    _myst_default_slugify = None
+
 # ============================================================================
 # Config
 # ============================================================================
@@ -349,6 +354,10 @@ class _LinkChecker:
     @staticmethod
     def _heading_to_anchor(heading: str) -> str:
         """Convert markdown heading to anchor format."""
+        heading = re.sub(r'\s+#*\s*$', '', heading).strip()
+        heading = re.sub(r'<[A-Za-z/][^>]*>', '', heading)
+        if _myst_default_slugify is not None:
+            return _myst_default_slugify(heading)
         # Remove markdown formatting markers while preserving underscores used in identifiers.
         heading = re.sub(r'[*`]', '', heading)
         # Convert to lowercase.

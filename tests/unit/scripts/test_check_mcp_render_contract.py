@@ -90,6 +90,42 @@ def test_validate_memory_db_path_accepts_canonical_repo_path(tmp_path: Path):
     assert issues == []
 
 
+def test_validate_memory_db_path_rejects_repo_local_sqlite_database_url_outside_memory_dir(
+    tmp_path: Path,
+):
+    payload = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'env': {'DATABASE_URL': 'sqlite:///{0}'.format(tmp_path / 'scratch' / 'memory.db')},
+            }
+        }
+    }
+    issues = check._validate_memory_db_path(payload, tmp_path)  # noqa: SLF001
+    assert issues
+    assert 'mcpServers.memory.env.DATABASE_URL' in issues[0]
+    assert 'must live under var/tools/mcp/memory/' in issues[0]
+
+
+def test_validate_memory_db_path_accepts_repo_local_sqlite_database_url_under_memory_dir(
+    tmp_path: Path,
+):
+    payload = {
+        'mcpServers': {
+            'memory': {
+                'command': 'npx',
+                'env': {
+                    'DATABASE_URL': 'sqlite:///{0}'.format(
+                        tmp_path / 'var' / 'tools' / 'mcp' / 'memory' / 'memory.db'
+                    )
+                },
+            }
+        }
+    }
+    issues = check._validate_memory_db_path(payload, tmp_path)  # noqa: SLF001
+    assert issues == []
+
+
 def test_validate_payload_requires_command_or_url():
     payload = {'mcpServers': {'broken': {'args': ['--help']}}}
     issues = check._validate_payload(payload, Path('/repo'))  # noqa: SLF001
@@ -158,6 +194,19 @@ def test_validate_component_server_contract_detects_catalog_drift():
 
     assert issues == [
         "[shared_core] catalog/rendered server drift: expected ['filesystem', 'github'], got ['fetch', 'filesystem']"
+    ]
+
+
+def test_validate_component_materialization_contract_detects_pkgdata_drift():
+    issues = check._validate_component_materialization_contract(  # noqa: SLF001
+        'shared_core',
+        'mcp.shared.json',
+        {'mcpServers': {'filesystem': {'command': 'npx'}}},
+        {'mcpServers': {'filesystem': {'command': 'uvx'}}},
+    )
+
+    assert issues == [
+        '[shared_core] pkgdata materialization drift for "mcp.shared.json"; run scripts/sync/sync_mcp_pkgdata.py'
     ]
 
 

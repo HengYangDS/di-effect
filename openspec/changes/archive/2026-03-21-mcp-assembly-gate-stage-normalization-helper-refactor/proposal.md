@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-mcp-assembly-gate-stage-normalization-helper-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Centralize gate-stage normalization and env accumulation helpers in MCP assembly runtime.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py
+
+- packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly.py
+
 ---
 
 # MCP Assembly Gate Stage Normalization Helper Refactor

@@ -16,18 +16,16 @@
 
 This document is split into focused sections:
 
-- This Document Covers
-- Target Audience
-- Prerequisites
-- Document Notes
-- Layer 0: Result - explicit error boundary (see section below)
-- Layer 1: Effect - pure composition
-- Layer 2: Computation - policy wrapper over Effect +
-  dependencies
-- Layer 4: Injector - orchestration
-  layer
-- Supporting Types
-- Next Steps
+- [This Document Covers](#this-document-covers)
+- [Target Audience](#target-audience)
+- [Prerequisites](#prerequisites)
+- [Type Constraints and Generic Rules](#type-constraints-and-generic-rules)
+- [Type Variable Registry](#type-variable-registry)
+- [Naming Rules Summary](#naming-rules-summary)
+- [Variance Selection Decision Tree](#variance-selection-decision-tree)
+- [Conservative Strategy](#conservative-strategy)
+- [Summary](#summary)
+- [Next Steps](#next-steps)
 
 For cross-links and navigation, use the section index above.
 
@@ -42,8 +40,8 @@ For cross-links and navigation, use the section index above.
 
 ### This Document Covers
 
-- Section 5. Type constraints and generic rules
-- Summary
+- [Type Constraints and Generic Rules](#type-constraints-and-generic-rules)
+- [Summary](#summary)
 
 ### Target Audience
 

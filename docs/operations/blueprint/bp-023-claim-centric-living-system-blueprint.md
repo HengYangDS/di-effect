@@ -27,8 +27,8 @@ In scope:
 
 Out of scope:
 
-1. Immediate deletion of existing owner truths such as `openspec/specs/`, `docs/adr/current/`, or
-   `docs/dec/current/`.
+1. Immediate deletion of existing owner truths such as `openspec/specs/`, `docs/adr/accepted/`, or
+   `docs/dec/accepted/`.
 1. Replacing local owner semantics with a giant central metadata dump.
 1. Treating generated capsules, generated graphs, or generated indexes as canonical truth.
 
@@ -159,15 +159,15 @@ Rules:
 
 ## Kernel File Responsibilities
 
-| File                          | Responsibility                                                   |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `system/charter.md`           | One-page constitutional text for humans                          |
-| `system/kernel.schema.json`   | Allowed node and edge kinds for machines                         |
-| `system/profile.toml`         | Project-local claim, owner, proof, and projection bindings       |
-| `system/exceptions.toml`      | The only legal exception registry                                |
-| `system/generated/graph.json` | Generated machine routing graph                                  |
-| `system/generated/capsules/*` | Generated bounded-context views                                  |
-| `var/system/*`                | Runtime coordination, leases, handoffs, telemetry, and snapshots |
+| File                                                              | Responsibility                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`system/charter.md`](../../../system/charter.md)                 | One-page constitutional text for humans                          |
+| [`system/kernel.schema.json`](../../../system/kernel.schema.json) | Allowed node and edge kinds for machines                         |
+| [`system/profile.toml`](../../../system/profile.toml)             | Project-local claim, owner, proof, and projection bindings       |
+| [`system/exceptions.toml`](../../../system/exceptions.toml)       | The only legal exception registry                                |
+| `system/generated/graph.json`                                     | Generated machine routing graph                                  |
+| `system/generated/capsules/*`                                     | Generated bounded-context views                                  |
+| `var/system/*`                                                    | Runtime coordination, leases, handoffs, telemetry, and snapshots |
 
 ---
 
@@ -257,8 +257,8 @@ Rules:
 
 - `openspec/specs/`
 - `openspec/changes/`
-- `docs/adr/current/`
-- `docs/dec/current/`
+- `docs/adr/accepted/`
+- `docs/dec/accepted/`
 - `docs/_meta/` for docs-domain control data
 - `.config/tooling/repo/meta/` for repo ontology seed data
 
@@ -302,10 +302,10 @@ Add the semantic center without deleting current owner truth.
 
 Actions:
 
-1. Create `system/charter.md`.
-1. Create `system/kernel.schema.json`.
-1. Create `system/profile.toml`.
-1. Create `system/exceptions.toml`.
+1. Create [`system/charter.md`](../../../system/charter.md).
+1. Create [`system/kernel.schema.json`](../../../system/kernel.schema.json).
+1. Create [`system/profile.toml`](../../../system/profile.toml).
+1. Create [`system/exceptions.toml`](../../../system/exceptions.toml).
 1. Generate `system/generated/graph.json`.
 1. Add capsule generators.
 1. Add a resolver library under the current repo tooling host.

@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_init_boundaries as module
 
 # ============================================================================
@@ -123,20 +124,51 @@ def test_main_reports_violations(tmp_path: Path, monkeypatch) -> None:
         'def main():\n    return 0\n',
     )
     _patch_repo(monkeypatch, tmp_path)
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
-
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    reports = []
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
 
     exit_code = module.main([path.as_posix()])
 
     assert exit_code == 1
-    assert emitted[0] == 'Package init boundary violations detected:'
-    assert any(
-        'package __init__ must not define public functions or classes' in line for line in emitted
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Package init boundary',
+                issues=[
+                    '{0}:1: {1}'.format(
+                        path.relative_to(tmp_path).as_posix(),
+                        module.PUBLIC_DEFINITION_MESSAGE,
+                    )
+                ],
+                hint='use concrete module imports; keep package __init__.py files boundary-only',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_package_init_is_boundary_only(tmp_path: Path, monkeypatch) -> None:
+    path = _write(
+        _package_src(tmp_path) / 'pkg_demo' / '__init__.py',
+        '\n'.join(
+            [
+                '"""Boundary-only package."""',
+                '',
+                '__all__ = []',
+                '',
+            ]
+        )
+        + '\n',
     )
-    assert (
-        emitted[-1] == 'Use concrete module imports; keep package __init__.py files boundary-only.'
-    )
+    _patch_repo(monkeypatch, tmp_path)
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main([path.as_posix()])
+
+    assert exit_code == 0
+    assert messages == ['Package init boundary passed.']

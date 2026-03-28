@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://di-effect.local/.config/tooling/system/kernel.schema.yaml",
+  "$id": "https://di-effect.local/system/kernel.schema.json",
   "title": "di-effect governance kernel graph",
   "type": "object",
   "additionalProperties": false,

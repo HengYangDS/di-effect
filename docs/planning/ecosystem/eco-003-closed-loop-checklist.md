@@ -41,7 +41,8 @@ Key points:
 | Observability  | Errors, hooks, or signals where applicable           | Core hooks + observability adapters |
 | Distribution   | Versioned package + optional extras                  | `pyproject.toml`                    |
 
-Baseline evidence applies to all packages unless a boundary is noted in Section 4.
+Baseline evidence applies to all packages unless a boundary is noted in
+[Package Closed-Loop Checklist](#package-closed-loop-checklist).
 
 ---
 

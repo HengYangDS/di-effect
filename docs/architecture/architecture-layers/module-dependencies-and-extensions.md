@@ -14,9 +14,9 @@
 
 ### This Document Covers
 
-- Section 6. Module dependencies
-- Section 7. Extension points
-- Section 8. Design constraints
+- [Module Dependencies](#module-dependencies)
+- [Extension Points](#extension-points)
+- [Design Constraints](#design-constraints)
 
 ### Target Audience
 

@@ -14,7 +14,11 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.docs.control_plane import load_redirect_entries
 from di_effect_tooling.docs.control_plane import resolve_redirect_target
@@ -71,7 +75,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             continue
         if token in {'--base', '--head', '--redirects'}:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Doc redirect mapping duplication',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -83,7 +90,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             index += 2
             continue
         if token.startswith('-'):
-            emit_line(f'Unsupported option: {token}', file=sys.stderr)
+            emit_check_error(
+                'Doc redirect mapping duplication',
+                reason='unsupported option: {0}'.format(token),
+            )
             return args, 2
         args.paths.append(token)
         index += 1
@@ -163,7 +173,11 @@ def _resolve_scope_paths(
     base_ref = resolve_diff_base(root, base)
     changed = git_changed_files(root, base_ref, head)
     if changed is None:
-        return ()
+        emit_check_notice(
+            'Doc redirect mapping duplication',
+            notice='unable to resolve git diff; falling back to full scan',
+        )
+        return None
     return tuple(
         sorted({rel for rel in (_normalize_path(path) for path in changed) if rel in relevant})
     )
@@ -259,11 +273,12 @@ def _run(args: SimpleNamespace) -> int:
         mapping_sources=mapping_sources,
     )
     if issues:
-        emit_line(f'Doc redirect mapping duplication: {len(issues)} issues')
-        for issue in issues:
-            emit_line(f'  {issue}')
+        emit_check_failure_report('Doc redirect mapping duplication', issues=issues)
         return 1
-    emit_line('Doc redirect mapping duplication: no duplicated explicit mappings found.')
+    emit_check_success(
+        'Doc redirect mapping duplication',
+        detail='no duplicated explicit mappings found',
+    )
     return 0
 
 

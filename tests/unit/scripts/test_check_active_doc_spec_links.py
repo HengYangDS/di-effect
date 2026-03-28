@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_active_doc_spec_links as module
 
 # ============================================================================
@@ -83,7 +84,7 @@ def test_validate_spec_link_rejects_path_without_capability_toml(tmp_path: Path)
 
     issue = module._validate_spec_link(  # noqa: SLF001
         tmp_path,
-        'docs/dec/current/demo.md',
+        'docs/dec/accepted/demo.md',
         3,
         spec.relative_to(tmp_path).as_posix(),
     )
@@ -117,7 +118,7 @@ def test_validate_body_spec_reference_rejects_domain_placeholder(tmp_path: Path)
 
 def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch) -> None:
     _write(
-        tmp_path / 'docs' / 'dec' / 'current' / 'demo.md',
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
         '\n'.join(
             [
                 '---',
@@ -140,19 +141,24 @@ def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch
             ]
         ),
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
 
     exit_code = module.main(['docs'])
 
     assert exit_code == 1
-    assert any('docs/dec/current/demo.md:3:' in line for line in emitted)
-    assert not any('docs/dec/archives/demo.md:3:' in line for line in emitted)
+    assert len(reports) == 1
+    rendered = reports[0][0]
+    assert reports[0][1] == {'level': 'error'}
+    assert 'docs/dec/accepted/demo.md:3:' in rendered
+    assert 'docs/dec/archives/demo.md:3:' not in rendered
+    assert 'point active docs to live capability-local spec.md surfaces only' in rendered.lower()
 
 
 def test_main_accepts_live_capability_spec_path(tmp_path: Path, monkeypatch) -> None:
@@ -162,7 +168,7 @@ def test_main_accepts_live_capability_spec_path(tmp_path: Path, monkeypatch) -> 
         'name = "change-lifecycle"\n',
     )
     _write(
-        tmp_path / 'docs' / 'dec' / 'current' / 'demo.md',
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
         '\n'.join(
             [
                 '---',
@@ -173,18 +179,15 @@ def test_main_accepts_live_capability_spec_path(tmp_path: Path, monkeypatch) -> 
             ]
         ),
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    messages = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = module.main(['docs/dec/current'])
+    exit_code = module.main(['docs/dec/accepted'])
 
     assert exit_code == 0
-    assert emitted == ['Active doc OpenSpec spec-link check passed.']
+    assert messages == ['Active doc OpenSpec spec-link passed.']
 
 
 def test_main_flags_body_references_with_retired_placeholder(tmp_path: Path, monkeypatch) -> None:
@@ -199,16 +202,19 @@ def test_main_flags_body_references_with_retired_placeholder(tmp_path: Path, mon
             ]
         ),
     )
-    emitted = []
-
-    def emit_line(*values, **kwargs):
-        emitted.append(' '.join(str(value) for value in values))
+    reports = []
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
-    monkeypatch.setattr(module, 'emit_line', emit_line)  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
 
     exit_code = module.main(['docs/planning'])
 
     assert exit_code == 1
-    assert any('docs/planning/demo.md:3:' in line for line in emitted)
-    assert any('placeholder `<domain>` is retired' in line for line in emitted)
+    assert len(reports) == 1
+    rendered = reports[0][0]
+    assert 'docs/planning/demo.md:3:' in rendered
+    assert 'placeholder `<domain>` is retired' in rendered

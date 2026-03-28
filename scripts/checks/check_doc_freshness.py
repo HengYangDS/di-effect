@@ -6,7 +6,6 @@
 
 import fnmatch
 import json
-import sys
 from datetime import date
 from datetime import datetime
 from datetime import timezone
@@ -24,6 +23,7 @@ from di_effect_compat.attrs import frozen
 from di_effect_compat.datetime import date_fromisoformat
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -117,7 +117,10 @@ def run(
     root = repo_root()
     config_path = normalize_path(Path(args.governance_config), root)
     if not config_path.exists():
-        emit_line(f'Governance config not found: {config_path}', file=sys.stderr)
+        emit_check_error(
+            'Document freshness',
+            reason='governance config not found: {0}'.format(config_path),
+        )
         return 2
     policy = _load_policy(config_path)
     classes = _load_doc_classes(policy)

@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-cutover-stage-toggle-flag-helper-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Centralize environment-driven CLI toggle flag assembly in cutover stage rollout.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/maintenance/run_cutover_stage_rollout.py
+
+- scripts/maintenance/run_cutover_stage_rollout.py
+
 ---
 
 # Cutover Stage Toggle-Flag Helper Refactor

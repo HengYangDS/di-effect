@@ -24,6 +24,8 @@ Reference maps:
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 
+---
+
 ## Context
 
 What is the issue that motivates this decision or change?
@@ -72,8 +74,8 @@ Key implementation details or migration steps.
 ## Related
 
 - ADRs: [ADR Index](../../adr/README.md); related file example:
-  `../../adr/current/adr-nnn-slug.md`
-- DECs: [DEC Index](../README.md); sibling file example: `../current/dec-nnn-slug.md`
+  `../../adr/accepted/adr-nnn-slug.md`
+- DECs: [DEC Index](../README.md); sibling file example: `../accepted/dec-nnn-slug.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 
 ---

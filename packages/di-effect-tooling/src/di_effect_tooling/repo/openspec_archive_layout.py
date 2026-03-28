@@ -65,6 +65,7 @@ CANONICAL_ARCHIVE_DIR_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-.+')
 TITLE_RE = re.compile(r'^#\s+(?P<title>.+?)\s*$', flags=re.MULTILINE)
 CHECKBOX_OPEN_RE = re.compile(r'(?m)^- \[ \] ')
 HISTORICAL_NOTE_RE = re.compile(r'(?m)^- Historical Note: .*$')
+THEMATIC_BREAK_RE = re.compile(r'^[ \t]*(?:-{3,}|_{3,})[ \t]*$')
 NONCANONICAL_TRAILING_COMPACT_DATE_RE = re.compile(
     r'^(?P<slug>.+)-(?P<date>\d{8})(?:-(?P<suffix>[A-Za-z0-9._-]+))?$'
 )
@@ -116,27 +117,27 @@ LEGACY_TEXT_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
     ),
     (
         'openspec/decisions/active/0001-open-spec-governance.md',
-        'docs/dec/current/dec-001-open-spec-governance.md',
+        'docs/dec/accepted/dec-001-open-spec-governance.md',
     ),
     (
         'openspec/decisions/active/0002-architecture-tooling-structurizr.md',
-        'docs/dec/current/dec-002-architecture-tooling-structurizr.md',
+        'docs/dec/accepted/dec-002-architecture-tooling-structurizr.md',
     ),
     (
         'openspec/decisions/active/0003-architecture-tooling-likec4.md',
-        'docs/dec/current/dec-003-architecture-tooling-likec4.md',
+        'docs/dec/accepted/dec-003-architecture-tooling-likec4.md',
     ),
     (
         'openspec/decisions/active/0004-architecture-checks-python.md',
-        'docs/dec/current/dec-004-architecture-checks-python.md',
+        'docs/dec/accepted/dec-004-architecture-checks-python.md',
     ),
     (
         'openspec/decisions/active/0006-enterprise-agentic-control-plane.md',
-        'docs/dec/current/dec-006-enterprise-agentic-control-plane.md',
+        'docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md',
     ),
     (
         'openspec/decisions/active/0007-provider-boundary-and-single-master-enforcement.md',
-        'docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md',
+        'docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md',
     ),
     (
         'openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md',
@@ -875,7 +876,7 @@ def _normalize_archive_task_body(lines: List[str]) -> List[str]:
     body = list(lines)
     while body and not body[0].strip():
         body = body[1:]
-    while body and body[0].strip() == '---':
+    while body and _is_thematic_break(body[0]):
         body = body[1:]
         while body and not body[0].strip():
             body = body[1:]
@@ -907,7 +908,7 @@ def _normalize_archive_completed_work_tail(lines: List[str]) -> List[str]:
             tail = tail[1:]
             changed = True
             continue
-        if tail and tail[0].strip() == '---':
+        if tail and _is_thematic_break(tail[0]):
             tail = tail[1:]
             changed = True
             continue
@@ -918,6 +919,18 @@ def _normalize_archive_completed_work_tail(lines: List[str]) -> List[str]:
     if tail[0].startswith('## '):
         return ['---', '', *tail]
     return tail
+
+
+def _is_thematic_break(line: str) -> bool:
+    """Return whether a line is any supported markdown thematic break.
+
+    Args:
+        line (str): Candidate markdown line.
+
+    Returns:
+        bool: True when the line matches the thematic-break pattern.
+    """
+    return THEMATIC_BREAK_RE.match(str(line or '')) is not None
 
 
 def _mark_archive_tasks_complete(text: str) -> str:

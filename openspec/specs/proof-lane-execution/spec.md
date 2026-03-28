@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do not overlap unstaged working-tree edits.
@@ -267,3 +269,86 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 - THEN it MUST clear the inherited manifest env for those downstream steps
 - AND nested checks MUST retain repo-wide validation semantics rather than reusing stale
   changed-only scope
+
+### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
+
+The repository MUST keep `handoff-recovery-contract` in the compiled universal gate scoped to
+handoff-specific scripts and handoff report or artifact surfaces, and MUST keep those scopes
+aligned with the agent-neutral handoff defaults.
+
+#### Scenario: generic collaboration-runtime config does not select handoff proof
+
+- GIVEN commit-stage universal-gate routing for `.config/tooling/agents/profiles/interactive.toml`
+- WHEN the plan is compiled
+- THEN the path MAY still resolve to `collaboration-runtime`
+- AND the plan MUST NOT include `handoff-recovery-contract`
+
+#### Scenario: generic proof-fabric script does not select handoff proof
+
+- GIVEN commit-stage universal-gate routing for
+  `scripts/checks/check_work_tracking_control_plane_lock.py`
+- WHEN the plan is compiled
+- THEN the path MUST resolve to `proof-fabric`
+- AND the plan MUST NOT include `handoff-recovery-contract`
+
+#### Scenario: handoff-specific surfaces still select handoff proof
+
+- GIVEN commit-stage universal-gate routing for `scripts/checks/check_handoff_recovery_contract.py`
+- OR a path under `var/reports/agent_session_handoffs/`
+- OR a path under `var/artifacts/handoffs/`
+- WHEN the plan is compiled
+- THEN the plan MUST include `handoff-recovery-contract`
+- AND stale coordination-runtime roots such as `var/tools/agents/` MUST NOT define handoff-proof
+  scope
+
+### Requirement: Collaboration Runtime Paths Select Dedicated Commit Proofs
+
+The repository MUST route collaboration-runtime commit surfaces to dedicated proof leaves that match
+their semantics instead of leaving those paths unproved or borrowing unrelated proofs.
+
+#### Scenario: backend-neutral workflow surfaces select backend contract proof
+
+- GIVEN commit-stage universal-gate routing for `skills/README.md`
+- OR `skills/<skill>/agents/interface.yaml`
+- OR `rules/agents/coordination.md`
+- OR `AGENTS.md`
+- WHEN the plan is compiled
+- THEN the plan MUST include `agent-backend-contract`
+- AND backend-neutral workflow surfaces MUST NOT rely on handoff or unrelated runtime proofs
+
+#### Scenario: interactive collaboration profile selects execution-boundary proof
+
+- GIVEN commit-stage universal-gate routing for
+  `.config/tooling/agents/profiles/interactive.toml`
+- OR `.config/tooling/agents/profiles/unattended.toml`
+- OR `.config/tooling/agents/git.toml`
+- OR `.config/tooling/agents/git.unattended.toml`
+- WHEN the plan is compiled
+- THEN the plan MUST include `execution-boundary`
+- AND those profile paths MUST NOT be left without commit-stage proof routing
+
+### Requirement: Universal Gate Supports Explicit Fast-Fail Execution
+
+The repository-local universal gate MUST remain observe-only by default and MUST execute selected
+proof-set commands only when an operator explicitly passes `--execute`.
+
+#### Scenario: default invocation remains observe-only
+
+- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/profile.toml`
+- WHEN the universal gate resolves the proof plan
+- THEN it MUST emit deterministic routing and telemetry without executing proof-set commands
+- AND the command MUST preserve the current observe-only default behavior
+
+#### Scenario: explicit execution runs proof commands in deterministic order
+
+- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit --execute system/profile.toml`
+- WHEN the universal gate compiles proof-set commands for the selected claims
+- THEN it MUST execute those proof commands in deterministic plan order
+- AND each executed proof command MUST be recorded as execution telemetry distinct from plan compilation
+
+#### Scenario: explicit execution fails fast on the first proof error
+
+- GIVEN an executed proof-set command returns a non-zero exit status
+- WHEN `run_universal_gate --execute` is delegating the compiled proof plan
+- THEN the universal gate MUST stop on that first failing proof command
+- AND the command MUST return a non-zero exit code to the caller

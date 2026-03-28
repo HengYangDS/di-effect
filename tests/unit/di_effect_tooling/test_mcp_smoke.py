@@ -41,6 +41,25 @@ def test_resolve_tool_calls_applies_runtime_override():
         runtime_attr_checks=(),
         default_server_names=(),
         default_timeout=20,
+        doctor_optional_executables=('docker',),
+        host_command_policy=McpRuntimeSpec.from_mapping(
+            {
+                'mcp_version': 'mcp>=1.0.0',
+                'repo_packages': [],
+                'runtime_import_checks': [],
+                'runtime_attr_checks': [],
+                'default_server_names': [],
+                'default_timeout': 20,
+                'doctor_optional_executables': ['docker'],
+                'host_command_policy': {
+                    'wrapper_commands': ['bunx', 'npx', 'npm', 'pnpm', 'yarn', 'yarnpkg'],
+                    'windows_wrapper_suffix': '.cmd',
+                    'windows_preserve_suffixes': ['.bat', '.cmd', '.com', '.exe', '.ps1'],
+                    'posix_strip_suffixes': ['.bat', '.cmd'],
+                },
+                'smoke_tool_calls': [],
+            }
+        ).host_command_policy,
         smoke_tool_calls=(('di-effect-ssot', 'custom_ping', {'quick': True}),),
     )
     calls = _resolve_tool_calls(spec)

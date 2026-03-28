@@ -12,7 +12,8 @@ from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -189,12 +190,13 @@ def main() -> int:
     root = repo_root()
     issues = _collect_issues(root, _scan_paths(root))
     if issues:
-        emit_line('Backend-specific workflow markers detected in live guidance:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Use shared tracked skills under skills/ and backend-neutral repo guidance.')
+        emit_check_failure_report(
+            'Agent backend contract',
+            issues=issues,
+            hint='use shared tracked skills under skills/ and backend-neutral repo guidance',
+        )
         return 1
-    emit_line('Agent backend contract check passed.')
+    emit_check_success('Agent backend contract')
     return 0
 
 

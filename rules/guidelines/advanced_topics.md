@@ -18,7 +18,8 @@
 
 #### Refactoring Priority
 
-(See Section 1.1 for formula: `Priority = (Impact x Frequency) / Cost`)
+(See [Trade-off Hierarchy](#trade-off-hierarchy-high-weight-wins) for the weighting model:
+`Priority = (Impact x Frequency) / Cost`)
 
 #### Scoring (1-10)
 

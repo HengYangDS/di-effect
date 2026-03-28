@@ -6,6 +6,7 @@
 
 from types import SimpleNamespace
 
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from scripts.run import matrix_tests_runner
 from scripts.run import run_data_platform_examples
 from scripts.run import run_tests
@@ -20,11 +21,22 @@ def test_matrix_prepare_base_env_uses_shared_runtime_loader(monkeypatch, tmp_pat
     captured = {}
     emitted = []
 
-    def _fake_load_runtime_env(*, root, base_env, env_file, no_env_file, resolver):  # noqa: ANN001
+    def _fake_load_runtime_env(  # noqa: ANN001
+        *,
+        root,
+        base_env,
+        env_file,
+        no_env_file,
+        default_env_file,
+        require_existing_env_file,
+        resolver,
+    ):
         captured['root'] = root
         captured['base_env_value'] = base_env['FROM_PROCESS']
         captured['env_file'] = env_file
         captured['no_env_file'] = no_env_file
+        captured['default_env_file'] = default_env_file
+        captured['require_existing_env_file'] = require_existing_env_file
         captured['resolver'] = resolver
         return ({'FROM_PROCESS': '1', 'FROM_FILE': '2'}, tmp_path / '.env.integration.local')
 
@@ -46,6 +58,9 @@ def test_matrix_prepare_base_env_uses_shared_runtime_loader(monkeypatch, tmp_pat
     assert captured['root'] == tmp_path
     assert captured['env_file'] == '.config/env/integration/.env.integration.local'
     assert captured['no_env_file'] is False
+    assert captured['default_env_file'] == INTEGRATION_ENV_LOCAL_REL
+    assert captured['require_existing_env_file'] is True
+    assert captured['resolver'] is matrix_tests_runner.resolve_env_file_layers
     assert emitted == ['E2E env loaded from {0}'.format(tmp_path / '.env.integration.local')]
 
 
@@ -54,11 +69,22 @@ def test_run_tests_load_runtime_env_uses_shared_runtime_loader(monkeypatch, tmp_
     emitted = []
     duckdb_calls = []
 
-    def _fake_load_runtime_env(*, root, base_env, env_file, no_env_file, resolver):  # noqa: ANN001
+    def _fake_load_runtime_env(  # noqa: ANN001
+        *,
+        root,
+        base_env,
+        env_file,
+        no_env_file,
+        default_env_file,
+        require_existing_env_file,
+        resolver,
+    ):
         captured['root'] = root
         captured['base_env'] = dict(base_env)
         captured['env_file'] = env_file
         captured['no_env_file'] = no_env_file
+        captured['default_env_file'] = default_env_file
+        captured['require_existing_env_file'] = require_existing_env_file
         captured['resolver'] = resolver
         return (
             {
@@ -92,6 +118,9 @@ def test_run_tests_load_runtime_env_uses_shared_runtime_loader(monkeypatch, tmp_
     assert captured['root'] == tmp_path
     assert captured['env_file'] == '.config/env/integration/.env.integration.local'
     assert captured['no_env_file'] is False
+    assert captured['default_env_file'] == INTEGRATION_ENV_LOCAL_REL
+    assert captured['require_existing_env_file'] is True
+    assert captured['resolver'] is run_tests.resolve_env_file_layers
     assert duckdb_calls == [
         ({'PYTHONPATH': 'repo-path', 'DI_EFFECT_IT_DUCKDB_PATH': 'var/tmp/tests.duckdb'}, tmp_path)
     ]
@@ -102,10 +131,20 @@ def test_data_platform_examples_prepare_e2e_env_uses_shared_runtime_loader(monke
     captured = {}
     waited = []
 
-    def _fake_load_runtime_env(*, root, base_env, env_file, resolver):  # noqa: ANN001
+    def _fake_load_runtime_env(  # noqa: ANN001
+        *,
+        root,
+        base_env,
+        env_file,
+        default_env_file,
+        require_existing_env_file,
+        resolver,
+    ):
         captured['root'] = root
         captured['base_env'] = dict(base_env)
         captured['env_file'] = env_file
+        captured['default_env_file'] = default_env_file
+        captured['require_existing_env_file'] = require_existing_env_file
         captured['resolver'] = resolver
         return (
             {
@@ -142,3 +181,6 @@ def test_data_platform_examples_prepare_e2e_env_uses_shared_runtime_loader(monke
     ]
     assert captured['root'] == tmp_path
     assert captured['env_file'] == '.config/env/integration/.env.integration.local'
+    assert captured['default_env_file'] == INTEGRATION_ENV_LOCAL_REL
+    assert captured['require_existing_env_file'] is True
+    assert captured['resolver'] is run_data_platform_examples.resolve_env_file_layers

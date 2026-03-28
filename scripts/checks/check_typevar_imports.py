@@ -15,7 +15,6 @@ Exit codes:
 # ============================================================================
 
 import ast
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Iterator
@@ -26,6 +25,7 @@ from typing import Set
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -171,7 +171,7 @@ def _run(paths: List[str]) -> int:
     try:
         violations = _check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:
-        emit_line(f'ERROR: {exc}', file=sys.stderr)
+        emit_check_error('TypeVar imports', reason=str(exc))
         return 2
 
     if violations:

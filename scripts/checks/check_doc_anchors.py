@@ -25,6 +25,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -152,7 +153,7 @@ def _strip_code_fences(text: str) -> str:
 def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
     """Normalize a heading line before applying slugify."""
     text = re.sub(r'\s+#*\s*$', '', text).strip()
-    text = re.sub(r'<[^>]+>', '', text)
+    text = re.sub(r'<[A-Za-z/][^>]*>', '', text)
     return slugify(text)
 
 
@@ -413,12 +414,12 @@ def _run(args) -> int:
     """Run."""
     root = resolve_docs_root(args.root)
     if not root.exists():
-        emit_line(f'Root not found: {root}')
+        emit_check_error('Doc anchors', reason='root not found: {0}'.format(root))
         return 2
     try:
         from myst_parser.mdit_to_docutils.base import default_slugify
     except ImportError:
-        emit_line('myst_parser is required to check doc anchors.')
+        emit_check_error('Doc anchors', reason='myst_parser is required to check doc anchors')
         return 2
     slugify = default_slugify
 

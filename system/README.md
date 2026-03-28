@@ -27,7 +27,7 @@ governance.
 ## Layout
 
 - `charter.md`: concise constitutional text for humans.
-- [`.config/tooling/system/kernel.schema.yaml`](../.config/tooling/system/kernel.schema.yaml):
+- [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
 - `profile.toml`: claim bindings, proof closures, projection closures, stage policy.
 - `exceptions.toml`: central exception registry policy and empty-state baseline.

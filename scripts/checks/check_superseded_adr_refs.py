@@ -6,19 +6,20 @@
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -79,7 +80,7 @@ def run(
 def _load_superseded_ids(index_path: Path) -> list:
     """Load superseded ids."""
     if not index_path.exists():
-        raise FileNotFoundError(f'Missing ADR index at {index_path}')
+        raise FileNotFoundError(f'missing ADR index at {index_path}')
     text = read_text(index_path, encoding='utf-8-sig')
     ids = []
     for line in text.splitlines():
@@ -133,7 +134,7 @@ def _run(args) -> int:
     try:
         superseded_ids = _load_superseded_ids(index_path)
     except FileNotFoundError as exc:
-        emit_line(f'[superseded-adr] ERROR: {exc}', file=sys.stderr)
+        emit_check_error('Superseded ADR references', reason=str(exc))
         return 2
 
     if not superseded_ids:
@@ -146,12 +147,14 @@ def _run(args) -> int:
     issues = _collect_issues(scan_root, superseded_ids, args.paths)
 
     if issues:
-        emit_line('[superseded-adr] Superseded ADR references without annotation:')
-        for issue in issues:
-            emit_line(f'  - {issue}')
+        emit_check_failure_report(
+            'Superseded ADR references',
+            issues=issues,
+            hint='annotate superseded ADR references explicitly in prose',
+        )
         return 1
 
-    emit_line('[superseded-adr] PASS')
+    emit_check_success('Superseded ADR references')
     return 0
 
 

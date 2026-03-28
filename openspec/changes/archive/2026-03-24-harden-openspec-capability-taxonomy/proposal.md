@@ -43,5 +43,5 @@ None.
 ## Impact
 
 - Affected code: `skills/di-effect-openspec-workflow/*`, `scripts/checks/check_spec_deltas.py`, `scripts/checks/check_openspec_change_completeness.py`, and matching unit tests.
-- Affected docs: `openspec/config.yaml`, `openspec/changes/*.md`, `openspec/specs/*.md`, `docs/guides/reference/spec-workflow.md`, `docs/guides/reference/repo-layout.md`, and `docs/dec/current/dec-001-open-spec-governance.md`.
+- Affected docs: `openspec/config.yaml`, `openspec/changes/*.md`, `openspec/specs/*.md`, `docs/guides/reference/spec-workflow.md`, `docs/guides/reference/repo-layout.md`, and [docs/dec/accepted/dec-001-open-spec-governance.md](../../../../docs/dec/accepted/dec-001-open-spec-governance.md).
 - Affected systems: OpenSpec authoring flow, Codex integration surface, and repo-local OpenSpec governance checks.

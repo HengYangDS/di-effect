@@ -1,4 +1,4 @@
-# Proposal: Refactor Repo Ontology and Control Plane
+﻿# Proposal: Refactor Repo Ontology and Control Plane
 
 ---
 
@@ -67,7 +67,7 @@ If one work item spans multiple independent live capability invariants, split it
   - `examples/`
   - `scripts/`
   - `tools/`
-  - `docs/adr/current/`
+  - [`docs/adr/README.md`](../../../../docs/adr/README.md)
   - `docs/operations/blueprint/`
 - Interfaces, migrations, or operational risks:
   - Existing package-tier and layer vocabulary will remain temporarily in some policy and guide surfaces until follow-on migrations complete.

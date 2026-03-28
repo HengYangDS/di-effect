@@ -11,6 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -25,6 +26,8 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.docs.control_plane import load_redirect_entries
+from di_effect_tooling.docs.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.control_plane import resolve_repo_path
 from di_effect_tooling.docs.control_plane import utc_today
 from di_effect_tooling.docs.control_plane import utc_today_iso
@@ -44,6 +47,7 @@ DEFAULT_SSOT_ROOT = 'docs'
 DEFAULT_TAXONOMY = 'docs/_meta/taxonomy.toml'
 DEFAULT_REGISTRY = 'docs/_meta/registry.toml'
 DEFAULT_REGISTRY_MD = 'docs/operations/registry-guide.md'
+DEFAULT_REDIRECTS = 'docs/_meta/redirects.toml'
 DOC_ID_RE = re.compile(r'^DOC-([A-Z]+)-(\d+)$')
 
 # ============================================================================
@@ -67,6 +71,11 @@ def run(  # noqa: PLR0913
         '--registry-md',
         help='Legacy REGISTRY markdown path.',
     ),
+    redirects: str = typer.Option(
+        DEFAULT_REDIRECTS,
+        '--redirects',
+        help='Redirect TOML path used to preserve registry identity across path moves.',
+    ),
     source: str = typer.Option(
         'filesystem',
         '--source',
@@ -84,6 +93,7 @@ def run(  # noqa: PLR0913
         taxonomy=taxonomy,
         registry=registry,
         registry_md=registry_md,
+        redirects=redirects,
         source=source,
         prune=prune,
         check=check,
@@ -112,6 +122,7 @@ def _run(args: SimpleNamespace) -> int:
     taxonomy_path = resolve_repo_path(root, args.taxonomy)
     registry_path = resolve_repo_path(root, args.registry)
     registry_md_path = resolve_repo_path(root, args.registry_md)
+    redirects_path = resolve_repo_path(root, getattr(args, 'redirects', DEFAULT_REDIRECTS))
 
     if args.source not in {'registry-md', 'filesystem'}:
         emit_line('source must be registry-md or filesystem', file=sys.stderr)
@@ -125,9 +136,12 @@ def _run(args: SimpleNamespace) -> int:
     existing = _load_existing_registry(registry_path)
     if args.source == 'registry-md' and registry_md_path.exists():
         existing.update(_load_registry_md(registry_md_path))
+    redirects = load_redirect_entries(redirects_path) if redirects_path.is_file() else []
 
     current_paths = _collect_paths(ssot_root)
-    documents = _sync_documents(existing, current_paths, domains, prune=args.prune)
+    documents = _sync_documents(
+        existing, current_paths, domains, prune=args.prune, redirects=redirects
+    )
     toml_output = _render_registry_toml(documents, domains)
     md_output = _render_registry_md(documents, domains)
     md_output = format_markdown(registry_md_path, md_output, config_dir=config_dir)
@@ -202,6 +216,25 @@ def _load_registry_md(path: Path) -> Dict[str, dict]:
     return entries
 
 
+def _redirected_existing_documents(
+    existing: Mapping[str, dict],
+    redirects: Sequence[dict],
+) -> Dict[str, dict]:
+    """Return existing registry rows re-keyed through redirect rules.
+
+    This preserves document identity when a canonical path changes but the old path is still
+    represented in the tracked redirect inventory.
+    """
+    aliased: Dict[str, dict] = {}
+    for rel, entry in existing.items():
+        redirected = resolve_redirect_target(rel, redirects)
+        normalized = str(redirected or '').strip().replace('\\', '/')
+        if not normalized or normalized == rel:
+            continue
+        aliased.setdefault(normalized, dict(entry))
+    return aliased
+
+
 def _normalize_type(value: str) -> str:
     """Normalize legacy role/type strings to registry type values."""
     raw = value.strip().lower()
@@ -230,15 +263,17 @@ def _sync_documents(
     domains: Sequence[dict],
     *,
     prune: bool,
+    redirects: Sequence[dict] = (),
 ) -> List[dict]:
     """Build synchronized document records from current filesystem state."""
     root = resolve_repo_path(repo_root(), DEFAULT_SSOT_ROOT)
     max_ids = _max_ids(existing.values())
     docs: Dict[str, dict] = {}
+    redirected_existing = _redirected_existing_documents(existing, redirects)
 
     for path in current_paths:
         rel = path.relative_to(root).as_posix()
-        current = dict(existing.get(rel, {}))
+        current = dict(existing.get(rel) or redirected_existing.get(rel) or {})
         domain = _resolve_domain(rel, domains)
         doc_id = str(current.get('doc_id', '')).strip()
         if not _is_reusable_doc_id(doc_id, domain):

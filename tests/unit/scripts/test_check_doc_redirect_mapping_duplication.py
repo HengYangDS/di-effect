@@ -197,3 +197,69 @@ def test_run_skips_when_no_relevant_files_in_scope(monkeypatch):
 
     assert exit_code == 0
     assert emitted == ['Doc redirect mapping duplication skipped: no relevant files in scope.']
+
+
+def test_run_emits_failure_report_when_duplications_are_found(monkeypatch):
+    reports = []
+
+    monkeypatch.setattr(module, '_resolve_scope_paths', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, '_mapping_sources_for_scope', lambda *_args, **_kwargs: ())
+    monkeypatch.setattr(
+        module,
+        '_check_doc_redirect_mapping_duplication',
+        lambda *_args, **_kwargs: ['source.py: explicit mapping duplicates redirect SSOT'],
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            changed_only=False,
+            base=None,
+            head=None,
+            redirects=module.DEFAULT_REDIRECTS_PATH,
+            paths=[],
+        )
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Doc redirect mapping duplication',
+                issues=['source.py: explicit mapping duplicates redirect SSOT'],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_no_duplications_are_found(monkeypatch):
+    messages = []
+
+    monkeypatch.setattr(module, '_resolve_scope_paths', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(module, '_mapping_sources_for_scope', lambda *_args, **_kwargs: ())
+    monkeypatch.setattr(
+        module,
+        '_check_doc_redirect_mapping_duplication',
+        lambda *_args, **_kwargs: [],
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            changed_only=False,
+            base=None,
+            head=None,
+            redirects=module.DEFAULT_REDIRECTS_PATH,
+            paths=[],
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Doc redirect mapping duplication passed: no duplicated explicit mappings found.'
+    ]

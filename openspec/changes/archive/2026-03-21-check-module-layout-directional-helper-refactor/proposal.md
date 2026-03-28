@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-check-module-layout-directional-helper-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Extract shared directional blank-count and nearest-node helpers in check_module_layout.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/checks/check_module_layout.py
+
+- scripts/checks/check_module_layout.py
+
 ---
 
 # Check Module Layout Directional Helper Refactor

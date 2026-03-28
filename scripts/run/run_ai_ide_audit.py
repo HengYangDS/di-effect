@@ -22,6 +22,7 @@ from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -38,6 +39,7 @@ _DEFAULTS = SimpleNamespace(
     template_dir='.config/ide/pycharm',
     manual=True,
     with_mcp=False,
+    pycharm_config_root=None,
     python_cmd=sys.executable,
 )
 
@@ -56,6 +58,7 @@ _REQUIRED_SCOPED_RULE_FILES = (
 _REQUIRED_TEMPLATE_RUN_CONFIGS = (
     'run_ai_ide_audit.xml',
     'run_ai_ide_audit_with_mcp.xml',
+    'run_ide_apply.xml',
     'run_ide_check.xml',
     'run_mcp_ai_install.xml',
     'run_mcp_ai_smoke.xml',
@@ -75,9 +78,23 @@ _MANUAL_CHECKS = (
     'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, and keep Python enabled.',
     'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
     'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
-    'Models: keep JetBrains AI active for full feature coverage; if using an OpenAI-compatible provider, enable tool calling.',
+    'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
     'Completion: use cloud completion for primary repo file types, keep completion mode Focused, and tune Next edit suggestions locally.',
     'Prompting: use Prompt Library for recurring repo tasks instead of duplicating long prompts in chat history.',
+)
+_MCP_RUNTIME_CHECK_NAMES = frozenset(
+    (
+        'MCP doctor',
+        'AI Assistant home MCP smoke',
+        'Junie home MCP smoke',
+    )
+)
+_MCP_REFRESH_COMMANDS = (
+    'python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm',
+    'python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm',
+    'python -m scripts.sync.sync_local_mcp_config',
+    'python -m di_effect_tooling.mcp doctor',
+    'python -m scripts.run.run_ai_ide_audit --with-mcp --no-manual',
 )
 
 
@@ -86,6 +103,13 @@ class AuditCheck(NamedTuple):
 
     name: str
     ok: bool
+    detail: str
+
+
+class AdvisoryItem(NamedTuple):
+    """One detected local user setting."""
+
+    name: str
     detail: str
 
 
@@ -119,6 +143,11 @@ def run(
         '--with-mcp',
         help='Run MCP doctor and home AI/Junie smoke checks.',
     ),
+    pycharm_config_root: Optional[str] = typer.Option(
+        _DEFAULTS.pycharm_config_root,
+        '--pycharm-config-root',
+        help='User-level PyCharm config root. Auto-detect when omitted.',
+    ),
     python_cmd: str = typer.Option(
         _DEFAULTS.python_cmd,
         '--python',
@@ -134,6 +163,7 @@ def run(
         template_dir=template_dir,
         manual=manual,
         with_mcp=with_mcp,
+        pycharm_config_root=pycharm_config_root,
         python_cmd=python_cmd,
     )
     apply_cli_options(
@@ -158,9 +188,13 @@ def _run(args: SimpleNamespace) -> int:
     idea_dir = (root / args.ide_dir).resolve()
     template_dir = (root / args.template_dir).resolve()
     checks = _collect_auto_checks(root, idea_dir, template_dir)
+    advisories = _collect_local_user_advisories(
+        idea_dir,
+        pycharm_config_root=getattr(args, 'pycharm_config_root', None),
+    )
     if args.with_mcp:
         checks.extend(_run_mcp_checks(root, python_cmd=args.python_cmd))
-    return _emit_report(checks, manual=bool(args.manual))
+    return _emit_report(checks, manual=bool(args.manual), advisories=advisories)
 
 
 def _collect_auto_checks(root: Path, idea_dir: Path, template_dir: Path) -> List[AuditCheck]:
@@ -188,7 +222,14 @@ def _collect_auto_checks(root: Path, idea_dir: Path, template_dir: Path) -> List
             idea_dir / 'JunieProjectTechnologies.xml',
             name='Local Junie technologies baseline',
         ),
-        _check_run_configs(template_dir / 'runConfigurations'),
+        _check_run_configs(
+            template_dir / 'runConfigurations',
+            name='Shared AI/MCP run configurations',
+        ),
+        _check_run_configs(
+            idea_dir / 'runConfigurations',
+            name='Local AI/MCP run configurations',
+        ),
     ]
 
 
@@ -332,24 +373,207 @@ def _check_junie_technologies(path: Path, *, name: str) -> AuditCheck:
     return AuditCheck(name, True, 'junie.python enabled')
 
 
-def _check_run_configs(path: Path) -> AuditCheck:
-    """Check that the shared AI/MCP run configurations exist."""
+def _check_run_configs(path: Path, *, name: str) -> AuditCheck:
+    """Check that the required AI/MCP run configurations exist."""
     missing = [name for name in _REQUIRED_TEMPLATE_RUN_CONFIGS if not (path / name).exists()]
     if missing:
         return AuditCheck(
-            'Shared AI/MCP run configurations',
+            name,
             False,
             'missing files: {0}'.format(', '.join(sorted(missing))),
         )
-    return AuditCheck(
-        'Shared AI/MCP run configurations', True, 'audit/install/smoke configs present'
+    return AuditCheck(name, True, 'audit/install/smoke configs present')
+
+
+def _collect_local_user_advisories(
+    idea_dir: Path,
+    *,
+    pycharm_config_root: Optional[str],
+) -> List[AdvisoryItem]:
+    """Collect detected project-local and user-level PyCharm AI settings."""
+    advisories = [
+        AdvisoryItem(
+            'Junie project question frequency',
+            _describe_junie_question_frequency(idea_dir / 'junie.xml'),
+        )
+    ]
+    try:
+        config_root = Path(resolve_pycharm_root(override=pycharm_config_root))
+    except ValueError as exc:
+        advisories.append(
+            AdvisoryItem(
+                'PyCharm user config root',
+                'unavailable: {0}'.format(exc),
+            )
+        )
+        return advisories
+
+    advisories.append(AdvisoryItem('PyCharm user config root', str(config_root)))
+    options_dir = config_root / 'options'
+    advisories.extend(
+        [
+            AdvisoryItem(
+                'Junie user model',
+                _describe_junie_user_model(options_dir / 'junie.xml'),
+            ),
+            AdvisoryItem(
+                'AI Assistant MCP auto-enable',
+                _describe_toggle(
+                    _load_component_attr(
+                        options_dir / 'llm.mcpServers.xml',
+                        component_name='McpApplicationServerCommands',
+                        attr_name='autoEnableExternalChanges',
+                    ),
+                    enabled='enabled',
+                    disabled='disabled',
+                ),
+            ),
+            AdvisoryItem(
+                'PyCharm MCP server',
+                _describe_pycharm_mcp_server(options_dir / 'mcpServer.xml'),
+            ),
+            AdvisoryItem(
+                'AI Assistant custom prompts',
+                _describe_prompt_library(options_dir / 'AIAssistantPromptLibraryStorage.xml'),
+            ),
+        ]
     )
+    return advisories
+
+
+def _describe_junie_question_frequency(path: Path) -> str:
+    """Describe the current local Junie question frequency."""
+    settings = _load_junie_settings(path)
+    if settings is None:
+        return 'unknown'
+    value = settings.get('questionFrequencyLevel')
+    if not isinstance(value, str) or not value.strip():
+        return 'default / not explicitly set'
+    return value.strip()
+
+
+def _describe_junie_user_model(path: Path) -> str:
+    """Describe the current user-level Junie model selection."""
+    model = _load_component_option(path, component_name='JunieProject', option_name='model')
+    if model is None:
+        return 'default recommended model'
+    return model
+
+
+def _describe_pycharm_mcp_server(path: Path) -> str:
+    """Describe the user-level PyCharm MCP server toggles."""
+    enabled = _describe_toggle(
+        _load_component_option(
+            path, component_name='McpServerSettings', option_name='enableMcpServer'
+        ),
+        enabled='enabled',
+        disabled='disabled',
+    )
+    brave_mode = _describe_toggle(
+        _load_component_option(
+            path, component_name='McpServerSettings', option_name='enableBraveMode'
+        ),
+        enabled='enabled',
+        disabled='disabled',
+    )
+    return 'server {0}, Brave mode {1}'.format(enabled, brave_mode)
+
+
+def _describe_prompt_library(path: Path) -> str:
+    """Describe the current custom prompt count."""
+    count = _count_custom_prompts(path)
+    if count is None:
+        return 'unknown'
+    return '{0} custom prompt(s)'.format(count)
+
+
+def _describe_toggle(value: Optional[str], *, enabled: str, disabled: str) -> str:
+    """Normalize a persisted boolean-like value into a report label."""
+    if value is None:
+        return 'unknown'
+    normalized = value.strip().lower()
+    if normalized == 'true':
+        return enabled
+    if normalized == 'false':
+        return disabled
+    return value
+
+
+def _load_component_attr(
+    path: Path,
+    *,
+    component_name: str,
+    attr_name: str,
+) -> Optional[str]:
+    """Load one component attribute from a small IDE XML file."""
+    component = _load_component(path, component_name=component_name)
+    if component is None:
+        return None
+    value = component.get(attr_name)
+    if value is None:
+        return None
+    stripped = str(value).strip()
+    return stripped or None
+
+
+def _load_component_option(
+    path: Path,
+    *,
+    component_name: str,
+    option_name: str,
+) -> Optional[str]:
+    """Load one component option value from a small IDE XML file."""
+    component = _load_component(path, component_name=component_name)
+    if component is None:
+        return None
+    option = component.find("option[@name='{0}']".format(option_name))
+    if option is None:
+        return None
+    value = option.get('value')
+    if value is None:
+        return None
+    stripped = str(value).strip()
+    return stripped or None
+
+
+def _load_component(path: Path, *, component_name: str) -> Optional[ET.Element]:
+    """Load one named XML component from a small IDE XML file."""
+    if not path.exists():
+        return None
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError:
+        return None
+    return tree.getroot().find(".//component[@name='{0}']".format(component_name))
+
+
+def _count_custom_prompts(path: Path) -> Optional[int]:
+    """Count custom Prompt Library entries, excluding built-ins."""
+    if not path.exists():
+        return None
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError:
+        return None
+    count = 0
+    for prompt in tree.getroot().findall('.//AIAssistantStoredPrompt'):
+        built_in = None
+        for option in prompt.findall("option[@name='builtIn']"):
+            built_in = option.get('value')
+            break
+        if str(built_in or '').strip().lower() != 'true':
+            count += 1
+    return count
 
 
 def _run_subprocess_check(name: str, command: List[str], *, cwd: Path) -> AuditCheck:
     """Run one subprocess-backed audit check."""
     result = run_command(command, cwd=cwd, capture_output=True)
-    summary = _summarize_process_output(result.stdout or '', result.stderr or '')
+    summary = _summarize_process_output(
+        result.stdout or '',
+        result.stderr or '',
+        failed=result.returncode != 0,
+    )
     if result.returncode == 0:
         detail = 'passed'
         if summary:
@@ -361,8 +585,13 @@ def _run_subprocess_check(name: str, command: List[str], *, cwd: Path) -> AuditC
     return AuditCheck(name, False, detail)
 
 
-def _summarize_process_output(stdout: str, stderr: str) -> str:
+def _summarize_process_output(stdout: str, stderr: str, *, failed: bool) -> str:
     """Summarize subprocess output to one line."""
+    if failed:
+        for stream in (stderr, stdout):
+            lines = [raw_line.strip() for raw_line in stream.splitlines() if raw_line.strip()]
+            if lines:
+                return lines[-1]
     for stream in (stdout, stderr):
         for raw_line in stream.splitlines():
             line = raw_line.strip()
@@ -371,14 +600,29 @@ def _summarize_process_output(stdout: str, stderr: str) -> str:
     return ''
 
 
-def _emit_report(checks: List[AuditCheck], *, manual: bool) -> int:
+def _emit_report(
+    checks: List[AuditCheck],
+    *,
+    manual: bool,
+    advisories: Optional[List[AdvisoryItem]] = None,
+) -> int:
     """Emit the audit report."""
     failed = [check for check in checks if not check.ok]
+    mcp_runtime_failed = any(check.name in _MCP_RUNTIME_CHECK_NAMES for check in failed)
     emit_line('AI IDE baseline checks passed.' if not failed else 'AI IDE baseline checks failed.')
     emit_line('Auto-checked items:')
     for check in checks:
         status = 'ok' if check.ok else 'fail'
         emit_line(f'[{status}] {check.name}: {check.detail}')
+    advisory_items = advisories or []
+    if advisory_items:
+        emit_line('Detected local PyCharm AI settings:')
+        for item in advisory_items:
+            emit_line(f'- {item.name}: {item.detail}')
+    if mcp_runtime_failed:
+        emit_line('Suggested MCP refresh commands:')
+        for item in _MCP_REFRESH_COMMANDS:
+            emit_line(f'- {item}')
     if manual:
         emit_line('Manual PyCharm settings to confirm:')
         for item in _MANUAL_CHECKS:

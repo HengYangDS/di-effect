@@ -169,12 +169,15 @@ exception_policy = "central_registry_only"
 [claims."collaboration-runtime"]
 description = "Agent profiles, handoff, leases, and control-plane collaboration defaults."
 owner_globs = [
+  "AGENTS.md",
   ".config/tooling/agents/**",
   "rules/agents/**",
   "skills/**",
   "packages/di-effect-cli/src/di_effect_cli/agents/**",
 ]
 proof_sets = [
+  "agent-backend-contract",
+  "execution-boundary",
   "handoff-recovery-contract",
 ]
 projection_sets = []
@@ -304,7 +307,28 @@ earliest_stage = "commit"
 supports_changed_only = false
 runtime_requirement = "filesystem"
 commands = ["python -m scripts.checks.check_execution_boundary"]
-path_scopes = [".githooks/**", "justfile", ".config/tooling/repo/execution_boundary.toml", "scripts/run/run_ci_pipeline.py"]
+path_scopes = [
+  ".githooks/**",
+  "justfile",
+  ".config/tooling/repo/execution_boundary.toml",
+  ".config/tooling/agents/git.toml",
+  ".config/tooling/agents/git.unattended.toml",
+  ".config/tooling/agents/profiles/interactive.toml",
+  ".config/tooling/agents/profiles/unattended.toml",
+  "scripts/run/run_ci_pipeline.py",
+]
+
+[proof_sets."agent-backend-contract"]
+description = "Validate backend-neutral workflow guidance and tracked skill interface paths."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["python -m scripts.checks.check_agent_backend_contract"]
+path_scopes = [
+  "AGENTS.md",
+  "rules/agents/**",
+  "skills/**",
+]
 
 [proof_sets."cross-platform-fast"]
 description = "Run changed-scope cross-platform compatibility checks."
@@ -320,7 +344,15 @@ earliest_stage = "commit"
 supports_changed_only = true
 runtime_requirement = "filesystem"
 commands = ["python -m scripts.checks.check_handoff_recovery_contract"]
-path_scopes = [".config/tooling/agents/**", "scripts/**", "var/tools/agents/**"]
+path_scopes = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py",
+  "scripts/checks/check_handoff_recovery_contract.py",
+  "scripts/maintenance/generate_handoff_recovery_contract.py",
+  "scripts/run/policy/change_flags.py",
+  "scripts/run/run_policy.py",
+  "var/artifacts/handoffs/**",
+  "var/reports/agent_session_handoffs/**",
+]
 
 [proof_sets."resource-schema"]
 description = "Validate resource manifests, metadata, registry, and pack-source schemas."

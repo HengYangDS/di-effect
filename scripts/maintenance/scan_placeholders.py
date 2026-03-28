@@ -36,7 +36,10 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 DEFAULT_ROOT = 'docs'
-DEFAULT_ALLOW_ROOTS = (Path('docs/adr/templates'),)
+DEFAULT_ALLOW_ROOTS = (
+    Path('docs/adr/templates'),
+    Path('docs/dec/templates'),
+)
 DEFAULT_EXTENSIONS = ('.md',)
 PLACEHOLDER_TOKENS = ('TODO', 'TBD', 'XXX', 'FIXME')
 CODE_FENCE_RE = re.compile(r'^\s*(```|~~~)')

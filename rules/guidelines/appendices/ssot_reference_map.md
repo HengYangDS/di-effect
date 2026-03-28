@@ -10,7 +10,7 @@ points to the domain map (or the parent document for split sections).
 ## Reference Map
 
 - SSOT root: `docs/`
-- ADR-032 Compatibility Base Boundary: `docs/adr/current/\1.md`
+- ADR-032 Compatibility Base Boundary: `docs/adr/accepted/\1.md`
 - Package Metadata Policy:
   [`docs/guides/reference/package-metadata-policy.md`](../../../docs/guides/reference/package-metadata-policy.md)
 - CLI Config Precedence:

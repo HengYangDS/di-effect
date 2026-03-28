@@ -32,14 +32,18 @@ Repository proof keeps two MCP evidence layers separate:
   - [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml):
     capability/provider/profile/gate composition.
   - [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml):
-    component ownership plus explicit export id / source server / export name selection.
+    concrete server identity plus component/export ownership.
   - [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml):
     target-specific payload adaptation rules.
   - [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml):
-    runtime defaults and smoke/doctor policy.
-- Packaged JSON under
+    runtime defaults, smoke/doctor policy, and host launcher normalization policy.
+- Packaged component JSON under
   [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/)
-  is a tracked materialization layer for concrete command payloads consumed by render/install flows.
+  `mcp*.shared.json` is a tracked generated materialization layer derived from `catalog.toml`
+  for concrete command payloads consumed by render/install flows.
+- The base template
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)
+  remains a tracked template source rather than generated catalog output.
 - `tools/mcp/*.example.json` is generated projection output for human inspection and copy/bootstrap use.
   It is not an authority surface and must not be edited as if it were source.
 - Legacy combined examples are intentionally removed; profile-level composition truth belongs to
@@ -51,27 +55,27 @@ Repository proof keeps two MCP evidence layers separate:
 
 - Template config (placeholders for repo root + Python).
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json).
-- Shared overlay config for common tools.
+- Generated shared overlay config for common tools.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json).
-- Docs segment overlay.
+- Generated docs segment overlay.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json).
-- Memory-base segment overlay.
+- Generated memory-base segment overlay.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json).
-- Memory segment overlay.
+- Generated memory segment overlay.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json).
-- Skills segment overlay.
+- Generated skills segment overlay.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json).
-- YouTrack segment overlay.
+- Generated YouTrack segment overlay.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json).
-- GitLab-first shared overlay profile.
+- Generated GitLab-first shared overlay profile.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json).
-- Data-platform shared overlay profile.
+- Generated data-platform shared overlay profile.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json).
 - Generated MCP JSON examples (derived from packaged MCP materializations via sync script).
   Path: `tools/mcp/mcp*.example.json`.
-- Default MCP runtime requirements.
+- Default MCP runtime requirements and host launcher policy.
   Path: [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`](../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml).
-- Repo overrides (server names + repo package list).
+- Repo overrides (server names, repo package list, runtime policy deltas).
   Path: [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml).
 - MCP assembly SSOT (capabilities/providers/components/profiles/gates).
   Path: [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml).
@@ -95,8 +99,14 @@ Repository proof keeps two MCP evidence layers separate:
 - Repo-local `.ai` rendering applies tracked target rules after SSOT profile composition:
   `memory` is replaced with the stdio-safe fallback and `desktop-commander` is removed for the
   `local-client` target family.
+- Host-local MCP projections normalize launcher commands for the current platform:
+  Windows uses `.cmd` wrappers for npm-style launchers such as `npx`, while POSIX hosts emit
+  the bare launcher name. The managed launcher set and wrapper suffix policy come from
+  `runtime.toml`, not from Python-only constants.
 - `python -m di_effect_tooling.mcp install` applies the same tracked target rules when writing
   AI Assistant or Junie MCP config files.
+- Refresh generated packaged MCP component overlays with:
+  `python -m scripts.sync.sync_mcp_pkgdata`.
 - Refresh generated example projections with:
   `python -m scripts.sync.sync_mcp_examples`.
 - Install the home AI Assistant MCP config with `just mcp-ai-install`.

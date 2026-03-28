@@ -18,6 +18,10 @@ developer-local secrets.
 
 - Source of keys/order/comments: [`.env.integration.example`](.env.integration.example).
 - Local realization: `.env.integration.local`.
+- Runtime loading contract: integration entrypoints load the tracked
+  [`.env.integration.example`](.env.integration.example) defaults first and then overlay
+  `.env.integration.local`, so the local file may stay sparse and only declare machine-specific
+  overrides.
 - Compose contract source of truth: every `${VAR}` referenced by
   [`tools/integration/docker-compose.integration.yml`](../../../tools/integration/docker-compose.integration.yml) must be declared in
   [`.env.integration.example`](.env.integration.example) (enforced by `python -m scripts.checks.check_config_layout`).

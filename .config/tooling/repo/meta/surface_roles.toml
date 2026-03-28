@@ -13,14 +13,14 @@ primary_asset_kind = "Capability"
 notes = "Live behavior and governance capability truth."
 
 [[surface]]
-path = "docs/adr/current"
+path = "docs/adr/accepted"
 plane = "truth"
 role = "decision_truth"
 primary_asset_kind = "Decision"
 notes = "Architecture decision authority."
 
 [[surface]]
-path = "docs/dec/current"
+path = "docs/dec/accepted"
 plane = "truth"
 role = "decision_truth"
 primary_asset_kind = "Decision"

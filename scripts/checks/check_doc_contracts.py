@@ -7,7 +7,6 @@
 
 import fnmatch
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -16,6 +15,7 @@ from typing import Sequence
 
 from di_effect_compat.toml import tomllib
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -85,7 +85,10 @@ def _run(args: SimpleNamespace) -> int:
     scan_root = resolve_repo_path(root, args.root)
     contracts_path = resolve_repo_path(root, args.contracts)
     if not contracts_path.exists():
-        emit_line('contracts file not found: {0}'.format(contracts_path), file=sys.stderr)
+        emit_check_error(
+            'Doc contracts',
+            reason='contracts file not found: {0}'.format(contracts_path),
+        )
         return 2
 
     payload = tomllib.loads(read_text(contracts_path, encoding='utf-8'))

@@ -470,6 +470,52 @@ def test_collect_issues_flags_unreviewed_structured_key_exact_candidate(tmp_path
     ]
 
 
+def test_collect_issues_flags_unreviewed_structured_key_exact_candidate_from_mapping_get(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("payload = current_task.get('owner', '')\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_exact_keys=('owner',),
+        structured_key_exact_scan_roots=('packages',),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:1:owner: unreviewed structured key exact key(s): owner'
+    ]
+
+
+def test_collect_issues_flags_unreviewed_structured_key_exact_candidate_from_selector_helper(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("present = _event_has(event, 'owner')\n", encoding='utf-8')
+    _patch_review_scope(
+        monkeypatch,
+        structured_key_exact_keys=('owner',),
+        structured_key_exact_scan_roots=('packages',),
+    )
+
+    issues = module._collect_issues(  # noqa: SLF001
+        tmp_path,
+        targets=('packages/pkg/runtime.py',),
+        full_scan=False,
+    )
+
+    assert issues == [
+        'packages/pkg/runtime.py:1:owner: unreviewed structured key exact key(s): owner'
+    ]
+
+
 def test_collect_issues_flags_stale_structured_key_review_entry(tmp_path, monkeypatch):
     path = tmp_path / 'packages' / 'pkg' / 'runtime.py'
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -557,8 +603,7 @@ def test_render_summary_includes_structured_key_inventory(monkeypatch):
     )
 
     assert module._render_summary() == (  # noqa: SLF001
-        'Semantic identifier review passed: modules=1 (retain=1); '
-        'structured_keys=1 (retain=1); symbols=1 (retain=1)'
+        'modules=1 (retain=1); structured_keys=1 (retain=1); symbols=1 (retain=1)'
     )
 
 
@@ -582,3 +627,108 @@ def test_run_skips_when_no_relevant_files_changed(monkeypatch):
 
     assert exit_code == 0
     assert emitted == ['Semantic identifier review skipped: no relevant files changed.']
+
+
+def test_run_emits_failure_report_when_review_issues_are_found(monkeypatch, tmp_path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_resolve_targets',
+        lambda *_args, **_kwargs: (('packages/pkg/runtime.py',), False),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root, *, targets, full_scan: [  # noqa: ARG005
+            'packages/pkg/runtime.py:1:current_subject: unreviewed symbol review token(s): current'
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            changed_only=False,
+            base=None,
+            head=None,
+            paths=[],
+        )
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Semantic identifier review',
+                issues=[
+                    'packages/pkg/runtime.py:1:current_subject: '
+                    'unreviewed symbol review token(s): current'
+                ],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_summary_when_review_is_clean(monkeypatch, tmp_path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_resolve_targets',
+        lambda *_args, **_kwargs: (('packages/pkg/runtime.py',), True),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root, *, targets, full_scan: [],  # noqa: ARG005
+    )  # noqa: SLF001
+    _patch_review_scope(
+        monkeypatch,
+        module_entries=(
+            module.SemanticIdentifierModuleReview(
+                path='packages/pkg/helpers.py',
+                decision='retain',
+                reason='legacy bucket',
+                candidate='',
+            ),
+        ),
+        structured_key_entries=(
+            module.SemanticIdentifierStructuredKeyReview(
+                path='packages/pkg/runtime.py',
+                key='catalog_owner',
+                decision='retain',
+                reason='metadata contract',
+            ),
+        ),
+        symbol_entries=(
+            module.SemanticIdentifierSymbolReview(
+                path='packages/pkg/runtime.py',
+                symbol='current_subject',
+                decision='retain',
+                reason='runtime selector',
+            ),
+        ),
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            changed_only=False,
+            base=None,
+            head=None,
+            paths=[],
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Semantic identifier review passed: '
+        'modules=1 (retain=1); structured_keys=1 (retain=1); symbols=1 (retain=1).'
+    ]

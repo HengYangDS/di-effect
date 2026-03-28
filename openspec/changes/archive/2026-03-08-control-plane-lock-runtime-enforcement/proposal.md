@@ -1,16 +1,18 @@
----
+﻿---
 id: CHG-20260308-control-plane-lock-runtime-enforcement
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Enforce single-master control-plane lock semantics in runtime preflight and workflow entrypoints.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-  - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
-  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+
+- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+
 ---
 
 # Control-Plane Lock Runtime Enforcement

@@ -21,8 +21,9 @@ from di_effect_tooling.evidence.session import validate_evidence_options
 from di_effect_tooling.integration.compose import build_compose_base_args
 from di_effect_tooling.integration.compose import parse_profiles
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_runtime_env
-from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_defaults import INTEGRATION_COMPOSE_REL
@@ -139,7 +140,9 @@ def run(  # noqa: PLR0913 - CLI options surface
         root=root,
         base_env=env,
         env_file=args.env_file,
-        resolver=resolve_env_file,
+        default_env_file=INTEGRATION_ENV_LOCAL_REL,
+        require_existing_env_file=True,
+        resolver=resolve_env_file_layers,
     )
 
     evidence = EvidenceSession.from_args(

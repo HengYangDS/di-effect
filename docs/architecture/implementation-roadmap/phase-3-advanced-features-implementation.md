@@ -16,10 +16,10 @@
 - **Next**: [Phase 4: Production Ready Implementation - 5 Days](phase-4-production-ready-implementation.md)
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
-  - [ADR-013](../../adr/current/adr-013-progressive-compilation.md) - Progressive compilation
-  - [ADR-016](../../adr/current/adr-016-global-cache.md) - Global cache
-  - [ADR-006](../../adr/current/adr-006-constructor-injection.md) - Constructor injection
-  - [ADR-033](../../adr/current/adr-033-dependency-cycle-policy.md) - Lazy resolution
+  - [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md) - Progressive compilation
+  - [ADR-016](../../adr/accepted/adr-016-global-cache.md) - Global cache
+  - [ADR-006](../../adr/accepted/adr-006-constructor-injection.md) - Constructor injection
+  - [ADR-033](../../adr/accepted/adr-033-dependency-cycle-policy.md) - Lazy resolution
   - [Benchmark Guide](../../guides/perf/benchmarks.md) - Performance targets
 
 ### Document Purpose

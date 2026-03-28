@@ -21,7 +21,11 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -147,6 +151,11 @@ COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS = (
 )
 IDENTIFIER_PART_RE = re.compile(r'[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+')
 IDENTIFIER_LITERAL_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+STRUCTURED_KEY_SELECTOR_ATTRIBUTE_NAMES = ('get', 'pop', 'setdefault')
+STRUCTURED_KEY_SELECTOR_FUNCTION_ARG_INDEX = {
+    '_event_field': 1,
+    '_event_has': 1,
+}
 
 # ============================================================================
 # Helpers
@@ -181,7 +190,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             continue
         if token in {'--base', '--head'}:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Semantic identifier review',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -191,7 +203,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             index += 2
             continue
         if token.startswith('-'):
-            emit_line(f'Unsupported option: {token}', file=sys.stderr)
+            emit_check_error(
+                'Semantic identifier review',
+                reason='unsupported option: {0}'.format(token),
+            )
             return args, 2
         args.paths.append(token)
         index += 1
@@ -273,8 +288,11 @@ def _resolve_targets(
         base_ref = resolve_diff_base(root, base)
         changed = git_changed_files(root, base_ref, head)
         if changed is None:
-            emit_line('Unable to resolve git diff for changed-only scope.', file=sys.stderr)
-            return (), False
+            emit_check_notice(
+                'Semantic identifier review',
+                notice='unable to resolve git diff; falling back to full scan',
+            )
+            return _iter_default_targets(root), True
         normalized_changed = {_normalize_path(path) for path in changed if path}
         if POLICY_REL_PATH in normalized_changed:
             return _iter_default_targets(root), True
@@ -459,7 +477,7 @@ def _merge_structured_key_candidate(
 
 
 def _iter_structured_key_exact_literals(tree: ast.AST) -> List[Tuple[str, int]]:
-    """Return exact-key candidates from dict keys and literal collections."""
+    """Return exact-key candidates from dict keys, selectors, and literal collections."""
     literals: List[Tuple[str, int]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
@@ -469,14 +487,48 @@ def _iter_structured_key_exact_literals(tree: ast.AST) -> List[Tuple[str, int]]:
                     continue
                 literals.append((key_literal, getattr(key_node, 'lineno', 1)))
             continue
-        if not isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            for element in node.elts:
+                key_literal = _string_literal(element)
+                if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
+                    continue
+                literals.append((key_literal, getattr(element, 'lineno', 1)))
             continue
-        for element in node.elts:
-            key_literal = _string_literal(element)
+        if isinstance(node, ast.Subscript):
+            key_literal = _subscript_string_literal(node)
             if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
                 continue
-            literals.append((key_literal, getattr(element, 'lineno', 1)))
+            literals.append((key_literal, getattr(node, 'lineno', 1)))
+            continue
+        if not isinstance(node, ast.Call):
+            continue
+        key_literal = _structured_key_selector_literal(node)
+        if key_literal is None or not IDENTIFIER_LITERAL_RE.fullmatch(key_literal):
+            continue
+        literals.append((key_literal, getattr(node, 'lineno', 1)))
     return literals
+
+
+def _subscript_string_literal(node: ast.Subscript) -> Optional[str]:
+    """Return one string literal value from a subscript selector."""
+    slice_node = node.slice
+    if hasattr(ast, 'Index') and isinstance(slice_node, ast.Index):  # pragma: no cover
+        slice_node = slice_node.value
+    return _string_literal(slice_node)
+
+
+def _structured_key_selector_literal(node: ast.Call) -> Optional[str]:
+    """Return one exact-key literal used by common mapping selector calls."""
+    if isinstance(node.func, ast.Attribute):
+        if node.func.attr not in STRUCTURED_KEY_SELECTOR_ATTRIBUTE_NAMES or not node.args:
+            return None
+        return _string_literal(node.args[0])
+    if not isinstance(node.func, ast.Name):
+        return None
+    arg_index = STRUCTURED_KEY_SELECTOR_FUNCTION_ARG_INDEX.get(node.func.id)
+    if arg_index is None or len(node.args) <= arg_index:
+        return None
+    return _string_literal(node.args[arg_index])
 
 
 def _module_entry_map(
@@ -739,7 +791,7 @@ def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> L
 
 
 def _render_summary() -> str:
-    """Render a compact review inventory summary."""
+    """Render one compact review inventory summary detail."""
     module_decisions = Counter(entry.decision for entry in MODULE_REVIEW_ENTRIES)
     structured_key_decisions = Counter(entry.decision for entry in STRUCTURED_KEY_REVIEW_ENTRIES)
     symbol_decisions = Counter(entry.decision for entry in SYMBOL_REVIEW_ENTRIES)
@@ -753,10 +805,7 @@ def _render_summary() -> str:
     symbol_tail = ', '.join(
         f'{decision}={symbol_decisions[decision]}' for decision in sorted(symbol_decisions)
     )
-    return (
-        'Semantic identifier review passed: modules={0} ({1}); '
-        'structured_keys={2} ({3}); symbols={4} ({5})'
-    ).format(
+    return 'modules={0} ({1}); structured_keys={2} ({3}); symbols={4} ({5})'.format(
         len(MODULE_REVIEW_ENTRIES),
         module_tail or 'none',
         len(STRUCTURED_KEY_REVIEW_ENTRIES),
@@ -781,11 +830,9 @@ def _run(args: SimpleNamespace) -> int:
         return 0
     issues = _collect_issues(root, targets=targets, full_scan=full_scan)
     if issues:
-        emit_line('Semantic identifier review issues:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report('Semantic identifier review', issues=issues)
         return 1
-    emit_line(_render_summary())
+    emit_check_success('Semantic identifier review', detail=_render_summary())
     return 0
 
 

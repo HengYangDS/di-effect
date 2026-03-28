@@ -34,9 +34,10 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.process.commands import find_executable
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import ensure_duckdb_path
 from di_effect_tooling.repo.env import load_runtime_env
-from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.evidence import make_evidence_execute
@@ -929,7 +930,9 @@ def _load_runtime_env(
         base_env=env,
         env_file=args.env_file,
         no_env_file=bool(args.no_env_file),
-        resolver=resolve_env_file,
+        default_env_file=INTEGRATION_ENV_LOCAL_REL,
+        require_existing_env_file=True,
+        resolver=resolve_env_file_layers,
     )
     env.clear()
     env.update(merged_env)

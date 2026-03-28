@@ -881,6 +881,146 @@ def test_commit_command_execute(monkeypatch, tmp_path):
     assert any(event.get('type') == 'note' for event in events)
 
 
+def test_commit_command_executes_pre_commit_commands_in_order(monkeypatch, tmp_path):
+    paths = _make_paths(tmp_path)
+    monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(commit_cmd, 'sync_board', lambda: None)
+    monkeypatch.setattr(commit_cmd, 'append_event', lambda event: None)
+    monkeypatch.setattr(commit_cmd, 'git_has_staged_changes', lambda: False)
+
+    class DummyLock:
+        def __init__(self, _path):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    class DummyResult:
+        def __init__(self, returncode=0, stdout='', stderr=''):
+            self.returncode = returncode
+            self.stdout = stdout
+            self.stderr = stderr
+
+    calls = []
+
+    def fake_run_command(command, cwd, check=False):  # noqa: ANN001
+        _ = cwd
+        _ = check
+        calls.append(list(command))
+        return DummyResult(returncode=0)
+
+    def fake_git_run(args):
+        if args and args[0] == 'commit':
+            return DummyResult(stdout='commit')
+        if args[:2] == ['rev-parse', 'HEAD']:
+            return DummyResult(stdout='abcd1234\n')
+        return DummyResult(stdout='ok')
+
+    monkeypatch.setattr(commit_cmd, 'FileLock', DummyLock)
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_git_config',
+        lambda _path: {
+            'enabled': True,
+            'auto_commit': True,
+            'branch_strategy': 'none',
+            'branch_prefix': 'agents',
+            'commit_message_template': '{task_id}: {title}',
+            'require_claim': True,
+            'require_clean': False,
+            'require_index_clean': True,
+            'allow_untracked': True,
+            'max_files': 0,
+            'max_lines': 0,
+            'sync_files_on_commit': False,
+            'pre_commit_commands': [
+                (
+                    'python -m scripts.run.run_universal_gate '
+                    '--stage commit --execute --source agent_profile_interactive'
+                ),
+                'python -m scripts.checks.check_module_layout --changed-only',
+            ],
+            'push': False,
+            'remote': 'origin',
+        },
+    )
+    monkeypatch.setattr(commit_cmd, 'load_events', list)
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_state',
+        lambda events: (
+            {
+                'task-1': {
+                    'id': 'task-1',
+                    'title': 'Title',
+                    'status': 'now',
+                    'scope': '',
+                    'priority': 1,
+                    'files': ['a.py'],
+                }
+            },
+            [],
+        ),
+    )
+    monkeypatch.setattr(
+        commit_cmd,
+        'load_claims',
+        lambda: {'task-1': {'task_id': 'task-1', 'agent': 'agent-1', 'stale': False}},
+    )
+    monkeypatch.setattr(commit_cmd, 'get_agent_id', lambda args: args.agent)
+    monkeypatch.setattr(
+        commit_cmd,
+        'build_commit_plan',
+        lambda *args, **kwargs: ({'candidates': ['a.py'], 'total_lines': 1}, ''),
+    )
+    monkeypatch.setattr(commit_cmd, 'run_command', fake_run_command)
+    monkeypatch.setattr(commit_cmd, 'stage_files', lambda candidates: (True, ''))
+    monkeypatch.setattr(commit_cmd, 'git_run', fake_git_run)
+
+    args = SimpleNamespace(
+        agent='agent-1',
+        task_id='task-1',
+        message='',
+        message_template='',
+        git_config=None,
+        branch_strategy='',
+        branch_prefix='',
+        push=None,
+        remote='',
+        dry_run=False,
+        plan=False,
+        json=False,
+        json_lines=False,
+        error_only=False,
+        json_tag='',
+        quiet=True,
+        require_enabled=False,
+    )
+
+    assert commit_cmd.run_commit(args) == 0
+    assert calls == [
+        [
+            'python',
+            '-m',
+            'scripts.run.run_universal_gate',
+            '--stage',
+            'commit',
+            '--execute',
+            '--source',
+            'agent_profile_interactive',
+        ],
+        [
+            'python',
+            '-m',
+            'scripts.checks.check_module_layout',
+            '--changed-only',
+        ],
+    ]
+
+
 def test_commit_command_rejects_non_owner_shared_file(monkeypatch, tmp_path):
     paths = _make_paths(tmp_path)
     monkeypatch.setattr(commit_cmd, 'get_paths', lambda: paths)

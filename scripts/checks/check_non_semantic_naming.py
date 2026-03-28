@@ -14,6 +14,10 @@ from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
@@ -83,7 +87,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             continue
         if token in {'--base', '--head'}:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Semantic naming',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -93,7 +100,10 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> Tuple[SimpleNamespace, 
             index += 2
             continue
         if token.startswith('-'):
-            emit_line(f'Unsupported option: {token}', file=sys.stderr)
+            emit_check_error(
+                'Semantic naming',
+                reason='unsupported option: {0}'.format(token),
+            )
             return args, 2
         args.paths.append(token)
         index += 1
@@ -128,6 +138,11 @@ def _change_scope_from_path(path: str) -> str:
     if parts[2] in {'README.md', 'template.md'}:
         return ''
     return '/'.join(parts[:3])
+
+
+def _active_change_path(root: Path, change_slug: str) -> Path:
+    """Return the active OpenSpec change directory for one change slug."""
+    return root / 'openspec' / 'changes' / change_slug
 
 
 def _path_in_roots(path: str, roots: Sequence[str]) -> bool:
@@ -187,8 +202,11 @@ def _resolve_targets(
         base_ref = resolve_diff_base(root, base)
         changed = git_changed_files(root, base_ref, head)
         if changed is None:
-            emit_line('Unable to resolve git diff for changed-only scope.', file=sys.stderr)
-            return []
+            emit_check_notice(
+                'Semantic naming',
+                notice='unable to resolve git diff; falling back to full scan',
+            )
+            return _iter_default_files(root)
         return sorted(
             {
                 rel
@@ -239,6 +257,51 @@ def _allowed_exception_tokens(
     if entry is None:
         return (), ()
     return entry.tokens, entry.patterns
+
+
+def _iter_parent_directories(path: str) -> Tuple[str, ...]:
+    """Return repo-relative parent directories for one path, nearest first."""
+    normalized = _normalize_path(path)
+    parent = Path(normalized).parent
+    if str(parent) in {'', '.'}:
+        return ()
+    collected = []
+    while str(parent) not in {'', '.'}:
+        collected.append(parent.as_posix())
+        parent = parent.parent
+    return tuple(collected)
+
+
+def _check_directory_name(path: str, *, allow_exceptions: bool = True) -> List[str]:
+    """Return semantic naming issues for one governed directory path."""
+    issues: List[str] = []
+    normalized = _normalize_path(path)
+    name = Path(normalized).name.lower()
+    allowed_tokens, allowed_patterns = _allowed_exception_tokens(
+        normalized, allow_exceptions=allow_exceptions
+    )
+
+    token = _match_forbidden_token(name)
+    if token is not None and token not in allowed_tokens:
+        issues.append(
+            '{0}/: forbidden unstable token "{1}" in directory name'.format(
+                normalized,
+                token,
+            )
+        )
+
+    pattern_match = _match_forbidden_pattern(name)
+    if pattern_match is not None:
+        pattern_name, matched_text = pattern_match
+        if pattern_name not in allowed_patterns:
+            issues.append(
+                '{0}/: forbidden semantic shell "{1}" in directory name ({2})'.format(
+                    normalized,
+                    matched_text,
+                    pattern_name,
+                )
+            )
+    return issues
 
 
 def _check_markdown_filename(path: str, *, allow_exceptions: bool = True) -> List[str]:
@@ -377,6 +440,14 @@ def _validate_exception_inventory(root: Path) -> List[str]:
                 for issue in active_issues
             )
 
+        if not _active_change_path(root, entry.change_slug).is_dir():
+            issues.append(
+                'Semantic naming exception change slug not found under openspec/changes for {0}: {1}'.format(
+                    normalized,
+                    entry.change_slug,
+                )
+            )
+
         raw_issues = _collect_issues(root, targets=(normalized,), allow_exceptions=False)
         if not raw_issues:
             issues.append(f'Semantic naming exception is stale and no longer needed: {normalized}')
@@ -427,12 +498,38 @@ def _collect_issues(
     """Collect semantic naming violations across governed surfaces."""
     issues: List[str] = []
     checked_scopes = set()
+    checked_directories = set()
     for rel in sorted(set(targets)):
         path = root / rel
-        if not path.exists() or not path.is_file():
+        if not path.exists():
             continue
         if _should_skip_path(rel):
             continue
+
+        if path.is_dir():
+            normalized = _normalize_path(rel)
+            if _path_in_roots(normalized, SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS) or _path_in_roots(
+                normalized, SEMANTIC_NAMING_SCAN_CODE_ROOTS
+            ):
+                issues.extend(_check_directory_name(normalized, allow_exceptions=allow_exceptions))
+            change_scope = _change_scope_from_path(normalized)
+            if change_scope:
+                issues.extend(_check_change_scope(change_scope, allow_exceptions=allow_exceptions))
+            continue
+
+        if _path_in_roots(rel, SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS) or _path_in_roots(
+            rel, SEMANTIC_NAMING_SCAN_CODE_ROOTS
+        ):
+            for directory in _iter_parent_directories(rel):
+                if directory in checked_directories or _should_skip_path(directory):
+                    continue
+                checked_directories.add(directory)
+                if _path_in_roots(directory, SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS) or _path_in_roots(
+                    directory, SEMANTIC_NAMING_SCAN_CODE_ROOTS
+                ):
+                    issues.extend(
+                        _check_directory_name(directory, allow_exceptions=allow_exceptions)
+                    )
 
         if path.suffix.lower() == '.md' and _path_in_roots(
             rel, SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS
@@ -471,12 +568,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     issues.extend(_collect_issues(root, targets=targets))
     if issues:
-        emit_line('Semantic naming violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report('Semantic naming', issues=issues)
         return 1
 
-    emit_line('Semantic naming check passed.')
+    emit_check_success('Semantic naming')
     return 0
 
 

@@ -11,6 +11,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -56,7 +57,10 @@ def _parse_args(argv: Sequence[str]) -> Tuple[bool, List[str], int]:
         paths.append(token)
 
     if unsupported:
-        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        emit_check_error(
+            'Section headers',
+            reason='unsupported option(s): {0}'.format(' '.join(sorted(set(unsupported)))),
+        )
         return False, [], 2
     return fix, paths, 0
 

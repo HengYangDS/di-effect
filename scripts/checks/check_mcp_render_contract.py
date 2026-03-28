@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-import re
+import json
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -21,12 +21,15 @@ from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.catalog import load_mcp_catalog
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
 from di_effect_tooling.mcp.runtime.config import render_template_text
-from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
+from di_effect_tooling.mcp.runtime.materialization import materialize_catalog_component_payload
 from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
 from di_effect_tooling.mcp.runtime.targets import McpTargetRules
 from di_effect_tooling.mcp.runtime.targets import apply_mcp_target_payload
 from di_effect_tooling.mcp.runtime.targets import load_mcp_target_rules
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_STRICT_RENDER_KEYS
+from di_effect_tooling.mcp.runtime.template_contract import collect_memory_db_path_hygiene_issues
+from di_effect_tooling.mcp.runtime.template_contract import collect_unresolved_template_vars
 from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -36,29 +39,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-
-_UNRESOLVED_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
-_STRICT_RENDER_VARS = frozenset(
-    (
-        'REPO_ROOT',
-        'MCP_PYTHON',
-        'PATHSEP',
-        'REPO_PYTHONPATH',
-        'SKILLS_DIR',
-        'MEMORY_DB_PATH',
-        'DATABASE_URL',
-        'REDIS_URL',
-        'DI_EFFECT_IT_MYSQL_CONNECTION_STRING',
-        'DI_EFFECT_IT_MYSQL_USER',
-        'DI_EFFECT_IT_MYSQL_PASSWORD',
-        'DI_EFFECT_IT_MSSQL_SERVER_NAME',
-        'DI_EFFECT_IT_MSSQL_DATABASE_NAME',
-        'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE',
-        'DI_EFFECT_IT_MSSQL_USERNAME',
-        'DI_EFFECT_IT_MSSQL_PASSWORD',
-        'DI_EFFECT_IT_DUCKDB_PATH',
-    )
-)
+_STRICT_RENDER_VARS = MCP_TEMPLATE_STRICT_RENDER_KEYS
 
 # ============================================================================
 # Helpers
@@ -72,6 +53,7 @@ class _RenderContractContext(object):
         'assembly',
         'base_template_payload',
         'component_payloads',
+        'component_source_payloads',
         'mcp_python',
         'profile_overlays',
         'profile_payloads',
@@ -91,6 +73,7 @@ class _RenderContractContext(object):
         self.assembly = assembly
         self.base_template_payload = None  # type: Optional[Dict[str, object]]
         self.component_payloads = {}  # type: Dict[str, Dict[str, object]]
+        self.component_source_payloads = {}  # type: Dict[str, Dict[str, object]]
         self.mcp_python = mcp_python
         self.profile_overlays = {}  # type: Dict[str, Optional[Dict[str, object]]]
         self.profile_payloads = {}  # type: Dict[str, Dict[str, object]]
@@ -150,6 +133,33 @@ def _render_component_payload(
     return payload
 
 
+def _load_component_source_payload(
+    context: _RenderContractContext,
+    resource_name: str,
+) -> Dict[str, object]:
+    """Return cached raw pkgdata payload for one catalog component resource."""
+    payload = context.component_source_payloads.get(resource_name)
+    if payload is not None:
+        return payload
+    text = (
+        read_mcp_pkgdata_text(
+            resource_name,
+            required=True,
+            missing_prefix='Missing MCP template resource',
+        )
+        or ''
+    )
+    loaded = json.loads(text)
+    if not isinstance(loaded, dict):
+        message = 'MCP component resource "{0}" must contain a JSON object payload.'.format(
+            resource_name
+        )
+        raise TypeError(message)
+    payload = cast(Dict[str, object], loaded)
+    context.component_source_payloads[resource_name] = payload
+    return payload
+
+
 def _render_profile_overlay(
     context: _RenderContractContext,
     profile: str,
@@ -202,49 +212,12 @@ def _render_profile_payload(
 
 def _collect_unresolved_vars(payload: object, *, path: str = '$') -> List[Tuple[str, str]]:
     """Collect unresolved ``${...}`` placeholders from nested payload values."""
-    if isinstance(payload, dict):
-        unresolved: List[Tuple[str, str]] = []
-        for key, value in payload.items():
-            unresolved.extend(_collect_unresolved_vars(value, path=f'{path}.{key}'))
-        return unresolved
-    if isinstance(payload, list):
-        unresolved_list: List[Tuple[str, str]] = []
-        for index, value in enumerate(payload):
-            unresolved_list.extend(_collect_unresolved_vars(value, path=f'{path}[{index}]'))
-        return unresolved_list
-    if isinstance(payload, str):
-        names = sorted(set(_UNRESOLVED_VAR_PATTERN.findall(payload)))
-        return [(path, name) for name in names]
-    return []
+    return collect_unresolved_template_vars(payload, path=path)
 
 
 def _validate_memory_db_path(payload: Dict[str, object], root: Path) -> List[str]:
-    """Validate memory-local DB location when path points inside the repository."""
-    issues: List[str] = []
-    servers = payload.get('mcpServers')
-    if not isinstance(servers, dict):
-        return ['Rendered MCP config must define object field "mcpServers".']
-    memory_local = servers.get('memory-local')
-    if not isinstance(memory_local, dict):
-        return issues
-    env = memory_local.get('env')
-    if not isinstance(env, dict):
-        return ['mcpServers.memory-local.env must be an object.']
-    raw_path = env.get('MEMORY_DB_PATH')
-    if not isinstance(raw_path, str) or not raw_path.strip():
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
-    if _UNRESOLVED_VAR_PATTERN.search(raw_path):
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must not contain unresolved ${...}.']
-    normalized_path = normalize_slash_path(raw_path)
-    root_path = normalize_slash_path(str(root))
-    safe_prefix = root_path + '/var/tools/mcp/memory/'
-    repo_prefix = root_path + '/'
-    if normalized_path.startswith(repo_prefix) and not normalized_path.startswith(safe_prefix):
-        issues.append(
-            'mcpServers.memory-local.env.MEMORY_DB_PATH must live under '
-            'var/tools/mcp/memory/ when pointing inside repo root.'
-        )
-    return issues
+    """Validate MCP memory storage location when path points inside the repository."""
+    return collect_memory_db_path_hygiene_issues(payload, root=root)
 
 
 def _validate_payload(payload: Dict[str, object], root: Path) -> List[str]:
@@ -297,6 +270,23 @@ def _validate_component_server_contract(
             component_name,
             list(expected),
             list(actual),
+        )
+    ]
+
+
+def _validate_component_materialization_contract(
+    component_name: str,
+    resource_name: str,
+    expected_payload: Dict[str, object],
+    actual_payload: Dict[str, object],
+) -> List[str]:
+    """Validate that tracked pkgdata matches catalog-derived materialization."""
+    if actual_payload == expected_payload:
+        return []
+    return [
+        '[{0}] pkgdata materialization drift for "{1}"; run scripts/sync/sync_mcp_pkgdata.py'.format(
+            component_name,
+            resource_name,
         )
     ]
 
@@ -390,6 +380,20 @@ def _check_catalog_contract(context: _RenderContractContext) -> List[str]:
     issues: List[str] = []
     for component_name, component in sorted(catalog.components.items()):
         resource_name = str(component['resource'])
+        source_payload = _load_component_source_payload(context, resource_name)
+        expected_payload = materialize_catalog_component_payload(
+            component_name,
+            component,
+            servers=catalog.servers,
+        )
+        issues.extend(
+            _validate_component_materialization_contract(
+                component_name,
+                resource_name,
+                expected_payload,
+                source_payload,
+            )
+        )
         payload = _render_component_payload(context, resource_name)
         issues.extend(
             _validate_component_server_contract(

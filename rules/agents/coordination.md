@@ -238,7 +238,7 @@ Use `priority 0..5` consistently to signal urgency and importance:
 ## Core commands
 
 - `init`
-- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--responsible-agent-id`; legacy alias `--owner` remains accepted)
+- `task add|update` (`task add` requires `--goal`, `--acceptance`, `--risk-budget`, `--responsible-agent-id`; deprecated legacy alias `--owner` remains temporarily accepted for compatibility)
 - `task add|update --files-from-git` (capture changed files from `git status`)
 - `task add|update --priority 0..5` (manual priority signal used by scoring)
 - `claim`

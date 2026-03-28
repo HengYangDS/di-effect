@@ -153,6 +153,474 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ADR-126"
+path = "adr/accepted/adr-001-immutability.md"
+title = "ADR-001: Core Data Structure Immutability"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-125"
+path = "adr/accepted/adr-001-immutability/appendix.md"
+title = "ADR-001 Appendix"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-002"
+path = "adr/accepted/adr-002-effect-five-layer.md"
+title = "ADR-002: Five-Layer Effect Architecture"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-003"
+path = "adr/accepted/adr-003-effect-standardization.md"
+title = "ADR-003: Core Effect Type Standardization"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-004"
+path = "adr/accepted/adr-004-di-run-return.md"
+title = "ADR-004: Injector.run Return Semantics"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-005"
+path = "adr/accepted/adr-005-scope-abstraction.md"
+title = "ADR-005: Scope Lifecycle Abstraction"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-006"
+path = "adr/accepted/adr-006-constructor-injection.md"
+title = "ADR-006: Constructor Injection Strategy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-007"
+path = "adr/accepted/adr-007-exceptions-implementation.md"
+title = "ADR-007: Framework Exceptions Taxonomy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-008"
+path = "adr/accepted/adr-008-backports-integration.md"
+title = "ADR-008: Backports Integration"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-009"
+path = "adr/accepted/adr-009-type-variable-management.md"
+title = "ADR-009: Type Variable Management"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-010"
+path = "adr/accepted/adr-010-async-processing.md"
+title = "ADR-010: Async Injector Architecture"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-011"
+path = "adr/accepted/adr-011-observability-strategy.md"
+title = "ADR-011: Observability Strategy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-012"
+path = "adr/accepted/adr-012-thread-safety.md"
+title = "ADR-012: Thread Safety Strategy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-013"
+path = "adr/accepted/adr-013-progressive-compilation.md"
+title = "ADR-013: Progressive Execution Plan Compilation"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-014"
+path = "adr/accepted/adr-014-parallel-resolution.md"
+title = "ADR-014: Synchronous Parallel Dependency Resolution"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-127"
+path = "adr/accepted/adr-015-opentelemetry.md"
+title = "ADR-015: Optional OpenTelemetry Integration"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-016"
+path = "adr/accepted/adr-016-global-cache.md"
+title = "ADR-016: Cross-Injector Global Cache Strategy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-017"
+path = "adr/accepted/adr-017-hkt-simulation.md"
+title = "ADR-017: Higher-Kinded Types Simulation"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-018"
+path = "adr/accepted/adr-018-graph-persistence.md"
+title = "ADR-018: Dependency Graph Export Format"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-020"
+path = "adr/accepted/adr-020-enterprise-architecture.md"
+title = "ADR-020: Enterprise Architecture and Ecosystem Layout"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-021"
+path = "adr/accepted/adr-021-config-dsl-syntax-sugar.md"
+title = "ADR-021: Configuration Adapter and Syntax Sugar Specification"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-022"
+path = "adr/accepted/adr-022-operator-overloading.md"
+title = "ADR-022: Operator Overloading and Algebraic Laws Specification"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-023"
+path = "adr/accepted/adr-023-result-type-definition.md"
+title = "ADR-023: Result Type Definition"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-024"
+path = "adr/accepted/adr-024-result-extensions.md"
+title = "ADR-024: Optional Result Combinator Extensions"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-128"
+path = "adr/accepted/adr-025-optional-dependencies.md"
+title = "ADR-025: Optional Dependency Resolution Policy"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-026"
+path = "adr/accepted/adr-026-serialization-strategy.md"
+title = "ADR-026: Serde Serialization Strategy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-027"
+path = "adr/accepted/adr-027-hook-contracts.md"
+title = "ADR-027: Hook Contracts and Event Taxonomy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-028"
+path = "adr/accepted/adr-028-error-channel-policy.md"
+title = "ADR-028: Exception vs Result Error Channel Policy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-029"
+path = "adr/accepted/adr-029-mapbackend-strategy.md"
+title = "ADR-029: MapBackend Strategy and Diagnostics"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-123"
+path = "adr/accepted/adr-029-mapbackend-strategy/appendix.md"
+title = "ADR-029 Appendix"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-030"
+path = "adr/accepted/adr-030-dependency-key-policy.md"
+title = "ADR-030: Dependency Key Identity Policy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-031"
+path = "adr/accepted/adr-031-field-capability-absorption.md"
+title = "ADR-031: No-Facade Field Capability Absorption"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-032"
+path = "adr/accepted/adr-032-compatibility-base-boundary.md"
+title = "ADR-032: Compatibility Package Boundary"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-033"
+path = "adr/accepted/adr-033-dependency-cycle-policy.md"
+title = "ADR-033: Dependency Cycle Policy"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-034"
+path = "adr/accepted/adr-034-pipeline-dsl-specification.md"
+title = "ADR-034: Pipeline DSL Extension Contract"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-035"
+path = "adr/accepted/adr-035-orchestration-adapter-contract.md"
+title = "ADR-035: Orchestration Adapter Contract"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-036"
+path = "adr/accepted/adr-036-resource-limits-placement.md"
+title = "ADR-036: Resource Limits and Safety Boundaries Placement"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-037"
+path = "adr/accepted/adr-037-ir-foundation-and-audit-envelope.md"
+title = "ADR-037: Unified IR Foundation and Audit Envelope"
+type = "decision"
+domain = "ADR"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-129"
+path = "adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md"
+title = "ADR-038: Repo Ontology and Projection Control Plane"
+type = "decision"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ADR-043"
 path = "adr/adr-code-links.md"
 title = "ADR Code Link Registry"
@@ -193,474 +661,6 @@ doc_id = "DOC-ADR-124"
 path = "adr/archives/adr-019-visualization.md"
 title = "ADR-019: Dependency Graph Visualization"
 type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-126"
-path = "adr/current/adr-001-immutability.md"
-title = "ADR-001: Core Data Structure Immutability"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-125"
-path = "adr/current/adr-001-immutability/appendix.md"
-title = "ADR-001 Appendix"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-002"
-path = "adr/current/adr-002-effect-five-layer.md"
-title = "ADR-002: Five-Layer Effect Architecture"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-003"
-path = "adr/current/adr-003-effect-standardization.md"
-title = "ADR-003: Core Effect Type Standardization"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-004"
-path = "adr/current/adr-004-di-run-return.md"
-title = "ADR-004: Injector.run Return Semantics"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-005"
-path = "adr/current/adr-005-scope-abstraction.md"
-title = "ADR-005: Scope Lifecycle Abstraction"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-006"
-path = "adr/current/adr-006-constructor-injection.md"
-title = "ADR-006: Constructor Injection Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-007"
-path = "adr/current/adr-007-exceptions-implementation.md"
-title = "ADR-007: Framework Exceptions Taxonomy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-008"
-path = "adr/current/adr-008-backports-integration.md"
-title = "ADR-008: Backports Integration"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-009"
-path = "adr/current/adr-009-type-variable-management.md"
-title = "ADR-009: Type Variable Management"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-010"
-path = "adr/current/adr-010-async-processing.md"
-title = "ADR-010: Async Injector Architecture"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-011"
-path = "adr/current/adr-011-observability-strategy.md"
-title = "ADR-011: Observability Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-012"
-path = "adr/current/adr-012-thread-safety.md"
-title = "ADR-012: Thread Safety Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-013"
-path = "adr/current/adr-013-progressive-compilation.md"
-title = "ADR-013: Progressive Execution Plan Compilation"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-014"
-path = "adr/current/adr-014-parallel-resolution.md"
-title = "ADR-014: Synchronous Parallel Dependency Resolution"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-127"
-path = "adr/current/adr-015-opentelemetry.md"
-title = "ADR-015: Optional OpenTelemetry Integration"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-016"
-path = "adr/current/adr-016-global-cache.md"
-title = "ADR-016: Cross-Injector Global Cache Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-017"
-path = "adr/current/adr-017-hkt-simulation.md"
-title = "ADR-017: Higher-Kinded Types Simulation"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-018"
-path = "adr/current/adr-018-graph-persistence.md"
-title = "ADR-018: Dependency Graph Export Format"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-020"
-path = "adr/current/adr-020-enterprise-architecture.md"
-title = "ADR-020: Enterprise Architecture and Ecosystem Layout"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-021"
-path = "adr/current/adr-021-config-dsl-syntax-sugar.md"
-title = "ADR-021: Configuration Adapter and Syntax Sugar Specification"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-022"
-path = "adr/current/adr-022-operator-overloading.md"
-title = "ADR-022: Operator Overloading and Algebraic Laws Specification"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-023"
-path = "adr/current/adr-023-result-type-definition.md"
-title = "ADR-023: Result Type Definition"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-024"
-path = "adr/current/adr-024-result-extensions.md"
-title = "ADR-024: Optional Result Combinator Extensions"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-128"
-path = "adr/current/adr-025-optional-dependencies.md"
-title = "ADR-025: Optional Dependency Resolution Policy"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-026"
-path = "adr/current/adr-026-serialization-strategy.md"
-title = "ADR-026: Serde Serialization Strategy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-027"
-path = "adr/current/adr-027-hook-contracts.md"
-title = "ADR-027: Hook Contracts and Event Taxonomy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-028"
-path = "adr/current/adr-028-error-channel-policy.md"
-title = "ADR-028: Exception vs Result Error Channel Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-029"
-path = "adr/current/adr-029-mapbackend-strategy.md"
-title = "ADR-029: MapBackend Strategy and Diagnostics"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-123"
-path = "adr/current/adr-029-mapbackend-strategy/appendix.md"
-title = "ADR-029 Appendix"
-type = "spec"
-domain = "ADR"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-030"
-path = "adr/current/adr-030-dependency-key-policy.md"
-title = "ADR-030: Dependency Key Identity Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-031"
-path = "adr/current/adr-031-field-capability-absorption.md"
-title = "ADR-031: No-Facade Field Capability Absorption"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-032"
-path = "adr/current/adr-032-compatibility-base-boundary.md"
-title = "ADR-032: Compatibility Package Boundary"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-033"
-path = "adr/current/adr-033-dependency-cycle-policy.md"
-title = "ADR-033: Dependency Cycle Policy"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-034"
-path = "adr/current/adr-034-pipeline-dsl-specification.md"
-title = "ADR-034: Pipeline DSL Extension Contract"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-035"
-path = "adr/current/adr-035-orchestration-adapter-contract.md"
-title = "ADR-035: Orchestration Adapter Contract"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-036"
-path = "adr/current/adr-036-resource-limits-placement.md"
-title = "ADR-036: Resource Limits and Safety Boundaries Placement"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-037"
-path = "adr/current/adr-037-ir-foundation-and-audit-envelope.md"
-title = "ADR-037: Unified IR Foundation and Audit Envelope"
-type = "decision"
-domain = "ADR"
-status = "accepted"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-ADR-129"
-path = "adr/current/adr-038-repo-ontology-and-projection-control-plane.md"
-title = "ADR-038: Repo Ontology and Projection Control Plane"
-type = "decision"
 domain = "ADR"
 status = "active"
 owner = "architecture-committee"
@@ -1533,20 +1533,8 @@ source_of_truth = true
 notes = "DEC index and navigation"
 
 [[documents]]
-doc_id = "DOC-DEC-003"
-path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
-title = "Historical SDD Tooling Selection (Superseded)"
-type = "decision"
-domain = "DEC"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "DEC-005 superseded SDD selection"
-
-[[documents]]
 doc_id = "DOC-DEC-001"
-path = "dec/current/dec-001-open-spec-governance.md"
+path = "dec/accepted/dec-001-open-spec-governance.md"
 title = "OpenSpec Governance"
 type = "decision"
 domain = "DEC"
@@ -1558,7 +1546,7 @@ notes = "DEC-001 OpenSpec governance"
 
 [[documents]]
 doc_id = "DOC-DEC-004"
-path = "dec/current/dec-002-architecture-tooling-structurizr.md"
+path = "dec/accepted/dec-002-architecture-tooling-structurizr.md"
 title = "Architecture Tooling Baseline (Structurizr)"
 type = "decision"
 domain = "DEC"
@@ -1570,7 +1558,7 @@ notes = "DEC-002 Structurizr tooling decision"
 
 [[documents]]
 doc_id = "DOC-DEC-005"
-path = "dec/current/dec-003-architecture-tooling-likec4.md"
+path = "dec/accepted/dec-003-architecture-tooling-likec4.md"
 title = "Architecture Tooling Baseline (LikeC4)"
 type = "decision"
 domain = "DEC"
@@ -1582,7 +1570,7 @@ notes = "DEC-003 LikeC4 tooling decision"
 
 [[documents]]
 doc_id = "DOC-DEC-006"
-path = "dec/current/dec-004-architecture-checks-python.md"
+path = "dec/accepted/dec-004-architecture-checks-python.md"
 title = "Python Architecture Checks"
 type = "decision"
 domain = "DEC"
@@ -1594,7 +1582,7 @@ notes = "DEC-004 Python checks decision"
 
 [[documents]]
 doc_id = "DOC-DEC-007"
-path = "dec/current/dec-006-enterprise-agentic-control-plane.md"
+path = "dec/accepted/dec-006-enterprise-agentic-control-plane.md"
 title = "Enterprise Agentic Control Plane"
 type = "decision"
 domain = "DEC"
@@ -1606,7 +1594,7 @@ notes = "DEC-006 enterprise control plane"
 
 [[documents]]
 doc_id = "DOC-DEC-008"
-path = "dec/current/dec-007-provider-boundary-and-single-master-enforcement.md"
+path = "dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md"
 title = "Provider Boundary and Single-Master Enforcement"
 type = "decision"
 domain = "DEC"
@@ -1618,7 +1606,7 @@ notes = "DEC-007 provider boundary enforcement"
 
 [[documents]]
 doc_id = "DOC-DEC-009"
-path = "dec/current/dec-008-openspec-only-sdd-toolchain.md"
+path = "dec/accepted/dec-008-openspec-only-sdd-toolchain.md"
 title = "OpenSpec-Only SDD Toolchain"
 type = "decision"
 domain = "DEC"
@@ -1627,6 +1615,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "DEC-008 OpenSpec-only SDD toolchain"
+
+[[documents]]
+doc_id = "DOC-DEC-003"
+path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
+title = "Historical SDD Tooling Selection (Superseded)"
+type = "decision"
+domain = "DEC"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = "DEC-005 superseded SDD selection"
 
 [[documents]]
 doc_id = "DOC-DEC-010"

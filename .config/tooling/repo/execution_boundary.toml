@@ -12,7 +12,10 @@ justfile = "justfile"
 pre_commit_hook = ".githooks/pre-commit"
 pre_push_hook = ".githooks/pre-push"
 ci_pipeline = "scripts/run/run_ci_pipeline.py"
+git_policy = ".config/tooling/agents/git.toml"
 unattended_git_policy = ".config/tooling/agents/git.unattended.toml"
+interactive_profile = ".config/tooling/agents/profiles/interactive.toml"
+unattended_profile = ".config/tooling/agents/profiles/unattended.toml"
 
 [recipes]
 gate_default_service = "gate-dev"
@@ -155,3 +158,19 @@ auto_include_unrelated = true
 auto_include_untracked = true
 auto_commit = true
 auto_push = false
+
+[collaboration_profiles]
+interactive_pre_commit_command = "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive"
+unattended_pre_commit_command = "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended"
+unattended_alignment_keys = [
+  "branch_strategy",
+  "auto_include_unrelated",
+  "auto_include_untracked",
+  "auto_commit",
+  "auto_push",
+  "protect_shared_worktree_branch_switch",
+  "push_cooldown_seconds",
+]
+
+[collaboration_profiles.shared_expected]
+protect_shared_worktree_branch_switch = true

@@ -15,12 +15,12 @@ from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -121,14 +121,15 @@ def run(
     root = repo_root()
     legacy_configs = _find_legacy_configs(root)
     if legacy_configs:
-        emit_line('Deprecated markdownlint config paths detected:', file=sys.stderr)
-        for path in legacy_configs:
-            rel = path.relative_to(root).as_posix()
-            emit_line(f'- {rel}', file=sys.stderr)
+        rel_paths = ', '.join(path.relative_to(root).as_posix() for path in legacy_configs)
+        emit_check_error(
+            'Markdown lint',
+            reason='deprecated markdownlint config paths detected: {0}'.format(rel_paths),
+        )
         return 2
     config_path = normalize_path(Path(args.config), root)
     if not config_path.exists():
-        emit_line(f'Config file not found: {config_path}', file=sys.stderr)
+        emit_check_error('Markdown lint', reason='config file not found: {0}'.format(config_path))
         return 2
     canonical_config = normalize_path(MARKDOWNLINT_CONFIG, root)
     try:
@@ -140,10 +141,12 @@ def run(
             rel = config_path.relative_to(root).as_posix()
         else:
             rel = config_path.as_posix()
-        emit_line(f'Non-canonical markdownlint config path: {rel}', file=sys.stderr)
-        emit_line(
-            'Use .config/lint/markdown/.markdownlint-cli2.yaml (stable; do not rename).',
-            file=sys.stderr,
+        emit_check_error(
+            'Markdown lint',
+            reason=(
+                'non-canonical markdownlint config path: {0}; '
+                'use .config/lint/markdown/.markdownlint-cli2.yaml (stable; do not rename)'
+            ).format(rel),
         )
         return 2
     if args.paths:

@@ -12,7 +12,6 @@ Boundary: Pure transformations over event data; no I/O beyond caller-provided ev
 from typing import Dict
 from typing import List
 from typing import Tuple
-from typing import cast
 
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.io.files import normalize_files
@@ -96,7 +95,7 @@ def status_counts(tasks: Dict[str, Dict]) -> Dict[str, int]:
     Returns:
         Dict[str, int]: Status counts keyed by status.
     """
-    counts = cast(Dict[str, int], dict.fromkeys(STATUS_ORDER, 0))
+    counts = dict.fromkeys(STATUS_ORDER, 0)
     for task in tasks.values():
         status = task.get('status') or 'next'
         if status not in counts:
@@ -156,6 +155,7 @@ def _apply_task_fields(task: Dict, event: Dict) -> None:  # noqa: C901, PLR0912
     if _event_has(event, 'responsible_agent_id'):
         task['responsible_agent_id'] = str(_event_field(event, 'responsible_agent_id') or '')
     elif _event_has(event, 'owner'):
+        # Compatibility read for legacy events recorded before responsible_agent_id.
         task['responsible_agent_id'] = str(_event_field(event, 'owner') or '')
     if _event_has(event, 'files'):
         task['files'] = normalize_files(_event_field(event, 'files'))

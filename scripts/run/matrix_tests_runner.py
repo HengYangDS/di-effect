@@ -25,8 +25,9 @@ from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.process.commands import TimedCommandResult
 from di_effect_tooling.process.commands import run_timed_command
+from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_runtime_env
-from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.paths.formatting import normalize_path
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
@@ -377,7 +378,9 @@ def _prepare_base_env(args: SimpleNamespace, root: Path, evidence: EvidenceSessi
         base_env=os.environ,
         env_file=args.env_file,
         no_env_file=bool(args.no_env_file),
-        resolver=resolve_env_file,
+        default_env_file=INTEGRATION_ENV_LOCAL_REL,
+        require_existing_env_file=True,
+        resolver=resolve_env_file_layers,
     )
     base_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if args.no_env_file:

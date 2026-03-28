@@ -15,6 +15,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Union
 
 from di_effect_stdlib.io.text import read_text
 
@@ -46,6 +47,7 @@ __all__ = [
     'load_repo_env_values',
     'load_runtime_env',
     'resolve_env_file',
+    'resolve_env_file_layers',
     'resolve_tools_env_cli_file',
     'resolve_tools_env_file',
 ]
@@ -238,9 +240,12 @@ def load_runtime_env(
     env_file: Optional[str] = None,
     no_env_file: bool = False,
     default_env_file: Optional[str] = None,
-    resolver: Optional[Callable[[Path, Optional[str]], Optional[Path]]] = None,
+    require_existing_env_file: bool = False,
+    resolver: Optional[
+        Callable[[Path, Optional[str]], Optional[Union[Path, Tuple[Path, ...]]]]
+    ] = None,
 ) -> Tuple[Dict[str, str], Optional[Path]]:
-    """Merge one resolved repo env file into a runtime env mapping.
+    """Merge resolved repo env file layers into one runtime env mapping.
 
     Args:
         root (Path): Repository root.
@@ -249,8 +254,11 @@ def load_runtime_env(
         no_env_file (bool): Skip env file resolution and loading.
         default_env_file (Optional[str]): Canonical CLI default literal that should
             behave like implicit default resolution rather than an explicit override.
-        resolver (Optional[Callable[[Path, Optional[str]], Optional[Path]]]):
+        require_existing_env_file (bool): Fail when an explicit override resolves to
+            one or more missing env files.
+        resolver (Optional[Callable[[Path, Optional[str]], Optional[Union[Path, Tuple[Path, ...]]]]]):
             Env-file resolution strategy; defaults to ``resolve_env_file``.
+            Resolvers may return one path or layered paths applied in order.
 
     Returns:
         Tuple[Dict[str, str], Optional[Path]]: Merged env mapping and resolved env file path.
@@ -259,23 +267,41 @@ def load_runtime_env(
     if no_env_file:
         return env, None
     resolve = resolver or resolve_env_file
-    resolved_path = resolve(
+    normalized_env_file = _normalize_env_file_override(env_file, default_value=default_env_file)
+    requested_env_path = None
+    if normalized_env_file:
+        requested_env_path = _resolve_override_path(root, normalized_env_file)
+    resolved = resolve(
         root,
-        _normalize_env_file_override(env_file, default_value=default_env_file),
+        normalized_env_file,
     )
-    if resolved_path is None:
+    resolved_paths = _normalize_resolved_env_paths(resolved)
+    if require_existing_env_file and requested_env_path is not None:
+        if not requested_env_path.exists():
+            message = 'Env file not found: {0}'.format(requested_env_path)
+            raise ValueError(message)
+        for resolved_path in resolved_paths:
+            if not resolved_path.exists():
+                message = 'Env file not found: {0}'.format(resolved_path)
+                raise ValueError(message)
+    if not resolved_paths:
         return env, None
-    env.update(load_env_file(resolved_path))
-    return env, resolved_path
+    for resolved_path in resolved_paths:
+        env.update(load_env_file(resolved_path))
+    return env, resolved_paths[-1]
 
 
 def load_repo_env_values(root: Path) -> Dict[str, str]:
-    """Load repo env defaults from the canonical tools/integration env files.
+    """Load repo env defaults from portable repo env surfaces.
 
     Earlier files win so one key has one repo-level fallback contract:
     1. tools local env file
     2. tools example env file
-    3. resolved integration env file
+    3. integration example env file
+
+    Integration local overrides are intentionally excluded here. Entry points that need
+    machine-local integration settings must opt in through ``load_runtime_env`` /
+    ``resolve_env_file`` instead of leaking untracked local values into repo-wide defaults.
 
     Args:
         root (Path): Repository root.
@@ -313,6 +339,41 @@ def resolve_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Pat
     if candidate.exists():
         return candidate
     return None
+
+
+def resolve_env_file_layers(root: Path, env_file: Optional[str] = None) -> Tuple[Path, ...]:
+    """Resolve integration env files in merge order.
+
+    Local integration overrides are intentionally sparse. When the canonical local file is used,
+    merge the tracked example first so missing keys still inherit portable defaults.
+
+    Args:
+        root (Path): Repository root.
+        env_file (Optional[str]): Explicit env file override.
+
+    Returns:
+        Tuple[Path, ...]: Resolved env files applied in order.
+    """
+    example_path = (root / INTEGRATION_ENV_EXAMPLE_REL_PATH).resolve()
+    local_path = (root / INTEGRATION_ENV_LOCAL_REL_PATH).resolve()
+    if env_file:
+        resolved = _resolve_override_path(root, env_file)
+        if resolved == local_path:
+            layers = []
+            if example_path.is_file():
+                layers.append(example_path)
+            if local_path.is_file():
+                layers.append(local_path)
+            if layers:
+                return tuple(layers)
+        return (resolved,)
+
+    layers = []
+    if example_path.is_file():
+        layers.append(example_path)
+    if local_path.is_file():
+        layers.append(local_path)
+    return tuple(layers)
 
 
 def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
@@ -439,8 +500,19 @@ def _normalize_env_file_override(
     return text
 
 
+def _normalize_resolved_env_paths(
+    resolved: Optional[Union[Path, Tuple[Path, ...]]],
+) -> Tuple[Path, ...]:
+    """Normalize one resolver result into an ordered tuple of paths."""
+    if resolved is None:
+        return ()
+    if isinstance(resolved, Path):
+        return (resolved,)
+    return tuple(path for path in resolved if isinstance(path, Path))
+
+
 def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
-    """Return repo env fallback files in precedence order.
+    """Return portable repo env fallback files in precedence order.
 
     Args:
         root (Path): Repository root.
@@ -448,17 +520,16 @@ def _repo_env_candidate_paths(root: Path) -> Tuple[Path, ...]:
     Returns:
         Tuple[Path, ...]: Resolved candidate env file paths.
     """
-    candidates = (
-        (root / TOOLS_ENV_LOCAL_REL_PATH).resolve(),
-        (root / TOOLS_ENV_EXAMPLE_REL_PATH).resolve(),
-    )
-    integration_env = resolve_env_file(root)
-    if integration_env is None:
-        return candidates
-    resolved_integration = integration_env.resolve()
-    if resolved_integration in candidates:
-        return candidates
-    return (*candidates, resolved_integration)
+    candidates = []
+    for rel_path in (
+        TOOLS_ENV_LOCAL_REL_PATH,
+        TOOLS_ENV_EXAMPLE_REL_PATH,
+        INTEGRATION_ENV_EXAMPLE_REL_PATH,
+    ):
+        resolved = (root / rel_path).resolve()
+        if resolved not in candidates:
+            candidates.append(resolved)
+    return tuple(candidates)
 
 
 def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:

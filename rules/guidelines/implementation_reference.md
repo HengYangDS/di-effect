@@ -9,7 +9,7 @@ Reference Map for authoritative paths and policy IDs.
 
 ### Structural Patterns (Protocol, ABC, Composition)
 
-#### Protocol vs ABC (See Section 1.1 for decision criteria)
+#### Protocol vs ABC (See [Decision Matrix (Summary)](decision_lookup.md#decision-matrix-summary) for decision criteria)
 
 Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation. Example
 (project-flavored): see Project Example Snippets: Protocol vs ABC.
@@ -17,7 +17,7 @@ Rule: use Protocol for behavioral contracts; use ABC only when sharing implement
 #### Composition Over Inheritance (Required when inheritance depth > 3)
 
 Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
-class size thresholds (Section 3.3). Example (project-flavored): see Project Example Snippets:
+class size thresholds ([Module Size Thresholds](context_rationale.md#module-size-thresholds-soft-hard)). Example (project-flavored): see Project Example Snippets:
 Composition Over Inheritance.
 
 #### Paradigm Selection Matrix

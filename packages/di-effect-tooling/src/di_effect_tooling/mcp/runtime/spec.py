@@ -32,6 +32,7 @@ from di_effect_tooling.repo.root import repo_root
 __all__ = [
     'DEFAULT_RUNTIME_CONFIG_ENV',
     'DEFAULT_RUNTIME_CONFIG_REL',
+    'McpHostCommandPolicy',
     'McpRuntimeSpec',
     'load_mcp_runtime_spec',
     'load_runtime_overrides',
@@ -52,14 +53,80 @@ _EXPECTED_KEYS = (
     'runtime_attr_checks',
     'default_server_names',
     'default_timeout',
+    'doctor_optional_executables',
+    'host_command_policy',
     'smoke_tool_calls',
 )
 _CHECK_TUPLE_LEN_ATTR = 3
 _CHECK_TUPLE_LEN_IMPORT = 2
+_HOST_COMMAND_POLICY_KEYS = (
+    'wrapper_commands',
+    'windows_wrapper_suffix',
+    'windows_preserve_suffixes',
+    'posix_strip_suffixes',
+)
+_MERGE_MAPPING_KEYS = frozenset(('host_command_policy',))
 
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+class McpHostCommandPolicy(object):
+    """Host-specific MCP launcher normalization policy."""
+
+    __slots__ = (
+        'posix_strip_suffixes',
+        'windows_preserve_suffixes',
+        'windows_wrapper_suffix',
+        'wrapper_commands',
+    )
+
+    def __init__(
+        self,
+        *,
+        wrapper_commands: Tuple[str, ...],
+        windows_wrapper_suffix: str,
+        windows_preserve_suffixes: Tuple[str, ...],
+        posix_strip_suffixes: Tuple[str, ...],
+    ) -> None:
+        """Initialize the host launcher policy."""
+        self.wrapper_commands = wrapper_commands
+        self.windows_wrapper_suffix = windows_wrapper_suffix
+        self.windows_preserve_suffixes = windows_preserve_suffixes
+        self.posix_strip_suffixes = posix_strip_suffixes
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpHostCommandPolicy':
+        """Build a host launcher policy from a config mapping."""
+        _validate_mapping_keys(mapping, _HOST_COMMAND_POLICY_KEYS, context='host_command_policy')
+        return cls(
+            wrapper_commands=_normalize_lower_str_list(
+                _require_mapping_key(mapping, 'wrapper_commands'),
+                'host_command_policy.wrapper_commands',
+            ),
+            windows_wrapper_suffix=_normalize_suffix(
+                _require_mapping_key(mapping, 'windows_wrapper_suffix'),
+                'host_command_policy.windows_wrapper_suffix',
+            ),
+            windows_preserve_suffixes=_normalize_suffix_list(
+                _require_mapping_key(mapping, 'windows_preserve_suffixes'),
+                'host_command_policy.windows_preserve_suffixes',
+            ),
+            posix_strip_suffixes=_normalize_suffix_list(
+                _require_mapping_key(mapping, 'posix_strip_suffixes'),
+                'host_command_policy.posix_strip_suffixes',
+            ),
+        )
+
+    def to_mapping(self) -> Dict[str, object]:
+        """Return a mapping view of the host launcher policy."""
+        return {
+            'wrapper_commands': list(self.wrapper_commands),
+            'windows_wrapper_suffix': self.windows_wrapper_suffix,
+            'windows_preserve_suffixes': list(self.windows_preserve_suffixes),
+            'posix_strip_suffixes': list(self.posix_strip_suffixes),
+        }
 
 
 class McpRuntimeSpec(object):
@@ -68,6 +135,8 @@ class McpRuntimeSpec(object):
     __slots__ = (
         'default_server_names',
         'default_timeout',
+        'doctor_optional_executables',
+        'host_command_policy',
         'mcp_version',
         'repo_packages',
         'runtime_attr_checks',
@@ -84,6 +153,8 @@ class McpRuntimeSpec(object):
         runtime_attr_checks: Tuple[Tuple[str, str, str], ...],
         default_server_names: Tuple[str, ...],
         default_timeout: int,
+        doctor_optional_executables: Tuple[str, ...],
+        host_command_policy: McpHostCommandPolicy,
         smoke_tool_calls: Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...],
     ) -> None:
         """Initialize the MCP runtime spec.
@@ -95,6 +166,8 @@ class McpRuntimeSpec(object):
             runtime_attr_checks (Tuple[Tuple[str, str, str], ...]): Attribute checks.
             default_server_names (Tuple[str, ...]): Default server names.
             default_timeout (int): Default timeout (seconds).
+            doctor_optional_executables (Tuple[str, ...]): Optional doctor-only executables.
+            host_command_policy (McpHostCommandPolicy): Host launcher normalization policy.
             smoke_tool_calls (Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]): Tool
                 probes for smoke checks (server, tool, args).
         """
@@ -104,6 +177,8 @@ class McpRuntimeSpec(object):
         self.runtime_attr_checks = runtime_attr_checks
         self.default_server_names = default_server_names
         self.default_timeout = default_timeout
+        self.doctor_optional_executables = doctor_optional_executables
+        self.host_command_policy = host_command_policy
         self.smoke_tool_calls = smoke_tool_calls
 
     @classmethod
@@ -130,11 +205,18 @@ class McpRuntimeSpec(object):
             _require_mapping_key(mapping, 'default_server_names'),
             'default_server_names',
         )
+        doctor_optional_executables = _normalize_lower_str_list(
+            _require_mapping_key(mapping, 'doctor_optional_executables'),
+            'doctor_optional_executables',
+        )
         runtime_import_checks = _normalize_import_checks(
             _require_mapping_key(mapping, 'runtime_import_checks')
         )
         runtime_attr_checks = _normalize_attr_checks(
             _require_mapping_key(mapping, 'runtime_attr_checks')
+        )
+        host_command_policy = _normalize_host_command_policy(
+            _require_mapping_key(mapping, 'host_command_policy')
         )
         smoke_tool_calls = _normalize_smoke_tool_calls(
             _require_mapping_key(mapping, 'smoke_tool_calls')
@@ -146,6 +228,8 @@ class McpRuntimeSpec(object):
             runtime_attr_checks=runtime_attr_checks,
             default_server_names=default_server_names,
             default_timeout=default_timeout,
+            doctor_optional_executables=doctor_optional_executables,
+            host_command_policy=host_command_policy,
             smoke_tool_calls=smoke_tool_calls,
         )
 
@@ -162,6 +246,8 @@ class McpRuntimeSpec(object):
             'runtime_attr_checks': list(self.runtime_attr_checks),
             'default_server_names': list(self.default_server_names),
             'default_timeout': self.default_timeout,
+            'doctor_optional_executables': list(self.doctor_optional_executables),
+            'host_command_policy': self.host_command_policy.to_mapping(),
             'smoke_tool_calls': [
                 {'server': server, 'tool': tool, 'args': args}
                 for server, tool, args in self.smoke_tool_calls
@@ -306,6 +392,9 @@ def _merge_spec(base: Mapping[str, object], overrides: Mapping[str, object]) -> 
         return dict(base)
     merged = dict(base)
     for key, value in overrides.items():
+        if key in _MERGE_MAPPING_KEYS:
+            merged[key] = _merge_mapping_value(merged.get(key), value)
+            continue
         merged[key] = value
     return merged
 
@@ -319,12 +408,7 @@ def _validate_keys(mapping: Mapping[str, object]) -> None:
     Raises:
         ConfigError: If expected keys are missing or unexpected keys are present.
     """
-    for key in mapping:
-        if key not in _EXPECTED_KEYS:
-            raise ConfigError('Unknown MCP runtime config key', key=key)
-    for key in _EXPECTED_KEYS:
-        if key not in mapping:
-            raise ConfigError('Missing MCP runtime config key', key=key)
+    _validate_mapping_keys(mapping, _EXPECTED_KEYS, context='MCP runtime config')
 
 
 def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
@@ -343,6 +427,33 @@ def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
     if key not in mapping:
         raise ConfigError('Missing MCP runtime config key', key=key)
     return mapping[key]
+
+
+def _validate_mapping_keys(
+    mapping: Mapping[str, object],
+    expected_keys: Tuple[str, ...],
+    *,
+    context: str,
+) -> None:
+    """Validate expected keys in a config mapping."""
+    unknown_message = 'Unknown {0} key'.format(context)
+    missing_message = 'Missing {0} key'.format(context)
+    for key in mapping:
+        if key not in expected_keys:
+            raise ConfigError(unknown_message, key=key)
+    for key in expected_keys:
+        if key not in mapping:
+            raise ConfigError(missing_message, key=key)
+
+
+def _merge_mapping_value(base_value: object, override_value: object) -> Dict[str, object]:
+    """Merge one nested mapping override onto a base mapping."""
+    if not isinstance(base_value, Mapping) or not isinstance(override_value, Mapping):
+        raise ConfigError('Expected mapping override for MCP runtime config')
+    merged = dict(base_value)
+    for key, value in override_value.items():
+        merged[key] = value
+    return merged
 
 
 def _require_str(value: object, key: str) -> str:
@@ -404,6 +515,36 @@ def _normalize_str_list(value: object, key: str) -> Tuple[str, ...]:
             raise ConfigError('Expected list of strings', key=key)
         items.append(item)
     return tuple(items)
+
+
+def _normalize_lower_str_list(value: object, key: str) -> Tuple[str, ...]:
+    """Normalize a string list into lowercase canonical values."""
+    return tuple(item.lower() for item in _normalize_str_list(value, key))
+
+
+def _normalize_suffix(value: object, key: str) -> str:
+    """Normalize one executable suffix."""
+    suffix = _require_str(value, key).lower()
+    if not suffix.startswith('.'):
+        raise ConfigError('Expected dot-prefixed suffix', key=key)
+    return suffix
+
+
+def _normalize_suffix_list(value: object, key: str) -> Tuple[str, ...]:
+    """Normalize a list of executable suffixes."""
+    if not isinstance(value, list):
+        raise ConfigError('Expected list of suffixes', key=key)
+    suffixes = []
+    for item in value:
+        suffixes.append(_normalize_suffix(item, key))
+    return tuple(suffixes)
+
+
+def _normalize_host_command_policy(value: object) -> McpHostCommandPolicy:
+    """Normalize host launcher policy mapping."""
+    if not isinstance(value, Mapping):
+        raise ConfigError('Expected host_command_policy mapping', key='host_command_policy')
+    return McpHostCommandPolicy.from_mapping(value)
 
 
 def _normalize_import_checks(value: object) -> Tuple[Tuple[str, str], ...]:

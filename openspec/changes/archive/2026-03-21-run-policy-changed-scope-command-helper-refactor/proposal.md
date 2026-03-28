@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-run-policy-changed-scope-command-helper-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Centralize changed-scope command argument assembly in run_policy.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/run/run_policy.py
+
+- scripts/run/run_policy.py
+
 ---
 
 # Run Policy Changed Scope Command Helper Refactor

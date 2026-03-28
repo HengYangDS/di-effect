@@ -27,7 +27,7 @@ Onboarding path, problem framing, and core architecture concepts extracted from 
 1. [DI + Effect Framework - Project Status Report](framework-overview.md) - current implementation
    status and quality baseline
 1. [Architecture Layers and DSL](architecture-layers.md) - five-layer mental model
-1. [ADR-002](../adr/current/adr-002-effect-five-layer.md) - architecture decision anchor
+1. [ADR-002](../adr/accepted/adr-002-effect-five-layer.md) - architecture decision anchor
 1. [Testing Strategy](../guides/reference/testing-strategy.md)
    \- test and verification expectations
 

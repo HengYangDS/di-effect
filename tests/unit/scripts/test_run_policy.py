@@ -1057,14 +1057,14 @@ def test_policy_steps_skip_report_generation_in_local_mode(tmp_path):
 
 def test_policy_steps_scope_doc_checks_to_changed_ssot_paths(tmp_path):
     guide = tmp_path / 'docs' / 'guides' / 'reference' / 'spec-workflow.md'
-    dec = tmp_path / 'docs' / 'dec' / 'current' / 'dec-001-open-spec-governance.md'
+    dec = tmp_path / 'docs' / 'dec' / 'accepted' / 'dec-001-open-spec-governance.md'
     guide.parent.mkdir(parents=True, exist_ok=True)
     dec.parent.mkdir(parents=True, exist_ok=True)
     guide.write_text('# guide\n', encoding='utf-8')
     dec.write_text('# dec\n', encoding='utf-8')
     changed_files = [
         'docs/guides/reference/spec-workflow.md',
-        'docs/dec/current/dec-001-open-spec-governance.md',
+        'docs/dec/accepted/dec-001-open-spec-governance.md',
     ]
     flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
     flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001

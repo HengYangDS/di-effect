@@ -237,3 +237,17 @@ from = "adr/reports/adr-audit-report/aar-029-final-adr-shape-current.md"
 to = "adr/reports/adr-audit-report/aar-029-adr-set-shape-snapshot.md"
 remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement ADR audit rename"
+
+[[redirects]]
+from = "adr/current/"
+to = "adr/accepted/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement ADR accepted-root migration"
+
+[[redirects]]
+from = "dec/current/"
+to = "dec/accepted/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "semantic naming live-debt retirement DEC accepted-root migration"

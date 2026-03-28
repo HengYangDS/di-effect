@@ -182,12 +182,15 @@ print("ok")
 ### Auto-Generated Blocks
 
 - Use `<!-- DOC-AUTO: block_id -->` and `<!-- /DOC-AUTO -->` for generated metrics.
-- Do not edit inside auto blocks; run `python -m scripts.maintenance.update_doc_auto_blocks`.
-- Auto blocks are checked via `python -m scripts.checks.check_doc_freshness`.
+- Do not edit inside auto blocks; run `python -m scripts.maintenance.update_doc_auto_blocks`
+  ([update_doc_auto_blocks.py](../../../scripts/maintenance/update_doc_auto_blocks.py)).
+- Auto blocks are checked via `python -m scripts.checks.check_doc_freshness`
+  ([check_doc_freshness.py](../../../scripts/checks/check_doc_freshness.py)).
 
 ### Templates and Placeholders
 
-- Templates live under `docs/adr/templates/` (other template dirs require SSOT approval).
+- Templates live under
+  [adr-template.md](../../adr/templates/adr-template.md) (other template dirs require SSOT approval).
 
 - Placeholder tokens are allowed only in template directories or fenced code blocks.
 
@@ -200,7 +203,8 @@ print("ok")
   FIXME
   ```
 
-- Placeholder scans use `python -m scripts.maintenance.scan_placeholders`.
+- Placeholder scans use `python -m scripts.maintenance.scan_placeholders`
+  ([scan_placeholders.py](../../../scripts/maintenance/scan_placeholders.py)).
 
 ---
 

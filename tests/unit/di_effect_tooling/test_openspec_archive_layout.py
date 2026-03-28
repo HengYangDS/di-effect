@@ -269,6 +269,46 @@ def test_apply_archive_cleanup_dedupes_completed_work_heading(tmp_path: Path):
     assert plan_legacy_archive_tasks_sync(archive_root) == []
 
 
+def test_apply_archive_cleanup_normalizes_legacy_underscore_separators(tmp_path: Path):
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    change_root = archive_root / '2026-03-20-demo'
+    _write(change_root / 'proposal.md', '# Demo Change\n')
+    _write(change_root / '.openspec.yaml', 'schema: spec-driven\n')
+    _write(
+        change_root / 'tasks.md',
+        '\n'.join(
+            [
+                '# Tasks: Demo Change',
+                '',
+                '## Status',
+                '',
+                '- State: archived',
+                '- Progress: 1/1 completed',
+                '- Last Updated: 2026-03-24',
+                '',
+                '______________________________________________________________________',
+                '',
+                '## Completed Work',
+                '',
+                '______________________________________________________________________',
+                '',
+                '- [x] 1.1 Demo',
+            ]
+        )
+        + '\n',
+    )
+
+    apply_archive_cleanup(archive_root)
+
+    tasks_text = (change_root / 'tasks.md').read_text(encoding='utf-8')
+    assert tasks_text.count('## Completed Work') == 1
+    assert (
+        '______________________________________________________________________' not in tasks_text
+    )
+    assert '\n---\n\n## Completed Work\n\n- [x] 1.1 Demo\n' in tasks_text
+    assert plan_legacy_archive_tasks_sync(archive_root) == []
+
+
 def test_collect_noncanonical_archive_dirs_detects_root_level_residue(tmp_path: Path):
     archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
     canonical = archive_root / '2026-03-20-demo'
@@ -306,7 +346,7 @@ def test_plan_archive_reference_sync_detects_legacy_archive_paths(tmp_path: Path
     assert len(plans) == 1
     assert plans[0]['path'].endswith('2026-03-20-demo/proposal.md')
     assert 'openspec/specs/quality/spec.md' in plans[0]['content']
-    assert 'docs/dec/current/dec-004-architecture-checks-python.md' in plans[0]['content']
+    assert 'docs/dec/accepted/dec-004-architecture-checks-python.md' in plans[0]['content']
     assert 'openspec/changes/archive/2026-03-19-demo/' in plans[0]['content']
 
 
@@ -323,7 +363,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
                 '',
                 '- `openspec/specs/active/0003-architecture-tooling-likec4.md`',
                 '- Supersedes `openspec/specs/active/0002-architecture-tooling-structurizr.md`',
-                '- Supersedes `docs/dec/current/dec-002-architecture-tooling-structurizr.md`',
+                '- Supersedes `docs/dec/accepted/dec-002-architecture-tooling-structurizr.md`',
             ]
         )
         + '\n',
@@ -335,7 +375,7 @@ def test_plan_archive_reference_sync_dedupes_self_supersedes_after_path_rewrite(
     assert len(plans) == 1
     content = plans[0]['content']
     assert content.count('openspec/specs/architecture/spec.md') == 1
-    assert '- Supersedes `docs/dec/current/dec-002-architecture-tooling-structurizr.md`' in content
+    assert '- Supersedes `docs/dec/accepted/dec-002-architecture-tooling-structurizr.md`' in content
 
 
 def test_plan_archive_reference_sync_preserves_nested_spec_delta_bullets(tmp_path: Path):

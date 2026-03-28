@@ -55,6 +55,7 @@ GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
 GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+UNIVERSAL_GATE_MIRROR_ENFORCE_ENV = 'DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE'
 PRE_COMMIT_CHANGED_FILES_MANIFEST_RELATIVE = Path(
     'var/tools/autonomous/cache/pre-commit-changed-files.txt'
 )
@@ -811,6 +812,14 @@ def _build_pre_commit_env(*, manifest_rel_path: Optional[str] = None) -> Dict[st
     return env
 
 
+def _build_universal_gate_env(*, manifest_rel_path: Optional[str] = None) -> Dict[str, str]:
+    """Build environment for universal gate observe runs."""
+    env = dict(os.environ)
+    if manifest_rel_path:
+        env[CHANGED_FILES_MANIFEST_ENV] = manifest_rel_path
+    return env
+
+
 def _run_pre_commit(
     repo_root: Path,
     *,
@@ -872,6 +881,58 @@ def _run_pre_commit(
         ],
         repo_root=repo_root,
     )
+
+
+def _run_universal_gate_mirror(
+    repo_root: Path,
+    *,
+    host_mode: bool,
+    stage: str,
+    manifest_rel_path: Optional[str] = None,
+) -> int:
+    """Run universal gate mirror in observe-only mode by default."""
+    env = _build_universal_gate_env(manifest_rel_path=manifest_rel_path)
+    manifest_value = str(env.get(CHANGED_FILES_MANIFEST_ENV, '') or '').strip()
+    command = [
+        sys.executable,
+        '-m',
+        'scripts.run.run_universal_gate',
+        '--stage',
+        stage,
+        '--source',
+        'hook_pre_commit',
+    ]
+    if host_mode:
+        result = _run(command, cwd=repo_root, env=env, capture=False)
+        code = int(result.returncode)
+    else:
+        docker_env_args: List[str] = []
+        if manifest_value:
+            docker_env_args.extend(['-e', f'{CHANGED_FILES_MANIFEST_ENV}={manifest_value}'])
+        code = _run_with_index_lock_retry(
+            [
+                *_compose_base_command(repo_root),
+                'exec',
+                '-T',
+                *docker_env_args,
+                DOCKER_GATE_SERVICE,
+                'python',
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                stage,
+                '--source',
+                'hook_pre_commit',
+            ],
+            repo_root=repo_root,
+        )
+    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False):
+        return code
+    sys.stderr.write(
+        '[pre-commit] WARN: universal gate mirror failed '
+        f'(exit={code}); continuing because observe-only.\n'
+    )
+    return 0
 
 
 def _stage_paths(repo_root: Path, paths: Sequence[str]) -> int:
@@ -1018,12 +1079,24 @@ def _build_pre_commit_steps(
     """Build pre-commit execution plan."""
     has_staged_paths = bool(staged_paths)
     semantic_enabled = bool(config_exists and has_staged_paths)
+    universal_gate_enforced = _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False)
     if not has_staged_paths:
         semantic_detail = 'no staged files'
+        mirror_detail = 'no staged files'
     elif not config_exists:
         semantic_detail = 'missing .pre-commit-config.yaml'
+        mirror_detail = (
+            f'enforced via {UNIVERSAL_GATE_MIRROR_ENFORCE_ENV}=1'
+            if universal_gate_enforced
+            else 'observe-only semantic routing'
+        )
     else:
         semantic_detail = 'staged scope present'
+        mirror_detail = (
+            f'enforced via {UNIVERSAL_GATE_MIRROR_ENFORCE_ENV}=1'
+            if universal_gate_enforced
+            else 'observe-only semantic routing'
+        )
     return [
         _build_hook_step(
             label='root artifact heal',
@@ -1038,6 +1111,13 @@ def _build_pre_commit_steps(
             enabled=root_artifact_required,
             detail='cache expired or forced' if root_artifact_required else 'fresh cache',
             stage_key='root_artifact',
+        ),
+        _build_hook_step(
+            label='universal gate mirror',
+            group='semantic',
+            enabled=has_staged_paths,
+            detail=mirror_detail,
+            stage_key='hook_stage',
         ),
         _build_hook_step(
             label='pre-commit hook stage',
@@ -1156,6 +1236,13 @@ def main() -> int:  # noqa: C901
                         code = _run_root_artifact_heal(repo_root, host_mode=host_mode)
                     elif label == 'root artifact policy':
                         code = _run_root_artifact_policy(repo_root, host_mode=host_mode)
+                    elif label == 'universal gate mirror':
+                        code = _run_universal_gate_mirror(
+                            repo_root,
+                            host_mode=host_mode,
+                            stage='commit',
+                            manifest_rel_path=manifest_rel_path,
+                        )
                     else:
                         code = _run_pre_commit_with_autofix(
                             repo_root,

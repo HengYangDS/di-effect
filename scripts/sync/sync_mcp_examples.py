@@ -195,6 +195,7 @@ def _render_example_text(source_path: Path, source_name: str, sample_values: Dic
     return _render_example_payload(
         payload=payload,
         source_ref=f'{PKGDATA_MCP_DIR.as_posix()}/{source_name}',
+        source_name=source_name,
         sample_values=sample_values,
     )
 
@@ -203,6 +204,7 @@ def _render_example_payload(
     *,
     payload: Dict[str, object],
     source_ref: str,
+    source_name: str,
     sample_values: Dict[str, str],
 ) -> str:
     """Render one example payload from a source payload."""
@@ -214,11 +216,19 @@ def _render_example_payload(
     detail = source_comment if isinstance(source_comment, str) and source_comment.strip() else ''
     prefix = f'Generated from {source_ref}.'
     suffix = f' {detail}' if detail else ''
-    rendered_payload['_comment'] = (
-        f'{prefix}{suffix} Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.'
-    )
+    rendered_payload['_comment'] = f'{prefix}{suffix} {_example_edit_hint(source_name)}'
 
     return f'{json.dumps(rendered_payload, indent=2, ensure_ascii=True)}\n'
+
+
+def _example_edit_hint(source_name: str) -> str:
+    """Return the correct upstream edit hint for one example source file."""
+    if source_name.endswith('.shared.json'):
+        return (
+            'Edit .config/tooling/mcp/catalog.toml and run '
+            'scripts/sync/sync_mcp_pkgdata.py then scripts/sync/sync_mcp_examples.py.'
+        )
+    return 'Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.'
 
 
 def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> object:

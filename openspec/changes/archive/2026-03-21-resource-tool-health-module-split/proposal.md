@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260321-resource-tool-health-module-split
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Split resource tool health-check execution into a dedicated helper module.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/generate/resource_tool.py
-  - scripts/generate/resource_tool_health.py
+
+- scripts/generate/resource_tool.py
+- scripts/generate/resource_tool_health.py
+
 ---
 
 # Resource Tool Health Module Split

@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**: [`docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`](../../dec/current/dec-008-openspec-only-sdd-toolchain.md)
+- **Decision**: [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`](../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md)
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -28,7 +28,8 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 ## Scope
 
 - Applies to repo-local OpenSpec surface under `openspec/`.
-- Architecture decisions live in `docs/adr/`; tooling and process decisions live in `docs/dec/`.
+- Architecture decisions live in [ADR](../../adr/README.md); tooling and process decisions live in
+  [DEC](../../dec/README.md).
 - CLI-first is the default path (`openspec` CLI). Slash commands (`/opsx:*`) are the
   AI-assistant-driven bridge.
 
@@ -37,8 +38,8 @@ Boundary notes:
 1. OpenSpec official layout: `openspec/specs/` (capability-organized) and
    `openspec/changes/` (folder-per-change).
 1. `openspec/` is the only accepted spec-delta root.
-1. Decisions are **not** part of the OpenSpec surface — they live in `docs/adr/` and
-   `docs/dec/`.
+1. Decisions are **not** part of the OpenSpec surface — they live in [ADR](../../adr/README.md)
+   and [DEC](../../dec/README.md).
 
 Execution notes:
 
@@ -388,12 +389,12 @@ work-tracking or runtime responsibilities.
 
 ## Storage Rules
 
-- Project config: `openspec/config.yaml`.
+- Project config: [`openspec/config.yaml`](../../../openspec/config.yaml).
 - Capability specs: `openspec/specs/<capability>/spec.md` (one per live capability).
 - Active changes: `openspec/changes/<slug>/` (folder per change).
 - Archived changes: `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are transitional residue and must be cleaned out.
 - Custom schemas: `openspec/schemas/<name>/` (if needed).
-- Decisions: `docs/adr/` (not in `openspec/`).
+- Decisions: [ADR](../../adr/README.md) (not in `openspec/`).
 
 ---
 
@@ -417,13 +418,15 @@ openspec --help
 python -m scripts.checks.check_spec_deltas
 ```
 
+Implementation: [check_spec_deltas.py](../../../scripts/checks/check_spec_deltas.py).
+
 ---
 
 ## References
 
-- [`docs/dec/current/dec-008-openspec-only-sdd-toolchain.md`](../../dec/current/dec-008-openspec-only-sdd-toolchain.md)
-- [`docs/dec/current/dec-001-open-spec-governance.md`](../../dec/current/dec-001-open-spec-governance.md)
-- `openspec/config.yaml`
+- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`](../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md)
+- [`docs/dec/accepted/dec-001-open-spec-governance.md`](../../dec/accepted/dec-001-open-spec-governance.md)
+- [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
 - [`openspec/changes/README.md`](../../../openspec/changes/README.md)
 - [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)

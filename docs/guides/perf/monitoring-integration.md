@@ -164,4 +164,4 @@ groups:
 ## See Also
 
 - [Benchmark Guide](benchmarks.md)
-- [Hook Contracts](../../adr/current/adr-027-hook-contracts.md)
+- [Hook Contracts](../../adr/accepted/adr-027-hook-contracts.md)

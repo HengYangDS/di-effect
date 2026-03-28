@@ -10,6 +10,10 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # ============================================================================
 
 import re
+from datetime import date
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from typing import Mapping
 from typing import NamedTuple
@@ -31,6 +35,7 @@ __all__ = [
     'SEMANTIC_NAMING_SCAN_CHANGE_ROOTS',
     'SEMANTIC_NAMING_SKIP_PREFIXES',
     'SEMANTIC_NAMING_SKIP_SEGMENTS',
+    'SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS',
     'SEMANTIC_NAMING_FORBIDDEN_TOKENS',
     'SEMANTIC_NAMING_FORBIDDEN_PATTERNS',
     'SEMANTIC_NAMING_SERIES_PREFIX_PATTERN',
@@ -85,13 +90,19 @@ class SemanticNamingException(NamedTuple):
 
     Attributes:
         path (str): Repo-relative path covered by the exception.
+        owner (str): Owner accountable for retiring the naming debt.
         reason (str): Human-readable reason for the exception.
+        expires_on (date): Review expiry date for the exception.
+        change_slug (str): Active OpenSpec change slug that owns retiring the debt.
         tokens (Tuple[str, ...]): Allowed semantic tokens for this path.
         patterns (Tuple[str, ...]): Allowed pattern names for this path.
     """
 
     path: str
+    owner: str
     reason: str
+    expires_on: date
+    change_slug: str
     tokens: Tuple[str, ...]
     patterns: Tuple[str, ...]
 
@@ -137,9 +148,70 @@ def _as_pattern(raw: object, *, label: str) -> str:
     return token
 
 
+def _as_optional_change_slug(raw: object, *, label: str) -> str:
+    if raw is None:
+        return ''
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
+    token = raw.strip()
+    if not token:
+        return ''
+    if '/' in token or '\\' in token:
+        raise ValueError(f'{label} must be an OpenSpec change slug, not a path')
+    return token
+
+
+def _as_iso_date(raw: object, *, label: str) -> date:
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {label} str, got {type(raw).__name__}')
+    token = raw.strip()
+    if not token:
+        raise ValueError(f'{label} must be non-empty')
+    try:
+        return date.fromisoformat(token)
+    except ValueError as exc:
+        raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
+
+
+def _as_positive_int(raw: object, *, label: str) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        raise TypeError(f'Expected {label} int, got {type(raw).__name__}')
+    if raw <= 0:
+        raise ValueError(f'{label} must be positive')
+    return raw
+
+
 def _string_value(item: Mapping[str, object], key: str) -> str:
     value = item.get(key)
     return value.strip() if isinstance(value, str) else ''
+
+
+def _current_utc_date() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def _validate_exception_expiry(
+    *,
+    path: str,
+    expires_on: date,
+    review_window_days: int,
+) -> None:
+    today = _current_utc_date()
+    if expires_on < today:
+        raise ValueError(f'exceptions.{path}.expires_on expired on {expires_on.isoformat()}')
+    review_cutoff = today + timedelta(days=review_window_days)
+    if expires_on <= review_cutoff:
+        days_remaining = (expires_on - today).days
+        message = (
+            'exceptions.{0}.expires_on enters the {1}-day review window on {2} '
+            '({3} day(s) remaining)'.format(
+                path,
+                review_window_days,
+                expires_on.isoformat(),
+                days_remaining,
+            )
+        )
+        raise ValueError(message)
 
 
 def _as_pattern_tuple(raw: object) -> Tuple[SemanticNamingPattern, ...]:
@@ -198,7 +270,11 @@ def _as_series_prefix_tuple(raw: object) -> Tuple[SemanticNamingSeriesPrefix, ..
     return tuple(entries)
 
 
-def _as_exception_tuple(raw: object) -> Tuple[SemanticNamingException, ...]:
+def _as_exception_tuple(
+    raw: object,
+    *,
+    review_window_days: int,
+) -> Tuple[SemanticNamingException, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected exceptions list, got {type(raw).__name__}')
     entries = []
@@ -214,10 +290,34 @@ def _as_exception_tuple(raw: object) -> Tuple[SemanticNamingException, ...]:
         if normalized_path in seen:
             raise ValueError(f'Duplicate semantic naming exception: {normalized_path}')
         seen.add(normalized_path)
+        owner = _string_value(item, 'owner')
+        if not owner:
+            raise ValueError(f'exceptions.{normalized_path}.owner must be non-empty')
+        reason = _string_value(item, 'reason')
+        if not reason:
+            raise ValueError(f'exceptions.{normalized_path}.reason must be non-empty')
+        change_slug = _as_optional_change_slug(
+            item.get('change_slug'),
+            label=f'exceptions.{normalized_path}.change_slug',
+        )
+        if not change_slug:
+            raise ValueError(f'exceptions.{normalized_path}.change_slug must be non-empty')
+        expires_on = _as_iso_date(
+            item.get('expires_on'),
+            label=f'exceptions.{normalized_path}.expires_on',
+        )
+        _validate_exception_expiry(
+            path=normalized_path,
+            expires_on=expires_on,
+            review_window_days=review_window_days,
+        )
         entries.append(
             SemanticNamingException(
                 path=normalized_path,
-                reason=_string_value(item, 'reason'),
+                owner=owner,
+                reason=reason,
+                expires_on=expires_on,
+                change_slug=change_slug,
                 tokens=_as_token_tuple(item.get('tokens', []), label=f'{normalized_path}.tokens'),
                 patterns=_as_token_tuple(
                     item.get('patterns', []),
@@ -234,6 +334,7 @@ def _apply_payload(payload: dict) -> None:
     global SEMANTIC_NAMING_SCAN_CHANGE_ROOTS  # noqa: PLW0603
     global SEMANTIC_NAMING_SKIP_PREFIXES  # noqa: PLW0603
     global SEMANTIC_NAMING_SKIP_SEGMENTS  # noqa: PLW0603
+    global SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS  # noqa: PLW0603
     global SEMANTIC_NAMING_FORBIDDEN_TOKENS  # noqa: PLW0603
     global SEMANTIC_NAMING_FORBIDDEN_PATTERNS  # noqa: PLW0603
     global SEMANTIC_NAMING_SERIES_PREFIX_PATTERN  # noqa: PLW0603
@@ -261,6 +362,13 @@ def _apply_payload(payload: dict) -> None:
         scan.get('skip_segments', []),
         label='scan.skip_segments',
     )
+    exception_review = payload.get('exception_review', {})
+    if not isinstance(exception_review, dict):
+        raise TypeError('Semantic naming policy exception_review must load as a table payload.')
+    SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = _as_positive_int(
+        exception_review.get('window_days', 30),
+        label='exception_review.window_days',
+    )
 
     forbidden = payload['forbidden']
     SEMANTIC_NAMING_FORBIDDEN_TOKENS = _as_token_tuple(
@@ -275,7 +383,10 @@ def _apply_payload(payload: dict) -> None:
     SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES = _as_series_prefix_tuple(
         payload.get('series_prefixes', []),
     )
-    SEMANTIC_NAMING_EXCEPTIONS = _as_exception_tuple(payload.get('exceptions', []))
+    SEMANTIC_NAMING_EXCEPTIONS = _as_exception_tuple(
+        payload.get('exceptions', []),
+        review_window_days=SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS,
+    )
 
 
 # ============================================================================
@@ -287,6 +398,7 @@ SEMANTIC_NAMING_SCAN_CODE_ROOTS: Tuple[str, ...] = ()
 SEMANTIC_NAMING_SCAN_CHANGE_ROOTS: Tuple[str, ...] = ()
 SEMANTIC_NAMING_SKIP_PREFIXES: Tuple[str, ...] = ()
 SEMANTIC_NAMING_SKIP_SEGMENTS: Tuple[str, ...] = ()
+SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = 30
 SEMANTIC_NAMING_FORBIDDEN_TOKENS: Tuple[str, ...] = ()
 SEMANTIC_NAMING_FORBIDDEN_PATTERNS: Tuple[SemanticNamingPattern, ...] = ()
 SEMANTIC_NAMING_SERIES_PREFIX_PATTERN = ''

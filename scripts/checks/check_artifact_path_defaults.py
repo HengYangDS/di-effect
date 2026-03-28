@@ -11,7 +11,8 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -119,11 +120,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     root = repo_root()
     issues = _check_targets(root)
     if issues:
-        emit_line('Artifact path default violations:')
-        for issue in issues:
-            emit_line(f'- {issue}')
+        emit_check_failure_report('Artifact path defaults', issues=issues)
         return 1
-    emit_line('Artifact path defaults check passed.')
+    emit_check_success('Artifact path defaults')
     return 0
 
 

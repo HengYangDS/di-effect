@@ -41,10 +41,10 @@ For cross-links and navigation, use the section index above.
 
 ### This Document Covers
 
-- Section 6. End-to-end examples
-- Section 7. Performance checks
-- Section 8. FAQ
-- Section 9. Next steps
+- [End-to-End Examples](#end-to-end-examples)
+- [Performance Characteristics](#performance-characteristics)
+- [FAQ](#faq)
+- [Next Steps](#next-steps)
 
 ### Target Audience
 
@@ -60,7 +60,7 @@ In production:
 
 - Use structured logging: `logger.info('event_name', **data.to_dict())`
 - Or return framework data objects like `GraphStatistics`, `BenchmarkResult`
-- See [ADR-011: Observability Strategy](../adr/current/adr-011-observability-strategy.md)
+- See [ADR-011: Observability Strategy](../adr/accepted/adr-011-observability-strategy.md)
 
 ### End-to-End Examples
 
@@ -181,8 +181,10 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ### Example Scripts (runnable)
 
-- `examples/core/basic_di.py`: minimal sync Injector flow.
-- `examples/core/async_di.py`: AsyncInjector concurrency example.
+- [`examples/foundations/injector_basics.py`](../../examples/foundations/injector_basics.py):
+  minimal sync Injector flow.
+- [`examples/foundations/injector_async.py`](../../examples/foundations/injector_async.py):
+  AsyncInjector concurrency example.
 - Full list: [Examples Index](../../examples/README.md).
 
 #### Web App - FastAPI + AsyncInjector
@@ -473,8 +475,10 @@ for t in threads:
 
 For minimal application code with strong testability and deterministic behavior:
 
-- Patterns SSOT: guides/usage/enterprise-positioning.md Section 9
-- Canonical examples: guides/usage/code-examples.md Section 11
+- Patterns SSOT:
+  [Application-Layer Minimization Patterns - SSOT](../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+- Canonical examples:
+  [Core Code Examples - Application Patterns](../guides/usage/application-patterns.md)
 
 ---
 
@@ -645,27 +649,27 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 **Core architecture**:
 
-- [ADR-001](../adr/current/adr-001-immutability.md) - Core Data Structure Immutability
-- [ADR-002](../adr/current/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
-- [ADR-003](../adr/current/adr-003-effect-standardization.md) - Core Effect Type
+- [ADR-001](../adr/accepted/adr-001-immutability.md) - Core Data Structure Immutability
+- [ADR-002](../adr/accepted/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
+- [ADR-003](../adr/accepted/adr-003-effect-standardization.md) - Core Effect Type
   Standardization
 
 **Concurrency model**:
 
-- [ADR-010](../adr/current/adr-010-async-processing.md) - Async Injector Architecture
-- [ADR-012](../adr/current/adr-012-thread-safety.md) - Thread Safety Strategy
+- [ADR-010](../adr/accepted/adr-010-async-processing.md) - Async Injector Architecture
+- [ADR-012](../adr/accepted/adr-012-thread-safety.md) - Thread Safety Strategy
 
 **Performance optimization**:
 
-- [ADR-013](../adr/current/adr-013-progressive-compilation.md) - Progressive Execution Plan
+- [ADR-013](../adr/accepted/adr-013-progressive-compilation.md) - Progressive Execution Plan
   Compilation
-- [ADR-016](../adr/current/adr-016-global-cache.md) - Cross-Injector Global Cache Strategy
+- [ADR-016](../adr/accepted/adr-016-global-cache.md) - Cross-Injector Global Cache Strategy
 
 **Dependency integration**:
 
-- [ADR-007](../adr/current/adr-007-exceptions-implementation.md) - Framework Exceptions
+- [ADR-007](../adr/accepted/adr-007-exceptions-implementation.md) - Framework Exceptions
   Taxonomy
-- [ADR-008](../adr/current/adr-008-backports-integration.md) - Backports Integration
+- [ADR-008](../adr/accepted/adr-008-backports-integration.md) - Backports Integration
 
 ---
 
@@ -698,9 +702,9 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 This document is split into focused sections:
 
-- End-to-End Examples
-- FAQ
-- ADR Quick Index
-- Glossary
+- [End-to-End Examples](#end-to-end-examples)
+- [FAQ](#faq)
+- [ADR Quick Index](#adr-quick-index)
+- [Glossary](#glossary)
 
 For cross-links and navigation, use the section index above.

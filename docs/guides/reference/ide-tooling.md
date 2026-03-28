@@ -1,7 +1,7 @@
 # IDE Tooling Alignment (PyCharm + Ruff + Mypy)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-26
+- **Last Updated**: 2026-03-28
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -185,6 +185,9 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - This audit checks the repo-owned AI baseline ([`.aiignore`](../../../.aiignore), tracked AI rules, Junie guidance,
   Junie technologies, and shared AI/MCP run configurations) and then prints the manual PyCharm
   settings that still have to be confirmed in the IDE UI.
+- The audit also auto-detects the active PyCharm user config root and echoes the current local AI
+  settings it can read safely from `options/junie.xml`, `options/llm.mcpServers.xml`,
+  `options/mcpServer.xml`, and `options/AIAssistantPromptLibraryStorage.xml`.
 - `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor`,
   `python -m di_effect_tooling.mcp smoke --use-ai-config`, and
   `python -m di_effect_tooling.mcp smoke --use-junie-config`, so one command can validate both the
@@ -225,8 +228,9 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - Shared run configurations now include AI Assistant / Junie MCP install + smoke flows and MCP
   doctor, so the IDE can refresh agent tooling without remembering `just` targets.
 - `python -m scripts.run.run_ai_ide_audit` is the repo entrypoint for checking the AI-specific
-  shared baseline and printing the remaining manual PyCharm settings that cannot be read from
-  tracked project files.
+  shared baseline, verifying that the same AI/MCP run configurations are present in local
+  `.idea/runConfigurations`, and printing the remaining manual PyCharm settings that cannot be read
+  from tracked project files.
 
 ### Intentionally local-only AI state
 
@@ -238,6 +242,19 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   suggestion behavior, semantic indexing preference, question frequency, and Brave mode / Action
   Allowlist choices as user-level settings unless the repo is only documenting a recommended local
   setup.
+- The audit script reads a small subset of those user-level files only to report current effective
+  values; it does not treat them as tracked repo policy and it does not overwrite them.
+
+### Recommended local AI defaults
+
+- Junie model: prefer the default recommended model unless you have a measured latency/quality/cost
+  reason to pin a specific model.
+- AI Assistant MCP auto-enable: keep automatic enablement for new or changed servers on, so local
+  MCP refreshes do not silently stop short of IDE availability.
+- PyCharm MCP server: keep the server enabled if you actively use external agents against the IDE,
+  but prefer Action Allowlist over Brave mode when safety matters more than frictionless execution.
+- Prompt Library: keep a small set of custom prompts for recurring repo workflows instead of
+  repeatedly pasting long setup prompts into chat history.
 
 ### One-time AI Assistant project settings
 
@@ -266,6 +283,12 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   servers at **Project** level and enable **Automatically enable new and changed MCP servers**.
 - Use the shared MCP run configurations to install and smoke-test the home AI Assistant config
   before assuming broken chat behavior is a model issue.
+- If `run_ai_ide_audit --with-mcp` or `python -m di_effect_tooling.mcp doctor` reports stale MCP
+  configs, refresh in this order:
+  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`
+  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`
+  `python -m scripts.sync.sync_local_mcp_config`
+  then re-run `python -m di_effect_tooling.mcp doctor`.
 
 ### One-time Junie project settings
 
@@ -289,8 +312,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 
 ### Model and tooling choices
 
-- For Junie, prefer the default **Auto** model selection unless you have a measured reason to pin a
-  specific model/provider.
+- For Junie, prefer the default recommended model selection unless you have a measured reason to
+  pin a specific model/provider.
 - Keep **JetBrains AI** activated if you want the full AI Assistant feature set even when you also
   use third-party models.
 - If you use an OpenAI-compatible provider in AI Assistant, enable **Tool calling** so MCP-backed

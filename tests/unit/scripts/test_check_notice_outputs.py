@@ -10,8 +10,12 @@ from types import SimpleNamespace
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_cross_platform_compat
 from scripts.checks import check_doc_freshness
+from scripts.checks import check_doc_redirect_mapping_duplication
 from scripts.checks import check_module_layout
+from scripts.checks import check_non_semantic_naming
+from scripts.checks import check_package_init_boundaries
 from scripts.checks import check_script_literals
+from scripts.checks import check_semantic_identifier_review
 from scripts.checks import check_tool_stack_drift
 from scripts.checks import check_visibility_paths
 from scripts.checks import section_governance_policy
@@ -63,6 +67,33 @@ def test_cross_platform_compat_emits_notice_on_changed_only_fallback(monkeypatch
     ]
 
 
+def test_doc_redirect_mapping_duplication_emits_notice_on_diff_fallback(
+    monkeypatch, tmp_path: Path
+):
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_doc_redirect_mapping_duplication,
+        'git_changed_files',
+        lambda _root, _base, _head: None,
+    )
+
+    scope_paths = check_doc_redirect_mapping_duplication._resolve_scope_paths(  # noqa: SLF001
+        tmp_path,
+        changed_only=True,
+        base=None,
+        head=None,
+        paths=(),
+        redirects_path=check_doc_redirect_mapping_duplication.DEFAULT_REDIRECTS_PATH,
+    )
+
+    assert scope_paths is None
+    assert messages == [
+        'Doc redirect mapping duplication notice: '
+        'unable to resolve git diff; falling back to full scan.'
+    ]
+
+
 def test_doc_freshness_emits_notice_on_changed_only_fallback(monkeypatch, tmp_path: Path):
     messages = []
     doc_path = tmp_path / 'docs' / 'guide.md'
@@ -85,6 +116,32 @@ def test_doc_freshness_emits_notice_on_changed_only_fallback(monkeypatch, tmp_pa
     assert docs == [doc_path]
     assert messages == [
         'Document freshness notice: unable to resolve git diff; falling back to full scan.'
+    ]
+
+
+def test_non_semantic_naming_emits_notice_on_changed_only_fallback(monkeypatch, tmp_path: Path):
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_non_semantic_naming, 'git_changed_files', lambda *args, **kwargs: None
+    )
+    monkeypatch.setattr(
+        check_non_semantic_naming,
+        '_iter_default_files',
+        lambda root: ['docs/guides/semantic-naming.md'],
+    )
+
+    targets = check_non_semantic_naming._resolve_targets(  # noqa: SLF001
+        tmp_path,
+        changed_only=True,
+        base=None,
+        head=None,
+        paths=(),
+    )
+
+    assert targets == ['docs/guides/semantic-naming.md']
+    assert messages == [
+        'Semantic naming notice: unable to resolve git diff; falling back to full scan.'
     ]
 
 
@@ -141,6 +198,39 @@ def test_module_layout_emits_notice_on_diff_fallback(monkeypatch, tmp_path: Path
     ]
 
 
+def test_package_init_boundary_emits_notice_on_changed_only_fallback(monkeypatch, tmp_path: Path):
+    messages = []
+    src_root = tmp_path / 'packages' / 'pkg-demo' / 'src'
+    target = src_root / 'pkg_demo' / '__init__.py'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('', encoding='utf-8')
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_package_init_boundaries,
+        'git_changed_files',
+        lambda _root, _base, _head: None,
+    )
+    monkeypatch.setattr(
+        check_package_init_boundaries,
+        '_iter_all_targets',
+        lambda root, src_roots: [target.resolve()],
+    )
+
+    targets = check_package_init_boundaries._resolve_targets(  # noqa: SLF001
+        tmp_path,
+        (src_root.resolve(),),
+        paths=None,
+        changed_only=True,
+        base=None,
+        head=None,
+    )
+
+    assert targets == [target.resolve()]
+    assert messages == [
+        'Package init boundary notice: unable to resolve git diff; falling back to full scan.'
+    ]
+
+
 def test_script_literals_emits_notice_on_changed_only_fallback(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -155,6 +245,37 @@ def test_script_literals_emits_notice_on_changed_only_fallback(monkeypatch, tmp_
     assert resolved == []
     assert messages == [
         'Script literals notice: unable to resolve git changed files; falling back to full scan.'
+    ]
+
+
+def test_semantic_identifier_review_emits_notice_on_changed_only_fallback(
+    monkeypatch, tmp_path: Path
+):
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+    monkeypatch.setattr(
+        check_semantic_identifier_review,
+        'git_changed_files',
+        lambda *_args, **_kwargs: None,
+    )
+    monkeypatch.setattr(
+        check_semantic_identifier_review,
+        '_iter_default_targets',
+        lambda root: ('packages/pkg/runtime.py',),
+    )
+
+    targets, full_scan = check_semantic_identifier_review._resolve_targets(  # noqa: SLF001
+        tmp_path,
+        changed_only=True,
+        base=None,
+        head=None,
+        paths=(),
+    )
+
+    assert targets == ('packages/pkg/runtime.py',)
+    assert full_scan is True
+    assert messages == [
+        'Semantic identifier review notice: unable to resolve git diff; falling back to full scan.'
     ]
 
 

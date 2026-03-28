@@ -1,16 +1,18 @@
----
+﻿---
 id: CHG-20260308-agent-team-format-policy-unblock
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Unblock format-selection policy for agent-team templates by migrating curated skills to an approved text location and allowlisting role-matrix JSON.
 links:
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
-  spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
 ssot_refs:
-  - .config/tooling/repo/format_selection.toml
-  - .config/requirements/skills.curated.txt
-  - scripts/ops/bootstrap_agentic_team_workspace.py
+
+- .config/tooling/repo/format_selection.toml
+- .config/requirements/skills.curated.txt
+- scripts/ops/bootstrap_agentic_team_workspace.py
+
 ---
 
 # Agent Team Format Policy Unblock

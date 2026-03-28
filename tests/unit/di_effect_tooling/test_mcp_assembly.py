@@ -227,14 +227,17 @@ def test_load_assembly_mapping_rejects_inline_components(tmp_path):
     (config_dir / 'catalog.toml').write_text(
         '\n'.join(
             (
-                'schema_version = 1',
+                'schema_version = 2',
+                '',
+                '[servers.filesystem]',
+                'command = "npx"',
+                'args = ["-y", "@modelcontextprotocol/server-filesystem@2026.1.14", "${REPO_ROOT}"]',
                 '',
                 '[components.base]',
                 'resource = "mcp.shared.json"',
                 '',
                 '[components.base.exports.filesystem]',
-                'source_server = "filesystem"',
-                'export_name = "filesystem"',
+                'server = "filesystem"',
             )
         )
         + '\n',

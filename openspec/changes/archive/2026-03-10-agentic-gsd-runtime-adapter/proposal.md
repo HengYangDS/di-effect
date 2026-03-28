@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260310-agentic-gsd-runtime-adapter
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Extend Docker-first agentic runtime stack with an optional legacy goal synthesis adapter service under the same policy boundary as SpecFact.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
+
+- docs/ssot/planning/02/08-agentic-toolchain-runtime-stack.md
+
 ---
 
 # Agentic legacy goal synthesis adapter Runtime Adapter

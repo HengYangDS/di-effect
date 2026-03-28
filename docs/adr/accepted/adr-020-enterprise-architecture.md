@@ -69,8 +69,9 @@ dependency-robust while extensions remain discoverable and governed?
 - Extension contract versioning (hooks and public APIs).
 - Compatibility boundary with a dedicated compat package (ADR-032).
 - Minimal app workflow remains extension-free and testable.
-- App-layer minimization patterns are documented and must remain valid (Enterprise Positioning
-  Section 9 and Code Examples).
+- App-layer minimization patterns are documented and must remain valid
+  ([Application-Layer Minimization Patterns - SSOT](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+  and [Core Code Examples - Application Patterns](../../guides/usage/application-patterns.md)).
 
 **Continued**:
 

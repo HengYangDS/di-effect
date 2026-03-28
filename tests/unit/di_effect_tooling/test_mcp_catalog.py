@@ -30,16 +30,22 @@ def _repo_root() -> Path:
 def test_load_mcp_catalog_reads_repo_components():
     catalog = load_mcp_catalog(root=_repo_root())
 
-    assert catalog.schema_version == 1
+    assert catalog.schema_version == 2
+    assert catalog.servers['memory-semantic-graph']['source_server'] == 'memory'
+    assert catalog.servers['memory-semantic-graph']['payload']['command'] == 'npx'
     assert 'shared_core' in catalog.components
     assert catalog.components['shared_core']['resource'] == 'mcp.shared.json'
     assert catalog.components['shared_core']['exports'][0] == {
         'id': 'filesystem',
+        'server_id': 'filesystem',
         'source_server': 'filesystem',
         'export_name': 'filesystem',
         'replaces': (),
     }
     assert catalog.components['memory_semantic']['overrides'] == ('memory',)
+    assert catalog.components['memory_semantic']['comment'] == (
+        'Memory overlay additions for semantic and local persistent memory.'
+    )
     assert catalog.components['memory_semantic']['required_env'] == (
         'DATABASE_URL',
         'REDIS_URL',
@@ -58,11 +64,9 @@ def test_normalize_catalog_components_rejects_cross_export_name_replace():
                     'exports': {
                         'filesystem': {
                             'source_server': 'filesystem',
-                            'export_name': 'filesystem',
                         },
                         'memory-fallback': {
                             'source_server': 'memory',
-                            'export_name': 'memory',
                             'replaces': ['filesystem'],
                         },
                     },

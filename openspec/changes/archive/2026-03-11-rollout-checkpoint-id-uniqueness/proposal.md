@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260311-rollout-checkpoint-id-uniqueness
 status: in_review
 owner: architecture-committee
 date: 2026-03-11
 summary: Prevent stage checkpoint and handoff overwrite by making default checkpoint ids stage-aware.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
-  - docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
+
+- docs/ssot/planning/02/12-cutover-stage-orchestration-protocol.md
+- docs/ssot/planning/02/15-operational-closeout-pilot-checklist-and-dry-run.md
+
 ---
 
 # Rollout Checkpoint ID Uniqueness

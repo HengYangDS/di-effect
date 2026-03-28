@@ -12,6 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
@@ -23,18 +24,25 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 __all__ = [
     'CI_PIPELINE_PATH',
     'CI_PIPELINE_REQUIRED_MARKERS',
+    'COLLABORATION_PROFILE_SHARED_EXPECTED',
+    'COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS',
     'DOCKER_GATE_DEFAULT_SERVICE',
     'DOCKER_GATE_SERVICES',
     'DOCKER_REQUIRED_RECIPES',
     'EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH',
     'EXECUTION_BOUNDARY_POLICY_ENV',
     'EXECUTION_BOUNDARY_POLICY_PATH',
+    'GIT_POLICY_PATH',
+    'INTERACTIVE_PROFILE_PATH',
+    'INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND',
     'JUSTFILE_PATH',
     'PRE_COMMIT_HOOK_PATH',
     'PRE_COMMIT_REQUIRED_MARKERS',
     'PRE_PUSH_HOOK_PATH',
     'PRE_PUSH_REQUIRED_MARKERS',
     'RECIPE_DOCKER_SERVICE_MAP',
+    'UNATTENDED_PROFILE_PATH',
+    'UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND',
     'UNATTENDED_GIT_POLICY_PATH',
     'UNATTENDED_POLICY_EXPECTED',
 ]
@@ -51,7 +59,10 @@ JUSTFILE_PATH: object
 PRE_COMMIT_HOOK_PATH: object
 PRE_PUSH_HOOK_PATH: object
 CI_PIPELINE_PATH: object
+GIT_POLICY_PATH: object
 UNATTENDED_GIT_POLICY_PATH: object
+INTERACTIVE_PROFILE_PATH: object
+UNATTENDED_PROFILE_PATH: object
 DOCKER_REQUIRED_RECIPES: object
 DOCKER_GATE_DEFAULT_SERVICE: object
 DOCKER_GATE_SERVICES: object
@@ -60,6 +71,10 @@ PRE_COMMIT_REQUIRED_MARKERS: object
 PRE_PUSH_REQUIRED_MARKERS: object
 CI_PIPELINE_REQUIRED_MARKERS: object
 UNATTENDED_POLICY_EXPECTED: object
+COLLABORATION_PROFILE_SHARED_EXPECTED: object
+COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS: object
+INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: object
+UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: object
 
 # ============================================================================
 # Private Helpers
@@ -153,47 +168,77 @@ def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
     return parsed
 
 
-def _apply_payload(payload: dict) -> None:
-    """Apply loaded policy payload to module globals.
+def _apply_path_payload(paths: Dict[str, object]) -> None:
+    """Apply path settings to module globals.
 
     Args:
-        payload (dict): Parsed policy payload.
+        paths (Dict[str, object]): Parsed path mapping from policy payload.
 
     Raises:
-        TypeError: If the payload contains invalid field types.
+        TypeError: If any configured path value is not a string.
     """
     global JUSTFILE_PATH  # noqa: PLW0603
     global PRE_COMMIT_HOOK_PATH  # noqa: PLW0603
     global PRE_PUSH_HOOK_PATH  # noqa: PLW0603
     global CI_PIPELINE_PATH  # noqa: PLW0603
+    global GIT_POLICY_PATH  # noqa: PLW0603
     global UNATTENDED_GIT_POLICY_PATH  # noqa: PLW0603
-    global DOCKER_REQUIRED_RECIPES  # noqa: PLW0603
-    global DOCKER_GATE_DEFAULT_SERVICE  # noqa: PLW0603
-    global DOCKER_GATE_SERVICES  # noqa: PLW0603
-    global RECIPE_DOCKER_SERVICE_MAP  # noqa: PLW0603
-    global PRE_COMMIT_REQUIRED_MARKERS  # noqa: PLW0603
-    global PRE_PUSH_REQUIRED_MARKERS  # noqa: PLW0603
-    global CI_PIPELINE_REQUIRED_MARKERS  # noqa: PLW0603
-    global UNATTENDED_POLICY_EXPECTED  # noqa: PLW0603
-
-    paths = payload['paths']
+    global INTERACTIVE_PROFILE_PATH  # noqa: PLW0603
+    global UNATTENDED_PROFILE_PATH  # noqa: PLW0603
     raw_justfile = paths['justfile']
     raw_pre_commit = paths['pre_commit_hook']
     raw_pre_push = paths['pre_push_hook']
     raw_ci_pipeline = paths['ci_pipeline']
+    raw_git_policy = paths['git_policy']
     raw_unattended = paths['unattended_git_policy']
+    raw_interactive_profile = paths['interactive_profile']
+    raw_unattended_profile = paths['unattended_profile']
     if not all(
         isinstance(item, str)
-        for item in [raw_justfile, raw_pre_commit, raw_pre_push, raw_ci_pipeline, raw_unattended]
+        for item in [
+            raw_justfile,
+            raw_pre_commit,
+            raw_pre_push,
+            raw_ci_pipeline,
+            raw_git_policy,
+            raw_unattended,
+            raw_interactive_profile,
+            raw_unattended_profile,
+        ]
     ):
         raise TypeError('paths values must be strings')
-    JUSTFILE_PATH = Path(normalize_rel_path(raw_justfile))
-    PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(raw_pre_commit))
-    PRE_PUSH_HOOK_PATH = Path(normalize_rel_path(raw_pre_push))
-    CI_PIPELINE_PATH = Path(normalize_rel_path(raw_ci_pipeline))
-    UNATTENDED_GIT_POLICY_PATH = Path(normalize_rel_path(raw_unattended))
+    justfile = cast(str, raw_justfile)
+    pre_commit = cast(str, raw_pre_commit)
+    pre_push = cast(str, raw_pre_push)
+    ci_pipeline = cast(str, raw_ci_pipeline)
+    git_policy = cast(str, raw_git_policy)
+    unattended = cast(str, raw_unattended)
+    interactive_profile = cast(str, raw_interactive_profile)
+    unattended_profile = cast(str, raw_unattended_profile)
+    JUSTFILE_PATH = Path(normalize_rel_path(justfile))
+    PRE_COMMIT_HOOK_PATH = Path(normalize_rel_path(pre_commit))
+    PRE_PUSH_HOOK_PATH = Path(normalize_rel_path(pre_push))
+    CI_PIPELINE_PATH = Path(normalize_rel_path(ci_pipeline))
+    GIT_POLICY_PATH = Path(normalize_rel_path(git_policy))
+    UNATTENDED_GIT_POLICY_PATH = Path(normalize_rel_path(unattended))
+    INTERACTIVE_PROFILE_PATH = Path(normalize_rel_path(interactive_profile))
+    UNATTENDED_PROFILE_PATH = Path(normalize_rel_path(unattended_profile))
 
-    recipes = payload['recipes']
+
+def _apply_recipe_payload(recipes: Dict[str, object]) -> None:
+    """Apply docker-gate recipe settings to module globals.
+
+    Args:
+        recipes (Dict[str, object]): Parsed recipe mapping from policy payload.
+
+    Raises:
+        TypeError: If the configured default service is not a string.
+    """
+    global DOCKER_REQUIRED_RECIPES  # noqa: PLW0603
+    global DOCKER_GATE_DEFAULT_SERVICE  # noqa: PLW0603
+    global DOCKER_GATE_SERVICES  # noqa: PLW0603
+    global RECIPE_DOCKER_SERVICE_MAP  # noqa: PLW0603
+
     DOCKER_REQUIRED_RECIPES = _as_string_tuple(
         recipes['docker_required'],
     )
@@ -208,10 +253,20 @@ def _apply_payload(payload: dict) -> None:
     )
     RECIPE_DOCKER_SERVICE_MAP = _parse_recipe_service_map(recipes['service_map'])
 
-    markers = payload['markers']
-    pre_commit = markers['pre_commit']
-    pre_push = markers['pre_push']
-    ci_pipeline = markers['ci_pipeline']
+
+def _apply_marker_payload(markers: Dict[str, object]) -> None:
+    """Apply hook marker settings to module globals.
+
+    Args:
+        markers (Dict[str, object]): Parsed marker mapping from policy payload.
+    """
+    global PRE_COMMIT_REQUIRED_MARKERS  # noqa: PLW0603
+    global PRE_PUSH_REQUIRED_MARKERS  # noqa: PLW0603
+    global CI_PIPELINE_REQUIRED_MARKERS  # noqa: PLW0603
+
+    pre_commit = cast(Dict[str, object], markers['pre_commit'])
+    pre_push = cast(Dict[str, object], markers['pre_push'])
+    ci_pipeline = cast(Dict[str, object], markers['ci_pipeline'])
     PRE_COMMIT_REQUIRED_MARKERS = _as_string_tuple(
         pre_commit['required'],
     )
@@ -222,8 +277,57 @@ def _apply_payload(payload: dict) -> None:
         ci_pipeline['required'],
     )
 
-    unattended_policy = payload['unattended_policy']
+
+def _apply_unattended_policy_payload(unattended_policy: Dict[str, object]) -> None:
+    """Apply unattended git policy expectations to module globals.
+
+    Args:
+        unattended_policy (Dict[str, object]): Parsed unattended policy payload.
+    """
+    global UNATTENDED_POLICY_EXPECTED  # noqa: PLW0603
+
     UNATTENDED_POLICY_EXPECTED = _parse_expected(unattended_policy['expected'])
+
+
+def _apply_collaboration_profile_payload(collaboration_profiles: Dict[str, object]) -> None:
+    """Apply collaboration profile settings to module globals.
+
+    Args:
+        collaboration_profiles (Dict[str, object]): Parsed collaboration profile payload.
+
+    Raises:
+        TypeError: If the configured pre-commit commands are not strings.
+    """
+    global COLLABORATION_PROFILE_SHARED_EXPECTED  # noqa: PLW0603
+    global COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS  # noqa: PLW0603
+    global INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND  # noqa: PLW0603
+    global UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND  # noqa: PLW0603
+
+    raw_interactive_command = collaboration_profiles['interactive_pre_commit_command']
+    raw_unattended_command = collaboration_profiles['unattended_pre_commit_command']
+    if not isinstance(raw_interactive_command, str) or not isinstance(raw_unattended_command, str):
+        raise TypeError('collaboration_profiles pre-commit commands must be strings')
+    INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND = raw_interactive_command.strip()
+    UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND = raw_unattended_command.strip()
+    COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS = _as_string_tuple(
+        collaboration_profiles['unattended_alignment_keys'],
+    )
+    COLLABORATION_PROFILE_SHARED_EXPECTED = _parse_expected(
+        collaboration_profiles['shared_expected']
+    )
+
+
+def _apply_payload(payload: Dict[str, object]) -> None:
+    """Apply loaded policy payload to module globals.
+
+    Args:
+        payload (Dict[str, object]): Parsed policy payload.
+    """
+    _apply_path_payload(cast(Dict[str, object], payload['paths']))
+    _apply_recipe_payload(cast(Dict[str, object], payload['recipes']))
+    _apply_marker_payload(cast(Dict[str, object], payload['markers']))
+    _apply_unattended_policy_payload(cast(Dict[str, object], payload['unattended_policy']))
+    _apply_collaboration_profile_payload(cast(Dict[str, object], payload['collaboration_profiles']))
 
 
 # ============================================================================

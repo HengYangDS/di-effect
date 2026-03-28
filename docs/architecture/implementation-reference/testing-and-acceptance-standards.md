@@ -52,8 +52,9 @@ Coverage targets: Line >=95%, Branch >=90% Critical paths: 100% Failure path cov
 requirement)
 
 **App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to
-keep tests small and deterministic (see guides/usage/enterprise-positioning.md Section 9 and
-guides/usage/code-examples.md Section 11).
+keep tests small and deterministic (see
+[Application-Layer Minimization Patterns - SSOT](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+and [Core Code Examples - Application Patterns](../../guides/usage/application-patterns.md)).
 
 **Injector state note**: There is no implicit global injector. Use a fresh Injector per test (or a
 fixture-scoped injector) to avoid cross-test leakage.

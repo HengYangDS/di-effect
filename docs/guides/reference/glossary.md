@@ -95,13 +95,19 @@ Follow the classic translation triad:
 | **ctx**             | context     | 2.4      | Effect runtime value                           |
 | **Computation**     | computation | 2.3      | Policy wrapper over Effect + metadata          |
 
-- **Alphabet index**: C(Computation, ctx Section 2.3/2.4/3.2) | D(DI, dep Section 1.1/2.3/3.1) |
-  E(Effect Section 2.1/8.1) | F(Failure Section 2.2) | I(Injector Section 1.1/4.1) | L(Lazy Section
-  1.3) | R(Result, Registry, R Section 2.2/4.2/8.1) | S(Success, Scope Section 2.2/1.2) | T(T
-  Section 8.1)
-- **Category index**: Dependency injection (Injector, Registry Section 1.1/4.1/4.2) | Type system
-  (Effect, Result Section 2.1/2.2/8.1) | Lifecycle (Scope Section 1.2) | Architecture (Dependency
-  Graph Section 3.1/5.1) | Enterprise features (Success/Failure Section 2.2)
+- **Alphabet index**: C([Computation](#computation), [`ctx`](#dep-vs-ctx---dual-abstraction)) |
+  D([Dependency Injection](#dependency-injection), [`dep`](#computation),
+  [Dependency Graph](#dependency-graph)) | E([Effect Monad](#effect-monad),
+  [Generic Types](#generic-types---single-letter-scheme)) | F([Result Monad](#result-monad)) |
+  I([Dependency Injection](#dependency-injection), [Registry](#registry)) |
+  L([Lazy Loading](#lazy-loading)) | R([Result Monad](#result-monad), [Registry](#registry),
+  [Generic Types](#generic-types---single-letter-scheme)) | S([Result Monad](#result-monad),
+  [Scope](#scope)) | T([Generic Types](#generic-types---single-letter-scheme))
+- **Category index**: Dependency injection ([Dependency Injection](#dependency-injection),
+  [Registry](#registry)) | Type system ([Effect Monad](#effect-monad),
+  [Result Monad](#result-monad), [Generic Types](#generic-types---single-letter-scheme)) |
+  Lifecycle ([Scope](#scope)) | Architecture ([Dependency Graph](#dependency-graph)) |
+  Enterprise features ([Result Monad](#result-monad))
 
 ### Data Platform Terms
 
@@ -117,14 +123,14 @@ Follow the classic translation triad:
 
 ### Common Confusions
 
-| Comparison                       | Key difference                                                      | See                |
-| -------------------------------- | ------------------------------------------------------------------- | ------------------ |
-| **R vs ctx**                     | Type-level (generic) vs value-level (runtime)                       | Section 2.4 FAQ Q2 |
-| **dep vs ctx**                   | DI metadata layer vs Effect runtime layer                           | Section 2.4 FAQ Q4 |
-| **dep vs resolved_dependencies** | Declared dep map (type-level) vs runtime resolved values            | Section 2.4        |
-| **Effect vs Computation**        | Pure composition vs policy wrapper with metadata (dep/policy/hooks) | Section 2.3 FAQ Q6 |
-| **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | Section 2.2 FAQ Q3 |
-| **DI vs IoC**                    | Concrete implementation vs abstract design principle                | Section 1.1 FAQ Q7 |
+| Comparison                       | Key difference                                                      | See                                                        |
+| -------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **R vs ctx**                     | Type-level (generic) vs value-level (runtime)                       | [dep vs ctx](#dep-vs-ctx---dual-abstraction), [FAQ](#faq)  |
+| **dep vs ctx**                   | DI metadata layer vs Effect runtime layer                           | [dep vs ctx](#dep-vs-ctx---dual-abstraction), [FAQ](#faq)  |
+| **dep vs resolved_dependencies** | Declared dep map (type-level) vs runtime resolved values            | [dep vs ctx](#dep-vs-ctx---dual-abstraction)               |
+| **Effect vs Computation**        | Pure composition vs policy wrapper with metadata (dep/policy/hooks) | [Computation](#computation), [FAQ](#faq)                   |
+| **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | [Result Monad](#result-monad), [FAQ](#faq)                 |
+| **DI vs IoC**                    | Concrete implementation vs abstract design principle                | [Dependency Injection](#dependency-injection), [FAQ](#faq) |
 
 ---
 
@@ -150,13 +156,13 @@ Follow the classic translation triad:
 | dependency           | dependency           | -                                             | Full spelling (general use) |
 | injection            | injection            | -                                             | Action noun                 |
 
-**Note**: `dep` is a core enterprise term and a special abbreviation of `dependency` (see Section
-2.3).
+**Note**: `dep` is a core enterprise term and a special abbreviation of `dependency` (see
+[Computation](#computation)).
 
 **See also**:
 
-- Section 2.3: Computation.dep
-- Section 2.4: dep vs ctx dual abstraction
+- [Computation](#computation): `Computation.dep`
+- [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction): `dep` vs `ctx`
 
 ### Dependency Identity - ADR-030
 
@@ -421,7 +427,7 @@ comp = Computation.of(handler)  # do not add aliases
 **Reference**:
 
 - ADR-002: Five-Layer Effect Architecture
-- Section 2.4: dep vs ctx
+- [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
 
 ### dep vs ctx - dual abstraction
 
@@ -497,9 +503,11 @@ result = get_user(42).run(ctx)
 ```
 
 **Type note**: In `Effect[R, E, T]`, R is a generic type (e.g., AppContext) and ctx is its runtime
-value. **See** Section 8.1, FAQ Q2
+value. **See** [Generic Types - single-letter scheme](#generic-types---single-letter-scheme) and
+[FAQ](#faq).
 
-**Reference**: ADR-002, ADR-004
+**Reference**: [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md),
+[ADR-004](../../adr/accepted/adr-004-di-run-return.md)
 
 ---
 
@@ -820,11 +828,11 @@ build_time = 10  # compilation is not build
 **Standard signatures**: `Effect[R, E, T]` | `Result[E, T]` | `Computation[R, E, T]`
 
 **Rationale**: (1) matching initials (2) FP tradition (Haskell/Scala/Rust) (3) concise (4)
-separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See** FAQ Q8,
-ADR-002
+separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See**
+[FAQ](#faq), [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
 
-**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See** FAQ Q2,
-Section 2.4
+**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See**
+[FAQ](#faq), [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
 
 **Example**:
 
@@ -1081,50 +1089,55 @@ for i in range(10):
 ## Why use `dep` instead of `dependencies`?
 
 **A**: 3 characters symmetric with `ctx`; high-frequency usage benefits from brevity. **See**
-Section 2.3, Section 11.1
+[Computation](#computation), [Variable Naming](#variable-naming)
 
 ### What is the difference between `R` and `ctx`?
 
 **A**: **Type-level vs value-level**: R is the generic parameter (`Effect[R, E, T]`), ctx is the
 runtime value (`_run(ctx: R)`). Analogy: R = "car" type, ctx = "my red Tesla" instance. **See**
-Section 2.4, Section 8.1
+[dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction),
+[Generic Types - single-letter scheme](#generic-types---single-letter-scheme)
 
 ### Why Success/Failure instead of Ok/Err?
 
 **A**: **Enterprise self-documentation**: code reviews are instantly clear; onboarding is easier;
-long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See** Section 2.2
+long-term readability. Ok/Err assumes Rust knowledge and can be ambiguous. **See**
+[Result Monad](#result-monad)
 
 ### Will `dep` and `ctx` be confused?
 
 **A**: No. **Different layers**: dep = DI metadata layer (infrastructure team), ctx = Effect layer
-(application developers). **See** Section 2.4
+(application developers). **See** [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
 
 ### What does `Effect[R, E, T]` mean?
 
 **A**: **Initials**: R = Requirement (dependencies), E = Error, T = Type (value). Mnemonic: R-E-T.
-**See** Section 8.1
+**See** [Generic Types - single-letter scheme](#generic-types---single-letter-scheme)
 
 ### When to use `Computation` vs `Effect`?
 
 **A**: **Pure vs policy**: Effect = pure business logic composition; Computation = policy wrapper
 over Effect with DI metadata, compilation hooks, and adapter policies (requires dep metadata).
-Relationship: `Computation = Effect + metadata/policy`. **See** Section 2.3, ADR-002
+Relationship: `Computation = Effect + metadata/policy`. **See** [Computation](#computation),
+[ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
 
 ### Why forbid `IoC`?
 
 **A**: **Precision**: IoC is too abstract (design principle); DI is concrete (implementation).
 Martin Fowler: "DI is a form of IoC." Analogy: say "singleton pattern" rather than "design pattern."
-**See** Section 1.1
+**See** [Dependency Injection](#dependency-injection)
 
 ### Why single-letter `R,E,T` instead of `Ctx, Err, Type`?
 
 **A**: **Initials tradition**: (1) matching initials (2) FP standard (Haskell/Scala/Rust) (3)
 concise (4) type/value separation (R vs ctx) (5) consistency. v2.2 deprecated the multi-letter Ctx
-scheme. **See** Section 8.1, ADR-002
+scheme. **See** [Generic Types - single-letter scheme](#generic-types---single-letter-scheme),
+[ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
 
 ### How to find terms quickly?
 
-**A**: Use `Ctrl+F`, check Section 12 quick maps, or use the quick index at the top.
+**A**: Use `Ctrl+F`, check [Terminology Quick Map - EN Gloss](#terminology-quick-map---en-gloss),
+or use the [Quick Index](#quick-index) at the top.
 
 ### "See" vs "Reference"?
 

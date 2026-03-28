@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260308-work-tracking-provider-cli-hygiene
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Harden work-tracking provider CLI quality and mismatch behavior coverage.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+
+- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+
 ---
 
 # Work-Tracking Provider CLI Hygiene

@@ -1,16 +1,17 @@
 ---
-id: DEC-003-architecture-tooling-likec4
+id: DEC-002-architecture-tooling-structurizr
 status: accepted
 owner: unassigned
 date: 2026-03-08
-summary: Adopt LikeC4 CLI as the repo-level architecture modeling tool.
+summary: Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
 supersedes:
 superseded_by:
 links:
+
   - openspec/specs/architecture-modeling/spec.md
 ---
 
-# Architecture Tooling Baseline (LikeC4)
+# Architecture Tooling Baseline (Structurizr)
 
 - **Last Updated**: 2026-03-22
 - **Status**: Accepted
@@ -18,30 +19,28 @@ links:
 
 ## Summary
 
-- Adopt LikeC4 CLI as the repo-level architecture modeling tool.
+- Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
-- Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
+- Monitor Structurizr vNext and re-evaluate when the consolidated tooling stabilizes.
 
 ---
 
 ## Context
 
 - Mermaid is the standard diagram format in this repo.
-- We need an explicit architecture modeling tool that exports Mermaid without introducing new
+- We need an explicit architecture modeling tool that can export Mermaid without introducing new
   diagram grammars.
-- Team workflows require reproducible tooling with pinned versions.
+- Any architecture boundary change must remain in ADR/SSOT.
 
 ---
 
 ## Decision
 
-- Adopt LikeC4 CLI as the repo-level architecture modeling tool.
+- Adopt Structurizr DSL + Structurizr CLI for repo-level architecture modeling.
 - Export diagrams to Mermaid for documentation and review.
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
-- Keep tool configuration in `tools/likec4` and runtime state in `var/tools/likec4`.
-- Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
+- Monitor Structurizr vNext and re-evaluate when the consolidated tooling stabilizes.
 
 ---
 
@@ -61,12 +60,12 @@ links:
 
 ## Rollback Plan
 
-- Revert LikeC4 adoption and return to Mermaid-only workflow.
+- Revert Structurizr adoption and return to Mermaid-only workflow.
 
 ---
 
 ## Evidence
 
-- LikeC4 reference: <https://likec4.dev>
+- Structurizr DSL reference: <https://docs.structurizr.com/dsl>
 - Architecture modeling spec:
   [`openspec/specs/architecture-modeling/spec.md`](../../../openspec/specs/architecture-modeling/spec.md)

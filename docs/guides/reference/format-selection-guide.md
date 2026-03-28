@@ -207,45 +207,45 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 <!-- format-json-allowlist:start -->
 
-| Path                                                                                         | Scope  | Classification | Rationale                                                                |
-| -------------------------------------------------------------------------------------------- | ------ | -------------- | ------------------------------------------------------------------------ |
-| `.ai/mcp/mcp.json`                                                                           | file   | Tool-bound     | Local MCP client configuration.                                          |
-| `.config/lint/markdown/mermaid.json`                                                         | file   | Tool-bound     | Mermaid CLI config.                                                      |
-| `.config/tooling/agents/team/role-matrix.template.json`                                      | file   | Tool-bound     | Agent team role matrix template.                                         |
-| `docs/_meta/agent_manifest.json`                                                             | file   | Generated      | DocOS stable-path and machine-doc manifest export.                       |
-| `docs/_meta/catalog.json`                                                                    | file   | Generated      | DocOS registry and collection catalog export.                            |
-| `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`                    | file   | Generated      | Export from TOML registry.                                               |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json` | file   | Tool-bound     | Data-platform MCP segment overlay.                                       |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`          | file   | Tool-bound     | Docs MCP segment overlay.                                                |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`        | file   | Tool-bound     | GitLab-first MCP shared overlay.                                         |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`                      | file   | Tool-bound     | MCP client configuration template.                                       |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`   | file   | Tool-bound     | Memory-base MCP segment overlay.                                         |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`        | file   | Tool-bound     | Memory MCP segment overlay.                                              |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`               | file   | Tool-bound     | Shared MCP client configuration overlay.                                 |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`        | file   | Tool-bound     | Skills MCP segment overlay.                                              |
-| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`      | file   | Tool-bound     | YouTrack MCP segment overlay.                                            |
-| `resources/locks/format-compliance.baseline.json`                                            | file   | Baseline       | Tracked format compliance baseline.                                      |
-| `resources/locks/release.lock.json`                                                          | file   | Lock           | Deterministic machine output.                                            |
-| `resources/packs/examples/manifest.json`                                                     | file   | Dual-format    | JSON export of TOML manifest.                                            |
-| `resources/registry/resources.json`                                                          | file   | Registry       | Generated resource registry.                                             |
-| `rules/lint/module_layout.schema.json`                                                       | file   | Tool artifacts | Lint schema.                                                             |
-| `tests/allure_categories.json`                                                               | file   | Tool-bound     | Allure configuration.                                                    |
-| `tools/likec4/package-lock.json`                                                             | file   | Tool-bound     | Node lockfile.                                                           |
-| `tools/likec4/package.json`                                                                  | file   | Tool-bound     | Node package metadata.                                                   |
-| `tools/mcp/mcp.data-platform.shared.example.json`                                            | file   | Generated      | Data-platform MCP segment example generated from packaged overlay.       |
-| `tools/mcp/mcp.docs.shared.example.json`                                                     | file   | Generated      | Docs MCP segment example generated from packaged overlay.                |
-| `tools/mcp/mcp.example.json`                                                                 | file   | Generated      | Base MCP template example generated from packaged template source.       |
-| `tools/mcp/mcp.gitlab.shared.example.json`                                                   | file   | Generated      | GitLab-first MCP shared overlay example generated from packaged overlay. |
-| `tools/mcp/mcp.memory-base.shared.example.json`                                              | file   | Generated      | Memory-base MCP segment example generated from packaged overlay.         |
-| `tools/mcp/mcp.memory.shared.example.json`                                                   | file   | Generated      | Memory MCP segment example generated from packaged overlay.              |
-| `tools/mcp/mcp.shared.example.json`                                                          | file   | Generated      | Shared MCP overlay example generated from packaged template source.      |
-| `tools/mcp/mcp.skills.shared.example.json`                                                   | file   | Generated      | Skills MCP segment example generated from packaged overlay.              |
-| `tools/mcp/mcp.youtrack.shared.example.json`                                                 | file   | Generated      | YouTrack MCP segment example generated from packaged overlay.            |
-| `resources/schema/*.json`                                                                    | prefix | Schema         | JSON schemas.                                                            |
-| `rules/lint/**/*.json`                                                                       | prefix | Tool artifacts | Lint schemas/baselines.                                                  |
-| `tests/snapshots/**/*.json`                                                                  | prefix | Snapshots      | Test artifacts.                                                          |
-| `tools/likec4/**/*.json`                                                                     | prefix | Tool-bound     | Node tooling artifacts.                                                  |
-| `tools/monitoring/grafana/dashboards/*.json`                                                 | prefix | Tool-bound     | Grafana dashboard provisioning.                                          |
+| Path                                                                                         | Scope  | Classification | Rationale                                                                       |
+| -------------------------------------------------------------------------------------------- | ------ | -------------- | ------------------------------------------------------------------------------- |
+| `.ai/mcp/mcp.json`                                                                           | file   | Tool-bound     | Local MCP client configuration.                                                 |
+| `.config/lint/markdown/mermaid.json`                                                         | file   | Tool-bound     | Mermaid CLI config.                                                             |
+| `.config/tooling/agents/team/role-matrix.template.json`                                      | file   | Tool-bound     | Agent team role matrix template.                                                |
+| `docs/_meta/agent_manifest.json`                                                             | file   | Generated      | DocOS stable-path and machine-doc manifest export.                              |
+| `docs/_meta/catalog.json`                                                                    | file   | Generated      | DocOS registry and collection catalog export.                                   |
+| `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`                    | file   | Generated      | Export from TOML registry.                                                      |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json` | file   | Generated      | Data-platform MCP segment overlay materialized from the MCP catalog SSOT.       |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`          | file   | Generated      | Docs MCP segment overlay materialized from the MCP catalog SSOT.                |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`        | file   | Generated      | GitLab-first MCP shared overlay materialized from the MCP catalog SSOT.         |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`                      | file   | Tool-bound     | MCP client configuration template.                                              |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`   | file   | Generated      | Memory-base MCP segment overlay materialized from the MCP catalog SSOT.         |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`        | file   | Generated      | Memory MCP segment overlay materialized from the MCP catalog SSOT.              |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`               | file   | Generated      | Shared MCP client configuration overlay materialized from the MCP catalog SSOT. |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`        | file   | Generated      | Skills MCP segment overlay materialized from the MCP catalog SSOT.              |
+| `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`      | file   | Generated      | YouTrack MCP segment overlay materialized from the MCP catalog SSOT.            |
+| `resources/locks/format-compliance.baseline.json`                                            | file   | Baseline       | Tracked format compliance baseline.                                             |
+| `resources/locks/release.lock.json`                                                          | file   | Lock           | Deterministic machine output.                                                   |
+| `resources/packs/examples/manifest.json`                                                     | file   | Dual-format    | JSON export of TOML manifest.                                                   |
+| `resources/registry/resources.json`                                                          | file   | Registry       | Generated resource registry.                                                    |
+| `rules/lint/module_layout.schema.json`                                                       | file   | Tool artifacts | Lint schema.                                                                    |
+| `tests/allure_categories.json`                                                               | file   | Tool-bound     | Allure configuration.                                                           |
+| `tools/likec4/package-lock.json`                                                             | file   | Tool-bound     | Node lockfile.                                                                  |
+| `tools/likec4/package.json`                                                                  | file   | Tool-bound     | Node package metadata.                                                          |
+| `tools/mcp/mcp.data-platform.shared.example.json`                                            | file   | Generated      | Data-platform MCP segment example generated from packaged overlay.              |
+| `tools/mcp/mcp.docs.shared.example.json`                                                     | file   | Generated      | Docs MCP segment example generated from packaged overlay.                       |
+| `tools/mcp/mcp.example.json`                                                                 | file   | Generated      | Base MCP template example generated from packaged template source.              |
+| `tools/mcp/mcp.gitlab.shared.example.json`                                                   | file   | Generated      | GitLab-first MCP shared overlay example generated from packaged overlay.        |
+| `tools/mcp/mcp.memory-base.shared.example.json`                                              | file   | Generated      | Memory-base MCP segment example generated from packaged overlay.                |
+| `tools/mcp/mcp.memory.shared.example.json`                                                   | file   | Generated      | Memory MCP segment example generated from packaged overlay.                     |
+| `tools/mcp/mcp.shared.example.json`                                                          | file   | Generated      | Shared MCP overlay example generated from packaged template source.             |
+| `tools/mcp/mcp.skills.shared.example.json`                                                   | file   | Generated      | Skills MCP segment example generated from packaged overlay.                     |
+| `tools/mcp/mcp.youtrack.shared.example.json`                                                 | file   | Generated      | YouTrack MCP segment example generated from packaged overlay.                   |
+| `resources/schema/*.json`                                                                    | prefix | Schema         | JSON schemas.                                                                   |
+| `rules/lint/**/*.json`                                                                       | prefix | Tool artifacts | Lint schemas/baselines.                                                         |
+| `tests/snapshots/**/*.json`                                                                  | prefix | Snapshots      | Test artifacts.                                                                 |
+| `tools/likec4/**/*.json`                                                                     | prefix | Tool-bound     | Node tooling artifacts.                                                         |
+| `tools/monitoring/grafana/dashboards/*.json`                                                 | prefix | Tool-bound     | Grafana dashboard provisioning.                                                 |
 
 <!-- format-json-allowlist:end -->
 
@@ -339,6 +339,6 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 ## References
 
 - [ADR-021: Configuration Adapter and Syntax Sugar
-  Specification](../../adr/current/adr-021-config-dsl-syntax-sugar.md)
-- [ADR-026: Serde Serialization Strategy](../../adr/current/adr-026-serialization-strategy.md)
+  Specification](../../adr/accepted/adr-021-config-dsl-syntax-sugar.md)
+- [ADR-026: Serde Serialization Strategy](../../adr/accepted/adr-026-serialization-strategy.md)
 - [CLI Config Precedence](cli-config-precedence.md)

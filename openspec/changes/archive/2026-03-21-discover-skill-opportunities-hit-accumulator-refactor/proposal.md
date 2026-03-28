@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-discover-skill-opportunities-hit-accumulator-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Deduplicate repeated hit-count accumulation and sampling in skill opportunity signal application.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/maintenance/discover_skill_opportunities.py
+
+- scripts/maintenance/discover_skill_opportunities.py
+
 ---
 
 # Discover Skill Opportunities Hit-Accumulator Refactor

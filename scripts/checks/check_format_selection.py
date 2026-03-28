@@ -18,6 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.format.checks import collect_extension_violations_scoped
 from di_effect_tooling.format.checks import collect_json_allowlist_violations_scoped
@@ -71,7 +72,10 @@ def _parse_args(argv: Optional[List[str]] = None) -> Tuple[SimpleNamespace, int]
             continue
         if token in {'--base', '--head'}:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Format selection',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -84,7 +88,10 @@ def _parse_args(argv: Optional[List[str]] = None) -> Tuple[SimpleNamespace, int]
         index += 1
 
     if unsupported:
-        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        emit_check_error(
+            'Format selection',
+            reason='unsupported option(s): {0}'.format(' '.join(sorted(set(unsupported)))),
+        )
         return args, 2
     return args, 0
 
@@ -116,7 +123,7 @@ def _resolve_scope_paths(
         return None, None
     changed = git_changed_files(root, base, head)
     if changed is None:
-        return None, 'Failed to resolve changed files for --changed-only scope.'
+        return None, 'failed to resolve changed files for --changed-only scope'
     return _normalize_paths(changed), None
 
 
@@ -212,7 +219,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         head=args.head,
     )
     if scope_error:
-        emit_line(scope_error, file=sys.stderr)
+        emit_check_error('Format selection', reason=scope_error)
         return 2
     violations = collect_extension_violations_scoped(root, scoped_paths)
     json_violations = collect_json_violations_scoped(root, scoped_paths)

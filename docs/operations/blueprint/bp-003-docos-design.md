@@ -52,8 +52,8 @@
 
 两者关系如下：
 
-1. `documentation-operating-model.md`：抽象机制、工具边界、可复用控制面。
-1. `documentation-system-adoption.md`：本仓库的正式采用契约与沉淀边界。
+1. [documentation-operating-model.md](../../guides/reference/documentation-operating-model.md)：抽象机制、工具边界、可复用控制面。
+1. [documentation-system-adoption.md](../../guides/reference/documentation-system-adoption.md)：本仓库的正式采用契约与沉淀边界。
 1. 本文件：本仓库如何按该机制完成结构重组与迁移。
 
 ---
@@ -156,7 +156,8 @@ DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** �
 在本仓库中，这意味着：
 
 - `di_effect_tooling.docs.*` 承载可复用 DocOS 路径、控制面、rollout planning 等能力；
-- `scripts/run/run_docos_rollout.py` 一类入口只负责 repo-local 批次编排；
+- [`scripts/run/run_docos_rollout.py`](../../../scripts/run/run_docos_rollout.py) 一类入口只负责
+  repo-local 批次编排；
 - 未来其他仓库应优先复用 package 模块，而不是复制脚本。
 
 ---
@@ -309,7 +310,7 @@ Reusable Package Layer（可复用实现层）
 
 ### Registry：单一文档目录
 
-`docs/_meta/registry.toml` 不再只记录 `docs/`，而记录**整个仓库的文档资产**。
+[`docs/_meta/registry.toml`](../../_meta/registry.toml) 不再只记录 `docs/`，而记录**整个仓库的文档资产**。
 
 建议字段：
 
@@ -352,12 +353,14 @@ last_updated = "2026-03-22"
 
 ### Control Objects
 
-除现有 `registry.toml`、`contracts.toml`、`taxonomy.toml`、`redirects.toml` 外，补齐以下控制对象：
+除现有 [`registry.toml`](../../_meta/registry.toml)、[`contracts.toml`](../../_meta/contracts.toml)、
+[`taxonomy.toml`](../../_meta/taxonomy.toml)、[`redirects.toml`](../../_meta/redirects.toml) 外，
+补齐以下控制对象：
 
-- `stable_paths.toml`：声明 Agent/CI/外部引用不可轻易变更的路径
-- `collections.toml`：定义 portal collections 与导航分组
-- `catalog.json`：由 CI 生成，供搜索、Agent、脚本消费
-- `ownership.toml`：将文档域映射到 owner / review cadence
+- [`stable_paths.toml`](../../_meta/stable_paths.toml)：声明 Agent/CI/外部引用不可轻易变更的路径
+- [`collections.toml`](../../_meta/collections.toml)：定义 portal collections 与导航分组
+- [`catalog.json`](../../_meta/catalog.json)：由 CI 生成，供搜索、Agent、脚本消费
+- [`ownership.toml`](../../_meta/ownership.toml)：将文档域映射到 owner / review cadence
 - `provenance.toml`：generated 文档与其源文件映射
 
 ### Stable Paths Contract
@@ -427,32 +430,34 @@ archive 不是垃圾桶，而是受控历史层：
 
 现有 `check_doc_*` 需要从 `docs/` 扩展为 **repo-wide doc governance**：
 
-- `check_doc_registry`：所有受管资产都必须进入 registry
-- `check_doc_contracts`：按 L1-L5 校验字段和状态
-- `check_doc_naming`：不同 zone 采用不同命名规则，但统一由 taxonomy 驱动
-- `check_doc_freshness`：按 owner/review cadence 追踪 stale
-- `check_doc_anchors`：对 render=true 的文档校验链接
-- `check_doc_size`：只对 human docs 做大小约束，不对 machine docs 生硬套用
+- [`check_doc_registry.py`](../../../scripts/checks/check_doc_registry.py)：所有受管资产都必须进入 registry
+- [`check_doc_contracts.py`](../../../scripts/checks/check_doc_contracts.py)：按 L1-L5 校验字段和状态
+- [`check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py)：不同 zone 采用不同命名规则，但统一由 taxonomy 驱动
+- [`check_doc_freshness.py`](../../../scripts/checks/check_doc_freshness.py)：按 owner/review cadence 追踪 stale
+- [`check_doc_anchors.py`](../../../scripts/checks/check_doc_anchors.py)：对 render=true 的文档校验链接
+- [`check_doc_size.py`](../../../scripts/checks/check_doc_size.py)：只对 human docs 做大小约束，不对 machine docs 生硬套用
 
 ### 新增检查
 
 - `check_doc_stable_paths`：禁止破坏稳定路径契约
-- `check_doc_sidecars`：machine docs 缺 sidecar / registry 元数据时报错
+- [`check_doc_sidecars.py`](../../../scripts/checks/check_doc_sidecars.py)：machine docs 缺 sidecar / registry 元数据时报错
 - `check_doc_catalog_sync`：portal navigation 与 registry 不一致时报错
 - `check_doc_zone_rules`：例如 `rules/`、`skills/`、`openspec/` 的专属契约
 - `check_doc_renderability`：渲染型文档必须能被 Sphinx/MyST 正常纳入
-- `check_machine_doc_schema`：对 skill YAML、MCP config、policy TOML 做 schema 校验
+- [`check_machine_doc_schema.py`](../../../scripts/checks/check_machine_doc_schema.py)：对 skill YAML、MCP config、policy TOML 做 schema 校验
 
 ### 生成产物
 
 CI 额外生成：
 
-- `docs/_meta/catalog.json`
-- `docs/_meta/coverage_report.md`
-- `docs/_meta/stale_report.md`
-- `docs/_meta/agent_manifest.json`
+- [`docs/_meta/catalog.json`](../../_meta/catalog.json)
+- [`docs/_meta/health-report.md`](../../_meta/health-report.md)
+- `docs/_meta/stale_report.md`（按需由
+  [`scripts/docs/generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py) 生成）
+- [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)
 
-其中 `agent_manifest.json` 用于给 Agent 提供最小稳定入口集合、权威顺序、关键文档索引和 machine docs 映射。
+其中 [`agent_manifest.json`](../../_meta/agent_manifest.json) 用于给 Agent 提供最小稳定入口集合、
+权威顺序、关键文档索引和 machine docs 映射。
 
 ---
 
@@ -503,7 +508,7 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
   -> impact analyzer 找到受影响代码 + 文档资产
   -> 作者更新代码 / tests / docs / machine docs
   -> repo-wide checks 校验 registry / contracts / stable paths / schema / anchors
-  -> Sphinx portal 重建 + catalog.json 重建
+  -> Sphinx portal 重建 + [`catalog.json`](../../_meta/catalog.json) 重建
   -> merge
   -> stale / archive / quarterly health report 持续治理
 ```
@@ -512,7 +517,8 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 1. **impact analyzer** 必须能识别 `docs/` 外文档受影响面。
 1. OpenSpec change 可以声明 `affected_doc_ids`，但最终以 catalog 实际扫描结果为准。
-1. Agent 执行时优先读取 `agent_manifest.json` 与稳定入口路径，而不是猜测目录结构。
+1. Agent 执行时优先读取 [`agent_manifest.json`](../../_meta/agent_manifest.json)
+   与稳定入口路径，而不是猜测目录结构。
 
 ---
 
@@ -522,10 +528,12 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 - [x] 盘点全部受管文档资产（`docs/` + 非 `docs/`）
 - [x] 定义 registry schema（当前 519 documents，v1 schema）
-- [x] 创建 `stable_paths.toml`（12 条，覆盖 Agent 入口 + 控制面 + OpenSpec）
-- [x] 创建 `collections.toml`（8 collections）
-- [x] 创建 `ownership.toml`（8 zone owners）
-- [x] 生成 `catalog.json`（已修复：之前因 registry key 不匹配导致 entries 为空）
+- [x] 创建 [`stable_paths.toml`](../../_meta/stable_paths.toml)（12 条，覆盖 Agent 入口 +
+  控制面 + OpenSpec）
+- [x] 创建 [`collections.toml`](../../_meta/collections.toml)（8 collections）
+- [x] 创建 [`ownership.toml`](../../_meta/ownership.toml)（8 zone owners）
+- [x] 生成 [`catalog.json`](../../_meta/catalog.json)（已修复：之前因 registry key 不匹配导致
+  entries 为空）
 - [x] 冻结 Agent 稳定入口清单（已修复：目录型路径的存在性检测）
 
 ### Phase 1 — 先纳管，后重组 ✅
@@ -534,7 +542,8 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 - [x] 将 `rules/`、`skills/`、`openspec/`、`tools/`、`packages/README` 纳入 registry
 - [x] 添加 `repo-co-located` 契约覆盖非 `docs/` 分区
 - [x] 为 machine docs 建 registry-only 元数据（61 machine docs 注册，含 v2 字段）
-- [x] 生成 `agent_manifest.json`（已修复：registry key + 目录路径检测）
+- [x] 生成 [`agent_manifest.json`](../../_meta/agent_manifest.json)（已修复：registry key +
+  目录路径检测）
 - [x] 在不改物理路径的前提下先打通 portal 索引
 - [x] registry 升级到 v2 schema（580 条全部含 knowledge_class/authority/render/portal）
 - [x] 新增 `check_doc_registry_v2` 检查器校验 v2 字段完整性
@@ -566,12 +575,19 @@ DocOS 不替代 OpenSpec；DocOS 只负责：
 
 ### Phase 5 — 固化与运营 ✅
 
-- [x] 季度文档健康报告（`generate_health_report.py` → `docs/_meta/health-report.md`）
-- [x] `check_stable_path_integrity` 检查器（CI 门禁：stable paths 不可无感删除）
-- [x] `generate_stale_report.py`：基于 ownership 审查周期自动检测过期文档
-- [x] `generate_deprecated_proposals.py`：检测 `status: deprecated` 超 90 天的文档并生成归档建议
-- [x] `generate_toctree.py`：从 catalog.json 按 zone 自动生成 RST toctree 导航
-- [x] `check_doc_impact.py`：当 OpenSpec change 声明 `affected_doc_ids` 时自动校验文档是否已更新
+- [x] 季度文档健康报告
+  ([`generate_health_report.py`](../../../scripts/docs/generate_health_report.py) →
+  [`docs/_meta/health-report.md`](../../_meta/health-report.md))
+- [x] [`check_stable_path_integrity.py`](../../../scripts/checks/check_stable_path_integrity.py)
+  检查器（CI 门禁：stable paths 不可无感删除）
+- [x] [`generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py)：
+  基于 ownership 审查周期自动检测过期文档
+- [x] [`generate_deprecated_proposals.py`](../../../scripts/docs/generate_deprecated_proposals.py)：
+  检测 `status: deprecated` 超 90 天的文档并生成归档建议
+- [x] [`generate_toctree.py`](../../../scripts/docs/generate_toctree.py)：从 `catalog.json`
+  按 zone 自动生成 RST toctree 导航
+- [x] [`check_doc_impact.py`](../../../scripts/docs/check_doc_impact.py)：当 OpenSpec change
+  声明 `affected_doc_ids` 时自动校验文档是否已更新
 - [x] 用健康指标约束文档腐化回潮（stale report + deprecated proposals + health report 三报告联动）
 
 ---

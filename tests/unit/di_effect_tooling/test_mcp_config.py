@@ -11,13 +11,44 @@ import pytest
 from di_effect_tooling.mcp.runtime.config import _build_template_vars
 from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
+from di_effect_tooling.mcp.runtime.config import normalize_mcp_payload_for_host
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.config import sanitize_local_client_mcp_payload
+from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _runtime_spec(
+    *,
+    wrapper_commands=None,
+    windows_wrapper_suffix='.cmd',
+    windows_preserve_suffixes=None,
+    posix_strip_suffixes=None,
+) -> McpRuntimeSpec:
+    return McpRuntimeSpec.from_mapping(
+        {
+            'mcp_version': 'mcp>=1.0.0',
+            'default_timeout': 20,
+            'repo_packages': [],
+            'runtime_import_checks': [],
+            'runtime_attr_checks': [],
+            'default_server_names': ['di-effect-ssot'],
+            'doctor_optional_executables': ['docker'],
+            'host_command_policy': {
+                'wrapper_commands': wrapper_commands
+                or ['bunx', 'npx', 'npm', 'pnpm', 'yarn', 'yarnpkg'],
+                'windows_wrapper_suffix': windows_wrapper_suffix,
+                'windows_preserve_suffixes': windows_preserve_suffixes
+                or ['.bat', '.cmd', '.com', '.exe', '.ps1'],
+                'posix_strip_suffixes': posix_strip_suffixes or ['.bat', '.cmd'],
+            },
+            'smoke_tool_calls': [],
+        }
+    )
 
 
 def test_render_template_text_accepts_utf8_bom():
@@ -100,6 +131,73 @@ def test_build_template_vars_loads_memory_backend_urls_from_tools_env_file(
     assert mapping['REDIS_URL'] == 'redis://localhost:6379/0'
 
 
+def test_normalize_mcp_payload_for_host_rewrites_windows_npx_wrappers():
+    payload = {
+        'mcpServers': {
+            'filesystem': {'command': 'npx', 'args': ['-y', 'pkg']},
+            'github': {'command': 'python'},
+        }
+    }
+
+    normalized = normalize_mcp_payload_for_host(
+        payload,
+        windows=True,
+        runtime_spec=_runtime_spec(),
+    )
+
+    assert normalized['mcpServers']['filesystem']['command'] == 'npx.cmd'
+    assert normalized['mcpServers']['github']['command'] == 'python'
+    assert payload['mcpServers']['filesystem']['command'] == 'npx'
+
+
+def test_normalize_mcp_payload_for_host_strips_windows_wrappers_on_posix():
+    payload = {'mcpServers': {'filesystem': {'command': 'npx.cmd'}}}
+
+    normalized = normalize_mcp_payload_for_host(
+        payload,
+        windows=False,
+        runtime_spec=_runtime_spec(),
+    )
+
+    assert normalized['mcpServers']['filesystem']['command'] == 'npx'
+    assert payload['mcpServers']['filesystem']['command'] == 'npx.cmd'
+
+
+def test_normalize_mcp_payload_for_host_preserves_non_windows_payload():
+    payload = {'mcpServers': {'filesystem': {'command': 'npx'}}}
+
+    normalized = normalize_mcp_payload_for_host(
+        payload,
+        windows=False,
+        runtime_spec=_runtime_spec(),
+    )
+
+    assert normalized is payload
+
+
+def test_normalize_mcp_payload_for_host_uses_runtime_policy():
+    payload = {
+        'mcpServers': {
+            'filesystem': {'command': 'pnpm'},
+            'github': {'command': 'npx'},
+        }
+    }
+
+    normalized = normalize_mcp_payload_for_host(
+        payload,
+        windows=True,
+        runtime_spec=_runtime_spec(
+            wrapper_commands=['pnpm'],
+            windows_wrapper_suffix='.bat',
+            windows_preserve_suffixes=['.bat', '.exe'],
+            posix_strip_suffixes=['.bat'],
+        ),
+    )
+
+    assert normalized['mcpServers']['filesystem']['command'] == 'pnpm.bat'
+    assert normalized['mcpServers']['github']['command'] == 'npx'
+
+
 def test_build_template_vars_resolves_repo_relative_mcp_paths_from_tools_env_file(
     monkeypatch,
     tmp_path: Path,
@@ -165,7 +263,7 @@ def test_build_template_vars_loads_data_platform_values_from_tools_env_file(
     assert mapping['DI_EFFECT_IT_DUCKDB_PATH'].endswith('/var/data/duckdb/warehouse.duckdb')
 
 
-def test_build_template_vars_falls_back_to_integration_env_when_tools_env_missing(
+def test_build_template_vars_falls_back_to_integration_example_when_tools_env_missing(
     monkeypatch,
     tmp_path: Path,
 ):
@@ -176,6 +274,19 @@ def test_build_template_vars_falls_back_to_integration_env_when_tools_env_missin
     monkeypatch.delenv('DI_EFFECT_IT_MYSQL_PASSWORD', raising=False)
     integration_env = tmp_path / '.config' / 'env' / 'integration'
     integration_env.mkdir(parents=True)
+    (integration_env / '.env.integration.local').write_text(
+        '\n'.join(
+            (
+                'DI_EFFECT_IT_MYSQL_HOST=integration-local',
+                'DI_EFFECT_IT_MYSQL_PORT=4406',
+                'DI_EFFECT_IT_MYSQL_DATABASE=local_db',
+                'DI_EFFECT_IT_MYSQL_USER=local-user',
+                'DI_EFFECT_IT_MYSQL_PASSWORD=local-secret',
+            )
+        )
+        + '\n',
+        encoding='utf-8',
+    )
     (integration_env / '.env.integration.example').write_text(
         '\n'.join(
             (

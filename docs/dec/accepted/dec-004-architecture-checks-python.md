@@ -7,6 +7,7 @@ summary: Adopt Import Linter for import-boundary checks (compat must not import 
 supersedes:
 superseded_by:
 links:
+
   - openspec/specs/layer-direction/spec.md
   - openspec/specs/package-isolation/spec.md
 ---

@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260310-docos-control-plane-single-source
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Eliminate dual-source DocOS registry synchronization by enforcing filesystem as the single control-plane source in rollout batches.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
+- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
 ---
 
 # DocOS Control Plane Single-Source Enforcement

@@ -72,6 +72,53 @@ def test_build_pre_push_steps_disables_integration_steps_in_strict_mode():
     assert all(step['detail'] == 'strict mode owns semantic validation' for step in integration)
 
 
+def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
+    monkeypatch.delenv(pre_push_hook.UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, raising=False)  # noqa: SLF001
+
+    steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
+        strict_mode=False,
+        run_hardening=False,
+        template_checks_required=False,
+        docker_python='python',
+    )
+
+    mirror = next(step for step in steps if step['label'] == 'universal gate mirror')
+
+    assert mirror['enabled'] is True
+    assert mirror['soft_fail'] is True
+    assert mirror['command_host'][-4:] == ['--stage', 'push', '--source', 'hook_pre_push']
+    assert mirror['command_docker'][-4:] == ['--stage', 'push', '--source', 'hook_pre_push']
+
+
+def test_run_named_step_soft_fails_when_requested(monkeypatch, tmp_path: Path, capsys) -> None:
+    monkeypatch.setattr(pre_push_hook, '_run', lambda *_args, **_kwargs: 7)
+
+    code = pre_push_hook._run_named_step(  # noqa: SLF001
+        tmp_path,
+        host_mode=True,
+        label='[semantic] universal gate mirror',
+        command=[
+            'python',
+            '-m',
+            'scripts.run.run_universal_gate',
+            '--stage',
+            'push',
+            '--source',
+            'hook_pre_push',
+        ],
+        shared_env={'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt'},
+        soft_fail=True,
+    )
+
+    captured = capsys.readouterr()
+
+    assert code == 0
+    assert (
+        'WARN: [semantic] universal gate mirror failed (exit=7); continuing because observe-only.'
+        in captured.err
+    )
+
+
 def test_hook_uses_shared_tool_stack_defaults():
     assert pre_push_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
     assert Path(AUTONOMY_COMPOSE_REL) == pre_push_hook.DOCKER_GATE_COMPOSE_RELATIVE

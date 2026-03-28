@@ -17,8 +17,8 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ## Module Structure
 
-| Module                   | File                                                                           | Description                                                     | Lines |
-| ------------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------- | ----- |
+| Module                   | File                                                                        | Description                                                     | Lines |
+| ------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |
 | **Main Index**           | code-examples.md                                                            | This file - navigation hub                                      | ~150  |
 | **Basic Usage**          | [Core Code Examples - Basic Usage](basic-usage.md)                          | Basic DI, Scopes, Effect Monad                                  | ~300  |
 | **Advanced Features**    | [Core Code Examples - Advanced Features](advanced-features.md)              | Concurrency, Async, Constructor Injection, Type System, Testing | ~350  |

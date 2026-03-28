@@ -105,36 +105,36 @@ FILE_METADATA: Dict[str, Tuple[str, str]] = {
         'MCP client configuration template.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json': (
-        'Tool-bound',
-        'Shared MCP client configuration overlay.',
+        'Generated',
+        'Shared MCP client configuration overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json': (
-        'Tool-bound',
-        'Docs MCP segment overlay.',
+        'Generated',
+        'Docs MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json': (
-        'Tool-bound',
-        'Memory-base MCP segment overlay.',
+        'Generated',
+        'Memory-base MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json': (
-        'Tool-bound',
-        'Memory MCP segment overlay.',
+        'Generated',
+        'Memory MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json': (
-        'Tool-bound',
-        'Skills MCP segment overlay.',
+        'Generated',
+        'Skills MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json': (
-        'Tool-bound',
-        'GitLab-first MCP shared overlay.',
+        'Generated',
+        'GitLab-first MCP shared overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json': (
-        'Tool-bound',
-        'Data-platform MCP segment overlay.',
+        'Generated',
+        'Data-platform MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
     'packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json': (
-        'Tool-bound',
-        'YouTrack MCP segment overlay.',
+        'Generated',
+        'YouTrack MCP segment overlay materialized from the MCP catalog SSOT.',
     ),
 }
 

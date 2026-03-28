@@ -328,9 +328,12 @@ Migration note (2026-03-17):
 - [`scripts/sync/sync_package_build_targets.py`](sync/sync_package_build_targets.py) (RUN-67): sync Hatch wheel build targets in package
   pyprojects.
 - [`scripts/sync/sync_package_metadata_policy.py`](sync/sync_package_metadata_policy.py) (RUN-65): sync package metadata extras tables.
+- [`scripts/sync/sync_mcp_pkgdata.py`](sync/sync_mcp_pkgdata.py): sync generated
+  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.shared.json` from
+  `.config/tooling/mcp/catalog.toml`.
 - [`scripts/sync/sync_mcp_examples.py`](sync/sync_mcp_examples.py): sync `tools/mcp/*.example.json` from
-  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json` (SSOT source), including
-  the generated legacy docs+memory example from docs+memory segment sources.
+  `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/*.json`, where `mcp*.shared.json`
+  is generated from `.config/tooling/mcp/catalog.toml`.
 - [`scripts/sync/sync_ci_templates.py`](sync/sync_ci_templates.py): sync hosted CI files ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml),
   [`.gitlab-ci.yml`](../.gitlab-ci.yml)) from `.config/ci/*.template` sources on demand.
 - [`scripts/sync/update_design_doc_counts.py`](sync/update_design_doc_counts.py) (SSOT-09): update design doc line counts.

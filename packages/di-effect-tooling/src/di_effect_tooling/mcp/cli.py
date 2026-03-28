@@ -12,7 +12,6 @@ Boundary: Orchestrates CLI flows; delegates to di_effect_tooling.mcp.runtime hel
 import importlib.util
 import json
 import os
-import re
 import sys
 from copy import deepcopy
 from datetime import datetime
@@ -46,21 +45,25 @@ from di_effect_tooling.mcp.runtime.clients import default_ai_path
 from di_effect_tooling.mcp.runtime.clients import default_junie_path
 from di_effect_tooling.mcp.runtime.clients import resolve_clients
 from di_effect_tooling.mcp.runtime.config import merge_mcp_config
+from di_effect_tooling.mcp.runtime.config import normalize_mcp_payload_for_host
 from di_effect_tooling.mcp.runtime.config import read_json
 from di_effect_tooling.mcp.runtime.config import render_template
 from di_effect_tooling.mcp.runtime.config import render_template_text
 from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
 from di_effect_tooling.mcp.runtime.config import write_json
 from di_effect_tooling.mcp.runtime.paths import build_repo_pythonpath
-from di_effect_tooling.mcp.runtime.paths import normalize_slash_path
 from di_effect_tooling.mcp.runtime.paths import resolve_repo_root
 from di_effect_tooling.mcp.runtime.pkgdata_access import read_mcp_pkgdata_text
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.mcp.runtime.pycharm import update_pycharm_servers
 from di_effect_tooling.mcp.runtime.smoke import resolve_config
 from di_effect_tooling.mcp.runtime.smoke import run_smoke_sync
+from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.spec import load_mcp_runtime_spec
 from di_effect_tooling.mcp.runtime.targets import load_mcp_target_rules
+from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_STRICT_RENDER_KEYS
+from di_effect_tooling.mcp.runtime.template_contract import collect_memory_db_path_hygiene_issues
+from di_effect_tooling.mcp.runtime.template_contract import collect_unresolved_template_vars
 from di_effect_tooling.mcp.runtime.templates import load_template_text
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.process.commands import find_executable
@@ -103,30 +106,7 @@ _GATE_STAGE_PLAN = 'plan'
 _GATE_STAGE_EDIT = 'edit'
 _GATE_STAGE_VALIDATE = 'validate'
 _GATE_STAGE_RELEASE = 'release'
-_UNRESOLVED_TEMPLATE_VAR_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
-_REQUIRED_RESOLVED_TEMPLATE_VARS = frozenset(
-    (
-        'REPO_ROOT',
-        'MCP_PYTHON',
-        'PATHSEP',
-        'REPO_PYTHONPATH',
-        'SKILLS_DIR',
-        'MEMORY_DB_PATH',
-        'DATABASE_URL',
-        'REDIS_URL',
-        'YOUTRACK_MCP_URL',
-        'YOUTRACK_MCP_AUTH_HEADER',
-        'DI_EFFECT_IT_MYSQL_CONNECTION_STRING',
-        'DI_EFFECT_IT_MYSQL_USER',
-        'DI_EFFECT_IT_MYSQL_PASSWORD',
-        'DI_EFFECT_IT_MSSQL_SERVER_NAME',
-        'DI_EFFECT_IT_MSSQL_DATABASE_NAME',
-        'DI_EFFECT_IT_MSSQL_SQL_AUTH_MODE',
-        'DI_EFFECT_IT_MSSQL_USERNAME',
-        'DI_EFFECT_IT_MSSQL_PASSWORD',
-        'DI_EFFECT_IT_DUCKDB_PATH',
-    )
-)
+_REQUIRED_RESOLVED_TEMPLATE_VARS = MCP_TEMPLATE_STRICT_RENDER_KEYS
 
 
 @app.command()
@@ -287,6 +267,7 @@ def install(  # noqa: PLR0913
         client_configs,
         managed_payload=managed_payload,
         managed_server_names=managed_server_names,
+        runtime_spec=runtime_spec,
     )
     _update_install_pycharm(
         args=args,
@@ -706,6 +687,9 @@ def doctor(  # noqa: PLR0913, C901
     json_mode = args.json_output if isinstance(args.json_output, bool) else False
 
     checks: List[Dict[str, object]] = []
+    managed_payload: Optional[Dict[str, object]] = None
+    managed_launchers: List[str] = []
+    optional_launchers: List[str] = []
 
     def _record(name: str, ok: bool, detail: str, *, required: bool = True) -> None:
         checks.append({'name': name, 'ok': ok, 'required': required, 'detail': detail})
@@ -714,6 +698,7 @@ def doctor(  # noqa: PLR0913, C901
     _record('repo_root', root.exists(), str(root))
 
     runtime_spec = load_mcp_runtime_spec(root=root)
+    optional_launchers = list(runtime_spec.doctor_optional_executables)
     _record('runtime_spec', True, 'Loaded runtime spec.')
 
     try:
@@ -734,24 +719,17 @@ def doctor(  # noqa: PLR0913, C901
         _record('mcp_python', False, str(exc))
         resolved_python = args.mcp_python or args.python_cmd
 
-    for tool_name, required in (('npx', True), ('uvx', True), ('docker', False)):
-        path_value = find_executable(tool_name)
-        _record(
-            f'exe_{tool_name}',
-            path_value is not None,
-            path_value or f'{tool_name} not found',
-            required=required,
-        )
-
     try:
-        load_template_text()
+        template_text = load_template_text()
+        managed_template = render_template_text(template_text, str(root), resolved_python)
         _record('base_template', True, 'Base MCP template is available.')
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, TypeError, json.JSONDecodeError) as exc:
         _record('base_template', False, str(exc))
+        managed_template = None
 
     try:
         assembly = _load_mcp_assembly_or_exit(root=root)
-        _resolve_shared_overlay(
+        shared_overlay = _resolve_shared_overlay(
             str(root),
             resolved_python,
             shared_config=args.shared_config,
@@ -762,6 +740,8 @@ def doctor(  # noqa: PLR0913, C901
         _record('shared_overlay', True, 'Shared overlay resolved.')
     except SystemExit as exc:
         _record('shared_overlay', False, str(exc))
+        shared_overlay = None
+        assembly = None
 
     try:
         client_configs = resolve_clients(
@@ -787,6 +767,7 @@ def doctor(  # noqa: PLR0913, C901
         config_ok, config_detail = _diagnose_mcp_config_path(
             client_config_path,
             target=target_name,
+            runtime_spec=runtime_spec,
         )
         _record(
             f'client_{client["key"]}_config',
@@ -794,10 +775,49 @@ def doctor(  # noqa: PLR0913, C901
             config_detail,
         )
 
+    if managed_template is not None and assembly is not None:
+        merged_payload = _merge_template_with_shared(
+            template=managed_template, shared=shared_overlay
+        )
+        normalized_payload = normalize_mcp_payload_for_host(
+            merged_payload,
+            runtime_spec=runtime_spec,
+        )
+        managed_payload = normalized_payload or merged_payload
+        managed_launchers = sorted(
+            _collect_doctor_required_executables(
+                managed_payload,
+                client_configs=client_configs,
+                runtime_spec=runtime_spec,
+                resolved_python=resolved_python,
+            )
+        )
+        for executable in managed_launchers:
+            path_value = find_executable(executable)
+            _record(
+                _doctor_executable_check_name(executable),
+                path_value is not None,
+                path_value or f'{executable} not found',
+            )
+    optional_launchers = [
+        executable
+        for executable in runtime_spec.doctor_optional_executables
+        if executable not in managed_launchers
+    ]
+    for executable in optional_launchers:
+        path_value = find_executable(executable)
+        _record(
+            _doctor_executable_check_name(executable),
+            path_value is not None,
+            path_value or f'{executable} not found',
+            required=False,
+        )
+
     repo_local_ai_config = (root / '.ai' / 'mcp' / 'mcp.json').resolve()
     repo_local_ok, repo_local_detail = _diagnose_mcp_config_path(
         repo_local_ai_config,
         target='repo-local-ai',
+        runtime_spec=runtime_spec,
     )
     _record(
         'repo_local_ai_config',
@@ -815,6 +835,9 @@ def doctor(  # noqa: PLR0913, C901
         'strict': strict_mode,
         'repo_root': str(root),
         'checks': checks,
+        'managed_launchers': managed_launchers,
+        'optional_launchers': optional_launchers,
+        'host_launcher_policy': _build_doctor_host_launcher_policy_payload(runtime_spec),
     }
     if json_mode:
         emit_line(json.dumps(payload, indent=2), flush=True)
@@ -1359,6 +1382,9 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
         str: Human-facing report text.
     """
     checks = cast(List[Dict[str, object]], payload.get('checks') or [])
+    managed_launchers = cast(List[str], payload.get('managed_launchers') or [])
+    optional_launchers = cast(List[str], payload.get('optional_launchers') or [])
+    host_launcher_policy = cast(Dict[str, object], payload.get('host_launcher_policy') or {})
     required_failures = 0
     optional_findings = 0
     for entry in checks:
@@ -1380,6 +1406,20 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
             ],
         )
     ]
+    if managed_launchers or optional_launchers or host_launcher_policy:
+        sections.append(
+            render_section(
+                'Launchers',
+                rows=[
+                    ('Managed', _join_human_list(managed_launchers)),
+                    ('Optional', _join_human_list(optional_launchers)),
+                    (
+                        'Windows wrapper suffix',
+                        str(host_launcher_policy.get('windows_wrapper_suffix') or '-'),
+                    ),
+                ],
+            )
+        )
     if checks:
         sections.append(
             render_section(
@@ -1388,6 +1428,109 @@ def _render_mcp_doctor_report(payload: Dict[str, object]) -> str:
             )
         )
     return render_report('MCP Doctor', sections)
+
+
+def _collect_doctor_required_executables(
+    managed_payload: Dict[str, object],
+    *,
+    client_configs: Iterable[Dict[str, str]],
+    runtime_spec: McpRuntimeSpec,
+    resolved_python: str,
+) -> Set[str]:
+    """Collect required bare executables from managed payloads for doctor checks."""
+    executables: Set[str] = set()
+    for payload in _iter_doctor_managed_payloads(
+        managed_payload,
+        client_configs=client_configs,
+        runtime_spec=runtime_spec,
+    ):
+        executables.update(
+            _collect_doctor_payload_executables(payload, resolved_python=resolved_python)
+        )
+    return executables
+
+
+def _iter_doctor_managed_payloads(
+    managed_payload: Dict[str, object],
+    *,
+    client_configs: Iterable[Dict[str, str]],
+    runtime_spec: McpRuntimeSpec,
+) -> Iterable[Dict[str, object]]:
+    """Yield distinct managed payload variants relevant to doctor validation."""
+    yield managed_payload
+    seen_targets: Set[str] = set()
+    for client in client_configs:
+        target_name = _resolve_client_mcp_target(client)
+        if target_name is None or target_name in seen_targets:
+            continue
+        seen_targets.add(target_name)
+        sanitized = sanitize_mcp_payload_for_target(managed_payload, target=target_name)
+        adapted = sanitized or managed_payload
+        normalized = normalize_mcp_payload_for_host(adapted, runtime_spec=runtime_spec)
+        yield normalized or adapted
+    if 'repo-local-ai' in seen_targets:
+        return
+    sanitized = sanitize_mcp_payload_for_target(managed_payload, target='repo-local-ai')
+    adapted = sanitized or managed_payload
+    normalized = normalize_mcp_payload_for_host(adapted, runtime_spec=runtime_spec)
+    yield normalized or adapted
+
+
+def _collect_doctor_payload_executables(
+    payload: Dict[str, object],
+    *,
+    resolved_python: str,
+) -> Set[str]:
+    """Collect bare executable commands that doctor should resolve on PATH."""
+    executables: Set[str] = set()
+    servers = _require_mcp_servers_map(payload, source='doctor managed payload')
+    normalized_python = resolved_python.strip().lower()
+    for server in servers.values():
+        if not isinstance(server, dict):
+            continue
+        server_payload = cast(Dict[str, object], server)
+        command = server_payload.get('command')
+        executable = _normalize_doctor_executable(command, resolved_python=normalized_python)
+        if executable is not None:
+            executables.add(executable)
+    return executables
+
+
+def _normalize_doctor_executable(
+    command: object,
+    *,
+    resolved_python: str,
+) -> Optional[str]:
+    """Return one PATH-resolved executable name for doctor checks, if applicable."""
+    if not isinstance(command, str):
+        return None
+    normalized = command.strip()
+    if not normalized:
+        return None
+    if '/' in normalized or '\\' in normalized:
+        return None
+    if normalized.lower() == resolved_python:
+        return None
+    return normalized
+
+
+def _doctor_executable_check_name(executable: str) -> str:
+    """Return a stable doctor check name for one executable."""
+    token = ''.join(ch.lower() if ch.isalnum() else '_' for ch in executable).strip('_')
+    return 'exe_{0}'.format(token or 'command')
+
+
+def _build_doctor_host_launcher_policy_payload(
+    runtime_spec: McpRuntimeSpec,
+) -> Dict[str, object]:
+    """Return host launcher policy details for doctor diagnostics."""
+    policy = runtime_spec.host_command_policy
+    return {
+        'wrapper_commands': list(policy.wrapper_commands),
+        'windows_wrapper_suffix': policy.windows_wrapper_suffix,
+        'windows_preserve_suffixes': list(policy.windows_preserve_suffixes),
+        'posix_strip_suffixes': list(policy.posix_strip_suffixes),
+    }
 
 
 def _render_mcp_gate_report(payload: Dict[str, object]) -> str:
@@ -1616,6 +1759,7 @@ def _write_install_client_configs(
     *,
     managed_payload: Dict[str, object],
     managed_server_names: Set[str],
+    runtime_spec: McpRuntimeSpec,
 ) -> None:
     """Write merged managed MCP payloads to the selected clients.
 
@@ -1623,6 +1767,7 @@ def _write_install_client_configs(
         client_configs (Iterable[Dict[str, str]]): Selected client config descriptors.
         managed_payload (Dict[str, object]): Fully rendered managed MCP payload.
         managed_server_names (Set[str]): Server names owned by install flows.
+        runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
     """
     for client in client_configs:
         existing_payload = read_json(client['config_path'])
@@ -1636,6 +1781,9 @@ def _write_install_client_configs(
             sanitized = sanitize_mcp_payload_for_target(payload, target=target_name)
             if sanitized is not None:
                 payload = sanitized
+        normalized = normalize_mcp_payload_for_host(payload, runtime_spec=runtime_spec)
+        if normalized is not None:
+            payload = normalized
         write_json(client['config_path'], payload)
         emit_line('Updated MCP config:', client['config_path'])
 
@@ -2144,23 +2292,7 @@ def _collect_unresolved_template_vars(
     Returns:
         List[Tuple[str, str]]: Unresolved placeholder records as ``(path, name)`` tuples.
     """
-    if isinstance(payload, dict):
-        unresolved: List[Tuple[str, str]] = []
-        for key, value in payload.items():
-            key_path = f'{path}.{key}'
-            unresolved.extend(_collect_unresolved_template_vars(value, path=key_path))
-        return unresolved
-    if isinstance(payload, list):
-        unresolved_items: List[Tuple[str, str]] = []
-        for index, value in enumerate(payload):
-            unresolved_items.extend(
-                _collect_unresolved_template_vars(value, path=f'{path}[{index}]')
-            )
-        return unresolved_items
-    if isinstance(payload, str):
-        names = sorted(set(_UNRESOLVED_TEMPLATE_VAR_PATTERN.findall(payload)))
-        return [(path, name) for name in names]
-    return []
+    return collect_unresolved_template_vars(payload, path=path)
 
 
 def _assert_memory_db_path_hygiene(
@@ -2169,7 +2301,7 @@ def _assert_memory_db_path_hygiene(
     root: Path,
     source: str,
 ) -> None:
-    """Fail when ``memory-local`` points to a non-canonical repo-local DB path.
+    """Fail when MCP memory storage points to an unsafe repo-local path.
 
     Args:
         payload (Dict[str, object]): Rendered MCP payload to validate.
@@ -2183,7 +2315,7 @@ def _assert_memory_db_path_hygiene(
     if not issues:
         return
     joined = '; '.join(issues)
-    raise SystemExit(f'Unsafe MCP MEMORY_DB_PATH detected in {source}: {joined}')
+    raise SystemExit(f'Unsafe MCP memory storage config detected in {source}: {joined}')
 
 
 def _collect_memory_db_path_hygiene_issues(
@@ -2200,38 +2332,7 @@ def _collect_memory_db_path_hygiene_issues(
     Returns:
         List[str]: Validation issues; empty when compliant or memory-local is absent.
     """
-    try:
-        servers = _require_mcp_servers_map(payload, source='rendered MCP config')
-    except SystemExit as exc:
-        return [str(exc)]
-    memory_local = servers.get('memory-local')
-    if memory_local is None:
-        return []
-    if not isinstance(memory_local, dict):
-        return ['mcpServers.memory-local must be an object.']
-
-    memory_local_map = cast(Dict[str, object], memory_local)
-    env = memory_local_map.get('env')
-    if not isinstance(env, dict):
-        return ['mcpServers.memory-local.env must be an object.']
-
-    env_map = cast(Dict[str, object], env)
-    raw_path = env_map.get('MEMORY_DB_PATH')
-    if not isinstance(raw_path, str) or not raw_path.strip():
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
-    if _UNRESOLVED_TEMPLATE_VAR_PATTERN.search(raw_path):
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must not contain unresolved ${...}.']
-
-    normalized_path = normalize_slash_path(raw_path)
-    root_path = normalize_slash_path(str(root))
-    repo_prefix = root_path + '/'
-    safe_prefix = root_path + '/var/tools/mcp/memory/'
-    if normalized_path.startswith(repo_prefix) and not normalized_path.startswith(safe_prefix):
-        return [
-            'mcpServers.memory-local.env.MEMORY_DB_PATH must live under '
-            'var/tools/mcp/memory/ when pointing inside repo root.'
-        ]
-    return []
+    return collect_memory_db_path_hygiene_issues(payload, root=root)
 
 
 def _normalize_gate_stage(stage: str, *, assembly: McpAssembly) -> str:
@@ -2471,12 +2572,14 @@ def _diagnose_mcp_config_path(
     config_path: Path,
     *,
     target: Optional[str],
+    runtime_spec: McpRuntimeSpec,
 ) -> Tuple[bool, str]:
     """Diagnose a concrete MCP config file.
 
     Args:
         config_path (Path): MCP config file path.
         target (Optional[str]): Target alias/name whose tracked payload mutations must already be applied.
+        runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
 
     Returns:
         Tuple[bool, str]: Boolean status and human-readable detail.
@@ -2499,11 +2602,13 @@ def _diagnose_mcp_config_path(
         return False, f'{config_path} defines no MCP servers'
     if target is not None:
         sanitized = sanitize_mcp_payload_for_target(payload, target=target)
-        if sanitized != payload:
+        normalized = normalize_mcp_payload_for_host(sanitized, runtime_spec=runtime_spec)
+        if normalized != payload:
             return False, _build_target_drift_detail(
                 config_path,
                 payload,
-                sanitized,
+                normalized,
+                runtime_spec=runtime_spec,
             )
     return True, f'{config_path} ({len(servers)} servers)'
 
@@ -2512,6 +2617,8 @@ def _build_target_drift_detail(
     config_path: Path,
     payload: Dict[str, object],
     sanitized: Optional[Dict[str, object]],
+    *,
+    runtime_spec: McpRuntimeSpec,
 ) -> str:
     """Describe why a target-adapted MCP config needs tracked rules reapplied.
 
@@ -2519,6 +2626,7 @@ def _build_target_drift_detail(
         config_path (Path): Config file path being diagnosed.
         payload (Dict[str, object]): Original parsed MCP config payload.
         sanitized (Optional[Dict[str, object]]): Sanitized payload after local-safety filtering.
+        runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
 
     Returns:
         str: Human-readable remediation detail for the safety drift.
@@ -2534,8 +2642,52 @@ def _build_target_drift_detail(
         issues.append('remove desktop-commander')
     if original_servers.get('memory') != sanitized_servers.get('memory'):
         issues.append('replace semantic memory with official server-memory')
+    original_cmd_wrappers = _payload_uses_windows_wrappers(
+        payload,
+        runtime_spec=runtime_spec,
+    )
+    sanitized_cmd_wrappers = _payload_uses_windows_wrappers(
+        sanitized_payload,
+        runtime_spec=runtime_spec,
+    )
+    if original_cmd_wrappers != sanitized_cmd_wrappers:
+        if sanitized_cmd_wrappers:
+            wrapper_suffix = runtime_spec.host_command_policy.windows_wrapper_suffix
+            issues.append(
+                'rewrite managed launchers to Windows {0} wrappers'.format(wrapper_suffix)
+            )
+        else:
+            issues.append('remove Windows launcher wrappers for the current host')
     detail = ', '.join(issues) or 'reapply tracked target rules'
     return f'{config_path} needs refresh: {detail}'
+
+
+def _payload_uses_windows_wrappers(
+    payload: Dict[str, object],
+    *,
+    runtime_spec: McpRuntimeSpec,
+) -> bool:
+    """Return whether any MCP server command uses the tracked Windows wrapper suffix.
+
+    Args:
+        payload (Dict[str, object]): Rendered MCP payload.
+        runtime_spec (McpRuntimeSpec): Runtime policy for host normalization.
+
+    Returns:
+        bool: True when any server command uses the tracked Windows wrapper suffix.
+    """
+    wrapper_suffix = runtime_spec.host_command_policy.windows_wrapper_suffix.lower()
+    servers = payload.get('mcpServers')
+    if not isinstance(servers, dict):
+        return False
+    for server in servers.values():
+        if not isinstance(server, dict):
+            continue
+        server_payload = cast(Dict[str, object], server)
+        command = server_payload.get('command')
+        if isinstance(command, str) and command.strip().lower().endswith(wrapper_suffix):
+            return True
+    return False
 
 
 def _run_cli(argv: Optional[List[str]] = None, *, prog_name: Optional[str] = None) -> int:

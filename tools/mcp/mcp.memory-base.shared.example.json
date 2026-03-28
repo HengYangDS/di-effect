@@ -1,5 +1,5 @@
 {
-  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json. Memory base overlay for fallback memory endpoints shared across profiles. Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json. Memory base overlay for fallback memory endpoints shared across profiles. Edit .config/tooling/mcp/catalog.toml and run scripts/sync/sync_mcp_pkgdata.py then scripts/sync/sync_mcp_examples.py.",
   "mcpServers": {
     "memory": {
       "command": "npx",

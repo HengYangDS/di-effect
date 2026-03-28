@@ -108,11 +108,11 @@ def test_run_formats_generated_registry_markdown(tmp_path: Path, monkeypatch):
 def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path, monkeypatch):
     docs_root = tmp_path / 'docs'
     dec_root = docs_root / 'dec'
-    current_dir = dec_root / 'current'
+    accepted_dir = dec_root / 'accepted'
     templates_dir = dec_root / 'templates'
-    current_dir.mkdir(parents=True, exist_ok=True)
+    accepted_dir.mkdir(parents=True, exist_ok=True)
     templates_dir.mkdir(parents=True, exist_ok=True)
-    current_doc = current_dir / 'dec-002-example.md'
+    current_doc = accepted_dir / 'dec-002-example.md'
     template_doc = templates_dir / 'dec-template.md'
     current_doc.write_text('# DEC-002 Example\n', encoding='utf-8')
     template_doc.write_text('# DEC Template\n', encoding='utf-8')
@@ -122,7 +122,7 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path,
     documents = generate_ssot_views._sync_documents(  # noqa: SLF001
         existing={
             'dec/README.md': {'doc_id': 'DOC-DEC-002'},
-            'dec/current/dec-002-example.md': {'doc_id': 'DOC-ROOT-017'},
+            'dec/accepted/dec-002-example.md': {'doc_id': 'DOC-ROOT-017'},
             'dec/templates/dec-template.md': {'doc_id': 'DOC-DEC-TEMPLATE'},
         },
         current_paths=[current_doc, template_doc],
@@ -133,7 +133,7 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path,
     assert documents == [
         {
             'doc_id': 'DOC-DEC-003',
-            'path': 'dec/current/dec-002-example.md',
+            'path': 'dec/accepted/dec-002-example.md',
             'title': 'DEC-002 Example',
             'type': 'spec',
             'domain': 'DEC',
@@ -155,6 +155,55 @@ def test_sync_documents_reassigns_invalid_and_mismatched_doc_ids(tmp_path: Path,
             'source_of_truth': True,
             'notes': '',
         },
+    ]
+
+
+def test_sync_documents_preserves_doc_id_through_redirected_path_rename(
+    tmp_path: Path, monkeypatch
+):
+    docs_root = tmp_path / 'docs'
+    dec_root = docs_root / 'dec'
+    accepted_dir = dec_root / 'accepted'
+    accepted_dir.mkdir(parents=True, exist_ok=True)
+    renamed_doc = accepted_dir / 'dec-002-example.md'
+    renamed_doc.write_text('# DEC-002 Example\n', encoding='utf-8')
+
+    monkeypatch.setattr(generate_ssot_views, 'repo_root', lambda: tmp_path)
+
+    documents = generate_ssot_views._sync_documents(  # noqa: SLF001
+        existing={
+            'dec/current/dec-002-example.md': {
+                'doc_id': 'DOC-DEC-002',
+                'owner': 'architecture-committee',
+                'review_after': '2026-12-31',
+                'status': 'active',
+            }
+        },
+        current_paths=[renamed_doc],
+        domains=[{'code': 'DEC', 'name': 'Decisions', 'prefixes': ['dec/']}],
+        prune=True,
+        redirects=(
+            {
+                'from': 'dec/current/',
+                'to': 'dec/accepted/',
+                'match': 'prefix',
+            },
+        ),
+    )
+
+    assert documents == [
+        {
+            'doc_id': 'DOC-DEC-002',
+            'path': 'dec/accepted/dec-002-example.md',
+            'title': 'DEC-002 Example',
+            'type': 'spec',
+            'domain': 'DEC',
+            'status': 'active',
+            'owner': 'architecture-committee',
+            'review_after': '2026-12-31',
+            'source_of_truth': True,
+            'notes': '',
+        }
     ]
 
 

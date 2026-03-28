@@ -8,6 +8,7 @@ summary: Adopt single-master work-tracking control plane with provider adapter b
 supersedes:
 superseded_by:
 links:
+
   - openspec/specs/control-plane-coordination/spec.md
   - openspec/specs/provider-boundaries/spec.md
 ---

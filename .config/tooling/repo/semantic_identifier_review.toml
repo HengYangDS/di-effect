@@ -39,6 +39,18 @@ decision = "retain"
 reason = "catalog_owner mirrors the upstream BI metadata contract and distinguishes it from ownership.team."
 
 [[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py"
+key = "owner"
+decision = "retain"
+reason = "owner is read only as a deprecated task-contract compatibility alias while live control-plane writes emit responsible_agent_id."
+
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/agents/state/tasks.py"
+key = "owner"
+decision = "retain"
+reason = "owner is read only to project pre-migration control-plane events into responsible_agent_id."
+
+[[structured_key_entries]]
 path = "scripts/docs/generate_stale_report.py"
 key = "stale_by_owner"
 decision = "retain"

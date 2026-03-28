@@ -95,18 +95,23 @@ Report findings first.
 """
     _write(root / '.config' / 'ide' / 'pycharm' / 'JunieProjectTechnologies.xml', technologies)
     _write(root / '.idea' / 'JunieProjectTechnologies.xml', technologies)
-    run_dir = root / '.config' / 'ide' / 'pycharm' / 'runConfigurations'
-    for name in (
+    run_config_names = (
         'run_ai_ide_audit.xml',
         'run_ai_ide_audit_with_mcp.xml',
+        'run_ide_apply.xml',
         'run_ide_check.xml',
         'run_mcp_ai_install.xml',
         'run_mcp_ai_smoke.xml',
         'run_mcp_doctor.xml',
         'run_mcp_junie_install.xml',
         'run_mcp_junie_smoke.xml',
+    )
+    for run_dir in (
+        root / '.config' / 'ide' / 'pycharm' / 'runConfigurations',
+        root / '.idea' / 'runConfigurations',
     ):
-        _write(run_dir / name, '<component name="ProjectRunConfigurationManager" />\n')
+        for name in run_config_names:
+            _write(run_dir / name, '<component name="ProjectRunConfigurationManager" />\n')
 
 
 # ============================================================================
@@ -197,6 +202,117 @@ var/
     assert by_name['Local Junie technologies baseline'].ok is False
     assert by_name['Shared AI/MCP run configurations'].ok is False
     assert 'run_mcp_ai_smoke.xml' in by_name['Shared AI/MCP run configurations'].detail
+    assert by_name['Local AI/MCP run configurations'].ok is True
+
+
+def test_collect_auto_checks_reports_local_run_config_drift(tmp_path: Path):
+    _create_recommended_layout(tmp_path)
+    (tmp_path / '.idea' / 'runConfigurations' / 'run_ide_apply.xml').unlink()
+
+    checks = run_ai_ide_audit._collect_auto_checks(  # noqa: SLF001
+        tmp_path,
+        tmp_path / '.idea',
+        tmp_path / '.config' / 'ide' / 'pycharm',
+    )
+    by_name = {check.name: check for check in checks}
+
+    assert by_name['Shared AI/MCP run configurations'].ok is True
+    assert by_name['Local AI/MCP run configurations'].ok is False
+    assert 'run_ide_apply.xml' in by_name['Local AI/MCP run configurations'].detail
+
+
+def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_path: Path):
+    _create_recommended_layout(tmp_path)
+    user_root = tmp_path / 'PyCharm2025.3'
+    options_dir = user_root / 'options'
+    _write(
+        options_dir / 'junie.xml',
+        """<application>
+  <component name="JunieProject">
+    <option name="model" value="Claude Opus 4.6" />
+  </component>
+</application>
+""",
+    )
+    _write(
+        options_dir / 'llm.mcpServers.xml',
+        """<application>
+  <component name="McpApplicationServerCommands" autoEnableExternalChanges="true" />
+</application>
+""",
+    )
+    _write(
+        options_dir / 'mcpServer.xml',
+        """<application>
+  <component name="McpServerSettings">
+    <option name="enableMcpServer" value="true" />
+    <option name="enableBraveMode" value="false" />
+  </component>
+</application>
+""",
+    )
+    _write(
+        options_dir / 'AIAssistantPromptLibraryStorage.xml',
+        """<application>
+  <component name="AIAssistantPromptLibraryStorage">
+    <option name="prompts">
+      <map>
+        <entry key="custom_prompt">
+          <value>
+            <AIAssistantStoredPrompt>
+              <option name="builtIn" value="false" />
+            </AIAssistantStoredPrompt>
+          </value>
+        </entry>
+        <entry key="builtin_prompt">
+          <value>
+            <AIAssistantStoredPrompt>
+              <option name="builtIn" value="true" />
+            </AIAssistantStoredPrompt>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</application>
+""",
+    )
+    monkeypatch.setattr(
+        run_ai_ide_audit, 'resolve_pycharm_root', lambda override=None: str(user_root)
+    )
+
+    advisories = run_ai_ide_audit._collect_local_user_advisories(  # noqa: SLF001
+        tmp_path / '.idea',
+        pycharm_config_root=None,
+    )
+    by_name = {item.name: item.detail for item in advisories}
+
+    assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
+    assert by_name['PyCharm user config root'] == str(user_root)
+    assert by_name['Junie user model'] == 'Claude Opus 4.6'
+    assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
+    assert by_name['PyCharm MCP server'] == 'server enabled, Brave mode disabled'
+    assert by_name['AI Assistant custom prompts'] == '1 custom prompt(s)'
+
+
+def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tmp_path: Path):
+    _create_recommended_layout(tmp_path)
+
+    def _raise_value_error(override=None):  # noqa: ANN001
+        raise ValueError('no installed PyCharm config directory')
+
+    monkeypatch.setattr(run_ai_ide_audit, 'resolve_pycharm_root', _raise_value_error)
+
+    advisories = run_ai_ide_audit._collect_local_user_advisories(  # noqa: SLF001
+        tmp_path / '.idea',
+        pycharm_config_root=None,
+    )
+    by_name = {item.name: item.detail for item in advisories}
+
+    assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
+    assert (
+        'unavailable: no installed PyCharm config directory' in by_name['PyCharm user config root']
+    )
 
 
 def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
@@ -235,10 +351,36 @@ def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
     ]
 
 
+def test_run_mcp_checks_surfaces_last_failure_line(monkeypatch, tmp_path: Path):
+    def _fake_run(command, cwd=None, capture_output=False):  # noqa: ANN001
+        return CompletedProcess(
+            command,
+            1,
+            stdout='',
+            stderr=(
+                'Traceback (most recent call last):\n'
+                "ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'\n"
+            ),
+        )
+
+    monkeypatch.setattr(run_ai_ide_audit, 'run_command', _fake_run)
+
+    checks = run_ai_ide_audit._run_mcp_checks(tmp_path, python_cmd='/usr/bin/python')  # noqa: SLF001
+
+    assert [check.detail for check in checks] == [
+        "failed: ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'",
+        "failed: ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'",
+        "failed: ModuleNotFoundError: No module named 'di_effect_tooling.mcp.runtime.catalog'",
+    ]
+
+
 def test_run_includes_mcp_checks_when_enabled(monkeypatch, tmp_path: Path):
     emitted = []
     captured = {}
     sentinel_checks = [run_ai_ide_audit.AuditCheck('MCP doctor', True, 'passed')]
+    sentinel_advisories = [
+        run_ai_ide_audit.AdvisoryItem('Junie user model', 'default recommended model')
+    ]
 
     monkeypatch.setattr(run_ai_ide_audit, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -256,6 +398,11 @@ def test_run_includes_mcp_checks_when_enabled(monkeypatch, tmp_path: Path):
         ),  # noqa: ANN001
     )
     monkeypatch.setattr(
+        run_ai_ide_audit,
+        '_collect_local_user_advisories',
+        lambda idea_dir, pycharm_config_root: sentinel_advisories,  # noqa: ANN001
+    )
+    monkeypatch.setattr(
         run_ai_ide_audit, 'emit_line', lambda *parts, **_kwargs: emitted.append(parts[0])
     )
 
@@ -265,6 +412,7 @@ def test_run_includes_mcp_checks_when_enabled(monkeypatch, tmp_path: Path):
             template_dir='.config/ide/pycharm',
             manual=False,
             with_mcp=True,
+            pycharm_config_root=None,
             python_cmd='/usr/bin/python',
         )
     )
@@ -273,6 +421,8 @@ def test_run_includes_mcp_checks_when_enabled(monkeypatch, tmp_path: Path):
     assert captured == {'root': tmp_path, 'python_cmd': '/usr/bin/python'}
     assert 'AI IDE baseline checks passed.' in emitted
     assert '[ok] MCP doctor: passed' in emitted
+    assert 'Detected local PyCharm AI settings:' in emitted
+    assert '- Junie user model: default recommended model' in emitted
 
 
 def test_emit_report_prints_manual_checklist(monkeypatch):
@@ -294,3 +444,58 @@ def test_emit_report_prints_manual_checklist(monkeypatch):
     assert 'Auto-checked items:' in emitted
     assert 'Manual PyCharm settings to confirm:' in emitted
     assert 'Reference: docs/guides/reference/ide-tooling.md' in emitted
+
+
+def test_emit_report_prints_local_user_advisories(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(
+        run_ai_ide_audit, 'emit_line', lambda *parts, **_kwargs: emitted.append(parts[0])
+    )
+
+    code = run_ai_ide_audit._emit_report(  # noqa: SLF001
+        [run_ai_ide_audit.AuditCheck('AI ignore baseline', True, 'ok')],
+        manual=False,
+        advisories=[
+            run_ai_ide_audit.AdvisoryItem('Junie user model', 'Claude Opus 4.6'),
+            run_ai_ide_audit.AdvisoryItem(
+                'PyCharm MCP server', 'server enabled, Brave mode enabled'
+            ),
+        ],
+    )
+
+    assert code == 0
+    assert 'Detected local PyCharm AI settings:' in emitted
+    assert '- Junie user model: Claude Opus 4.6' in emitted
+    assert '- PyCharm MCP server: server enabled, Brave mode enabled' in emitted
+
+
+def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
+    emitted = []
+    monkeypatch.setattr(
+        run_ai_ide_audit, 'emit_line', lambda *parts, **_kwargs: emitted.append(parts[0])
+    )
+
+    code = run_ai_ide_audit._emit_report(  # noqa: SLF001
+        [
+            run_ai_ide_audit.AuditCheck(
+                'MCP doctor',
+                False,
+                'failed: repo local ai config needs refresh',
+            ),
+            run_ai_ide_audit.AuditCheck(
+                'AI Assistant home MCP smoke',
+                True,
+                'passed',
+            ),
+        ],
+        manual=False,
+    )
+
+    assert code == 1
+    assert 'Suggested MCP refresh commands:' in emitted
+    assert (
+        '- python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm'
+        in emitted
+    )
+    assert '- python -m scripts.sync.sync_local_mcp_config' in emitted
+    assert '- python -m di_effect_tooling.mcp doctor' in emitted

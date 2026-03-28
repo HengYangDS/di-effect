@@ -5,7 +5,6 @@
 # ============================================================================
 
 import re
-import sys
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -15,12 +14,14 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -279,7 +280,7 @@ def _run(args) -> int:
     """Run."""
     root = resolve_docs_root(str(ROOT))
     if not root.exists():
-        emit_line('docs/ssot dir not found.', file=sys.stderr)
+        emit_check_error('Version history', reason='docs/ssot dir not found')
         return 2
 
     errors: List[str] = []
@@ -292,12 +293,10 @@ def _run(args) -> int:
         errors.extend(_scan_file(path))
 
     if errors:
-        for err in errors:
-            emit_line(f'- {err}')
-        emit_line('\nVersion history check: FAIL')
+        emit_check_failure_report('Version history', issues=errors)
         return 1
 
-    emit_line('Version history check: PASS')
+    emit_check_success('Version history')
     return 0
 
 

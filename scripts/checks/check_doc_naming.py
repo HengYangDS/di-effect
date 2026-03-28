@@ -15,13 +15,13 @@ Rules:
 # ============================================================================
 
 import re
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Set
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -246,7 +246,7 @@ def _run(args) -> int:
     if not root.is_absolute():
         root = (repo / root).resolve()
     if not root.exists():
-        emit_line(f'Root not found: {root}', file=sys.stderr)
+        emit_check_error('Doc naming', reason='root not found: {0}'.format(root))
         return 2
 
     errors = _validate_convention_inventory(root, repo=repo)

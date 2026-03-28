@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260308-agentic-workflow-summary-contract-and-docker-gate-regression
 status: draft
 owner: architecture-committee
 date: 2026-03-08
 summary: Add workflow summary contract gate and docker-gate regression tests for control-plane enforcement flow.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
-  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+
+- docs/ssot/planning/02/10-authority-lock-gitlab-single-master-plan.md
+- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+
 ---
 
 # Agentic Workflow Summary Contract And Docker Gate Regression

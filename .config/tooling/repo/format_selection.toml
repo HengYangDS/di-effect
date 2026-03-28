@@ -84,6 +84,7 @@ allowed_files = [
   "resources/packs/examples/manifest.json",
   "resources/registry/resources.json",
   "rules/lint/module_layout.schema.json",
+  "system/kernel.schema.json",
   "tests/allure_categories.json",
   "tools/likec4/package.json",
   "tools/likec4/package-lock.json",

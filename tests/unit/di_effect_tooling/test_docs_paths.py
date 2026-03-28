@@ -164,7 +164,7 @@ class TestSsotHelpers:
         [
             ('docs/ssot/core/status.md', True),
             ('docs/guides/reference/spec-workflow.md', True),
-            ('docs/dec/current/dec-001-open-spec-governance.md', True),
+            ('docs/dec/accepted/dec-001-open-spec-governance.md', True),
             ('docs/operations/ci-contract.md', False),
         ],
     )

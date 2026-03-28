@@ -29,7 +29,7 @@ Repo = Truth + Rule + Realization + Proof + State
 
 | Plane         | What it means                                      | Typical roots                                                                    |
 | ------------- | -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `Truth`       | What the repository claims is true                 | `openspec/specs/`, `docs/adr/current/`, `docs/dec/current/`                      |
+| `Truth`       | What the repository claims is true                 | `openspec/specs/`, `docs/adr/accepted/`, `docs/dec/accepted/`                    |
 | `Rule`        | What constrains or compiles the truth              | `.config/tooling/repo/meta/`, `rules/`, `docs/_meta/` for docs only              |
 | `Realization` | What materially implements or expresses the system | `packages/`, `docs/`, `skills/`, `examples/`, `scripts/`, `tools/`, `resources/` |
 | `Proof`       | What demonstrates the realizations are valid       | `tests/`, proof scripts, drills, checks, validation reports                      |
@@ -123,10 +123,14 @@ Initial landing layout:
 
 Responsibilities:
 
-- `asset_kinds.toml`: canonical asset taxonomy and ID prefixes
-- `relation_types.toml`: allowed relation vocabulary
-- `surface_roles.toml`: top-level and key subroot plane mapping
-- `projection_contracts.toml`: how DocOS, architecture views, and reports derive from canonical inputs
+- [`asset_kinds.toml`](../../../.config/tooling/repo/meta/asset_kinds.toml): canonical asset
+  taxonomy and ID prefixes
+- [`relation_types.toml`](../../../.config/tooling/repo/meta/relation_types.toml): allowed
+  relation vocabulary
+- [`surface_roles.toml`](../../../.config/tooling/repo/meta/surface_roles.toml): top-level and key
+  subroot plane mapping
+- [`projection_contracts.toml`](../../../.config/tooling/repo/meta/projection_contracts.toml): how
+  DocOS, architecture views, and reports derive from canonical inputs
 
 Non-goal for this directory:
 

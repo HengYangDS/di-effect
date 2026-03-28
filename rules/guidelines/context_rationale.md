@@ -625,7 +625,7 @@ Complete coverage, no overlap. Every concern has exactly one home.
 
 Extract and abstract common patterns. Single point of change.
 
-#### SOLID (See Section 2.1-2.3 for implementation patterns)
+#### SOLID (See [Structural Patterns](implementation_reference.md#structural-patterns-protocol-abc-composition), [Behavioral Patterns](implementation_reference.md#behavioral-patterns-strategy-observer-adapter), and [Dependency Injection](implementation_reference.md#dependency-injection-3-layer-model) for implementation patterns)
 
 - **S** - Single Responsibility: One class, one reason to change
 - **O** - Open/Closed: Extend via Protocol, don't modify core

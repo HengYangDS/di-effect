@@ -16,11 +16,11 @@
 - **Next**: [Phase 3: Advanced Features Implementation - 8 Days](phase-3-advanced-features-implementation.md)
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
-  - [ADR-003](../../adr/current/adr-003-effect-standardization.md) - Effect system decisions
-  - [ADR-002](../../adr/current/adr-002-effect-five-layer.md) - Computation layer
-  - [ADR-010](../../adr/current/adr-010-async-processing.md) - Async support
-  - [ADR-012](../../adr/current/adr-012-thread-safety.md) - Thread safety
-  - [ADR-005](../../adr/current/adr-005-scope-abstraction.md) - Scope management
+  - [ADR-003](../../adr/accepted/adr-003-effect-standardization.md) - Effect system decisions
+  - [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md) - Computation layer
+  - [ADR-010](../../adr/accepted/adr-010-async-processing.md) - Async support
+  - [ADR-012](../../adr/accepted/adr-012-thread-safety.md) - Thread safety
+  - [ADR-005](../../adr/accepted/adr-005-scope-abstraction.md) - Scope management
 
 ### Document Purpose
 
@@ -411,17 +411,17 @@ class ScopeManager:
 
 ### Phase 2 Deliverables
 
-| Deliverable        | Description                |
-| ------------------ | -------------------------- |
-| Core modules       | 5 new modules (~600 lines) |
-| Concurrency tests  | Thread + async test suite  |
-| Example            | examples/core/async_di.py  |
-| Performance report | Benchmark results          |
+| Deliverable        | Description                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| Core modules       | 5 new modules (~600 lines)                                                                |
+| Concurrency tests  | Thread + async test suite                                                                 |
+| Example            | [examples/foundations/injector_async.py](../../../examples/foundations/injector_async.py) |
+| Performance report | Benchmark results                                                                         |
 
 **Example usage**:
 
 ```python
-## examples/core/async_di.py
+## examples/foundations/injector_async.py
 import asyncio
 import logging
 from di_effect_core.injector.asyncio import AsyncInjector

@@ -15,9 +15,9 @@ Purpose: define the repo rules surface, authority, placement, and entrypoints.
 
 ## Authority Order
 
-1. SSOT: [docs/](../docs/)
-1. ADRs: [docs/adr/](../docs/adr/)
-1. Rules: [rules/](./)
+1. SSOT: [Docs Index](../docs/README.md)
+1. ADRs: [ADR Index](../docs/adr/adr-index.md)
+1. Rules: [rules/README.md](README.md)
 1. Local conventions: package or team docs
 
 If conflicts exist, obey the highest authority.

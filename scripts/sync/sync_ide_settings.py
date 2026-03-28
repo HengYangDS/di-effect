@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
-from contextlib import contextmanager
 import io
 import json
 import os
 import time
 import xml.etree.ElementTree as ET
+from contextlib import contextmanager
+from contextlib import suppress
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -200,7 +201,7 @@ def _ide_sync_lock(root: Path):
             if _remove_stale_sync_lock(lock_path):
                 continue
             if time.time() >= deadline:
-                raise RuntimeError(_sync_lock_message(lock_path))
+                raise RuntimeError(_sync_lock_message(lock_path)) from None
             if not waiting:
                 emit_line('IDE settings sync lock busy; waiting for active sync/check to finish...')
                 waiting = True
@@ -213,10 +214,8 @@ def _ide_sync_lock(root: Path):
             try:
                 os.close(fd)
             finally:
-                try:
+                with suppress(OSError):
                     lock_path.unlink()
-                except OSError:
-                    pass
             raise
         else:
             os.close(fd)
@@ -224,10 +223,8 @@ def _ide_sync_lock(root: Path):
     try:
         yield
     finally:
-        try:
+        with suppress(FileNotFoundError):
             lock_path.unlink()
-        except FileNotFoundError:
-            pass
 
 
 def _indent(elem: ET.Element, level: int = 0) -> None:

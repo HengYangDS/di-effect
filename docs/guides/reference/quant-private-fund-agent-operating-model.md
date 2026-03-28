@@ -67,13 +67,13 @@ domain seats start closing the same artifacts.
 
 ## Domain Activation Matrix
 
-| Domain | Always active | Common expansion | Typical active seats |
-| --- | --- | --- | --- |
-| `Research` | `spec`, `design`, `build`, `verify`, `knowledge` | conditional `ship`, optional `guard`, optional `run` | `5-6` |
-| `Data` | core 6 | common `guard`, conditional `run` | `6-8` |
-| `Tech` | core 6 | common `guard`, common `run` | `7-8` |
-| `ML` | core 6 | common `guard`, common `run` | `7-8` |
-| `Trade` | core 6 | required `guard`, required `run` | `8` |
+| Domain     | Always active                                    | Common expansion                                     | Typical active seats |
+| ---------- | ------------------------------------------------ | ---------------------------------------------------- | -------------------- |
+| `Research` | `spec`, `design`, `build`, `verify`, `knowledge` | conditional `ship`, optional `guard`, optional `run` | `5-6`                |
+| `Data`     | core 6                                           | common `guard`, conditional `run`                    | `6-8`                |
+| `Tech`     | core 6                                           | common `guard`, common `run`                         | `7-8`                |
+| `ML`       | core 6                                           | common `guard`, common `run`                         | `7-8`                |
+| `Trade`    | core 6                                           | required `guard`, required `run`                     | `8`                  |
 
 ---
 

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_agent_backend_contract as module
 
 
@@ -93,3 +94,38 @@ def test_scan_paths_includes_root_agents(tmp_path: Path):
     paths = module._scan_paths(tmp_path)  # noqa: SLF001
 
     assert agents in paths
+
+
+def test_main_emits_failure_report_when_backend_markers_exist(monkeypatch, tmp_path: Path):
+    reports = []
+    readme = tmp_path / 'README.md'
+    readme.write_text('Canonical workflow lives under `.codex/skills/`.\n', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert len(reports) == 1
+    assert reports[0][1] == {'level': 'error'}
+    assert 'Agent backend contract' in reports[0][0]
+    assert 'use shared tracked skills under skills/' in reports[0][0].lower()
+
+
+def test_main_emits_success_when_backend_markers_are_absent(monkeypatch, tmp_path: Path):
+    messages = []
+    readme = tmp_path / 'README.md'
+    readme.write_text('Repository truth lives in tracked docs and skills.\n', encoding='utf-8')
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Agent backend contract passed.']

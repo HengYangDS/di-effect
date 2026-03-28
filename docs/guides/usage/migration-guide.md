@@ -1043,10 +1043,10 @@ Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshootin
 
 After migration, explore advanced features:
 
-1. **Progressive compilation** ([ADR-013](../../adr/current/adr-013-progressive-compilation.md)):
+1. **Progressive compilation** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)):
    performance targets in BENCHMARK_SPEC
-1. **Async DI** ([ADR-010](../../adr/current/adr-010-async-processing.md)): AsyncInjector support
-1. **Observability** ([ADR-015](../../adr/current/adr-015-opentelemetry.md)):
+1. **Async DI** ([ADR-010](../../adr/accepted/adr-010-async-processing.md)): AsyncInjector support
+1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)):
    OpenTelemetry integration (extension-only)
 1. **Effect composition**: functional programming patterns
 1. **Lazy dependencies**: circular dependency resolution

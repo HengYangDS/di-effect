@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Tuple
 from typing import cast
 
@@ -39,6 +40,7 @@ __all__ = [
 # ============================================================================
 
 MCP_TEMPLATE_PLACEHOLDER_PATTERN = re.compile(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}')
+_SQLITE_URL_PREFIX = 'sqlite:///'
 MCP_TEMPLATE_STRUCTURAL_KEYS = frozenset(('REPO_ROOT', 'MCP_PYTHON', 'PATHSEP', 'REPO_PYTHONPATH'))
 MCP_TEMPLATE_REPO_PATH_ENV_KEYS = (
     'SKILLS_DIR',
@@ -149,7 +151,7 @@ def collect_memory_db_path_hygiene_issues(
     *,
     root: Path,
 ) -> List[str]:
-    """Collect memory-local DB path hygiene issues for repo-local paths.
+    """Collect MCP memory storage hygiene issues for repo-local paths.
 
     Args:
         payload (Dict[str, object]): Rendered MCP config payload.
@@ -162,9 +164,24 @@ def collect_memory_db_path_hygiene_issues(
     if not isinstance(servers, dict):
         return ['Rendered MCP config must define object field "mcpServers".']
     servers_payload = cast(Dict[str, object], servers)
+    issues = _validate_memory_local_server_payload(servers_payload, root=root)
+    if issues == ['mcpServers.memory-local must be an object.']:
+        return issues
+    if issues == ['mcpServers.memory-local.env must be an object.']:
+        return issues
+    issues.extend(_collect_database_url_hygiene_issues(servers_payload, root=root))
+    return issues
+
+
+def _validate_memory_local_server_payload(
+    servers_payload: Dict[str, object],
+    *,
+    root: Path,
+) -> List[str]:
+    issues: List[str] = []
     memory_local = servers_payload.get('memory-local')
     if memory_local is None:
-        return []
+        return issues
     if not isinstance(memory_local, dict):
         return ['mcpServers.memory-local must be an object.']
     memory_local_payload = cast(Dict[str, object], memory_local)
@@ -172,20 +189,98 @@ def collect_memory_db_path_hygiene_issues(
     if not isinstance(env, dict):
         return ['mcpServers.memory-local.env must be an object.']
     env_payload = cast(Dict[str, object], env)
+    path_issue = _collect_repo_local_path_hygiene_issue(
+        env_payload.get('MEMORY_DB_PATH'),
+        key_path='mcpServers.memory-local.env.MEMORY_DB_PATH',
+        root=root,
+    )
+    if path_issue is not None:
+        issues.append(path_issue)
+    return issues
 
-    raw_path = env_payload.get('MEMORY_DB_PATH')
-    if not isinstance(raw_path, str) or not raw_path.strip():
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must be a non-empty string.']
-    if MCP_TEMPLATE_PLACEHOLDER_PATTERN.search(raw_path):
-        return ['mcpServers.memory-local.env.MEMORY_DB_PATH must not contain unresolved ${...}.']
 
-    normalized_path = normalize_slash_path(raw_path)
+def _collect_database_url_hygiene_issues(
+    servers_payload: Dict[str, object],
+    *,
+    root: Path,
+) -> List[str]:
+    issues: List[str] = []
+    for server_name in ('memory', 'memory-local'):
+        server_payload = servers_payload.get(server_name)
+        if not isinstance(server_payload, dict):
+            continue
+        server_payload_mapping = cast(Dict[str, object], server_payload)
+        env = server_payload_mapping.get('env')
+        if not isinstance(env, dict):
+            continue
+        env_payload = cast(Dict[str, object], env)
+        if 'DATABASE_URL' not in env_payload:
+            continue
+        database_issue = _collect_repo_local_path_hygiene_issue(
+            env_payload.get('DATABASE_URL'),
+            key_path='mcpServers.{0}.env.DATABASE_URL'.format(server_name),
+            root=root,
+            sqlite_url=True,
+        )
+        if database_issue is not None:
+            issues.append(database_issue)
+    return issues
+
+
+def _collect_repo_local_path_hygiene_issue(
+    raw_value: object,
+    *,
+    key_path: str,
+    root: Path,
+    sqlite_url: bool = False,
+) -> Optional[str]:
+    """Validate one repo-local path-like value against the tracked memory directory.
+
+    Args:
+        raw_value (object): Candidate path-like value from one MCP env field.
+        key_path (str): Fully qualified MCP payload key path for diagnostics.
+        root (Path): Repository root path.
+        sqlite_url (bool): Whether the value should be interpreted as a SQLite URL.
+
+    Returns:
+        Optional[str]: Human-facing hygiene issue, or ``None`` when the value is valid.
+    """
+    if not isinstance(raw_value, str) or not raw_value.strip():
+        return '{0} must be a non-empty string.'.format(key_path)
+    if MCP_TEMPLATE_PLACEHOLDER_PATTERN.search(raw_value):
+        return '{0} must not contain unresolved ${{...}}.'.format(key_path)
+    normalized_path = _normalize_repo_local_path_value(raw_value, sqlite_url=sqlite_url)
+    if normalized_path is None:
+        return None
     root_path = normalize_slash_path(str(root))
     repo_prefix = root_path + '/'
     safe_prefix = root_path + '/var/tools/mcp/memory/'
     if normalized_path.startswith(repo_prefix) and not normalized_path.startswith(safe_prefix):
-        return [
-            'mcpServers.memory-local.env.MEMORY_DB_PATH must live under '
-            'var/tools/mcp/memory/ when pointing inside repo root.'
-        ]
-    return []
+        return '{0} must live under var/tools/mcp/memory/ when pointing inside repo root.'.format(
+            key_path
+        )
+    return None
+
+
+def _normalize_repo_local_path_value(
+    raw_value: str,
+    *,
+    sqlite_url: bool = False,
+) -> Optional[str]:
+    """Normalize one path-like MCP env value for repo-root hygiene checks.
+
+    Args:
+        raw_value (str): Candidate path-like environment value.
+        sqlite_url (bool): Whether the value should be interpreted as a SQLite URL.
+
+    Returns:
+        Optional[str]: Normalized slash path, or ``None`` when no repo-local path is present.
+    """
+    value = str(raw_value or '').strip()
+    if not value:
+        return None
+    if sqlite_url:
+        if not value.startswith(_SQLITE_URL_PREFIX):
+            return None
+        value = value[len(_SQLITE_URL_PREFIX) :]
+    return normalize_slash_path(value)

@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260321-test-metadata-step-semantics-split
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Split step-semantics metadata tests into a dedicated module.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - tests/unit/di_effect_data/test_metadata.py
-  - tests/unit/di_effect_data/test_metadata_step_semantics.py
+
+- tests/unit/di_effect_data/test_metadata.py
+- tests/unit/di_effect_data/test_metadata_step_semantics.py
+
 ---
 
 # Test Metadata Step Semantics Split

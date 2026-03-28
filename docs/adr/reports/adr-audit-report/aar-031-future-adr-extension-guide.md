@@ -17,8 +17,10 @@
    acceptance gates, and migration notes if breaking.
 1. Ensure minimal app-facing surface and testability are explicitly preserved; document any added
    steps for application code.
-1. Validate app-layer minimization patterns (Enterprise Positioning Section 9 + Code Examples)
-   remain satisfied; update guides if needed.
+1. Validate app-layer minimization patterns
+   ([Application-Layer Minimization Patterns - SSOT](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+   - [Core Code Examples - Application Patterns](../../../guides/usage/application-patterns.md))
+     remain satisfied; update guides if needed.
 
 **Continued**: 9. Reference existing ADRs instead of duplicating semantics (MECE/DRY). 10. Update
 [ADR Index](../../adr-index.md) and [ADR: Dependency

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -13,7 +12,8 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_metadata_policy import PACKAGE_METADATA_CANONICAL_PACKAGE
@@ -166,9 +166,7 @@ def _project_mismatches(
 
 def _print_mismatches(mismatches: List[str]) -> None:
     """Return print mismatches."""
-    emit_line('Package metadata mismatches detected:')
-    for item in mismatches:
-        emit_line(f'- {item}')
+    emit_check_failure_report('Package metadata consistency', issues=mismatches)
 
 
 # ============================================================================
@@ -183,8 +181,11 @@ def main() -> int:
 
     try:
         canonical = _load_canonical_metadata(packages)
-    except ValueError as exc:
-        emit_line(str(exc), file=sys.stderr)
+    except (TypeError, ValueError) as exc:
+        emit_check_failure_report(
+            'Package metadata consistency',
+            issues=[str(exc)],
+        )
         return 1
 
     mismatches: List[str] = []
@@ -199,7 +200,7 @@ def main() -> int:
         _print_mismatches(mismatches)
         return 1
 
-    emit_line('Package metadata consistency check passed.')
+    emit_check_success('Package metadata consistency')
     return 0
 
 

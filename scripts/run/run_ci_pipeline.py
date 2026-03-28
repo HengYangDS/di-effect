@@ -24,7 +24,7 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
-from di_effect_tooling.workflow.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 
 # ============================================================================
 # Config
@@ -38,6 +38,7 @@ DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
 DOCKER_GATE_SERVICE = AUTONOMY_CI_GATE_SERVICE
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_FILE = AUTONOMY_COMPOSE_REL
+UNIVERSAL_GATE_MIRROR_ENFORCE_ENV = 'DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE'
 
 # ============================================================================
 # CLI
@@ -213,7 +214,7 @@ def run(
         return 0
 
     env = apply_pythonpath()
-    return run_labeled_steps_serial(steps, cwd=SCRIPT_ROOT, env=env)
+    return _run_selected_steps(steps, env=env)
 
 
 # ============================================================================
@@ -234,7 +235,7 @@ def _build_steps(
     hosted_templates_require_present: bool = False,
 ) -> List[Dict[str, List[str]]]:
     """Build CI steps for a given mode."""
-    steps: List[Dict[str, List[str]]] = []
+    steps: List[Dict[str, List[str]]] = [_build_universal_gate_step(mode)]
     if check_hosted_templates:
         template_check = [
             sys.executable,
@@ -381,6 +382,63 @@ def _build_steps(
         ]
     )
     return steps
+
+
+def _build_universal_gate_step(mode: str) -> Dict[str, object]:
+    """Build observe-only universal gate step for the selected CI mode."""
+    return {
+        'name': 'universal_gate',
+        'label': 'Compiling universal gate observe plan',
+        'command': [
+            sys.executable,
+            '-m',
+            'scripts.run.run_universal_gate',
+            '--stage',
+            _resolve_universal_gate_stage(mode),
+            '--source',
+            'ci_pipeline',
+        ],
+        'required': _universal_gate_enforced(),
+    }
+
+
+def _resolve_universal_gate_stage(mode: str) -> str:
+    """Map CI mode to universal gate stage token."""
+    return 'ci_fast' if mode == 'fast' else 'ci_full'
+
+
+def _universal_gate_enforced() -> bool:
+    """Return whether universal gate mirror should be blocking."""
+    raw = str(os.environ.get(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, '') or '').strip().lower()
+    return raw in {'1', 'true', 'yes', 'on'}
+
+
+def _run_selected_steps(steps: List[Dict[str, object]], *, env: Dict[str, str]) -> int:
+    """Run selected CI steps while preserving observe-only optional behavior."""
+    records, failure_code = run_labeled_steps_with_records(
+        steps,
+        cwd=SCRIPT_ROOT,
+        env=env,
+        continue_on_failure=False,
+    )
+    _emit_optional_step_warnings(records)
+    return failure_code
+
+
+def _emit_optional_step_warnings(records: List[Dict[str, object]]) -> None:
+    """Emit explicit warnings for optional step failures."""
+    for record in records:
+        if bool(record.get('required', True)):
+            continue
+        exit_code = int(record.get('exit_code', 0) or 0)
+        if exit_code == 0:
+            continue
+        emit_line(
+            'WARN: Optional step failed: {0} (exit code {1}); continuing.'.format(
+                record.get('label', 'unknown step'),
+                exit_code,
+            )
+        )
 
 
 def _is_hosted_ci_environment() -> bool:

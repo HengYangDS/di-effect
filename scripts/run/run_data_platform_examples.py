@@ -28,7 +28,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.env import INTEGRATION_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.env import INTEGRATION_ENV_LOCAL_REL
 from di_effect_tooling.repo.env import load_runtime_env
-from di_effect_tooling.repo.env import resolve_env_file
+from di_effect_tooling.repo.env import resolve_env_file_layers
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.pythonpath import apply_sys_path
 from di_effect_tooling.repo.root import repo_root
@@ -233,7 +233,9 @@ def _prepare_e2e_env(
         root=root,
         base_env=env,
         env_file=args.env_file,
-        resolver=resolve_env_file,
+        default_env_file=INTEGRATION_ENV_LOCAL_REL,
+        require_existing_env_file=True,
+        resolver=resolve_env_file_layers,
     )
     env.clear()
     env.update(merged_env)

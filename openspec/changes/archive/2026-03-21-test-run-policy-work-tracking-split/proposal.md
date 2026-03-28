@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260321-test-run-policy-work-tracking-split
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Split work-tracking policy-step tests into a dedicated module.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - tests/unit/scripts/test_run_policy.py
-  - tests/unit/scripts/test_run_policy_work_tracking.py
+
+- tests/unit/scripts/test_run_policy.py
+- tests/unit/scripts/test_run_policy_work_tracking.py
+
 ---
 
 # Test Run Policy Work-Tracking Split

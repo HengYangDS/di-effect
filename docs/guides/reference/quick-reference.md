@@ -261,9 +261,11 @@ first with `di = di.use(Injector())`.
 
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-- `examples/core/basic_di.py` (run: RUN-80 `examples.core.basic_di`)
+- [`examples/foundations/injector_basics.py`](../../../examples/foundations/injector_basics.py)
+  (run: RUN-80 `examples.foundations.injector_basics`)
 
-- `examples/core/async_di.py` (run: RUN-80 `examples.core.async_di`)
+- [`examples/foundations/injector_async.py`](../../../examples/foundations/injector_async.py)
+  (run: RUN-80 `examples.foundations.injector_async`)
 
 - Full list: [`examples/README.md`](../../../examples/README.md)
 

@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-bootstrap-curated-skill-normalizer-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Deduplicate curated skill-name parsing paths in workspace bootstrap.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/ops/bootstrap_agentic_team_workspace.py
+
+- scripts/ops/bootstrap_agentic_team_workspace.py
+
 ---
 
 # Bootstrap Curated Skill Normalizer Refactor

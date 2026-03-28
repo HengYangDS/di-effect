@@ -45,6 +45,7 @@ GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 GIT_OPS_GUARD_STALE_SECONDS = 600.0
 PRE_PUSH_INDEX_LOCK_STALE_SECONDS = 120.0
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+UNIVERSAL_GATE_MIRROR_ENFORCE_ENV = 'DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE'
 PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE = Path(
     'var/tools/autonomous/cache/pre-push-changed-files.txt'
 )
@@ -656,6 +657,7 @@ def _build_pre_push_steps(
     docker_python: str,
 ) -> List[dict]:
     """Build grouped pre-push step payloads."""
+    universal_gate_enforced = _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False)
     strict_detail = 'strict mode requested' if strict_mode else 'strict mode not requested'
     hardening_detail = (
         'strict or hardening mode requested' if run_hardening else 'hardening mode not requested'
@@ -687,6 +689,36 @@ def _build_pre_push_steps(
                 'scripts.maintenance.harden_collaboration',
                 '--no-refresh-cli-metadata',
                 '--fail-on-open',
+            ],
+        ),
+        _build_hook_step(
+            label='universal gate mirror',
+            group='semantic',
+            enabled=True,
+            detail=(
+                f'enforced via {UNIVERSAL_GATE_MIRROR_ENFORCE_ENV}=1'
+                if universal_gate_enforced
+                else 'observe-only semantic routing'
+            ),
+            stage_key='serial_steps',
+            soft_fail=not universal_gate_enforced,
+            command_host=[
+                sys.executable,
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                'push',
+                '--source',
+                'hook_pre_push',
+            ],
+            command_docker=[
+                docker_python,
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                'push',
+                '--source',
+                'hook_pre_push',
             ],
         ),
         _build_hook_step(
@@ -758,6 +790,7 @@ def _run_named_step(
     label: str,
     command: Sequence[str],
     shared_env: Optional[dict] = None,
+    soft_fail: bool = False,
 ) -> int:
     """Run one named stage with timing output."""
     sys.stdout.write(f'[pre-push] running {label}...\n')
@@ -771,6 +804,14 @@ def _run_named_step(
         '[pre-push] {0} finished in {1:.2f}s\n'.format(label, time.monotonic() - started)
     )
     if code != 0:
+        if soft_fail:
+            sys.stderr.write(
+                '[pre-push] WARN: {0} failed (exit={1}); continuing because observe-only.\n'.format(
+                    label,
+                    code,
+                )
+            )
+            return 0
         sys.stdout.write(f'[pre-push] failed at {label} (exit={code})\n')
     return code
 
@@ -948,6 +989,7 @@ def main() -> int:  # noqa: C901
                         label='[{0}] {1}'.format(group, step['label']),
                         command=step['command_host'] if host_mode else step['command_docker'],
                         shared_env=shared_env,
+                        soft_fail=bool(step.get('soft_fail', False)),
                     )
                     elapsed = max(0.0, time.monotonic() - started_step)
                     stage_key = str(step.get('stage_key', 'serial_steps'))

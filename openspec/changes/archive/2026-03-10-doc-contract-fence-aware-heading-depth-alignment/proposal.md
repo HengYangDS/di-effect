@@ -1,15 +1,17 @@
----
+﻿---
 id: CHG-20260310-doc-contract-fence-aware-heading-depth
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Make DocOS contract heading detection fence-aware and align remaining real heading-depth violations to the ssot-strict H4 ceiling.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
+- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
 ---
 
 # Doc Contract Fence-Aware Heading Depth Alignment

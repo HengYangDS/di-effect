@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -26,12 +27,40 @@ def _runtime_spec() -> McpRuntimeSpec:
         runtime_attr_checks=(),
         default_server_names=('di-effect-ssot',),
         default_timeout=20,
+        doctor_optional_executables=('docker',),
+        host_command_policy=McpRuntimeSpec.from_mapping(
+            {
+                'mcp_version': 'mcp>=1.0.0',
+                'repo_packages': [],
+                'runtime_import_checks': [],
+                'runtime_attr_checks': [],
+                'default_server_names': ['di-effect-ssot'],
+                'default_timeout': 20,
+                'doctor_optional_executables': ['docker'],
+                'host_command_policy': {
+                    'wrapper_commands': ['bunx', 'npx', 'npm', 'pnpm', 'yarn', 'yarnpkg'],
+                    'windows_wrapper_suffix': '.cmd',
+                    'windows_preserve_suffixes': ['.bat', '.cmd', '.com', '.exe', '.ps1'],
+                    'posix_strip_suffixes': ['.bat', '.cmd'],
+                },
+                'smoke_tool_calls': [],
+            }
+        ).host_command_policy,
         smoke_tool_calls=(),
     )
 
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
+
+
+def _expected_npx_command() -> str:
+    return 'npx.cmd' if os.name == 'nt' else 'npx'
+
+
+def _doctor_check_name(executable: str) -> str:
+    token = ''.join(ch.lower() if ch.isalnum() else '_' for ch in executable).strip('_')
+    return 'exe_{0}'.format(token or 'command')
 
 
 def _patch_assembly_loader(monkeypatch) -> None:
@@ -116,6 +145,28 @@ def test_resolve_shared_overlay_default_profile_uses_official_everything_server(
     args = payload['mcpServers']['everything']['args']
     assert any('@modelcontextprotocol/server-everything@2026.1.26' in item for item in args)
     assert all('mcp-server-everything@0.0.1-security' not in item for item in args)
+
+
+def test_build_target_drift_detail_reports_windows_wrapper_addition():
+    detail = cli_module._build_target_drift_detail(  # noqa: SLF001
+        Path('C:/Users/test/.junie/mcp/mcp.json'),
+        {'mcpServers': {'filesystem': {'command': 'npx'}}},
+        {'mcpServers': {'filesystem': {'command': 'npx.cmd'}}},
+        runtime_spec=_runtime_spec(),
+    )
+
+    assert 'rewrite managed launchers to Windows .cmd wrappers' in detail
+
+
+def test_build_target_drift_detail_reports_windows_wrapper_removal():
+    detail = cli_module._build_target_drift_detail(  # noqa: SLF001
+        Path('/home/test/.junie/mcp/mcp.json'),
+        {'mcpServers': {'filesystem': {'command': 'npx.cmd'}}},
+        {'mcpServers': {'filesystem': {'command': 'npx'}}},
+        runtime_spec=_runtime_spec(),
+    )
+
+    assert 'remove Windows launcher wrappers for the current host' in detail
 
 
 def test_resolve_shared_overlay_docs_memory_profile_merges_over_default():
@@ -496,6 +547,7 @@ def test_install_refreshes_managed_servers_and_preserves_custom_servers(monkeypa
     payload = json.loads(junie_config.read_text(encoding='utf-8'))
     servers = payload['mcpServers']
     assert '_comment' not in payload
+    assert servers['filesystem']['command'] == _expected_npx_command()
     assert servers['filesystem']['args'] == [
         '-y',
         '@modelcontextprotocol/server-filesystem@2026.1.14',
@@ -618,6 +670,50 @@ def test_install_fails_fast_when_shared_overlay_has_unresolved_placeholder(monke
         )
 
 
+def test_install_fails_fast_when_shared_overlay_has_repo_unsafe_sqlite_database_url(
+    monkeypatch,
+    tmp_path,
+):
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: '{"mcpServers":{"di-effect-ssot":{"command":"python"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'memory': {
+                    'command': 'npx',
+                    'env': {
+                        'DATABASE_URL': 'sqlite:///{0}'.format(tmp_path / 'scratch' / 'memory.db')
+                    },
+                }
+            }
+        },
+    )
+    with pytest.raises(SystemExit, match='Unsafe MCP memory storage config detected'):
+        cli_module.install(
+            None,
+            clients=None,
+            skip_ai=False,
+            skip_venv=True,
+            skip_pycharm=True,
+            junie_config=None,
+            ai_config=None,
+            pycharm_servers=None,
+            pycharm_config_root=None,
+            shared_config=None,
+            profile='default',
+        )
+
+
 def test_render_fails_fast_when_shared_config_path_missing(monkeypatch, tmp_path):
     _patch_assembly_loader(monkeypatch)
     monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
@@ -688,6 +784,66 @@ def test_doctor_strict_fails_when_optional_check_is_missing(monkeypatch, tmp_pat
         ],
     )
     assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True, strict=True) == 1
+
+
+def test_doctor_derives_required_launchers_from_managed_payload(monkeypatch, tmp_path):
+    config_path = tmp_path / '.junie' / 'mcp' / 'mcp.json'
+    emitted = []
+    _write_mcp_config(config_path, _valid_mcp_config())
+    _patch_assembly_loader(monkeypatch)
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(cli_module, 'resolve_mcp_python', lambda *_args, **_kwargs: 'python')
+    monkeypatch.setattr(
+        cli_module,
+        'run_command',
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(['python'], 0, 'Python 3.12', ''),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'find_executable',
+        lambda name: {
+            _expected_npx_command(): '/bin/{0}'.format(_expected_npx_command()),
+            'uvx': '/bin/uvx',
+        }.get(name),
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'load_template_text',
+        lambda: '{"mcpServers":{"di-effect-ssot":{"command":"python"}}}',
+    )
+    monkeypatch.setattr(
+        cli_module,
+        '_resolve_shared_overlay',
+        lambda *_args, **_kwargs: {
+            'mcpServers': {
+                'context7': {'command': 'npx'},
+                'markitdown': {'command': 'uvx'},
+            }
+        },
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_clients',
+        lambda *_args, **_kwargs: [{'key': 'junie', 'config_path': str(config_path)}],
+    )
+    monkeypatch.setattr(
+        cli_module,
+        'emit_line',
+        lambda *parts, **_kwargs: emitted.append(' '.join(str(part) for part in parts)),
+    )
+
+    assert cli_module.doctor(None, repo_root_path=str(tmp_path), json_output=True) == 0
+
+    payload = json.loads(emitted[-1])
+    assert payload['managed_launchers'] == [_expected_npx_command(), 'uvx']
+    assert payload['optional_launchers'] == ['docker']
+    checks = {item['name']: item for item in payload['checks']}
+    assert checks[_doctor_check_name(_expected_npx_command())]['ok'] is True
+    assert checks[_doctor_check_name('uvx')]['ok'] is True
+    assert checks[_doctor_check_name('docker')]['required'] is False
+    assert checks[_doctor_check_name('docker')]['ok'] is False
 
 
 def test_doctor_fails_when_local_client_config_needs_sanitization(monkeypatch, tmp_path):
@@ -809,7 +965,57 @@ def test_smoke_fails_fast_when_memory_db_path_is_not_canonical(monkeypatch, tmp_
         'run_smoke_sync',
         lambda *_args, **_kwargs: pytest.fail('run_smoke_sync should not execute'),
     )
-    with pytest.raises(SystemExit, match='Unsafe MCP MEMORY_DB_PATH detected in smoke config'):
+    with pytest.raises(
+        SystemExit, match='Unsafe MCP memory storage config detected in smoke config'
+    ):
+        cli_module.smoke(
+            None,
+            repo_root_path=str(tmp_path),
+            mcp_python=None,
+            python_cmd='python',
+            ensure_venv_flag=False,
+            timeout=5,
+            servers=None,
+            mcp_config=None,
+            use_ai_config=False,
+            use_junie_config=False,
+        )
+
+
+def test_smoke_fails_fast_when_sqlite_database_url_is_not_canonical(monkeypatch, tmp_path):
+    monkeypatch.setattr(cli_module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(cli_module, 'resolve_repo_root', lambda *_args: tmp_path)
+    monkeypatch.setattr(cli_module, 'load_mcp_runtime_spec', lambda **_kwargs: _runtime_spec())
+    monkeypatch.setattr(
+        cli_module,
+        'resolve_config',
+        lambda **_kwargs: (
+            {
+                'mcpServers': {
+                    'memory': {
+                        'command': 'npx',
+                        'args': ['-y', 'mcp-ai-memory@2.0.1'],
+                        'env': {
+                            'DATABASE_URL': 'sqlite:///{0}'.format(
+                                tmp_path / 'scratch' / 'memory.db'
+                            )
+                        },
+                    }
+                }
+            },
+            str(tmp_path),
+            'python',
+        ),
+    )
+    monkeypatch.setattr(cli_module, '_mcp_available', lambda: True)
+    monkeypatch.setattr(
+        cli_module,
+        'run_smoke_sync',
+        lambda *_args, **_kwargs: pytest.fail('run_smoke_sync should not execute'),
+    )
+    with pytest.raises(
+        SystemExit, match='Unsafe MCP memory storage config detected in smoke config'
+    ):
         cli_module.smoke(
             None,
             repo_root_path=str(tmp_path),
@@ -1072,6 +1278,7 @@ def test_doctor_human_output_uses_report_sections(monkeypatch, tmp_path):
     report = emitted[-1]
     assert report.startswith('MCP Doctor\n==========')
     assert 'Summary' in report
+    assert 'Launchers' in report
     assert 'Checks' in report
     assert 'Required failures : 0' in report
 

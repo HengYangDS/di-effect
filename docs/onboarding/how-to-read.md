@@ -69,12 +69,12 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 **Key ADRs (3h)**:
 
-- [ADR-001: Immutability](../adr/current/adr-001-immutability.md),
-  [ADR-002: Five-Layer Architecture](../adr/current/adr-002-effect-five-layer.md),
-  [ADR-023: Result Type Definition](../adr/current/adr-023-result-type-definition.md)
-- [ADR-005: Scope Abstraction](../adr/current/adr-005-scope-abstraction.md),
-  [ADR-013: Progressive Compilation](../adr/current/adr-013-progressive-compilation.md),
-  [ADR-029: MapBackend Strategy](../adr/current/adr-029-mapbackend-strategy.md)
+- [ADR-001: Immutability](../adr/accepted/adr-001-immutability.md),
+  [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md),
+  [ADR-023: Result Type Definition](../adr/accepted/adr-023-result-type-definition.md)
+- [ADR-005: Scope Abstraction](../adr/accepted/adr-005-scope-abstraction.md),
+  [ADR-013: Progressive Compilation](../adr/accepted/adr-013-progressive-compilation.md),
+  [ADR-029: MapBackend Strategy](../adr/accepted/adr-029-mapbackend-strategy.md)
 
 ### Data Engineer
 
@@ -102,7 +102,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 1. [Project Status](../architecture/framework-overview.md) (15 min)
 1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
-1. [ADR-002: Five-Layer Architecture](../adr/current/adr-002-effect-five-layer.md) (20 min)
+1. [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md) (20 min)
 1. [Concurrency & Graph](../architecture/architecture-layers/module-dependencies-and-extensions.md) (20 min)
 
 ### "Implement Feature"
@@ -124,7 +124,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Data Platform Overview](../guides/data-platform/README.md#data-platform---overview) (30 min)
 1. [Connectors Overview](../guides/data-platform/connectors.md) (40 min)
 1. [PIT Foundations](../guides/data-platform/pit-cdc/foundations.md) (50 min)
-1. [ADR-034: Pipeline DSL Specification](../adr/current/adr-034-pipeline-dsl-specification.md) (30 min)
+1. [ADR-034: Pipeline DSL Specification](../adr/accepted/adr-034-pipeline-dsl-specification.md) (30 min)
 
 ---
 

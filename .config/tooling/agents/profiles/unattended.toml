@@ -23,6 +23,7 @@ max_lines = 2000
 sync_files_on_commit = true
 
 pre_commit_commands = [
+  "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended",
   "python -m scripts.checks.check_module_layout --changed-only",
   "python -m scripts.checks.check_visibility_paths --changed-only",
 ]

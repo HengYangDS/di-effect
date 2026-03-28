@@ -25,6 +25,7 @@ from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -543,9 +544,12 @@ def _report_issues(filtered_issues: List[str], ignored: int) -> int:
     """Report issues and return an exit code."""
     if not filtered_issues:
         if ignored:
-            emit_line(f'[OK] All format checks passed! (ignored {ignored} baseline issues)')
+            emit_check_success(
+                'Doc format',
+                detail='ignored {0} baseline issue(s)'.format(ignored),
+            )
             return 0
-        emit_line('[OK] All format checks passed!')
+        emit_check_success('Doc format')
         return 0
 
     by_file = _group_issues(filtered_issues)

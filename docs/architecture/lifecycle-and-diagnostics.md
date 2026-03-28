@@ -16,8 +16,8 @@ Compilation optimization and caching, constructor injection, Lazy[T], lifecycle 
 
 ## Remaining Coverage
 
-- Section 1. Progressive compilation
-- Section 2. Global cache
+- [Progressive compilation](#progressive-compilation)
+- [Global cache](#global-cache)
 
 ---
 
@@ -498,15 +498,17 @@ Read [Lifecycle and Diagnostics](#lifecycle-and-diagnostics) for:
 
 ## This Document Covers
 
-- Section 3. Constructor injection
+- [Constructor injection](#constructor-injection)
 
-- Section 4. Lazy[T] cycle handling
+- [Lazy[T] cycle handling](#lazyt-cycle-handling)
 
-- Section 5. Lifecycle protocol
+- [Lifecycle protocol](#lifecycle-protocol)
 
-- Section 6. Enhanced diagnostics (errors, marker validation, plan cache)
+- [Enhanced error diagnostics](#enhanced-error-diagnostics)
 
-- Sections 7-9. Completeness checks and health monitoring
+- [Completeness checks](#completeness-checks)
+
+- [Health checks - Runtime tiers](#health-checks---runtime-tiers)
 
 ---
 

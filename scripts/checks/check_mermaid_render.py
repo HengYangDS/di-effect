@@ -27,6 +27,7 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -430,7 +431,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 ) -> int:
     """Execute Mermaid rendering flow."""
     if not config_path.exists():
-        emit_line(f'Config file not found: {config_path}', file=sys.stderr)
+        emit_check_error('Mermaid render', reason='config file not found: {0}'.format(config_path))
         return 2
     output_dir_path.mkdir(parents=True, exist_ok=True)
 
@@ -460,7 +461,10 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     try:
         config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
     except OSError as exc:
-        emit_line(f'Failed to read config file: {config_path} ({exc})', file=sys.stderr)
+        emit_check_error(
+            'Mermaid render',
+            reason='failed to read config file: {0} ({1})'.format(config_path, exc),
+        )
         return 2
 
     for md_path in normalized_paths:

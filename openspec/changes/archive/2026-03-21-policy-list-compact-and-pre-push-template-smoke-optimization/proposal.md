@@ -1,17 +1,19 @@
----
+﻿---
 id: CHG-20260321-policy-list-compact-and-pre-push-template-smoke-optimization
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Compact policy output and make pre-push smoke checks change-scoped with parallel execution.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-007-provider-boundary-and-single-master-enforcement.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md
 ssot_refs:
-  - scripts/run/run_policy.py
-  - scripts/run/policy/listing.py
-  - scripts/run/policy/execution.py
-  - .githooks/pre-push
+
+- scripts/run/run_policy.py
+- scripts/run/policy/listing.py
+- scripts/run/policy/execution.py
+- .githooks/pre-push
+
 ---
 
 # Policy Output And Pre-Push Smoke Optimization

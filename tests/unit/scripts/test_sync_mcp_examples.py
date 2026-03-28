@@ -72,6 +72,16 @@ def test_replace_placeholders_recursively():
     assert rendered['args'][1] == 'http://localhost:8081/mcp'
 
 
+def test_example_edit_hint_distinguishes_generated_shared_sources():
+    assert sync_mcp_examples._example_edit_hint('mcp.shared.json') == (  # noqa: SLF001
+        'Edit .config/tooling/mcp/catalog.toml and run '
+        'scripts/sync/sync_mcp_pkgdata.py then scripts/sync/sync_mcp_examples.py.'
+    )
+    assert sync_mcp_examples._example_edit_hint('mcp.json') == (  # noqa: SLF001
+        'Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.'
+    )
+
+
 def test_sync_examples_writes_and_check_passes(tmp_path: Path):
     source_name = 'mcp.docs.shared.json'
     source_path = tmp_path / sync_mcp_examples.PKGDATA_MCP_DIR / source_name
@@ -115,6 +125,7 @@ def test_sync_examples_writes_and_check_passes(tmp_path: Path):
         'replace_with_context7_api_key'
     )
     assert target_payload['_comment'].startswith('Generated from ')
+    assert '.config/tooling/mcp/catalog.toml' in target_payload['_comment']
 
     assert (
         sync_mcp_examples._sync_examples(  # noqa: SLF001

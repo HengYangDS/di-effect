@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-refactor-profile-structural-dispatch-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Centralize structural-signal collector dispatch in refactor profile signal module.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/maintenance/refactor_profile_signals.py
+
+- scripts/maintenance/refactor_profile_signals.py
+
 ---
 
 # Refactor Profile Structural Dispatch Refactor

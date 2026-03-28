@@ -769,10 +769,10 @@ Notes:
 
 > **Goal**: Summarize the phased evolution from data platform baseline to multi-scenario fabric.
 
-| Phase | Focus                                                               | Anchor                                                                                                                                                        |
-| ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | Kernel stabilization (core + policy registry)                       | core docs + [ADR-034](../../../adr/current/adr-034-pipeline-dsl-specification.md) / [ADR-035](../../../adr/current/adr-035-orchestration-adapter-contract.md) |
-| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | [README.md#data-platform---overview](../README.md#data-platform---overview) + [pit-cdc.md](../pit-cdc.md)                                                     |
-| 3     | Governance hardening (lineage + catalog + audit sinks)              | [governance-observability.md](../governance-observability.md)                                                                                                 |
-| 4     | Scenario expansion (ML/BI/AI/research overlays)                     | [feature-store-ml.md](../feature-store-ml.md) + [bi-consumption.md](../bi-consumption.md) + [data-apis-sharing.md](../data-apis-sharing.md)                   |
-| 5     | Fabric convergence (cross-domain workflows)                         | [integration-recommendations.md](../integration-recommendations.md) + [spec-plan-runner.md](../spec-plan-runner.md)                                           |
+| Phase | Focus                                                               | Anchor                                                                                                                                                          |
+| ----- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Kernel stabilization (core + policy registry)                       | core docs + [ADR-034](../../../adr/accepted/adr-034-pipeline-dsl-specification.md) / [ADR-035](../../../adr/accepted/adr-035-orchestration-adapter-contract.md) |
+| 2     | Data platform baseline (ingestion + PIT/CDC + deterministic export) | [README.md#data-platform---overview](../README.md#data-platform---overview) + [pit-cdc.md](../pit-cdc.md)                                                       |
+| 3     | Governance hardening (lineage + catalog + audit sinks)              | [governance-observability.md](../governance-observability.md)                                                                                                   |
+| 4     | Scenario expansion (ML/BI/AI/research overlays)                     | [feature-store-ml.md](../feature-store-ml.md) + [bi-consumption.md](../bi-consumption.md) + [data-apis-sharing.md](../data-apis-sharing.md)                     |
+| 5     | Fabric convergence (cross-domain workflows)                         | [integration-recommendations.md](../integration-recommendations.md) + [spec-plan-runner.md](../spec-plan-runner.md)                                             |

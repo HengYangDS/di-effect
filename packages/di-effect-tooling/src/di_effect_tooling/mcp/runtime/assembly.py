@@ -24,8 +24,8 @@ from typing import cast
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
-from di_effect_tooling.mcp.runtime.catalog import McpCatalog
-from di_effect_tooling.mcp.runtime.catalog import load_catalog_mapping
+from di_effect_tooling.mcp.runtime.catalog import build_assembly_component_mapping
+from di_effect_tooling.mcp.runtime.catalog import load_mcp_catalog
 from di_effect_tooling.mcp.runtime.catalog import normalize_catalog_components
 from di_effect_tooling.repo.root import repo_root
 
@@ -688,10 +688,9 @@ def load_assembly_mapping(
             'MCP assembly config must not define inline components; use catalog.toml',
             key='components',
         )
-    catalog_mapping = load_catalog_mapping(root=root)
-    McpCatalog.from_mapping(catalog_mapping)
+    catalog = load_mcp_catalog(root=root)
     merged = dict(mapping)
-    merged['components'] = dict(cast(Mapping[str, object], catalog_mapping['components']))
+    merged['components'] = build_assembly_component_mapping(catalog)
     return merged
 
 

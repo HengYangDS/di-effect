@@ -1,14 +1,16 @@
----
+﻿---
 id: CHG-20260321-skill-opportunity-feedback-bucket-refactor
 status: accepted
 owner: codex
 date: 2026-03-21
 summary: Consolidate repeated sync/causality feedback bucket normalization logic into shared helpers.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - scripts/maintenance/tune_skill_opportunity_weights.py
+
+- scripts/maintenance/tune_skill_opportunity_weights.py
+
 ---
 
 # Skill Opportunity Feedback Bucket Refactor

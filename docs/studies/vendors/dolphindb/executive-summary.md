@@ -43,7 +43,7 @@
 | --------------- | ------------ | ---------------------------------------------------------- |
 | **Performance** | ✅ Pass      | Meets L1/L2/L3 targets in initial tests                    |
 | **Integration** | ✅ Pass      | Python/SQL APIs sufficient                                 |
-| **Cost**        | ⚠️ Review    | License costs TBD, capacity planning needed                |
+| **Cost**        | ⚠️ Review    | License quote pending, capacity planning needed            |
 | **Operations**  | ⚠️ Review    | Requires training, runbook development                     |
 | **Risk**        | ⚠️ Mitigated | POC validates assumptions, fallback to PostgreSQL possible |
 
@@ -209,28 +209,28 @@
 
 ## Cost-Benefit Analysis
 
-### Estimated Costs (Placeholder - TBD)
+### Estimated Costs (Vendor quote pending)
 
-| Item           | Cost (Annual) | Notes                     |
-| -------------- | ------------- | ------------------------- |
-| Licenses       | $XXX,XXX      | TBD - vendor quote needed |
-| Infrastructure | $XX,XXX       | Cloud compute, storage    |
-| Training       | $XX,XXX       | External + internal time  |
-| Operations     | $XXX,XXX      | 1 FTE ops engineer        |
-| **Total**      | **$XXX,XXX**  | **Rough estimate**        |
+| Item           | Cost (Annual)                 | Notes                    |
+| -------------- | ----------------------------- | ------------------------ |
+| Licenses       | Quote pending                 | Vendor quote required    |
+| Infrastructure | Estimate pending              | Cloud compute, storage   |
+| Training       | Estimate pending              | External + internal time |
+| Operations     | Estimate pending              | 1 FTE ops engineer       |
+| **Total**      | **Provisional total pending** | **Rough estimate**       |
 
 ### Expected Benefits
 
-| Benefit                   | Value (Annual) | Confidence             |
-| ------------------------- | -------------- | ---------------------- |
-| Reduced query latency     | $XX,XXX        | High                   |
-| Faster backtest execution | $XXX,XXX       | High                   |
-| Reduced PostgreSQL costs  | $XX,XXX        | Medium                 |
-| Research productivity     | $XXX,XXX       | Medium                 |
-| **Total**                 | **$XXX,XXX**   | **Potential ROI 2-3x** |
+| Benefit                   | Value (Annual)       | Confidence             |
+| ------------------------- | -------------------- | ---------------------- |
+| Reduced query latency     | Estimate pending     | High                   |
+| Faster backtest execution | Estimate pending     | High                   |
+| Reduced PostgreSQL costs  | Estimate pending     | Medium                 |
+| Research productivity     | Estimate pending     | Medium                 |
+| **Total**                 | **Estimate pending** | **Potential ROI 2-3x** |
 
-**Note**: Update these placeholders in Phase 0 with actual vendor quotes and detailed capacity
-planning.
+**Note**: Update these provisional estimates in Phase 0 with actual vendor quotes and detailed
+capacity planning.
 
 ---
 

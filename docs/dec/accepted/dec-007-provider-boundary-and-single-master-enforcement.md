@@ -8,6 +8,7 @@ summary: Enforce provider-readiness productionization and single-master authorit
 supersedes:
 superseded_by:
 links:
+
   - openspec/specs/control-plane-coordination/spec.md
   - openspec/specs/provider-boundaries/spec.md
 ---

@@ -1,17 +1,19 @@
----
+﻿---
 id: CHG-20260310-work-tracking-provider-contract-completeness-gate
 status: draft
 owner: architecture-committee
 date: 2026-03-10
 summary: Add a dedicated provider/adapter contract completeness gate and wire it into provider_readiness rollout.
 links:
-  spec: openspec/specs/agentic/spec.md
-  decision: docs/dec/current/dec-006-enterprise-agentic-control-plane.md
+spec: openspec/specs/agentic/spec.md
+decision: docs/dec/accepted/dec-006-enterprise-agentic-control-plane.md
 ssot_refs:
-  - docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
-  - docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
-  - docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
-  - docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
+- docs/ssot/planning/02/09-provider-readiness-boundary-productionization-plan.md
+- docs/ssot/planning/02/11-provider-authority-acceptance-gate-catalog.md
+- docs/ssot/planning/02/06-unattended-execution-full-roadmap.md
+- docs/ssot/planning/02/07-enterprise-agentic-master-execution-plan.md
+
 ---
 
 # Work-Tracking Provider Contract Completeness Gate

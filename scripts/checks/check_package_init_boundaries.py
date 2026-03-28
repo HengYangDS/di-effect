@@ -13,12 +13,37 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.git.commands import git_changed_files
+from di_effect_tooling.repo.package_init_boundary_analysis import (
+    MODULE_GETATTR_MESSAGE as _MODULE_GETATTR_MESSAGE,
+)
+from di_effect_tooling.repo.package_init_boundary_analysis import (
+    NONEMPTY_ALL_MESSAGE as _NONEMPTY_ALL_MESSAGE,
+)
+from di_effect_tooling.repo.package_init_boundary_analysis import (
+    PUBLIC_DEFINITION_MESSAGE as _PUBLIC_DEFINITION_MESSAGE,
+)
+from di_effect_tooling.repo.package_init_boundary_analysis import (
+    SAME_PACKAGE_IMPORT_MESSAGE as _SAME_PACKAGE_IMPORT_MESSAGE,
+)
 from di_effect_tooling.repo.package_init_boundary_analysis import is_package_init_boundary_exempt
 from di_effect_tooling.repo.package_init_boundary_analysis import scan_package_init_path
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.root import repo_root
+
+# ============================================================================
+# Config
+# ============================================================================
+
+MODULE_GETATTR_MESSAGE = _MODULE_GETATTR_MESSAGE
+NONEMPTY_ALL_MESSAGE = _NONEMPTY_ALL_MESSAGE
+PUBLIC_DEFINITION_MESSAGE = _PUBLIC_DEFINITION_MESSAGE
+SAME_PACKAGE_IMPORT_MESSAGE = _SAME_PACKAGE_IMPORT_MESSAGE
 
 # ============================================================================
 # Helpers
@@ -54,7 +79,10 @@ def _parse_args(argv: Optional[Sequence[str]]) -> Tuple[SimpleNamespace, int]:
             continue
         if token in {'--base', '--head'}:
             if index + 1 >= len(tokens):
-                emit_line(f'Missing value for option: {token}', file=sys.stderr)
+                emit_check_error(
+                    'Package init boundary',
+                    reason='missing value for option: {0}'.format(token),
+                )
                 return args, 2
             value = tokens[index + 1]
             if token == '--base':
@@ -71,7 +99,10 @@ def _parse_args(argv: Optional[Sequence[str]]) -> Tuple[SimpleNamespace, int]:
         index += 1
 
     if unsupported:
-        emit_line(f'Unsupported option(s): {" ".join(sorted(set(unsupported)))}', file=sys.stderr)
+        emit_check_error(
+            'Package init boundary',
+            reason='unsupported option(s): {0}'.format(' '.join(sorted(set(unsupported)))),
+        )
         return args, 2
     return args, 0
 
@@ -160,7 +191,10 @@ def _resolve_targets(
         return _iter_all_targets(root, src_roots)
     changed_files = git_changed_files(root, base, head)
     if changed_files is None:
-        emit_line('Changed-only scope unavailable; scanning all package __init__.py files.')
+        emit_check_notice(
+            'Package init boundary',
+            notice='unable to resolve git diff; falling back to full scan',
+        )
         return _iter_all_targets(root, src_roots)
     return _iter_explicit_targets(root, src_roots, changed_files)
 
@@ -228,12 +262,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         head=args.head,
     )
     if issues:
-        emit_line('Package init boundary violations detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Use concrete module imports; keep package __init__.py files boundary-only.')
+        emit_check_failure_report(
+            'Package init boundary',
+            issues=issues,
+            hint='use concrete module imports; keep package __init__.py files boundary-only',
+        )
         return 1
-    emit_line('Package init boundary check passed.')
+    emit_check_success('Package init boundary')
     return 0
 
 

@@ -77,12 +77,12 @@ def run(
         evidence.emit(f'PYTHONPATH={env["PYTHONPATH"]}')
 
     examples = [
-        [sys.executable, str(root / 'examples' / 'core' / 'basic_di.py')],
-        [sys.executable, str(root / 'examples' / 'core' / 'async_di.py')],
-        [sys.executable, str(root / 'examples' / 'orchestration' / 'orchestration_minimal.py')],
-        [sys.executable, str(root / 'examples' / 'pipeline' / 'pipeline_mermaid.py')],
-        [sys.executable, str(root / 'examples' / 'io' / 'dataframe_io_basic.py')],
-        [sys.executable, str(root / 'examples' / 'connectors' / 'connectors_basic.py')],
+        [sys.executable, str(root / 'examples' / 'foundations' / 'injector_basics.py')],
+        [sys.executable, str(root / 'examples' / 'foundations' / 'injector_async.py')],
+        [sys.executable, str(root / 'examples' / 'orchestration' / 'web_flask.py')],
+        [sys.executable, str(root / 'examples' / 'dsl_and_pipelines' / 'pipeline_hello_world.py')],
+        [sys.executable, str(root / 'examples' / 'data_ingestion' / 'dataframe_io.py')],
+        [sys.executable, str(root / 'examples' / 'data_ingestion' / 'rdbms_connector.py')],
         [
             sys.executable,
             str(root / 'scripts' / 'run' / 'run_wsgi_service.py'),

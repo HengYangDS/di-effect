@@ -422,7 +422,7 @@ class B:
 **Continued**:
 
 - **Optional adapters**: integrations live in extensions, lazy-loaded per
-  [ADR-025](../../adr/current/adr-025-optional-dependencies.md).
+  [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
 - **Test harness packs**: shared `build_test_injector()` helpers with overrides.
 - **Package reuse**: prefer cachetools/tenacity/structlog/toolz over bespoke utilities.
 - **Provider manifests**: declare ProviderSpec lists and loop-register (data-driven, diff-friendly).
