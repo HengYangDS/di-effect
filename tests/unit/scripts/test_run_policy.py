@@ -6,6 +6,7 @@
 
 import importlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_policy
@@ -122,8 +123,11 @@ def test_policy_list_payload_contains_summary_totals():
 
 
 class _FakeEvidence:
-    def __init__(self):
+    def __init__(self, evidence_dir=None):
         self.lines = []
+        self.evidence_dir = evidence_dir
+        self.latest = []
+        self.closed = []
 
     def emit(self, line):  # noqa: ANN001
         self.lines.append(str(line))
@@ -131,6 +135,12 @@ class _FakeEvidence:
     def run_command(self, _command, env=None, cwd=None):  # noqa: ANN001
         _ = (env, cwd)
         return 0
+
+    def record_latest(self, name, extra=None):  # noqa: ANN001
+        self.latest.append((name, extra))
+
+    def close(self, status, exit_code):  # noqa: ANN001
+        self.closed.append((status, exit_code))
 
 
 def test_policy_execution_suppresses_skip_lines_without_verbose(tmp_path):
@@ -434,6 +444,170 @@ def test_step_env_applies_safe_cache_overrides_in_full_mode():
     )
 
     assert step_env['DI_EFFECT_MARKDOWN_LINT_CACHE'] == '1'
+
+
+def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, tmp_path):
+    captured = {}
+    evidence_dir = tmp_path / 'var' / 'evidence' / 'policy-run'
+    fake_evidence = _FakeEvidence(evidence_dir=evidence_dir)
+
+    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_policy,
+        '_resolve_changed',
+        lambda _root, _args: (
+            ['.config/tooling/repo/config_layout_policy.toml', 'scripts/demo.py'],
+            {'config': True, 'scripts': True},
+        ),
+    )
+    monkeypatch.setattr(run_policy, '_resolve_docs_scoped_files', lambda *_args: [])
+    monkeypatch.setattr(
+        run_policy,
+        '_policy_steps',
+        lambda *_args, **_kwargs: [
+            {
+                'label': 'Check config layout',
+                'command': ['python', 'scripts/checks/check_config_layout.py'],
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        run_policy,
+        '_handle_changed_only',
+        lambda *args, **_kwargs: (args[1], args[2], args[3], args[5]),
+    )
+    monkeypatch.setattr(run_policy, '_attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(run_policy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(
+        run_policy,
+        'EvidenceSession',
+        SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
+    )
+    monkeypatch.setattr(run_policy, '_emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(run_policy, '_resolve_section_governance_stage', lambda _mode: 'changed')
+    monkeypatch.setattr(
+        run_policy,
+        '_resolve_active_scope_legacy_terms_enabled',
+        lambda _mode: False,
+    )
+    monkeypatch.setattr(run_policy, '_resolve_non_semantic_naming_enabled', lambda _mode: False)
+
+    def _capture_run_steps(steps, *, args, env, root, evidence, change_flags, changed_files):  # noqa: ANN001
+        _ = (steps, args, root, evidence, change_flags)
+        captured['changed_files'] = list(changed_files or [])
+        captured['manifest_path'] = env['DI_EFFECT_CHANGED_FILES_MANIFEST']
+        captured['manifest_body'] = (
+            Path(env['DI_EFFECT_CHANGED_FILES_MANIFEST']).read_text(encoding='utf-8').splitlines()
+        )
+        return 0, True, []
+
+    monkeypatch.setattr(run_policy, '_run_steps', _capture_run_steps)
+
+    exit_code = run_policy.run(
+        None,
+        verbose_output=False,
+        evidence_dir=None,
+        evidence_tag=None,
+        list_gates=False,
+        list_json=False,
+        list_verbose=False,
+        policy_mode='fast',
+        fast=False,
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+    )
+
+    assert exit_code == 0
+    assert Path(captured['manifest_path']).parent == evidence_dir
+    assert captured['manifest_body'] == [
+        '.config/tooling/repo/config_layout_policy.toml',
+        'scripts/demo.py',
+    ]
+    assert captured['changed_files'] == [
+        '.config/tooling/repo/config_layout_policy.toml',
+        'scripts/demo.py',
+    ]
+
+
+def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeypatch, tmp_path):
+    captured = {}
+    fake_evidence = _FakeEvidence(evidence_dir=tmp_path / 'var' / 'evidence' / 'policy-run')
+
+    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_policy, '_resolve_changed', lambda _root, _args: (None, {}))
+    monkeypatch.setattr(run_policy, '_resolve_docs_scoped_files', lambda *_args: None)
+    monkeypatch.setattr(
+        run_policy,
+        '_policy_steps',
+        lambda *_args, **_kwargs: [
+            {
+                'label': 'Check config layout',
+                'command': ['python', 'scripts/checks/check_config_layout.py'],
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        run_policy,
+        '_handle_changed_only',
+        lambda *args, **_kwargs: (args[1], args[2], args[3], args[5]),
+    )
+    monkeypatch.setattr(run_policy, '_attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(
+        run_policy,
+        'apply_pythonpath',
+        lambda: {'DI_EFFECT_CHANGED_FILES_MANIFEST': str(tmp_path / 'stale-manifest.txt')},
+    )
+    monkeypatch.setattr(
+        run_policy,
+        'EvidenceSession',
+        SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
+    )
+    monkeypatch.setattr(run_policy, '_emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(run_policy, '_resolve_section_governance_stage', lambda _mode: 'full')
+    monkeypatch.setattr(
+        run_policy,
+        '_resolve_active_scope_legacy_terms_enabled',
+        lambda _mode: False,
+    )
+    monkeypatch.setattr(run_policy, '_resolve_non_semantic_naming_enabled', lambda _mode: False)
+
+    def _capture_run_steps(steps, *, args, env, root, evidence, change_flags, changed_files):  # noqa: ANN001
+        _ = (steps, args, root, evidence, change_flags, changed_files)
+        captured['env'] = dict(env)
+        return 0, True, []
+
+    monkeypatch.setattr(run_policy, '_run_steps', _capture_run_steps)
+
+    exit_code = run_policy.run(
+        None,
+        verbose_output=False,
+        evidence_dir=None,
+        evidence_tag=None,
+        list_gates=False,
+        list_json=False,
+        list_verbose=False,
+        policy_mode='full',
+        fast=False,
+        changed_only=False,
+        base=None,
+        head=None,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        cli_changed_only=False,
+    )
+
+    assert exit_code == 0
+    assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
 
 
 def test_policy_steps_local_mode_skips_full_warning_format_selection(tmp_path):

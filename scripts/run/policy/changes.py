@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+import os
+import time
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable
 from typing import Dict
@@ -19,6 +22,65 @@ from scripts.run.policy import change_flags as policy_change_flags
 # ============================================================================
 # Helpers
 # ============================================================================
+
+_CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+_POLICY_CHANGED_FILES_MANIFEST_DIR = Path('var') / 'tmp' / 'policy'
+
+
+def _configure_changed_scope_env(
+    env: Dict[str, str],
+    *,
+    root: Path,
+    changed_only: bool,
+    changed_files: Optional[List[str]],
+    evidence_dir: Optional[Path],
+) -> Optional[Path]:
+    """Apply or clear changed-scope manifest env for downstream policy steps."""
+    env.pop(_CHANGED_FILES_MANIFEST_ENV, None)
+    if not changed_only or changed_files is None:
+        return None
+    manifest_path = _write_changed_scope_manifest(
+        root,
+        changed_files,
+        evidence_dir=evidence_dir,
+    )
+    env[_CHANGED_FILES_MANIFEST_ENV] = str(manifest_path)
+    return manifest_path
+
+
+def _write_changed_scope_manifest(
+    root: Path,
+    changed_files: List[str],
+    *,
+    evidence_dir: Optional[Path],
+) -> Path:
+    """Write one normalized changed-files manifest for downstream checks."""
+    base_dir = (
+        evidence_dir if evidence_dir is not None else root / _POLICY_CHANGED_FILES_MANIFEST_DIR
+    )
+    base_dir.mkdir(parents=True, exist_ok=True)
+    filename = 'changed-files-{0}-{1}.txt'.format(os.getpid(), int(time.time() * 1000000))
+    manifest_path = base_dir / filename
+    items = _normalize_changed_files(changed_files)
+    payload = '\n'.join(items)
+    if payload:
+        payload += '\n'
+    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(payload)
+    return manifest_path
+
+
+def _normalize_changed_files(changed_files: List[str]) -> List[str]:
+    """Return ordered unique repo-relative changed paths for manifest emission."""
+    items: List[str] = []
+    seen = set()
+    for raw in changed_files:
+        normalized = str(raw or '').strip().replace('\\', '/')
+        if not normalized or normalized in seen:
+            continue
+        seen.add(normalized)
+        items.append(normalized)
+    return items
 
 
 def _resolve_changed(root, args: SimpleNamespace) -> tuple:

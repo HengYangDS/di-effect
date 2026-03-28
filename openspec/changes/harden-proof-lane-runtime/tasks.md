@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 9/10 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-03-28
 
 ---
@@ -27,6 +27,8 @@
 - [x] 1.3 Enable safe read-only parallelism and cache-backed overrides in `run_policy --mode full`
   without changing full-scan scope.
 - [x] 1.4 Update operator-facing docs for the new runtime controls and expected behavior.
+- [x] 1.5 Materialize resolved changed-only policy scope into a manifest for nested checks and
+  clear inherited manifest scope when repo-wide validation is required.
 
 ---
 
@@ -35,4 +37,6 @@
 - [x] 2.1 Run targeted unit tests for hook, policy, and evidence-session behavior.
 - [x] 2.2 Run `openspec validate --changes` and `python -m scripts.run.run_policy --mode full`, then
   capture the resulting evidence and final task state.
-- [ ] 2.3 Land the change through commit/push and then archive or hand off closeout.
+- [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only` and confirm the
+  config-layout hotspot stays manifest-scoped instead of full-scanning.
+- [ ] 2.4 Land the change through commit/push and then archive or hand off closeout.

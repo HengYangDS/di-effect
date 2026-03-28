@@ -61,3 +61,27 @@ scope.
 - WHEN that override is marked safe for full-mode reuse
 - THEN `run_policy --mode full` MAY apply the same override
 - AND the step MUST still verify the full repository scope rather than a changed-only subset
+
+### Requirement: Policy Runtime Propagates Resolved Changed Scope to Nested Checks
+
+The repository MUST propagate the exact changed-only scope resolved by `run_policy` to nested
+checks that consume the shared changed-files manifest contract, and MUST clear inherited manifest
+scope when the active policy run requires repo-wide validation.
+
+#### Scenario: changed-only policy run materializes its resolved scope for nested checks
+
+- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` resolves a concrete changed
+  file list
+- WHEN the runtime launches nested checks that call `git_changed_files(root, base=None, head=None)`
+- THEN the runtime MUST write the resolved changed-file list to a manifest
+- AND it MUST point `DI_EFFECT_CHANGED_FILES_MANIFEST` at that manifest for downstream steps
+- AND nested checks MUST evaluate the same changed scope as the parent policy run
+
+#### Scenario: full policy run clears inherited manifest scope
+
+- GIVEN a parent shell already exports `DI_EFFECT_CHANGED_FILES_MANIFEST`
+- AND `python -m scripts.run.run_policy --mode full` requires repo-wide validation
+- WHEN the runtime launches nested checks
+- THEN it MUST clear the inherited manifest env for those downstream steps
+- AND nested checks MUST retain repo-wide validation semantics rather than reusing stale
+  changed-only scope

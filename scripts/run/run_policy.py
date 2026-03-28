@@ -642,6 +642,15 @@ def run(  # noqa: PLR0913, C901 - CLI options surface
         evidence,
         _policy_steps,
     )
+    manifest_path = policy_changes._configure_changed_scope_env(
+        env,
+        root=root,
+        changed_only=bool(args.changed_only),
+        changed_files=changed_files,
+        evidence_dir=evidence.evidence_dir,
+    )
+    if manifest_path is not None and args.verbose_output:
+        evidence.emit('changed_scope_manifest={0}'.format(manifest_path))
     steps = _attach_step_groups(steps)
 
     exit_code = 0

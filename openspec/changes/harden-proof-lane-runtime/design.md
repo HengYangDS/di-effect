@@ -9,7 +9,9 @@ The repository already has the right proof surfaces, but the runtime contract dr
 - hooks optimized for correctness yet still buffered output long enough to look dead;
 - new-branch push evaluation treated unknown remote ancestry as unknown scope instead of deriving a
   conservative merge-base from the remote default head; and
-- full policy mode preserved correctness but underused existing safe acceleration primitives.
+- full policy mode preserved correctness but underused existing safe acceleration primitives; and
+- changed-only policy runs resolved scope at the top level without reliably propagating that exact
+  scope to nested checks.
 
 The result was operator-visible latency spikes, avoidable long tails, and loss of trust in
 `commit`, `push`, and `full` proof feedback.
@@ -24,6 +26,8 @@ The result was operator-visible latency spikes, avoidable long tails, and loss o
   bounded timeouts
 - preserve changed-scope precision on new-branch pushes instead of degrading directly to unknown
   scope
+- make nested policy checks consume the same explicit changed-scope contract that the parent run
+  resolved
 - let full policy mode reuse safe read-only parallelism and cache-backed overrides without
   weakening the full-scan contract
 - keep Docker-first execution intact
@@ -62,6 +66,10 @@ The result was operator-visible latency spikes, avoidable long tails, and loss o
 - Decision: new-branch push scope should be derived, not guessed.
   `pre-push` should resolve `refs/remotes/origin/HEAD`, compute a fork-point or merge-base, and
   diff against that base before widening to conservative behavior.
+- Decision: changed scope should be materialized once per policy run.
+  `run_policy --changed-only` should write its resolved file list to a manifest for nested checks,
+  and non-scoped/full runs must clear inherited manifest state so repo-wide checks cannot
+  accidentally narrow themselves.
 - Decision: expensive semantic hooks stay opt-in for the interactive commit path.
   Default `pre-commit` behavior should skip selected high-cost hooks unless the operator explicitly
   reenables the heavy lane.
@@ -78,6 +86,9 @@ The result was operator-visible latency spikes, avoidable long tails, and loss o
 - Risk: more selective pre-commit defaults may hide semantic issues until fuller lanes run.
   Mitigation: keep the full policy and pre-push lanes unchanged in scope and preserve explicit
   opt-ins for heavy commit-time enforcement.
+- Risk: nested checks could observe a different scope than the parent policy run.
+  Mitigation: materialize the parent diff once, pass it through the shared manifest env contract,
+  and strip stale manifest env when repo-wide scope is required.
 
 ---
 
@@ -85,7 +96,8 @@ The result was operator-visible latency spikes, avoidable long tails, and loss o
 
 - land runtime changes and regression tests
 - update operator guidance for heartbeat and timeout environment controls
-- validate targeted unit tests, OpenSpec changes, and `run_policy --mode full`
+- validate targeted unit tests, OpenSpec changes, `run_policy --mode fast --changed-only`, and
+  `run_policy --mode full`
 
 ---
 

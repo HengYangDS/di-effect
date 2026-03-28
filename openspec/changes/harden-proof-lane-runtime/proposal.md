@@ -15,6 +15,12 @@ Interactive proof surfaces regressed on three fronts at the same time:
 Those failures were not just about raw duration. They broke the operator contract that proof lanes
 must stay observable, scope-aware, and deterministic while preserving Docker-first execution.
 
+There was also a fourth runtime gap inside `run_policy --changed-only`: the top-level policy run
+could resolve a narrow diff scope, but nested checks such as `check_config_layout.py` still had to
+recompute scope independently unless the caller had already injected a manifest. That left a large
+long-tail hotspot in direct `run_policy` invocations and risked inheriting stale manifest scope in
+full-mode runs.
+
 ---
 
 ## What Changes
@@ -27,6 +33,8 @@ In scope:
   merge-base before widening scope.
 - Allow full policy mode to reuse bounded read-only parallelism and safe cache-backed overrides
   without changing the normative proof scope.
+- Materialize the resolved `run_policy --changed-only` diff scope into a manifest for nested checks,
+  and clear inherited manifest scope when policy runs require repo-wide validation.
 - Document the new heartbeat, timeout, and fast-lane runtime semantics for operators.
 
 Out of scope:
@@ -60,6 +68,7 @@ separate changes or separately classified change units before implementation.
   - `.githooks/pre-commit`
   - `.githooks/pre-push`
   - `packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py`
+  - `scripts/run/policy/changes.py`
   - `scripts/run/policy/constants.py`
   - `scripts/run/policy/execution.py`
   - `tests/unit/scripts/test_pre_commit_hook.py`
