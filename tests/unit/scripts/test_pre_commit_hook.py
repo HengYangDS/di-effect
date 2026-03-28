@@ -158,6 +158,78 @@ def test_resolve_pre_commit_config_path_uses_full_config_when_heavy_enforced(
     assert path == tmp_path / '.pre-commit-config.yaml'
 
 
+def test_run_pre_commit_result_uses_scoped_runner_for_fast_config(monkeypatch, tmp_path: Path):
+    (tmp_path / '.pre-commit-fast.yaml').write_text('repos: []\n', encoding='utf-8')
+    captured = {}
+
+    def fake_run_with_index_lock_retry_result(command, *, repo_root, env=None):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['repo_root'] = repo_root
+        captured['env'] = dict(env or {})
+        return subprocess.CompletedProcess(
+            list(command),
+            0,
+            stdout='',
+            stderr='',
+        )
+
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_with_index_lock_retry_result',
+        fake_run_with_index_lock_retry_result,
+    )
+
+    result = pre_commit_hook._run_pre_commit_result(  # noqa: SLF001
+        tmp_path,
+        host_mode=True,
+        manifest_rel_path='var/tools/autonomous/cache/pre-commit-changed-files.txt',
+        target_paths=['pkg/demo.py'],
+    )
+
+    assert result.returncode == 0
+    assert captured['repo_root'] == tmp_path
+    assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_scoped_pre_commit']
+    assert '--config' in captured['command']
+    assert str(tmp_path / '.pre-commit-fast.yaml') in captured['command']
+    assert '--files' not in captured['command']
+
+
+def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tmp_path: Path):
+    (tmp_path / '.pre-commit-fast.yaml').write_text('repos: []\n', encoding='utf-8')
+    captured = {}
+
+    def fake_run_with_index_lock_retry_result(command, *, repo_root, env=None):  # noqa: ANN001
+        captured['command'] = list(command)
+        captured['repo_root'] = repo_root
+        captured['env'] = dict(env or {})
+        return subprocess.CompletedProcess(
+            list(command),
+            0,
+            stdout='',
+            stderr='',
+        )
+
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_with_index_lock_retry_result',
+        fake_run_with_index_lock_retry_result,
+    )
+    monkeypatch.setattr(pre_commit_hook, 'resolve_tools_env_file', lambda _root: None)
+
+    result = pre_commit_hook._run_pre_commit_result(  # noqa: SLF001
+        tmp_path,
+        host_mode=False,
+        manifest_rel_path='var/tools/autonomous/cache/pre-commit-changed-files.txt',
+        target_paths=['pkg/demo.py'],
+    )
+
+    assert result.returncode == 0
+    assert captured['repo_root'] == tmp_path
+    assert captured['command'][:2] == ['docker', 'compose']
+    assert 'scripts.run.run_scoped_pre_commit' in captured['command']
+    assert '.pre-commit-fast.yaml' in captured['command']
+
+
 def test_run_pre_commit_with_autofix_falls_back_when_windows_argv_too_long(
     monkeypatch,
     tmp_path,

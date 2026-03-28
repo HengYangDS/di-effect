@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 9/10 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-03-29
 
 ---
@@ -28,6 +28,9 @@
   explicit fallback.
 - [x] 1.4 Remove unnecessary always-run execution-boundary dispatch from the default commit
   path.
+- [x] 1.5 Route `.pre-commit-fast.yaml` through a scoped runner that reuses `pre-commit`
+  hook environments while avoiding repository-wide diff probes.
+- [x] 1.6 Make the Docker fallback honor the resolved fast config and scoped runner path.
 
 ---
 
@@ -35,6 +38,7 @@
 
 - [x] 2.1 Run targeted hook unit tests plus quality-inventory sync checks for the new
   runtime surface.
-- [x] 2.2 Reproduce host-vs-Docker fast-lane timing on a representative local batch.
+- [x] 2.2 Reproduce host-vs-Docker fast-lane timing on a representative local batch,
+  including the scoped-runner comparison.
 - [ ] 2.3 Push the fast-lane update to `origin/dev` and record the resulting ref and
   remaining timing trade-offs.

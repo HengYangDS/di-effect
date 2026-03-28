@@ -48,6 +48,7 @@ DOCKER_GATE_SERVICE = 'gate-dev'
 DOCKER_GATE_PROJECT_NAME = AUTONOMY_COMPOSE_PROJECT_NAME
 DOCKER_GATE_COMPOSE_RELATIVE = AUTONOMY_COMPOSE_RELATIVE
 PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
+SCOPED_PRE_COMMIT_RUNNER_MODULE = 'scripts.run.run_scoped_pre_commit'
 ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomous/cache/pre-commit-root-artifacts.ok')
 DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
 PRE_COMMIT_INDEX_LOCK_RETRIES = 6
@@ -794,6 +795,19 @@ def _resolve_pre_commit_config_path(repo_root: Path) -> Path:
     return root_config
 
 
+def _use_scoped_pre_commit_runner(config_path: Path) -> bool:
+    """Return whether the fast scoped runner should execute this config."""
+    return config_path.name == PRE_COMMIT_FAST_CONFIG_RELATIVE.name
+
+
+def _docker_pre_commit_config_arg(repo_root: Path, config_path: Path) -> str:
+    """Return a docker-friendly config path rooted at the mounted repository."""
+    try:
+        return config_path.relative_to(repo_root).as_posix()
+    except ValueError:
+        return config_path.as_posix()
+
+
 def _should_use_host_pre_commit(repo_root: Path) -> bool:
     """Return whether the default fast lane should use the host toolchain."""
     if _allow_host_gates():
@@ -909,13 +923,24 @@ def _run_pre_commit_result(
         str(path or '').strip() for path in (target_paths or []) if str(path or '').strip()
     ]
     file_args = ['--files', *scoped_paths] if scoped_paths else []
+    use_scoped_runner = _use_scoped_pre_commit_runner(config_path)
 
     if host_mode:
-        command = _pre_commit_command()
-        if not command:
-            return _completed_process(['pre-commit', 'run'], return_code=0, lines=[])
-        return _run_with_index_lock_retry_result(
-            [
+        if use_scoped_runner:
+            command = [
+                sys.executable,
+                '-m',
+                SCOPED_PRE_COMMIT_RUNNER_MODULE,
+                '--hook-stage',
+                'pre-commit',
+                '--config',
+                str(config_path),
+            ]
+        else:
+            command = _pre_commit_command()
+            if not command:
+                return _completed_process(['pre-commit', 'run'], return_code=0, lines=[])
+            command = [
                 *command,
                 'run',
                 '--hook-stage',
@@ -923,7 +948,9 @@ def _run_pre_commit_result(
                 '--config',
                 str(config_path),
                 *file_args,
-            ],
+            ]
+        return _run_with_index_lock_retry_result(
+            command,
             repo_root=repo_root,
             env=pre_commit_env,
         )
@@ -933,8 +960,24 @@ def _run_pre_commit_result(
         docker_env_args.extend(['-e', f'SKIP={skip_value}'])
     if manifest_value:
         docker_env_args.extend(['-e', f'{CHANGED_FILES_MANIFEST_ENV}={manifest_value}'])
-    return _run_with_index_lock_retry_result(
-        [
+    docker_config_arg = _docker_pre_commit_config_arg(repo_root, config_path)
+    if use_scoped_runner:
+        docker_command = [
+            *_compose_base_command(repo_root),
+            'exec',
+            '-T',
+            *docker_env_args,
+            DOCKER_GATE_SERVICE,
+            'python',
+            '-m',
+            SCOPED_PRE_COMMIT_RUNNER_MODULE,
+            '--hook-stage',
+            'pre-commit',
+            '--config',
+            docker_config_arg,
+        ]
+    else:
+        docker_command = [
             *_compose_base_command(repo_root),
             'exec',
             '-T',
@@ -947,9 +990,11 @@ def _run_pre_commit_result(
             '--hook-stage',
             'pre-commit',
             '--config',
-            '.pre-commit-config.yaml',
+            docker_config_arg,
             *file_args,
-        ],
+        ]
+    return _run_with_index_lock_retry_result(
+        docker_command,
         repo_root=repo_root,
     )
 

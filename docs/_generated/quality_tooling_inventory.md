@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
 - **Last Updated**: 2026-03-28
-- Generated at (UTC): 2026-03-28T12:03:02Z
+- Generated at (UTC): 2026-03-28T17:37:04Z
 - Policy steps: 143
 - Policy tools: 129
 - Pre-commit hooks: 54
@@ -25,7 +25,7 @@
 - direct-referenced scripts: 166
 - transitively covered scripts: 297
 - uncovered check scripts: 0
-- uncovered run scripts: 0
+- uncovered run scripts: 1
 
 ---
 
@@ -552,3 +552,5 @@
 ### checks/
 
 ### run/
+
+- `scripts/run/run_scoped_pre_commit.py`

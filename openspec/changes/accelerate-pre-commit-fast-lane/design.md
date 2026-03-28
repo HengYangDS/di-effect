@@ -12,6 +12,19 @@ fast-lane command on the host toolchain completed in about 6.8 seconds. The domi
 therefore sits in Docker-backed `pre-commit` orchestration on this Windows host rather than
 in the repo-local checks themselves.
 
+Follow-up profiling on a representative 9-file batch isolated two concrete costs:
+
+- Docker bind-mounted git metadata probes are catastrophically slow on this Windows host:
+  repeated repository diff/status calls inside the container cost tens of seconds even when
+  the actual hook payloads are fast.
+- Repeated Python cold starts over the same bind-mounted worktree inflate repo-local gate
+  startup; importing `scripts.checks.check_module_layout` in the container takes about 2.4
+  seconds before the check does useful work.
+
+That evidence means the remaining optimization target is not the correctness logic of the
+fast lane, but the amount of orchestration and whole-repo filesystem probing done around
+that logic.
+
 The repository already separates default fast-lane behavior from heavy enforcement through
 environment toggles. This change extends that model instead of weakening proof coverage.
 
@@ -25,6 +38,8 @@ environment toggles. This change extends that model instead of weakening proof c
 - Prefer the host toolchain for the default fast lane when it is locally available.
 - Keep the canonical full pre-commit surface and Docker fallback available for heavy or
   doc-heavy enforcement.
+- Keep the Docker fast lane on the tracked fast config and remove repository-wide diff
+  probes from the default fast-lane execution path.
 - Shorten the default local commit path without bypassing repo-local proof semantics.
 
 **Non-Goals:**
@@ -71,6 +86,17 @@ environment toggles. This change extends that model instead of weakening proof c
 - Decision: stop always running `check-execution-boundary`.
   - Rationale: the hook already has a narrow file predicate. Unrelated commits should not
     pay a cross-cutting check that can be selected by file scope.
+- Decision: route `.pre-commit-fast.yaml` through a scoped runner that still uses
+  `pre-commit` hook environments.
+  - Rationale: the expensive part of the Docker fast lane is the stock runner's repeated
+    whole-repo diff probes, not the hook environments or file matching logic. A scoped
+    runner can keep hook ordering, pinned hook revisions, and file selectors while using
+    manifest-scoped file snapshots to detect hook-applied modifications.
+- Decision: make the Docker fast lane honor the resolved fast config instead of forcing
+  `.pre-commit-config.yaml`.
+  - Rationale: Docker fallback should preserve the same tracked fast subset as the host
+    default lane. Heavy enforcement already has an explicit toggle to route back to the full
+    canonical config.
 
 ---
 
@@ -90,6 +116,9 @@ environment toggles. This change extends that model instead of weakening proof c
   explicitly force that path.
   - Mitigation: document the trade-off as an operational choice rather than the default
     commit path.
+- Risk: a scoped diff snapshot could miss hook-applied edits outside the resolved file set.
+  - Mitigation: use the scoped runner only for `.pre-commit-fast.yaml`, where mutating hooks
+    are file-scoped; keep the canonical full config on stock `pre-commit` semantics.
 
 ---
 
@@ -98,9 +127,17 @@ environment toggles. This change extends that model instead of weakening proof c
 - Add the fast-lane config and switch `.githooks/pre-commit` to it by default.
 - Prefer the host toolchain for that fast lane when `pre-commit` is locally available.
 - Preserve heavy-enforcement routing to `.pre-commit-config.yaml`.
+- Route fast-lane invocations through a scoped runner that reuses `pre-commit` hook
+  environments while replacing repository-wide diff probes with file-scope snapshots.
+- Make the Docker fallback pass the resolved fast config into that runner.
 - Add unit coverage for fast-config selection and autofix-only retry narrowing.
 - Re-measure representative commit-scoped pre-commit batches and retain the host-vs-Docker
-  timing delta in the change evidence.
+  timing delta in the change evidence:
+  - host stock fast config on 9 files: about 5.87s
+  - host scoped runner on 9 files: about 4.03s
+  - Docker stock fast config on 9 files: about 70.34s
+  - Docker scoped runner on 9 files: about 23.76s
+  - forced-Docker full hook on the 4-file implementation batch: about 43.81s
 
 ---
 
@@ -110,3 +147,5 @@ environment toggles. This change extends that model instead of weakening proof c
   reduce maintenance drift?
 - Does the repository need host-toolchain readiness checks before automatically preferring
   host fast-lane execution on every workstation?
+- Should the repo-local Python fast-lane checks eventually be fused into a single process to
+  remove additional Docker bind-mount cold-start overhead?

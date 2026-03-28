@@ -10,7 +10,9 @@ The repository pre-commit hook MUST prefer explicit file-scoped execution only w
 files do not overlap unstaged working-tree edits, MUST narrow autofix-only retries to the
 auto-fixed file set, and MUST default ordinary local commit traffic to a tracked fast-lane
 config with host-preferred execution while preserving the canonical full config and Docker
-fallback for heavy enforcement.
+fallback for heavy enforcement. When that fast-lane config is selected, the hook MUST keep
+hook-applied modification detection scoped to the resolved file set instead of probing the
+entire repository diff surface.
 
 #### Scenario: No staged or unstaged overlap
 
@@ -59,3 +61,12 @@ fallback for heavy enforcement.
 - THEN it MUST fall back to Docker-backed execution
 - AND the fast-lane config MUST still remain the selected proof surface unless heavy
   enforcement is enabled
+
+#### Scenario: Fast-lane runner avoids repository-wide diff probes
+
+- GIVEN `.githooks/pre-commit` selects `.pre-commit-fast.yaml`
+- AND the hook has a resolved changed-file manifest for the current scope
+- WHEN it dispatches the fast-lane pre-commit runner
+- THEN hook-applied modification detection MUST be limited to the resolved scope files
+- AND the runner MUST continue using pre-commit-managed hook environments and file selectors
+- AND the canonical full config MUST remain on stock pre-commit orchestration semantics
