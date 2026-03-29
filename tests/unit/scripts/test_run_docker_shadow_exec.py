@@ -29,13 +29,17 @@ def test_normalize_sync_back_rejects_unknown_mode():
         run_docker_shadow_exec._normalize_sync_back('invalid')  # noqa: SLF001
 
 
-def test_snapshot_paths_include_manifest_and_skip_git_locks(monkeypatch, tmp_path: Path):
+def test_snapshot_paths_include_manifest_event_log_and_skip_git_locks(monkeypatch, tmp_path: Path):
     manifest_rel = 'var/tools/autonomous/cache/pre-commit-changed-files.txt'
     manifest_path = (
         tmp_path / 'var' / 'tools' / 'autonomous' / 'cache' / 'pre-commit-changed-files.txt'
     )
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text('pkg/demo.py\n', encoding='utf-8')
+    event_log_rel = 'var/tools/mcp/events.jsonl'
+    event_log_path = tmp_path / 'var' / 'tools' / 'mcp' / 'events.jsonl'
+    event_log_path.parent.mkdir(parents=True, exist_ok=True)
+    event_log_path.write_text('{"event":"mcp_smoke"}\n', encoding='utf-8')
 
     git_dir = tmp_path / '.git'
     (git_dir / 'hooks').mkdir(parents=True, exist_ok=True)
@@ -55,7 +59,10 @@ def test_snapshot_paths_include_manifest_and_skip_git_locks(monkeypatch, tmp_pat
 
     paths = run_docker_shadow_exec._snapshot_paths(  # noqa: SLF001
         tmp_path,
-        {run_docker_shadow_exec.CHANGED_FILES_MANIFEST_ENV: manifest_rel},
+        {
+            run_docker_shadow_exec.CHANGED_FILES_MANIFEST_ENV: manifest_rel,
+            run_docker_shadow_exec.MCP_EVENT_LOG_PATH_ENV: event_log_rel,
+        },
     )
 
     assert 'tracked.py' in paths
@@ -65,6 +72,7 @@ def test_snapshot_paths_include_manifest_and_skip_git_locks(monkeypatch, tmp_pat
     assert '.git/index.lock' not in paths
     assert '.git/hooks/pre-commit' not in paths
     assert manifest_rel in paths
+    assert event_log_rel in paths
 
 
 def test_cli_routes_to_container_mode_when_docker_marker(monkeypatch):

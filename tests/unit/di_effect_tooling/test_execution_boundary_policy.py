@@ -21,11 +21,18 @@ def test_defaults_are_loaded():
     assert execution_boundary_policy.DOCKER_GATE_DEFAULT_SERVICE == 'gate-dev'
     assert 'gate-ci' in execution_boundary_policy.DOCKER_GATE_SERVICES
     assert execution_boundary_policy.RECIPE_DOCKER_SERVICE_MAP['ci'] == 'gate-ci'
+    assert execution_boundary_policy.PRE_COMMIT_HOST_SAFE_STEPS == ('universal_gate_mirror',)
+    assert execution_boundary_policy.PRE_PUSH_HOST_SAFE_STEPS == (
+        'collaboration_hardening_check',
+        'universal_gate_mirror',
+        'hosted_ci_template_sync_check',
+        'hosted_ci_template_logic_consistency',
+    )
     assert execution_boundary_policy.UNATTENDED_POLICY_EXPECTED['branch_strategy'] == 'task'
     assert (
         execution_boundary_policy.INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND
         == 'python -m scripts.run.run_universal_gate '
-        '--stage commit --source agent_profile_interactive'
+        '--stage commit --execute --source agent_profile_interactive'
     )
     assert execution_boundary_policy.COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS == (
         'branch_strategy',
@@ -73,6 +80,12 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '[markers.ci_pipeline]',
                 'required = ["TOKEN_C"]',
                 '',
+                '[hooks.pre_commit]',
+                'host_safe_steps = ["universal_gate_mirror"]',
+                '',
+                '[hooks.pre_push]',
+                'host_safe_steps = ["universal_gate_mirror", "hosted_ci_template_sync_check"]',
+                '',
                 '[unattended_policy.expected]',
                 'branch_strategy = "release"',
                 'auto_commit = false',
@@ -105,6 +118,11 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.DOCKER_GATE_DEFAULT_SERVICE == 'gate-dev'
         assert module.DOCKER_GATE_SERVICES == ('gate-dev', 'gate-ci')
         assert module.RECIPE_DOCKER_SERVICE_MAP == {'ci': 'gate-ci'}
+        assert module.PRE_COMMIT_HOST_SAFE_STEPS == ('universal_gate_mirror',)
+        assert module.PRE_PUSH_HOST_SAFE_STEPS == (
+            'universal_gate_mirror',
+            'hosted_ci_template_sync_check',
+        )
         assert module.PRE_COMMIT_REQUIRED_MARKERS == ('TOKEN_A',)
         assert module.PRE_PUSH_REQUIRED_MARKERS == ('TOKEN_B',)
         assert module.CI_PIPELINE_REQUIRED_MARKERS == ('TOKEN_C',)

@@ -112,6 +112,31 @@ def test_main_passes_when_openspec_smoke_event_exists(monkeypatch, tmp_path: Pat
     assert module.main() == 0
 
 
+def test_main_uses_event_log_override_when_set(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['openspec/changes/2026-03-21-demo/proposal.md'],
+    )
+    event_log = tmp_path / 'var' / 'custom' / 'mcp-events.jsonl'
+    _write_events(
+        event_log,
+        [
+            {
+                'event': 'mcp_tool_invocation',
+                'timestamp_utc': _now_iso(),
+                'server': 'openspec',
+                'tool': 'openspec',
+                'ok': True,
+            }
+        ],
+    )
+    monkeypatch.setenv(module.EVENT_LOG_PATH_ENV, 'var/custom/mcp-events.jsonl')
+
+    assert module.main() == 0
+
+
 def test_main_respects_event_age_window(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

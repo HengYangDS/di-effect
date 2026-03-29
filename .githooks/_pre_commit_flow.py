@@ -22,6 +22,8 @@ from typing import Sequence
 
 from _hook_steps import build_hook_step as _build_hook_step
 
+from di_effect_tooling.repo.execution_boundary_policy import PRE_COMMIT_HOST_SAFE_STEPS
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -32,6 +34,7 @@ __all__ = []
 # Types and Constants
 # ============================================================================
 
+_PRE_COMMIT_HOST_SAFE_STEP_IDS = frozenset(PRE_COMMIT_HOST_SAFE_STEPS)
 _TRUE_TOKENS = {'1', 'true', 'yes', 'on'}
 
 # ============================================================================
@@ -192,6 +195,10 @@ def _build_pre_commit_steps(
     universal_gate_enforce_env: str,
 ) -> List[dict]:
     """Build the pre-commit execution plan."""
+
+    def _host_safe(step_id: str) -> bool:
+        return str(step_id or '').strip() in _PRE_COMMIT_HOST_SAFE_STEP_IDS
+
     has_staged_paths = bool(staged_paths)
     semantic_enabled = bool(config_exists and has_staged_paths)
     if not has_staged_paths:
@@ -213,31 +220,39 @@ def _build_pre_commit_steps(
         )
     return [
         _build_hook_step(
+            step_id='root_artifact_heal',
             label='root artifact heal',
             group='fix',
             enabled=root_artifact_required,
             detail='cache expired or forced' if root_artifact_required else 'fresh cache',
+            host_safe=_host_safe('root_artifact_heal'),
             stage_key='root_artifact',
         ),
         _build_hook_step(
+            step_id='root_artifact_policy',
             label='root artifact policy',
             group='structural',
             enabled=root_artifact_required,
             detail='cache expired or forced' if root_artifact_required else 'fresh cache',
+            host_safe=_host_safe('root_artifact_policy'),
             stage_key='root_artifact',
         ),
         _build_hook_step(
+            step_id='universal_gate_mirror',
             label='universal gate mirror',
             group='semantic',
             enabled=has_staged_paths,
             detail=mirror_detail,
+            host_safe=_host_safe('universal_gate_mirror'),
             stage_key='hook_stage',
         ),
         _build_hook_step(
+            step_id='pre_commit_hook_stage',
             label='pre-commit hook stage',
             group='semantic',
             enabled=semantic_enabled,
             detail=semantic_detail,
+            host_safe=_host_safe('pre_commit_hook_stage'),
             stage_key='hook_stage',
         ),
     ]

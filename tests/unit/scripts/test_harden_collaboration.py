@@ -9,6 +9,16 @@ from pathlib import Path
 from scripts.maintenance import harden_collaboration
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _repo_root() -> Path:
+    """Return the repository root for current test file."""
+    return Path(__file__).resolve().parents[3]
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -96,9 +106,38 @@ def test_ensure_pre_push_hook_applies_template(tmp_path: Path):
 
     payload = (hooks_dir / 'pre-push').read_text(encoding='utf-8')
     assert finding['status'] == 'fixed'
-    assert 'scripts.maintenance.harden_collaboration' in payload
-    assert 'scripts.run.run_ci_pipeline' in payload
+    assert (
+        'from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl' in payload
+    )
+    assert 'from _pre_push_execution import _run_named_step as _run_named_step_impl' in payload
+    assert (
+        'from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl'
+        in payload
+    )
+    assert "PRE_PUSH_STRICT_TEMPLATE_MARKER = '--check-hosted-templates'" in payload
     assert 'pre-push.lock' in payload
+    assert 'scripts.run.run_ci_pipeline' not in payload
+
+
+def test_ensure_pre_push_hook_accepts_current_tracked_hook():
+    finding = harden_collaboration._ensure_pre_push_hook(  # noqa: SLF001
+        root=_repo_root(),
+        apply=False,
+    )
+
+    assert finding['status'] == 'pass'
+
+
+def test_ensure_pre_push_hook_reports_contract_drift(tmp_path: Path):
+    hook_path = tmp_path / '.githooks' / 'pre-push'
+    hook_path.parent.mkdir(parents=True, exist_ok=True)
+    hook_path.write_text('#!/usr/bin/env python\nprint("drift")\n', encoding='utf-8')
+
+    finding = harden_collaboration._ensure_pre_push_hook(root=tmp_path, apply=False)  # noqa: SLF001
+
+    assert finding['status'] == 'open'
+    assert 'hook missing contract markers:' in str(finding['details'])
+    assert 'step planner delegation' in str(finding['details'])
 
 
 def test_ensure_opportunity_engine_contract_reports_open_without_apply(tmp_path: Path):

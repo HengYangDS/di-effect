@@ -80,94 +80,37 @@ OPPORTUNITY_ENGINE_REWRITE_PROBES = (
     ),
 )
 
-PRE_PUSH_HOOK_TEMPLATE = """#!/usr/bin/env python
-\"\"\"Git pre-push hook: collaboration hardening + fast local CI.\"\"\"
-
-import os
-import subprocess
-import sys
-from contextlib import contextmanager
-from pathlib import Path
-from typing import Iterator
-from typing import List
-
-PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
-
-
-def _run(command: List[str], *, cwd: Path) -> int:
-    result = subprocess.run(command, cwd=str(cwd), check=False)  # noqa: S603
-    return int(result.returncode)
-
-
-def _repo_root() -> Path:
-    result = subprocess.run(  # noqa: S603
-        ['git', 'rev-parse', '--show-toplevel'],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return Path.cwd()
-    return Path(result.stdout.strip())
-
-
-@contextmanager
-def _pre_push_guard(root: Path) -> Iterator[None]:
-    lock_path = root / PRE_PUSH_GUARD_RELATIVE
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    lock_path.write_text(f'pid={os.getpid()}\\n', encoding='utf-8')
-    try:
-        yield
-    finally:
-        try:
-            lock_path.unlink()
-        except FileNotFoundError:
-            pass
-
-
-def main() -> int:
-    if os.environ.get('DI_EFFECT_SKIP_PRE_PUSH') == '1':
-        print('pre-push skipped via DI_EFFECT_SKIP_PRE_PUSH=1')
-        return 0
-
-    root = _repo_root()
-    steps = [
-        (
-            'collaboration hardening check',
-            [
-                sys.executable,
-                '-m',
-                'scripts.maintenance.harden_collaboration',
-                '--no-refresh-cli-metadata',
-                '--fail-on-open',
-            ],
-        ),
-        (
-            'fast local CI',
-            [
-                sys.executable,
-                '-m',
-                'scripts.run.run_ci_pipeline',
-                '--mode',
-                'fast',
-                '--skip-pre-commit',
-            ],
-        ),
-    ]
-    with _pre_push_guard(root):
-        for label, command in steps:
-            print(f'[pre-push] running {label}...')
-            code = _run(command, cwd=root)
-            if code != 0:
-                print(f'[pre-push] failed at {label} (exit={code})')
-                return code
-    return 0
-
-
-if __name__ == '__main__':
-    raise SystemExit(main())
-"""
+PRE_PUSH_HOOK_RELATIVE = Path('.githooks/pre-push')
+PRE_PUSH_HOOK_REQUIRED_MARKERS = (
+    (
+        'guard lock path',
+        "PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')",
+    ),
+    (
+        'step planner delegation',
+        'from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl',
+    ),
+    (
+        'serial step delegation',
+        'from _pre_push_execution import _run_named_step as _run_named_step_impl',
+    ),
+    (
+        'parallel step delegation',
+        'from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl',
+    ),
+    (
+        'docker gate decision',
+        'needs_docker_gate = _steps_require_docker_gate(plan_steps, host_mode=host_mode)',
+    ),
+    (
+        'host-safe skip notice',
+        'all runnable steps are host-safe; skipping docker gate startup.',
+    ),
+    (
+        'strict template marker',
+        "PRE_PUSH_STRICT_TEMPLATE_MARKER = '--check-hosted-templates'",
+    ),
+)
 
 # ============================================================================
 # CLI
@@ -523,19 +466,36 @@ def _ensure_hosted_ci_ignores(*, root: Path, apply: bool) -> Dict[str, object]:
     )
 
 
+def _missing_pre_push_contract_markers(text: str) -> List[str]:
+    """Return missing architectural markers for the thin pre-push entrypoint."""
+    return [label for label, marker in PRE_PUSH_HOOK_REQUIRED_MARKERS if marker not in text]
+
+
+def _load_canonical_pre_push_hook_payload(*, target_hook_path: Path) -> Tuple[str, str]:
+    """Load the canonical pre-push hook payload from working tree or VCS."""
+    source_path = SCRIPT_ROOT / PRE_PUSH_HOOK_RELATIVE
+    if source_path.is_file() and source_path != target_hook_path:
+        payload = read_text(source_path, encoding='utf-8-sig')
+        return payload, str(source_path)
+    code, stdout, stderr = _run_repo_command(
+        root=SCRIPT_ROOT,
+        command=['git', 'show', 'HEAD:{0}'.format(PRE_PUSH_HOOK_RELATIVE.as_posix())],
+    )
+    if code == 0 and stdout.strip():
+        return stdout, 'git:HEAD:{0}'.format(PRE_PUSH_HOOK_RELATIVE.as_posix())
+    details = _compact_process_output(stdout, stderr)
+    message = 'unable to load canonical pre-push hook source: {0}'.format(
+        details or 'git show failed'
+    )
+    raise RuntimeError(message)
+
+
 def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
     """Ensure local pre-push hook exists for proactive hardening."""
-    hook_path = root / '.githooks' / 'pre-push'
-    required = [
-        'scripts.maintenance.harden_collaboration',
-        'scripts.run.run_ci_pipeline',
-        '--mode',
-        'fast',
-        'pre-push.lock',
-    ]
+    hook_path = root / PRE_PUSH_HOOK_RELATIVE
     if hook_path.exists():
         text = read_text(hook_path, encoding='utf-8-sig')
-        missing = [item for item in required if item not in text]
+        missing = _missing_pre_push_contract_markers(text)
         if not missing:
             return _finding(
                 rule_id='pre_push_local_gate',
@@ -549,7 +509,7 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
                 title='Pre-push local gate is configured',
                 status='open',
                 fixable=True,
-                details='hook missing required snippets: {0}'.format(', '.join(missing)),
+                details='hook missing contract markers: {0}'.format(', '.join(missing)),
             )
     if not apply:
         return _finding(
@@ -559,14 +519,33 @@ def _ensure_pre_push_hook(*, root: Path, apply: bool) -> Dict[str, object]:
             fixable=True,
             details='missing hook: {0}'.format(hook_path),
         )
+    try:
+        payload, source_detail = _load_canonical_pre_push_hook_payload(target_hook_path=hook_path)
+    except RuntimeError as exc:
+        return _finding(
+            rule_id='pre_push_local_gate',
+            title='Pre-push local gate is configured',
+            status='error',
+            fixable=False,
+            details=str(exc),
+        )
+    missing = _missing_pre_push_contract_markers(payload)
+    if missing:
+        return _finding(
+            rule_id='pre_push_local_gate',
+            title='Pre-push local gate is configured',
+            status='error',
+            fixable=False,
+            details='canonical hook missing contract markers: {0}'.format(', '.join(missing)),
+        )
     hook_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(hook_path, PRE_PUSH_HOOK_TEMPLATE, encoding='utf-8', newline='\n')
+    write_text(hook_path, payload, encoding='utf-8', newline='\n')
     return _finding(
         rule_id='pre_push_local_gate',
         title='Pre-push local gate is configured',
         status='fixed',
         fixable=True,
-        details='created hook: {0}'.format(hook_path),
+        details='synchronized hook from canonical source: {0}'.format(source_detail),
     )
 
 

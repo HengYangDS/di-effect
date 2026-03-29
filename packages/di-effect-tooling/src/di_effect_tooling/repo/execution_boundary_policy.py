@@ -22,29 +22,9 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 # ============================================================================
 
 __all__ = [
-    'CI_PIPELINE_PATH',
-    'CI_PIPELINE_REQUIRED_MARKERS',
-    'COLLABORATION_PROFILE_SHARED_EXPECTED',
-    'COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS',
-    'DOCKER_GATE_DEFAULT_SERVICE',
-    'DOCKER_GATE_SERVICES',
-    'DOCKER_REQUIRED_RECIPES',
     'EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH',
     'EXECUTION_BOUNDARY_POLICY_ENV',
     'EXECUTION_BOUNDARY_POLICY_PATH',
-    'GIT_POLICY_PATH',
-    'INTERACTIVE_PROFILE_PATH',
-    'INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND',
-    'JUSTFILE_PATH',
-    'PRE_COMMIT_HOOK_PATH',
-    'PRE_COMMIT_REQUIRED_MARKERS',
-    'PRE_PUSH_HOOK_PATH',
-    'PRE_PUSH_REQUIRED_MARKERS',
-    'RECIPE_DOCKER_SERVICE_MAP',
-    'UNATTENDED_PROFILE_PATH',
-    'UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND',
-    'UNATTENDED_GIT_POLICY_PATH',
-    'UNATTENDED_POLICY_EXPECTED',
 ]
 
 # ============================================================================
@@ -67,6 +47,8 @@ DOCKER_REQUIRED_RECIPES: object
 DOCKER_GATE_DEFAULT_SERVICE: object
 DOCKER_GATE_SERVICES: object
 RECIPE_DOCKER_SERVICE_MAP: object
+PRE_COMMIT_HOST_SAFE_STEPS: object
+PRE_PUSH_HOST_SAFE_STEPS: object
 PRE_COMMIT_REQUIRED_MARKERS: object
 PRE_PUSH_REQUIRED_MARKERS: object
 CI_PIPELINE_REQUIRED_MARKERS: object
@@ -166,6 +148,24 @@ def _parse_recipe_service_map(raw: object) -> Dict[str, str]:
             raise ValueError('recipes.service_map entries must be non-empty')
         parsed[recipe] = service
     return parsed
+
+
+def _optional_string_tuple(
+    raw: object,
+    *,
+    normalize_paths: bool = False,
+) -> Tuple[str, ...]:
+    """Return an optional list payload as a normalized tuple."""
+    if raw is None:
+        return ()
+    return _as_string_tuple(raw, normalize_paths=normalize_paths)
+
+
+def _mapping(raw: object, *, label: str) -> Dict[str, object]:
+    """Return a validated mapping payload."""
+    if not isinstance(raw, dict):
+        raise TypeError(f'Expected {label} dict, got {type(raw).__name__}')
+    return cast(Dict[str, object], raw)
 
 
 def _apply_path_payload(paths: Dict[str, object]) -> None:
@@ -278,6 +278,17 @@ def _apply_marker_payload(markers: Dict[str, object]) -> None:
     )
 
 
+def _apply_hook_payload(hooks: Dict[str, object]) -> None:
+    """Apply hook execution-boundary policy to module globals."""
+    global PRE_COMMIT_HOST_SAFE_STEPS  # noqa: PLW0603
+    global PRE_PUSH_HOST_SAFE_STEPS  # noqa: PLW0603
+
+    pre_commit = _mapping(hooks.get('pre_commit', {}), label='hooks.pre_commit')
+    pre_push = _mapping(hooks.get('pre_push', {}), label='hooks.pre_push')
+    PRE_COMMIT_HOST_SAFE_STEPS = _optional_string_tuple(pre_commit.get('host_safe_steps'))
+    PRE_PUSH_HOST_SAFE_STEPS = _optional_string_tuple(pre_push.get('host_safe_steps'))
+
+
 def _apply_unattended_policy_payload(unattended_policy: Dict[str, object]) -> None:
     """Apply unattended git policy expectations to module globals.
 
@@ -326,6 +337,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     _apply_path_payload(cast(Dict[str, object], payload['paths']))
     _apply_recipe_payload(cast(Dict[str, object], payload['recipes']))
     _apply_marker_payload(cast(Dict[str, object], payload['markers']))
+    _apply_hook_payload(_mapping(payload.get('hooks', {}), label='hooks'))
     _apply_unattended_policy_payload(cast(Dict[str, object], payload['unattended_policy']))
     _apply_collaboration_profile_payload(cast(Dict[str, object], payload['collaboration_profiles']))
 

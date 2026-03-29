@@ -26,6 +26,7 @@ __all__ = [
     'group_steps',
     'has_runnable_steps',
     'runnable_group_steps',
+    'steps_require_docker_gate',
 ]
 
 # ============================================================================
@@ -126,3 +127,10 @@ def runnable_group_steps(steps: Iterable[dict]) -> 'OrderedDict[str, List[dict]]
         enabled = [step for step in group_steps_rows if bool(step.get('enabled'))]
         filtered[group] = enabled
     return filtered
+
+
+def steps_require_docker_gate(steps: Iterable[dict], *, host_mode: bool) -> bool:
+    """Return whether any runnable step still requires Docker gate startup."""
+    if host_mode:
+        return False
+    return any(bool(step.get('enabled')) and not bool(step.get('host_safe')) for step in steps)

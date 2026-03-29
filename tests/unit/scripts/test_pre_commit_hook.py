@@ -7,6 +7,7 @@
 import importlib.util
 import subprocess
 import sys
+from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
@@ -68,6 +69,58 @@ def test_build_pre_commit_steps_includes_universal_gate_mirror(monkeypatch):
 
     assert mirror['enabled'] is True
     assert mirror['detail'] == 'observe-only semantic routing'
+    assert mirror['host_safe'] is True
+
+
+def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(pre_commit_hook, '_repo_root', lambda: tmp_path)
+    monkeypatch.setattr(pre_commit_hook, '_staged_files', lambda: ['packages/demo.py'])
+    monkeypatch.setattr(pre_commit_hook, '_check_violations', lambda _paths: {})
+    monkeypatch.setattr(pre_commit_hook, '_should_run_root_artifact_check', lambda _root: False)
+    monkeypatch.setattr(pre_commit_hook, '_should_use_host_pre_commit', lambda _root: False)
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_resolve_pre_commit_config_path',
+        lambda _root: tmp_path / '.pre-commit-config.yaml',
+    )
+    monkeypatch.setattr(pre_commit_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pre_commit_hook, '_reap_stale_index_lock', lambda _root: None)
+    monkeypatch.setattr(
+        pre_commit_hook, '_write_changed_files_manifest', lambda _root, _paths: None
+    )
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_ensure_docker_gate',
+        lambda _root: (_ for _ in ()).throw(AssertionError('docker gate should not start')),
+    )
+    monkeypatch.setattr(pre_commit_hook, '_git_ops_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_finalize_pre_commit',
+        lambda **kwargs: int(kwargs['exit_code']),
+    )
+
+    def _fake_run_universal_gate_mirror(  # noqa: ANN001
+        _repo_root, *, host_mode, stage, manifest_rel_path=None
+    ):
+        captured['host_mode'] = host_mode
+        captured['stage'] = stage
+        captured['manifest_rel_path'] = manifest_rel_path
+        return 0
+
+    monkeypatch.setattr(
+        pre_commit_hook,
+        '_run_universal_gate_mirror',
+        _fake_run_universal_gate_mirror,
+    )
+
+    code = pre_commit_hook.main()
+
+    assert code == 0
+    assert captured['host_mode'] is True
+    assert captured['stage'] == 'commit'
+    assert captured['manifest_rel_path'] is None
 
 
 def test_run_universal_gate_mirror_uses_manifest_env(monkeypatch, tmp_path: Path):

@@ -20,11 +20,21 @@ from typing import Set
 
 from _hook_steps import build_hook_step as _build_hook_step
 
+from di_effect_tooling.repo.execution_boundary_policy import PRE_PUSH_HOST_SAFE_STEPS
+
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = []
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_PRE_PUSH_HOST_SAFE_STEP_IDS = frozenset(PRE_PUSH_HOST_SAFE_STEPS)
+MCP_EVENT_LOG_PATH_ENV = 'DI_EFFECT_MCP_EVENT_LOG_PATH'
+_MCP_EVENT_LOG_RELATIVE = 'var/tools/mcp/events.jsonl'
 
 # ============================================================================
 # Private Helpers
@@ -43,6 +53,9 @@ def _build_shared_env(
     manifest_rel_path = write_changed_files_manifest(root, changed_files)
     if manifest_rel_path:
         env[manifest_env] = manifest_rel_path
+    event_log_path = root / _MCP_EVENT_LOG_RELATIVE
+    if event_log_path.is_file():
+        env[MCP_EVENT_LOG_PATH_ENV] = _MCP_EVENT_LOG_RELATIVE
     return env
 
 
@@ -57,6 +70,10 @@ def _build_pre_push_steps(
     universal_gate_enforce_env: str,
 ) -> List[dict]:
     """Build grouped pre-push step payloads."""
+
+    def _host_safe(step_id: str) -> bool:
+        return str(step_id or '').strip() in _PRE_PUSH_HOST_SAFE_STEP_IDS
+
     strict_detail = 'strict mode requested' if strict_mode else 'strict mode not requested'
     hardening_detail = (
         'strict or hardening mode requested' if run_hardening else 'hardening mode not requested'
@@ -70,10 +87,12 @@ def _build_pre_push_steps(
     )
     return [
         _build_hook_step(
+            step_id='collaboration_hardening_check',
             label='collaboration hardening check',
             group='structural',
             enabled=run_hardening,
             detail=hardening_detail,
+            host_safe=_host_safe('collaboration_hardening_check'),
             stage_key='serial_steps',
             command_host=[
                 python_executable,
@@ -91,6 +110,7 @@ def _build_pre_push_steps(
             ],
         ),
         _build_hook_step(
+            step_id='universal_gate_mirror',
             label='universal gate mirror',
             group='semantic',
             enabled=True,
@@ -99,6 +119,8 @@ def _build_pre_push_steps(
                 if universal_gate_enforced
                 else 'observe-only semantic routing'
             ),
+            host_safe=_host_safe('universal_gate_mirror'),
+            shared_shadow_safe=True,
             stage_key='serial_steps',
             soft_fail=not universal_gate_enforced,
             command_host=[
@@ -121,10 +143,12 @@ def _build_pre_push_steps(
             ],
         ),
         _build_hook_step(
+            step_id='fast_local_ci_strict',
             label='fast local CI (strict)',
             group='semantic',
             enabled=strict_mode,
             detail=strict_detail,
+            host_safe=_host_safe('fast_local_ci_strict'),
             stage_key='serial_steps',
             command_host=[
                 python_executable,
@@ -146,10 +170,12 @@ def _build_pre_push_steps(
             ],
         ),
         _build_hook_step(
+            step_id='hosted_ci_template_sync_check',
             label='hosted CI template sync check',
             group='integration',
             enabled=(not strict_mode) and template_checks_required,
             detail=integration_detail,
+            host_safe=_host_safe('hosted_ci_template_sync_check'),
             parallel_safe=True,
             shared_shadow_safe=True,
             stage_key='template_steps',
@@ -171,10 +197,12 @@ def _build_pre_push_steps(
             ],
         ),
         _build_hook_step(
+            step_id='hosted_ci_template_logic_consistency',
             label='hosted CI template logic consistency',
             group='integration',
             enabled=(not strict_mode) and template_checks_required,
             detail=integration_detail,
+            host_safe=_host_safe('hosted_ci_template_logic_consistency'),
             parallel_safe=True,
             shared_shadow_safe=True,
             stage_key='template_steps',

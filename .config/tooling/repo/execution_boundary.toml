@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-03-29"
 
 [paths]
 justfile = "justfile"
@@ -150,6 +150,19 @@ required = [
   "DI_EFFECT_ALLOW_HOST_GATES",
   "DI_EFFECT_IN_DOCKER_GATE",
   "Local CI pipeline must run inside Docker gate.",
+]
+
+[hooks.pre_commit]
+host_safe_steps = [
+  "universal_gate_mirror",
+]
+
+[hooks.pre_push]
+host_safe_steps = [
+  "collaboration_hardening_check",
+  "universal_gate_mirror",
+  "hosted_ci_template_sync_check",
+  "hosted_ci_template_logic_consistency",
 ]
 
 [unattended_policy.expected]

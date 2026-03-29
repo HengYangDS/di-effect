@@ -39,6 +39,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_EVENT_LOG = 'var/tools/mcp/events.jsonl'
 DEFAULT_MAX_AGE_HOURS = 24
 MAX_AGE_ENV = 'DI_EFFECT_MCP_EVENT_MAX_AGE_HOURS'
+EVENT_LOG_PATH_ENV = 'DI_EFFECT_MCP_EVENT_LOG_PATH'
 BYPASS_ENV = 'DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS'
 BYPASS_REASON_ENV = 'DI_EFFECT_MCP_SERVICE_BYPASS_REASON'
 
@@ -134,6 +135,17 @@ def _resolve_max_age_hours() -> int:
     except ValueError:
         return DEFAULT_MAX_AGE_HOURS
     return value if value > 0 else DEFAULT_MAX_AGE_HOURS
+
+
+def _resolve_event_log_path(root: Path) -> Path:
+    """Resolve MCP event log path with optional explicit override."""
+    raw = str(os.environ.get(EVENT_LOG_PATH_ENV, '') or '').strip()
+    if not raw:
+        return (root / DEFAULT_EVENT_LOG).resolve()
+    candidate = Path(raw)
+    if candidate.is_absolute():
+        return candidate.resolve()
+    return (root / candidate).resolve()
 
 
 def _load_recent_events(path: Path, *, max_age_hours: int) -> List[Dict[str, object]]:
@@ -275,7 +287,7 @@ def main() -> int:
         return 0
 
     max_age = _resolve_max_age_hours()
-    events_path = (root / DEFAULT_EVENT_LOG).resolve()
+    events_path = _resolve_event_log_path(root)
     events = _load_recent_events(events_path, max_age_hours=max_age)
     missing = _missing_services(required, events)
     if not missing:

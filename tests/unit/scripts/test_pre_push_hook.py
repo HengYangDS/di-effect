@@ -6,6 +6,7 @@
 
 import importlib.util
 import sys
+from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
@@ -87,8 +88,23 @@ def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
 
     assert mirror['enabled'] is True
     assert mirror['soft_fail'] is True
+    assert mirror['host_safe'] is True
     assert mirror['command_host'][-4:] == ['--stage', 'push', '--source', 'hook_pre_push']
     assert mirror['command_docker'][-4:] == ['--stage', 'push', '--source', 'hook_pre_push']
+
+
+def test_build_pre_push_steps_marks_strict_fast_ci_as_docker_only():
+    steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
+        strict_mode=True,
+        run_hardening=True,
+        template_checks_required=False,
+        docker_python='python',
+    )
+
+    strict_ci = next(step for step in steps if step['label'] == 'fast local CI (strict)')
+
+    assert strict_ci['enabled'] is True
+    assert strict_ci['host_safe'] is False
 
 
 def test_run_named_step_soft_fails_when_requested(monkeypatch, tmp_path: Path, capsys) -> None:
@@ -241,6 +257,51 @@ def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
         assert env is None
 
 
+def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(pre_push_hook, '_repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_resolve_template_check_scope',
+        lambda _root: ({'docs/guide.md'}, False),
+    )
+    monkeypatch.setattr(pre_push_hook, '_emit_execution_plan', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
+    monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_ensure_docker_gate',
+        lambda _root: (_ for _ in ()).throw(AssertionError('docker gate should not start')),
+    )
+    monkeypatch.setattr(pre_push_hook, '_git_ops_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(pre_push_hook, '_pre_push_guard', lambda _root: nullcontext())
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_finalize_pre_push',
+        lambda **kwargs: int(kwargs['exit_code']),
+    )
+
+    def _fake_run_named_step(  # noqa: ANN001
+        _root, *, host_mode, label, command, shared_env=None, soft_fail=False
+    ):
+        captured['host_mode'] = host_mode
+        captured['label'] = label
+        captured['command'] = list(command)
+        captured['shared_env'] = dict(shared_env or {})
+        captured['soft_fail'] = soft_fail
+        return 0
+
+    monkeypatch.setattr(pre_push_hook, '_run_named_step', _fake_run_named_step)
+
+    code = pre_push_hook.main()
+
+    assert code == 0
+    assert captured['host_mode'] is True
+    assert captured['label'] == '[semantic] universal gate mirror'
+    assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
+    assert captured['soft_fail'] is True
+
+
 def test_hook_uses_shared_tool_stack_defaults():
     assert pre_push_hook.DOCKER_GATE_PROJECT_NAME == AUTONOMY_COMPOSE_PROJECT_NAME
     assert Path(AUTONOMY_COMPOSE_REL) == pre_push_hook.DOCKER_GATE_COMPOSE_RELATIVE
@@ -279,3 +340,20 @@ def test_collect_push_changed_files_derives_scope_for_new_branch_push(monkeypatc
 
     assert changed == {'docs/guide.md', 'packages/demo.py'}
     assert any(command[1:3] == ['symbolic-ref', 'refs/remotes/origin/HEAD'] for command in calls)
+
+
+def test_write_changed_files_manifest_preserves_known_empty_scope(tmp_path: Path):
+    manifest_rel = pre_push_hook._write_changed_files_manifest(tmp_path, set())  # noqa: SLF001
+
+    assert manifest_rel == pre_push_hook.PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE.as_posix()
+    assert (tmp_path / manifest_rel).read_text(encoding='utf-8') == ''
+
+
+def test_build_shared_env_includes_mcp_event_log_when_present(tmp_path: Path):
+    event_log = tmp_path / 'var' / 'tools' / 'mcp' / 'events.jsonl'
+    event_log.parent.mkdir(parents=True, exist_ok=True)
+    event_log.write_text('{"event":"mcp_smoke"}\n', encoding='utf-8')
+
+    env = pre_push_hook._build_shared_env(tmp_path, None)  # noqa: SLF001
+
+    assert env['DI_EFFECT_MCP_EVENT_LOG_PATH'] == 'var/tools/mcp/events.jsonl'

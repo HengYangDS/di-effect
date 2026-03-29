@@ -30,6 +30,7 @@ from _hook_perf import _finalize_hook as _shared_finalize_hook
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _hook_steps import steps_require_docker_gate as _steps_require_docker_gate
 from _pre_commit_execution import _run_pre_commit_result as _run_pre_commit_result_impl
 from _pre_commit_execution import _run_pre_commit_with_autofix as _run_pre_commit_with_autofix_impl
 from _pre_commit_flow import _build_pre_commit_env as _build_pre_commit_env_impl
@@ -773,7 +774,7 @@ def _check_violations(staged_paths: Sequence[str]) -> Dict[str, List[str]]:
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901
+def main() -> int:  # noqa: C901, PLR0912, PLR0915
     """Run staged-file validation and repo checks."""
     repo_root = _repo_root()
     started_total = time.monotonic()
@@ -819,12 +820,17 @@ def main() -> int:  # noqa: C901
             '[pre-commit] no runnable groups for current scope; skipping gate startup.\n'
         )
         return _finish(0)
+    needs_docker_gate = _steps_require_docker_gate(steps, host_mode=host_mode)
 
     _reap_stale_index_lock(repo_root)
     manifest_rel_path = _write_changed_files_manifest(repo_root, staged_paths)
     if host_mode and not _allow_host_gates():
         sys.stdout.write('[pre-commit] host fast path selected (local toolchain available).\n')
-    if not host_mode:
+    if not host_mode and not needs_docker_gate:
+        sys.stdout.write(
+            '[pre-commit] all runnable steps are host-safe; skipping docker gate startup.\n'
+        )
+    if not host_mode and needs_docker_gate:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(repo_root)
         stage_seconds['docker_gate'] = max(0.0, time.monotonic() - started_gate)
@@ -845,23 +851,24 @@ def main() -> int:  # noqa: C901
                     '[pre-commit][{0}] running {1} step(s)...\n'.format(group, len(group_steps))
                 )
                 for step in group_steps:
+                    step_host_mode = host_mode or bool(step.get('host_safe'))
                     started_step = time.monotonic()
                     label = str(step['label'])
                     if label == 'root artifact heal':
-                        code = _run_root_artifact_heal(repo_root, host_mode=host_mode)
+                        code = _run_root_artifact_heal(repo_root, host_mode=step_host_mode)
                     elif label == 'root artifact policy':
-                        code = _run_root_artifact_policy(repo_root, host_mode=host_mode)
+                        code = _run_root_artifact_policy(repo_root, host_mode=step_host_mode)
                     elif label == 'universal gate mirror':
                         code = _run_universal_gate_mirror(
                             repo_root,
-                            host_mode=host_mode,
+                            host_mode=step_host_mode,
                             stage='commit',
                             manifest_rel_path=manifest_rel_path,
                         )
                     else:
                         code = _run_pre_commit_with_autofix(
                             repo_root,
-                            host_mode=host_mode,
+                            host_mode=step_host_mode,
                             staged_paths=staged_paths,
                             manifest_rel_path=manifest_rel_path,
                         )

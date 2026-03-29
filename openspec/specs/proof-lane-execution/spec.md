@@ -118,6 +118,15 @@ POSIX-compatible tracked entrypoint inside gate containers.
 - AND the shadow runtime MUST still derive `AUTONOMY_REPO_ROOT` and `PYTHONPYCACHEPREFIX` from the
   effective shadow root
 
+#### Scenario: shadow snapshot includes repo-scoped runtime artifact inputs
+
+- GIVEN a hook or repo script forwards `DI_EFFECT_MCP_EVENT_LOG_PATH` into
+  `scripts.run.run_docker_shadow_exec`
+- AND the env points at a repo-relative runtime artifact such as `var/tools/mcp/events.jsonl`
+- WHEN the shadow workspace is materialized for Docker-backed execution
+- THEN the referenced runtime artifact path MUST be copied into the shadow root
+- AND nested checks inside the shadow runtime MUST be able to read the same retained evidence
+
 #### Scenario: parallel read-only hook checks reuse one prepared shadow root
 
 - GIVEN a hook stage contains multiple parallel-safe read-only commands against the same tracked
@@ -295,6 +304,15 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 - THEN the runtime MUST write the resolved changed-file list to a manifest
 - AND it MUST point `DI_EFFECT_CHANGED_FILES_MANIFEST` at that manifest for downstream steps
 - AND nested checks MUST evaluate the same changed scope as the parent policy run
+
+#### Scenario: known-empty changed scope stays empty for nested checks
+
+- GIVEN a hook or policy runtime resolves the changed-file scope successfully
+- AND the resolved scope is the empty set rather than an unknown fallback
+- WHEN it materializes `DI_EFFECT_CHANGED_FILES_MANIFEST` for downstream changed-only steps
+- THEN it MUST still write the manifest file
+- AND nested checks MUST preserve the empty scope instead of falling back to dirty working-tree
+  discovery
 
 #### Scenario: import-boundary check narrows to manifest-listed boundary files
 

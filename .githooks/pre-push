@@ -36,6 +36,7 @@ from _hook_perf import _finalize_hook as _shared_finalize_hook
 from _hook_steps import emit_execution_plan as _emit_execution_plan
 from _hook_steps import has_runnable_steps as _has_runnable_steps
 from _hook_steps import runnable_group_steps as _runnable_group_steps
+from _hook_steps import steps_require_docker_gate as _steps_require_docker_gate
 from _pre_push_execution import _run_named_step as _run_named_step_impl
 from _pre_push_execution import _run_parallel_named_steps as _run_parallel_named_steps_impl
 from _pre_push_flow import _build_pre_push_steps as _build_pre_push_steps_impl
@@ -321,11 +322,9 @@ def _reap_stale_index_lock(root: Path) -> bool:
 
 def _write_changed_files_manifest(root: Path, changed_files: Optional[Set[str]]) -> Optional[str]:
     """Persist push changed-files scope and return repo-relative manifest path."""
-    if not changed_files:
+    if changed_files is None:
         return None
     ordered = sorted({item.strip().replace('\\', '/') for item in changed_files if item.strip()})
-    if not ordered:
-        return None
     manifest_path = root / PRE_PUSH_CHANGED_FILES_MANIFEST_RELATIVE
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
@@ -472,7 +471,7 @@ def _run_parallel_named_steps(
 # ============================================================================
 
 
-def main() -> int:  # noqa: C901
+def main() -> int:  # noqa: C901, PLR0915
     """Run pre-push gates."""
     root = _repo_root()
     started_total = time.monotonic()
@@ -523,9 +522,14 @@ def main() -> int:  # noqa: C901
             '[pre-push] no runnable step groups for current scope; skipping gate startup.\n'
         )
         return _finish(0)
+    needs_docker_gate = _steps_require_docker_gate(plan_steps, host_mode=host_mode)
 
     docker_python = 'python'
-    if not host_mode:
+    if not host_mode and not needs_docker_gate:
+        sys.stdout.write(
+            '[pre-push] all runnable steps are host-safe; skipping docker gate startup.\n'
+        )
+    if not host_mode and needs_docker_gate:
         started_gate = time.monotonic()
         gate_code = _ensure_docker_gate(root)
         stage_seconds['docker_gate'] = max(0.0, time.monotonic() - started_gate)
@@ -554,22 +558,24 @@ def main() -> int:  # noqa: C901
                 if len(group_steps) > 1 and all(
                     bool(step.get('parallel_safe')) for step in group_steps
                 ):
+                    group_host_mode = host_mode or all(
+                        bool(step.get('host_safe')) for step in group_steps
+                    )
                     prefixed_steps = [
                         (
                             '[{0}] {1}'.format(group, step['label']),
-                            step['command_host'] if host_mode else step['command_docker'],
+                            step['command_host'] if group_host_mode else step['command_docker'],
                         )
                         for step in group_steps
                     ]
                     started_parallel = time.monotonic()
                     code = _run_parallel_named_steps(
                         root,
-                        host_mode=host_mode,
+                        host_mode=group_host_mode,
                         steps=prefixed_steps,
                         shared_env=shared_env,
-                        shared_shadow=all(
-                            bool(step.get('shared_shadow_safe')) for step in group_steps
-                        ),
+                        shared_shadow=(not group_host_mode)
+                        and all(bool(step.get('shared_shadow_safe')) for step in group_steps),
                     )
                     elapsed = max(0.0, time.monotonic() - started_parallel)
                     stage_key = str(group_steps[0].get('stage_key', 'template_steps'))
@@ -578,12 +584,15 @@ def main() -> int:  # noqa: C901
                         return _finish(code)
                     continue
                 for step in group_steps:
+                    step_host_mode = host_mode or bool(step.get('host_safe'))
                     started_step = time.monotonic()
                     code = _run_named_step(
                         root,
-                        host_mode=host_mode,
+                        host_mode=step_host_mode,
                         label='[{0}] {1}'.format(group, step['label']),
-                        command=step['command_host'] if host_mode else step['command_docker'],
+                        command=(
+                            step['command_host'] if step_host_mode else step['command_docker']
+                        ),
                         shared_env=shared_env,
                         soft_fail=bool(step.get('soft_fail', False)),
                     )
