@@ -17,6 +17,7 @@ import shlex
 import shutil
 import subprocess
 import tarfile
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -113,6 +114,15 @@ def _normalize_sync_back(value: str) -> str:
         SYNC_BACK_WORKTREE,
     )
     raise ValueError(message)
+
+
+def _resolve_shadow_root(raw: str) -> Tuple[str, bool]:
+    """Return the effective shadow root path and whether it is ephemeral."""
+    token = str(raw or '').strip() or DEFAULT_SHADOW_ROOT
+    if token != DEFAULT_SHADOW_ROOT:
+        return token, False
+    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    return '{0}-{1}'.format(token.rstrip('/'), suffix), True
 
 
 @app.command()
@@ -321,9 +331,14 @@ def _extra_snapshot_paths(root: Path, env: Dict[str, str]) -> List[str]:
 
 def _reset_shadow_root_local(path: Path) -> None:
     """Remove and recreate one local shadow root."""
+    _remove_shadow_root_local(path)
+    path.mkdir(parents=True, exist_ok=True)
+
+
+def _remove_shadow_root_local(path: Path) -> None:
+    """Remove one local shadow root when it exists."""
     with contextlib.suppress(FileNotFoundError):
         shutil.rmtree(str(path))
-    path.mkdir(parents=True, exist_ok=True)
 
 
 def _reset_shadow_root_host(root: Path, service: str, shadow_root: str) -> None:
@@ -340,6 +355,23 @@ def _reset_shadow_root_host(root: Path, service: str, shadow_root: str) -> None:
     result = _run_process(command, cwd=root)
     if result.returncode != 0:
         message = 'Failed to reset docker shadow root: {0}'.format(shadow_root)
+        raise RuntimeError(message)
+
+
+def _remove_shadow_root_host(root: Path, service: str, shadow_root: str) -> None:
+    """Remove one host-driven shadow root inside the gate container."""
+    command = [
+        *_compose_base_command(root),
+        'exec',
+        '-T',
+        service,
+        'sh',
+        '-lc',
+        'rm -rf {0}'.format(shlex.quote(str(shadow_root))),
+    ]
+    result = _run_process(command, cwd=root)
+    if result.returncode != 0:
+        message = 'Failed to remove docker shadow root: {0}'.format(shadow_root)
         raise RuntimeError(message)
 
 
@@ -654,34 +686,45 @@ def _run_host(parsed) -> int:
     """Execute one host-driven shadow run inside the docker gate."""
     root = repo_root()
     env = _parse_env_entries(parsed.env_entries)
-    _materialize_shadow_host(root, parsed.service, parsed.shadow_root, env)
-    code = _run_shadow_command_host(
-        root,
-        service=str(parsed.service),
-        shadow_root=str(parsed.shadow_root),
-        command=parsed.command,
-        env=env,
-    )
-    if parsed.sync_back == SYNC_BACK_WORKTREE:
-        _sync_back_worktree_host(
+    shadow_root, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
+    try:
+        _materialize_shadow_host(root, parsed.service, shadow_root, env)
+        code = _run_shadow_command_host(
             root,
             service=str(parsed.service),
-            shadow_root=str(parsed.shadow_root),
+            shadow_root=shadow_root,
+            command=parsed.command,
+            env=env,
         )
-    return int(code)
+        if parsed.sync_back == SYNC_BACK_WORKTREE:
+            _sync_back_worktree_host(
+                root,
+                service=str(parsed.service),
+                shadow_root=shadow_root,
+            )
+        return int(code)
+    finally:
+        if ephemeral:
+            with contextlib.suppress(RuntimeError):
+                _remove_shadow_root_host(root, str(parsed.service), shadow_root)
 
 
 def _run_container(parsed) -> int:
     """Execute one container-local shadow run from an existing docker gate shell."""
     source_root = repo_root()
-    shadow_root = Path(str(parsed.shadow_root))
+    shadow_root_raw, ephemeral = _resolve_shadow_root(str(parsed.shadow_root))
+    shadow_root = Path(shadow_root_raw)
     env = _parse_env_entries(parsed.env_entries)
-    _materialize_shadow_local(source_root, shadow_root, env)
-    return _run_shadow_command_local(
-        shadow_root=shadow_root,
-        command=parsed.command,
-        env=env,
-    )
+    try:
+        _materialize_shadow_local(source_root, shadow_root, env)
+        return _run_shadow_command_local(
+            shadow_root=shadow_root,
+            command=parsed.command,
+            env=env,
+        )
+    finally:
+        if ephemeral:
+            _remove_shadow_root_local(shadow_root)
 
 
 # ============================================================================

@@ -84,6 +84,26 @@ Docker-backed git hook lanes MUST resolve the canonical repository tools env fil
 - THEN each command MUST use the same resolved canonical env file
 - AND setup hints emitted by the hook MUST reference the same env-loading contract
 
+### Requirement: Docker Shadow Execution Isolated And POSIX-Compatible
+
+Docker-backed shadow execution MUST isolate default shadow worktrees per invocation and MUST use a
+POSIX-compatible tracked entrypoint inside gate containers.
+
+#### Scenario: parallel shadow runs do not collide on the default root
+
+- GIVEN two proof-lane commands execute through `scripts.run.run_docker_shadow_exec`
+- AND neither caller overrides `--shadow-root`
+- WHEN both commands materialize their container-local shadow worktrees concurrently
+- THEN each invocation MUST resolve a distinct effective shadow root
+- AND one shadow materialization MUST NOT fail because another invocation already created files
+
+#### Scenario: gate container runs the tracked entrypoint without bash
+
+- GIVEN the gate container provides POSIX `sh` but does not guarantee `bash`
+- WHEN docker-backed shadow execution launches the tracked autonomy entrypoint
+- THEN the entrypoint MUST still initialize repo-local env and Python path wiring successfully
+- AND proof-lane commands MUST execute without requiring `bash` to exist in the container
+
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts
 
 The repository MUST provide one retained OpenSpec full-chain drill that reuses official

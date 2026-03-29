@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
 : "${AUTONOMY_REPO_ROOT:?AUTONOMY_REPO_ROOT is required}"
 : "${AUTONOMY_GIT_USER_NAME:?AUTONOMY_GIT_USER_NAME is required}"

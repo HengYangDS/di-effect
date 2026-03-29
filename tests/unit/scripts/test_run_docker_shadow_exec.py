@@ -104,3 +104,65 @@ def test_cli_routes_to_container_mode_when_docker_marker(monkeypatch):
     assert captured['env_entries'] == [
         'DI_EFFECT_CHANGED_FILES_MANIFEST=var/tools/autonomous/cache/pre-commit.txt'
     ]
+
+
+def test_resolve_shadow_root_uniques_default_path():
+    resolved, ephemeral = run_docker_shadow_exec._resolve_shadow_root(  # noqa: SLF001
+        run_docker_shadow_exec.DEFAULT_SHADOW_ROOT
+    )
+
+    assert ephemeral is True
+    assert resolved.startswith(run_docker_shadow_exec.DEFAULT_SHADOW_ROOT + '-')
+
+
+def test_resolve_shadow_root_preserves_explicit_path():
+    resolved, ephemeral = run_docker_shadow_exec._resolve_shadow_root(  # noqa: SLF001
+        '/tmp/custom-shadow'
+    )
+
+    assert (resolved, ephemeral) == ('/tmp/custom-shadow', False)
+
+
+def test_run_host_uses_ephemeral_shadow_root_for_default(monkeypatch, tmp_path: Path):
+    captured = {}
+    monkeypatch.setattr(run_docker_shadow_exec, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_docker_shadow_exec, '_parse_env_entries', lambda _entries: {})
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_materialize_shadow_host',
+        lambda _root, _service, shadow_root, _env: captured.setdefault('materialize', shadow_root),
+    )
+
+    def _fake_run_shadow_command_host(_root, *, service, shadow_root, command, env):  # noqa: ANN001
+        captured['run'] = (service, shadow_root, list(command), dict(env))
+        return 0
+
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_run_shadow_command_host',
+        _fake_run_shadow_command_host,
+    )
+    monkeypatch.setattr(
+        run_docker_shadow_exec,
+        '_remove_shadow_root_host',
+        lambda _root, _service, shadow_root: captured.setdefault('cleanup', shadow_root),
+    )
+
+    exit_code = run_docker_shadow_exec._run_host(  # noqa: SLF001
+        type(
+            'Parsed',
+            (),
+            {
+                'service': 'gate-dev',
+                'shadow_root': run_docker_shadow_exec.DEFAULT_SHADOW_ROOT,
+                'sync_back': run_docker_shadow_exec.SYNC_BACK_NONE,
+                'env_entries': [],
+                'command': ['python', '-m', 'scripts.run.run_universal_gate'],
+            },
+        )()
+    )
+
+    assert exit_code == 0
+    assert captured['materialize'].startswith(run_docker_shadow_exec.DEFAULT_SHADOW_ROOT + '-')
+    assert captured['run'][1] == captured['materialize']
+    assert captured['cleanup'] == captured['materialize']
