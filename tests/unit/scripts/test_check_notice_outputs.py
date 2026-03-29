@@ -156,7 +156,9 @@ def test_module_layout_emits_defaulting_notice_before_changed_only_skip(
     monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: False)
     monkeypatch.setattr(
-        check_module_layout, '_resolve_targets', lambda root: [tmp_path / 'packages']
+        check_module_layout,
+        '_resolve_targets',
+        lambda root, _schema: [tmp_path / 'packages'],
     )
     monkeypatch.setattr(check_module_layout, 'git_changed_files', lambda *args, **kwargs: [])
 
@@ -177,7 +179,7 @@ def test_module_layout_emits_defaulting_notice_before_changed_only_skip(
     assert messages == [
         'Module layout notice: defaulting to --changed-only; '
         'set DI_EFFECT_MODULE_LAYOUT_FULL=1 for full scan.',
-        'Module layout skipped: no changed Python files under target paths.',
+        'Module layout skipped: no changed governed code files.',
     ]
 
 
@@ -188,6 +190,7 @@ def test_module_layout_emits_notice_on_diff_fallback(monkeypatch, tmp_path: Path
 
     targets = check_module_layout._resolve_target_files(  # noqa: SLF001
         tmp_path,
+        {},
         base=None,
         head=None,
     )

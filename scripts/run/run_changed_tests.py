@@ -9,6 +9,7 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -77,6 +78,17 @@ _DEFAULTS = SimpleNamespace(
 
 _IMPACT_MAP_TOML = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.toml'
 _IMPACT_MAP_JSON = SCRIPT_ROOT / '.config' / 'ci' / 'test-impact-map.json'
+_CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+_RUN_TESTS_BASETEMP = str(Path('var') / 'tmp' / 'pytest')
+_TEST_ENV_STRIP_NAMES = (
+    _CHANGED_FILES_MANIFEST_ENV,
+    'DI_EFFECT_SKIP_PRE_COMMIT',
+    'DI_EFFECT_SKIP_PRE_PUSH',
+)
+_TEST_ENV_STRIP_PREFIXES = (
+    'DI_EFFECT_PRE_COMMIT_',
+    'DI_EFFECT_PRE_PUSH_',
+)
 
 # ============================================================================
 # CLI
@@ -430,6 +442,25 @@ def _requires_property_tests(paths: Sequence[Path]) -> bool:
     return False
 
 
+def _build_test_env(*, root: Path, selected: Sequence[Path]) -> Dict[str, str]:
+    """Build test subprocess env without leaking changed-file selection state.
+
+    Args:
+        root (Path): Repository root used to resolve PYTHONPATH additions.
+        selected (Sequence[Path]): Selected test targets.
+
+    Returns:
+        Dict[str, str]: Environment for the delegated run_tests invocation.
+    """
+    env = apply_pythonpath(root=root)
+    for key in list(env):
+        if key in _TEST_ENV_STRIP_NAMES or key.startswith(_TEST_ENV_STRIP_PREFIXES):
+            env.pop(key, None)
+    if _requires_property_tests(selected):
+        env['DI_EFFECT_PROPERTY_TESTS'] = '1'
+    return env
+
+
 def _split_args(args: List[str]) -> Tuple[List[str], List[str]]:
     """Return split args."""
     if '--' not in args:
@@ -521,12 +552,11 @@ def _run(args, remainder: List[str]) -> int:
 
     run_args: List[str] = [sys.executable, str(run_tests)]
     append_run_tests_args(run_args, args, pytest_args=pytest_args)
+    run_args.extend(['--basetemp', _RUN_TESTS_BASETEMP])
     if evidence.evidence_dir:
         run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
 
-    env = apply_pythonpath(root=root)
-    if _requires_property_tests(selected):
-        env['DI_EFFECT_PROPERTY_TESTS'] = '1'
+    env = _build_test_env(root=root, selected=selected)
     execute = make_evidence_execute(evidence)
     exit_code = run_labeled_command(
         'Running changed tests',

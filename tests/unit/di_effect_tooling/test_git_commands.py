@@ -169,8 +169,10 @@ def test_git_changed_files():
     assert isinstance(files, list)
 
 
-def test_git_changed_files_skips_untracked_query_when_disabled():
+def test_git_changed_files_skips_untracked_query_when_disabled(monkeypatch):
     calls = []
+    monkeypatch.delenv('DI_EFFECT_CHANGED_FILES_MANIFEST', raising=False)
+    monkeypatch.setattr(mod, '_MANIFEST_CACHE', ('', None, None))
 
     def _fake_git_lines(_root, args):  # noqa: ANN001
         calls.append(tuple(args))

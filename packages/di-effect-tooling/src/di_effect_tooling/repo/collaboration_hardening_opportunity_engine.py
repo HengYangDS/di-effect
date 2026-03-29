@@ -44,6 +44,7 @@ __all__ = [
 
 FindingFactory = Callable[..., Dict[str, object]]
 RepoCommandRunner = Callable[..., Tuple[int, str, str]]
+ProbeRecord = Tuple[str, int, List[str]]
 
 CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
 OPPORTUNITY_ENGINE_TARGETS = (
@@ -87,7 +88,16 @@ def ensure_opportunity_engine_contract(
     apply: bool,
     finding_factory: FindingFactory,
 ) -> Dict[str, object]:
-    """Ensure docs opportunity engine stays on the public contract surface."""
+    """Ensure docs opportunity engine stays on the public contract surface.
+
+    Args:
+        root (Path): Repository root that contains the governed target files.
+        apply (bool): Whether to rewrite the governed files when drift is detected.
+        finding_factory (FindingFactory): Factory that renders the governance finding payload.
+
+    Returns:
+        Dict[str, object]: Finding payload describing the contract-check outcome.
+    """
     engine_path = root / OPPORTUNITY_ENGINE_TARGETS[0]
     docs_path = root / OPPORTUNITY_ENGINE_TARGETS[1]
     missing_paths = [str(path) for path in (engine_path, docs_path) if not path.exists()]
@@ -221,12 +231,29 @@ def probe_opportunity_engine_rewrites(
     scope_prefixes: Sequence[str] = OPPORTUNITY_ENGINE_REWRITE_SCOPE_PREFIXES,
     changed_files_manifest_env: str = CHANGED_FILES_MANIFEST_ENV,
 ) -> Dict[str, object]:
-    """Probe suspected commands and report if they rewrite opportunity engine targets."""
+    """Probe suspected commands and report if they rewrite opportunity engine targets.
+
+    Args:
+        root (Path): Repository root that contains the governed target files.
+        apply (bool): Whether to repair known contract drift when rewrite probes detect it.
+        finding_factory (FindingFactory): Factory that renders the governance finding payload.
+        run_repo_command (RepoCommandRunner): Command runner used to execute rewrite probes.
+        rewrite_probes (Sequence[Tuple[str, Sequence[str]]]): Named commands that may rewrite the
+            governed targets.
+        targets (Sequence[str]): Relative target paths whose contents are hashed between probes.
+        scope_prefixes (Sequence[str]): Changed-file prefixes that require running rewrite probes.
+        changed_files_manifest_env (str): Environment variable that points at the shared changed-files
+            manifest.
+
+    Returns:
+        Dict[str, object]: Finding payload describing whether rewrite probes observed drift.
+    """
     changed_files = _load_changed_files_scope(
         root=root,
         changed_files_manifest_env=changed_files_manifest_env,
     )
     if not _scope_touches_prefixes(changed_files, prefixes=scope_prefixes):
+        changed_count = len(changed_files) if changed_files is not None else 0
         return finding_factory(
             rule_id='opportunity_engine_rewrite_probe',
             title='Opportunity engine rewrite probes show no drift',
@@ -234,7 +261,7 @@ def probe_opportunity_engine_rewrites(
             details=(
                 'scope skip: changed files do not touch opportunity-engine governance surfaces '
                 '(count={0})'
-            ).format(len(changed_files)),
+            ).format(changed_count),
         )
     before_hashes, missing = _collect_target_hashes(root=root, targets=targets)
     if missing:
@@ -245,17 +272,13 @@ def probe_opportunity_engine_rewrites(
             fixable=False,
             details='missing target path(s): {0}'.format(', '.join(missing)),
         )
-    probe_records = []
-    drift_records = []
+    probe_records: List[ProbeRecord] = []
+    drift_records: List[ProbeRecord] = []
     for label, command in rewrite_probes:
         code, _, _ = run_repo_command(root=root, command=command)
         after_hashes, _ = _collect_target_hashes(root=root, targets=targets)
         changed = _changed_target_paths(before=before_hashes, after=after_hashes)
-        record = {
-            'label': label,
-            'exit_code': code,
-            'changed': changed,
-        }
+        record: ProbeRecord = (label, code, changed)
         probe_records.append(record)
         if changed:
             drift_records.append(record)
@@ -332,7 +355,15 @@ def _load_changed_files_scope(
     root: Path,
     changed_files_manifest_env: str,
 ) -> Optional[Tuple[str, ...]]:
-    """Return normalized changed-file scope from the shared manifest when available."""
+    """Return normalized changed-file scope from the shared manifest when available.
+
+    Args:
+        root (Path): Repository root used to resolve relative manifest paths.
+        changed_files_manifest_env (str): Environment variable that carries the manifest location.
+
+    Returns:
+        Optional[Tuple[str, ...]]: Normalized changed-file paths, or `None` when no manifest exists.
+    """
     raw_manifest = str(os.environ.get(changed_files_manifest_env, '') or '').strip()
     if not raw_manifest:
         return None
@@ -354,7 +385,15 @@ def _scope_touches_prefixes(
     *,
     prefixes: Sequence[str],
 ) -> bool:
-    """Return whether changed scope touches any configured governance prefixes."""
+    """Return whether changed scope touches any configured governance prefixes.
+
+    Args:
+        changed_files (Optional[Sequence[str]]): Changed-file scope from the shared manifest.
+        prefixes (Sequence[str]): Governed prefixes that require rewrite-probe execution.
+
+    Returns:
+        bool: `True` when the scope is unknown or overlaps a governed prefix.
+    """
     if changed_files is None:
         return True
     normalized_prefixes = tuple(str(prefix).strip().replace('\\', '/') for prefix in prefixes)
@@ -367,12 +406,27 @@ def _scope_touches_prefixes(
 
 
 def _opportunity_engine_contract_issues(*, engine_text: str, docs_text: str) -> List[str]:
-    """Collect public-contract drift issues for opportunity engine integration."""
+    """Collect public-contract drift issues for opportunity engine integration.
+
+    Args:
+        engine_text (str): Current opportunity-engine implementation source text.
+        docs_text (str): Current docs automation consumer source text.
+
+    Returns:
+        List[str]: Ordered contract-drift issue messages across engine and docs consumers.
+    """
     return _engine_contract_issues(engine_text) + _docs_contract_issues(docs_text)
 
 
 def _engine_contract_issues(engine_text: str) -> List[str]:
-    """Collect opportunity-engine implementation drift issues."""
+    """Collect opportunity-engine implementation drift issues.
+
+    Args:
+        engine_text (str): Current opportunity-engine implementation source text.
+
+    Returns:
+        List[str]: Implementation-side drift issue messages.
+    """
     issues: List[str] = []
     if re.search(r'^\s*def run_command_specs\(', engine_text, flags=re.MULTILINE):
         issues.append('public def run_command_specs() detected')
@@ -398,7 +452,14 @@ def _engine_contract_issues(engine_text: str) -> List[str]:
 
 
 def _docs_contract_issues(docs_text: str) -> List[str]:
-    """Collect doc-consumer drift issues for the opportunity engine."""
+    """Collect doc-consumer drift issues for the opportunity engine.
+
+    Args:
+        docs_text (str): Current docs automation consumer source text.
+
+    Returns:
+        List[str]: Consumer-side drift issue messages.
+    """
     issues: List[str] = []
     if re.search(
         r'^\s*from scripts\._internal\.opportunity_engine import _?execute_opportunity_cycle\s*$',
@@ -428,7 +489,16 @@ def _collect_target_hashes(
     root: Path,
     targets: Sequence[str],
 ) -> Tuple[Dict[str, str], List[str]]:
-    """Collect sha256 hashes for target files."""
+    """Collect sha256 hashes for target files.
+
+    Args:
+        root (Path): Repository root that contains the governed target files.
+        targets (Sequence[str]): Relative target paths whose contents should be hashed.
+
+    Returns:
+        Tuple[Dict[str, str], List[str]]: Mapping of existing target paths to content hashes and the
+            list of missing target paths.
+    """
     hashes: Dict[str, str] = {}
     missing: List[str] = []
     for relative in targets:
@@ -441,25 +511,43 @@ def _collect_target_hashes(
 
 
 def _changed_target_paths(*, before: Dict[str, str], after: Dict[str, str]) -> List[str]:
-    """Return changed paths between two hash snapshots."""
+    """Return changed paths between two hash snapshots.
+
+    Args:
+        before (Dict[str, str]): Hash snapshot collected before a probe command runs.
+        after (Dict[str, str]): Hash snapshot collected after a probe command runs.
+
+    Returns:
+        List[str]: Sorted governed target paths whose hashes changed.
+    """
     keys = sorted(set(before).intersection(after))
     return [path for path in keys if before.get(path) != after.get(path)]
 
 
-def _render_probe_records(records: Sequence[Dict[str, object]]) -> List[str]:
-    """Render compact probe records."""
+def _render_probe_records(records: Sequence[ProbeRecord]) -> List[str]:
+    """Render compact probe records.
+
+    Args:
+        records (Sequence[ProbeRecord]): Probe records collected during drift detection.
+
+    Returns:
+        List[str]: Compact record strings for finding details.
+    """
     rendered: List[str] = []
-    for record in records:
-        label = str(record.get('label', 'probe'))
-        exit_code = int(record.get('exit_code', 0))
-        changed = record.get('changed')
-        changed_paths = changed if isinstance(changed, list) else []
+    for label, exit_code, changed_paths in records:
         marker = ','.join(str(path) for path in changed_paths) if changed_paths else '-'
         rendered.append('{0}(exit={1},changed={2})'.format(label, exit_code, marker))
     return rendered
 
 
-def _format_drift_records(records: Sequence[Dict[str, object]]) -> str:
-    """Render drift probe records for finding details."""
+def _format_drift_records(records: Sequence[ProbeRecord]) -> str:
+    """Render drift probe records for finding details.
+
+    Args:
+        records (Sequence[ProbeRecord]): Probe records that observed target drift.
+
+    Returns:
+        str: Human-readable finding details for drift observations.
+    """
     parts = _render_probe_records(records)
     return 'drift detected: {0}'.format('; '.join(parts))

@@ -25,6 +25,8 @@ def test_defaults_are_loaded():
     assert execution_boundary_policy.PRE_PUSH_HOST_SAFE_STEPS == (
         'collaboration_hardening_check',
         'universal_gate_mirror',
+        'policy_fast_changed_only',
+        'changed_tests_fast',
         'hosted_ci_template_sync_check',
         'hosted_ci_template_logic_consistency',
     )

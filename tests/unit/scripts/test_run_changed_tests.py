@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -200,6 +201,28 @@ def test_run_uses_manifest_scope_when_provided(monkeypatch, tmp_path):
     ]
 
 
+def test_build_test_env_strips_manifest_and_sets_property_flag(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        run_changed_tests,
+        'apply_pythonpath',
+        lambda **_kwargs: {
+            'BASE_ENV': '1',
+            'DI_EFFECT_CHANGED_FILES_MANIFEST': 'var/tools/autonomous/cache/pre-push.txt',
+            'DI_EFFECT_PRE_PUSH_STRICT': '1',
+        },
+    )
+
+    env = run_changed_tests._build_test_env(  # noqa: SLF001
+        root=tmp_path,
+        selected=[tmp_path / 'tests' / 'property' / 'di_effect_tooling'],
+    )
+
+    assert env == {
+        'BASE_ENV': '1',
+        'DI_EFFECT_PROPERTY_TESTS': '1',
+    }
+
+
 @pytest.mark.parametrize(
     ('fallback', 'expected_path'),
     [
@@ -241,3 +264,5 @@ def test_run_uses_fallback_targets_when_no_impacted_tests(
     assert code == 0
     assert captured['pytest_args'] == [str(tmp_path.joinpath(*expected_path))]
     assert captured['command'] is not None
+    basetemp_index = captured['command'].index('--basetemp')
+    assert captured['command'][basetemp_index + 1] == run_changed_tests._RUN_TESTS_BASETEMP  # noqa: SLF001

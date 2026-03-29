@@ -7,10 +7,10 @@
 import importlib.util
 import subprocess
 import sys
-from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
+from di_effect_compat.contextlib import nullcontext
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 

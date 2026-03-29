@@ -6,10 +6,10 @@
 
 import importlib.util
 import sys
-from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
+from di_effect_compat.contextlib import nullcontext
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack_defaults import AUTONOMY_COMPOSE_REL
 
@@ -278,6 +278,9 @@ def test_run_parallel_named_steps_reuses_shared_shadow_root_in_docker_mode(
 
 def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path: Path):
     captured = {}
+    parallel_calls = []
+    monkeypatch.delenv(pre_push_hook.PRE_PUSH_STRICT_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.delenv(pre_push_hook.PRE_PUSH_HARDENING_ENV, raising=False)  # noqa: SLF001
     monkeypatch.setattr(pre_push_hook, '_repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         pre_push_hook,
@@ -310,7 +313,21 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
         captured['soft_fail'] = soft_fail
         return 0
 
+    def _fake_run_parallel_named_steps(  # noqa: ANN001
+        _root, *, host_mode, steps, shared_env=None, shared_shadow
+    ):
+        parallel_calls.append(
+            {
+                'host_mode': host_mode,
+                'steps': [(label, list(command)) for label, command in steps],
+                'shared_env': dict(shared_env or {}),
+                'shared_shadow': shared_shadow,
+            }
+        )
+        return 0
+
     monkeypatch.setattr(pre_push_hook, '_run_named_step', _fake_run_named_step)
+    monkeypatch.setattr(pre_push_hook, '_run_parallel_named_steps', _fake_run_parallel_named_steps)
 
     code = pre_push_hook.main()
 
@@ -319,6 +336,7 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     assert captured['label'] == '[semantic] universal gate mirror'
     assert captured['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
     assert captured['soft_fail'] is True
+    assert parallel_calls == []
 
 
 def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(

@@ -15,16 +15,38 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _package_import_main() -> int:
+    """Run the canonical package import contract check."""
+    from scripts.checks.check_package_import_contracts import main as package_import_main
+
+    return package_import_main()
+
+
+def _module_dependency_main() -> int:
+    """Run the canonical module dependency contract check."""
+    from scripts.checks.check_module_dependency_contracts import main as module_dependency_main
+
+    return module_dependency_main()
+
+
+def _import_boundary_main() -> int:
+    """Run the canonical import boundary contract check."""
+    from scripts.checks.check_import_boundary_contracts import main as import_boundary_main
+
+    return import_boundary_main()
+
+
+# ============================================================================
 # Main
 # ============================================================================
 
 
 def main() -> int:
     """Run the canonical package-import, module, and import-boundary checks."""
-    from scripts.checks.check_import_boundary_contracts import main as _import_boundary_main
-    from scripts.checks.check_module_dependency_contracts import main as _module_dependency_main
-    from scripts.checks.check_package_import_contracts import main as _package_import_main
-
     package_status = _package_import_main()
     module_status = _module_dependency_main()
     boundary_status = _import_boundary_main()
