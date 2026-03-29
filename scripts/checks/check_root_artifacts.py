@@ -10,7 +10,9 @@ from typing import List
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.root_artifacts_policy import ROOT_ARTIFACTS
@@ -115,6 +117,18 @@ def _split_offenders(offenders: List[Path]) -> Tuple[List[Path], List[Path]]:
     return hard_fail, deferred
 
 
+def _deferred_notice(paths: List[Path], root: Path) -> str:
+    """Return one compact deferred-artifact notice."""
+    labels = [path.relative_to(root).as_posix() for path in paths]
+    preview = ', '.join(labels[:3])
+    if len(labels) > 3:
+        preview = '{0}, +{1} more'.format(preview, len(labels) - 3)
+    return (
+        'deferred {0} transient or locked root artifact(s): {1}; '
+        'rerun after startup or lock holder exits'
+    ).format(len(labels), preview)
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -126,20 +140,16 @@ def main() -> int:
     offenders = _collect_root_artifacts(root)
     hard_fail, deferred = _split_offenders(offenders)
     if hard_fail:
-        emit_line('Non-canonical root artifacts detected:')
-        for path in hard_fail:
-            emit_line(f'- {path.relative_to(root)}')
-        emit_line('Use var/ and RUN-51 to clean root artifacts.')
+        emit_check_failure_report(
+            'Root artifact check',
+            issues=[path.relative_to(root).as_posix() for path in hard_fail],
+            hint='use var/ and RUN-51 to clean root artifacts',
+        )
         return 1
     if deferred:
-        emit_line('Deferred root artifacts detected (transient startup cache or locked file):')
-        for path in deferred:
-            emit_line(f'- {path.relative_to(root)}')
-        emit_line(
-            'Deferred while another process is still starting up or holding a lock; rerun after it exits.'
-        )
+        emit_check_notice('Root artifact check', notice=_deferred_notice(deferred, root))
         return 0
-    emit_line('Root artifact check passed.')
+    emit_check_success('Root artifact check')
     return 0
 
 

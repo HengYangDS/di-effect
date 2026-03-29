@@ -30,7 +30,11 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_worker_count
 from di_effect_tooling.repo.doc_size_policy import DOC_SIZE_DEFAULT_MAX_JOBS
@@ -90,7 +94,6 @@ class _DocSizeChecker:
     def check_all(self, *, jobs: int = 0) -> bool:
         """Check all markdown files in docs."""
         if not self.scan_root.exists():
-            emit_line(f'ERROR: docs directory not found at {self.scan_root}')
             return False
 
         md_files = resolve_doc_paths(
@@ -134,43 +137,76 @@ class _DocSizeChecker:
         elif kind == 'warning':
             self.warnings.append((file_path, line_count))
 
-    def print_report(self) -> None:
-        """Print size check report."""
-        emit_line('\n' + '=' * 80)
-        emit_line('DOCUMENTATION SIZE CHECK REPORT')
-        emit_line('=' * 80)
-        emit_line(f'\nFiles checked: {self.checked_files}')
-        emit_line(f'Soft threshold: {SOFT_THRESHOLD} lines (warning)')
-        emit_line(f'Hard threshold: {HARD_THRESHOLD} lines (error)')
-        emit_line(f'\nExempt files: {len(SIZE_EXEMPTIONS) + len(self.path_exemptions)}')
 
-        if self.errors:
-            emit_line(f'\n{"=" * 80}')
-            emit_line(f'OVERSIZED DOCUMENTS - HARD LIMIT EXCEEDED ({len(self.errors)}):')
-            emit_line('=' * 80)
-            emit_line(
-                f'\nThese documents exceed the {HARD_THRESHOLD}-line hard threshold and MUST be split:'
+def _sorted_doc_entries(entries: List[Tuple[Path, int]], docs_root: Path) -> List[Tuple[Path, int]]:
+    """Return deterministically sorted doc-size entries."""
+    return sorted(entries, key=lambda item: (-item[1], item[0].relative_to(docs_root).as_posix()))
+
+
+def _render_doc_size_bullets(entries: List[Tuple[Path, int]], docs_root: Path) -> List[str]:
+    """Render doc-size bullets as stable repo-relative lines."""
+    bullets = []
+    for file_path, line_count in _sorted_doc_entries(entries, docs_root):
+        rel_path = file_path.relative_to(docs_root).as_posix()
+        bullets.append('{0} ({1} lines)'.format(rel_path, line_count))
+    return bullets
+
+
+def _render_doc_size_report(
+    checker: _DocSizeChecker,
+    *,
+    fail_on_warnings: bool,
+    warn_only: bool,
+) -> str:
+    """Render one structured documentation-size report."""
+    status = 'failed' if checker.errors else 'warning'
+    enforcement = (
+        'warn-only' if warn_only else 'fail-on-warnings' if fail_on_warnings else 'default'
+    )
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', status),
+                ('Enforcement', enforcement),
+                ('Files checked', checker.checked_files),
+                ('Soft threshold', '{0} lines'.format(SOFT_THRESHOLD)),
+                ('Hard threshold', '{0} lines'.format(HARD_THRESHOLD)),
+                ('Exemptions', len(SIZE_EXEMPTIONS) + len(checker.path_exemptions)),
+                ('Hard-limit violations', len(checker.errors)),
+                ('Soft-limit warnings', len(checker.warnings)),
+            ],
+        )
+    ]
+    if checker.errors:
+        sections.append(
+            render_section(
+                'Hard-limit violations',
+                body=[
+                    'These documents exceed the hard threshold and should be split or moved behind a tracked exemption.'
+                ],
+                bullets=_render_doc_size_bullets(checker.errors, checker.docs_root),
             )
-            for file_path, line_count in sorted(self.errors, key=lambda x: -x[1]):
-                rel_path = file_path.relative_to(self.docs_root)
-                emit_line(f'  {line_count:4d} lines - {rel_path}')
-
-        if self.warnings:
-            emit_line(f'\n{"=" * 80}')
-            emit_line(f'LARGE DOCUMENTS - SOFT LIMIT EXCEEDED ({len(self.warnings)}):')
-            emit_line('=' * 80)
-            emit_line(f'\nThese documents exceed the {SOFT_THRESHOLD}-line soft threshold.')
-            emit_line('Consider splitting for better maintainability:')
-            for file_path, line_count in sorted(self.warnings, key=lambda x: -x[1]):
-                rel_path = file_path.relative_to(self.docs_root)
-                emit_line(f'  {line_count:4d} lines - {rel_path}')
-
-        if not self.errors and not self.warnings:
-            emit_line('\n[OK] ALL DOCUMENTS WITHIN SIZE LIMITS')
-        elif not self.errors:
-            emit_line(f'\n[WARNING] {len(self.warnings)} documents exceed soft threshold')
-        else:
-            emit_line(f'\n[ERROR] {len(self.errors)} documents exceed hard threshold')
+        )
+    if checker.warnings:
+        sections.append(
+            render_section(
+                'Soft-limit warnings',
+                body=[
+                    'These documents exceed the soft threshold and should be reviewed before they become hard-limit violations.'
+                ],
+                bullets=_render_doc_size_bullets(checker.warnings, checker.docs_root),
+            )
+        )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'split large docs by topic and keep reference-style exceptions in the tracked size exemption policy'
+            ],
+        )
+    )
+    return render_report('Documentation size', sections)
 
 
 def _classify_file(
@@ -216,7 +252,10 @@ def main() -> int:
     docs_root = repo_root() / 'docs'
 
     if not docs_root.exists():
-        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
+        emit_check_error(
+            'Documentation size',
+            reason='docs directory not found: {0}'.format(docs_root.as_posix()),
+        )
         return 1
 
     paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
@@ -226,7 +265,25 @@ def main() -> int:
 
     checker = _DocSizeChecker(docs_root, paths=paths)
     success = checker.check_all(jobs=jobs)
-    checker.print_report()
+    if not checker.checked_files:
+        emit_check_success('Documentation size', detail='no markdown files to check')
+        return 0
+
+    if not checker.errors and not checker.warnings:
+        emit_check_success(
+            'Documentation size',
+            detail='all checked documents are within configured size thresholds',
+        )
+        return 0
+
+    emit_report(
+        _render_doc_size_report(
+            checker,
+            fail_on_warnings=fail_on_warnings,
+            warn_only=warn_only,
+        ),
+        level='error' if checker.errors else 'warning',
+    )
 
     if fail_on_warnings and checker.warnings:
         return 1

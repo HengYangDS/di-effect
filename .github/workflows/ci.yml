@@ -14,7 +14,6 @@ env:
   DI_EFFECT_RESOURCE_STRICT: "1"
   DI_EFFECT_LIKEC4: "0"
   DI_EFFECT_LIKEC4_CLEAN: "1"
-  ENABLE_PYDANTIC2_PROFILES: "0"
   DI_EFFECT_TEST_DURATIONS: "20"
   DI_EFFECT_COV_EPSILON: "0.01"
   DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
@@ -399,7 +398,7 @@ jobs:
   tests-pydantic2-profiles:
     runs-on: ubuntu-latest
     needs: policy
-    if: ${{ env.ENABLE_PYDANTIC2_PROFILES == '1' }}
+    if: ${{ vars.ENABLE_PYDANTIC2_PROFILES == '1' }}
     strategy:
       fail-fast: false
       matrix:

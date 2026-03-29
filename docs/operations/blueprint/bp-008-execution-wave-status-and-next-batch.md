@@ -103,7 +103,7 @@
 
 1. 全量 gate 跑绿（含 `run_policy --mode full`）。
 1. active 残留扫描全绿（legacy、非语义命名）。
-1. 质量工具清单产物已刷新：`docs/_generated/quality_tooling_inventory.md`。
+1. 质量工具清单产物已刷新：[`docs/_generated/quality_tooling_inventory.md`](../../_generated/quality_tooling_inventory.md)。
 
 ---
 

@@ -36,25 +36,37 @@ from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_JSON
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_OUTPUT_MD
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.external_quality_tool_catalog import external_quality_tool_catalog
 from di_effect_tooling.repo.governance_kernel import load_governance_kernel_profile
+from di_effect_tooling.repo.quality_tool_inventory_common import (
+    normalize_command_tokens as _normalize_command_tokens,
+)
+from di_effect_tooling.repo.quality_tool_inventory_common import (
+    normalize_script_token as _normalize_script_token,
+)
+from di_effect_tooling.repo.quality_tool_inventory_common import safe_string as _safe_string
+from di_effect_tooling.repo.quality_tool_inventory_common import string_list as _string_list
+from di_effect_tooling.repo.quality_tool_inventory_lint_configs import (
+    collect_lint_config_inventory as _collect_lint_config_inventory,
+)
+from di_effect_tooling.repo.quality_tool_inventory_markdown import (
+    render_quality_tool_inventory_markdown as _render_markdown,
+)
+from di_effect_tooling.repo.quality_tool_inventory_script_coverage import (
+    collect_script_inventory as _collect_script_inventory,
+)
+from di_effect_tooling.repo.quality_tool_inventory_tool_stacks import (
+    collect_tool_stack_inventory as _collect_tool_stack_inventory,
+)
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack_registry_policy import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack_runtime_surface import TOOL_STACK_LAUNCHER_KINDS
 from di_effect_tooling.repo.tool_stack_runtime_surface import tool_stack_runtime_surface
-from scripts.quality_tool_inventory_analysis import _collect_lint_config_inventory
-from scripts.quality_tool_inventory_analysis import (
-    _collect_script_inventory as _collect_script_inventory_impl,
-)
-from scripts.quality_tool_inventory_analysis import (
-    _collect_tool_stack_inventory as _collect_tool_stack_inventory_impl,
-)
-from scripts.quality_tool_inventory_markdown import _render_quality_tool_inventory_markdown
 
-# ============================================================================
 # Config
-# ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+
 _POLICY_MODES = ('local', 'full', 'scheduled')
 _PRE_COMMIT_PATH = Path('.pre-commit-config.yaml')
 _JUSTFILE_PATH = Path('justfile')
@@ -158,48 +170,7 @@ def run(
     return _run(args)
 
 
-# ============================================================================
 # Helpers
-# ============================================================================
-
-
-def _safe_string(value: object) -> str:
-    """Return normalized string representation."""
-    if not isinstance(value, str):
-        return ''
-    return value.strip()
-
-
-def _string_list(value: object) -> List[str]:
-    """Return list of non-empty strings."""
-    if not isinstance(value, list):
-        return []
-    items: List[str] = []
-    for item in value:
-        if not isinstance(item, str):
-            continue
-        token = item.strip()
-        if token:
-            items.append(token)
-    return items
-
-
-def _normalize_script_token(token: str) -> str:
-    """Normalize a script/module token into a repo-relative script path."""
-    cleaned = token.strip().replace('\\', '/')
-    if cleaned.endswith('.py'):
-        return cleaned
-    if cleaned.startswith('scripts.'):
-        return cleaned.replace('.', '/') + '.py'
-    return cleaned
-
-
-def _module_token_to_script_path(token: str) -> str:
-    """Convert a scripts.* module token into a repo-relative script path."""
-    normalized = _normalize_script_token(token)
-    if normalized.startswith('scripts/') and normalized.endswith('.py'):
-        return normalized
-    return ''
 
 
 def _extract_tool_token(command: Sequence[str]) -> str:
@@ -225,36 +196,6 @@ def _command_to_script_paths(command: Sequence[str]) -> List[str]:
         if module_path.startswith('scripts/') and module_path.endswith('.py'):
             paths.append(module_path)
     return sorted(set(paths))
-
-
-def _looks_like_python_executable(token: str) -> bool:
-    """Return True when token points to a Python executable."""
-    cleaned = token.strip().replace('\\', '/')
-    if not cleaned:
-        return False
-    name = Path(cleaned).name.lower()
-    return name.startswith('python')
-
-
-def _normalize_command_tokens(command: Sequence[str], *, root: Optional[Path] = None) -> List[str]:
-    """Normalize command tokens for cross-platform stability."""
-    root_prefix = ''
-    if root is not None:
-        root_prefix = root.resolve().as_posix().rstrip('/')
-    normalized: List[str] = []
-    for index, token in enumerate(command):
-        cleaned = token.strip().replace('\\', '/')
-        if not cleaned:
-            continue
-        if root_prefix:
-            prefix = root_prefix + '/'
-            if cleaned.lower().startswith(prefix.lower()):
-                cleaned = cleaned[len(prefix) :]
-        if index == 0 and _looks_like_python_executable(cleaned):
-            normalized.append('python')
-            continue
-        normalized.append(cleaned)
-    return normalized
 
 
 def _split_shell_like_command(command: str) -> List[str]:
@@ -546,34 +487,17 @@ def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
     }
 
 
-def _collect_script_inventory(
-    root: Path,
-    policy_inventory: Dict[str, object],
-    pre_commit_inventory: Dict[str, object],
-    justfile_inventory: Dict[str, object],
-) -> Dict[str, object]:
-    """Compatibility wrapper for script inventory collection."""
-    return _collect_script_inventory_impl(
-        root,
-        policy_inventory,
-        pre_commit_inventory,
-        justfile_inventory,
-        load_governance_kernel_profile_fn=load_governance_kernel_profile,
-    )
-
-
-def _collect_tool_stack_inventory() -> Dict[str, object]:
-    """Compatibility wrapper for tool stack inventory collection."""
-    return _collect_tool_stack_inventory_impl(
-        tool_stack_registry=TOOL_STACK_REGISTRY,
-        launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
-        runtime_surface_fn=tool_stack_runtime_surface,
-    )
-
-
-def _render_markdown(payload: Dict[str, object]) -> str:
-    """Compatibility wrapper for markdown rendering."""
-    return _render_quality_tool_inventory_markdown(payload)
+def _collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
+    """Collect external quality tool catalog coverage for inventory artifacts."""
+    tools = external_quality_tool_catalog(root)
+    return {
+        'tool_count': len(tools),
+        'targeted_tool_count': sum(1 for item in tools if int(item.get('target_count', 0)) > 0),
+        'target_count': sum(int(item.get('target_count', 0)) for item in tools),
+        'runtime_probe_count': sum(1 for item in tools if bool(item.get('runtime_probe'))),
+        'auto_fix_count': sum(1 for item in tools if bool(item.get('auto_fix'))),
+        'tools': tools,
+    }
 
 
 def _build_payload(root: Path) -> Dict[str, object]:
@@ -582,12 +506,18 @@ def _build_payload(root: Path) -> Dict[str, object]:
     pre_commit_inventory = _collect_pre_commit_inventory(root)
     justfile_inventory = _collect_justfile_inventory(root)
     lint_config_inventory = _collect_lint_config_inventory(root)
-    tool_stack_inventory = _collect_tool_stack_inventory()
+    external_quality_tool_inventory = _collect_external_quality_tool_inventory(root)
+    tool_stack_inventory = _collect_tool_stack_inventory(
+        tool_stack_registry=TOOL_STACK_REGISTRY,
+        launcher_kinds=TOOL_STACK_LAUNCHER_KINDS,
+        runtime_surface_fn=tool_stack_runtime_surface,
+    )
     script_inventory = _collect_script_inventory(
         root,
         policy_inventory=policy_inventory,
         pre_commit_inventory=pre_commit_inventory,
         justfile_inventory=justfile_inventory,
+        load_governance_kernel_profile_fn=load_governance_kernel_profile,
     )
     summary = {
         'policy_step_count': int(policy_inventory.get('step_count', 0)),
@@ -597,6 +527,16 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'just_recipe_count': int(justfile_inventory.get('recipe_count', 0)),
         'just_command_count': int(justfile_inventory.get('command_count', 0)),
         'lint_config_file_count': int(lint_config_inventory.get('file_count', 0)),
+        'external_quality_tool_count': int(external_quality_tool_inventory.get('tool_count', 0)),
+        'targeted_external_quality_tool_count': int(
+            external_quality_tool_inventory.get('targeted_tool_count', 0)
+        ),
+        'external_quality_tool_target_count': int(
+            external_quality_tool_inventory.get('target_count', 0)
+        ),
+        'runtime_probe_external_quality_tool_count': int(
+            external_quality_tool_inventory.get('runtime_probe_count', 0)
+        ),
         'tool_stack_count': int(tool_stack_inventory.get('stack_count', 0)),
         'primary_tool_stack_count': int(
             dict(tool_stack_inventory.get('tier_counts', {})).get('primary', 0)
@@ -642,6 +582,7 @@ def _build_payload(root: Path) -> Dict[str, object]:
         'pre_commit': pre_commit_inventory,
         'justfile': justfile_inventory,
         'lint_configs': lint_config_inventory,
+        'external_quality_tools': external_quality_tool_inventory,
         'tool_stacks': tool_stack_inventory,
         'script_coverage': script_inventory,
     }
@@ -823,7 +764,7 @@ def _run(args: SimpleNamespace) -> int:
     output_md = args.output_md if args.output_md.is_absolute() else (root / args.output_md)
     markdown = format_markdown(
         output_md,
-        _render_quality_tool_inventory_markdown(payload),
+        _render_markdown(payload),
         config_dir=resolve_mdformat_config_dir(root),
     )
     if bool(args.check):

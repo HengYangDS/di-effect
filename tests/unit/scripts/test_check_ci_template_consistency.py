@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_ci_template_consistency as checker
 
 # ============================================================================
@@ -63,3 +64,51 @@ def test_shared_required_tokens_include_refactor_and_cross_platform_contract():
     assert any('discover_refactor_opportunities' in token for token in tokens)
     assert any('discover_skill_opportunities' in token for token in tokens)
     assert any('check_cross_platform_compat --report-path' in token for token in tokens)
+
+
+def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(checker, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        checker,
+        '_collect_issues',
+        lambda _root: [
+            'Missing shared CI token in github: "python -m scripts.checks.check_cli_config"'
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = checker.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'CI template consistency',
+                rows=[('Templates', len(checker.TEMPLATE_PATHS))],
+                issues=[
+                    'Missing shared CI token in github: "python -m scripts.checks.check_cli_config"'
+                ],
+                hint='keep GitHub and GitLab CI templates aligned on shared required governance tokens',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_templates_are_consistent(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(checker, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(checker, '_collect_issues', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = checker.main()
+
+    assert exit_code == 0
+    assert messages == ['CI template consistency passed.']

@@ -94,7 +94,7 @@ Use `@pytest.mark.benchmark(group="...")` to organize benchmarks:
 
 ### Fixtures
 
-Use `conftest.py` fixtures for common setup:
+Use shared fixtures from [`tests/benchmarks/conftest.py`](../../../tests/benchmarks/conftest.py) for common setup:
 
 ```python
 # tests/benchmarks/conftest.py

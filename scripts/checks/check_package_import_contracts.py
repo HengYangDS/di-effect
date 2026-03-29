@@ -6,7 +6,6 @@
 
 import ast
 import re
-import sys
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -17,7 +16,9 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.assembly_dependency_contracts_policy import (
     ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES,
@@ -135,32 +136,40 @@ def _package_import_contract_report(
     return package_name, missing, unexpected, unused, allowed is None
 
 
-def _print_unused_deps(unused_deps: List[Tuple[str, List[str]]]) -> None:
-    """Emit informational unused internal dependency declarations."""
-    if not unused_deps:
-        return
-    emit_line('Package import declarations include unused internal dependency entries:')
-    for package_name, unused in unused_deps:
-        emit_line(f'- {package_name}: {", ".join(unused)}')
+def _missing_contract_issues(missing_contracts: List[str]) -> List[str]:
+    """Return failure issues for missing assembly dependency contract rows."""
+    return [
+        'missing assembly dependency contract row: {0}'.format(package_name)
+        for package_name in sorted(missing_contracts)
+    ]
 
 
-def _print_violations(
+def _violation_issues(
     violations: List[Tuple[str, List[str], List[str]]],
-) -> None:
-    """Print package import contract violations."""
-    if not violations:
-        return
-    emit_line('Package import contract violations detected:', file=sys.stderr)
+) -> List[str]:
+    """Return flattened failure issues for package import contract violations."""
+    issues: List[str] = []
     for package_name, missing, unexpected in violations:
-        emit_line(f'[{package_name}]', file=sys.stderr)
         if missing:
-            emit_line(f'  missing declarations: {", ".join(missing)}', file=sys.stderr)
+            issues.append('{0}: missing declarations: {1}'.format(package_name, ', '.join(missing)))
         if unexpected:
-            emit_line(
-                '  imported packages not allowed by assembly dependency contracts: '
-                + ', '.join(unexpected),
-                file=sys.stderr,
+            issues.append(
+                '{0}: imported packages not allowed by assembly dependency contracts: {1}'.format(
+                    package_name,
+                    ', '.join(unexpected),
+                )
             )
+    return issues
+
+
+def _unused_dependency_notice(unused_deps: List[Tuple[str, List[str]]]) -> Optional[str]:
+    """Return one compact notice for unused declared internal dependencies."""
+    if not unused_deps:
+        return None
+    items = [
+        '{0} -> {1}'.format(package_name, ', '.join(unused)) for package_name, unused in unused_deps
+    ]
+    return 'unused declared internal dependencies: {0}'.format('; '.join(items))
 
 
 # ============================================================================
@@ -190,19 +199,23 @@ def main() -> int:
             unused_deps.append((package_name, unused))
 
     if missing_contracts:
-        emit_line(
-            'ERROR: Missing assembly dependency contract rows: '
-            + ', '.join(sorted(missing_contracts)),
-            file=sys.stderr,
+        emit_check_failure_report(
+            'Package import contract',
+            issues=_missing_contract_issues(missing_contracts),
         )
         return 1
 
     if violations:
-        _print_violations(violations)
+        emit_check_failure_report(
+            'Package import contract',
+            issues=_violation_issues(violations),
+        )
         return 1
 
-    _print_unused_deps(unused_deps)
-    emit_line('Package import contract check passed.')
+    notice = _unused_dependency_notice(unused_deps)
+    if notice:
+        emit_check_notice('Package import contract', notice=notice)
+    emit_check_success('Package import contract')
     return 0
 
 

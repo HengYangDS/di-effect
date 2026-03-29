@@ -18,15 +18,17 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -197,10 +199,10 @@ def run(
     configure_pycache_prefix(SCRIPT_ROOT)
     root = repo_root()
     try:
-        schema = _load_schema(SCHEMA_PATH)
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
-        emit_line(str(exc))
-        return 1
+        schema = _load_schema(SCHEMA_PATH, root=root)
+    except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
+        emit_check_error('Module layout', reason=str(exc))
+        return 2
     baseline_path_resolved = _resolve_baseline_path(root, schema, args.baseline_path)
     if not args.changed_only and not _full_scan_allowed():
         args.changed_only = True
@@ -246,8 +248,12 @@ def run(
             tool='module-layout',
             items=offender_items,
         )
-        emit_line(
-            f'Module layout baseline written to {baseline_path_resolved.as_posix()} ({len(offender_items)} entries).'
+        emit_check_success(
+            'Module layout',
+            detail='baseline written to {0} ({1} entries)'.format(
+                format_path(baseline_path_resolved, root),
+                len(offender_items),
+            ),
         )
         return 0
     baseline_items = _resolve_baseline_items(
@@ -256,7 +262,7 @@ def run(
         root=root,
     )
     if baseline_items is None:
-        return 1
+        return 2
     new_issue_items = _new_module_layout_items(
         current_items=offender_items,
         baseline_items=baseline_items,
@@ -280,7 +286,7 @@ def run(
         return 1
 
     if offenders:
-        emit_line('Module layout findings matched baseline; no new findings.')
+        emit_check_notice('Module layout', notice='findings matched baseline; no new findings')
     if (
         cache_enabled
         and cache_entries is not None
@@ -289,7 +295,7 @@ def run(
         and fingerprint
     ):
         _update_cache(cache_path, cache_entries, fingerprint)
-    emit_line('Module layout check passed.')
+    emit_check_success('Module layout')
     return 0
 
 
@@ -345,21 +351,37 @@ def _write_baseline(path: Path, *, tool: str, items: Set[str]) -> None:
     write_text(path, _baseline_payload(tool=tool, items=items), encoding='utf-8')
 
 
-def _load_baseline(path: Path) -> Optional[Set[str]]:
+def _load_baseline(path: Path, *, root: Path) -> Optional[Set[str]]:
     """Load one module-layout baseline payload."""
+    display_path = format_path(path, root)
     try:
         payload = json.loads(read_text(path, encoding='utf-8', errors='replace'))
+    except OSError as exc:
+        emit_check_error(
+            'Module layout',
+            reason='failed to read baseline: {0} ({1})'.format(display_path, str(exc)),
+        )
+        return None
     except json.JSONDecodeError:
-        emit_line(f'Module layout baseline {path.as_posix()} is not valid JSON.')
+        emit_check_error(
+            'Module layout',
+            reason='baseline is not valid JSON: {0}'.format(display_path),
+        )
         return None
     items = payload.get('items') if isinstance(payload, dict) else payload
     if not isinstance(items, list):
-        emit_line(f'Module layout baseline {path.as_posix()} must contain an item list.')
+        emit_check_error(
+            'Module layout',
+            reason='baseline must contain an item list: {0}'.format(display_path),
+        )
         return None
     values: Set[str] = set()
     for item in items:
         if not isinstance(item, str):
-            emit_line(f'Module layout baseline {path.as_posix()} contains a non-string item.')
+            emit_check_error(
+                'Module layout',
+                reason='baseline contains a non-string item: {0}'.format(display_path),
+            )
             return None
         token = item.strip()
         if token:
@@ -389,13 +411,15 @@ def _resolve_baseline_path(root: Path, schema: dict, value: Optional[str]) -> Pa
 def _resolve_baseline_items(*, path: Path, default_path: Path, root: Path) -> Optional[Set[str]]:
     """Load baseline items or treat a missing default baseline as zero debt."""
     if path.exists():
-        return _load_baseline(path)
+        return _load_baseline(path, root=root)
     default_resolved = (
         default_path if default_path.is_absolute() else (root / default_path).resolve()
     )
     if path == default_resolved:
         return set()
-    emit_line(f'Module layout baseline {path.as_posix()} not found.')
+    emit_check_error(
+        'Module layout', reason='baseline not found: {0}'.format(format_path(path, root))
+    )
     return None
 
 
@@ -1325,14 +1349,30 @@ def _normalize_section_name(
     return normalized
 
 
-def _load_schema(path: Path) -> dict:
+def _load_schema(path: Path, *, root: Optional[Path] = None) -> dict:
     """Load schema."""
+    display_path = format_path(path, root or SCRIPT_ROOT)
     if not path.exists():
-        message = f'Module layout schema not found: {path}'
-        raise FileNotFoundError(message)
-    data = json.loads(read_text(path, encoding='utf-8'))
+        reason = 'schema not found: {0}'.format(display_path)
+        raise FileNotFoundError(reason)
+    try:
+        raw_text = read_text(path, encoding='utf-8')
+    except OSError as exc:
+        reason = 'failed to read schema: {0} ({1})'.format(display_path, str(exc))
+        raise OSError(reason) from exc
+    try:
+        data = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        reason = 'invalid schema JSON: {0} ({1}: line {2} column {3})'.format(
+            display_path,
+            exc.msg,
+            exc.lineno,
+            exc.colno,
+        )
+        raise ValueError(reason) from exc
     if not isinstance(data, dict):
-        raise TypeError('Module layout schema must be a JSON object.')
+        reason = 'schema must be a JSON object: {0}'.format(display_path)
+        raise TypeError(reason)
     return data
 
 
@@ -2157,7 +2197,7 @@ def _emit_issue_report(
         return
     bullets = []
     for path, messages in items:
-        rel = path.relative_to(root)
+        rel = path.relative_to(root).as_posix()
         for message in messages:
             bullets.append(f'{rel}: {message}')
     emit_report(

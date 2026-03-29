@@ -20,11 +20,13 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 
@@ -118,17 +120,29 @@ def _run(args: SimpleNamespace) -> int:
     """Execute the documentation depth check."""
     root = Path(str(args.root))
     if not root.is_dir():
-        emit_line(f'ERROR: root directory does not exist: {root}')
+        emit_check_error('Doc depth', reason='root directory does not exist: {0}'.format(root))
         return 1
 
     violations = _find_deep_directories(root, max_depth=int(args.max_depth))
     if not violations:
-        emit_line(f'OK: all directories under {root} are within depth {int(args.max_depth)}')
+        emit_check_success(
+            'Doc depth',
+            detail='all directories under {0} are within depth {1}'.format(
+                root.as_posix(),
+                int(args.max_depth),
+            ),
+        )
         return 0
 
-    emit_line(f'FAIL: {len(violations)} director(y/ies) exceed max depth {int(args.max_depth)}:')
-    for rel, depth in violations:
-        emit_line(f'  depth={depth}  {rel}')
+    emit_check_failure_report(
+        'Doc depth',
+        rows=[
+            ('Root', root.as_posix()),
+            ('Max depth', int(args.max_depth)),
+        ],
+        issues=['depth={0} {1}'.format(depth, rel.as_posix()) for rel, depth in violations],
+        hint='flatten deep documentation directories or adjust exempt roots deliberately',
+    )
     return 1
 
 

@@ -38,7 +38,7 @@ Suggested alerting thresholds:
 
 ---
 
-## Template C: Trace/Hook Alignment (ADR-015)
+## Template C: Trace/Hook Alignment ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md))
 
 Required dimensions:
 
@@ -54,14 +54,22 @@ Use stable naming to keep cross-environment dashboards comparable.
 
 ## Provisioned Dashboards (Grafana)
 
-Grafana provisioning is wired under `tools/monitoring/grafana/dashboards/`.
+Grafana provisioning is wired through
+[`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml) and the tracked
+dashboard JSON files below.
 
-- Template A: `tools/monitoring/grafana/dashboards/runtime_health.json`
-- Template B: `tools/monitoring/grafana/dashboards/benchmark_regression.json`
-- Template C: `tools/monitoring/grafana/dashboards/trace_hook_alignment.json`
-- Provisioning file: `tools/monitoring/grafana/dashboards/dashboards.yml`
+- Template A:
+  [`runtime_health.json`](../../../tools/monitoring/grafana/dashboards/runtime_health.json)
+- Template B:
+  [`benchmark_regression.json`](../../../tools/monitoring/grafana/dashboards/benchmark_regression.json)
+- Template C:
+  [`trace_hook_alignment.json`](../../../tools/monitoring/grafana/dashboards/trace_hook_alignment.json)
+- Provisioning file:
+  [`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml)
 
-See `tools/monitoring/docker-compose.monitoring.yml` for the stack definition.
+See
+[`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml)
+for the stack definition.
 
 ---
 

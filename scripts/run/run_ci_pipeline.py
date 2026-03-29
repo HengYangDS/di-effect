@@ -31,6 +31,8 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+from scripts.run.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
+
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'
 ALLOW_HOST_GATES_ENV = 'DI_EFFECT_ALLOW_HOST_GATES'
@@ -130,10 +132,11 @@ def run(
         '--skip-skill-task-sync',
         help='Skip skill opportunity task sync stage.',
     ),
-    skip_gitlab_ci_lint: bool = typer.Option(
+    skip_hosted_ci_lint: bool = typer.Option(
         False,
+        '--skip-hosted-ci-lint',
         '--skip-gitlab-ci-lint',
-        help='Skip official GitLab CI lint stage.',
+        help='Skip hosted CI validation stage and suppress the duplicate policy copy.',
     ),
     skip_pre_commit: bool = typer.Option(
         False,
@@ -172,7 +175,7 @@ def run(
         skip_refactor_task_sync=skip_refactor_task_sync,
         skip_skill_opportunity_scan=skip_skill_opportunity_scan,
         skip_skill_task_sync=skip_skill_task_sync,
-        skip_gitlab_ci_lint=skip_gitlab_ci_lint,
+        skip_hosted_ci_lint=skip_hosted_ci_lint,
         skip_pre_commit=skip_pre_commit,
         skip_policy=skip_policy,
         skip_tests=skip_tests,
@@ -211,7 +214,7 @@ def run(
         skip_refactor_task_sync=args.skip_refactor_task_sync,
         skip_skill_opportunity_scan=args.skip_skill_opportunity_scan,
         skip_skill_task_sync=args.skip_skill_task_sync,
-        skip_gitlab_ci_lint=args.skip_gitlab_ci_lint,
+        skip_hosted_ci_lint=args.skip_hosted_ci_lint,
         skip_pre_commit=args.skip_pre_commit,
         skip_policy=args.skip_policy,
         skip_tests=args.skip_tests,
@@ -220,7 +223,7 @@ def run(
         emit_line('No CI stages selected.')
         return 0
 
-    env = apply_pythonpath()
+    env = _apply_pipeline_env_overrides(apply_pythonpath())
     return _run_selected_steps(steps, env=env)
 
 
@@ -362,7 +365,7 @@ def _build_steps(
             }
         )
 
-    steps.append(_build_gitlab_ci_lint_step())
+    steps.append(_build_hosted_ci_lint_step())
 
     pre_commit = [sys.executable, '-m', 'pre_commit', 'run']
     if mode == 'full':
@@ -393,17 +396,17 @@ def _build_steps(
     return steps
 
 
-def _build_gitlab_ci_lint_step() -> Dict[str, object]:
-    """Build official GitLab CI lint stage using the shared validator module."""
+def _build_hosted_ci_lint_step() -> Dict[str, object]:
+    """Build hosted CI validation stage using shared provider validators."""
     return {
-        'name': 'gitlab_ci_lint',
-        'label': 'Validating GitLab CI definitions',
+        'name': 'hosted_ci_lint',
+        'label': 'Validating hosted CI definitions',
         'command': [
             sys.executable,
             '-m',
-            'scripts.maintenance.gitlab_ci_validation',
-            '--dry-run',
-            '--include-jobs',
+            'scripts.maintenance.hosted_ci_validation',
+            '--gitlab-dry-run',
+            '--gitlab-include-jobs',
         ],
     }
 
@@ -435,6 +438,15 @@ def _universal_gate_enforced() -> bool:
     """Return whether universal gate mirror should be blocking."""
     raw = str(os.environ.get(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, '') or '').strip().lower()
     return raw in {'1', 'true', 'yes', 'on'}
+
+
+def _apply_pipeline_env_overrides(env: Dict[str, str]) -> Dict[str, str]:
+    """Apply CI-pipeline env overrides for downstream orchestration steps."""
+    effective = dict(env)
+    # The pipeline owns hosted CI validation as a dedicated stage; skip the
+    # duplicate run_policy copy to keep the governance surface single-execution.
+    effective[POLICY_SKIP_HOSTED_CI_ENV] = '1'
+    return effective
 
 
 def _run_selected_steps(steps: List[Dict[str, object]], *, env: Dict[str, str]) -> int:
@@ -509,7 +521,7 @@ def _select_steps(
     skip_refactor_task_sync: bool = False,
     skip_skill_opportunity_scan: bool = False,
     skip_skill_task_sync: bool = False,
-    skip_gitlab_ci_lint: bool = False,
+    skip_hosted_ci_lint: bool = False,
     skip_pre_commit: bool,
     skip_policy: bool,
     skip_tests: bool,
@@ -523,7 +535,7 @@ def _select_steps(
         'refactor_task_sync': skip_refactor_task_sync,
         'skill_opportunity_scan': skip_skill_opportunity_scan,
         'skill_task_sync': skip_skill_task_sync,
-        'gitlab_ci_lint': skip_gitlab_ci_lint,
+        'hosted_ci_lint': skip_hosted_ci_lint,
         'pre_commit': skip_pre_commit,
         'policy': skip_policy,
         'tests': skip_tests,

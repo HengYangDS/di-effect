@@ -40,12 +40,26 @@ _RUFF_LEGACY_KEY_PARTS = 5
 
 
 def ruff_key(diagnostic: Dict[str, Any]) -> str:
-    """Return a stable legacy key for one Ruff diagnostic."""
+    """Return a stable legacy key for one Ruff diagnostic.
+
+    Args:
+        diagnostic (Dict[str, Any]): Ruff diagnostic payload.
+
+    Returns:
+        str: Stable legacy key used by the baseline tracker.
+    """
     return '{path}:{line}:{column}:{code}:{message}'.format(**diagnostic)
 
 
 def ruff_baseline_items(diagnostics: Sequence[Dict[str, Any]]) -> Set[str]:
-    """Return canonical Ruff baseline items for the current diagnostics."""
+    """Return canonical Ruff baseline items for the current diagnostics.
+
+    Args:
+        diagnostics (Sequence[Dict[str, Any]]): Ruff diagnostics to normalize.
+
+    Returns:
+        Set[str]: Canonical baseline items grouped by path and code.
+    """
     state = _ruff_baseline_state({ruff_key(item) for item in diagnostics})
     items: Set[str] = set()
     for (path, code), count in sorted(state.items()):
@@ -57,7 +71,15 @@ def ruff_new_findings(
     diagnostics: Sequence[Dict[str, Any]],
     baseline_items: Set[str],
 ) -> List[str]:
-    """Return Ruff regressions compared with the tracked baseline."""
+    """Return Ruff regressions compared with the tracked baseline.
+
+    Args:
+        diagnostics (Sequence[Dict[str, Any]]): Current Ruff diagnostics.
+        baseline_items (Set[str]): Tracked Ruff baseline items.
+
+    Returns:
+        List[str]: Regression messages for counts above baseline.
+    """
     current = _ruff_baseline_state({ruff_key(item) for item in diagnostics})
     baseline = _ruff_baseline_state(baseline_items)
     regressions: List[str] = []
@@ -76,7 +98,16 @@ def ruff_new_findings(
 
 
 def _ruff_count_key(path: str, code: str, count: int) -> str:
-    """Serialize one canonical Ruff count-baseline entry."""
+    """Serialize one canonical Ruff count-baseline entry.
+
+    Args:
+        path (str): Diagnostic source path.
+        code (str): Ruff rule code.
+        count (int): Diagnostic count for the path/code pair.
+
+    Returns:
+        str: Canonical count-based baseline entry.
+    """
     return '{0}{1}\t{2}\t{3}'.format(
         _RUFF_COUNT_PREFIX,
         path.replace('\\', '/'),
@@ -86,7 +117,14 @@ def _ruff_count_key(path: str, code: str, count: int) -> str:
 
 
 def _ruff_baseline_state(items: Set[str]) -> Dict[Tuple[str, str], int]:
-    """Return normalized Ruff debt counts keyed by `(path, code)`."""
+    """Return normalized Ruff debt counts keyed by `(path, code)`.
+
+    Args:
+        items (Set[str]): Baseline entries in legacy or count form.
+
+    Returns:
+        Dict[Tuple[str, str], int]: Normalized counts grouped by path and rule code.
+    """
     counts: Dict[Tuple[str, str], int] = {}
     for item in items:
         stripped = item.strip()

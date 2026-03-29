@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_OVERVIEW_BEGIN
@@ -76,7 +77,7 @@ def test_main_passes_when_overview_matches(tmp_path, monkeypatch):
     _write_readme(tmp_path, render_live_taxonomy_overview(tmp_path))
     emitted = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', emitted.append)
     monkeypatch.setattr(
         module,
         'render_live_taxonomy_overview',
@@ -84,7 +85,7 @@ def test_main_passes_when_overview_matches(tmp_path, monkeypatch):
     )
 
     assert module.main() == 0
-    assert any('check passed' in line for line in emitted)
+    assert emitted == ['OpenSpec taxonomy overview passed.']
 
 
 def test_collect_issues_accepts_mdformat_normalized_overview(tmp_path):
@@ -119,9 +120,13 @@ def test_collect_issues_reports_missing_markers(tmp_path, monkeypatch):
 def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
     _write_live_capability(tmp_path, 'change-lifecycle')
     _write_readme(tmp_path, '| Capability | stale |\n')
-    emitted = []
+    reports = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, 'emit_line', emitted.append)
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
     monkeypatch.setattr(
         module,
         'render_live_taxonomy_overview',
@@ -129,5 +134,17 @@ def test_main_fails_when_overview_drifts(tmp_path, monkeypatch):
     )
 
     assert module.main() == 1
-    assert any('out of sync' in line for line in emitted)
-    assert any(module.SYNC_HINT in line for line in emitted)
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'OpenSpec taxonomy overview',
+                issues=[
+                    '{0} generated taxonomy overview is out of sync with live capability specs.'.format(
+                        module.OPENSPEC_TAXONOMY_README_PATH.as_posix()
+                    )
+                ],
+                hint='run {0}'.format(module.SYNC_HINT),
+            ),
+            {'level': 'error'},
+        )
+    ]

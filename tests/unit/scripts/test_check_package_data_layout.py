@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_data_layout as check
 
 # ============================================================================
@@ -173,3 +174,60 @@ def test_resolve_manifest_package_dirs_uses_changed_scope(monkeypatch, tmp_path:
     result = check._resolve_manifest_package_dirs(tmp_path)  # noqa: SLF001
 
     assert result == {package_dir}
+
+
+def test_main_emits_failure_report_for_package_data_layout_issues(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(check, '_resolve_manifest_package_dirs', lambda _root: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_collect_issues',
+        lambda _root, module_roots=None: [  # noqa: ARG005
+            'Static package payload must live under "pkgdata": packages/pkg-a/src/di_effect_pkg_a/resources/mcp.json'
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Package data layout',
+                issues=[
+                    'Static package payload must live under "pkgdata": '
+                    'packages/pkg-a/src/di_effect_pkg_a/resources/mcp.json'
+                ],
+                hint=(
+                    'use packages/*/src/di_effect_*/pkgdata for packaged static files and '
+                    'keep business logic outside pkgdata'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_package_data_layout_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(check, '_resolve_manifest_package_dirs', lambda _root: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_collect_issues',
+        lambda _root, module_roots=None: [],  # noqa: ARG005
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check.main()
+
+    assert exit_code == 0
+    assert messages == ['Package data layout passed.']

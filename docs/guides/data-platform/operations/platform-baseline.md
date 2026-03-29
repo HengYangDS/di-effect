@@ -9,30 +9,22 @@
 ## Contents
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Data Platform - Operations Runbook - Platform
   Baseline](platform-baseline.md)
 
 - [Platform KPIs and SLOs](#platform-kpis-and-slos)
-
 - [SLI/SLA Dashboard Template (Minimal)](#slisla-dashboard-template-minimal)
-
 - [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
-
 - [Data Map SLA and Refresh
   Cadence](#data-map-sla-and-refresh-cadence)
 
 - [Data Map SLA Exceptions](#data-map-sla-exceptions)
-
 - [Unified Resource Policy - Compute + IO](#unified-resource-policy---compute--io)
-
 - [Workload Classification and Scheduling
   (Minimal)](#workload-classification-and-scheduling-minimal)
 
 - [Tenant Migration and Merge](#tenant-migration-and-merge)
-
 - [Script Registry and Promotion](#script-registry-and-promotion)
 
 **Continued**:
@@ -432,9 +424,9 @@ registry = ScriptRegistry([artifact])
 - Scripts live under `resources/packs/<pack>/scripts/...` and are addressed via `res://` URIs.
 - Pipelines can reference resource URIs directly (e.g.,
   `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`).
-- The registry at `resources/registry/resources.json` maps URIs to immutable `sha256:` content ids.
-- Release locks in `resources/locks/release.lock.json` pin hashes for reproducible runs.
-- External or partner packs are added via `resources/pack-sources.toml` or `DI_EFFECT_PACKS_ROOTS`.
+- The registry at [`resources/registry/resources.json`](../../../../resources/registry/resources.json) maps URIs to immutable `sha256:` content ids.
+- Release locks in [`resources/locks/release.lock.json`](../../../../resources/locks/release.lock.json) pin hashes for reproducible runs.
+- External or partner packs are added via [`resources/pack-sources.toml`](../../../../resources/pack-sources.toml) or `DI_EFFECT_PACKS_ROOTS`.
   Absolute paths are allowed and preferred for cross-repo integration.
 
 ### Promotion Stages - Submit -> Prod

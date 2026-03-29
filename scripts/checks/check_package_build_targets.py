@@ -11,7 +11,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.package_build_targets_policy import (
@@ -157,12 +158,10 @@ def main() -> int:
         _validate_targets(data, project_name=name, rel_path=rel_path, errors=errors)
 
     if errors:
-        emit_line('Package build target mismatches detected:')
-        for error in errors:
-            emit_line(f'- {error}')
+        emit_check_failure_report('Package build targets', issues=errors)
         return 1
 
-    emit_line('Package build target check passed.')
+    emit_check_success('Package build targets')
     return 0
 
 

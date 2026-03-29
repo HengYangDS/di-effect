@@ -18,15 +18,18 @@ from scripts.checks.check_openspec_change_completeness import main
 
 
 def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], audits) -> None:
+    def _capture(message, **kwargs):
+        captured.append(message)
+
     monkeypatch.setattr(
         'scripts.checks.check_openspec_change_completeness.repo_root',
         lambda: tmp_path,
     )
     monkeypatch.setattr(
-        'scripts.checks.check_openspec_change_completeness.emit_line',
-        captured.append,
+        'scripts.checks.check_openspec_change_completeness.emit_report',
+        _capture,
     )
-    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
     monkeypatch.setattr(
         'scripts.checks.check_openspec_change_completeness.read_active_change_aggregates',
         lambda *_a, **_kw: audits,
@@ -55,7 +58,38 @@ def test_main_returns_zero_when_all_audits_are_clean(monkeypatch, tmp_path: Path
     _patch_common(monkeypatch, tmp_path, captured, (_audit(), _audit()))
 
     assert main() == 0
-    assert captured == ['All 2 active change folder(s) are complete.']
+    assert captured == ['OpenSpec change completeness passed: validated 2 active change folder(s).']
+
+
+def test_main_emits_warning_report_and_passes_when_only_advisories_exist(
+    monkeypatch, tmp_path: Path
+) -> None:
+    captured: List[str] = []
+    _patch_common(
+        monkeypatch,
+        tmp_path,
+        captured,
+        (
+            _audit(
+                warnings=(
+                    'openspec/changes/demo: no design.md (advisory - required for cross-boundary changes)',
+                ),
+            ),
+        ),
+    )
+
+    assert main() == 0
+    assert len(captured) == 2
+    assert 'OpenSpec Change Completeness' in captured[0]
+    assert 'Status         : warning' in captured[0]
+    assert 'Warnings       : 1' in captured[0]
+    assert (
+        '- openspec/changes/demo: no design.md (advisory - required for cross-boundary changes)'
+        in captured[0]
+    )
+    assert captured[1] == (
+        'OpenSpec change completeness passed: validated 1 active change folder(s) with 1 advisory.'
+    )
 
 
 def test_main_emits_warnings_and_fails_on_errors(monkeypatch, tmp_path: Path) -> None:
@@ -75,18 +109,21 @@ def test_main_emits_warnings_and_fails_on_errors(monkeypatch, tmp_path: Path) ->
     )
 
     assert main() == 1
-    assert captured == [
-        '[WARN] openspec/changes/demo: no design.md (advisory - required for cross-boundary changes)',
-        '',
-        'OpenSpec change completeness check FAILED.',
-        '  - openspec/changes/demo: missing required proposal.md',
-        '',
-        (
-            'Each active change folder must contain at least: .openspec.yaml, proposal.md, '
-            'tasks.md, one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
-            'optional dynamic facet metadata that matches the tracked registry, and a synchronized tasks.md status block.'
-        ),
-    ]
+    assert len(captured) == 1
+    assert 'OpenSpec Change Completeness' in captured[0]
+    assert 'Status         : failed' in captured[0]
+    assert 'Active changes : 1' in captured[0]
+    assert 'Errors         : 1' in captured[0]
+    assert 'Warnings       : 1' in captured[0]
+    assert '- openspec/changes/demo: missing required proposal.md' in captured[0]
+    assert (
+        '- openspec/changes/demo: no design.md (advisory - required for cross-boundary changes)'
+        in captured[0]
+    )
+    assert (
+        'Each active change folder must contain at least: .openspec.yaml, proposal.md, tasks.md'
+        in captured[0]
+    )
 
 
 def test_required_artifacts_tuple() -> None:

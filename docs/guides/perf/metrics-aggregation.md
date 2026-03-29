@@ -8,15 +8,15 @@
 
 This document is split into focused sections:
 
-- `Overview`
-- `Quick Start`
-- `Use Cases`
-- `API Reference`
-- `Percentile Calculation`
-- `Best Practices`
-- `Testing`
-- `Performance Considerations`
-- `See Also`
+- [Overview](#overview)
+- [Quick Start](#quick-start)
+- [Use Cases](#use-cases)
+- [API Reference](#api-reference)
+- [Percentile Calculation](#percentile-calculation)
+- [Best Practices](#best-practices)
+- [Testing](#testing)
+- [Performance Considerations](#performance-considerations)
+- [See Also](#see-also)
 
 For cross-links and navigation, use the section index above.
 
@@ -573,13 +573,11 @@ aggregator = MetricsAggregator()
 ## See Also
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
-
 - [Resource Limits Tuning Guide](resource-limits-tuning.md)
+- ResolutionMetrics API:
+  [`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
 
-- ResolutionMetrics API: `packages/di-effect-core/src/di_effect_core/injector/config.py`
-
-- MetricsAggregator Implementation: `packages/di-effect-core/src/di_effect_core/injector/metrics.py`
+- MetricsAggregator implementation:
+  [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)

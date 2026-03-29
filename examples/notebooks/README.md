@@ -42,7 +42,7 @@ Your browser will open to `http://localhost:8888`
 
 ### Open a Notebook
 
-Start with: **`quickstart/01_hello_di.ipynb`**
+Start with: **[`quickstart/hello_di.ipynb`](quickstart/hello_di.ipynb)**
 
 ---
 
@@ -52,7 +52,7 @@ Start with: **`quickstart/01_hello_di.ipynb`**
 
 Complete these 4 notebooks in order for a solid foundation:
 
-#### 📓 hello_di.ipynb
+#### 📓 [hello_di.ipynb](quickstart/hello_di.ipynb)
 
 **Time**: 20 minutes | **Level**: Beginner | **Status**: ✅ Complete
 
@@ -69,7 +69,7 @@ Your first dependency injection example. Learn to:
 - ✅ Inline exercises with solutions
 - ✅ Real-time feedback
 
-#### 📓 result_patterns.ipynb
+#### 📓 [result_patterns.ipynb](quickstart/result_patterns.ipynb)
 
 **Time**: 25 minutes | **Level**: Beginner | **Status**: ✅ Complete
 
@@ -86,7 +86,7 @@ Error handling without exceptions using `Result[E, T]`. Learn to:
 - ✅ Validation pipeline exercise
 - ✅ Real-world error handling patterns
 
-#### 📓 first_pipeline.ipynb
+#### 📓 [first_pipeline.ipynb](quickstart/first_pipeline.ipynb)
 
 **Time**: 30 minutes | **Level**: Intermediate | **Status**: ✅ Complete
 
@@ -104,7 +104,7 @@ Build your first data transformation pipeline. Learn to:
 - ✅ Complex DAG with multiple dependencies
 - ✅ Text processing exercise
 
-#### 📓 production_patterns.ipynb
+#### 📓 [production_patterns.ipynb](quickstart/production_patterns.ipynb)
 
 **Time**: 45 minutes | **Level**: Advanced | **Status**: ✅ Complete
 
@@ -321,22 +321,22 @@ pip install -e packages/di-effect-data
 
 **Solutions**:
 
-1. **Jupyter Classic**: Install extension
+**Jupyter Classic**: Install extension
 
-   ```bash
-   pip install jupyter-mermaid
-   jupyter nbextension enable --py jupyter_mermaid
-   ```
+```bash
+pip install jupyter-mermaid
+jupyter nbextension enable --py jupyter_mermaid
+```
 
-1. **JupyterLab**: Install extension
+**JupyterLab**: Install extension
 
-   ```bash
-   jupyter labextension install jupyterlab-mermaid
-   ```
+```bash
+jupyter labextension install jupyterlab-mermaid
+```
 
-1. **VS Code**: Built-in support (should work automatically)
+**VS Code**: Built-in support (should work automatically)
 
-1. **Alternative**: Copy Mermaid code to <https://mermaid.live> for rendering
+**Alternative**: Copy Mermaid code to <https://mermaid.live> for rendering
 
 #### Issue 5: Import Errors in Notebook Cells
 

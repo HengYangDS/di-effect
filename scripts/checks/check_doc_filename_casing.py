@@ -20,11 +20,12 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_ls_files
@@ -133,20 +134,29 @@ def _check_filename_casing(
 # ============================================================================
 
 
+def _render_violation_bullets(violations: Sequence[str], *, limit: int = 20) -> List[str]:
+    """Return capped violation bullets with overflow summary when needed."""
+    bullets = list(violations[:limit])
+    if len(violations) > limit:
+        bullets.append('... and {0} more'.format(len(violations) - limit))
+    return bullets
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute the filename casing check."""
     root = Path(args.root).resolve()
     violations = _validate_policy_inventory(root)
     violations.extend(_check_filename_casing(root, paths=getattr(args, 'paths', None)))
     if violations:
-        emit_line(f'Filename casing: {len(violations)} violations')
-        for v in violations[:20]:
-            emit_line(f'  {v}')
-        if len(violations) > 20:
-            emit_line(f'  ... and {len(violations) - 20} more')
+        emit_check_failure_report(
+            'Filename casing',
+            rows=[('Root', root.as_posix())],
+            issues=_render_violation_bullets(violations),
+            hint='use lowercase Markdown filenames except for tracked convention and root-allowed exceptions',
+        )
         return 1
 
-    emit_line('Filename casing: all Markdown files use lowercase.')
+    emit_check_success('Filename casing', detail='all Markdown files use lowercase')
     return 0
 
 

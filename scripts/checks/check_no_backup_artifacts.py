@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import List
 from typing import Sequence
 
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -93,12 +94,13 @@ def main() -> int:
     root = repo_root()
     issues = _collect_issues(_tracked_paths(root))
     if issues:
-        emit_line('Backup/residual tracked artifacts detected:')
-        for issue in issues:
-            emit_line(f'- {issue}')
-        emit_line('Remove tracked backup/residual files to keep no-legacy guarantees.')
+        emit_check_failure_report(
+            'Backup/residual artifacts',
+            issues=issues,
+            hint='remove tracked backup/residual files and runtime residue to keep no-legacy guarantees',
+        )
         return 1
-    emit_line('No tracked backup/residual artifacts detected.')
+    emit_check_success('Backup/residual artifacts')
     return 0
 
 

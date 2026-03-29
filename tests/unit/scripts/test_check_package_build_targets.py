@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_package_build_targets as check
 
 # ============================================================================
@@ -65,3 +66,58 @@ def test_validate_targets_flags_missing_sdist_force_include():
         errors=errors,
     )
     assert any('sdist.force-include' in error for error in errors)
+
+
+def test_main_emits_failure_report_for_build_target_mismatches(monkeypatch, tmp_path):
+    reports = []
+    pyproject = tmp_path / 'packages' / 'pkg-a' / 'pyproject.toml'
+    pyproject.parent.mkdir(parents=True, exist_ok=True)
+    pyproject.write_text('', encoding='utf-8')
+
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_iter_package_pyprojects_with_names',
+        lambda _root: [('di-effect-pkg-a', pyproject)],
+    )  # noqa: SLF001
+    monkeypatch.setattr(check, 'load_pyproject', lambda _path: {})  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_validate_targets',
+        lambda data, *, project_name, rel_path, errors: errors.append(  # noqa: ARG005
+            'packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table'
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Package build targets',
+                issues=[
+                    'packages/pkg-a/pyproject.toml: missing [tool.hatch.build.targets.wheel] table'
+                ],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_build_targets_match(monkeypatch, tmp_path):
+    messages = []
+
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(check, '_iter_package_pyprojects_with_names', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check.main()
+
+    assert exit_code == 0
+    assert messages == ['Package build targets passed.']

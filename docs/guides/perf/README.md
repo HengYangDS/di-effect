@@ -35,6 +35,8 @@ the parent file as the entry point.
 
 **Implementation**: `tests/benchmarks/`
 
+**Fixture source**: [`tests/benchmarks/conftest.py`](../../../tests/benchmarks/conftest.py)
+
 ### Resource Limits
 
 **[Resource Limits Tuning Guide](resource-limits-tuning.md)**: Production resource configuration
@@ -45,7 +47,8 @@ the parent file as the entry point.
 - **Deployment profiles**: Conservative, high-scale, serverless
 - **Monitoring thresholds**: Alerting patterns
 
-**Implementation**: `packages/di-effect-core/src/di_effect_core/injector/config.py`
+**Implementation**:
+[`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
 
 ### Metrics Aggregation
 
@@ -57,7 +60,8 @@ the parent file as the entry point.
 - **Regression detection**: Performance anomaly detection
 - **Monitoring integration**: Prometheus, Datadog export
 
-**Implementation**: `packages/di-effect-core/src/di_effect_core/injector/metrics.py`
+**Implementation**:
+[`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)
 
 ### CI Integration
 

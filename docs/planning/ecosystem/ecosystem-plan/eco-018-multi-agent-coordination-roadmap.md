@@ -15,7 +15,7 @@ Phase 1 (Shared State + Identity):
 Phase 2 (Task Intake + Scoring):
 
 - Route work through control-plane tasks with explicit scope/priority/files.
-- Enforce scoring via `.config/tooling/agents/score.toml`.
+- Enforce scoring via [`.config/tooling/agents/score.toml`](../../../../.config/tooling/agents/score.toml).
 - Capture file overlap via `--files-from-git` by default.
 
 Phase 3 (Autopilot + Watch):

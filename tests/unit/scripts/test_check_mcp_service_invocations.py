@@ -35,6 +35,22 @@ def _now_iso() -> str:
 # ============================================================================
 
 
+def test_main_emits_error_when_changed_files_are_unavailable(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'git_changed_files', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    assert module.main() == 2
+    assert messages == [
+        'MCP/service invocation evidence error: unable to resolve changed files from git.'
+    ]
+
+
 def test_main_passes_when_no_sensitive_scope_changes(monkeypatch, tmp_path: Path):
     captured = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -57,17 +73,49 @@ def test_main_skips_when_no_changed_files(monkeypatch, tmp_path: Path):
     assert captured == ['MCP/service invocation evidence skipped: no changed files.']
 
 
-def test_main_fails_when_openspec_scope_lacks_evidence(monkeypatch, tmp_path: Path):
+def test_main_emits_failure_report_when_openspec_scope_lacks_evidence(
+    monkeypatch,
+    tmp_path: Path,
+):
+    reports = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
         'git_changed_files',
         lambda *_args, **_kwargs: ['openspec/specs/change-lifecycle/spec.md'],
     )
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
     assert module.main() == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'MCP/service invocation evidence',
+                rows=[
+                    ('Changed files', 1),
+                    ('Required services', 'openspec'),
+                    ('Event log', 'var/tools/mcp/events.jsonl'),
+                    ('Max evidence age (hours)', 24),
+                ],
+                issues=[
+                    'openspec: no recent evidence found in var/tools/mcp/events.jsonl within 24 hour(s)'
+                ],
+                hint=(
+                    'python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec; '
+                    'set DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1 with '
+                    'DI_EFFECT_MCP_SERVICE_BYPASS_REASON only for emergency bypass'
+                ),
+                issue_title='Missing evidence',
+            ),
+            {'level': 'error'},
+        )
+    ]
 
 
 def test_main_passes_when_openspec_tool_invocation_event_exists(monkeypatch, tmp_path: Path):
+    messages = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -86,10 +134,14 @@ def test_main_passes_when_openspec_tool_invocation_event_exists(monkeypatch, tmp
             }
         ],
     )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
     assert module.main() == 0
+    assert messages == ['MCP/service invocation evidence passed: verified services: openspec.']
 
 
 def test_main_passes_when_openspec_smoke_event_exists(monkeypatch, tmp_path: Path):
+    messages = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -109,7 +161,10 @@ def test_main_passes_when_openspec_smoke_event_exists(monkeypatch, tmp_path: Pat
             }
         ],
     )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
     assert module.main() == 0
+    assert messages == ['MCP/service invocation evidence passed: verified services: openspec.']
 
 
 def test_main_uses_event_log_override_when_set(monkeypatch, tmp_path: Path):
@@ -161,6 +216,7 @@ def test_main_respects_event_age_window(monkeypatch, tmp_path: Path):
 
 
 def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
+    messages = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -169,8 +225,15 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
     monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
     assert module.main() == 0
+    assert messages == [
+        'MCP/service invocation evidence notice: '
+        'break-glass bypass enabled for missing services youtrack; '
+        'audit event appended to var/tools/mcp/events.jsonl; '
+        'reason: emergency-fallback-for-outage.'
+    ]
     events_path = tmp_path / module.DEFAULT_EVENT_LOG
     rows = [
         json.loads(line)
@@ -181,6 +244,11 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
 
 
 def test_main_rejects_break_glass_without_reason(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -189,5 +257,43 @@ def test_main_rejects_break_glass_without_reason(monkeypatch, tmp_path: Path):
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
     monkeypatch.delenv(module.BYPASS_REASON_ENV, raising=False)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
 
-    assert module.main() == 1
+    assert module.main() == 2
+    assert messages == [
+        'MCP/service invocation evidence error: '
+        'break-glass requested via DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1 '
+        'but DI_EFFECT_MCP_SERVICE_BYPASS_REASON is empty.'
+    ]
+
+
+def test_main_emits_notice_when_bypass_audit_write_fails(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
+    )
+    monkeypatch.setenv(module.BYPASS_ENV, '1')
+    monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')
+    monkeypatch.setattr(
+        module,
+        '_emit_bypass_audit_event',
+        lambda **kwargs: (_ for _ in ()).throw(OSError('disk full')),
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    assert module.main() == 0
+    assert messages == [
+        'MCP/service invocation evidence notice: '
+        'failed to write bypass audit event to var/tools/mcp/events.jsonl: disk full.',
+        'MCP/service invocation evidence notice: '
+        'break-glass bypass enabled for missing services youtrack; '
+        'audit event could not be written to var/tools/mcp/events.jsonl; '
+        'reason: emergency-fallback-for-outage.',
+    ]

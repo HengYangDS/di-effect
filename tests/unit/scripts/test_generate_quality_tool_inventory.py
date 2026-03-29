@@ -98,6 +98,10 @@ def test_render_markdown_contains_key_sections():
                 'just_recipe_count': 1,
                 'just_command_count': 1,
                 'lint_config_file_count': 1,
+                'external_quality_tool_count': 1,
+                'targeted_external_quality_tool_count': 1,
+                'external_quality_tool_target_count': 2,
+                'runtime_probe_external_quality_tool_count': 1,
                 'tool_stack_count': 2,
                 'primary_tool_stack_count': 1,
                 'exploratory_tool_stack_count': 1,
@@ -149,6 +153,27 @@ def test_render_markdown_contains_key_sections():
                 ]
             },
             'lint_configs': {'files': ['.config/lint/markdown/.markdownlint-cli2.yaml']},
+            'external_quality_tools': {
+                'tools': [
+                    {
+                        'name': 'glab',
+                        'category': 'validator',
+                        'target_kind': 'gitlab-pipelines',
+                        'target_selector': 'gitlab-ci',
+                        'target_count': 2,
+                        'runtime_probe': True,
+                        'auto_fix': False,
+                        'entrypoints': [
+                            'scripts.maintenance.gitlab_ci_validation',
+                            'scripts.maintenance.hosted_ci_validation',
+                        ],
+                        'sample_targets': [
+                            '.gitlab-ci.yml',
+                            '.config/ci/gitlab-ci.local.yml',
+                        ],
+                    }
+                ]
+            },
             'tool_stacks': {
                 'launcher_counts': {
                     'compose': 2,
@@ -200,9 +225,11 @@ def test_render_markdown_contains_key_sections():
         }
     )
     assert '## Policy Steps' in markdown
+    assert '## External Quality Tools' in markdown
     assert '## Tool Stack Posture' in markdown
     assert '## Pre-commit Hooks' in markdown
     assert '## just Quality Recipes' in markdown
+    assert '| `glab` | `validator` | `gitlab-pipelines` | `gitlab-ci` | 2 | yes | no |' in markdown
     assert '| `agentic` | `primary` | `default` | yes |' in markdown
     assert '`scripts/checks/check_doc_size.py`' in markdown
 
@@ -305,7 +332,11 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
         ),
     )
 
-    payload = module._collect_tool_stack_inventory()  # noqa: SLF001
+    payload = module._collect_tool_stack_inventory(  # noqa: SLF001
+        tool_stack_registry=module.TOOL_STACK_REGISTRY,
+        launcher_kinds=module.TOOL_STACK_LAUNCHER_KINDS,
+        runtime_surface_fn=module.tool_stack_runtime_surface,
+    )
 
     assert payload['stack_count'] == 2
     assert payload['default_enabled_count'] == 1
@@ -332,6 +363,76 @@ def test_collect_tool_stack_inventory_summarizes_registry(monkeypatch):
     assert payload['stacks'][0]['variant_names'] == ['superset']
     assert payload['stacks'][0]['name'] == 'bi'
     assert payload['stacks'][1]['name'] == 'agentic'
+
+
+def test_build_payload_includes_external_quality_tool_inventory(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        module, '_collect_policy_inventory', lambda _root: {'step_count': 1, 'tool_count': 1}
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_pre_commit_inventory',
+        lambda _root: {'hook_count': 2, 'tool_count': 2},
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_justfile_inventory',
+        lambda _root: {'recipe_count': 3, 'command_count': 5},
+    )
+    monkeypatch.setattr(module, '_collect_lint_config_inventory', lambda _root: {'file_count': 4})
+    monkeypatch.setattr(
+        module,
+        '_collect_external_quality_tool_inventory',
+        lambda _root: {
+            'tool_count': 4,
+            'targeted_tool_count': 4,
+            'target_count': 7,
+            'runtime_probe_count': 4,
+            'auto_fix_count': 1,
+            'tools': [{'name': 'actionlint'}],
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_tool_stack_inventory',
+        lambda **_kwargs: {
+            'stack_count': 6,
+            'tier_counts': {'primary': 2, 'exploratory': 1},
+            'default_enabled_count': 2,
+            'launchable_count': 6,
+            'launcher_coverage_pct': 100.0,
+            'compose_launcher_count': 4,
+            'delegated_launcher_count': 2,
+            'multi_variant_count': 1,
+            'profiled_launcher_count': 2,
+            'curated_action_count': 1,
+            'launcher_counts': {'readme-only': 0},
+            'proof_lane_counts': {'default': 2},
+        },
+    )
+    monkeypatch.setattr(
+        module,
+        '_collect_script_inventory',
+        lambda *_args, **_kwargs: {
+            'check_script_count': 8,
+            'run_script_count': 9,
+            'direct_referenced_script_count': 10,
+            'covered_script_count': 11,
+            'uncovered_check_scripts': ['scripts/checks/check_lonely.py'],
+            'uncovered_run_scripts': ['scripts/run/run_lonely.py'],
+        },
+    )
+    monkeypatch.setattr(module, 'utc_now', lambda: '2026-03-29T00:00:00Z')
+
+    payload = module._build_payload(tmp_path)  # noqa: SLF001
+
+    assert payload['generated_at_utc'] == '2026-03-29T00:00:00Z'
+    assert payload['external_quality_tools']['tool_count'] == 4
+    assert payload['external_quality_tools']['tools'] == [{'name': 'actionlint'}]
+    assert payload['summary']['external_quality_tool_count'] == 4
+    assert payload['summary']['targeted_external_quality_tool_count'] == 4
+    assert payload['summary']['external_quality_tool_target_count'] == 7
+    assert payload['summary']['runtime_probe_external_quality_tool_count'] == 4
 
 
 def test_collect_script_inventory_expands_transitive_script_references(tmp_path: Path):
@@ -387,6 +488,7 @@ def test_collect_script_inventory_expands_transitive_script_references(tmp_path:
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['check_script_count'] == 2
@@ -512,6 +614,7 @@ def test_collect_script_inventory_marks_compatibility_wrappers_as_covered(tmp_pa
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['uncovered_check_scripts'] == []
@@ -574,6 +677,7 @@ def test_collect_script_inventory_marks_governance_kernel_proof_commands_as_cove
         },
         pre_commit_inventory={'hooks': []},
         justfile_inventory={'recipes': []},
+        load_governance_kernel_profile_fn=module.load_governance_kernel_profile,
     )
 
     assert inventory['direct_referenced_script_count'] == 1

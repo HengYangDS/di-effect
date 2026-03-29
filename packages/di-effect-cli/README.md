@@ -35,7 +35,7 @@ Run the command with --help for usage and options.
 - `tqdm`
 - `all` (union of extras)
 
-See pyproject.toml for exact requirements.
+See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
 ---
 

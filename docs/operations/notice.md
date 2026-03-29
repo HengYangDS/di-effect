@@ -9,7 +9,8 @@ architecture and policy references in this repo.
 
 ## Maintenance
 
-This SSOT is maintained in this repository. In this repo, use RUN-01 in
+This SSOT is maintained in this repository. In this repo, use
+[RUN-01](../guides/reference/runbook-registry.md#policy--quality-gates) in
 [Runbook Registry](../guides/reference/runbook-registry.md) for the full gate
 set. Direct checks and SSOT tooling are registered as:
 
@@ -42,6 +43,8 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-29: IDE settings sync check
 
 Policy-aligned naming governance also runs through
-`python -m scripts.checks.check_non_semantic_naming`, which blocks unregistered series prefixes,
-unstable status tokens, and opaque naming shells from becoming new repo defaults while also
-rejecting stale or incomplete historical naming exceptions.
+`python -m scripts.checks.check_non_semantic_naming`
+([`check_non_semantic_naming.py`](../../scripts/checks/check_non_semantic_naming.py)), which
+blocks unregistered series prefixes, unstable status tokens, and opaque naming shells from
+becoming new repo defaults while also rejecting stale or incomplete historical naming
+exceptions.

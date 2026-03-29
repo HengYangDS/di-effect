@@ -23,7 +23,7 @@
 ## 验收范围与标准映射
 
 本次终局验收按
-`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`
+[`bp-004-implementation-program-and-legacy-erasure.md`](./bp-004-implementation-program-and-legacy-erasure.md)
 中 `3.10 P8` 与 `9. 终局判定（硬性）` 执行。
 
 | 验收项     | 标准                                 | 结果 |
@@ -69,7 +69,7 @@
 
 1. `python -m scripts.run.run_docos_rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
 1. `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
-1. `docs/_meta/registry.toml` 已同步到 `updated = "2026-03-20"`。
+1. [`docs/_meta/registry.toml`](../../_meta/registry.toml) 已同步到 `updated = "2026-03-20"`。
 
 ---
 
@@ -77,9 +77,9 @@
 
 已完成 `gitlab-first` 兼容 profile 退役：
 
-1. 从 `.config/tooling/mcp/assembly.toml` 移除 `contract_profiles`、`profiles` 与 `gate.provider.foundation` 对应条目。
-1. 从 `scripts/checks/check_policy_ssot_guard.py` 移除硬编码 profile 字面量。
-1. 从 `scripts/checks/check_work_tracking_provider_contract.py` 移除 optional compatibility 约束。
+1. 从 [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 移除 `contract_profiles`、`profiles` 与 `gate.provider.foundation` 对应条目。
+1. 从 [`scripts/checks/check_policy_ssot_guard.py`](../../../scripts/checks/check_policy_ssot_guard.py) 移除硬编码 profile 字面量。
+1. 从 [`scripts/checks/check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py) 移除 optional compatibility 约束。
 1. 相关单测已替换到 `agentic-team-gitlab` 主路径并通过回归。
 
 ---

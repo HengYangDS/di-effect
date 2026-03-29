@@ -81,7 +81,17 @@ def refactor_opportunity_tasks_runtime_json(provider_token: str) -> str:
 
 
 def __getattr__(name: str) -> str:
-    """Provide compatibility access for legacy path constants."""
+    """Provide compatibility access for legacy path constants.
+
+    Args:
+        name (str): Requested legacy constant name.
+
+    Returns:
+        str: Resolved legacy constant value.
+
+    Raises:
+        AttributeError: If the requested legacy constant is unknown.
+    """
     legacy_constants = (
         ('REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON', _REFACTOR_ABSTRACTION_RECOMMENDATIONS_JSON),
         (

@@ -26,12 +26,14 @@ governance.
 
 ## Layout
 
-- `charter.md`: concise constitutional text for humans.
+- [`charter.md`](charter.md): concise constitutional text for humans.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines.
-- `profile.toml`: claim bindings, proof closures, projection closures, stage policy.
-- `exceptions.toml`: central exception registry policy and empty-state baseline.
-- `universal_gate_mvp.md`: MVP design and rollout path for the compiled universal gate.
+- [`profile.toml`](profile.toml): claim bindings, proof closures, projection closures, stage
+  policy.
+- [`exceptions.toml`](exceptions.toml): central exception registry policy and empty-state baseline.
+- [`universal_gate_mvp.md`](universal_gate_mvp.md): MVP design and rollout path for the compiled
+  universal gate.
 
 ---
 
@@ -46,6 +48,6 @@ governance.
 ## Immediate Next Steps
 
 1. Implement a resolver in the current repo tooling host that maps changed paths to claim closure.
-1. Generate a boot capsule and a machine graph from `profile.toml`.
+1. Generate a boot capsule and a machine graph from [`profile.toml`](profile.toml).
 1. Introduce a `run_universal_gate` command in observe mode before replacing current hooks.
 1. Move repetitive late failures into construction wrappers, path-scoped static checks, or both.

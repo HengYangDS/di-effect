@@ -30,46 +30,39 @@ For cross-links and navigation, use the section index above.
 ## CLI Config
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - Precedence: CLI options > env vars > config file > defaults.
-
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
 
 - Details: [CLI Config Precedence](cli-config-precedence.md).
+- Policy runner: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
+  Template:
 
-- Template:
+```bash
+di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy
+```
 
-  ```bash
-  di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy
-  ```
+Scaffold:
 
-- Scaffold:
+```bash
+di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
+```
 
-  ```bash
-  di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
-  ```
+Export:
 
-- Export:
-
-  ```bash
-  di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml
-  ```
+```bash
+di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml
+```
 
 ---
 
 ## CLI Completions
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - Generate: see [RUN-37](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
   [`scripts/generate/generate_completions.py`](../../../scripts/generate/generate_completions.py).
 
@@ -77,7 +70,6 @@ For cross-links and navigation, use the section index above.
   [`scripts/checks/check_cli_completions.py`](../../../scripts/checks/check_cli_completions.py).
 
 - Scaffold: `di-effect init --completions --shell powershell`.
-
 - Preview: add `--dry-run` to `di-effect init` before writing.
 
 ---
@@ -258,11 +250,8 @@ first with `di = di.use(Injector())`.
 ## Example Scripts
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - [`examples/foundations/injector_basics.py`](../../../examples/foundations/injector_basics.py)
   (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_basics`)
 
@@ -276,16 +265,12 @@ first with `di = di.use(Injector())`.
 ## ADR At-a-Glance
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
   [Architecture Decision Records (ADR)](../../adr/README.md)
 
 - Key decisions:
-
   - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
   - [ADR-002 five-layer architecture](../../adr/accepted/adr-002-effect-five-layer.md)
   - [ADR-004 Injector.run returns Result](../../adr/accepted/adr-004-di-run-return.md)
@@ -596,11 +581,8 @@ async def run_async() -> Any:
 ## Policy Gates (SSOT)
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - Full policy gate: [RUN-01](runbook-registry.md) in [Runbook Registry](runbook-registry.md) via
   [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
 
@@ -630,11 +612,8 @@ async def run_async() -> Any:
 ## Format Selection
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-05
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - Compliance report: `python -m scripts.run.run_compliance_report`
   ([run_compliance_report.py](../../../scripts/run/run_compliance_report.py)).
 
@@ -654,16 +633,12 @@ async def run_async() -> Any:
   ([check_format_template_schema.py](../../../scripts/checks/check_format_template_schema.py)).
 
 - Format advisor: `di-effect doctor format --path <file>`.
-
 - Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
   violations).
 
 - Format policy check (changed, blocking): `python -m scripts.checks.check_format_selection --changed-only`.
-
 - Format policy check (full, blocking): `python -m scripts.checks.check_format_selection`.
-
 - `.txt` is conditional (requirements/snapshots/approved exceptions only); prose docs use `.md`.
-
 - `.log` and `.jsonl` are runtime artifacts and must stay under `var/`.
 
 Example (JSON output + strict):

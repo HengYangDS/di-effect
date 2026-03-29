@@ -98,7 +98,7 @@ Repository proof keeps two MCP evidence layers separate:
 - Runtime state belongs under `var/tools/mcp/`.
 - `memory-local` defaults `MEMORY_DB_PATH` to `var/tools/mcp/memory/memory.db` when no environment override is provided.
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
-- Repo-local AI config lives at [`.ai/mcp/mcp.json`](../../.ai/mcp/mcp.json) and is maintained via
+- Repo-local AI config lives at `.ai/mcp/mcp.json` and is maintained via
   [`scripts/sync/sync_local_mcp_config.py`](../../scripts/sync/sync_local_mcp_config.py) or
   `just mcp-local-sync`.
 - Repo-local `.ai` rendering applies tracked target rules after SSOT profile composition:
@@ -134,7 +134,7 @@ Repository proof keeps two MCP evidence layers separate:
   `python -m di_effect_tooling.mcp smoke`.
 - The repository OpenSpec smoke probe is configured to execute a real `openspec list --json`
   tool call through MCP rather than only bridge-status metadata.
-- Preflight diagnostics (runtime, executables, concrete client config files, repo-local [`.ai/mcp/mcp.json`](../../.ai/mcp/mcp.json)
+- Preflight diagnostics (runtime, executables, concrete client config files, repo-local `.ai/mcp/mcp.json`
   when present):
   `python -m di_effect_tooling.mcp doctor --json`.
 - Assembly schema and integrity validator:

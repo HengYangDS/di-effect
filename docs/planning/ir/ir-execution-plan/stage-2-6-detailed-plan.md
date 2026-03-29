@@ -37,7 +37,7 @@ Contracts and artifacts:
 
 Test gates:
 
-- IR unit tests: `tests/unit/di_effect_data/test_ir.py`.
+- IR unit tests: [`tests/unit/di_effect_data/test_ir.py`](../../../../tests/unit/di_effect_data/test_ir.py).
 - Golden path run for a representative SQL pipeline with IR artifacts attached.
 
 Rollback plan:

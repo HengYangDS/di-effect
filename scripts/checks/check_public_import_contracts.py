@@ -19,7 +19,8 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.import_surface_analysis import child_module_exists
 from di_effect_tooling.repo.import_surface_analysis import resolve_module_dir
@@ -592,12 +593,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
     issues = _collect_issues(repo_root(), list(argv or sys.argv[1:]) or None)
     if issues:
-        emit_line('Public import contract violations detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Use canonical concrete-module imports; do not add package-root alias surfaces.')
+        emit_check_failure_report(
+            'Public import contract',
+            issues=issues,
+            hint='use canonical concrete-module imports; do not add package-root alias surfaces',
+        )
         return 1
-    emit_line('Public import contract check passed.')
+    emit_check_success('Public import contract')
     return 0
 
 

@@ -28,7 +28,8 @@ openspec/changes/<slug>/
 
 See [`template.md`](template.md) for detailed artifact templates and completeness requirements.
 
-The `check_openspec_change_completeness` gate enforces that every active change folder
+The [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
+gate enforces that every active change folder
 contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one delta spec under
 `specs/<capability>/spec.md`.
 
@@ -78,19 +79,24 @@ Repository-local layers are additive only:
 - [`openspec/config.yaml`](../config.yaml) adds project context and generation rules.
 - [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../schemas/di-effect-spec-driven/schema.yaml) customizes templates and instructions without
   replacing OpenSpec lifecycle semantics.
-- `check_openspec_change_completeness` adds repository policy on direct capability routing,
+- [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
+  adds repository policy on direct capability routing,
   optional dynamic facet validation, `design.md` requirements for new capabilities, and
   synchronized `tasks.md` status lines.
-- `check_openspec_taxonomy_overview` verifies that the published taxonomy overview in
+- [`check_openspec_taxonomy_overview`](../../scripts/checks/check_openspec_taxonomy_overview.py)
+  verifies that the published taxonomy overview in
   [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of drifting as a
   second hand-maintained map.
 - [`.config/tooling/repo/openspec_history_normalization.toml`](../../.config/tooling/repo/openspec_history_normalization.toml) interprets archived legacy
   capability, `via=`, and facet metadata for derived routing evidence only; it does not
   loosen active proposal routing rules.
-- `check_openspec_artifact_paths` rejects legacy path residue or invented status trees.
-- `normalize_openspec_archive_layout` cleans up legacy archive residue; it does not replace
+- [`check_openspec_artifact_paths`](../../scripts/checks/check_openspec_artifact_paths.py)
+  rejects legacy path residue or invented status trees.
+- [`normalize_openspec_archive_layout`](../../scripts/maintenance/normalize_openspec_archive_layout.py)
+  cleans up legacy archive residue; it does not replace
   `openspec archive <slug>` as the lifecycle authority.
-- `archive_openspec_change` composes official `openspec archive` with the existing archive
+- [`archive_openspec_change`](../../scripts/maintenance/archive_openspec_change.py)
+  composes official `openspec archive` with the existing archive
   cleanup routines so repo-local archive closeout stays canonical.
 
 Do not create a second workflow dialect around these local checks. They extend the official
@@ -112,7 +118,8 @@ These skills are agent-agnostic. The repository-specific extension layer lives u
 
 Canonical activation starts at the repo root [`AGENTS.md`](../../AGENTS.md), which points hosts to the
 tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/agents.md), [`skills/README.md`](../../skills/README.md), [`openspec/specs/README.md`](../specs/README.md), and the
-existing agent manifest. Vendor-specific wrapper roots are optional consumers only.
+tracked [`docs/_meta/agent_manifest.json`](../../docs/_meta/agent_manifest.json). Vendor-specific
+wrapper roots are optional consumers only.
 
 ---
 

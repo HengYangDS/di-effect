@@ -21,10 +21,15 @@ cutover to Temporal as the single scheduler ownership path.
 
 > **Section Goal**: Remove ambiguity about the only supported scheduling architecture.
 
-- Scheduling ownership: `scripts.maintenance.manage_temporal_schedules`.
-- Runtime ownership: Docker compose services (`runtime`, gate services, Temporal stack).
+- Scheduling ownership:
+  [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py).
+- Runtime ownership: Docker compose services indexed in
+  [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
+  Temporal stack).
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
-- Worker ownership: `scripts.maintenance.run_temporal_worker` consuming per-job workflows:
+- Worker ownership:
+  [`scripts/maintenance/run_temporal_worker.py`](../../../scripts/maintenance/run_temporal_worker.py)
+  consuming per-job workflows:
   `di-effect.single-agent-cycle`, `di-effect.opportunity-discovery`,
   `di-effect.learning-tune`, `di-effect.learning-ingest`,
   `di-effect.learning-memory-maintenance` (plus backward-compatible `di-effect.command`).
@@ -57,6 +62,12 @@ Temporal stack:
 ## Control Commands
 
 > **Section Goal**: Provide operator-safe, deterministic command surface.
+
+Control implementations:
+[`manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py),
+[`manage_temporal_runtime.py`](../../../scripts/maintenance/manage_temporal_runtime.py),
+[`manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py), and
+[`cleanup_host_runtime_residue.py`](../../../scripts/maintenance/cleanup_host_runtime_residue.py)
 
 Runtime lifecycle:
 
@@ -145,5 +156,8 @@ Preferred modernization path:
 
 - Any new unattended scheduling requirement must be implemented as Temporal schedule/workflow.
 - Host cron/Task Scheduler/systemd/launchd ownership must not be introduced.
-- New control scripts must integrate with existing runtime control-plane (`manage_autonomy_runtime`,
-  `manage_temporal_runtime`, `manage_temporal_schedules`) rather than creating parallel schedulers.
+- New control scripts must integrate with existing runtime control-plane
+  ([`manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py),
+  [`manage_temporal_runtime.py`](../../../scripts/maintenance/manage_temporal_runtime.py),
+  [`manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py))
+  rather than creating parallel schedulers.

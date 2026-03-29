@@ -43,7 +43,7 @@ None.
 - `docs/guides/reference/repo-governance-operating-model.md`
 - `docs/guides/reference/runbook-registry.md`
 - `docs/guides/reference/developer-cheatsheet.md`
-- [`rules/guidelines/context_rationale.md`](../../../rules/guidelines/context_rationale.md)
+- [`rules/guidelines/context_rationale.md`](../../../../rules/guidelines/context_rationale.md)
 - `openspec/specs/proof-lane-execution/spec.md`
 - `scripts/run/run_policy.py`
 - `scripts/run/policy/shared.py`

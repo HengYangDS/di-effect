@@ -156,7 +156,8 @@ See [docs/planning/ecosystem/eco-001-ecosystem-plan.md](docs/planning/ecosystem/
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
 - [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in `var/tools/`).
 - var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
-- sitecustomize.py: Runtime hook to route pycache/Hypothesis storage into `var/cache/`.
+- [sitecustomize.py](sitecustomize.py): Runtime hook to route pycache/Hypothesis storage into
+  `var/cache/`.
 
 See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md) for the full layout and artifact policy.
 
@@ -182,7 +183,9 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 - Env bootstrap helper: [ENV-00](docs/guides/reference/runbook-registry.md) (see runbook for options).
 - Dev deps bundle: [ENV-04](docs/guides/reference/runbook-registry.md) (SSOT:
   [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`).
-- Recommended dev sync: `uv pip sync .config/requirements/requirements-dev.lock` (pinned, reproducible).
+- Recommended dev sync:
+  `uv pip sync .config/requirements/requirements-dev.lock` (pinned, reproducible; lockfile:
+  [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)).
 - Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`](.config/requirements/requirements-optional-pydantic1.txt) (pydantic\<2).
 - Optional deps (pydantic>=2 base): [`.config/requirements/requirements-optional-pydantic2.txt`](.config/requirements/requirements-optional-pydantic2.txt).
 - Optional deps (pydantic>=2 profiles, install in separate envs):
@@ -237,7 +240,7 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 - Local full gate: [`scripts/run/run_ci_pipeline.py`](scripts/run/run_ci_pipeline.py)
   (`python -m scripts.run.run_ci_pipeline --mode full`; optional alias: `just ci`).
-- CI templates: [`.config/ci/`](.config/ci/) (GitLab/GitHub + local CI template).
+- CI templates: [`.config/ci/README.md`](.config/ci/README.md) (GitLab/GitHub + local CI template).
 - Generate hosted CI files on demand with
   [`scripts/sync/sync_ci_templates.py`](scripts/sync/sync_ci_templates.py):
   `python -m scripts.sync.sync_ci_templates --target github --force` or

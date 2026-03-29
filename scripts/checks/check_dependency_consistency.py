@@ -13,7 +13,11 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.packages import iter_package_pyprojects as _iter_package_pyprojects
@@ -56,11 +60,29 @@ class _RequirementState:
         self.missing_min_versions: List[str] = []
 
 
+def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
+    """Return one stable repo-relative pyproject error message."""
+    message = str(exc).strip()
+    prefix = 'pyproject.toml: '
+    if message.startswith(prefix):
+        message = message[len(prefix) :]
+    return '{0}: {1}'.format(rel_path, message)
+
+
+def _load_pyproject_or_raise(root: Path, pyproject: Path) -> Dict[str, object]:
+    """Load one pyproject and raise with a repo-relative error path on failure."""
+    try:
+        return load_pyproject(pyproject)
+    except ValueError as exc:
+        rel_path = pyproject.relative_to(root).as_posix()
+        raise ValueError(_format_pyproject_error(rel_path, exc)) from exc
+
+
 def _collect_internal_packages(root: Path) -> Set[str]:
     """Collect internal package names from pyprojects."""
     internal: Set[str] = set()
     for pyproject in _iter_package_pyprojects(root):
-        data = load_pyproject(pyproject)
+        data = _load_pyproject_or_raise(root, pyproject)
         project = data.get('project')
         if not isinstance(project, dict):
             continue
@@ -163,6 +185,7 @@ def _process_requirement(
 def _collect_dependency_state(
     root: Path,
 ) -> Tuple[
+    int,
     Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
     Dict[str, Dict[str, MarkerSet]],
     GroupMarkerUsage,
@@ -171,14 +194,16 @@ def _collect_dependency_state(
 ]:
     """Collect dependency state across package pyprojects."""
     state = _RequirementState(internal=_collect_internal_packages(root))
+    package_count = 0
     for pyproject in _iter_package_pyprojects(root):
-        data = load_pyproject(pyproject)
+        data = _load_pyproject_or_raise(root, pyproject)
         project = data.get('project')
         if not isinstance(project, dict):
             continue
         package_name = project.get('name')
         if not isinstance(package_name, str):
             continue
+        package_count += 1
         for requirement, group in _iter_requirements(project):
             _process_requirement(
                 requirement,
@@ -187,6 +212,7 @@ def _collect_dependency_state(
                 state=state,
             )
     return (
+        package_count,
         state.seen,
         state.marker_usage,
         state.group_marker_usage,
@@ -195,26 +221,20 @@ def _collect_dependency_state(
     )
 
 
-def _print_conflicts(conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]]) -> None:
-    """Emit dependency spec conflicts."""
-    emit_line('Dependency version mismatches detected:')
+def _render_conflict_bullets(
+    conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+) -> List[str]:
+    """Render dependency conflict bullets."""
+    bullets = []
     for (name, marker), specs in sorted(conflicts.items()):
-        marker_label = marker if marker else 'no marker'
-        emit_line(f'- {name} ({marker_label})')
+        lines = ['{0} ({1})'.format(name, marker if marker else 'no marker')]
         for spec, entries in sorted(specs.items()):
             spec_label = spec or '<none>'
-            emit_line(f'  spec {spec_label}:')
-            for package_name, requirement in entries:
-                emit_line(f'    - {package_name}: {requirement}')
-    emit_line('')
-
-
-def _print_issue_list(title: str, entries: List[str]) -> None:
-    """Emit a titled list of issues."""
-    emit_line(title)
-    for entry in sorted(entries):
-        emit_line(f'- {entry}')
-    emit_line('')
+            lines.append('  spec {0}:'.format(spec_label))
+            for package_name, requirement in sorted(entries):
+                lines.append('    - {0}: {1}'.format(package_name, requirement))
+        bullets.append('\n'.join(lines))
+    return bullets
 
 
 def _find_marker_mismatches(
@@ -231,18 +251,19 @@ def _find_marker_mismatches(
     return mismatches
 
 
-def _print_marker_mismatches(mismatches: Dict[str, Dict[str, MarkerSet]]) -> None:
-    """Emit marker mismatch details."""
-    emit_line('Dependency marker variants must be consistent across packages:')
+def _render_marker_mismatch_bullets(mismatches: Dict[str, Dict[str, MarkerSet]]) -> List[str]:
+    """Render cross-package marker mismatch bullets."""
+    bullets = []
     for name, usage in sorted(mismatches.items()):
-        emit_line(f'- {name}:')
+        lines = [name]
         for package_name, markers in sorted(usage.items()):
             marker_labels = sorted(
                 marker if marker is not None else '<no marker>' for marker in markers
             )
             label = ', '.join(marker_labels) if marker_labels else '<none>'
-            emit_line(f'  - {package_name}: {label}')
-    emit_line('')
+            lines.append('  - {0}: {1}'.format(package_name, label))
+        bullets.append('\n'.join(lines))
+    return bullets
 
 
 def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerUsage:
@@ -258,20 +279,100 @@ def _find_group_marker_mismatches(group_usage: GroupMarkerUsage) -> GroupMarkerU
     return mismatches
 
 
-def _print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
-    """Emit group marker mismatch details."""
-    emit_line('Dependency marker variants must match within each package:')
+def _render_group_marker_mismatch_bullets(mismatches: GroupMarkerUsage) -> List[str]:
+    """Render per-package group marker mismatch bullets."""
+    bullets = []
     for name, packages in sorted(mismatches.items()):
-        emit_line(f'- {name}:')
+        lines = [name]
         for package_name, groups in sorted(packages.items()):
-            emit_line(f'  - {package_name}:')
+            lines.append('  - {0}:'.format(package_name))
             for group, markers in sorted(groups.items()):
                 marker_labels = sorted(
                     marker if marker is not None else '<no marker>' for marker in markers
                 )
                 label = ', '.join(marker_labels) if marker_labels else '<none>'
-                emit_line(f'    - {group}: {label}')
-    emit_line('')
+                lines.append('      - {0}: {1}'.format(group, label))
+        bullets.append('\n'.join(lines))
+    return bullets
+
+
+def _render_failure_report(
+    *,
+    package_count: int,
+    conflicts: Dict[Tuple[str, Optional[str]], Dict[str, List[Entry]]],
+    marker_mismatches: Dict[str, Dict[str, MarkerSet]],
+    group_marker_mismatches: GroupMarkerUsage,
+    invalid_requirements: List[str],
+    missing_min_versions: List[str],
+) -> str:
+    """Render one human-facing dependency consistency failure report."""
+    issue_total = (
+        len(conflicts)
+        + len(marker_mismatches)
+        + len(group_marker_mismatches)
+        + len(invalid_requirements)
+        + len(missing_min_versions)
+    )
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Packages', package_count),
+                ('Issues', issue_total),
+                ('Version conflicts', len(conflicts)),
+                ('Cross-package marker mismatches', len(marker_mismatches)),
+                ('Intra-package marker mismatches', len(group_marker_mismatches)),
+                ('Invalid requirements', len(invalid_requirements)),
+                ('Missing minimum versions', len(missing_min_versions)),
+            ],
+        )
+    ]
+    if conflicts:
+        sections.append(
+            render_section(
+                'Version conflicts',
+                bullets=_render_conflict_bullets(conflicts),
+            )
+        )
+    if marker_mismatches:
+        sections.append(
+            render_section(
+                'Cross-package marker mismatches',
+                bullets=_render_marker_mismatch_bullets(marker_mismatches),
+            )
+        )
+    if group_marker_mismatches:
+        sections.append(
+            render_section(
+                'Intra-package marker mismatches',
+                bullets=_render_group_marker_mismatch_bullets(group_marker_mismatches),
+            )
+        )
+    if invalid_requirements:
+        sections.append(
+            render_section(
+                'Invalid requirements',
+                bullets=sorted(invalid_requirements),
+            )
+        )
+    if missing_min_versions:
+        sections.append(
+            render_section(
+                'Missing minimum versions',
+                bullets=sorted(missing_min_versions),
+            )
+        )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'align external dependency specifiers and marker usage across package '
+                'pyproject.toml files'
+            ],
+        )
+    )
+    return render_report('Dependency consistency', sections)
 
 
 # ============================================================================
@@ -282,26 +383,21 @@ def _print_group_marker_mismatches(mismatches: GroupMarkerUsage) -> None:
 def main() -> int:
     """CLI entrypoint."""
     root = repo_root()
-    seen, marker_usage, group_marker_usage, invalid_requirements, missing_min_versions = (
-        _collect_dependency_state(root)
-    )
+    try:
+        (
+            package_count,
+            seen,
+            marker_usage,
+            group_marker_usage,
+            invalid_requirements,
+            missing_min_versions,
+        ) = _collect_dependency_state(root)
+    except ValueError as exc:
+        emit_check_error('Dependency consistency', reason=str(exc))
+        return 2
     conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
     marker_mismatches = _find_marker_mismatches(marker_usage)
     group_marker_mismatches = _find_group_marker_mismatches(group_marker_usage)
-    if conflicts:
-        _print_conflicts(conflicts)
-
-    if marker_mismatches:
-        _print_marker_mismatches(marker_mismatches)
-
-    if group_marker_mismatches:
-        _print_group_marker_mismatches(group_marker_mismatches)
-
-    if invalid_requirements:
-        _print_issue_list('Invalid dependency entries detected:', invalid_requirements)
-
-    if missing_min_versions:
-        _print_issue_list('Dependencies missing minimum versions:', missing_min_versions)
 
     if (
         conflicts
@@ -310,9 +406,20 @@ def main() -> int:
         or invalid_requirements
         or missing_min_versions
     ):
+        emit_report(
+            _render_failure_report(
+                package_count=package_count,
+                conflicts=conflicts,
+                marker_mismatches=marker_mismatches,
+                group_marker_mismatches=group_marker_mismatches,
+                invalid_requirements=invalid_requirements,
+                missing_min_versions=missing_min_versions,
+            ),
+            level='error',
+        )
         return 1
 
-    emit_line('Dependency consistency check passed.')
+    emit_check_success('Dependency consistency')
     return 0
 
 

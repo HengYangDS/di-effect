@@ -53,3 +53,61 @@ def test_run_skips_when_no_cli_entries(monkeypatch, tmp_path):
 
     assert exit_code == 0
     assert messages == ['CLI smoke skipped: no CLI entries to check.']
+
+
+def test_emit_results_emits_success_detail(monkeypatch):
+    messages = []
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_cli_smoke._emit_results(  # noqa: SLF001
+        [],
+        [
+            {
+                'command': 'python -m demo',
+                'calls': [{'flag': '--help', 'seconds': 0.40}],
+                'cached': False,
+            },
+            {
+                'command': 'python -m cached-demo',
+                'calls': [],
+                'cached': True,
+            },
+        ],
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'CLI smoke passed: checked 2 CLI entry point(s) in 0.40s (0.20s avg, 1 cached).'
+    ]
+
+
+def test_emit_results_emits_failure_report(monkeypatch):
+    reports = []
+    failures = [('python -m demo', '--help', 'Traceback: demo failure')]
+    timings = [
+        {
+            'command': 'python -m demo',
+            'calls': [{'flag': '--help', 'seconds': 0.75}],
+            'cached': False,
+        },
+        {
+            'command': 'python -m cached-demo',
+            'calls': [],
+            'cached': True,
+        },
+    ]
+    monkeypatch.setattr(
+        check_cli_smoke,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = check_cli_smoke._emit_results(failures, timings)  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            check_cli_smoke._render_failure_report(failures, timings),  # noqa: SLF001
+            {'level': 'error'},
+        )
+    ]

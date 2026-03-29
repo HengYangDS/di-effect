@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import List
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_README_PATH
 from di_effect_tooling.repo.openspec_taxonomy import extract_generated_taxonomy_overview
@@ -72,12 +73,13 @@ def main() -> int:
     """CLI entrypoint."""
     issues = _collect_issues(repo_root())
     if issues:
-        emit_line('OpenSpec taxonomy overview drift detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Run {0}.'.format(SYNC_HINT))
+        emit_check_failure_report(
+            'OpenSpec taxonomy overview',
+            issues=issues,
+            hint='run {0}'.format(SYNC_HINT),
+        )
         return 1
-    emit_line('OpenSpec taxonomy overview check passed.')
+    emit_check_success('OpenSpec taxonomy overview')
     return 0
 
 

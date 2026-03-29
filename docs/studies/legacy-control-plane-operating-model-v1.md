@@ -63,9 +63,9 @@ Define per-mode policy files instead of a single global toggle.
 
 Proposed config layout:
 
-- `.config/tooling/agents/profiles/interactive.toml`
-- `.config/tooling/agents/profiles/supervised.toml`
-- `.config/tooling/agents/profiles/unattended.toml`
+- [`.config/tooling/agents/profiles/interactive.toml`](../../.config/tooling/agents/profiles/interactive.toml)
+- [`.config/tooling/agents/profiles/supervised.toml`](../../.config/tooling/agents/profiles/supervised.toml)
+- [`.config/tooling/agents/profiles/unattended.toml`](../../.config/tooling/agents/profiles/unattended.toml)
 
 Profile intent:
 

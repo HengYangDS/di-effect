@@ -27,8 +27,14 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_HARD_THRESHOLD
 from di_effect_tooling.repo.doc_metrics_policy import DOC_METRICS_HEALTH_EXCELLENT_THRESHOLD
@@ -64,6 +70,7 @@ class _DocMetricsCollector:
         self.research_root = docs_root / DOC_METRICS_RESEARCH_SUBDIR
         self.metrics: Dict[str, Any] = {}
         root = repo_root()
+        self.project_root = root
         self._md_files = resolve_doc_paths(
             docs_root,
             paths=paths,
@@ -263,7 +270,7 @@ class _DocMetricsCollector:
             try:
                 with open(md_file, 'r', encoding='utf-8') as f:
                     line_count = sum(1 for _ in f)
-                rel_path = str(md_file.relative_to(self.docs_root))
+                rel_path = md_file.relative_to(self.project_root).as_posix()
                 docs.append((rel_path, line_count))
             except (UnicodeDecodeError, IOError):
                 continue
@@ -294,83 +301,194 @@ class _DocMetricsCollector:
             'oversized_docs_count': size_dist.get('over_hard_threshold', 0),
         }
 
-    def print_report(self) -> None:
-        """Print human-readable metrics report."""
+    def render_human_report(self, *, metrics_path: str) -> str:
+        """Render one structured human-facing metrics report."""
         if not self.metrics:
             self.collect_all()
 
-        emit_line('\n' + '=' * 80)
-        emit_line('DOCUMENTATION METRICS DASHBOARD')
-        emit_line('=' * 80)
-
-        # File counts
-        emit_line('\n[FILE COUNTS]')
-        emit_line(f'  Total documents: {self.metrics["file_counts"]["total_docs"]}')
-        emit_line(f'  SSOT docs: {self.metrics["file_counts"]["ssot_docs"]}')
-        emit_line(f'  Research docs: {self.metrics["file_counts"]["research_docs"]}')
-        emit_line(f'  README files: {self.metrics["file_counts"]["readme_files"]}')
-
-        # Size distribution
-        if self.metrics['size_distribution']:
-            sd = self.metrics['size_distribution']
-            emit_line('\n[SIZE DISTRIBUTION]')
-            emit_line(f'  Average: {sd["average"]:.0f} lines')
-            emit_line(f'  Median: {sd["median"]} lines')
-            emit_line(f'  Range: {sd["min"]}-{sd["max"]} lines')
-            emit_line(
-                f'  < {SOFT_THRESHOLD} lines: {sd["under_soft_threshold"]} docs ({sd["under_soft_threshold"] / sd["count"] * 100:.1f}%)'
-            )
-            emit_line(
-                f'  {SOFT_THRESHOLD}-{HARD_THRESHOLD} lines: {sd["soft_to_hard"]} docs ({sd["soft_to_hard"] / sd["count"] * 100:.1f}%)'
-            )
-            emit_line(
-                f'  > {HARD_THRESHOLD} lines: {sd["over_hard_threshold"]} docs ({sd["over_hard_threshold"] / sd["count"] * 100:.1f}%)'
-            )
-
-        # Metadata coverage
-        if self.metrics['metadata_coverage']:
-            mc = self.metrics['metadata_coverage']
-            emit_line('\n[METADATA COVERAGE]')
-            emit_line(f'  Status field: {mc["status_coverage_pct"]:.1f}%')
-            emit_line(f'  Date field: {mc["date_coverage_pct"]:.1f}%')
-            emit_line(f'  Reference map: {mc["reference_map_coverage_pct"]:.1f}%')
-
-        # Link density
-        if self.metrics['link_density']:
-            ld = self.metrics['link_density']
-            emit_line('\n[LINK ANALYSIS]')
-            emit_line(f'  Total links: {ld["total_links"]}')
-            emit_line(
-                f'  Internal: {ld["internal_links"]}, External: {ld["external_links"]}, Anchors: {ld["anchor_links"]}'
-            )
-            emit_line(f'  Avg links per doc: {ld["avg_links_per_doc"]:.1f}')
-
-        # Heading distribution
-        if self.metrics['heading_distribution']:
-            hd = self.metrics['heading_distribution']
-            emit_line('\n[HEADING DISTRIBUTION]')
-            emit_line(f'  Total headings: {hd["total_headings"]}')
-            emit_line(f'  Avg per doc: {hd["avg_per_doc"]:.1f}')
-            if hd['by_level']:
-                emit_line(
-                    f'  By level: H1={hd["by_level"].get("h1", 0)}, H2={hd["by_level"].get("h2", 0)}, H3={hd["by_level"].get("h3", 0)}'
+        file_counts = self.metrics['file_counts']
+        size_distribution = self.metrics['size_distribution']
+        metadata = self.metrics['metadata_coverage']
+        link_density = self.metrics['link_density']
+        heading_distribution = self.metrics['heading_distribution']
+        quality = self.metrics['quality_indicators']
+        sections = [
+            render_section(
+                'Summary',
+                rows=[
+                    ('Status', 'generated'),
+                    ('Metrics file', metrics_path),
+                    ('Total documents', file_counts.get('total_docs', 0)),
+                    ('SSOT docs', file_counts.get('ssot_docs', 0)),
+                    ('Research docs', file_counts.get('research_docs', 0)),
+                    ('README files', file_counts.get('readme_files', 0)),
+                    ('Documentation health', quality.get('documentation_health', '-')),
+                    ('Oversized docs', quality.get('oversized_docs_count', 0)),
+                ],
+            ),
+            render_section(
+                'File counts',
+                rows=[
+                    ('Markdown files', file_counts.get('total_md', 0)),
+                    ('reStructuredText files', file_counts.get('total_rst', 0)),
+                    ('SSOT docs', file_counts.get('ssot_docs', 0)),
+                    ('Research docs', file_counts.get('research_docs', 0)),
+                    ('README files', file_counts.get('readme_files', 0)),
+                ],
+            ),
+        ]
+        if size_distribution:
+            count = size_distribution.get('count', 0) or 1
+            sections.append(
+                render_section(
+                    'Size distribution',
+                    rows=[
+                        ('Documents measured', size_distribution.get('count', 0)),
+                        ('Total lines', size_distribution.get('total_lines', 0)),
+                        ('Average', '{0:.1f} lines'.format(size_distribution.get('average', 0))),
+                        ('Median', '{0} lines'.format(size_distribution.get('median', 0))),
+                        (
+                            'Range',
+                            '{0}-{1} lines'.format(
+                                size_distribution.get('min', 0),
+                                size_distribution.get('max', 0),
+                            ),
+                        ),
+                        (
+                            'Under soft threshold',
+                            '{0} docs ({1:.1f}%)'.format(
+                                size_distribution.get('under_soft_threshold', 0),
+                                size_distribution.get('under_soft_threshold', 0) / count * 100,
+                            ),
+                        ),
+                        (
+                            'Soft to hard threshold',
+                            '{0} docs ({1:.1f}%)'.format(
+                                size_distribution.get('soft_to_hard', 0),
+                                size_distribution.get('soft_to_hard', 0) / count * 100,
+                            ),
+                        ),
+                        (
+                            'Over hard threshold',
+                            '{0} docs ({1:.1f}%)'.format(
+                                size_distribution.get('over_hard_threshold', 0),
+                                size_distribution.get('over_hard_threshold', 0) / count * 100,
+                            ),
+                        ),
+                    ],
                 )
-
-        # Quality indicators
-        qi = self.metrics['quality_indicators']
-        emit_line('\n[QUALITY INDICATORS]')
-        emit_line(f'  Overall health: {qi["documentation_health"].upper()}')
-        emit_line(f'  Size compliance: {qi["size_compliance_pct"]:.1f}%')
-        emit_line(f'  Metadata completeness: {qi["metadata_completeness"]:.1f}%')
-        emit_line(f'  Oversized docs: {qi["oversized_docs_count"]}')
-
-        # Top 10 largest
+            )
+        if metadata:
+            sections.append(
+                render_section(
+                    'Metadata coverage',
+                    rows=[
+                        ('Documents checked', metadata.get('total_docs', 0)),
+                        (
+                            'Status field',
+                            '{0}/{1} ({2:.1f}%)'.format(
+                                metadata.get('has_status', 0),
+                                metadata.get('total_docs', 0),
+                                metadata.get('status_coverage_pct', 0),
+                            ),
+                        ),
+                        (
+                            'Date field',
+                            '{0}/{1} ({2:.1f}%)'.format(
+                                metadata.get('has_date', 0),
+                                metadata.get('total_docs', 0),
+                                metadata.get('date_coverage_pct', 0),
+                            ),
+                        ),
+                        (
+                            'Version field',
+                            '{0}/{1}'.format(
+                                metadata.get('has_version', 0),
+                                metadata.get('total_docs', 0),
+                            ),
+                        ),
+                        (
+                            'Reference map',
+                            '{0}/{1} ({2:.1f}%)'.format(
+                                metadata.get('has_reference_map', 0),
+                                metadata.get('total_docs', 0),
+                                metadata.get('reference_map_coverage_pct', 0),
+                            ),
+                        ),
+                    ],
+                )
+            )
+        if link_density:
+            sections.append(
+                render_section(
+                    'Link analysis',
+                    rows=[
+                        ('Total links', link_density.get('total_links', 0)),
+                        ('Internal links', link_density.get('internal_links', 0)),
+                        ('External links', link_density.get('external_links', 0)),
+                        ('Anchor links', link_density.get('anchor_links', 0)),
+                        (
+                            'Average links per doc',
+                            '{0:.1f}'.format(link_density.get('avg_links_per_doc', 0)),
+                        ),
+                    ],
+                )
+            )
+        if heading_distribution:
+            sections.append(
+                render_section(
+                    'Heading distribution',
+                    rows=[
+                        ('Total headings', heading_distribution.get('total_headings', 0)),
+                        (
+                            'Average headings per doc',
+                            '{0:.1f}'.format(heading_distribution.get('avg_per_doc', 0)),
+                        ),
+                    ],
+                    bullets=[
+                        '{0}: {1}'.format(level.upper(), count)
+                        for level, count in sorted(heading_distribution.get('by_level', {}).items())
+                    ],
+                )
+            )
+        sections.append(
+            render_section(
+                'Quality indicators',
+                rows=[
+                    ('Overall health', quality.get('documentation_health', '-')),
+                    (
+                        'Size compliance',
+                        '{0:.1f}%'.format(quality.get('size_compliance_pct', 0)),
+                    ),
+                    (
+                        'Metadata completeness',
+                        '{0:.1f}%'.format(quality.get('metadata_completeness', 0)),
+                    ),
+                    ('Oversized docs', quality.get('oversized_docs_count', 0)),
+                ],
+            )
+        )
         if self.metrics['largest_documents']:
-            emit_line('\n[TOP 10 LARGEST DOCUMENTS]')
-            for i, doc in enumerate(
-                self.metrics['largest_documents'][:DOC_METRICS_LARGEST_REPORT_LIMIT], 1
-            ):
-                emit_line(f'  {i:2d}. {doc["lines"]:4d} lines - {doc["path"]}')
+            sections.append(
+                render_section(
+                    'Largest documents',
+                    bullets=[
+                        '{0} ({1} lines)'.format(doc['path'], doc['lines'])
+                        for doc in self.metrics['largest_documents'][
+                            :DOC_METRICS_LARGEST_REPORT_LIMIT
+                        ]
+                    ],
+                )
+            )
+        sections.append(
+            render_section(
+                'Hint',
+                bullets=[
+                    'use --json when a machine consumer needs a pure JSON payload from this command'
+                ],
+            )
+        )
+        return render_report('Documentation metrics', sections)
 
 
 def _is_under(path: Path, root: Path) -> bool:
@@ -382,6 +500,14 @@ def _is_under(path: Path, root: Path) -> bool:
     return True
 
 
+def _write_metrics(path: Path, metrics: Dict[str, Any]) -> None:
+    """Persist metrics JSON using stable formatting."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        json.dump(metrics, handle, indent=2, ensure_ascii=True, sort_keys=True)
+        handle.write('\n')
+
+
 # ============================================================================
 # Main
 # ============================================================================
@@ -391,26 +517,31 @@ def main() -> int:
     """Main entry point."""
     project_root = repo_root()
     docs_root = project_root / 'docs'
+    docs_label = format_path(docs_root, project_root)
 
     if not docs_root.exists():
-        emit_line(f'ERROR: docs/ directory not found at {docs_root}')
-        return 1
+        emit_check_error('Doc metrics', reason='docs directory not found: {0}'.format(docs_label))
+        return 2
 
     paths = [Path(item) for item in sys.argv[1:] if not item.startswith('--')]
     collector = _DocMetricsCollector(docs_root, paths=paths)
     metrics = collector.collect_all()
+    metrics_path = project_root / DOC_METRICS_METRICS_PATH
+    metrics_path_label = format_path(metrics_path, project_root)
+    try:
+        _write_metrics(metrics_path, metrics)
+    except OSError as exc:
+        emit_check_error(
+            'Doc metrics',
+            reason='failed to write metrics file {0}: {1}'.format(metrics_path_label, exc),
+        )
+        return 2
 
     if '--json' in sys.argv:
-        emit_line(json.dumps(metrics, indent=2))
+        emit_line(json.dumps(metrics, indent=2, ensure_ascii=True, sort_keys=True))
     else:
-        collector.print_report()
-
-    # Optionally save metrics
-    metrics_path = project_root / DOC_METRICS_METRICS_PATH
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(metrics_path, 'w', encoding='utf-8') as f:
-        json.dump(metrics, f, indent=2)
-    emit_line(f'\n[OK] Metrics saved to: {metrics_path}')
+        emit_report(collector.render_human_report(metrics_path=metrics_path_label))
+        emit_check_success('Doc metrics', detail='saved metrics to {0}'.format(metrics_path_label))
 
     return 0
 

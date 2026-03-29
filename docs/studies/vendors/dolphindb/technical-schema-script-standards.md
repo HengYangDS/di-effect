@@ -7,14 +7,16 @@
 ### DDB-06.05.01 Schema conventions
 
 - Use dataset and field naming in DDB-10.01.01 and DDB-10.01.02 in
-  `operations-metadata-isolation.md` as the canonical standard.
+  [operations-metadata-isolation.md](operations-metadata-isolation.md) as the canonical standard.
 - Keep `ts` + `date` alignment consistent with ingest fields per DDB-10.08.01 in
-  `operations-ingest-standardization.md`.
+  [operations-ingest-standardization.md](operations-ingest-standardization.md).
 - Preserve raw fields alongside normalized fields for audit and replay.
 
 ### DDB-06.05.02 Script and job conventions
 
-- Align job metadata with GOV-05.03 in `../../platform/governance/access-job-governance.md`
-  and metadata registration per DDB-10.01.03 in `operations-metadata-isolation.md`.
+- Align job metadata with GOV-05.03 in
+  [`../../platform/governance/access-job-governance.md`](../../platform/governance/access-job-governance.md)
+  and metadata registration per DDB-10.01.03 in
+  [operations-metadata-isolation.md](operations-metadata-isolation.md).
 - Batch jobs run in batch pools; streaming logic must be replayable.
 - Job names include data domain and version, matching dataset naming.

@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_opportunity_discovery_scope as check_scope
 
@@ -80,3 +81,15 @@ def test_main_emits_failure_report(monkeypatch, capsys):
     assert 'Skill Rule Prefixes' in output
     assert 'include_tests Defaults' in output
     assert 'missing `tests/`' in output
+
+
+def test_main_emits_success_when_scope_is_covered(monkeypatch):
+    messages = []
+
+    monkeypatch.setattr(check_scope, '_collect_issues', list)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_scope.main()
+
+    assert exit_code == 0
+    assert messages == ['Opportunity discovery scope passed.']

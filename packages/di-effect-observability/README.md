@@ -51,7 +51,7 @@ structured logging dependencies; otherwise the plugin falls back to stdlib loggi
 - `stdlib`
 - `all` (union of extras)
 
-See pyproject.toml for exact requirements.
+See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
 ---
 

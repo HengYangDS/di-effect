@@ -7,7 +7,9 @@
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
 ---
+
 ## Requirements
+
 ### Requirement: Document Lifecycle
 
 Every document under `docs/` MUST have a `Status` field and a `Last Updated` date.
@@ -37,15 +39,18 @@ The `run_policy` document naming step MUST enforce naming rules only within the 
 
 #### Scenario: Policy naming step runs against governed docs root
 
-- GIVEN a policy execution that includes `check_doc_naming.py`
-- WHEN `run_policy.py` builds the command arguments
+- GIVEN a policy execution that includes
+  [`scripts/checks/check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py)
+- WHEN [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py) builds the command
+  arguments
 - THEN it MUST pass `--root docs`
 - AND the naming check MUST evaluate only the governed docs surface
 
 #### Scenario: Legacy docs outside the governed docs root do not block the naming lane
 
 - GIVEN legacy documentation outside the governed docs root
-- WHEN the SSOT naming gate runs through `run_policy.py`
+- WHEN the SSOT naming gate runs through
+  [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 

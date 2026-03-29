@@ -24,8 +24,12 @@ from typing import Sequence
 from typing import Set
 
 from di_effect_compat.datetime import datetime_fromisoformat
+from di_effect_stdlib.io.paths import format_path
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
@@ -84,6 +88,11 @@ _SENSITIVE_RULES = (
 def _normalize_paths(paths: Iterable[str]) -> List[str]:
     """Normalize changed-file paths."""
     return [normalize_slash_path(path).lstrip('./') for path in paths]
+
+
+def _format_service_list(services: Sequence[str]) -> str:
+    """Return one stable comma-separated service list."""
+    return ', '.join(str(service) for service in services)
 
 
 def _required_services(paths: Sequence[str]) -> List[str]:
@@ -236,6 +245,30 @@ def _bypass_reason() -> str:
     return str(os.environ.get(BYPASS_REASON_ENV, '') or '').strip()
 
 
+def _suggest_smoke_command(services: Sequence[str]) -> str:
+    """Return one smoke command for missing services."""
+    return 'python -m di_effect_tooling.mcp smoke --use-ai-config --servers {0}'.format(
+        ','.join(services)
+    )
+
+
+def _missing_service_issues(
+    missing_services: Sequence[str],
+    *,
+    event_log_path: str,
+    max_age_hours: int,
+) -> List[str]:
+    """Return human-facing issues for services with missing evidence."""
+    return [
+        '{0}: no recent evidence found in {1} within {2} hour(s)'.format(
+            service,
+            event_log_path,
+            max_age_hours,
+        )
+        for service in missing_services
+    ]
+
+
 def _append_event(path: Path, payload: Dict[str, object]) -> None:
     """Append one machine-readable event payload to JSONL log."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -271,46 +304,46 @@ def _emit_bypass_audit_event(
 
 def main() -> int:
     """CLI entrypoint."""
+    title = 'MCP/service invocation evidence'
     root = repo_root()
     changed = git_changed_files(root, base=None, head=None)
+    if changed is None:
+        emit_check_error(title, reason='unable to resolve changed files from git')
+        return 2
     if not changed:
-        emit_check_skip('MCP/service invocation evidence', reason='no changed files')
+        emit_check_skip(title, reason='no changed files')
         return 0
 
     normalized = _normalize_paths(changed)
     required = _required_services(normalized)
     if not required:
-        emit_check_skip(
-            'MCP/service invocation evidence',
-            reason='no MCP-sensitive service changes',
-        )
+        emit_check_skip(title, reason='no MCP-sensitive service changes')
         return 0
 
     max_age = _resolve_max_age_hours()
     events_path = _resolve_event_log_path(root)
+    events_path_label = format_path(events_path, root)
     events = _load_recent_events(events_path, max_age_hours=max_age)
     missing = _missing_services(required, events)
     if not missing:
-        emit_line('MCP/service invocation evidence is present.')
-        return 0
-
-    emit_line('MCP/service invocation evidence missing for required services:')
-    for service in missing:
-        emit_line(f'- {service}')
-    emit_line(f'Event log: {events_path}')
-    emit_line(f'Max evidence age (hours): {max_age}')
-    emit_line('Suggested command:')
-    emit_line(
-        'python -m di_effect_tooling.mcp smoke --use-ai-config --servers {0}'.format(
-            ','.join(missing)
+        emit_check_success(
+            title,
+            detail='verified services: {0}'.format(_format_service_list(required)),
         )
-    )
+        return 0
 
     if _is_bypass_enabled():
         reason = _bypass_reason()
         if not reason:
-            emit_line(f'Break-glass requested via {BYPASS_ENV}=1 but {BYPASS_REASON_ENV} is empty.')
-            return 1
+            emit_check_error(
+                title,
+                reason='break-glass requested via {0}=1 but {1} is empty'.format(
+                    BYPASS_ENV,
+                    BYPASS_REASON_ENV,
+                ),
+            )
+            return 2
+        audit_status = 'audit event appended to {0}'.format(events_path_label)
         try:
             _emit_bypass_audit_event(
                 events_path=events_path,
@@ -320,21 +353,43 @@ def main() -> int:
                 reason=reason,
             )
         except OSError as exc:
-            emit_line(f'WARN: failed to persist bypass audit event: {exc}')
-        emit_line(
-            'Break-glass bypass enabled via {0}=1 with {1}="{2}"; allowing missing evidence.'.format(
-                BYPASS_ENV,
-                BYPASS_REASON_ENV,
-                reason,
+            emit_check_notice(
+                title,
+                notice='failed to write bypass audit event to {0}: {1}'.format(
+                    events_path_label,
+                    exc,
+                ),
             )
+            audit_status = 'audit event could not be written to {0}'.format(events_path_label)
+        emit_check_notice(
+            title,
+            notice=('break-glass bypass enabled for missing services {0}; {1}; reason: {2}').format(
+                _format_service_list(missing),
+                audit_status,
+                reason,
+            ),
         )
         return 0
 
-    emit_line(
-        'Set {0}=1 and provide {1} for emergency bypass with explicit audit trail.'.format(
+    emit_check_failure_report(
+        title,
+        rows=[
+            ('Changed files', len(normalized)),
+            ('Required services', _format_service_list(required)),
+            ('Event log', events_path_label),
+            ('Max evidence age (hours)', max_age),
+        ],
+        issues=_missing_service_issues(
+            missing,
+            event_log_path=events_path_label,
+            max_age_hours=max_age,
+        ),
+        hint=('{0}; set {1}=1 with {2} only for emergency bypass').format(
+            _suggest_smoke_command(missing),
             BYPASS_ENV,
             BYPASS_REASON_ENV,
-        )
+        ),
+        issue_title='Missing evidence',
     )
     return 1
 

@@ -28,7 +28,8 @@ scoring, and convert top opportunities into concrete skill creation or update ac
    `--canary-create-limit 1`.
 1. Review `var/artifacts/skills/opportunity_tasks.json`.
 1. Classify top items.
-1. `action=update`: patch existing skill (`SKILL.md`, `agents/interface.yaml`, references).
+1. `action=update`: patch existing skill (`SKILL.md`,
+   [`agents/interface.yaml`](agents/interface.yaml), references).
 1. `action=create`: scaffold a new skill with `skill-creator` process and add references.
 1. Execute evolution changes.
 1. Run `quick_validate.py` for touched skills.

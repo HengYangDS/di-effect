@@ -79,7 +79,7 @@ Use this section when rapid convergence is required. It supersedes passive timel
 Rules:
 
 1. If A1 fails, pause feature work and remediate before adding new governance scope.
-1. If A2 fails, fix template source (`.config/ci/*.template`) before hosted outputs.
+1. If A2 fails, fix template source (`.config/ci/*.template`; see [`.config/ci/README.md`](../../../.config/ci/README.md)) before hosted outputs.
 1. If A3 fails, regenerate and re-check in the same change set.
 
 ### B. Parallel remediation streams (run concurrently)

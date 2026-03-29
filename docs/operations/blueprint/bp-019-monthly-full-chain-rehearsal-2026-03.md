@@ -35,4 +35,4 @@
 
 1. 不再新增周/月节奏型目标。
 1. 运维验证仅在问题触发、风险触发、变更触发时执行。
-1. 触发规则与命令以 `bp-017-run-mode-operations-and-slo.md` 为准。
+1. 触发规则与命令以 [`bp-017-run-mode-operations-and-slo.md`](bp-017-run-mode-operations-and-slo.md) 为准。

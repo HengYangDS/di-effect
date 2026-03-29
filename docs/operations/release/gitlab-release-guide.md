@@ -10,8 +10,8 @@ below with the Git host and package endpoints used in your environment. **GitLab
 ## Prerequisites
 
 - ✅ Tag v0.3.0 pushed to origin
-- ✅ docs/operations/release/release-notes-v030.md created
-- ✅ docs/release/CHANGELOG.md updated
+- ✅ [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) created
+- ✅ [`docs/operations/release/CHANGELOG.md`](CHANGELOG.md) updated
 - ✅ All wheel files built (30 packages)
 
 ---
@@ -39,7 +39,8 @@ di-effect v0.3.0 - Complete Ecosystem Architecture Refactor
 
 ### Release Notes
 
-Copy content from `docs/operations/release/release-notes-v030.md` (full content, all sections).
+Copy content from [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) (full
+content, all sections).
 
 **Or use this summary**:
 
@@ -113,10 +114,10 @@ pip install di_effect_core-0.3.0-py3-none-any.whl
 ## 📚 Documentation
 
 - [Onboarding: Getting Started](../../onboarding/getting-started.md) - Installation and first-run guide
-- [docs/release/CHANGELOG.md](CHANGELOG.md) - Full changelog
-- [docs/operations/release/release-notes-v030.md](release-notes-v030.md) - Detailed release notes
+- [CHANGELOG.md](CHANGELOG.md) - Full changelog
+- [release-notes-v030.md](release-notes-v030.md) - Detailed release notes
 - [Onboarding: Getting Started](../../onboarding/getting-started.md) - Quick start guide
-- [docs/README.md](../../README.md) - Documentation hub
+- [Docs Hub](../../README.md) - Documentation hub
 
 ---
 
@@ -213,23 +214,21 @@ In GitLab Release form:
 After release creation:
 
 1. **Verify Release Page**
-
-- URL: `YOUR_RELEASE_URL`
-- Check release notes rendered correctly
-- Verify wheel files are downloadable
-
+   - URL: `YOUR_RELEASE_URL`
+   - Check release notes rendered correctly
+   - Verify wheel files are downloadable
 1. **Test Download**
 
-   ```bash
-   # Download a wheel from GitLab
-   wget <your-release-download-url>/di_effect_core-0.3.0-py3-none-any.whl
+```bash
+# Download a wheel from GitLab
+wget <your-release-download-url>/di_effect_core-0.3.0-py3-none-any.whl
 
-   # Install and test
-   pip install di_effect_core-0.3.0-py3-none-any.whl
-   python -c "import sys; sys.stdout.write('✅ Works!\\n')"
-   ```
+# Install and test
+pip install di_effect_core-0.3.0-py3-none-any.whl
+python -c "import sys; sys.stdout.write('✅ Works!\\n')"
+```
 
-1. **Verify Release Link**
+### Verify Release Link
 
 - Share with team: `YOUR_RELEASE_URL`
 
@@ -329,7 +328,7 @@ gitlab release create v0.3.0 \
 Before publishing:
 
 - [ ] Tag v0.3.0 exists on origin
-- [ ] docs/operations/release/release-notes-v030.md content prepared
+- [ ] [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) content prepared
 - [ ] Wheel files accessible (30 packages)
 - [ ] Release title and description ready
 - [ ] Team notification email drafted

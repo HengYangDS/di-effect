@@ -88,21 +88,21 @@ This ADR resolves the placement question definitively.
 
 1. **Core package** must include:
 
-- Denial-of-service prevention (depth limits, graph size limits)
-- Contract validation (version checks, type safety)
-- Resource exceptions for limit violations
+   - Denial-of-service prevention (depth limits, graph size limits)
+   - Contract validation (version checks, type safety)
+   - Resource exceptions for limit violations
 
 1. **Perf package** must include:
 
-- Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
-- Performance optimization (caching, batching, parallel execution)
-- Integration with external resilience libraries (tenacity)
+   - Operational resilience patterns (circuit breaker, retry, timeout, bulkhead)
+   - Performance optimization (caching, batching, parallel execution)
+   - Integration with external resilience libraries (tenacity)
 
 1. **Observability package** must include:
 
-- Metrics collection (Prometheus, OpenTelemetry)
-- Structured logging integration (structlog)
-- Resource monitoring (psutil)
+   - Metrics collection (Prometheus, OpenTelemetry)
+   - Structured logging integration (structlog)
+   - Resource monitoring (psutil)
 
 ### Assumptions
 
@@ -211,6 +211,14 @@ class CacheSizeExceededError(ResourceLimitError):
 
 ### Perf Package Resilience Patterns (Existing)
 
+Key resilience entrypoints:
+
+- [`circuit_breaker/core.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/circuit_breaker/core.py)
+- [`retry.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/retry.py)
+- [`timeout.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/timeout.py)
+- [`bulkhead.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/bulkhead.py)
+- [`guard.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/guard.py)
+
 ```text
 # packages/di-effect-perf/src/di_effect_perf/resilience/
 circuit_breaker/     # Three-state circuit breaker (CLOSED/OPEN/HALF_OPEN)
@@ -221,6 +229,13 @@ guard.py             # Combined resilience guards
 ```
 
 ### Observability Package (Existing)
+
+Key observability entrypoints:
+
+- [`metrics.py`](../../../packages/di-effect-observability/src/di_effect_observability/metrics.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
+- [`logging.py`](../../../packages/di-effect-observability/src/di_effect_observability/logging.py)
+- [`resources.py`](../../../packages/di-effect-observability/src/di_effect_observability/resources.py)
 
 ```text
 # packages/di-effect-observability/src/di_effect_observability/

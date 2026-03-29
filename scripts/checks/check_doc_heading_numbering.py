@@ -19,11 +19,12 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -145,18 +146,27 @@ def _check_heading_numbering(
 # ============================================================================
 
 
+def _render_violation_bullets(violations: List[str], *, limit: int = 20) -> List[str]:
+    """Return capped violation bullets with overflow summary when needed."""
+    bullets = list(violations[:limit])
+    if len(violations) > limit:
+        bullets.append('... and {0} more'.format(len(violations) - limit))
+    return bullets
+
+
 def _run(args: SimpleNamespace) -> int:
     """Execute the heading numbering check."""
     violations = _check_heading_numbering(Path(args.root))
     if violations:
-        emit_line(f'Heading numbering: {len(violations)} violations')
-        for v in violations[:20]:
-            emit_line(f'  {v}')
-        if len(violations) > 20:
-            emit_line(f'  ... and {len(violations) - 20} more')
+        emit_check_failure_report(
+            'Heading numbering',
+            rows=[('Root', Path(args.root).resolve().as_posix())],
+            issues=_render_violation_bullets(violations),
+            hint='replace bare sequential heading numbers with semantic headings',
+        )
         return 1
 
-    emit_line('Heading numbering: no bare sequential numbers found.')
+    emit_check_success('Heading numbering', detail='no bare sequential numbers found')
     return 0
 
 

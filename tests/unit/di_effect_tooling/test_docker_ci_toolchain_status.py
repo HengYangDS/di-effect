@@ -1,4 +1,4 @@
-"""Tests for scripts.maintenance.external_quality_tools."""
+"""Tests for di_effect_tooling.repo.docker_ci_toolchain_status."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from scripts.maintenance import external_quality_tools as module
+from di_effect_tooling.repo.docker_ci_toolchain_status import collect_docker_ci_toolchain_status
 
 # ============================================================================
 # Tests
@@ -14,7 +14,7 @@ from scripts.maintenance import external_quality_tools as module
 
 
 def test_collect_docker_ci_toolchain_status_reports_external_quality_tools(tmp_path: Path):
-    payload = module._collect_docker_ci_toolchain_status(  # noqa: SLF001
+    payload = collect_docker_ci_toolchain_status(
         root=tmp_path,
         runtime_selected='docker',
         docker_status={'running': True, 'service_statuses': {'runtime': {'running': True}}},
@@ -33,7 +33,7 @@ def test_collect_docker_ci_toolchain_status_reports_external_quality_tools(tmp_p
                 '"docker_socket_exists": true, "docker_socket_rw": true, '
                 '"gitlab_ci_local_available": true, "act_ready": true, '
                 '"gitlab_ready": true, "type_gates_ready": true, '
-                '"external_quality_tools": ["actionlint", "hadolint", "shfmt"], '
+                '"external_quality_tools": ["actionlint", "glab", "hadolint", "shfmt"], '
                 '"external_quality_tools_ready": false, "ci_emulation_ready": true}\n'
             ),
             'stderr': '',
@@ -43,19 +43,9 @@ def test_collect_docker_ci_toolchain_status_reports_external_quality_tools(tmp_p
     )
 
     assert payload['checked'] is True
-    assert payload['external_quality_tools'] == ['actionlint', 'hadolint', 'shfmt']
+    assert payload['external_quality_tools'] == ['actionlint', 'glab', 'hadolint', 'shfmt']
     assert payload['external_quality_tools_ready'] is False
     assert payload['gitlab_ready'] is True
     assert payload['gitlab_validator_available'] is True
     assert payload['gitlab_validator_backends'] == ['glab']
     assert payload['command'][:4] == ['docker', 'compose', 'exec', '-T']
-
-
-def test_available_gitlab_validators_reports_only_supported_backends(monkeypatch):
-    monkeypatch.setattr(
-        module,
-        'find_executable',
-        lambda name: '/usr/bin/{0}'.format(name) if name == 'glab' else None,
-    )
-
-    assert module._available_gitlab_validators() == ('glab',)  # noqa: SLF001

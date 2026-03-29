@@ -1,13 +1,9 @@
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Release Date**: 2026-02-20
-
 - **Git Tag**: v0.3.0
-
 - **Merge Commit**: caa78c5
 
 ## 🎉 Overview
@@ -113,8 +109,9 @@ not add new runtime layers.
 ### Documentation
 
 - ✅ **157 SSOT markdown files** with complete alignment
-- ✅ Code quality report: `docs/guides/reference/code-quality-report.md`
-- ✅ Benchmark guide: `tests/benchmarks/README.md`
+- ✅ Code quality report:
+  [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+- ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
 ---
@@ -224,9 +221,12 @@ class Service: ...
 
 - **Storage**: `var/benchmarks/` (URI: `file://./var/benchmarks`)
 - **Execution**: Separate from normal tests via `-o addopts=""`
-- **Tests**: `tests/benchmarks/` (cache, compilation, resolution)
-- **Scripts**: `scripts/benchmarks/baseline.py`, `compare.py`
-- **Documentation**: `tests/benchmarks/README.md`
+- **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
+  `tests/benchmarks/` benchmark cases (cache, compilation, resolution)
+- **Scripts**:
+  [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py),
+  [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
+- **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration
 
@@ -248,18 +248,18 @@ Root artifact check prevents `.benchmarks/` in project root.
 ### SSOT Architecture
 
 - **[docs/README.md](../../README.md)**: SSOT index and structure
-- **docs/architecture/**: Core design documents (01-06)
-- **docs/adr/**: Architecture Decision Records (ADR-001 to ADR-036)
-- **docs/guides/**: Usage guides, reference, design patterns
-- **docs/planning/**: Ecosystem plan, alignment checklist, progress tracking
+- **[docs/architecture/README.md](../../architecture/README.md)**: Core design documents (01-06)
+- **[docs/adr/README.md](../../adr/README.md)**: Architecture Decision Records (ADR-001 to ADR-036)
+- **[docs/guides/README.md](../../guides/README.md)**: Usage guides, reference, design patterns
+- **[docs/planning/README.md](../../planning/README.md)**: Ecosystem plan, alignment checklist, progress tracking
 
 ### Key Guides
 
 - **Quick Start**: [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
-- **Architecture**: `docs/ARCHITECTURE.md`
+- **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 - **Code Quality**: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
-- **Data Platform**: `docs/guides/data-platform/` (15+ guides)
+- **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md) (15+ guides)
 
 ---
 
@@ -317,40 +317,39 @@ pip install --index-url <your-package-index-url> di-effect-core==0.3.0
 ### Step-by-step Migration
 
 1. **Review Breaking Changes** (see above)
-
 1. **Update Import Paths**
 
-   ```python
-   # Update all imports to new package structure
-   from di_effect_core.injector.core import Injector
-   from di_effect_core.result.base import Result
-   from di_effect_core.runtime.effect import Effect
-   from di_effect_data.pipeline.steps import pipeline
-   ```
+```python
+# Update all imports to new package structure
+from di_effect_core.injector.core import Injector
+from di_effect_core.result.base import Result
+from di_effect_core.runtime.effect import Effect
+from di_effect_data.pipeline.steps import pipeline
+```
 
-1. **Update DI Binding**
+### Update DI Binding
 
-   ```python
-   from di_effect_core.injector.core import Injector
-   from di_effect_core.runtime.di import di
+```python
+from di_effect_core.injector.core import Injector
+from di_effect_core.runtime.di import di
 
-   injector = Injector()
-   di = di.use(injector)  # Add this line
-   ```
+injector = Injector()
+di = di.use(injector)  # Add this line
+```
 
-1. **Update Exception Names**
+### Update Exception Names
 
-   ```python
-   # Old: CircularDependencyError
-   # New: DependencyCycleError
-   from di_effect_core.exceptions.cycle import DependencyCycleError
-   ```
+```python
+# Old: CircularDependencyError
+# New: DependencyCycleError
+from di_effect_core.exceptions.cycle import DependencyCycleError
+```
 
-1. **Test Thoroughly**
+### Test Thoroughly
 
-   ```bash
-   pytest tests/ --cov --cov-report=term-missing
-   ```
+```bash
+pytest tests/ --cov --cov-report=term-missing
+```
 
 **Full Migration Guide**: [docs/guides/usage/migration-guide.md](../../guides/usage/migration-guide.md)
 
@@ -387,8 +386,8 @@ enterprise-grade dependency injection and effect systems in Python.
 
 - **Repository**: `ssh://git@<git-host>/<group>/di-effect.git`
 - **GitLab**: `<your-gitlab-project-url>`
-- **Documentation**: `docs/README.md`
-- **SSOT Index**: `docs/README.md`
+- **Documentation**: [`docs/README.md`](../../README.md)
+- **SSOT Index**: [`docs/README.md`](../../README.md)
 - **Issue Tracker**: Your team's issue tracker / MR workflow
 
 ---

@@ -83,3 +83,77 @@ def test_run_skips_when_no_changed_python_files(monkeypatch, tmp_path: Path):
 
     assert exit_code == 0
     assert messages == ['Private import boundary skipped: no changed Python files under packages/.']
+
+
+def test_run_emits_failure_report_for_private_import_violations(monkeypatch, tmp_path: Path):
+    reports = []
+    file_path = tmp_path / 'packages' / 'di-effect-core' / 'src' / 'di_effect_core' / 'service.py'
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    file_path.write_text('', encoding='utf-8')
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
+    monkeypatch.setattr(
+        module,
+        '_collect_violations',
+        lambda _roots, _targets: [
+            (
+                file_path,
+                ['line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'],
+            )
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Private import boundary',
+                issues=[
+                    'packages/di-effect-core/src/di_effect_core/service.py: line 1: private import from di_effect_stdlib: di_effect_stdlib._private.module'
+                ],
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_no_private_import_violations_exist(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
+    monkeypatch.setattr(module, '_collect_violations', lambda _roots, _targets: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == ['Private import boundary passed.']

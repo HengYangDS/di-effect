@@ -25,15 +25,20 @@ from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -151,7 +156,12 @@ def run(
         try:
             args.jobs = int(env_jobs)
         except ValueError:
-            emit_line(f'Invalid DI_EFFECT_MERMAID_JOBS: {env_jobs}', file=sys.stderr)
+            emit_check_notice(
+                'Mermaid render',
+                notice='invalid DI_EFFECT_MERMAID_JOBS value "{0}"; using default worker limit'.format(
+                    env_jobs
+                ),
+            )
     env_cache = get_env('DI_EFFECT_MERMAID_CACHE', default=None)
     if env_cache:
         args.cache = get_env_bool('DI_EFFECT_MERMAID_CACHE', default=args.cache)
@@ -382,7 +392,10 @@ def _read_int_env(name: str, default: int) -> int:
     try:
         return int(raw)
     except ValueError:
-        emit_line(f'Invalid {name}: {raw}', file=sys.stderr)
+        emit_check_notice(
+            'Mermaid render',
+            notice='invalid {0} value "{1}"; using default {2}'.format(name, raw, default),
+        )
         return default
 
 
@@ -422,6 +435,76 @@ def _render_block(
     return result.returncode
 
 
+def _render_failure_report(
+    *,
+    markdown_files: int,
+    files_with_blocks: int,
+    total_blocks: int,
+    rendered_invocations: int,
+    skipped: int,
+    deduped: int,
+    render_failures: List[str],
+    legacy_theme_issues: List[str],
+) -> str:
+    """Render one structured Mermaid render failure report."""
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Markdown files in scope', markdown_files),
+                ('Files with Mermaid blocks', files_with_blocks),
+                ('Mermaid blocks', total_blocks),
+                ('Render invocations', rendered_invocations),
+                ('Render failures', len(render_failures)),
+                ('Legacy theme violations', len(legacy_theme_issues)),
+                ('Unchanged blocks skipped', skipped),
+                ('Duplicate blocks reused', deduped),
+            ],
+        )
+    ]
+    if render_failures:
+        sections.append(render_section('Render failures', bullets=render_failures))
+    if legacy_theme_issues:
+        sections.append(
+            render_section(
+                'Legacy inline theme violations',
+                bullets=legacy_theme_issues,
+            )
+        )
+    sections.append(
+        render_section(
+            'Hint',
+            bullets=[
+                'install and configure mermaid-cli, then replace inline theme "neutral" with global config or inline theme "base"'
+            ],
+        )
+    )
+    return render_report('Mermaid render', sections)
+
+
+def _render_success_detail(
+    *,
+    total_blocks: int,
+    rendered_invocations: int,
+    skipped: int,
+    deduped: int,
+    pruned: int,
+) -> str:
+    """Render one compact Mermaid render success detail."""
+    detail = '{0} block(s), {1} render invocation(s)'.format(total_blocks, rendered_invocations)
+    extras = []
+    if skipped:
+        extras.append('{0} unchanged skipped'.format(skipped))
+    if deduped:
+        extras.append('{0} duplicate reused'.format(deduped))
+    if pruned:
+        extras.append('{0} stale artifact(s) pruned'.format(pruned))
+    if extras:
+        detail += '; ' + ', '.join(extras)
+    return detail
+
+
 def _run(  # noqa: C901, PLR0912, PLR0915
     args: SimpleNamespace,
     repo: Path,
@@ -431,9 +514,22 @@ def _run(  # noqa: C901, PLR0912, PLR0915
 ) -> int:
     """Execute Mermaid rendering flow."""
     if not config_path.exists():
-        emit_check_error('Mermaid render', reason='config file not found: {0}'.format(config_path))
+        emit_check_error(
+            'Mermaid render',
+            reason='config file not found: {0}'.format(format_path(config_path, repo)),
+        )
         return 2
-    output_dir_path.mkdir(parents=True, exist_ok=True)
+    try:
+        output_dir_path.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        emit_check_error(
+            'Mermaid render',
+            reason='failed to create output directory {0}: {1}'.format(
+                format_path(output_dir_path, repo),
+                exc,
+            ),
+        )
+        return 2
 
     normalized_paths = [normalize_path(path, repo) for path in args.paths] if args.paths else []
     if not normalized_paths:
@@ -445,9 +541,11 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         return 0
 
     cmd = _select_command(repo)
-    failures = 0
-    legacy_theme_violations = 0
+    render_failures: List[str] = []
+    legacy_theme_issues: List[str] = []
+    cache_write_failures = 0
     total_blocks = 0
+    files_with_blocks = 0
     skipped = 0
     deduped = 0
     pruned = 0
@@ -463,27 +561,34 @@ def _run(  # noqa: C901, PLR0912, PLR0915
     except OSError as exc:
         emit_check_error(
             'Mermaid render',
-            reason='failed to read config file: {0} ({1})'.format(config_path, exc),
+            reason='failed to read config file {0}: {1}'.format(
+                format_path(config_path, repo),
+                exc,
+            ),
         )
         return 2
 
     for md_path in normalized_paths:
         rel = md_path.relative_to(repo)
         rel_source = rel.as_posix()
+        rel_display = rel.as_posix()
         scope_sources.add(rel_source)
         blocks = _extract_blocks(md_path)
         if not blocks:
             continue
+        files_with_blocks += 1
         for idx, (start_line, block) in enumerate(blocks, 1):
             total_blocks += 1
             render_block = block
             if args.strip_default_renderer:
                 render_block = _strip_inline_default_renderer(render_block)
             if args.forbid_legacy_neutral_theme and _has_legacy_neutral_theme(render_block):
-                legacy_theme_violations += 1
-                emit_line(
+                legacy_theme_issues.append(
                     '{0}:{1} Mermaid uses legacy inline theme "neutral"; '
-                    'prefer global config or inline theme "base".'.format(rel, start_line),
+                    'prefer global config or inline theme "base".'.format(
+                        rel_display,
+                        start_line,
+                    )
                 )
             input_path, output_path, hash_path = _artifact_paths(output_dir_path, rel, idx)
             expected_svg_names.add(output_path.name)
@@ -498,7 +603,16 @@ def _run(  # noqa: C901, PLR0912, PLR0915
                     skipped += 1
                     ready_outputs.setdefault(content_hash, output_path)
                     continue
-            write_text(input_path, render_block + '\n', encoding='utf-8', newline='\n')
+            try:
+                write_text(input_path, render_block + '\n', encoding='utf-8', newline='\n')
+            except OSError as exc:
+                emit_check_error(
+                    'Mermaid render',
+                    reason='failed to stage Mermaid block {0}:{1}: {2}'.format(
+                        rel_display, start_line, exc
+                    ),
+                )
+                return 2
             render_groups.setdefault(content_hash, []).append(
                 (rel, idx, input_path, output_path, hash_path),
             )
@@ -510,11 +624,24 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             scope_sources=scope_sources,
             expected_svg_names=expected_svg_names,
         )
-        _write_artifact_index(artifact_index_path, artifact_index)
+        try:
+            _write_artifact_index(artifact_index_path, artifact_index)
+        except OSError as exc:
+            emit_check_error(
+                'Mermaid render',
+                reason='failed to write artifact index {0}: {1}'.format(
+                    format_path(artifact_index_path, repo),
+                    exc,
+                ),
+            )
+            return 2
         if pruned > 0:
-            emit_line('No Mermaid blocks found. Pruned {0} stale artifact(s).'.format(pruned))
+            emit_check_skip(
+                'Mermaid render',
+                reason='no Mermaid blocks found; pruned {0} stale artifact(s)'.format(pruned),
+            )
         else:
-            emit_line('No Mermaid blocks found.')
+            emit_check_skip('Mermaid render', reason='no Mermaid blocks found')
         return 0
 
     render_tasks: List[
@@ -524,17 +651,19 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         cached_output = ready_outputs.get(content_hash)
         if cached_output:
             for rel, idx, _input_path, output_path, hash_path in jobs:
+                rel_display = rel.as_posix()
                 if output_path != cached_output:
                     try:
                         shutil.copyfile(cached_output, output_path)
                     except OSError as exc:
-                        failures += 1
-                        emit_line(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                        render_failures.append(
+                            '{0}:{1} render failed ({2})'.format(rel_display, idx, exc)
+                        )
                         continue
                 try:
                     write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
-                except OSError as exc:
-                    emit_line(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                except OSError:
+                    cache_write_failures += 1
                 deduped += 1
             continue
         primary = jobs[0]
@@ -554,44 +683,63 @@ def _run(  # noqa: C901, PLR0912, PLR0915
             for future in as_completed(future_map):
                 content_hash, primary, copies = future_map[future]
                 rel, idx, _input_path, output_path, hash_path = primary
+                rel_display = rel.as_posix()
                 try:
                     exit_code = future.result()
                 except Exception as exc:
-                    failures += 1
-                    emit_line(f'{rel}:{idx} Mermaid render failed ({exc}).')
+                    render_failures.append(
+                        '{0}:{1} render failed ({2})'.format(rel_display, idx, exc)
+                    )
                     continue
                 if exit_code != 0:
-                    failures += 1
-                    emit_line(f'{rel}:{idx} Mermaid render failed.')
+                    render_failures.append('{0}:{1} render failed'.format(rel_display, idx))
                     continue
                 try:
                     write_text(hash_path, content_hash + '\n', encoding='utf-8', newline='\n')
-                except OSError as exc:
-                    emit_line(f'Failed to write cache file {hash_path}: {exc}', file=sys.stderr)
+                except OSError:
+                    cache_write_failures += 1
                 ready_outputs[content_hash] = output_path
                 for copy_rel, copy_idx, _copy_input, copy_output, copy_hash in copies:
+                    copy_rel_display = copy_rel.as_posix()
                     if copy_output != output_path:
                         try:
                             shutil.copyfile(output_path, copy_output)
                         except OSError as exc:
-                            failures += 1
-                            emit_line(f'{copy_rel}:{copy_idx} Mermaid render failed ({exc}).')
+                            render_failures.append(
+                                '{0}:{1} render failed ({2})'.format(
+                                    copy_rel_display,
+                                    copy_idx,
+                                    exc,
+                                )
+                            )
                             continue
                     try:
                         write_text(copy_hash, content_hash + '\n', encoding='utf-8', newline='\n')
-                    except OSError as exc:
-                        emit_line(f'Failed to write cache file {copy_hash}: {exc}', file=sys.stderr)
+                    except OSError:
+                        cache_write_failures += 1
                     deduped += 1
 
-    if failures:
-        emit_line(f'Failed to render {failures} Mermaid block(s).')
-    if legacy_theme_violations:
-        emit_line(
-            'Found {0} Mermaid block(s) using legacy inline theme "neutral".'.format(
-                legacy_theme_violations,
+    if render_failures or legacy_theme_issues:
+        emit_report(
+            _render_failure_report(
+                markdown_files=len(normalized_paths),
+                files_with_blocks=files_with_blocks,
+                total_blocks=total_blocks,
+                rendered_invocations=len(render_tasks),
+                skipped=skipped,
+                deduped=deduped,
+                render_failures=render_failures,
+                legacy_theme_issues=legacy_theme_issues,
             ),
+            level='error',
         )
-    if failures or legacy_theme_violations:
+        if cache_write_failures:
+            emit_check_notice(
+                'Mermaid render',
+                notice='failed to update {0} cache file(s); unchanged blocks may re-render on the next run'.format(
+                    cache_write_failures
+                ),
+            )
         return 1
 
     pruned = _prune_stale_scope_artifacts(
@@ -600,23 +748,35 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         scope_sources=scope_sources,
         expected_svg_names=expected_svg_names,
     )
-    _write_artifact_index(artifact_index_path, artifact_index)
-
-    rendered_blocks = total_blocks - skipped
-    rendered_invocations = len(render_tasks)
-    if skipped or deduped or pruned:
-        emit_line(
-            'Rendered {0} Mermaid block(s) using {1} render(s); skipped {2} unchanged block(s), '
-            'reused {3} duplicate block(s), pruned {4} stale artifact(s).'.format(
-                rendered_blocks,
-                rendered_invocations,
-                skipped,
-                deduped,
-                pruned,
+    try:
+        _write_artifact_index(artifact_index_path, artifact_index)
+    except OSError as exc:
+        emit_check_error(
+            'Mermaid render',
+            reason='failed to write artifact index {0}: {1}'.format(
+                format_path(artifact_index_path, repo),
+                exc,
             ),
         )
-    else:
-        emit_line(f'Rendered {rendered_blocks} Mermaid block(s) successfully.')
+        return 2
+
+    if cache_write_failures:
+        emit_check_notice(
+            'Mermaid render',
+            notice='failed to update {0} cache file(s); unchanged blocks may re-render on the next run'.format(
+                cache_write_failures
+            ),
+        )
+    emit_check_success(
+        'Mermaid render',
+        detail=_render_success_detail(
+            total_blocks=total_blocks,
+            rendered_invocations=len(render_tasks),
+            skipped=skipped,
+            deduped=deduped,
+            pruned=pruned,
+        ),
+    )
     return 0
 
 

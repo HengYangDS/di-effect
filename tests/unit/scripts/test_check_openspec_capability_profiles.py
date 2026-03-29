@@ -1,0 +1,93 @@
+"""Tests for scripts.checks.check_openspec_capability_profiles."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import di_effect_tooling.cli.check_reporting as reporting_module
+from scripts.checks import check_openspec_capability_profiles as module
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_main_emits_failure_report_for_profile_alignment_issues(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_validation_state',
+        lambda _root: (
+            ['openspec/specs/alpha/capability.toml: missing family metadata'],
+            1,
+            1,
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'OpenSpec capability profiles',
+                rows=[('Profiles', 1), ('Live capabilities', 1)],
+                issues=['openspec/specs/alpha/capability.toml: missing family metadata'],
+                hint=(
+                    'update capability.toml files and family metadata so tracked profiles align '
+                    'with the live capability catalog'
+                ),
+                issue_title='Alignment issues',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_profiles_match_live_catalog(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_validation_state', lambda _root: ([], 2, 2))  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == [
+        'OpenSpec capability profiles passed: all tracked profiles align with the live capability catalog.'
+    ]
+
+
+def test_main_emits_error_when_catalog_cannot_be_loaded(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_validation_state',
+        lambda _root: (_ for _ in ()).throw(
+            ValueError('openspec/specs/alpha/spec.md: missing required ## Purpose section text.')
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = module.main()
+
+    assert exit_code == 2
+    assert messages == [
+        'OpenSpec capability profiles error: '
+        'openspec/specs/alpha/spec.md: missing required ## Purpose section text.'
+    ]

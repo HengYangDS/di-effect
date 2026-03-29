@@ -117,6 +117,7 @@ def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
     assert by_label['Check quality tooling inventory coverage']['requires'] == ['quality_inventory']
     assert by_label['Check governance mapping']['requires'] == ['governance_reporting']
     assert by_label['Generate governance scorecard']['requires'] == ['governance_reporting']
+    assert by_label['Check hosted CI definitions']['requires'] == ['hosted_ci']
     assert by_label['Check package import contracts']['requires'] == [
         'packages',
         'config',
@@ -310,6 +311,77 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
         )
         is False
     )
+
+
+def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_path):
+    workflow_path = tmp_path / '.github' / 'workflows' / 'ci.yml'
+    workflow_path.parent.mkdir(parents=True, exist_ok=True)
+    workflow_path.write_text('name: ci\n', encoding='utf-8')
+    changed_files = ['.github/workflows/ci.yml']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+    hosted_ci_step = {step['label']: step for step in steps}['Check hosted CI definitions']
+
+    assert flags['hosted_ci'] is True
+    assert hosted_ci_step['command'] == [
+        run_policy.sys.executable,
+        '-m',
+        'scripts.maintenance.hosted_ci_validation',
+        '--gitlab-dry-run',
+        '--gitlab-include-jobs',
+    ]
+    assert (
+        run_policy._should_run_step(  # noqa: SLF001
+            hosted_ci_step,
+            changed_only=True,
+            flags=flags,
+            changed_files=changed_files,
+            policy_mode='local',
+        )
+        is True
+    )
+
+
+def test_policy_steps_can_disable_hosted_ci_validation_via_env(monkeypatch, tmp_path):
+    changed_files = ['.github/workflows/ci.yml']
+    flags = run_policy._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(run_policy._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    monkeypatch.setenv(run_policy.policy_constants.POLICY_SKIP_HOSTED_CI_ENV, '1')
+
+    steps = run_policy._policy_steps(  # noqa: SLF001
+        True,
+        None,
+        None,
+        tmp_path,
+        changed_files,
+        changed_files,
+        True,
+        True,
+        True,
+        flags,
+        'local',
+        None,
+        None,
+        None,
+    )
+
+    assert 'Check hosted CI definitions' not in {step['label']: step for step in steps}
 
 
 def test_policy_steps_run_quality_inventory_and_governance_when_relevant_inputs_change(tmp_path):

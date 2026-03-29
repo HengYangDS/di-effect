@@ -242,7 +242,7 @@ Official sources:
 
 Repository fact sources:
 
-1. `.config/tooling/repo/work_tracking.toml` (current defaults and single-master lock)
-1. `.config/tooling/repo/execution_boundary.toml` (Docker-first execution boundary)
-1. `scripts/run/run_agentic_workflow.py` (workflow still has legacy-control-plane centralized history)
-1. `scripts/checks/check_spec_deltas.py` (repo-local specification validation gap-filling script)
+1. [`.config/tooling/repo/work_tracking.toml`](../../../.config/tooling/repo/work_tracking.toml) (current defaults and single-master lock)
+1. [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml) (Docker-first execution boundary)
+1. [`scripts/run/run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py) (workflow still has legacy-control-plane centralized history)
+1. [`scripts/checks/check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py) (repo-local specification validation gap-filling script)

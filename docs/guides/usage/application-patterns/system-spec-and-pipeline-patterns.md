@@ -23,7 +23,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-001`
 - **Document references**: [Declarative SystemSpec - Composition Root](../enterprise-positioning.md#declarative-systemspec---composition-root)
 
@@ -112,7 +112,7 @@ injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-VALID-001`
 - **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
@@ -146,7 +146,7 @@ messages = format_issues(filtered)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-PACK-001`
 - **Document references**: [Spec Packs - Pure Data Composition](../enterprise-positioning.md#spec-packs---pure-data-composition)
 
@@ -186,7 +186,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-MERGE-001`
 - **Document references**: [Spec Composition Order - Base -> Env -> Test](../enterprise-positioning.md#spec-composition-order---base---env---test)
 
@@ -231,7 +231,7 @@ final_spec = merge_in_order([base, env, test])  # base -> env -> test
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-PIPE-001`
 - **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
@@ -333,7 +333,7 @@ injector = compile_spec(spec)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-OVERLAY-001`
 - **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
   and [Spec Composition Order - Base -> Env -> Test](../enterprise-positioning.md#spec-composition-order---base---env---test)
@@ -448,7 +448,7 @@ injector = compile_spec(final_spec)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-ISSUE-001`
 - **Document references**: [Spec Validation and Diagnostics - Deterministic Checks](../enterprise-positioning.md#spec-validation-and-diagnostics---deterministic-checks)
 
@@ -482,7 +482,7 @@ messages = format_issues(filtered)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: `Application-Layer Minimization Patterns`
+- **Reference map**: [Application-Layer Minimization Patterns](../application-patterns.md#application-layer-minimization-patterns)
 - **Example ID**: `APP-SPEC-HASH-001`
 - **Document references**: [Spec Fingerprint + Injector Cache](../enterprise-positioning.md#spec-fingerprint--injector-cache)
 

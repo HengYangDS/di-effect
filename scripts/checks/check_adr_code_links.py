@@ -13,8 +13,9 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
@@ -368,12 +369,15 @@ def main() -> int:
 
     errors = _validate_registry(root, registry, adr_root)
     if errors:
-        emit_line('ADR code link validation errors:')
-        for error in errors:
-            emit_line('- {0}'.format(error))
+        emit_check_failure_report(
+            'ADR code links',
+            rows=[('Registry', REGISTRY_REL.as_posix())],
+            issues=errors,
+            hint='keep docs/adr/adr-code-links.md symmetric with ADR files and governed code paths',
+        )
         return 1
 
-    emit_line('ADR code link check passed.')
+    emit_check_success('ADR code links')
     return 0
 
 

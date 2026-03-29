@@ -21,9 +21,12 @@ runtime policy do not share the same owner.
 - GIVEN a maintainer needs to change MCP profile composition, target export behavior,
   runtime policy, or concrete server ownership
 - WHEN they determine which tracked MCP surface owns that change
-- THEN capability/provider/profile/gate composition MUST live in `assembly.toml`
-- AND target-specific export rules MUST live in `targets.toml`
-- AND runtime defaults, smoke probes, or host launcher normalization policy MUST live in `runtime.toml`
+- THEN capability/provider/profile/gate composition MUST live in
+  [`assembly.toml`](../../../.config/tooling/mcp/assembly.toml)
+- AND target-specific export rules MUST live in
+  [`targets.toml`](../../../.config/tooling/mcp/targets.toml)
+- AND runtime defaults, smoke probes, or host launcher normalization policy MUST live in
+  [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
 - AND concrete server ownership MUST converge on one tracked catalog surface rather than
   being redefined inside target or runtime rules
 
@@ -32,7 +35,7 @@ runtime policy do not share the same owner.
 - GIVEN maintainers need to change which bare launcher commands receive Windows wrappers
   or which wrapper suffix is stripped on POSIX hosts
 - WHEN they update MCP runtime policy
-- THEN that policy MUST live in `runtime.toml`
+- THEN that policy MUST live in [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
 - AND local projection or install flows MUST consume the tracked runtime policy
 - AND Python code MUST NOT be the only place where the managed launcher set is defined
 
@@ -75,7 +78,7 @@ than hand-maintained as an independent truth surface.
 #### Scenario: Shared pkgdata overlays are derived from catalog ownership
 
 - GIVEN concrete MCP server identity and component export ownership are declared in
-  `catalog.toml`
+  [`catalog.toml`](../../../.config/tooling/mcp/catalog.toml)
 - WHEN maintainers sync or validate packaged MCP component overlays
 - THEN each `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp*.shared.json`
   payload MUST be materialized from the catalog declarations

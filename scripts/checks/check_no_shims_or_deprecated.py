@@ -15,12 +15,13 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -160,12 +161,13 @@ def _run(args: SimpleNamespace) -> int:
 
     issues = _collect_issues(line_map)
     if issues:
-        emit_line('Shim/re-export/deprecated-alias markers detected:')
-        for item in issues:
-            emit_line(f'- {item}')
-        emit_line('Remove shim/re-export/deprecated alias surface instead of extending it.')
+        emit_check_failure_report(
+            'Shim/re-export/deprecated-alias markers',
+            issues=issues,
+            hint='remove shim/re-export/deprecated alias surface instead of extending it',
+        )
         return 1
-    emit_line('No shim/re-export/deprecated-alias markers detected.')
+    emit_check_success('Shim/re-export/deprecated-alias markers')
     return 0
 
 

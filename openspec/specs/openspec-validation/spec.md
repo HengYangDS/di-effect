@@ -91,7 +91,7 @@ specs, and generated taxonomy projections drift from one another.
 #### Scenario: Generated taxonomy projection matches capability-local profiles
 
 - GIVEN the repository publishes a generated taxonomy overview block in
-  `openspec/specs/README.md`
+  [`openspec/specs/README.md`](../README.md)
 - WHEN repo-local OpenSpec validation runs
 - THEN the rendered block MUST match the aggregated live capability specs and capability
   profiles exactly
@@ -123,7 +123,7 @@ The published OpenSpec taxonomy overview MUST be derived from the live capabilit
 
 #### Scenario: Generated capability overview matches live specs
 
-- GIVEN `openspec/specs/README.md` publishes a generated taxonomy overview block
+- GIVEN [`openspec/specs/README.md`](../README.md) publishes a generated taxonomy overview block
 - WHEN repo-local OpenSpec validation runs
 - THEN the rendered block MUST match the live capability specs exactly
 - AND missing generation markers or stale rendered content MUST fail validation with a sync hint

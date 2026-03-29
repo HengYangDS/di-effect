@@ -56,20 +56,21 @@ so operator-facing docs should prefer `just` commands over raw
 
 ## Packaging + CI
 
-| ID      | Command                                                                            | Purpose                          | Outputs                 | Notes                                                                                                                                                                  |
-| ------- | ---------------------------------------------------------------------------------- | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RUN-93  | `python -m pre_commit install`                                                     | Install pre-commit hooks         | `.git/hooks/`           | Requires [ENV-19](runbook-registry.md).                                                                                                                                |
-| RUN-96  | `python -m pre_commit run --all-files`                                             | Run pre-commit hooks             | stdout                  | Matches CI pre-commit job (includes gitleaks, schema checks, nbstripout).                                                                                              |
-| RUN-96A | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always` | Secrets scan                     | stdout                  | Mirrors CI `gitleaks` job (GitHub Actions + GitLab); CI uploads `var/reports/gitleaks/` (log + JSON).                                                                  |
-| RUN-98  | `tox`                                                                              | Run tox matrix and quality gates | `var/cache/tox/`        | Uses `tox.ini`; in single-Python runtime `skip_missing_interpreters = true` can skip unavailable envs. Use local emulator matrix lanes for hard py36-py313 guarantees. |
-| RUN-98A | `just gitleaks`                                                                    | Docker secrets scan              | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                             |
-| RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced; source: [`sync_ci_templates.py`](../../../scripts/sync/sync_ci_templates.py).                       |
+| ID      | Command                                                                            | Purpose                          | Outputs                 | Notes                                                                                                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------- | -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| RUN-93  | `python -m pre_commit install`                                                     | Install pre-commit hooks         | `.git/hooks/`           | Requires [ENV-19](runbook-registry.md).                                                                                                                                                    |
+| RUN-96  | `python -m pre_commit run --all-files`                                             | Run pre-commit hooks             | stdout                  | Matches CI pre-commit job (includes gitleaks, schema checks, nbstripout).                                                                                                                  |
+| RUN-96A | `python -m pre_commit run gitleaks --all-files --hook-stage manual --color always` | Secrets scan                     | stdout                  | Mirrors CI `gitleaks` job (GitHub Actions + GitLab); CI uploads `var/reports/gitleaks/` (log + JSON).                                                                                      |
+| RUN-98  | `tox`                                                                              | Run tox matrix and quality gates | `var/cache/tox/`        | Uses [`tox.ini`](../../../tox.ini); in single-Python runtime `skip_missing_interpreters = true` can skip unavailable envs. Use local emulator matrix lanes for hard py36-py313 guarantees. |
+| RUN-98A | `just gitleaks`                                                                    | Docker secrets scan              | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                                                 |
+| RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced; source: [`sync_ci_templates.py`](../../../scripts/sync/sync_ci_templates.py).                                           |
 
 ---
 
 ## Hosted CI Templates (Optional)
 
-- Source templates live under [`.config/ci/`](../../../.config/ci/).
+- Source templates are tracked in [`.config/ci/README.md`](../../../.config/ci/README.md), with primary hosted templates [`.config/ci/github-actions.yml.template`](../../../.config/ci/github-actions.yml.template) and [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template).
+- Generated hosted files, when enabled, are [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) and [`.gitlab-ci.yml`](../../../.gitlab-ci.yml).
 - Generate GitHub workflow: `python -m scripts.sync.sync_ci_templates --target github --force`.
 - Generate GitLab pipeline: `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
 - Check generated hosted CI files against templates: `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
@@ -128,28 +129,22 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
   --no-compare-cache docs examples README.md
 ```
 
-- Fast gate scope defaults to changed markdown under [`docs/`](../../), [`examples/`](../../../examples/), and root `README.md`.
-
+- Fast gate scope defaults to changed markdown under the docs and examples trees (entrypoints: [`docs/README.md`](../../README.md), [`examples/README.md`](../../../examples/README.md)) plus the root [`README.md`](../../../README.md).
 - Command sources:
   [`run_agentic_mermaid_ci_gate.py`](../../../scripts/run/run_agentic_mermaid_ci_gate.py),
   [`run_agentic_mermaid_pipeline.py`](../../../scripts/run/run_agentic_mermaid_pipeline.py), and
   [`auto_optimize_docs.py`](../../../scripts/maintenance/auto_optimize_docs.py).
 
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI > `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
-
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
-
 - Latest workflow duration sample source: `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
-
 - Adaptive threshold tuning knobs:
-
   - `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES` (default `5`)
   - `DI_EFFECT_MERMAID_ADAPTIVE_WINDOW` (default `40`)
   - `DI_EFFECT_MERMAID_ADAPTIVE_TRIM_RATIO` (default `0.1`)
   - `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SECONDS` (default `6.0`)
   - `DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS` (default `30.0`)
   - `DI_EFFECT_MERMAID_HISTORY_LIMIT` (default `60`)
-
 - [`check_mermaid_render.py`](../../../scripts/checks/check_mermaid_render.py)
   `--compare-cache` uses scope-aware artifact lifecycle: stale artifacts in current scope are
   pruned, other-scope cache entries are retained.

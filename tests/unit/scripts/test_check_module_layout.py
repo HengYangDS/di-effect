@@ -187,7 +187,7 @@ def test_run_emits_failure_report(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
     monkeypatch.setattr(
         check_module_layout,
@@ -234,7 +234,7 @@ def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
     monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path: {})
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
     monkeypatch.setattr(
         check_module_layout,
@@ -263,6 +263,78 @@ def test_run_skips_when_no_explicit_governed_code_files(monkeypatch, tmp_path):
 
     assert exit_code == 0
     assert messages == ['Module layout skipped: no explicit governed code files.']
+
+
+def test_run_emits_error_when_schema_is_not_a_json_object(monkeypatch, tmp_path):
+    messages = []
+    schema_path = _write(tmp_path / 'rules' / 'lint' / 'module_layout.schema.json', '[]\n')
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, 'SCHEMA_PATH', schema_path)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        baseline_path=None,
+        refresh_baseline=False,
+        paths=[],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 2
+    assert messages == [
+        'Module layout error: schema must be a JSON object: rules/lint/module_layout.schema.json.'
+    ]
+
+
+def test_load_baseline_emits_error_when_json_is_invalid(monkeypatch, tmp_path):
+    messages = []
+    baseline_path = _write(tmp_path / 'custom-baseline.json', '{not-json}\n')
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    result = check_module_layout._load_baseline(  # noqa: SLF001
+        baseline_path,
+        root=tmp_path,
+    )
+
+    assert result is None
+    assert messages == ['Module layout error: baseline is not valid JSON: custom-baseline.json.']
+
+
+def test_resolve_baseline_items_emits_error_when_explicit_baseline_missing(monkeypatch, tmp_path):
+    messages = []
+    missing_path = tmp_path / 'custom-baseline.json'
+
+    def _capture(message, **kwargs):
+        messages.append(message)
+
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    result = check_module_layout._resolve_baseline_items(  # noqa: SLF001
+        path=missing_path,
+        default_path=Path('rules/lint/baselines/module-layout-baseline.json'),
+        root=tmp_path,
+    )
+
+    assert result is None
+    assert messages == ['Module layout error: baseline not found: custom-baseline.json.']
 
 
 def test_new_module_layout_items_ignore_lower_numeric_count_than_baseline():
@@ -295,11 +367,13 @@ def test_run_passes_when_findings_match_module_layout_baseline(monkeypatch, tmp_
     monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(check_module_layout, 'emit_line', messages.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
     monkeypatch.setattr(
         check_module_layout,
         '_load_schema',
-        lambda path: {'baseline': {'path': 'rules/lint/baselines/module-layout-baseline.json'}},
+        lambda path, root=None: {
+            'baseline': {'path': 'rules/lint/baselines/module-layout-baseline.json'}
+        },
     )
     monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
     monkeypatch.setattr(
@@ -339,6 +413,55 @@ def test_run_passes_when_findings_match_module_layout_baseline(monkeypatch, tmp_
 
     assert exit_code == 0
     assert messages == [
-        'Module layout findings matched baseline; no new findings.',
-        'Module layout check passed.',
+        'Module layout notice: findings matched baseline; no new findings.',
+        'Module layout passed.',
+    ]
+
+
+def test_run_refresh_baseline_emits_success_detail(monkeypatch, tmp_path):
+    messages = []
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(check_module_layout, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
+    monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_module_layout, '_load_schema', lambda path, root=None: {})
+    monkeypatch.setattr(check_module_layout, '_full_scan_allowed', lambda: True)
+    monkeypatch.setattr(
+        check_module_layout,
+        '_resolve_targets',
+        lambda root, schema: [tmp_path / 'scripts' / 'demo.py'],
+    )
+    monkeypatch.setattr(
+        check_module_layout,
+        '_collect_results',
+        lambda root, schema, target_files, targets: (
+            [
+                (
+                    tmp_path / 'scripts' / 'demo.py',
+                    ['Module exceeds soft size threshold for script: 810 > 800 non-empty lines'],
+                )
+            ],
+            [],
+        ),
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = check_module_layout.run(  # type: ignore[misc]
+        None,
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        baseline_path=None,
+        refresh_baseline=True,
+        paths=[],
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    assert exit_code == 0
+    assert messages == [
+        'Module layout passed: baseline written to rules/lint/baselines/module-layout-baseline.json (1 entries).'
     ]

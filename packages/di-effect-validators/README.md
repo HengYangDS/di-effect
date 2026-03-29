@@ -27,7 +27,7 @@ Import explicit submodules; the package root exports no public API.
 - `pydantic`
 - `all` (union of extras)
 
-See pyproject.toml for exact requirements.
+See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
 ---
 

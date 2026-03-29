@@ -18,7 +18,7 @@ from typing import Tuple
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -147,7 +147,7 @@ def main() -> int:
             issues=issues,
         )
         return 1
-    emit_line('Agentic workflow summary contract check passed.')
+    emit_check_success('Agentic workflow summary contract')
     return 0
 
 

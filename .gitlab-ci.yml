@@ -45,7 +45,6 @@ cache:
   key:
     files:
     - .config/requirements/requirements-dev.lock
-    - .config/requirements/requirements-dev.txt
     - pyproject.toml
     prefix: policy-cache
   paths:

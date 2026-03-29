@@ -18,12 +18,13 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
@@ -355,7 +356,7 @@ def _iter_python_files(
 def _format_violation_path(path: Path, root: Path) -> str:
     """Format a path for output."""
     try:
-        return str(path.relative_to(root))
+        return path.relative_to(root).as_posix()
     except ValueError:
         return str(path)
 
@@ -388,13 +389,17 @@ def _run(args: SimpleNamespace) -> int:
             violations.append((path, message))
 
     if violations:
-        emit_line('Python 3.6 compatibility issues found:')
-        for path, message in violations:
-            rel = _format_violation_path(path, root)
-            emit_line(f'- {rel}: {message}')
+        emit_check_failure_report(
+            'Python 3.6 compatibility',
+            issues=[
+                '{0}: {1}'.format(_format_violation_path(path, root), message)
+                for path, message in violations
+            ],
+            hint='use Python 3.6-compatible syntax and typing-based annotations in governed paths',
+        )
         return 1
 
-    emit_line('Python 3.6 compatibility check passed.')
+    emit_check_success('Python 3.6 compatibility')
     return 0
 
 

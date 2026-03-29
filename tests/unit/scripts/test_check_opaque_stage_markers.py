@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_opaque_stage_markers as module
 
 # ============================================================================
@@ -58,3 +59,46 @@ def test_collect_issues_expands_directory_targets(tmp_path: Path):
         targets=('docs/planning/02',),
     )
     assert issues == []
+
+
+def test_main_emits_failure_report_when_opaque_markers_are_found(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root: ['docs/guide.md:4: forbidden marker "P1-01" (replace step ids)'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Opaque stage marker',
+                issues=['docs/guide.md:4: forbidden marker "P1-01" (replace step ids)'],
+                hint='replace opaque P* stage markers with semantic identifiers or semantic stage names',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_when_no_opaque_markers_are_found(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Opaque stage marker passed.']

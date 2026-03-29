@@ -23,15 +23,19 @@ from typing import List
 from typing import Optional
 from typing import Set
 
+from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import ParameterSource
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -434,14 +438,17 @@ def _check_chinese_english_spacing(lines: list, flags: list, filepath: str) -> L
     return issues
 
 
-def _load_baseline(path: Optional[Path]) -> Optional[Set[str]]:
+def _load_baseline(path: Optional[Path], root: Path) -> Optional[Set[str]]:
     """Load the baseline issue set from disk."""
     if path is None or not path.exists():
         return set()
     try:
         lines = read_text(path, encoding='utf-8').splitlines()
     except OSError as exc:
-        emit_line(f'Unable to read doc format baseline {path.as_posix()}: {exc}')
+        emit_check_error(
+            'Doc format',
+            reason='unable to read baseline {0}: {1}'.format(format_path(path, root), exc),
+        )
         return None
     return {line.strip() for line in lines if line.strip() and not line.strip().startswith('#')}
 
@@ -454,11 +461,7 @@ def _write_baseline(path: Path, issues: List[str]) -> None:
 
 
 def _print_header() -> None:
-    """Emit the report header."""
-    emit_line('=' * 80)
-    emit_line('DOCUMENTATION FORMAT CHECK')
-    emit_line('=' * 80)
-    emit_line()
+    """Retained for compatibility; screen output is now report-based."""
 
 
 def _param_is_default(ctx: typer.Context, param: str) -> bool:
@@ -500,7 +503,8 @@ def _collect_issues(root: Path, docs_dir: Path, paths: List[Path], jobs: int) ->
             try:
                 all_issues.extend(future.result())
             except Exception as exc:
-                emit_line(f'Error processing {md_file}: {exc}')
+                message = 'failed to process {0}: {1}'.format(format_path(md_file, root), exc)
+                raise RuntimeError(message) from exc
     return all_issues
 
 
@@ -524,10 +528,27 @@ def _collect_file_issues(md_file: Path, docs_dir: Path) -> List[str]:
 def _update_baseline(baseline_path: Optional[Path], issues: List[str]) -> int:
     """Update the baseline file with current issues."""
     if baseline_path is None:
-        emit_line('ERROR: --update-baseline requires a baseline path.')
+        emit_check_error('Doc format', reason='--update-baseline requires a baseline path')
         return 2
-    _write_baseline(baseline_path, issues)
-    emit_line(f'Baseline updated: {baseline_path.as_posix()}')
+    root = repo_root()
+    try:
+        _write_baseline(baseline_path, issues)
+    except OSError as exc:
+        emit_check_error(
+            'Doc format',
+            reason='failed to write baseline {0}: {1}'.format(
+                format_path(baseline_path, root),
+                exc,
+            ),
+        )
+        return 2
+    emit_check_success(
+        'Doc format baseline',
+        detail='updated {0} with {1} issue(s)'.format(
+            format_path(baseline_path, root),
+            len(set(issues)),
+        ),
+    )
     return 0
 
 
@@ -538,6 +559,54 @@ def _group_issues(issues: List[str]) -> Dict[str, List[str]]:
         file = issue.split(':')[0]
         by_file.setdefault(file, []).append(issue)
     return by_file
+
+
+def _render_issue_file_bullets(by_file: Dict[str, List[str]]) -> List[str]:
+    """Render human-readable issue bullets grouped by file."""
+    bullets = []
+    visible_files = sorted(by_file)[:MAX_FILES]
+    for file_path in visible_files:
+        file_issues = by_file[file_path]
+        lines = ['{0} ({1} issues)'.format(file_path, len(file_issues))]
+        for issue in file_issues[:MAX_ISSUES_PER_FILE]:
+            lines.append('  - {0}'.format(issue.split(':', 1)[1].strip()))
+        hidden_issue_count = len(file_issues) - min(len(file_issues), MAX_ISSUES_PER_FILE)
+        if hidden_issue_count > 0:
+            lines.append('  - ... {0} more issue(s)'.format(hidden_issue_count))
+        bullets.append('\n'.join(lines))
+    hidden_file_count = len(by_file) - len(visible_files)
+    if hidden_file_count > 0:
+        bullets.append('... {0} more file(s) omitted from screen output'.format(hidden_file_count))
+    return bullets
+
+
+def _render_failure_report(filtered_issues: List[str], ignored: int) -> str:
+    """Render one structured documentation format failure report."""
+    by_file = _group_issues(filtered_issues)
+    sections = [
+        render_section(
+            'Summary',
+            rows=[
+                ('Status', 'failed'),
+                ('Files with issues', len(by_file)),
+                ('Issues', len(filtered_issues)),
+                ('Ignored baseline issues', ignored),
+                ('Max files shown', MAX_FILES),
+                ('Max issues shown per file', MAX_ISSUES_PER_FILE),
+            ],
+        ),
+        render_section(
+            'Files with issues',
+            bullets=_render_issue_file_bullets(by_file),
+        ),
+        render_section(
+            'Hint',
+            bullets=[
+                'fix Markdown structure, fence, whitespace, and spacing issues before updating the tracked baseline'
+            ],
+        ),
+    ]
+    return render_report('Doc format', sections)
 
 
 def _report_issues(filtered_issues: List[str], ignored: int) -> int:
@@ -552,21 +621,7 @@ def _report_issues(filtered_issues: List[str], ignored: int) -> int:
         emit_check_success('Doc format')
         return 0
 
-    by_file = _group_issues(filtered_issues)
-    emit_line(f'Found {len(filtered_issues)} formatting issues in {len(by_file)} files:\n')
-
-    for file in sorted(by_file.keys())[:MAX_FILES]:
-        emit_line(f'\n{file}:')
-        for issue in by_file[file][:MAX_ISSUES_PER_FILE]:
-            emit_line(f'  {issue.split(":", 1)[1]}')
-        if len(by_file[file]) > MAX_ISSUES_PER_FILE:
-            emit_line(f'  ... and {len(by_file[file]) - MAX_ISSUES_PER_FILE} more')
-
-    if len(by_file) > MAX_FILES:
-        emit_line(f'\n... and {len(by_file) - MAX_FILES} more files')
-
-    if ignored:
-        emit_line(f'\nIgnored {ignored} baseline issues.')
+    emit_report(_render_failure_report(filtered_issues, ignored), level='error')
     return 1
 
 
@@ -574,17 +629,25 @@ def _run(args: SimpleNamespace) -> int:
     """Run all format checks."""
     root = repo_root()
     docs_dir = root / 'docs'
-    _print_header()
-    all_issues = _collect_issues(root, docs_dir, args.paths, args.jobs)
+    try:
+        all_issues = _collect_issues(root, docs_dir, args.paths, args.jobs)
+    except Exception as exc:
+        emit_check_error('Doc format', reason=str(exc))
+        return 2
     baseline_token = str(getattr(args, 'baseline', '') or '').strip()
     baseline_path = None if args.no_baseline or not baseline_token else Path(baseline_token)
+    if baseline_path is not None and not baseline_path.is_absolute():
+        baseline_path = root / baseline_path
     baseline_is_default = bool(getattr(args, 'baseline_is_default', False))
     if baseline_path is not None and not baseline_is_default and not baseline_path.exists():
-        emit_line(f'Doc format baseline {baseline_path.as_posix()} not found.')
-        return 1
-    baseline = _load_baseline(baseline_path)
+        emit_check_error(
+            'Doc format',
+            reason='baseline not found: {0}'.format(format_path(baseline_path, root)),
+        )
+        return 2
+    baseline = _load_baseline(baseline_path, root)
     if baseline is None:
-        return 1
+        return 2
 
     if args.update_baseline:
         return _update_baseline(baseline_path, all_issues)

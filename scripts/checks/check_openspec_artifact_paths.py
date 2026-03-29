@@ -10,7 +10,8 @@ from typing import Iterable
 from typing import List
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.openspec_artifact_defaults import OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
 from di_effect_tooling.repo.root import repo_root
@@ -132,12 +133,15 @@ def main() -> int:
     root = repo_root()
     issues = _collect_issues(root, _scan_paths(root))
     if issues:
-        emit_line('Legacy OpenSpec artifact paths detected:')
-        for issue in issues:
-            emit_line('- {0}'.format(issue))
-        emit_line('Use {0}.<name>.json.'.format(OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX))
+        emit_check_failure_report(
+            'OpenSpec artifact path contract',
+            issues=issues,
+            hint='use {0}.<name>.json and canonical openspec change/spec/decision paths'.format(
+                OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
+            ),
+        )
         return 1
-    emit_line('OpenSpec artifact path contract check passed.')
+    emit_check_success('OpenSpec artifact path contract')
     return 0
 
 

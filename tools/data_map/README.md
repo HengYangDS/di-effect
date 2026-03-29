@@ -20,13 +20,15 @@ Config-only stack for the data map app and helper scripts. Runtime state lives u
 
 Optional dependencies:
 
-- `pip install -r tools/data_map/requirements.txt` (FastAPI + Uvicorn for local API).
+- [`tools/data_map/requirements.txt`](requirements.txt): FastAPI + Uvicorn for the local API.
+  Install with `pip install -r tools/data_map/requirements.txt`.
 
 ---
 
 ## Dependencies (Optional)
 
-- Local API server: `python -m pip install -r tools/data_map/requirements.txt`
+- Local API server requirements: [`tools/data_map/requirements.txt`](requirements.txt)
+- Install locally: `python -m pip install -r tools/data_map/requirements.txt`
 
 ---
 

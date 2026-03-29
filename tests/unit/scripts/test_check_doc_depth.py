@@ -1,9 +1,12 @@
 """Tests for scripts.checks.check_doc_depth."""
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import List
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks.check_doc_depth import _find_deep_directories as find_deep_directories
+from scripts.checks.check_doc_depth import _run
 from scripts.checks.check_doc_depth import main
 
 # ============================================================================
@@ -65,3 +68,43 @@ def test_main_fail(tmp_path: Path) -> None:
 
 def test_main_missing_root(tmp_path: Path) -> None:
     assert main(['--root', str(tmp_path / 'nope')]) == 1
+
+
+def test_run_emits_failure_report_for_deep_directories(monkeypatch, tmp_path: Path) -> None:
+    reports = []
+    _make_tree(tmp_path, ['a/b/c/d'])
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path), max_depth=3))
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'Doc depth',
+                rows=[('Root', tmp_path.as_posix()), ('Max depth', 3)],
+                issues=['depth=4 a/b/c/d'],
+                hint='flatten deep documentation directories or adjust exempt roots deliberately',
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_depth_is_within_limit(monkeypatch, tmp_path: Path) -> None:
+    messages = []
+    _make_tree(tmp_path, ['a/b'])
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = _run(SimpleNamespace(root=str(tmp_path), max_depth=3))
+
+    assert exit_code == 0
+    assert messages == [
+        'Doc depth passed: all directories under {0} are within depth 3.'.format(
+            tmp_path.as_posix()
+        )
+    ]

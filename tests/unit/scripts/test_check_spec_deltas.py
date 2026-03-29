@@ -77,10 +77,12 @@ def _aggregate(
 
 
 def _patch_common(monkeypatch, tmp_path: Path, captured: List[str], changed_files) -> None:
+    def _capture(message, **kwargs):
+        captured.append(message)
+
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'git_changed_files', lambda *_a, **_kw: changed_files)
-    monkeypatch.setattr(module, 'emit_line', captured.append)
-    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
 
 
 def _surface_aggregate(
@@ -209,31 +211,40 @@ def test_main_passes_when_spec_delta_audit_has_no_issues(monkeypatch, tmp_path: 
     )
 
     assert module.main() == 0
-    assert captured == ['Spec delta detected.']
+    assert captured == ['Spec delta passed: spec changes cover code changes.']
 
 
 def test_main_fails_when_spec_delta_audit_reports_issues(monkeypatch, tmp_path: Path) -> None:
     captured: List[str] = []
+    reports = []
     _patch_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
+    surface_aggregate = _aggregate(
+        normalized_paths=('packages/demo.py', 'openspec/changes/add-feature/proposal.md'),
+        spec_touched=True,
+        code_touched=True,
+        issues=(
+            'openspec/changes/add-feature: missing required proposal.md',
+            'openspec/specs/change-lifecycle/spec.md: missing required ## Purpose section.',
+        ),
+    )
     monkeypatch.setattr(
         module,
         'read_openspec_changed_surface_aggregate',
-        lambda *_a, **_kw: _aggregate(
-            normalized_paths=('packages/demo.py', 'openspec/changes/add-feature/proposal.md'),
-            spec_touched=True,
-            code_touched=True,
-            issues=(
-                'openspec/changes/add-feature: missing required proposal.md',
-                'openspec/specs/change-lifecycle/spec.md: missing required ## Purpose section.',
-            ),
-        ),
+        lambda *_a, **_kw: surface_aggregate,
+    )
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
 
     assert module.main() == 1
-    assert captured == [
-        'OpenSpec validation failed.',
-        '- openspec/changes/add-feature: missing required proposal.md',
-        '- openspec/specs/change-lifecycle/spec.md: missing required ## Purpose section.',
+    assert reports == [
+        (
+            module._render_validation_failure_report(  # noqa: SLF001
+                surface_aggregate,
+                module._gate_issues(surface_aggregate),  # noqa: SLF001
+            ),
+            {'level': 'error'},
+        )
     ]
 
 
@@ -241,33 +252,43 @@ def test_main_fails_when_spec_delta_audit_reports_change_issues(
     monkeypatch, tmp_path: Path
 ) -> None:
     captured: List[str] = []
+    reports = []
     _patch_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
-    monkeypatch.setattr(
-        module,
-        'read_openspec_changed_surface_aggregate',
-        lambda *_a, **_kw: _surface_aggregate(
-            normalized_paths=('packages/demo.py', 'openspec/changes/add-feature/tasks.md'),
-            spec_touched=True,
-            code_touched=True,
-            changed_change_aggregate=_changed_change_aggregate(
-                relative_folder='openspec/changes/add-feature',
-                findings=(
-                    OpenSpecChangeFinding(
-                        relative_folder='openspec/changes/add-feature',
-                        severity=OPENSPEC_CHANGE_FINDING_ERROR,
-                        category=OPENSPEC_CHANGE_FINDING_TASKS,
-                        code='archive_completed_change',
-                        message='archive the change with `openspec archive add-feature`',
-                    ),
+    surface_aggregate = _surface_aggregate(
+        normalized_paths=('packages/demo.py', 'openspec/changes/add-feature/tasks.md'),
+        spec_touched=True,
+        code_touched=True,
+        changed_change_aggregate=_changed_change_aggregate(
+            relative_folder='openspec/changes/add-feature',
+            findings=(
+                OpenSpecChangeFinding(
+                    relative_folder='openspec/changes/add-feature',
+                    severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                    category=OPENSPEC_CHANGE_FINDING_TASKS,
+                    code='archive_completed_change',
+                    message='archive the change with `openspec archive add-feature`',
                 ),
             ),
         ),
     )
+    monkeypatch.setattr(
+        module,
+        'read_openspec_changed_surface_aggregate',
+        lambda *_a, **_kw: surface_aggregate,
+    )
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
 
     assert module.main() == 1
-    assert captured == [
-        'OpenSpec validation failed.',
-        '- openspec/changes/add-feature: archive the change with `openspec archive add-feature`',
+    assert reports == [
+        (
+            module._render_validation_failure_report(  # noqa: SLF001
+                surface_aggregate,
+                module._gate_issues(surface_aggregate),  # noqa: SLF001
+            ),
+            {'level': 'error'},
+        )
     ]
 
 
@@ -275,133 +296,131 @@ def test_main_emits_supplemental_routing_diagnostics_on_failure(
     monkeypatch, tmp_path: Path
 ) -> None:
     captured: List[str] = []
+    reports = []
     _patch_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
-    monkeypatch.setattr(
-        module,
-        'read_openspec_changed_surface_aggregate',
-        lambda *_a, **_kw: _surface_aggregate(
-            normalized_paths=(
-                'packages/demo.py',
-                'openspec/changes/alias-change/specs/legacy-validation/spec.md',
-            ),
-            spec_touched=True,
-            code_touched=True,
-            changed_change_aggregate=_changed_change_aggregate(
-                relative_folder='openspec/changes/alias-change',
-                findings=(
-                    OpenSpecChangeFinding(
-                        relative_folder='openspec/changes/alias-change',
-                        severity=OPENSPEC_CHANGE_FINDING_ERROR,
-                        category='proposal',
-                        code='modified_capability_uses_alias',
-                        message=(
-                            'proposal modifies live capability `openspec-validation` through alias '
-                            '`legacy-validation`; route active changes directly by live capability name'
-                        ),
+    surface_aggregate = _surface_aggregate(
+        normalized_paths=(
+            'packages/demo.py',
+            'openspec/changes/alias-change/specs/legacy-validation/spec.md',
+        ),
+        spec_touched=True,
+        code_touched=True,
+        changed_change_aggregate=_changed_change_aggregate(
+            relative_folder='openspec/changes/alias-change',
+            findings=(
+                OpenSpecChangeFinding(
+                    relative_folder='openspec/changes/alias-change',
+                    severity=OPENSPEC_CHANGE_FINDING_ERROR,
+                    category='proposal',
+                    code='modified_capability_uses_alias',
+                    message=(
+                        'proposal modifies live capability `openspec-validation` through alias '
+                        '`legacy-validation`; route active changes directly by live capability name'
                     ),
                 ),
             ),
-            routing_surface_aggregate=_routing_surface_aggregate(
-                entries=(
-                    ChangeRoutingEntry(
-                        change_name='alias-change',
-                        state='active',
-                        section='Modified Capabilities',
-                        capability='legacy-validation',
-                        normalized_capability='openspec-validation',
-                        primary_invariant='demo proof behavior',
-                        change='demo requirement update',
-                        reason=None,
-                        via=None,
-                        dynamic_facets={},
-                        facet_issues=(),
-                        proposal_path='openspec/changes/alias-change/proposal.md',
-                        route_resolution='alias',
-                        route_resolution_reason=None,
-                        route_resolution_candidates=(),
-                        historical_facet_normalized=False,
-                        legacy_via_normalized=False,
-                        alias_normalized=True,
-                        historical_rule_normalized=False,
+        ),
+        routing_surface_aggregate=_routing_surface_aggregate(
+            entries=(
+                ChangeRoutingEntry(
+                    change_name='alias-change',
+                    state='active',
+                    section='Modified Capabilities',
+                    capability='legacy-validation',
+                    normalized_capability='openspec-validation',
+                    primary_invariant='demo proof behavior',
+                    change='demo requirement update',
+                    reason=None,
+                    via=None,
+                    dynamic_facets={},
+                    facet_issues=(),
+                    proposal_path='openspec/changes/alias-change/proposal.md',
+                    route_resolution='alias',
+                    route_resolution_reason=None,
+                    route_resolution_candidates=(),
+                    historical_facet_normalized=False,
+                    legacy_via_normalized=False,
+                    alias_normalized=True,
+                    historical_rule_normalized=False,
+                ),
+            ),
+            governance_findings=(
+                OpenSpecRoutingFinding(
+                    proposal_path='openspec/changes/alias-change/proposal.md',
+                    change_name='alias-change',
+                    state='active',
+                    capability='legacy-validation',
+                    normalized_capability='openspec-validation',
+                    severity='error',
+                    category='governance',
+                    code='modified_capability_uses_alias',
+                    message=(
+                        'proposal modifies live capability `openspec-validation` through alias '
+                        '`legacy-validation`; route active changes directly by live capability name'
                     ),
                 ),
-                governance_findings=(
-                    OpenSpecRoutingFinding(
-                        proposal_path='openspec/changes/alias-change/proposal.md',
-                        change_name='alias-change',
-                        state='active',
-                        capability='legacy-validation',
-                        normalized_capability='openspec-validation',
-                        severity='error',
-                        category='governance',
-                        code='modified_capability_uses_alias',
-                        message=(
-                            'proposal modifies live capability `openspec-validation` through alias '
-                            '`legacy-validation`; route active changes directly by live capability name'
-                        ),
-                    ),
-                ),
-                findings=(
-                    OpenSpecRoutingFinding(
-                        proposal_path='openspec/changes/alias-change/proposal.md',
-                        change_name='alias-change',
-                        state='active',
-                        capability='legacy-validation',
-                        normalized_capability='openspec-validation',
-                        severity='warning',
-                        category='normalization',
-                        code='alias_normalized',
-                        message=(
-                            'capability `legacy-validation` normalizes to live capability '
-                            '`openspec-validation` through declared alias'
-                        ),
+            ),
+            findings=(
+                OpenSpecRoutingFinding(
+                    proposal_path='openspec/changes/alias-change/proposal.md',
+                    change_name='alias-change',
+                    state='active',
+                    capability='legacy-validation',
+                    normalized_capability='openspec-validation',
+                    severity='warning',
+                    category='normalization',
+                    code='alias_normalized',
+                    message=(
+                        'capability `legacy-validation` normalizes to live capability '
+                        '`openspec-validation` through declared alias'
                     ),
                 ),
             ),
         ),
     )
+    monkeypatch.setattr(
+        module,
+        'read_openspec_changed_surface_aggregate',
+        lambda *_a, **_kw: surface_aggregate,
+    )
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
 
     assert module.main() == 1
-    assert captured == [
-        'OpenSpec validation failed.',
+    assert reports == [
         (
-            '- openspec/changes/alias-change: proposal modifies live capability '
-            '`openspec-validation` through alias `legacy-validation`; route active changes '
-            'directly by live capability name'
-        ),
-        'Supplemental OpenSpec routing governance diagnostics (non-gating):',
-        (
-            '- openspec/changes/alias-change/proposal.md: proposal modifies live capability '
-            '`openspec-validation` through alias `legacy-validation`; route active changes '
-            'directly by live capability name'
-        ),
-        'Supplemental OpenSpec routing diagnostics (non-gating):',
-        (
-            '- openspec/changes/alias-change/proposal.md: capability `legacy-validation` '
-            'normalizes to live capability `openspec-validation` through declared alias'
-        ),
+            module._render_validation_failure_report(  # noqa: SLF001
+                surface_aggregate,
+                module._gate_issues(surface_aggregate),  # noqa: SLF001
+            ),
+            {'level': 'error'},
+        )
     ]
 
 
 def test_main_requires_spec_delta_for_code_changes(monkeypatch, tmp_path: Path) -> None:
     captured: List[str] = []
+    reports = []
     _patch_common(monkeypatch, tmp_path, captured, ['packages/demo.py'])
+    surface_aggregate = _aggregate(
+        normalized_paths=('packages/demo.py',),
+        spec_touched=False,
+        code_touched=True,
+    )
     monkeypatch.setattr(
         module,
         'read_openspec_changed_surface_aggregate',
-        lambda *_a, **_kw: _aggregate(
-            normalized_paths=('packages/demo.py',),
-            spec_touched=False,
-            code_touched=True,
-        ),
+        lambda *_a, **_kw: surface_aggregate,
+    )
+    monkeypatch.setattr(
+        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
 
     assert module.main() == 1
-    assert captured == [
-        'Spec delta required for code changes.',
+    assert reports == [
         (
-            'Create a change folder under openspec/changes/<slug>/ with proposal.md, tasks.md, '
-            'and a delta spec under specs/<capability>/spec.md, or update a live capability spec at '
-            'openspec/specs/<capability>/spec.md.'
-        ),
+            module._render_missing_delta_report(surface_aggregate),  # noqa: SLF001
+            {'level': 'error'},
+        )
     ]

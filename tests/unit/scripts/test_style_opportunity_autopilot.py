@@ -79,31 +79,6 @@ def test_path_in_scope_matches_nested_file():
     )
 
 
-def test_list_style_targets_cover_workflows_shell_and_dockerfiles(tmp_path: Path):
-    workflow = tmp_path / '.github' / 'workflows' / 'ci.yml'
-    shell_in_scripts = tmp_path / 'scripts' / 'demo.sh'
-    shell_in_tools_scripts = tmp_path / 'tools' / 'demo' / 'scripts' / 'sync.sh'
-    shell_outside_tools_scripts = tmp_path / 'tools' / 'demo' / 'bin' / 'skip.sh'
-    dockerfile = tmp_path / 'tools' / 'demo' / 'Dockerfile.dev'
-    for path in (
-        workflow,
-        shell_in_scripts,
-        shell_in_tools_scripts,
-        shell_outside_tools_scripts,
-        dockerfile,
-    ):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text('x\n', encoding='utf-8')
-    workflow_targets = style_opportunity_autopilot._list_workflow_style_targets(tmp_path)  # noqa: SLF001
-    shell_targets = style_opportunity_autopilot._list_shell_style_targets(tmp_path)  # noqa: SLF001
-    docker_targets = style_opportunity_autopilot._list_dockerfile_style_targets(tmp_path)  # noqa: SLF001
-    assert workflow_targets == [Path('.github/workflows/ci.yml')]
-    assert Path('scripts/demo.sh') in shell_targets
-    assert Path('tools/demo/scripts/sync.sh') in shell_targets
-    assert Path('tools/demo/bin/skip.sh') not in shell_targets
-    assert docker_targets == [Path('tools/demo/Dockerfile.dev')]
-
-
 def test_discover_shell_format_opportunities_uses_shfmt(monkeypatch, tmp_path: Path):
     target = tmp_path / 'scripts' / 'demo.sh'
     target.parent.mkdir(parents=True, exist_ok=True)

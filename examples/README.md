@@ -122,20 +122,20 @@ Layer focus notes:
 
 **Focus**: DI, Result, Effect, Computation core concepts
 
-| File                       | Concept              | Dependencies    | Scenario              | Lines |
-| -------------------------- | -------------------- | --------------- | --------------------- | ----- |
-| `injector_basics.py`       | DI fundamentals      | None            | Generic services      | ~100  |
-| `injector_dependencies.py` | Dependency graph     | injector_basics | Dependency chains     | ~120  |
-| `injector_scopes.py`       | Lifecycle management | injector_basics | SINGLETON/TRANSIENT   | ~130  |
-| `injector_async.py`        | Async DI             | injector_scopes | Concurrent resolution | ~140  |
-| `result_basics.py`         | Result fundamentals  | None            | Error handling        | ~120  |
-| `result_patterns.py`       | Result composition   | result_basics   | Railway pattern       | ~130  |
-| `effect_basics.py`         | Effect fundamentals  | result_patterns | Lazy computation      | ~140  |
-| `effect_patterns.py`       | Effect composition   | effect_basics   | Effect chains         | ~230  |
-| `computation_basics.py`    | Computation wrapper  | effect_basics   | Function wrapping     | ~130  |
-| `markers_advanced.py`      | Advanced markers     | injector_basics | Param/Value/ConfigKey | ~150  |
-| `lazy_dependencies.py`     | Circular deps        | injector_basics | Lazy[T]               | ~140  |
-| `factory.py`               | Factory pattern      | injector_basics | Protocol+DI           | ~170  |
+| File                                                               | Concept              | Dependencies    | Scenario              | Lines |
+| ------------------------------------------------------------------ | -------------------- | --------------- | --------------------- | ----- |
+| [`injector_basics.py`](foundations/injector_basics.py)             | DI fundamentals      | None            | Generic services      | ~100  |
+| [`injector_dependencies.py`](foundations/injector_dependencies.py) | Dependency graph     | injector_basics | Dependency chains     | ~120  |
+| [`injector_scopes.py`](foundations/injector_scopes.py)             | Lifecycle management | injector_basics | SINGLETON/TRANSIENT   | ~130  |
+| [`injector_async.py`](foundations/injector_async.py)               | Async DI             | injector_scopes | Concurrent resolution | ~140  |
+| [`result_basics.py`](foundations/result_basics.py)                 | Result fundamentals  | None            | Error handling        | ~120  |
+| [`result_patterns.py`](foundations/result_patterns.py)             | Result composition   | result_basics   | Railway pattern       | ~130  |
+| [`effect_basics.py`](foundations/effect_basics.py)                 | Effect fundamentals  | result_patterns | Lazy computation      | ~140  |
+| [`effect_patterns.py`](foundations/effect_patterns.py)             | Effect composition   | effect_basics   | Effect chains         | ~230  |
+| [`computation_basics.py`](foundations/computation_basics.py)       | Computation wrapper  | effect_basics   | Function wrapping     | ~130  |
+| [`markers_advanced.py`](foundations/markers_advanced.py)           | Advanced markers     | injector_basics | Param/Value/ConfigKey | ~150  |
+| [`lazy_dependencies.py`](foundations/lazy_dependencies.py)         | Circular deps        | injector_basics | Lazy[T]               | ~140  |
+| [`factory.py`](foundations/factory.py)                             | Factory pattern      | injector_basics | Protocol+DI           | ~170  |
 
 **Time Investment**: ~2 hours
 
@@ -143,13 +143,13 @@ Layer focus notes:
 
 **Focus**: Spec/Plan/Runner protocol, di-effect's core design
 
-| File          | Core Concept        | Dependencies                   | Importance | Lines |
-| ------------- | ------------------- | ------------------------------ | ---------- | ----- |
-| `pipeline.py` | Pipeline DSL basics | foundations/computation_basics | ⭐⭐       | ~150  |
+| File                                           | Core Concept        | Dependencies                   | Importance | Lines |
+| ---------------------------------------------- | ------------------- | ------------------------------ | ---------- | ----- |
+| [`pipeline.py`](dsl_and_pipelines/pipeline.py) | Pipeline DSL basics | foundations/computation_basics | ⭐⭐       | ~150  |
 
 **Critical Files** (deep learning required):
 
-- `pipeline.py`: Understand core Pipeline DSL construction
+- [`pipeline.py`](dsl_and_pipelines/pipeline.py): Understand core Pipeline DSL construction
 - Dependencies: All foundations/ core concepts
 
 **Time Investment**: ~1 hour
@@ -158,16 +158,16 @@ Layer focus notes:
 
 **Focus**: Various data source integration patterns
 
-| Data Source  | File                      | Scenario            | Key Technologies                | Lines |
-| ------------ | ------------------------- | ------------------- | ------------------------------- | ----- |
-| RDBMS        | `rdbms_connector.py`      | MySQL/PostgreSQL    | Connection pooling, SQL queries | ~180  |
-| Redis        | `redis_snapshot.py`       | Real-time snapshots | Pipeline batch reads            | ~160  |
-| DolphinDB    | `dolphindb_timeseries.py` | Time-series data    | Columnar storage, partitioning  | ~220  |
-| Memmap       | `memmap_storage.py`       | Memory-mapped files | High-performance I/O            | ~150  |
-| Object Store | `object_store.py`         | S3/OSS/FTP          | Object storage                  | ~200  |
-| Hybrid       | `hybrid_storage.py`       | DB → Object Store   | Data migration                  | ~190  |
-| DataFrame    | `dataframe_io.py`         | Pandas integration  | DataFrame I/O                   | ~140  |
-| Database     | `database.py`             | Database factory    | Connection management           | ~150  |
+| Data Source  | File                                                                | Scenario            | Key Technologies                | Lines |
+| ------------ | ------------------------------------------------------------------- | ------------------- | ------------------------------- | ----- |
+| RDBMS        | [`rdbms_connector.py`](data_ingestion/rdbms_connector.py)           | MySQL/PostgreSQL    | Connection pooling, SQL queries | ~180  |
+| Redis        | [`redis_snapshot.py`](data_ingestion/redis_snapshot.py)             | Real-time snapshots | Pipeline batch reads            | ~160  |
+| DolphinDB    | [`dolphindb_timeseries.py`](data_ingestion/dolphindb_timeseries.py) | Time-series data    | Columnar storage, partitioning  | ~220  |
+| Memmap       | [`memmap_storage.py`](data_ingestion/memmap_storage.py)             | Memory-mapped files | High-performance I/O            | ~150  |
+| Object Store | [`object_store.py`](data_ingestion/object_store.py)                 | S3/OSS/FTP          | Object storage                  | ~200  |
+| Hybrid       | [`hybrid_storage.py`](data_ingestion/hybrid_storage.py)             | DB → Object Store   | Data migration                  | ~190  |
+| DataFrame    | [`dataframe_io.py`](data_ingestion/dataframe_io.py)                 | Pandas integration  | DataFrame I/O                   | ~140  |
+| Database     | [`database.py`](data_ingestion/database.py)                         | Database factory    | Connection management           | ~150  |
 
 **Time Investment**: ~2 hours
 
@@ -177,10 +177,10 @@ Layer focus notes:
 
 **Why Critical**: Quantitative backtesting must avoid look-ahead bias; PIT is the core technique
 
-| File                 | Core Concept      | Dependencies         | Scenario          | Lines |
-| -------------------- | ----------------- | -------------------- | ----------------- | ----- |
-| `cdc_to_pit.py`      | CDC to PIT basics | data_ingestion/rdbms | A-share daily PIT | ~300  |
-| `binlog_realtime.py` | Binlog CDC        | cdc_to_pit           | Real-time CDC     | ~530  |
+| File                                                   | Core Concept      | Dependencies         | Scenario          | Lines |
+| ------------------------------------------------------ | ----------------- | -------------------- | ----------------- | ----- |
+| [`cdc_to_pit.py`](cdc_and_pit/cdc_to_pit.py)           | CDC to PIT basics | data_ingestion/rdbms | A-share daily PIT | ~300  |
+| [`binlog_realtime.py`](cdc_and_pit/binlog_realtime.py) | Binlog CDC        | cdc_to_pit           | Real-time CDC     | ~530  |
 
 **Key Technologies**:
 
@@ -197,16 +197,17 @@ Layer focus notes:
 
 **Core Value**: Complete production-grade pipelines for A-share market data processing
 
-| File                       | Scenario                 | Pipeline Flow                             | Key Features                    | Lines |
-| -------------------------- | ------------------------ | ----------------------------------------- | ------------------------------- | ----- |
-| `daily_factor_pipeline.py` | A-share daily E2E        | MySQL → CDC/PIT → Factors → DolphinDB/CSV | Complete factor calculation     | ~1940 |
-| `fundamental_pit.py`       | Financial statements PIT | RDBMS → PIT → Factor                      | Balance sheet, income statement | ~650  |
-| `minute_bars.py`           | Intraday minute bars     | DolphinDB → ResampleBars → Factors        | High-frequency data             | ~760  |
-| `tick_snapshot.py`         | Tick-level snapshots     | Redis → Process → Storage                 | Ultra-high frequency            | ~820  |
+| File                                                                   | Scenario                 | Pipeline Flow                             | Key Features                    | Lines |
+| ---------------------------------------------------------------------- | ------------------------ | ----------------------------------------- | ------------------------------- | ----- |
+| [`daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py) | A-share daily E2E        | MySQL → CDC/PIT → Factors → DolphinDB/CSV | Complete factor calculation     | ~1940 |
+| [`fundamental_pit.py`](quant_scenarios/fundamental_pit.py)             | Financial statements PIT | RDBMS → PIT → Factor                      | Balance sheet, income statement | ~650  |
+| [`minute_bars.py`](quant_scenarios/minute_bars.py)                     | Intraday minute bars     | DolphinDB → ResampleBars → Factors        | High-frequency data             | ~760  |
+| [`tick_snapshot.py`](quant_scenarios/tick_snapshot.py)                 | Tick-level snapshots     | Redis → Process → Storage                 | Ultra-high frequency            | ~820  |
 
 **Critical Example**:
 
-- `daily_factor_pipeline.py`: Complete reference implementation
+- [`daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py): Complete reference
+  implementation
   - CDC event normalization
   - PIT zipper table construction
   - Multi-factor calculation
@@ -219,11 +220,11 @@ Layer focus notes:
 
 **Focus**: Multi-source data integration and alignment
 
-| File                     | Pattern                    | Use Case                        | Complexity | Lines |
-| ------------------------ | -------------------------- | ------------------------------- | ---------- | ----- |
-| `multi_source_fusion.py` | Multi-source join          | Integrate Wind/JuYuan/Bloomberg | Medium     | ~510  |
-| `multi_source_pit.py`    | Multi-source PIT alignment | Align PIT from multiple vendors | High       | ~480  |
-| `multi_sink.py`          | Multi-sink parallel writes | Write to DB + File + Cache      | Medium     | ~300  |
+| File                                                           | Pattern                    | Use Case                        | Complexity | Lines |
+| -------------------------------------------------------------- | -------------------------- | ------------------------------- | ---------- | ----- |
+| [`multi_source_fusion.py`](data_fusion/multi_source_fusion.py) | Multi-source join          | Integrate Wind/JuYuan/Bloomberg | Medium     | ~510  |
+| [`multi_source_pit.py`](data_fusion/multi_source_pit.py)       | Multi-source PIT alignment | Align PIT from multiple vendors | High       | ~480  |
+| [`multi_sink.py`](data_fusion/multi_sink.py)                   | Multi-sink parallel writes | Write to DB + File + Cache      | Medium     | ~300  |
 
 **Time Investment**: ~2 hours
 
@@ -231,11 +232,11 @@ Layer focus notes:
 
 **Focus**: Enterprise data governance and quality assurance
 
-| File                     | Focus               | Integration                            | Lines |
-| ------------------------ | ------------------- | -------------------------------------- | ----- |
-| `quality_lineage.py`     | Quality + Lineage   | Data quality checks + lineage tracking | ~580  |
-| `hotpath_monitoring.py`  | Hot path monitoring | Critical path health monitoring        | ~470  |
-| `datahub_integration.py` | DataHub metadata    | Emit metadata to DataHub               | ~230  |
+| File                                                                      | Focus               | Integration                            | Lines |
+| ------------------------------------------------------------------------- | ------------------- | -------------------------------------- | ----- |
+| [`quality_lineage.py`](governance_and_quality/quality_lineage.py)         | Quality + Lineage   | Data quality checks + lineage tracking | ~580  |
+| [`hotpath_monitoring.py`](governance_and_quality/hotpath_monitoring.py)   | Hot path monitoring | Critical path health monitoring        | ~470  |
+| [`datahub_integration.py`](governance_and_quality/datahub_integration.py) | DataHub metadata    | Emit metadata to DataHub               | ~230  |
 
 **Time Investment**: ~1.5 hours
 
@@ -243,10 +244,10 @@ Layer focus notes:
 
 **Focus**: Integration with production orchestration systems
 
-| File                  | Orchestrator          | Pattern                  | Lines |
-| --------------------- | --------------------- | ------------------------ | ----- |
-| `factor_scheduler.py` | Quantitative Platform | Daily factor calculation | ~400  |
-| `web_flask.py`        | WSGI                  | Health and metadata API  | ~120  |
+| File                                                       | Orchestrator          | Pattern                  | Lines |
+| ---------------------------------------------------------- | --------------------- | ------------------------ | ----- |
+| [`factor_scheduler.py`](orchestration/factor_scheduler.py) | Quantitative Platform | Daily factor calculation | ~400  |
+| [`web_flask.py`](orchestration/web_flask.py)               | WSGI                  | Health and metadata API  | ~120  |
 
 **Note**: Demonstrates realistic quant platform orchestration with multi-service DI, caching, and
 error handling. Airflow/Dagster exports are handled via `di-effect-orchestration` package adapters
@@ -257,13 +258,13 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 **Focus**: Production-grade advanced capabilities
 
-| File               | Topic               | Key Technologies              | Lines |
-| ------------------ | ------------------- | ----------------------------- | ----- |
-| `monitoring.py`    | Pipeline monitoring | Metrics, alerts, dashboards   | ~400  |
-| `governance.py`    | Data governance     | Metadata management, catalog  | ~450  |
-| `streaming.py`     | Real-time streaming | Kafka CDC, stream processing  | ~500  |
-| `compliance.py`    | Compliance & cost   | Audit logs, cost optimization | ~380  |
-| `feature_store.py` | Feature engineering | Feature computation, serving  | ~420  |
+| File                                                       | Topic               | Key Technologies              | Lines |
+| ---------------------------------------------------------- | ------------------- | ----------------------------- | ----- |
+| [`monitoring.py`](advanced_production/monitoring.py)       | Pipeline monitoring | Metrics, alerts, dashboards   | ~400  |
+| [`governance.py`](advanced_production/governance.py)       | Data governance     | Metadata management, catalog  | ~450  |
+| [`streaming.py`](advanced_production/streaming.py)         | Real-time streaming | Kafka CDC, stream processing  | ~500  |
+| [`compliance.py`](advanced_production/compliance.py)       | Compliance & cost   | Audit logs, cost optimization | ~380  |
+| [`feature_store.py`](advanced_production/feature_store.py) | Feature engineering | Feature computation, serving  | ~420  |
 
 **Time Investment**: ~3 hours
 
@@ -285,11 +286,11 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 ### Quantitative Scenarios
 
-| Market  | Frequency | Files                                        |
-| ------- | --------- | -------------------------------------------- |
-| A-share | Daily     | daily_factor_pipeline.py, fundamental_pit.py |
-| A-share | Minute    | minute_bars.py                               |
-| A-share | Tick      | tick_snapshot.py                             |
+| Market  | Frequency | Files                                                                                                                          |
+| ------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A-share | Daily     | [daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py), [fundamental_pit.py](quant_scenarios/fundamental_pit.py) |
+| A-share | Minute    | [minute_bars.py](quant_scenarios/minute_bars.py)                                                                               |
+| A-share | Tick      | [tick_snapshot.py](quant_scenarios/tick_snapshot.py)                                                                           |
 
 ---
 
@@ -311,7 +312,7 @@ error handling. Airflow/Dagster exports are handled via `di-effect-orchestration
 
 - Day 1-2: CDC concepts and implementation
 - Day 3-4: PIT zipper tables
-- Day 5: Review daily_factor_pipeline.py
+- Day 5: Review [daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py)
 
 ### Week 4: Advanced Topics (8-10 hours)
 
@@ -366,7 +367,7 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 # ✅ Created once, reused everywhere (40-60% faster)
 ```
 
-**See**: `foundations/injector_scopes.py`
+**See**: [`foundations/injector_scopes.py`](foundations/injector_scopes.py)
 
 ### Tip 2: Leverage Parallel Pipeline Execution
 
@@ -391,7 +392,8 @@ def merge(prices: dict, fundamentals: dict) -> dict:  # Waits for both
 
 **Impact**: 2-3x speedup for I/O-bound pipelines
 
-**See**: `notebooks/quickstart/first_pipeline.ipynb` (Example 3)
+**See**: [`notebooks/quickstart/first_pipeline.ipynb`](notebooks/quickstart/first_pipeline.ipynb)
+(Example 3)
 
 ### Tip 3: Use Lazy[T] Only When Necessary
 
@@ -411,7 +413,7 @@ class Service:
         self.logger = logger  # Direct access
 ```
 
-**See**: `foundations/lazy_dependencies.py`
+**See**: [`foundations/lazy_dependencies.py`](foundations/lazy_dependencies.py)
 
 ### Tip 4: Batch CDC Event Processing
 
@@ -430,7 +432,9 @@ for i in range(0, len(cdc_events), batch_size):
     process_batch(batch)  # 10-50x faster
 ```
 
-**See**: `quant_scenarios/daily_factor_pipeline.py` (apply_cdc_events)
+**See**:
+[`quant_scenarios/daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py)
+(apply_cdc_events)
 
 ### Tip 5: Profile Before Optimizing
 
@@ -457,7 +461,9 @@ stats.print_stats(20)  # Top 20 slowest functions
 - > 10ms per call AND >100 calls/sec, OR
 - User-facing latency >100ms
 
-**See**: `notebooks/quickstart/production_patterns.ipynb` (Pattern 5)
+**See**:
+[`notebooks/quickstart/production_patterns.ipynb`](notebooks/quickstart/production_patterns.ipynb)
+(Pattern 5)
 
 ### Performance Benchmarks
 
@@ -549,6 +555,8 @@ When adding new examples:
 1. Update this README with new examples
 1. Add tests under the tests/integration/examples suite
 
-- **Total Examples**: 39 Python files (~9400 lines)
-- **Test Coverage**: 8/8 integration tests passing (100%)
-- **Quality**: Production-grade quantitative data platform reference implementations
+**Total Examples**: 39 Python files (~9400 lines)
+
+**Test Coverage**: 8/8 integration tests passing (100%)
+
+**Quality**: Production-grade quantitative data platform reference implementations

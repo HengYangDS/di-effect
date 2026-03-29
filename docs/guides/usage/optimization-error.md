@@ -61,7 +61,8 @@ stats = injector.plan_cache_stats()
 # stats include hits/misses/evictions for validation
 ```
 
-**Performance targets**: see guides/perf/benchmarks.md (numbers are workload-dependent).
+**Performance targets**: see
+[`guides/perf/benchmarks.md`](../perf/benchmarks.md) (numbers are workload-dependent).
 
 ### Signature Cache
 

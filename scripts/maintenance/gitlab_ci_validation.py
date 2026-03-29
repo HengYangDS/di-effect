@@ -1,4 +1,4 @@
-"""Shared GitLab CI validation helpers for official and local backends."""
+"""Validate GitLab CI definitions with shared runtime helpers."""
 
 # ============================================================================
 # Imports
@@ -9,24 +9,24 @@ from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import apply_cli_options
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.process.commands import find_executable
-from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.external_quality_tool_catalog import list_gitlab_ci_targets
+from di_effect_tooling.repo.gitlab_ci_validation_runtime import run_gitlab_validation
 from di_effect_tooling.repo.root import repo_root
-from scripts.maintenance import external_quality_tools
 
 # ============================================================================
 # Config
 # ============================================================================
 
-VALID_GITLAB_VALIDATORS = frozenset(
-    {'auto', *external_quality_tools.GITLAB_VALIDATOR_TOOL_NAMES, 'none'}
-)
-DEFAULT_GITLAB_PIPELINE_FILES = external_quality_tools.DEFAULT_GITLAB_PIPELINE_FILES
+SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 # ============================================================================
 # CLI
@@ -47,11 +47,12 @@ EXTRA_ARGS_OPTION = typer.Option(
 
 @app.command()
 def run(
+    ctx: typer.Context,
     pipeline_file: Optional[List[str]] = PIPELINE_FILE_OPTION,
     validator: str = typer.Option(
         'auto',
         '--validator',
-        help='Validator backend: auto|glab|none.',
+        help='Validator backend: auto|glab|gitlab-ci-local|none.',
     ),
     dry_run: bool = typer.Option(
         False,
@@ -69,6 +70,9 @@ def run(
         help='Git ref for glab ci lint.',
     ),
     extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate one or more GitLab CI pipeline files."""
     args = SimpleNamespace(
@@ -79,110 +83,20 @@ def run(
         ref=ref,
         extra_args=extra_args,
     )
+    apply_cli_options(
+        ctx,
+        args,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
     return _run_cli(args)
 
 
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _list_gitlab_ci_targets(root: Path) -> List[Path]:
-    """List repo-relative GitLab CI pipeline targets that exist."""
-    return external_quality_tools._list_gitlab_ci_targets(root)
-
-
-def _gitlab_validator_available(name: str) -> bool:
-    """Return True when a validator backend executable is available."""
-    return external_quality_tools._gitlab_validator_available(name, resolver=find_executable)
-
-
-def _available_gitlab_validators() -> Tuple[str, ...]:
-    """Return available GitLab validation backends in preference order."""
-    return external_quality_tools._available_gitlab_validators(resolver=find_executable)
-
-
-def _resolve_gitlab_validator_backend(
-    requested: str,
-    *,
-    dry_run: bool = False,
-    include_jobs: bool = False,
-    ref: str = '',
-) -> str:
-    """Resolve requested backend to a concrete validator."""
-    normalized = str(requested or '').strip().lower() or 'auto'
-    if normalized not in VALID_GITLAB_VALIDATORS:
-        raise ValueError('validator must be one of: auto, glab, none')
-    if normalized == 'none':
-        return 'none'
-    _ = (dry_run, include_jobs, ref)
-    if not _gitlab_validator_available('glab'):
-        raise SystemExit(127)
-    return 'glab'
-
-
-def _build_gitlab_validation_command(
-    *,
-    root: Path,
-    validator: str,
-    pipeline_file: str,
-    dry_run: bool = False,
-    include_jobs: bool = False,
-    ref: str = '',
-    extra_args: Optional[Sequence[str]] = None,
-) -> List[str]:
-    """Build a GitLab CI validation command for the selected backend."""
-    _ = root
-    backend = _resolve_gitlab_validator_backend(
-        validator,
-        dry_run=dry_run,
-        include_jobs=include_jobs,
-        ref=ref,
-    )
-    pipeline = str(Path(str(pipeline_file).strip() or DEFAULT_GITLAB_PIPELINE_FILES[0].as_posix()))
-    args = []
-    for item in list(extra_args or []):
-        token = str(item).strip()
-        if token:
-            args.append(token)
-    _ = backend
-    executable = find_executable('glab')
-    if not executable:
-        raise SystemExit(127)
-    command = [executable, 'ci', 'lint', pipeline]
-    if dry_run:
-        command.append('--dry-run')
-    if include_jobs:
-        command.append('--include-jobs')
-    ref_token = str(ref or '').strip()
-    if ref_token:
-        command.extend(['--ref', ref_token])
-    command.extend(args)
-    return command
-
-
-def _run_gitlab_validation(
-    *,
-    root: Path,
-    validator: str,
-    pipeline_file: str,
-    dry_run: bool = False,
-    include_jobs: bool = False,
-    ref: str = '',
-    extra_args: Optional[Sequence[str]] = None,
-) -> int:
-    """Execute GitLab CI validation via the selected backend."""
-    command = _build_gitlab_validation_command(
-        root=root,
-        validator=validator,
-        pipeline_file=pipeline_file,
-        dry_run=dry_run,
-        include_jobs=include_jobs,
-        ref=ref,
-        extra_args=extra_args,
-    )
-    result = run_command(command, cwd=root, check=False)
-    return int(result.returncode)
 
 
 def _resolve_pipeline_targets(root: Path, raw_pipeline_files: Optional[Sequence[str]]) -> List[str]:
@@ -194,7 +108,7 @@ def _resolve_pipeline_targets(root: Path, raw_pipeline_files: Optional[Sequence[
             if token:
                 targets.append(Path(token).as_posix())
         return targets
-    return [path.as_posix() for path in _list_gitlab_ci_targets(root)]
+    return [path.as_posix() for path in list_gitlab_ci_targets(root)]
 
 
 def _run_cli(args: SimpleNamespace) -> int:
@@ -210,7 +124,7 @@ def _run_cli(args: SimpleNamespace) -> int:
         return 0
     try:
         for pipeline_file in targets:
-            exit_code = _run_gitlab_validation(
+            exit_code = run_gitlab_validation(
                 root=root,
                 validator=validator,
                 pipeline_file=pipeline_file,
@@ -227,22 +141,6 @@ def _run_cli(args: SimpleNamespace) -> int:
         return int(exc.code or 1)
     emit_line('GitLab CI validation passed for {0} target(s).'.format(len(targets)))
     return 0
-
-
-def __getattr__(name: str):
-    """Provide compatibility access for legacy GitLab CI helper names."""
-    legacy_members = (
-        ('list_gitlab_ci_targets', _list_gitlab_ci_targets),
-        ('gitlab_validator_available', _gitlab_validator_available),
-        ('available_gitlab_validators', _available_gitlab_validators),
-        ('resolve_gitlab_validator_backend', _resolve_gitlab_validator_backend),
-        ('build_gitlab_validation_command', _build_gitlab_validation_command),
-        ('run_gitlab_validation', _run_gitlab_validation),
-    )
-    for key, value in legacy_members:
-        if name == key:
-            return value
-    raise AttributeError(name)
 
 
 # ============================================================================

@@ -16,12 +16,13 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_ls_files
@@ -219,14 +220,19 @@ def _run(args) -> int:
                 return 0
     violations = _scan_files(root, candidates)
     if violations:
-        emit_line('CLI framework import violations found:')
-        for rel_path, lineno, line in violations:
-            emit_line(f'- {rel_path}:{lineno}: {line}')
+        emit_check_failure_report(
+            'CLI framework',
+            issues=[
+                '{0}:{1}: {2}'.format(rel_path, lineno, line)
+                for rel_path, lineno, line in violations
+            ],
+            hint='use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces',
+        )
         return 1
     if cache_entries is not None and cache_path is not None and fingerprint:
         cache_entries[_cache_key()] = {'fingerprint': fingerprint}
         _save_cache(cache_path, cache_entries)
-    emit_line('CLI framework check passed.')
+    emit_check_success('CLI framework')
     return 0
 
 

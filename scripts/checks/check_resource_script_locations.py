@@ -11,7 +11,9 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.registry import ResourceRegistry
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_ALLOWED_NON_PACK_PREFIXES
 from di_effect_tooling.repo.resource_rules_policy import RESOURCE_SCRIPT_MIN_PACK_PARTS
@@ -33,10 +35,9 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 def _load_registry_entries(root: Path) -> Set[Tuple[str, str]]:
     """Load registry entries."""
-    registry_path = (root / RESOURCE_SCRIPT_REGISTRY_PATH).resolve()
+    registry_path = root / RESOURCE_SCRIPT_REGISTRY_PATH
     if not registry_path.exists():
-        emit_line(f'Resource registry not found: {registry_path}')
-        raise FileNotFoundError(str(registry_path))
+        raise FileNotFoundError(RESOURCE_SCRIPT_REGISTRY_PATH.as_posix())
     registry = ResourceRegistry.load_json(str(registry_path))
     entries: Set[Tuple[str, str]] = set()
     for entry in registry.entries():
@@ -53,7 +54,10 @@ def _is_allowed_non_pack(rel: str) -> bool:
 
 def _iter_scripts(root: Path) -> List[Path]:
     """Iterate scripts."""
-    return iter_repo_paths_by_suffix(root, suffixes=RESOURCE_SCRIPT_SUFFIXES)
+    return sorted(
+        iter_repo_paths_by_suffix(root, suffixes=RESOURCE_SCRIPT_SUFFIXES),
+        key=lambda path: path.as_posix(),
+    )
 
 
 def _split_pack_rel(rel: str) -> Tuple[str, str]:
@@ -78,7 +82,11 @@ def main() -> int:
     root = repo_root()
     try:
         registered = _load_registry_entries(root)
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
+        emit_check_error(
+            'Resource script location',
+            reason='resource registry not found: {0}'.format(exc),
+        )
         return 1
     errors: List[str] = []
     packs_prefix = RESOURCE_SCRIPT_PACKS_ROOT.as_posix() + '/'
@@ -101,12 +109,15 @@ def main() -> int:
         errors.append(f'{rel} outside resources/packs (move into a resource pack)')
 
     if errors:
-        emit_line('Resource script location errors:')
-        for error in errors:
-            emit_line(f'- {error}')
+        emit_check_failure_report(
+            'Resource script location',
+            issues=errors,
+            hint='move scripts into resources/packs/<pack>/... and register them in resources/registry/resources.json',
+            issue_title='Placement issues',
+        )
         return 1
 
-    emit_line('Resource script location check passed.')
+    emit_check_success('Resource script location')
     return 0
 
 

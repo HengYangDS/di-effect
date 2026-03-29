@@ -28,7 +28,7 @@ Before submitting a new example:
 - [ ] **Documented**: Inline comments for complex logic
 - [ ] **Tested**: Works as described
 - [ ] **Categorized**: Fits into existing directory structure
-- [ ] **Cross-referenced**: Added to index.md
+- [ ] **Cross-referenced**: Added to [examples/index.md](index.md)
 - [ ] **README updated**: Listed in appropriate README
 - [ ] **Type hints**: Complete type annotations
 - [ ] **Guidelines compliant**: Follows [rules/guidelines.md](../rules/guidelines.md)
@@ -226,9 +226,9 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 **Examples**:
 
-- `injector_basics.py`
-- `result_basics.py`
-- `effect_basics.py`
+- [`injector_basics.py`](foundations/injector_basics.py)
+- [`result_basics.py`](foundations/result_basics.py)
+- [`effect_basics.py`](foundations/effect_basics.py)
 
 ### 🟡 Intermediate Examples
 
@@ -245,9 +245,9 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 **Examples**:
 
-- `pipeline_steps.py`
-- `cdc_to_pit.py`
-- `multi_source_fusion.py`
+- [`pipeline_steps.py`](dsl_and_pipelines/pipeline_steps.py)
+- [`cdc_to_pit.py`](cdc_and_pit/cdc_to_pit.py)
+- [`multi_source_fusion.py`](data_fusion/multi_source_fusion.py)
 
 ### 🔴 Advanced Examples
 
@@ -264,9 +264,9 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 **Examples**:
 
-- `daily_factor_pipeline.py`
-- `quality_lineage.py`
-- `streaming.py`
+- [`daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py)
+- [`quality_lineage.py`](governance_and_quality/quality_lineage.py)
+- [`streaming.py`](advanced_production/streaming.py)
 
 ⚠️ **Note**: Files >750 lines should be split (see
 [`rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard`](../rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard))
@@ -330,7 +330,7 @@ Directory purpose:
 
 ### Add to index.md
 
-Update `examples/index.md` in appropriate sections:
+Update [`examples/index.md`](index.md) in appropriate sections:
 
 ```markdown
 ### By Difficulty Level
@@ -344,7 +344,7 @@ Update `examples/index.md` in appropriate sections:
 
 ### Update Category README
 
-Add to category's README (e.g., `foundations/README.md`):
+Add to category's README (e.g., [`foundations/README.md`](foundations/README.md)):
 
 ```markdown
 ### Phase X: [Category Name]
@@ -442,7 +442,7 @@ def connect(timeout: int = 30):  # Magic number
 
 ### File Names
 
-- Use snake_case: `multi_source_fusion.py`
+- Use snake_case: [`multi_source_fusion.py`](data_fusion/multi_source_fusion.py)
 - Be descriptive: `binlog_realtime.py` not `binlog.py`
 - Avoid generic names: `advanced_pipeline.py` not `pipeline2.py`
 
@@ -639,10 +639,10 @@ Follow all checklists and templates above.
 
 ### Update Documentation
 
-- Add to `index.md`
+- Add to [`examples/index.md`](index.md)
 - Update category README
 - Add Related Examples footer
-- Update main `examples/README.md` if adding new category
+- Update main [`examples/README.md`](README.md) if adding new category
 
 ### Self-Review Checklist
 
@@ -654,7 +654,7 @@ Follow all checklists and templates above.
 - [ ] Output is clear and pedagogical
 - [ ] No magic numbers (constants used)
 - [ ] No secrets in code
-- [ ] Added to index.md
+- [ ] Added to [examples/index.md](index.md)
 - [ ] Category README updated
 - [ ] Related Examples footer added
 - [ ] Guidelines compliant ([rules/guidelines.md](../rules/guidelines.md))
@@ -717,10 +717,10 @@ Brief description of the example
 
 Before contributing, review:
 
-1. **Existing Examples**: Study `foundations/` directory
+1. **Existing Examples**: Study [foundations/README.md](foundations/README.md)
 1. **Guidelines**: Read [rules/guidelines.md](../rules/guidelines.md)
-1. **INDEX**: Review `examples/index.md` for organization
-1. **Quick Reference**: Check `reference.md` for patterns
+1. **INDEX**: Review [examples/index.md](index.md) for organization
+1. **Quick Reference**: Check [reference.md](reference.md) for patterns
 
 ---
 

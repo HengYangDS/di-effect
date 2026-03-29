@@ -18,7 +18,7 @@ MCP, Skills, and YouTrack with minimal manual setup.
 1. YouTrack (Docker local): issue status lifecycle and audit trail.
 1. MCP profiles:
    `agentic-team`（youtrack 主控）/ `agentic-team-gitlab`（gitlab 适配链路）。
-1. Skills: reusable operating procedures (`skills/`).
+1. Skills: reusable operating procedures ([`skills/README.md`](../../skills/README.md)).
 1. Role matrix runtime file: `var/tools/agents/team/role-matrix.json`.
 
 ---
@@ -35,9 +35,13 @@ GitLab 适配链路：
 python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-team-gitlab --work-provider gitlab
 ```
 
+Bootstrap implementation:
+[`scripts/ops/bootstrap_agentic_team_workspace.py`](../../scripts/ops/bootstrap_agentic_team_workspace.py)
+
 Bootstrap performs:
 
-1. Start local YouTrack stack (`tools/youtrack/docker-compose.youtrack.yml`).
+1. Start local YouTrack stack
+   ([`tools/youtrack/docker-compose.youtrack.yml`](../../tools/youtrack/docker-compose.youtrack.yml)).
 1. Install MCP profile by provider (`agentic-team` or `agentic-team-gitlab`).
 1. Run MCP gates (`plan/edit/validate/release`).
 1. Generate runtime role matrix from template.
@@ -48,7 +52,9 @@ Bootstrap performs:
 ## Porting to Other Projects
 
 1. Copy these paths into target repo:
-   `tools/youtrack/`, `.config/tooling/agents/team/`, `scripts/ops/bootstrap_agentic_team_workspace.py`.
+   [`tools/youtrack/docker-compose.youtrack.yml`](../../tools/youtrack/docker-compose.youtrack.yml),
+   [`.config/tooling/agents/team/README.md`](../../.config/tooling/agents/team/README.md), and
+   [`scripts/ops/bootstrap_agentic_team_workspace.py`](../../scripts/ops/bootstrap_agentic_team_workspace.py).
 1. Keep role template + skill list project-specific.
 1. Keep MCP profile naming family stable (`agentic-team*`) for workflow portability.
 1. Re-run bootstrap in new repo root.

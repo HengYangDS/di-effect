@@ -16,5 +16,9 @@ python -m di_effect_cli.agents.cli autopilot --json-lines --git-config .config/t
 python -m di_effect_cli.agents.cli commit --plan --git-config .config/tooling/agents/profiles/docs-governance-batch.toml
 ```
 
+Workflow entrypoints:
+[`scripts/run/run_agentic_workflow.py`](../../../../scripts/run/run_agentic_workflow.py) and
+[`packages/di-effect-cli/src/di_effect_cli/agents/cli.py`](../../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py)
+
 Keep [`.config/tooling/agents/git.unattended.toml`](../git.unattended.toml) aligned with
 [`.config/tooling/agents/profiles/unattended.toml`](unattended.toml) if both are used.

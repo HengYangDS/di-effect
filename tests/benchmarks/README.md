@@ -65,25 +65,25 @@ python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-js
 
 ## Benchmark Groups
 
-Resolution (`test_resolution.py`):
+Resolution ([`test_resolution.py`](test_resolution.py)):
 
 - `test_simple_resolution`: 2-level dependency chain
 - `test_deep_resolution`: 5-level dependency chain
 - `test_wide_resolution`: 5 parallel dependencies
 
-Cache (`test_cache.py`):
+Cache ([`test_cache.py`](test_cache.py)):
 
 - `test_singleton_cache_hits`: Singleton scope caching
 - `test_transient_no_cache`: Transient scope (baseline)
 - `test_registry_cache_lookup`: Registry lookup performance
 
-Compilation (`test_compilation.py`):
+Compilation ([`test_compilation.py`](test_compilation.py)):
 
 - `test_compilation_with_cache`: Compilation plan caching
 - `test_compilation_without_cache`: Fresh compilation
 - `test_shared_plan_cache`: Shared plan reuse
 
-Concurrency + graph scale (`test_concurrency_graph.py`):
+Concurrency + graph scale ([`test_concurrency_graph.py`](test_concurrency_graph.py)):
 
 - `test_large_graph_resolution`: Resolution on a larger dependency graph
 - `test_singleton_concurrent_resolution`: Singleton contention under thread pool load

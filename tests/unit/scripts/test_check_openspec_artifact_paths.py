@@ -6,6 +6,7 @@
 
 from pathlib import Path
 
+import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_openspec_artifact_paths as module
 
 # ============================================================================
@@ -176,3 +177,54 @@ def test_main_fails_for_flat_bucket_redirect_files(monkeypatch, tmp_path: Path):
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     assert module.main() == 1
+
+
+def test_main_emits_failure_report_for_legacy_artifact_markers(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_scan_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        module,
+        '_collect_issues',
+        lambda _root, _paths: [
+            "docs/contract.md:3 contains legacy marker 'artifacts/spec_toolchain_probe.live.json'"
+        ],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module.main()
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'OpenSpec artifact path contract',
+                issues=[
+                    "docs/contract.md:3 contains legacy marker 'artifacts/spec_toolchain_probe.live.json'"
+                ],
+                hint='use {0}.<name>.json and canonical openspec change/spec/decision paths'.format(
+                    module.OPENSPEC_TOOLCHAIN_PROBE_REPORT_PREFIX
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_main_emits_success_for_canonical_artifact_paths(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_scan_paths', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(module, '_collect_issues', lambda _root, _paths: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['OpenSpec artifact path contract passed.']

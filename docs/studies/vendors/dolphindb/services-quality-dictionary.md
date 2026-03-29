@@ -18,6 +18,8 @@
 
 ### DDB-11.06.02 Rule ID guidance
 
-- Use rule IDs in domain dictionaries (per DDB-12.02 in `monitoring-domain-dictionary.md`) and
-  contracts (per DDB-11.05 in `services-contracts-versioning.md`).
+- Use rule IDs in domain dictionaries (per DDB-12.02 in
+  [`monitoring-domain-dictionary.md`](monitoring-domain-dictionary.md)) and contracts (per
+  DDB-11.05 in
+  [`services-contracts-versioning.md`](services-contracts-versioning.md)).
 - Extend rules with `Q-FIELD-NNN` identifiers per domain.

@@ -38,9 +38,11 @@ from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.collaboration_artifact_defaults import (
     MAINTENANCE_STYLE_OPPORTUNITIES_JSON,
 )
+from di_effect_tooling.repo.external_quality_tool_catalog import list_dockerfile_style_targets
+from di_effect_tooling.repo.external_quality_tool_catalog import list_shell_style_targets
+from di_effect_tooling.repo.external_quality_tool_catalog import list_workflow_style_targets
 from di_effect_tooling.repo.root import repo_root
 from scripts.checks import check_config_layout
-from scripts.maintenance import external_quality_tools
 
 # ============================================================================
 # Config
@@ -307,7 +309,7 @@ def _discover_shell_format_opportunities(
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
     """Discover shell formatting opportunities via shfmt when available."""
     targets = [
-        rel for rel in _list_shell_style_targets(root) if _path_in_scope(root, rel, scope_paths)
+        rel for rel in list_shell_style_targets(root) if _path_in_scope(root, rel, scope_paths)
     ]
     available = shutil.which('shfmt') is not None
     tooling = {
@@ -348,7 +350,7 @@ def _discover_actionlint_opportunities(
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
     """Discover GitHub workflow lint opportunities via actionlint when available."""
     targets = [
-        rel for rel in _list_workflow_style_targets(root) if _path_in_scope(root, rel, scope_paths)
+        rel for rel in list_workflow_style_targets(root) if _path_in_scope(root, rel, scope_paths)
     ]
     available = shutil.which('actionlint') is not None
     tooling = {
@@ -392,9 +394,7 @@ def _discover_hadolint_opportunities(
 ) -> Tuple[List[Dict[str, object]], List[Dict[str, object]], Dict[str, object]]:
     """Discover Dockerfile lint opportunities via hadolint when available."""
     targets = [
-        rel
-        for rel in _list_dockerfile_style_targets(root)
-        if _path_in_scope(root, rel, scope_paths)
+        rel for rel in list_dockerfile_style_targets(root) if _path_in_scope(root, rel, scope_paths)
     ]
     available = shutil.which('hadolint') is not None
     tooling = {
@@ -515,21 +515,6 @@ def _parse_diagnostic_output(
             row['column'] = int(match.group('column'))
         opportunities.append(row)
     return opportunities
-
-
-def _list_workflow_style_targets(root: Path) -> List[Path]:
-    """List repo-relative GitHub workflow files for style/audit checks."""
-    return external_quality_tools._list_workflow_style_targets(root)
-
-
-def _list_shell_style_targets(root: Path) -> List[Path]:
-    """List repo-relative shell-script targets for style/audit checks."""
-    return external_quality_tools._list_shell_style_targets(root)
-
-
-def _list_dockerfile_style_targets(root: Path) -> List[Path]:
-    """List repo-relative Dockerfile targets for style/audit checks."""
-    return external_quality_tools._list_dockerfile_style_targets(root)
 
 
 def _classify_config_issues(

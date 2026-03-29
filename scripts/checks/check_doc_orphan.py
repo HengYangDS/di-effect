@@ -23,11 +23,14 @@ from typing import Tuple
 
 from di_effect_stdlib.config.loaders.files import load_toml_file
 from di_effect_tooling.cli.check_reporting import emit_check_skip
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.output import emit_report
+from di_effect_tooling.cli.presentation import render_report
+from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import iter_registry_documents
@@ -152,15 +155,44 @@ def _run(args: SimpleNamespace) -> int:
     orphans = _find_orphans(zones, registered)
 
     if not orphans:
-        emit_line(f'OK: all markdown files are registered ({len(registered)} entries)')
+        emit_check_success(
+            'Doc orphan check',
+            detail='all markdown files are registered ({0} entries)'.format(len(registered)),
+        )
         return 0
 
-    emit_line(f'FAIL: {len(orphans)} orphan file(s) not in registry:')
-    for orphan in orphans[:50]:
-        emit_line(f'  {orphan}')
-    if len(orphans) > 50:
-        emit_line(f'  ... and {len(orphans) - 50} more')
+    emit_report(
+        _render_orphan_report(zones=zones, registered=registered, orphans=orphans), level='error'
+    )
     return 1
+
+
+def _render_orphan_report(
+    *,
+    zones: Tuple[str, ...],
+    registered: Set[str],
+    orphans: List[str],
+) -> str:
+    """Render one structured orphan-document failure report."""
+    bullets = list(orphans[:50])
+    hidden = len(orphans) - len(bullets)
+    if hidden > 0:
+        bullets.append('... and {0} more'.format(hidden))
+    return render_report(
+        'Doc Orphan Check',
+        [
+            render_section(
+                'Summary',
+                rows=[
+                    ('Status', 'failed'),
+                    ('Zones', len(zones)),
+                    ('Registry entries', len(registered)),
+                    ('Orphans', len(orphans)),
+                ],
+            ),
+            render_section('Orphans', bullets=bullets),
+        ],
+    )
 
 
 def _registry_docs_root(registry_path: Path) -> Path:

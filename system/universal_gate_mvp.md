@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Replace hand-maintained gate selection with one compiled gate plan derived from `system/profile.toml`.
+Replace hand-maintained gate selection with one compiled gate plan derived from
+[`system/profile.toml`](profile.toml).
 
 The MVP is intentionally modest. It does not replace existing proof leaves. It resolves changed
 paths to claims, compiles the smallest valid proof closure for the current stage, emits a plan,
@@ -51,7 +52,7 @@ executes the selected commands, and records escape telemetry.
 
 1. Collect changed paths.
 1. Normalize paths relative to repo root.
-1. Match each path against ordered claim globs from `system/profile.toml`.
+1. Match each path against ordered claim globs from [`system/profile.toml`](profile.toml).
 1. Fail immediately if any governed path resolves to zero or multiple claims.
 1. Union proof sets and projection sets for the resolved claims.
 1. Keep only items whose `earliest_stage` is less than or equal to the current stage.

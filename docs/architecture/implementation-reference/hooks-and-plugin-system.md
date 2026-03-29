@@ -1,19 +1,12 @@
 # Hooks and Plugin System
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Part 4/5)
-
 - **Previous**: [Utility Implementations](utility-implementations.md)
-
 - **Next**: [Testing and Acceptance Standards](testing-and-acceptance-standards.md)
-
 - **Reading Time**: 25 minutes
 
 ## Document Notes
@@ -318,6 +311,12 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 ---
 
 ## Code Statistics
+
+Key module entrypoints:
+
+- [`hooks/core.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+- [`hooks/plugins.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/plugins.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose

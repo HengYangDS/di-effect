@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import List
 
 from di_effect_tooling.artifacts.policy import VAR_CANONICAL_DIRS
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -42,13 +43,15 @@ def main() -> int:
         offenders.append(entry)
 
     if offenders:
-        emit_line('Unexpected entries found under var/:')
-        for entry in offenders:
-            emit_line(f'- {entry.relative_to(root)}')
-        emit_line('Use RUN-50 to normalize the var/ layout.')
+        emit_check_failure_report(
+            'Var layout',
+            issues=[entry.relative_to(root).as_posix() for entry in offenders],
+            hint='use RUN-50 to normalize the var/ layout',
+            issue_title='Unexpected entries',
+        )
         return 1
 
-    emit_line('var/ layout check passed.')
+    emit_check_success('Var layout')
     return 0
 
 

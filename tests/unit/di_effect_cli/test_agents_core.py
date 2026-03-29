@@ -48,6 +48,15 @@ def _make_paths(root: Path) -> SimpleNamespace:
     )
 
 
+def _make_repo_checkout(root: Path) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / '.git').write_text('gitdir: worktrees/test\n', encoding='utf-8')
+    (root / 'pyproject.toml').write_text('[project]\nname = "di-effect"\n', encoding='utf-8')
+    (root / 'packages').mkdir(parents=True, exist_ok=True)
+    (root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
+    return root
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -97,6 +106,39 @@ def test_paths_and_files(monkeypatch, tmp_path):
     assert files_mod.normalize_file_entry('\\tmp\\file.txt') == '/tmp/file.txt'
     merged = files_mod.merge_files(['a'], ['a', 'b'], [''])
     assert merged == ['a', 'b']
+
+
+def test_get_paths_prefers_current_checkout_root(monkeypatch, tmp_path):
+    canonical_root = tmp_path / 'canonical'
+    checkout_root = _make_repo_checkout(tmp_path / 'checkout')
+    nested = checkout_root / 'packages' / 'di-effect-cli'
+    nested.mkdir(parents=True, exist_ok=True)
+    monkeypatch.chdir(nested)
+    monkeypatch.delenv('AGENTS_DIR', raising=False)
+    monkeypatch.setattr(paths_mod, 'repo_root', lambda: canonical_root)
+    paths_mod.get_paths.cache_clear()
+
+    paths = paths_mod.get_paths()
+
+    assert paths.root == checkout_root
+    assert paths.base_dir == checkout_root / 'var' / 'tools' / 'agents'
+    paths_mod.get_paths.cache_clear()
+
+
+def test_get_paths_falls_back_to_canonical_root_outside_checkout(monkeypatch, tmp_path):
+    canonical_root = _make_repo_checkout(tmp_path / 'canonical')
+    outside = tmp_path / 'outside'
+    outside.mkdir(parents=True, exist_ok=True)
+    monkeypatch.chdir(outside)
+    monkeypatch.delenv('AGENTS_DIR', raising=False)
+    monkeypatch.setattr(paths_mod, 'repo_root', lambda: canonical_root)
+    paths_mod.get_paths.cache_clear()
+
+    paths = paths_mod.get_paths()
+
+    assert paths.root == canonical_root
+    assert paths.base_dir == canonical_root / 'var' / 'tools' / 'agents'
+    paths_mod.get_paths.cache_clear()
 
 
 def test_lock_and_claims(monkeypatch, tmp_path):

@@ -163,7 +163,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Keep the checklist current.
 
 - Update this checklist when adding new packages or expanding boundaries.
-- Keep `eco-002-ssot-alignment-checklist.md` aligned with delivery status.
+- Keep [`eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md) aligned with delivery status.
 - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
   monitoring baseline).
 - Run the tier dependency gate to enforce SSOT package boundaries.

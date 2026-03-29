@@ -26,11 +26,12 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import load_redirect_entries
@@ -464,12 +465,14 @@ def _run(args) -> int:
     )
 
     if not broken:
-        emit_line('No broken anchors found.')
+        emit_check_success('Doc anchors')
         return 0
 
-    emit_line('Broken anchor references:')
-    for src, target, reason in broken:
-        emit_line(f'- {src} -> {target} ({reason})')
+    emit_check_failure_report(
+        'Doc anchors',
+        issues=['{0} -> {1} ({2})'.format(src, target, reason) for src, target, reason in broken],
+        hint='update links or headings so markdown anchor targets resolve within the selected docs root',
+    )
     return 1
 
 

@@ -75,8 +75,8 @@ Each package ships its own README. See:
 Machine-readable policies and tool configurations:
 
 - [Tooling Config Index](../../.config/tooling/README.md)
-- Lint policies: [`.config/lint/`](../../.config/lint/)
-- CI config: [`.config/ci/`](../../.config/ci/)
+- Lint policies: [`.config/lint/README.md`](../../.config/lint/README.md)
+- CI config: [`.config/ci/README.md`](../../.config/ci/README.md)
 - MCP assembly: [`tools/mcp/README.md`](../../tools/mcp/README.md) + [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml)
 
 ---

@@ -1,19 +1,12 @@
 # Core Type Implementation
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-24
-
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
-
 - **Back**: [Implementation Reference](../implementation-reference.md)
-
 - **Document Series**: 03 Implementation Guide (Part 1/5)
-
 - **Previous**: [Type System Specification](../type-system.md#type-system-specification)
-
 - **Next**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
-
 - **Reading Time**: 25 minutes
 
 ## Document Notes
@@ -275,6 +268,14 @@ assert report.ok is False
 ---
 
 ## Code Statistics
+
+Key module entrypoints:
+
+- [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
+- [`diagnostics/core.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/core.py)
+- [`diagnostics/validation.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py)
+- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
 
 ```text
 Module Path Purpose

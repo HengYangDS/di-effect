@@ -16,7 +16,7 @@ from typing import Iterable
 from typing import List
 
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
-from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
 
@@ -157,7 +157,7 @@ def main() -> int:
             ),
         )
         return 1
-    emit_line('Policy SSOT guard check passed.')
+    emit_check_success('Policy SSOT guard')
     return 0
 
 

@@ -123,3 +123,18 @@ def test_main_emits_skip_when_no_summary_artifacts(monkeypatch, tmp_path: Path):
     assert messages == [
         'Agentic workflow summary contract skipped: no artifacts found under var/evidence.'
     ]
+
+
+def test_main_emits_success_when_summary_contract_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+    artifact = tmp_path / 'var' / 'evidence' / 'wf-1' / module.SUMMARY_FILENAME
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_collect_issues', lambda root: ([], [artifact]))
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Agentic workflow summary contract passed.']

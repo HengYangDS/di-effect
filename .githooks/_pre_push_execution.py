@@ -10,7 +10,6 @@ Boundary: subprocess orchestration only; step planning stays elsewhere.
 # Imports
 # ============================================================================
 
-import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,19 +21,15 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from _shadow_batch import _cleanup_shared_shadow_root as _cleanup_shared_shadow_root_impl
+from _shadow_batch import _count_reusable_shadow_segment as _count_reusable_shadow_segment_impl
+from _shadow_batch import _prepare_shared_shadow_root as _prepare_shared_shadow_root_impl
+
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = []
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_SHARED_SHADOW_ROOT_PREFIX = (
-    Path('/').joinpath('tmp', 'di-effect-shadow', 'repo-hook-shared').as_posix()
-)
 
 # ============================================================================
 # Private Helpers
@@ -51,86 +46,6 @@ def _emit_captured_output(stdout: str, stderr: str) -> None:
         if not stderr.endswith('\n'):
             stderr = stderr + '\n'
         sys.stderr.write(stderr)
-
-
-def _shared_shadow_root() -> str:
-    """Return one explicit shared shadow root path for one reusable hook batch."""
-    return '{0}-{1}-{2}'.format(_SHARED_SHADOW_ROOT_PREFIX, os.getpid(), time.time_ns())
-
-
-def _prepare_shared_shadow_root(
-    *,
-    root: Path,
-    host_mode: bool,
-    shared_shadow: bool,
-    batch_label: str,
-    shared_env: Optional[dict],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
-    service: str,
-) -> Tuple[Optional[str], int]:
-    """Prepare one shared shadow root for one reusable docker batch when requested."""
-    if host_mode or not shared_shadow:
-        return None, 0
-    shadow_root = _shared_shadow_root()
-    sys.stdout.write(
-        '[pre-push] preparing shared shadow root for {0}: {1}\n'.format(
-            batch_label,
-            shadow_root,
-        )
-    )
-    prepare_code = run_command(
-        docker_shadow_admin_command(
-            action='prepare',
-            python_executable=python_executable,
-            module_name=module_name,
-            service=service,
-            shadow_root=shadow_root,
-            env=shared_env,
-        ),
-        cwd=root,
-    )
-    if prepare_code != 0:
-        sys.stdout.write(
-            '[pre-push] failed to prepare shared shadow root (exit={0})\n'.format(prepare_code)
-        )
-        return None, int(prepare_code)
-    return shadow_root, 0
-
-
-def _cleanup_shared_shadow_root(
-    *,
-    root: Path,
-    shadow_root: Optional[str],
-    run_command: Callable[..., int],
-    docker_shadow_admin_command: Callable[..., Sequence[str]],
-    python_executable: str,
-    module_name: str,
-    service: str,
-) -> None:
-    """Best-effort cleanup for one shared shadow root."""
-    if not shadow_root:
-        return
-    cleanup_code = run_command(
-        docker_shadow_admin_command(
-            action='cleanup',
-            python_executable=python_executable,
-            module_name=module_name,
-            service=service,
-            shadow_root=shadow_root,
-            env=None,
-        ),
-        cwd=root,
-    )
-    if cleanup_code != 0:
-        sys.stderr.write(
-            '[pre-push] WARN: failed to clean shared shadow root {0} (exit={1}).\n'.format(
-                shadow_root,
-                cleanup_code,
-            )
-        )
 
 
 def _run_parallel_worker(
@@ -228,12 +143,11 @@ def _uses_shared_shadow(step: dict) -> bool:
 
 def _count_shared_shadow_segment(steps: Sequence[dict], start_index: int) -> int:
     """Count consecutive serial steps that can reuse one shared shadow root."""
-    count = 0
-    for index in range(start_index, len(steps)):
-        if not _uses_shared_shadow(steps[index]):
-            break
-        count += 1
-    return count
+    return _count_reusable_shadow_segment_impl(
+        steps,
+        start_index,
+        can_reuse=_uses_shared_shadow,
+    )
 
 
 def _add_stage_seconds(stage_seconds: Dict[str, float], stage_key: str, elapsed: float) -> None:
@@ -259,7 +173,8 @@ def _prepare_serial_shadow_segment(
         return shared_shadow_root, None, 0, 0.0
     stage_key = str(steps[index].get('stage_key', 'serial_steps'))
     started = time.monotonic()
-    shadow_root, prepare_code = _prepare_shared_shadow_root(
+    shadow_root, prepare_code = _prepare_shared_shadow_root_impl(
+        hook_label='pre-push',
         root=root,
         host_mode=False,
         shared_shadow=True,
@@ -288,7 +203,8 @@ def _cleanup_serial_shadow_segment(
     if shared_shadow_root is None:
         return None, None, 0.0
     started = time.monotonic()
-    _cleanup_shared_shadow_root(
+    _cleanup_shared_shadow_root_impl(
+        hook_label='pre-push',
         root=root,
         shadow_root=shared_shadow_root,
         run_command=run_command,
@@ -445,7 +361,8 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
             len(steps), workers
         )
     )
-    shared_shadow_root, prepare_code = _prepare_shared_shadow_root(
+    shared_shadow_root, prepare_code = _prepare_shared_shadow_root_impl(
+        hook_label='pre-push',
         root=root,
         host_mode=host_mode,
         shared_shadow=shared_shadow,
@@ -487,7 +404,8 @@ def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wir
             for future in as_completed(future_map):
                 results.append(future.result())
     finally:
-        _cleanup_shared_shadow_root(
+        _cleanup_shared_shadow_root_impl(
+            hook_label='pre-push',
             root=root,
             shadow_root=shared_shadow_root,
             run_command=run_command,

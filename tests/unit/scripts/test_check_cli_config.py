@@ -61,3 +61,54 @@ def test_run_emits_cache_skip(monkeypatch, tmp_path: Path):
 
     assert exit_code == 0
     assert messages == ['CLI config wiring skipped: cache hit.']
+
+
+def test_run_emits_failure_report_for_wiring_failures(monkeypatch, tmp_path: Path):
+    reports = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_cache_state', lambda _root: (None, None))
+    monkeypatch.setattr(
+        module,
+        '_collect_failures',
+        lambda _root: ['scripts/run/demo.py missing: CONFIG_OPTION, LOG_JSON_OPTION'],
+    )  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+
+    exit_code = module._run()  # noqa: SLF001
+
+    assert exit_code == 1
+    assert reports == [
+        (
+            reporting_module.render_check_failure_report(
+                'CLI config wiring',
+                rows=[('Documentation', module.DOC_PATH.as_posix())],
+                issues=['scripts/run/demo.py missing: CONFIG_OPTION, LOG_JSON_OPTION'],
+                hint=(
+                    'wire CONFIG_OPTION, CONFIG_SECTION_OPTION, LOG_JSON_OPTION, and '
+                    'apply_cli_options(..., script_path=Path(__file__)) in governed CLI scripts'
+                ),
+            ),
+            {'level': 'error'},
+        )
+    ]
+
+
+def test_run_emits_success_when_wiring_is_clean(monkeypatch, tmp_path: Path):
+    messages = []
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, '_resolve_cache_state', lambda _root: (None, None))
+    monkeypatch.setattr(module, '_collect_failures', lambda _root: [])  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module._run()  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI config wiring passed.']

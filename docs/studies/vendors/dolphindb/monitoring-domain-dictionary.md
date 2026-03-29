@@ -12,4 +12,5 @@
 
 Notes:
 
-- Rule ID definitions live per DDB-11.06.01 in `services-quality-dictionary.md`.
+- Rule ID definitions live per DDB-11.06.01 in
+  [services-quality-dictionary.md](services-quality-dictionary.md).

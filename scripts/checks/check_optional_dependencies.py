@@ -16,11 +16,13 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
+from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_tooling.cli.check_reporting import emit_check_failure_report
+from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
@@ -88,39 +90,39 @@ def _project_name(pyproject: Dict[str, object]) -> str:
     return name if isinstance(name, str) else ''
 
 
-def _optional_dep_table(pyproject: Dict[str, object], source: Path) -> Dict[str, object]:
+def _optional_dep_table(pyproject: Dict[str, object], source_label: str) -> Dict[str, object]:
     """Return optional dep table."""
     project = pyproject.get('project')
     if not isinstance(project, dict):
         return {}
     optional_deps = project.get('optional-dependencies') or {}
     if not isinstance(optional_deps, dict):
-        raise TypeError(f'Invalid optional-dependencies in {source}')
+        raise TypeError(f'Invalid optional-dependencies in {source_label}')
     return optional_deps
 
 
-def _iter_optional_deps(optional_deps: Dict[str, object], source: Path) -> Iterable[str]:
+def _iter_optional_deps(optional_deps: Dict[str, object], source_label: str) -> Iterable[str]:
     """Return iter optional deps."""
     for deps in optional_deps.values():
         if deps is None:
             continue
         if not isinstance(deps, list):
-            raise TypeError(f'Invalid optional dependency list in {source}')
+            raise TypeError(f'Invalid optional dependency list in {source_label}')
         for dep in deps:
             if not isinstance(dep, str):
-                raise TypeError(f'Invalid dependency entry in {source}: {dep!r}')
+                raise TypeError(f'Invalid dependency entry in {source_label}: {dep!r}')
             yield dep
 
 
 def _extract_optional_dependencies(
     pyproject: Dict[str, object],
-    source: Path,
+    source_label: str,
 ) -> Set[str]:
     """Extract optional dependencies."""
     project_name = _project_name(pyproject)
-    optional_deps = _optional_dep_table(pyproject, source)
+    optional_deps = _optional_dep_table(pyproject, source_label)
     names: Set[str] = set()
-    for dep in _iter_optional_deps(optional_deps, source):
+    for dep in _iter_optional_deps(optional_deps, source_label):
         if _is_self_extra(dep, project_name):
             continue
         name = parse_requirement_name(dep)
@@ -148,6 +150,33 @@ def _scan_optional_usage(src_dir: Path) -> Set[str]:
     return names
 
 
+def _format_pyproject_error(rel_path: str, exc: ValueError) -> str:
+    """Return one stable repo-relative pyproject error message."""
+    message = str(exc).strip()
+    prefix = 'pyproject.toml: '
+    if message.startswith(prefix):
+        message = message[len(prefix) :]
+    return '{0}: {1}'.format(rel_path, message)
+
+
+def _render_mismatch_issue(
+    package_name: str,
+    missing: Set[str],
+    unused: Set[str],
+    *,
+    verbose: bool,
+) -> str:
+    """Render one stable package mismatch issue block."""
+    details: List[str] = []
+    if missing:
+        details.append('missing in optional-dependencies: {0}'.format(', '.join(sorted(missing))))
+    if unused:
+        details.append('unused optional-dependencies: {0}'.format(', '.join(sorted(unused))))
+    if verbose:
+        return '\n'.join([package_name, *details])
+    return '{0}: {1}'.format(package_name, '; '.join(details))
+
+
 def _run(args) -> int:
     """Run."""
     root = repo_root()
@@ -158,7 +187,17 @@ def _run(args) -> int:
         src_dir = package_dir / 'src'
         if not pyproject.exists() or not src_dir.exists():
             continue
-        optional_deps = _extract_optional_dependencies(load_pyproject(pyproject), pyproject)
+        rel_path = pyproject.relative_to(root).as_posix()
+        try:
+            optional_deps = _extract_optional_dependencies(load_pyproject(pyproject), rel_path)
+        except ValueError as exc:
+            emit_check_error(
+                'Optional dependency usage', reason=_format_pyproject_error(rel_path, exc)
+            )
+            return 2
+        except TypeError as exc:
+            emit_check_error('Optional dependency usage', reason=str(exc))
+            return 2
         optional_usage = _scan_optional_usage(src_dir)
         missing = optional_usage - optional_deps
         ignore_unused = IGNORE_UNUSED.get(package_dir.name, set())
@@ -167,17 +206,31 @@ def _run(args) -> int:
             mismatches.append((package_dir.name, missing, unused))
 
     if not mismatches:
-        emit_line('Optional dependency usage is consistent.')
+        emit_check_success(
+            'Optional dependency usage',
+            detail='all optional() usages match package optional-dependencies',
+        )
         return 0
 
-    for package_name, missing, unused in mismatches:
-        emit_line(f'[{package_name}]')
-        if missing:
-            emit_line('  missing in optional-dependencies:', ', '.join(sorted(missing)))
-        if unused:
-            emit_line('  unused optional-dependencies:', ', '.join(sorted(unused)))
-        if args.verbose:
-            emit_line('')
+    mismatches.sort(key=lambda item: item[0])
+    emit_check_failure_report(
+        'Optional dependency usage',
+        rows=[('Packages', len(mismatches))],
+        issues=[
+            _render_mismatch_issue(
+                package_name,
+                missing,
+                unused,
+                verbose=bool(args.verbose),
+            )
+            for package_name, missing, unused in mismatches
+        ],
+        hint=(
+            'align optional() usage with project.optional-dependencies and remove stale '
+            'dependency declarations or update the ignore policy'
+        ),
+        issue_title='Package mismatches',
+    )
 
     return 1
 
